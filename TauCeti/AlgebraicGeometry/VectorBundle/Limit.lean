@@ -78,4 +78,55 @@ theorem exists_pullback_map_eq_of_finiteLocallyFree [∀ i, QuasiSeparatedSpace 
   exact (totalSpaceIhomHomEquiv_comp E F _ _ (c.w j.hom) b').symm.trans
     ((congrArg (totalSpaceIhomHomEquiv E F _) hbs).trans (Equiv.apply_symm_apply _ _))
 
+include hc in
+/-- Two morphisms of finite locally free sheaves on a stage of a cofiltered limit of
+quasi-compact schemes with affine transitions whose pullbacks to the limit agree already have
+equal pullbacks to a refinement of that stage. Bundle maps are sections of the total space of the
+internal Hom, which is of finite presentation over the stage, and two such sections that agree on
+the limit agree at a later stage. -/
+theorem exists_pullback_map_eq_of_finiteLocallyFree_of_pullback_map_eq {i : I}
+    {E F : FiniteLocallyFreeSheaf (D.obj i)} {a b : E.obj ⟶ F.obj}
+    (hab : (PB (c.π.app i)).map a = (PB (c.π.app i)).map b) :
+    ∃ (j : I) (f : j ⟶ i), (PB (D.map f)).map a = (PB (D.map f)).map b := by
+  let V := (totalSpaceScheme (D.obj i)).obj ((ihom E).obj F)
+  let B := FiniteLocallyFreeSheaf.dual ((ihom E).obj F)
+  let Q := (FiniteLocallyFreeSheaf.toQuasicoherent _).obj B
+  have hQ : Q.obj.IsFinitePresentation :=
+    (FiniteLocallyFreeSheaf.toQuasicoherent_obj_obj _ B).symm ▸ B.property.2
+  have hV : LocallyOfFinitePresentation V.hom :=
+    @locallyOfFinitePresentation_relativeSpecSymmetricAlgebra _ Q hQ
+  have {j k : Over i} (f : j ⟶ k) : IsAffineHom ((Over.forget i ⋙ D).map f) :=
+    inferInstanceAs (IsAffineHom (D.map f.left))
+  have (j : Over i) : CompactSpace ((Over.forget i ⋙ D).obj j) :=
+    inferInstanceAs (CompactSpace (D.obj j.left))
+  let q : Over.forget i ⋙ D ⟶ (Functor.const _).obj (D.obj i) :=
+    { app j := D.map j.hom
+      naturality j k f := by simp [← D.map_comp] }
+  -- The two bundle maps, as sections of the total space over the identity of `D.obj i`.
+  let φ := totalSpaceIhomHomEquiv E F (Over.mk (𝟙 (D.obj i)))
+  let sa := φ.symm ((PB (𝟙 (D.obj i))).map a)
+  let sb := φ.symm ((PB (𝟙 (D.obj i))).map b)
+  -- Composing such a section with `g : T ⟶ D.obj i` gives the section of the pulled-back map.
+  have hcomp {T : Scheme.{u}} (g : T ⟶ D.obj i) (x : E.obj ⟶ F.obj) :
+      totalSpaceIhomHomEquiv E F (Over.mk g)
+        (Over.homMk (V := Over.mk (𝟙 (D.obj i))) g (Category.comp_id g) ≫
+          φ.symm ((PB (𝟙 _)).map x)) =
+        (PB g).map x := by
+    rw [totalSpaceIhomHomEquiv_comp, Equiv.apply_symm_apply]
+    let e := pullbackComp g (𝟙 (D.obj i)) ≪≫ pullbackCongr (Category.comp_id g)
+    change e.inv.app E.obj ≫ (PB g).map ((PB (𝟙 _)).map x) ≫ e.hom.app F.obj = _
+    rw [← Functor.comp_map, e.hom.naturality x, Iso.inv_hom_id_app_assoc]
+  have hsec {T : Scheme.{u}} (g : T ⟶ D.obj i) :
+      g ≫ sa.left = g ≫ sb.left ↔ (PB g).map a = (PB g).map b := by
+    rw [← hcomp g a, ← hcomp g b, (totalSpaceIhomHomEquiv E F (Over.mk g)).apply_eq_iff_eq]
+    exact ⟨fun h ↦ Over.OverMorphism.ext h, fun h ↦ congrArg CommaMorphism.left h⟩
+  have hw (s : Over.mk (𝟙 (D.obj i)) ⟶ _) :
+      q.app (Over.mk (𝟙 i)) = s.left ≫ V.hom := by
+    simp [q]
+  obtain ⟨k, hk, hk'⟩ := Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType
+    (Over.forget i ⋙ D) q V.hom (c.whisker (Over.forget i))
+    ((Functor.Initial.isLimitWhiskerEquiv (Over.forget i) c).symm hc)
+    (i := Over.mk (𝟙 i)) sa.left sb.left (hw sa) (hw sb) ((hsec (c.π.app i)).mpr hab)
+  exact ⟨k.left, hk.left, (hsec (D.map hk.left)).mp hk'⟩
+
 end CategoryTheory.Limits.IsLimit
