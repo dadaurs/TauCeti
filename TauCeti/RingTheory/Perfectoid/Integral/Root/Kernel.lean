@@ -10,6 +10,7 @@ import TauCeti.RingTheory.Perfectoid.Integral.Map
 import TauCeti.RingTheory.Perfectoid.Integral.RelativeUntilt
 import TauCeti.RingTheory.Perfectoid.PreTilt.Range
 import TauCeti.RingTheory.Perfectoid.PreTilt.Roots
+import TauCeti.RingTheory.WittVector.Quotient.Basic
 
 /-!
 # Killing compatible roots in a perfectoid quotient

@@ -40,7 +40,7 @@ private theorem exists_lift_untiltQuotientMap [Fact ¬IsUnit (p : R)] [Fact ¬Is
     ∃ g : C →+* WittVector p (PreTilt T p) ⧸ span {η}, (PreTilt.untiltQuotientMap hη).comp g = k ∧
       ∀ w, g (i (fontaineTheta R p w)) =
         Ideal.Quotient.mk _ (WittVector.map (PreTilt.map p (k.comp i)) w) := by
-  rw [PreTilt.map_comp, WittVector.map_comp, RingHom.comp_apply] at he
+  rw [PreTilt.map_comp, ← map_map_apply] at he
   subst η
   obtain ⟨g, hg⟩ := PreTilt.exists_map_untiltQuotient (ker_fontaineTheta_eq_span_map i hξ)
     (PreTilt.map p k)
@@ -48,8 +48,8 @@ private theorem exists_lift_untiltQuotientMap [Fact ¬IsUnit (p : R)] [Fact ¬Is
   · obtain ⟨w, rfl⟩ := IsIntegralPerfectoid.surjective_fontaineTheta (p := p) c
     rw [RingHom.comp_apply, ← RingHom.comp_apply g, hg, RingHom.comp_apply,
       PreTilt.untiltQuotientMap_mk, theta_natural]
-  · rw [← theta_natural, ← RingHom.comp_apply g, hg, PreTilt.map_comp, WittVector.map_comp,
-      RingHom.comp_apply, RingHom.comp_apply]
+  · rw [← theta_natural, ← RingHom.comp_apply g, hg, PreTilt.map_comp, ← map_map_apply,
+      RingHom.comp_apply]
 
 variable (p) in
 /-- Compatible maps into a complete ring lift to compatible maps into an integral
