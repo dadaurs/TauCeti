@@ -1,0 +1,55 @@
+diff --git a/TauCetiRoadmap/SchemeKTheoryOperations/README.md b/TauCetiRoadmap/SchemeKTheoryOperations/README.md
+index 40f22d3..3825cd3 100644
+--- a/TauCetiRoadmap/SchemeKTheoryOperations/README.md
++++ b/TauCetiRoadmap/SchemeKTheoryOperations/README.md
+@@ -1611,9 +1611,29 @@ When local Gersten holds, identify the descent and coniveau E₂ pages with `H
+ 
+ For the first two assertions use classical Noetherian schemes and finite-presentation h-covers, with derived Čech nerves. The remaining assertions concern qcqs perfect `F_p`-schemes. They do not assert h-descent for arbitrary derived schemes.
+ 
+-Use EnhancedDerivedSheaves E2.8’s `perfectHTopology`. On qcqs perfect `F_p`-schemes define the **v-topology** by valuation lifting after extension and compare it with that h-topology: h-covers are the perfectly finitely presented v-covers, and affine v-covers admit finite-presentation h-approximations in the precise inverse-limit sense of the cited source. Prove the v-cover identity, composition, refinement and base-change rules, together with compatibility of the h-to-v comparison. This is the scheme v-site, distinct from the perfectoid v-site. ([BS17, Definition2.1 and Definition11.1; Lemma2.12](https://arxiv.org/pdf/1507.06490v3)).
++The v-topology on qcqs perfect `F_p`-schemes and its comparison with the perfect h-topology are §4.10a.
+ 
+-*Needs:* EnhancedDerivedSheaves E2.8, perfect h-descent; SchemeAndStackFoundations §§0.9 and 0.24–0.26, approximation and perfect schemes.
++*Needs:* §4.10a.
++
++For a Noetherian h-cover, prove h-cover detection of perfect pseudo-coherent objects: derived pullback detects perfectness and pseudo-coherence of an existing quasicoherent derived object. Use EnhancedDerivedSheaves E2.8’s `descendable_hCover_noetherian` and its module-descent machinery; the new target is reflection of these finiteness conditions, including pseudo-coherence rather than dualizability alone. Distinguish detection of an existing object from effectiveness of descent data. ([BS17, §11, Theorem11.12 and Remark11.13](https://arxiv.org/pdf/1507.06490v3)).
++
++*Needs:* §1.2, pseudo-coherence and amplitude; EnhancedDerivedSheaves E2.8, descendability.
++
++For a classical Noetherian h-cover, prove Noetherian derived h-Čech descent for enhanced `D_QCoh` using the **derived** Čech nerve, and restrict by the preceding detection theorem. Use the descendability theorem of EnhancedDerivedSheaves E2.8. Its derived scheme base change already realizes derived charts for qcqs `F_p`-schemes. The extension to derived Čech charts over the integers allows arbitrary characteristic: use its animated commutative rings and module categories (E5:animation and E5:spectra-comparison), with fibre-product chart `A⊗ᴸ_RB` and the enhanced module category over that algebra. Glue by the supplied Zariski descent and prove base-change and projection comparisons; on `F_p`-schemes compare with the supplied realization rather than construct a second one. Reduce h-descent to an affine Zariski refinement, where descendability gives module descent. No general h-hyperdescent for nonreduced/derived bases is inferred. ([BS17, Theorem11.12, proof via Proposition11.25; Remark11.13](https://arxiv.org/pdf/1507.06490v3)).
++
++*Needs:* EnhancedDerivedSheaves E2.8, descendability, and E5:animation and E5:spectra-comparison, derived Čech charts.
++
++Prove perfect v-hyperdescent: Perf on perfect qcqs schemes is a hypercomplete v-sheaf, using fixed Tor-amplitude truncation bounds, continuity and the h-to-v approximation theorem. Prove hypercover descent on each amplitude stratum before taking the filtered union. ([BS17, Theorem11.2(2), proof on printed46–47](https://arxiv.org/pdf/1507.06490v3)).
++
++*Needs:* the h-to-v approximation and derived descent above; §1.7, truncated amplitude strata; EnhancedDerivedSheaves E2.8, perfect h-descent.
++
++### 4.10a The perfect-scheme v-site
++
++This section is classical; §4.10 and ArcTopologyAndDescent §§1.3 and 1.5 build on it.
++
++Use EnhancedDerivedSheaves §E2.8a’s `perfectHTopology`. On qcqs perfect `F_p`-schemes define the **v-topology** by valuation lifting after extension and compare it with that h-topology: h-covers are the perfectly finitely presented v-covers, and affine v-covers admit finite-presentation h-approximations in the precise inverse-limit sense of the cited source. Prove the v-cover identity, composition, refinement and base-change rules, together with compatibility of the h-to-v comparison. This is the scheme v-site, distinct from the perfectoid v-site. ([BS17, Definition2.1 and Definition11.1; Lemma2.12](https://arxiv.org/pdf/1507.06490v3)).
++
++*Needs:* EnhancedDerivedSheaves §E2.8a, the perfect h-topology; PrismaticCohomology §2.0a, v-covers and their refinement; SchemeAndStackFoundations §§0.9 and 0.24–0.26, approximation and perfect schemes.
+ 
+ Expose the following interface:
+ 
+@@ -1629,18 +1649,6 @@ Expose the following interface:
+ - Perfections of finitely presented proper surjections give h-covers without any étaleness requirement.
+ - `D(t)→Spec` `𝔽_p[t^{1/p∞}]` fails the v-test at `t=0`.
+ 
+-For a Noetherian h-cover, prove h-cover detection of perfect pseudo-coherent objects: derived pullback detects perfectness and pseudo-coherence of an existing quasicoherent derived object. Use EnhancedDerivedSheaves E2.8’s `descendable_hCover_noetherian` and its module-descent machinery; the new target is reflection of these finiteness conditions, including pseudo-coherence rather than dualizability alone. Distinguish detection of an existing object from effectiveness of descent data. ([BS17, §11, Theorem11.12 and Remark11.13](https://arxiv.org/pdf/1507.06490v3)).
+-
+-*Needs:* §1.2, pseudo-coherence and amplitude; EnhancedDerivedSheaves E2.8, descendability.
+-
+-For a classical Noetherian h-cover, prove Noetherian derived h-Čech descent for enhanced `D_QCoh` using the **derived** Čech nerve, and restrict by the preceding detection theorem. Use the descendability theorem of EnhancedDerivedSheaves E2.8. Its derived scheme base change already realizes derived charts for qcqs `F_p`-schemes. The extension to derived Čech charts over the integers allows arbitrary characteristic: use its animated commutative rings and module categories (E5:animation and E5:spectra-comparison), with fibre-product chart `A⊗ᴸ_RB` and the enhanced module category over that algebra. Glue by the supplied Zariski descent and prove base-change and projection comparisons; on `F_p`-schemes compare with the supplied realization rather than construct a second one. Reduce h-descent to an affine Zariski refinement, where descendability gives module descent. No general h-hyperdescent for nonreduced/derived bases is inferred. ([BS17, Theorem11.12, proof via Proposition11.25; Remark11.13](https://arxiv.org/pdf/1507.06490v3)).
+-
+-*Needs:* EnhancedDerivedSheaves E2.8, descendability, and E5:animation and E5:spectra-comparison, derived Čech charts.
+-
+-Prove perfect v-hyperdescent: Perf on perfect qcqs schemes is a hypercomplete v-sheaf, using fixed Tor-amplitude truncation bounds, continuity and the h-to-v approximation theorem. Prove hypercover descent on each amplitude stratum before taking the filtered union. ([BS17, Theorem11.2(2), proof on printed46–47](https://arxiv.org/pdf/1507.06490v3)).
+-
+-*Needs:* the h-to-v approximation and derived descent above; §1.7, truncated amplitude strata; EnhancedDerivedSheaves E2.8, perfect h-descent.
+-
+ ### 4.11 Witt hyperdescent and support degree
+ 
+ Continue on the qcqs perfect `F_p`-scheme site, with `n≥1` fixed for `W_n`. The Witt thickenings `W_n(X)` are SchemeAndStackFoundations §§0.24–0.26, the formal Witt space is §3.8's, and the coefficient reconstruction from derived reductions is EnhancedDerivedSheaves E4.2 and E4.5; the finite-diagram and Tor-amplitude refinements of §1.7 are needed here.

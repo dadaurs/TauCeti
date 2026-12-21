@@ -1,0 +1,20 @@
+--- a/TauCetiRoadmap/GeometricSatakeAndFusion/README.md	2026-12-18 12:44:07.748744592 +0100
++++ b/TauCetiRoadmap/GeometricSatakeAndFusion/README.md	2026-12-18 12:44:07.772656339 +0100
+@@ -568,7 +568,7 @@
+ 
+ ### 0.22 Finite and formal Witt-bundle descent
+ 
+-For a perfect `𝔽_p`-algebra `R` and every `m≥1`, the category of finite projective `W_m(R)`-modules satisfies effective v-descent, including descent of maps, tensor products and rank. The inverse limit over reduction in `m`, with locally uniform finite rank, is the category of finite projective `W(R)`-modules. Prove compatibility of descent with this completed-system equivalence. Here `W_m(Spec R)` is the Witt scheme of SchemeAndStackFoundations §0.26; the v-site is that of perfect schemes. This result concerns ordinary Witt bundles and does not assert that finite-thickening descent alone algebraizes an arbitrary completed family. Provide descent, reduction and completion comparisons, with identity, composition, tensor and base-change laws. Its intended signature is an equivalence between finite projectives on `W_m(R)` and the descent category on the Čech nerve of a v-cover; the formal version uses the compatible tower with the stated rank bound. ([BS](#source-bs), Theorem 4.1 and its proof, pp. 15–20.)
++For a perfect `𝔽_p`-algebra `R` and every `m≥2`, the category of finite projective `W_m(R)`-modules satisfies effective v-descent, including descent of maps, tensor products and rank. The inverse limit over reduction in `m`, with locally uniform finite rank, is the category of finite projective `W(R)`-modules. Prove compatibility of descent with this completed-system equivalence. Here `W_m(Spec R)` is the Witt scheme of SchemeAndStackFoundations §0.26; the v-site is that of perfect schemes. The case `m=1` is PerfectSchemeVDescent §2.5; induct on `m` from it, using the v-cohomology of PerfectSchemeVDescent §2.2 to compute the sections of the descended sheaf. This result concerns ordinary Witt bundles and does not assert that finite-thickening descent alone algebraizes an arbitrary completed family. Provide descent, reduction and completion comparisons, with identity, composition, tensor and base-change laws. Its intended signature is an equivalence between finite projectives on `W_m(R)` and the descent category on the Čech nerve of a v-cover; the formal version uses the compatible tower with the stated rank bound. ([BS](#source-bs), Theorem 4.1 and its proof, pp. 15–20.)
+ 
+ **Checks.**
+ 
+@@ -576,7 +576,7 @@
+ - At `m=1` the result is ordinary finite-projective descent over the perfect base, rather than descent of modules over an unrelated product of copies of `R`.
+ - The compatible trivial rank-one tower recovers `W(R)`; towers with ranks tending to infinity are excluded by the uniform finite-rank condition.
+ 
+-*Needs:* SchemeAndStackFoundations §§0.24–0.26, 1.1; EnhancedDerivedSheaves §E2.8; `WittVector`; `Module.Finite`; `Module.Projective`.
++*Needs:* SchemeAndStackFoundations §§0.24–0.26, 1.1; PerfectSchemeVDescent §§2.2, 2.5; `WittVector`; `Module.Finite`; `Module.Projective`.
+ 
+ ### 0.23 Descent on Witt resolution fibres
+ 

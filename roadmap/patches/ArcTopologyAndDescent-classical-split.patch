@@ -1,0 +1,132 @@
+diff --git a/TauCetiRoadmap/ArcTopologyAndDescent/README.md b/TauCetiRoadmap/ArcTopologyAndDescent/README.md
+index 9f41740..ed0aeea 100644
+--- a/TauCetiRoadmap/ArcTopologyAndDescent/README.md
++++ b/TauCetiRoadmap/ArcTopologyAndDescent/README.md
+@@ -177,7 +177,7 @@ The h-descent criterion reduces descent to fppf descent and pullback comparisons
+ - Fppf covers and abstract blowup covers generate the h-topology.
+ - An abstract blowup square remains such after base change.
+ - The four arrows, E’s pullback property, and the complement isomorphism are exported.
+-- On perfect schemes use the SchemeKTheoryOperations §4.10 h-site after perfection, with its perfectly finitely presented generators.
++- On perfect schemes use the perfect h-topology of EnhancedDerivedSheaves §E2.8a, with its perfectly finitely presented generators, and the perfect v-topology of SchemeKTheoryOperations §4.10a.
+ 
+ **Checks.**
+ 
+@@ -189,17 +189,33 @@ The h-descent criterion reduces descent to fppf descent and pullback comparisons
+ 
+ The identity modification with arbitrary Z is included.
+ 
+-(BS17, Definition 2.7 and Proposition 2.8, p. 6.) Text locators: BS17 line 238. *Needs:* PrismaticCohomology §2.0; SchemeAndStackFoundations §§0.9, 0.11–0.14, 0.24 and 4.7–4.8; `CategoryTheory.GrothendieckTopology`.
++(BS17, Definition 2.7 and Proposition 2.8, p. 6.) Text locators: BS17 line 238. *Needs:* PrismaticCohomology §2.0a; EnhancedDerivedSheaves §E2.8a; SchemeKTheoryOperations §4.10a; SchemeAndStackFoundations §§0.9, 0.11–0.14, 0.24 and 4.7–4.8; `CategoryTheory.GrothendieckTopology`.
+ 
+ ### 1.4 Abstract blowup criterion for h-descent
+ 
+-A set- or space-valued presheaf on finitely presented S-schemes is an h-sheaf if it is an fppf sheaf and sends abstract blowup squares with affine X to pullbacks. Conversely every h-sheaf has these two properties. On perfect schemes use the h-topology supplied by EnhancedDerivedSheaves §E2.8. Consequently proper finitely presented surjections are of universal descent and the corresponding square of sheafified representables is a pushout.
++A set- or space-valued presheaf on finitely presented S-schemes is an h-sheaf if it is an fppf sheaf and sends abstract blowup squares with affine X to pullbacks. Conversely every h-sheaf has these two properties. On perfect schemes use the h-topology supplied by EnhancedDerivedSheaves §E2.8a. The set- and groupoid-valued cases are §1.4a; this section adds space values. Consequently proper finitely presented surjections are of universal descent and the corresponding square of sheafified representables is a pushout.
+ 
+ For the h-sheaf-to-excision direction of sets, the blowup map and the further cover by the source and the self-product of the preimage of the centre reduce the equalizer to agreement over that preimage. For space values, prove the pushout of sheafified representables as sheaves of sets; its leg from the preimage of the centre is a monomorphism, so the presheaf pushout is already a homotopy pushout and sheafification preserves it; mapping into F gives excision (BS17 lines 256–262 and 301–314). Import finite inductive level. For the excision-to-h-sheaf direction, induct on the level of a proper finitely presented surjection; use fppf descent at level zero and the blowup pullback to pass the induction across its centre. Localize the target on affine opens before applying Rydh refinement. The cited criterion uses the surjective proper case; for a general abstract blowup square apply that case to Y⊔Z→X and cancel the extra Z factor using finite-disjoint-union descent. Apply the statement after every base change; Yoneda turns the sheaf pullbacks into the representable pushout.
+ 
+ The pushout uses sheafified representables: neither scheme v nor arc is subcanonical.
+ 
+-(BS17, Proposition 2.8 and Theorem 2.9, pp. 6–8.) Text locators: BS17 line 242. *Needs:* §1.3; EnhancedDerivedSheaves §E2.8; §1.1; SchemeAndStackFoundations §§1.1–1.10 and 1.14a; EnhancedDerivedSheaves §§E0.1–E0.5; EnhancedDerivedSheaves §E0.4; EnhancedDerivedSheaves §E0.8; §1.6.
++(BS17, Proposition 2.8 and Theorem 2.9, pp. 6–8.) Text locators: BS17 line 242. *Needs:* §1.3; §1.4a; EnhancedDerivedSheaves §E2.8a; §1.1; SchemeAndStackFoundations §§1.1–1.10 and 1.14a; EnhancedDerivedSheaves §§E0.1–E0.5; EnhancedDerivedSheaves §E0.4; EnhancedDerivedSheaves §E0.8; §1.6.
++
++### 1.4a Abstract blowup criterion for sheaves of sets and stacks in groupoids
++
++Let S be qcqs. A presheaf of sets on finitely presented S-schemes is an h-sheaf exactly when it is an fppf sheaf and, for every abstract blowup square with affine X, the map `F(X) → F(Y) ×_{F(E)} F(Z)` is bijective. A pseudofunctor F from finitely presented S-schemes to groupoids is an h-stack, in the sense of Mathlib's `CategoryTheory.Pseudofunctor.IsStack`, exactly when it is an fppf stack and, for every such square, the functor from `F(X)` to the 2-fibre product `F(Y) ×_{F(E)} F(Z)` is an equivalence. Consequently proper finitely presented surjections are of universal effective descent for such F. On perfect schemes the same statement holds for the perfect h-topology of EnhancedDerivedSheaves §E2.8a, with perfectly finitely presented squares.
++
++For sets follow BS17 Proposition 2.8. For an h-stack in groupoids, the Hom presheaves are h-sheaves of sets, so the set case gives full faithfulness of the functor to the 2-fibre product. For essential surjectivity, glue along the h-cover `Y ⊔ Z → X`, building the isomorphism over `Y ×_X Y` from its h-cover by the diagonal and `E ×_Z E`. Conversely, descent data along a cover involve its Čech nerve only through degree 2, so the descent groupoid is a finite 2-limit and BS17's dévissage (Lemma 2.10) holds for it. Run the induction on the inductive level of EnhancedDerivedSheaves §E2.8a as in the proof of BS17 Theorem 2.9: fppf descent at level 0, and the blowup 2-pullback to pass the induction across the centre. Localize the target on affine opens before applying the refinement of PrismaticCohomology §2.0a. Stacks Tag 0EX9 is an alternative route through almost blowup squares and flat proper covers.
++
++No enhancement is used. Space values, and the universal descent of §1.1 for them, are §1.4.
++
++**Checks.**
++
++- For `X = Spec k[ε]`, `Z = Spec k` and Y empty, E is empty and the square is an abstract blowup square. The structure presheaf fails the condition, since `k[ε] → k` is not bijective. The stack of vector bundles fails it as well: the automorphisms of the trivial line bundle are `k[ε]^×` over X and `k^×` over Z.
++- For Y = X and any Z, E = Z and the condition holds for every F.
++- For the fold `Spec(k × k) → Spec k`, a descent datum for vector bundles is a pair `(V₁, V₂)` with isomorphisms `φᵢⱼ : Vⱼ → Vᵢ` over the four points of the self-product. The cocycle condition over the triple product forces `φᵢᵢ = id` and `φ₁₂φ₂₁ = id`, and the descent groupoid is equivalent to `Vect(k)`. Without it, `φ₁₁ = λ·id` with `λ ≠ 1` is a datum that is not isomorphic to any pulled-back object, since morphisms of data conjugate `φ₁₁`.
++
++(BS17, Proposition 2.8 and Theorem 2.9, in the set and groupoid cases.) (Stacks, Tags 0EVF and 0EX9.) *Needs:* §1.3; §1.6; PrismaticCohomology §2.0a; EnhancedDerivedSheaves §E2.8a; SchemeAndStackFoundations §§1.1–1.10 and 1.14a; Mathlib `CategoryTheory.Pseudofunctor.IsStack` and `CategoryTheory.Pseudofunctor.DescentData`.
+ 
+ ### 1.5 Perfection and restricted subcanonicity
+ 
+@@ -209,11 +225,11 @@ Use the universal property of scheme perfection and replace valuation tests by t
+ 
+ This subcanonicity does not extend to arbitrary schemes.
+ 
+-(BS17, Remark 4.2 and Proposition 4.5, pp. 15–16.) Text locators: BS17 line 708. *Needs:* SchemeAndStackFoundations §§0.24–0.25; SchemeKTheoryOperations §4.10; SchemeAndStackFoundations §§1.1–1.10 and 1.14a; PrismaticCohomology §2.0.
++(BS17, Remark 4.2 and Proposition 4.5, pp. 15–16.) Text locators: BS17 line 708. *Needs:* SchemeAndStackFoundations §§0.24–0.25; SchemeKTheoryOperations §4.10a; SchemeAndStackFoundations §§1.1–1.10 and 1.14a; PrismaticCohomology §2.0a.
+ 
+ ### 1.6 Affine approximation of v-covers
+ 
+-An affine v-cover Spec B→Spec A is a cofiltered limit over Spec A of affine finitely presented v-covers. For a general qcqs target the proper/open refinement supplied by PrismaticCohomology §2.0 is used on affine opens. There is no finite-presentation hypothesis on B (BS17 Lemma 2.12, p. 9; RYD10 Theorem 3.12 and Remark 3.13, pp. 15–16, RYD10 lines 699 and 711).
++An affine v-cover Spec B→Spec A is a cofiltered limit over Spec A of affine finitely presented v-covers. For a general qcqs target the proper/open refinement supplied by PrismaticCohomology §2.0a is used on affine opens. There is no finite-presentation hypothesis on B (BS17 Lemma 2.12, p. 9; RYD10 Theorem 3.12 and Remark 3.13, pp. 15–16, RYD10 lines 699 and 711).
+ 
+ - If f:Y→Z and g:Z→X have composite g∘f a v-cover, then g is a v-cover: a lift to Y projects to Z through the same injective local valuation extension (RYD10 discussion after Definition 2.2, p. 8; RYD10 line 350).
+ 
+@@ -225,7 +241,7 @@ Write B as a filtered colimit of finitely presented A-algebras B_i mapping to B.
+ - The A-algebra A[x₁,x₂,…] is the colimit of A[x₁,…,x_n]; setting every variable to zero lifts each valuation test to the full algebra, and restriction to a finite stage gives the same lift for Spec A[x₁,…,x_n]→Spec A. These maps are faithfully flat v-covers, even though the full algebra is not finitely presented when A≠0.
+ - Over a varying base, stagewise covering fails. Take A_i=k[x] and B_i=k[x,x⁻¹] for i≥0, with the transition maps A_i→A_(i+1) and B_i→B_(i+1) both sending x to 1. Both colimits are k and the limit map is the identity of Spec k, a v-cover, while every Spec B_i→Spec A_i misses the point x=0 and is not a v-cover. The transitions are not cartesian: B_i⊗_(A_i)A_(i+1)=A_(i+1)≠B_(i+1). Right cancellation is unavailable because Spec k→Spec A_i is not a v-cover; over the fixed base of this section every stage is one.
+ 
+-Text locators: BS17 lines 208 and 375. *Needs:* PrismaticCohomology §2.0 finite-presentation refinement; SchemeAndStackFoundations §0.9; the right-cancellation rule above.
++Text locators: BS17 lines 208 and 375. *Needs:* PrismaticCohomology §2.0a finite-presentation refinement; SchemeAndStackFoundations §0.9; the right-cancellation rule above.
+ 
+ ### 1.7 Geometry and adic detection of v-covers
+ 
+@@ -262,7 +278,7 @@ Blowing up the origin of A²_k is proper and surjective, hence a v-cover. Deleti
+ 
+ ### Dependencies
+ 
+-Layer 0, DiamondsAndVStacks §§D0.6, D0.11–D0.12, D0.16, D0.18 and D0.22, EnhancedDerivedSheaves §§E0.1–E0.8, EnhancedDerivedSheaves §§0.1–0.4, E1.3–E1.6, EnhancedDerivedSheaves §§E2.6–E2.8, SchemeAndStackFoundations §§0.9, 0.11–0.14, 0.24 and 4.7–4.8, SchemeAndStackFoundations §§1.1–1.10 and 1.14a, §0.5, SchemeKTheoryOperations §4.10, AdicSpaces Layers 0–1.
++Layer 0, DiamondsAndVStacks §§D0.6, D0.11–D0.12, D0.16, D0.18 and D0.22, EnhancedDerivedSheaves §§E0.1–E0.8, EnhancedDerivedSheaves §§0.1–0.4, E1.3–E1.6, EnhancedDerivedSheaves §§E2.6–E2.8 and E2.8a, SchemeAndStackFoundations §§0.9, 0.11–0.14, 0.24 and 4.7–4.8, SchemeAndStackFoundations §§1.1–1.10 and 1.14a, §0.5, SchemeKTheoryOperations §§4.10 and 4.10a, PrismaticCohomology §§2.0 and 2.0a, AdicSpaces Layers 0–1.
+ 
+ ## Layer 2: Arc-covers and spectral submersions
+ 
+@@ -441,9 +457,29 @@ Let F be n-truncated space-valued for a fixed finite n, continuous on affine inv
+ 
+ Apply the h-criterion and affine approximation. Exchange filtered colimits with truncated totalizations; use bounded-below cohomological descent to identify the two cohomologies.
+ 
+-Without truncatedness or a proven completeness argument, continuity alone does not justify totalization interchange.
++Without truncatedness or a proven completeness argument, continuity alone does not justify totalization interchange. Sets, groupoids and abelian cohomology are §3.4a; this section adds n-truncated space values.
++
++(BS17, Corollaries 2.11, 2.14–2.15, pp. 8–10.) Text locators: BS17 line 361. *Needs:* §1.6; §1.4; §3.4a; §3.3; SchemeAndStackFoundations §§2.1–2.3, 2.7, 2.14–2.15; EtaleCohomologyFoundations §§0.5–0.7, F.2.1–F.2.6 and F.3; EnhancedDerivedSheaves §§E2.6–E2.7; EnhancedDerivedSheaves §E2.6.
++
++### 3.4a Continuous h-to-v descent for sheaves of sets, stacks in groupoids and abelian cohomology
++
++Let S be qcqs. Let F be a presheaf of sets, or a pseudofunctor to groupoids, on qcqs S-schemes. Assume F is an fppf sheaf (stack), satisfies the blowup condition of §1.4a on finitely presented S-schemes, and is continuous: for an affine `Y = lim Yᵢ`, a cofiltered limit of affine finitely presented S-schemes, `colim F(Yᵢ) → F(Y)` is bijective (an equivalence). Then F is a v-sheaf (v-stack).
++
++Let M be an abelian fppf sheaf on qcqs S-schemes. Assume its fppf cohomology is continuous in this sense in every degree. Assume also that for every abstract blowup square of finitely presented S-schemes with affine X, the triangle `RΓ_fppf(X, M) → RΓ_fppf(Y, M) ⊕ RΓ_fppf(Z, M) → RΓ_fppf(E, M)` is distinguished. Then M is a v-sheaf, and `H^i_fppf(X, M) = H^i_v(X, M)` for every qcqs S-scheme X and every i.
++
++For sets and groupoids: by §1.4a the restriction of F to finitely presented S-schemes is an h-sheaf (h-stack). An affine v-cover is a cofiltered limit of finitely presented h-covers (§1.6), and the descent set (groupoid) of a cover is a finite limit (2-limit) of values on its Čech nerve through degree 2. Filtered colimits commute with finite limits of sets (Mathlib `CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit`); for groupoids apply this to objects and to morphisms.
++
++For M: choose an injective resolution I of M on the big fppf site, and call a map of M-descent when the total complex of the augmented Čech double complex `I(V^•)` is acyclic. Prove BS17's dévissage (Lemma 2.10) and its induction on the inductive level (Theorem 2.9) for this property; a distinguished blowup triangle gives the needed exact sequence of total complexes. For a cofiltered limit of covers `Vᵢ → Yᵢ` with limit `V → Y`, the maps `colim I(Vᵢᵖ) → I(Vᵖ)` are not isomorphisms, since injective sheaves are not continuous. They are quasi-isomorphisms on each column by the continuity of cohomology. A first-quadrant double complex has finitely many terms in each total degree, so this gives a quasi-isomorphism of total complexes, and v-descent follows from h-descent as above. Finally compare fppf and v-cohomology by induction on the degree, using the Čech-to-cohomology spectral sequences of SchemeAndStackFoundations §2.2 for the same cover in both topologies (Stacks, Tag 03AZ): a class in the lowest degree where the comparison might fail dies on some cover, and the rows below it agree.
++
++The cohomology statement concerns every degree; it does not follow from the groupoid case. No enhancement is used. n-truncated space values are §3.4.
++
++**Checks.**
++
++- On qcqs `𝔽_p`-schemes, `X ↦ O(X_perf)` satisfies the hypotheses on sets. `X ↦ O(X)` fails the blowup condition on `Spec 𝔽_p → Spec 𝔽_p[ε]`, and it is not a v-sheaf.
++- For the identity cover the descent condition holds trivially. For the fold `Spec(k × k) → Spec k` the augmented Čech double complex of any I is split exact.
++- Continuity is used at the cofiltered limit, not at finite stages: for `A = colim Aᵢ` with each `Spec Bᵢ → Spec Aᵢ` an h-cover, descent at the limit comes from descent at every stage, since in each degree the descent condition is a finite limit.
+ 
+-(BS17, Corollaries 2.11, 2.14–2.15, pp. 8–10.) Text locators: BS17 line 361. *Needs:* §1.6; §1.4; §3.3; SchemeAndStackFoundations §§2.1–2.3, 2.7, 2.14–2.15; EtaleCohomologyFoundations §§0.5–0.7, F.2.1–F.2.6 and F.3; EnhancedDerivedSheaves §§E2.6–E2.7; EnhancedDerivedSheaves §E2.6.
++(BS17, Corollaries 2.11, 2.14 and 2.15, in the set, groupoid and abelian cases.) *Needs:* §1.4a; §1.6; PrismaticCohomology §2.0a; SchemeAndStackFoundations §§2.1–2.3; Mathlib `CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit` and `CategoryTheory.Pseudofunctor.IsStack`.
+ 
+ ### 3.5 Families detecting universal descent
+ 
+@@ -553,7 +589,7 @@ For two factors A₁,A₂, β{1,2} has two points and F(A₁×A₂)=F(A₁)×F(A
+ 
+ ### Dependencies
+ 
+-Layer 0, Layer 1, Layer 2, DiamondsAndVStacks §§D0.6, D0.11–D0.12, D0.16, D0.18 and D0.22, EnhancedDerivedSheaves §§E0.1–E0.8, EnhancedDerivedSheaves §§E2.6–E2.8, SchemeAndStackFoundations §§0.9, 0.11–0.14, 0.24 and 4.7–4.8, SchemeAndStackFoundations §§2.1–2.3, 2.7, 2.14–2.15; EtaleCohomologyFoundations §§0.5–0.7, F.2.1–F.2.6 and F.3.
++Layer 0, Layer 1, Layer 2, DiamondsAndVStacks §§D0.6, D0.11–D0.12, D0.16, D0.18 and D0.22, EnhancedDerivedSheaves §§E0.1–E0.8, EnhancedDerivedSheaves §§E2.6–E2.8 and E2.8a, PrismaticCohomology §2.0a, SchemeAndStackFoundations §§0.9, 0.11–0.14, 0.24 and 4.7–4.8, SchemeAndStackFoundations §§2.1–2.3, 2.7, 2.14–2.15; EtaleCohomologyFoundations §§0.5–0.7, F.2.1–F.2.6 and F.3.
+ 
+ ## Layer 4: The arc-descent criterion
+ 
+@@ -1536,7 +1572,7 @@ The following objects retain one owner; their mathematical tests also appear amo
+ | PrismaticCohomology §2.0 | Scheme v- and arc-cover predicates and their finite-affine site, finite-presentation v-refinement, torsion v/arc descent, finite-coefficient constructible arc-hyperdescent, torsion formal glueing and punctured henselian comparison, the p-adic formal arc-site, its perfectoid basis and structure-sheaf acyclicity. Section 8.6 here enlarges torsion glueing to arbitrary small-limit-valued sheaves; §8.8 enlarges the punctured henselian comparison to finitary rigid arc-sheaves valued in `D(Lambda)^(>=0)`; §§9.1–9.5 treat an arbitrary parameter, including its boundary cases; Layer 11 treats every finite ideal. |
+ | DiamondsAndVStacks §§D0.11–D0.12 and D0.22 | Spectral submersions, their cofiltered-limit theorem and the infinite-chain counterexample, and ordinary sheaves on profinite sets. Section 2.7 here identifies the universal scheme property with arc-covering; §3.8 extends the ordinary Boolean-sheaf calculation to the specified infinity-categorical targets and base-changed ring functors. |
+ | SchemeAndStackFoundations §§0.9, 0.11–0.14, 0.24–0.25, 1.1–1.10, 1.14a, 2.5, 2.11 and 2.15 | Scheme approximation, absolute integral closures of integral schemes, henselian pairs, perfection, algebraic spaces and effective descent, constant characteristic-primary affine vanishing and filtered coefficient colimits, and Gabber's full affine henselian-pair theorem with its degree-zero lemmas. Section 0.3 here adds bounded aic valuation subrings; no absolute-integral-closure construction is repeated. |
+-| EnhancedDerivedSheaves §§E1.6, E2.8 and Layer E5:descent | Tor vanishing for perfect F_p-algebras, finite inductive level of proper surjections, descendability and enhanced module descent. Section 0.5 here proves valuation prime splitting and §1.4 proves both directions of the ordinary-scheme abstract-blowup criterion. |
++| EnhancedDerivedSheaves §§E1.6, E2.8, E2.8a and Layer E5:descent | Tor vanishing for perfect F_p-algebras, finite inductive level of proper surjections, descendability and enhanced module descent. Section 0.5 here proves valuation prime splitting and §1.4 proves both directions of the ordinary-scheme abstract-blowup criterion. |
+ | SchemeKTheoryOperations §4.10 | Perfect-scheme h/v sites and perfect-complex v-hyperdescent with fixed Tor bounds. Section 7.7 here gives the arc upgrade. |
+ | EtaleCohomologyFoundations §§0.5–0.7, F.2.1–F.2.6, F.3 and G.1–G.3 | Constructible-complex and Hom continuity, localization, arbitrary-torsion proper base change, field Künneth, algebraic affine vanishing and scheme compactifications. |
+ | ClassicalAdicEtaleCohomology §§2.5–2.6; AdicEtaleGeometry §§A1.0.5 and A1.15; AdicSpacesPartII §R0.19.10 | Huber's analytic and normalized perfectoid comparisons, henselian finite étale approximation, Deligne enough points and qcqs objects of a topos, with the extensions specified below. |

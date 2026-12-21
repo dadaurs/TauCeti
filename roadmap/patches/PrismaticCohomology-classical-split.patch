@@ -1,0 +1,43 @@
+diff --git a/TauCetiRoadmap/PrismaticCohomology/README.md b/TauCetiRoadmap/PrismaticCohomology/README.md
+index 9d35c47..2086e15 100644
+--- a/TauCetiRoadmap/PrismaticCohomology/README.md
++++ b/TauCetiRoadmap/PrismaticCohomology/README.md
+@@ -2076,11 +2076,7 @@ Extend the polynomial theory by completed left Kan extension, retaining the anim
+ 
+ Use valuation rings from ordinary commutative algebra, the schemes and sheaves of SchemeAndStackFoundations §§1.1, 2.1–2.6, and the bounded formal geometry constructed in §1.0 from SchemeAndStackFoundations §§4.7–4.8. PerfectoidSpaces supplies perfectoid rings, André covers and the universal semiperfectoid quotient. This prefix constructs the topologies and descent statements used by the perfect-site, étale and logarithmic comparisons.
+ 
+-Define v-covers of qcqs schemes by lifting maps from valuation rings of arbitrary rank after injective local extensions of valuation rings. Prove the finite-presentation refinement: a finitely presented v-cover `Y→X` of qcqs schemes has a refinement `Z→Y` over `X` factoring as `Z→X′→X`, with the first map a quasi-compact open covering and the second a proper finitely presented surjection. Prove stability of v-covers under composition and base change. (Rydh10, Theorem 2.8, p.9, Theorem 3.12, p.15, and Remark 3.13, pp.15–16; ARC Definition 1.1, p.2, and Proposition 5.2, p.37.)
+-
+-*Needs for v-covers and refinement:* ordinary valuation rings; Mathlib scheme morphisms, `AlgebraicGeometry.IsProper` and `AlgebraicGeometry.LocallyOfFinitePresentation`; SchemeAndStackFoundations §0.9 (scheme limits and Noetherian approximation).
+-
+-**Checks for v-covers and refinement.** The identity of `Spec Z_p` is a v-cover and admits the identity refinement. A proper finitely presented surjection, such as `P¹_X→X`, admits itself as the proper factor with identity open covering. A finite affine open covering admits itself as the open factor with identity proper factor. For a rank-two valuation ring `V` and height-one prime `q`, `Spec(V_q) ⊔ Spec(V/q)→Spec V` fails the v-cover predicate: the identity valuation test cannot lift through either piece after an injective local extension.
++v-covers of qcqs schemes and their finite-presentation refinement are §2.0a.
+ 
+ Define arc-covers `f : Y → X` of qcqs schemes by the following lifting condition. Given a rank-at-most-one valuation ring `V` and `Spec V → X`, there must be an injective local extension `V → W` of rank-at-most-one valuation rings and a compatible `Spec W → Y`. Define the arc site using finite affine refinements of covering families and Zariski localization. Prove closure under composition and base change and that the resulting covering families generate a Grothendieck topology. (Bhatt–Mathew, The arc-topology, Definition 1.2, pp.2–3; Proposition 2.1 and Remark 2.2, p.9.)
+ 
+@@ -2113,7 +2109,7 @@ Define the formal arc site on p-adic formal schemes using Zariski covers and qcq
+ 
+ **Checks for the basis.** The p-completion of the ring of integers in an algebraic closure of `Q_p` supplies a perfectoid cover of `Spf Z_p`. A characteristic-p perfection supplies a cover of `Spf F_p[T]`. `Spf Z_p` itself is not a perfectoid basis object: it has no element whose p-th power generates an ideal containing `p` but smaller than the unit ideal. Thus being p-complete does not suffice for membership in this basis.
+ 
+-*Needs:* EtaleCohomologyFoundations §§0.5–0.6 (qcqs continuity), F.0.4 (`VanishingCycles.universalHomeomorphismEtaleEquivalence`), F.1 (`VanishingCycles.finiteCoefficientCohomology`) and F.2.1 (`VanishingCycles.properBaseChange`) for arbitrary torsion; EnhancedDerivedSheaves Layer E2 for cohomological descent; §1.0 for bounded formal schemes and their sites.
++*Needs:* §2.0a; EtaleCohomologyFoundations §§0.5–0.6 (qcqs continuity), F.0.4 (`VanishingCycles.universalHomeomorphismEtaleEquivalence`), F.1 (`VanishingCycles.finiteCoefficientCohomology`) and F.2.1 (`VanishingCycles.properBaseChange`) for arbitrary torsion; EnhancedDerivedSheaves Layer E2 for cohomological descent; §1.0 for bounded formal schemes and their sites.
+ 
+ Prove v-descent first using the finite-presentation refinement of v-covers, arbitrary-torsion proper base change and continuity, as in ARC Proposition 5.2. Then apply valuation excision to obtain ARC Theorem 5.4.
+ 
+@@ -2121,6 +2117,16 @@ For a torsion étale sheaf `G` on a base, `X ↦ RΓ(X_ét,G)` satisfies arc des
+ 
+ On the perfectoid formal basis prove that the presheaf `O` is an arc sheaf with `RΓ_arc(Spf S,O)` ≅ `S` for perfectoid `S`. This is the structure-sheaf acyclicity needed by §2.30’s perfect-prismatic-site comparison, rather than an assertion about every p-complete ring. (Bhatt–Scholze BS22, Proposition 8.10, pp.67–68.) For the formal-gluing square check `I=A`, when both open complements are the whole spectra and its vertical maps are identities, and `I=0`, when both complements are empty. Do not apply the henselian theorem to `I=A` unless `A=0`, since a henselian ideal lies in the Jacobson radical. Check the nilpotent affine reduction above, where `O` on the entire formal site cannot have the acyclicity just proved on the perfectoid basis.
+ 
++### 2.0a v-covers of schemes and their finite-presentation refinement
++
++This section is classical; §2.0 and ArcTopologyAndDescent Layer 1 build on it. On affine schemes the predicate is Tau Ceti's `RingHom.IsVCover` (`TauCeti/RingTheory/RingHom/VCover.lean`), with its composition, base-change and faithful-flatness rules; the scheme predicate restricts to it on affine opens.
++
++Define v-covers of qcqs schemes by lifting maps from valuation rings of arbitrary rank after injective local extensions of valuation rings. Prove the finite-presentation refinement: a finitely presented v-cover `Y→X` of qcqs schemes has a refinement `Z→Y` over `X` factoring as `Z→X′→X`, with the first map a quasi-compact open covering and the second a proper finitely presented surjection. Prove stability of v-covers under composition and base change. (Rydh10, Theorem 2.8, p.9, Theorem 3.12, p.15, and Remark 3.13, pp.15–16; ARC Definition 1.1, p.2, and Proposition 5.2, p.37.)
++
++*Needs:* ordinary valuation rings; Mathlib scheme morphisms, `AlgebraicGeometry.IsProper` and `AlgebraicGeometry.LocallyOfFinitePresentation`; SchemeAndStackFoundations §0.9 (scheme limits and Noetherian approximation).
++
++**Checks.** The identity of `Spec Z_p` is a v-cover and admits the identity refinement. A proper finitely presented surjection, such as `P¹_X→X`, admits itself as the proper factor with identity open covering. A finite affine open covering admits itself as the open factor with identity proper factor. For a rank-two valuation ring `V` and height-one prime `q`, `Spec(V_q) ⊔ Spec(V/q)→Spec V` fails the v-cover predicate: the identity valuation test cannot lift through either piece after an injective local extension.
++
+ ### 2.1 Derived prismatic cohomology
+ 
+ Extend PerfectoidSpaces §P4.15.3 by orientation descent: left Kan extend the smooth affine functor to animated `A/I-algebras`, then `(p,I)-complete`. This agrees with extension from finite polynomial algebras and preserves sifted colimits in the complete category. The coherent `E∞-functor`, its Frobenius and Hodge–Tate reduction have the API below; for formal schemes use §2.4.
