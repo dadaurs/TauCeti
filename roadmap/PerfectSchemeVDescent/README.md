@@ -575,3 +575,320 @@ blowup squares and v-topology fixed in the Conventions.
 - [Voe96] V. Voevodsky, *Homology of schemes*, Selecta Math. 2 (1996), 111–153.
 - [Stacks] The Stacks Project, Chapter *More on Flatness*, section *Descent vector bundles in
   positive characteristic*, Tags 0EX9–0EXH, <https://stacks.math.columbia.edu>.
+
+## Dependency ledger and critical path (December 2026)
+
+This section records what the library provides for §§1.1, 1.2, 2.1 and 2.2, and fixes an ordered
+route to §2.1. Statements were read on the branch `bs17/vdescent-sync` (merge base `4bb088f3a`)
+and on upstream main `c3f54c2e8`, which is 2995 commits ahead of the merge base. Nothing in this
+section was compiled. Line counts are estimates. Arguments marked *paper* were checked on paper
+only.
+
+Path abbreviations: `AG/` is `TauCeti/AlgebraicGeometry/`, `RT/` is `TauCeti/RingTheory/`,
+`MC/` is `TauCeti/Algebra/Category/ModuleCat/`, and `CT/` is
+`TauCeti/CategoryTheory/Sites/Descent/`.
+
+Status values:
+
+- *branch*: the declaration is on this branch. Unless the note says otherwise it is also upstream.
+- *upstream only*: the declaration is on upstream main and not on this branch. Using it needs a
+  base bump.
+- *WIP*: on this branch only, in the uncommitted or `wip` state described in the note.
+- *in progress*: being written by another worker now. Do not start it again.
+- *partial*: a special case exists. *missing*: found in neither place nor in Mathlib.
+
+### Route to §2.1 chosen here
+
+The route differs from the proof sketches of §§1.1–2.1 in four ways. Each change removes a
+missing supplier.
+
+1. **Morphisms first.** The prestack half of §2.1 is commutative algebra over perfect rings: the
+   equalizer of a v-cover is a universal homeomorphism over the base (unit M1), and §0.1 turns
+   that into an isomorphism. No excision, completion or blowup is used.
+2. **Objects use only blowups, without completion.** Essential surjectivity is needed only for
+   the pair `{Bl_I S → S, V(I) → S}` with S affine Noetherian. It is proved Zariski-locally on S
+   by a Frobenius twist and a uniform Serre vanishing bound (units G1–G5, *paper*). Formal
+   functions, Grothendieck existence, deformation of bundles and the completion of A are not
+   used.
+3. **No flattening.** The h-to-v criterion is replaced by a refinement theorem: over a Noetherian
+   domain A, a finite type v-cover becomes refined by an fppf cover after one blowup of `Spec A`
+   (units T1–T5, *paper*). Raynaud–Gruson flattening, Chow's lemma and domination of proper maps
+   by blowups are not used.
+4. **§1.2 follows §2.1.** For a general abstract blowup square the equivalence of §1.2 is a
+   corollary of §2.1 and the square lemma C1, because `X ⊔ Z → Y` is a v-cover. §1.1 is not on
+   the path to §2.1. It is needed for §2.2.
+
+### Ledger
+
+| Item | For | Status | Declarations | Location | Note |
+| --- | --- | --- | --- | --- | --- |
+| Perfection, universal property, pullbacks, immersions | 1.1, 1.2, 2.1, 2.2 | branch | `Scheme.perfection`, `Scheme.fromPerfection`, `Scheme.homPerfectionEquiv`, `Scheme.isPullback_perfection`, `Hom.isClosedImmersion_perfection`, `isAffineHom_fromPerfection`, `surjective_perfection_iff`, `isPullback_perfection_of_etale` | `AG/Frobenius/Perfection.lean` | identical upstream |
+| Perfect schemes | all | branch | `IsPerfect.pullback`, `IsPerfect.isReduced`, `IsPerfect.perfectRing_sections` | `AG/Frobenius/Perfect.lean` | |
+| Colimit perfection of a ring | all | branch | `ColimitPerfection`, `ColimitPerfection.mk_eq_zero_iff`, `.map_surjective`, `.perfectRing`, `.isPRadical`, `.isLocalization_away` | `RT/Perfect/Colimit.lean` | |
+| Tensor products of perfect rings are perfect | 2.1 | branch | `Algebra.TensorProduct.perfectRing` | `RT/Perfect/TensorProduct.lean` | a scout reported this missing |
+| §0.1, universal homeomorphisms of perfect schemes | 2.1 | in progress | `IsUniversalHomeomorphism.bijective_of_perfectRing`, `IsPerfect.isIso_of_isUniversalHomeomorphism`, `isIso_perfection_of_isUniversalHomeomorphism` | `AG/Frobenius/PerfectUniversalHomeomorphism.lean` | untracked file; criterion `IsUniversalHomeomorphism.SpecMap_iff` is on the branch |
+| Unit B, perfection as the limit of the Frobenius tower | 1.3, 2.1 | in progress | `Scheme.frobeniusTower`, `Scheme.perfectionCone`, `Scheme.fromPerfectionStage` | `AG/Frobenius/PerfectionLimit.lean` | untracked file |
+| Iterated Frobenius | 1.1, 1.2, 2.1 | branch | `Scheme.iterateFrobenius`, `iterateFrobenius_naturality`, `iterateFrobenius_appTop_apply`, `iterateFrobenius_add` | `AG/Frobenius/Iterate.lean` | |
+| Frobenius through a thickening | 1.2, 2.1 | partial | `exists_comp_SpecMap_quotient_mk_eq_iterateFrobenius` | `AG/Frobenius/Thickening.lean` | affine and `I ^ 2 = ⊥` only; unit G1 |
+| Perfection preserves flatness and v-covers | 2.1 | missing | | | unit P1 |
+| `H^i(X_perf, O) = colim_F H^i(X, O)` | 1.1, 2.2 | missing | | | no Frobenius action on cohomology was found |
+| Bundle maps descend along limits | 1.3, 2.1 | branch | `IsLimit.exists_pullback_map_eq_of_finiteLocallyFree`; `..._of_pullback_map_eq` | `AG/VectorBundle/Limit.lean` | existence is upstream too; the uniqueness companion is WIP on this branch |
+| Finite projective modules over filtered colimits of rings | 1.3 | WIP | `IsColimit.exists_finiteProjective_model` | `MC/FiniteProjective/Colimit.lean` | this branch only |
+| Unit A3, bundles on a limit come from a stage | 1.3, 2.1 | in progress | `Pseudofunctor.PreDescentData.IsCocycleOver`, `.descentData` | `CT/PreDescentData.lean` | untracked file; objects, by bringing descent data on a limit to a finite stage; the Hom half is the row above |
+| §1.3 assembly | 2.1 | in progress | | | |
+| Two-open gluing of quasi-coherent modules | 1.3 | WIP | `Descent.exists_glue_openPair` | `AG/Descent/QuasicoherentSheaf/OpenPair.lean` | does not build yet; the route below does not use it |
+| Affine bundles and finite projective modules | 1.2, 2.1 | branch | `FiniteLocallyFreeSheaf.finiteProjectiveEquiv` | `AG/VectorBundle/Affine/Basic.lean` | pullback compatibility `moduleSpecΓPullbackFiniteLocallyFreeIso` is upstream only (`AG/VectorBundle/Affine/Pullback.lean`) |
+| Internal Hom and free bundles | 1.2, 2.1 | branch | `pullbackIhomIso`, `totalSpaceIhomHomEquiv`, `FiniteLocallyFreeSheaf.free` | `AG/VectorBundle/InternalHom/Pullback.lean`, `AG/VectorBundle/FiniteLocallyFree.lean` | |
+| Descent data, prestacks, stacks | 2.1 | Mathlib | `Pseudofunctor.DescentData`, `IsPrestackFor`, `IsStackFor`, `IsStackFor.of_le'`, `isPrestackFor_ofArrows_iff`, `DescentData.pullFunctor` | `Mathlib/CategoryTheory/Sites/Descent/` | |
+| Composition and base-change locality of effective descent | 2.1 | branch | `IsStackFor.comp`, `IsStackFor.of_pullback`, `IsPrestack.pullHom_ext`, `IsPrestack.glue`, `IsStack.of_precoverage_of_small`, `isStackFor_top` | `CT/IsStack.lean`, `CT/IsPrestack.lean`, `CT/Precoverage.lean` | all need only `[F.IsPrestack J]`; files differ upstream |
+| Descent data of a pair of monomorphisms | 2.1 | branch | `DescentData.ofPair`, `comm_of_isPullback_of_pair` | `CT/Pair.lean` | both legs mono, so closed pairs but not blowup squares |
+| Core of a stack | 2.1 | branch | `core_isStack` | `CT/Core.lean` | gives `gVect` from `Vect` |
+| Restriction of descent along a functor | 2.1 | partial | `pullHom_toPseudofunctor_comp`, `DescentData.overEquivalence` | `CT/IsPrestack.lean`, `CT/Over.lean` | `pullHom` in general; descent data only for `Over.forget`, the template for unit C3 |
+| Descent for a square with a non-mono leg | 1.2, 2.1 | missing | | | units C1, C2 |
+| Quasi-coherent modules: Zariski and fpqc stack | 2.1 | branch | `qcohPseudofunctor_isStack_fpqcTopology`, `Descent.isStack_zariskiTopology` | `AG/Descent/QuasicoherentSheaf/Fpqc.lean`, `.../Zariski.lean` | |
+| Invertible modules as a pseudofunctor | 2.1 | branch | `invertiblePseudofunctor`, `invertiblePseudofunctor_isStack_fpqcTopology` | `AG/Descent/FiniteLocallyFreeSheaf/Basic.lean`, `.../Fpqc.lean` | template for V0 |
+| Finite locally free modules as a pseudofunctor | 2.1 | missing | property only: `isFiniteLocallyFree_of_pullback_specMap` | `AG/Descent/FiniteLocallyFreeSheaf/Affine.lean` | unit V0 |
+| Milnor patching | 2.1 | branch | `RingHom.milnor_patching` | `MC/FiniteProjective/Patching.lean` | used for closed pairs, unit E2 |
+| v-covers of rings | 2.1, 2.2 | branch | `RingHom.IsVCover`, `.comp`, `.of_comp`, `.isStableUnderBaseChange`, `.comap_surjective`, `.of_faithfullyFlat`, `.of_isIntegral_of_comap_surjective`, `isVCover_iff_exists_isPrime_le` | `RT/RingHom/VCover.lean` | identical upstream |
+| Approximation by finitely presented v-covers | 2.1, 2.2 | branch | `RingHom.IsVCover.exists_isLimit_spec_finitePresentation` | `AG/Limits/Affine/VCover.lean` | fixed base A; no Noetherian stage |
+| Valuation rings | 2.1 | branch, Mathlib | `TauCeti.exists_valuationRing_of_isPrime_le`; Mathlib `LocalSubring.exists_le_valuationSubring`, `Subring.eq_iInf_of_isIntegrallyClosedIn`, `UniversallyClosed.eq_valuativeCriterion` | `RT/Valuation/ValuationSubring.lean` | `UniversallyClosed.valuativeCriterion_existence` is upstream only |
+| Patch compactness of the valuation spectrum | 2.1 | branch | `ValuationSpectrum.compactSpace_patchTopology`, `isClopen_patchTopology_basicOpen` | `AG/AdicSpace/PatchPresentation.lean` | identical upstream |
+| v-covers of schemes, v-topology on qcqs `𝔽_p`-schemes | 2.1, 2.2 | missing | | | units S1–S3 |
+| `Scheme.hTopology`, `finiteTypeHTopology` | none | branch | `Scheme.hPrecoverage`, `Scheme.hTopology` | `AG/Sites/Big/H.lean`, `AG/Sites/H.lean` | Zariski covers and proper surjections; not the h-topology of the Conventions |
+| Flat finitely presented models over a subalgebra | 2.1 | upstream only | `Module.Flat.exists_subalgebra_fg_of_finitePresentation` | `RT/Flat/Models.lean` | needed by T2 |
+| Flatness at a finite stage of a limit | 2.1 | upstream only | `IsLimit.exists_flat_pullback_snd` | `AG/Limits/MorphismProperty.lean` | alternative input for T2 |
+| Finite type and flat over a valuation ring is finitely presented | 2.1 | missing | | | unit T1 |
+| Finitely presented v-covers descend to a Noetherian stage | 2.1, 2.2 | missing | | | unit L1 |
+| Noetherian approximation | 2.1 | branch | `Scheme.exists_isLimit_noetherian`, `IsLimit.exists_isPullback_of_finitePresentation`, `Hom.exists_isPullback_over_noetherian_of_finitePresentation` | `AG/Limits/Noetherian/`, `AG/Limits/Descent.lean` | |
+| Flattening by blowups, domination of proper maps | 1.1, 1.2 | missing | module case only: `exists_isFiniteLocallyFree_supportedQuotient_blowup_fittingIdeal` | `AG/Modules/FittingIdeal/StrictTransform.lean` | avoided |
+| Abstract blowup squares | 1.1, 1.2, 2.1 | missing | | | unit D; `IsModification` requires density and is not a substitute |
+| Quasi-coherent cohomology, long exact sequence, Čech, localization, filtered colimits | 1.1, 2.2 | branch | `Scheme.Modules.Cohomology`, `cohomologyδ`, `subsingleton_cohomology_succ_of_isAffine`, `homologyCechComplexLinearEquiv`, `isLocalizedModule_cohomologyOnResLinear_basicOpen`, `isColimitMapCoconeCohomologyFunctor` | `AG/Cohomology/` | some files differ upstream |
+| Cohomology of an affine pushforward | 1.1, 2.2 | branch | `Hom.cohomologyPushforwardIsoOfIsAffineHom`, `cohomologyPushforwardBaseLinearEquivOfIsAffineHom` | `AG/Cohomology/PushforwardAcyclic/Affine.lean` | |
+| Flat base change | 2.2 | branch | `bijective_cohomologyBaseChange`, `cohomologyBaseChangeLinearEquiv` | `AG/Cohomology/FlatBaseChange.lean` | refactored upstream |
+| Finiteness of proper cohomology | 1.1, 2.1 | branch | `Scheme.Modules.finite_cohomology_of_isProper`, `finite_cohomology_trivial_of_isProper` | `AG/Cohomology/Proper/Basic.lean` | `Hom.finite_cohomology_preimageOverAffineOpen` is upstream only |
+| Serre vanishing for ample bundles | 1.2, 2.1 | branch | `InvertibleSheaf.eventually_subsingleton_cohomology_tensor_tensorPow_of_isAmple` | `AG/Cohomology/Ample.lean` | identical upstream |
+| Torsion bound for cohomology | 1.1 | branch | `Scheme.Modules.exists_pow_le_annihilator_cohomology` | `AG/Cohomology/Torsion.lean` | |
+| Graded modules over the Rees algebra, pro-zero towers | 1.1 | branch | `reesAlgebra.exists_forall_ge_piece_add_one_eq_grade_one_smul`, `ModuleTower.isProZero_of_range_transition_le_smul_top`, `limMap_bijective_of_exact_of_isProZero` | `RT/ReesAlgebra/GradedModule.lean`, `MC/Tower/ProZero.lean`, `MC/Tower/ProIsomorphism.lean` | pro-zero is levelwise, which suffices |
+| Rees algebra of an ideal sheaf, relative Spec | 1.1 | branch | `IdealSheafData.reesAlgebra`, `reesAlgebraPullbackHom`, `CommMon.isClosedImmersion_relativeSpecMap_of_epi`, `isPullback_relativeSpecPullbackFst` | `AG/IdealSheaf/ReesAlgebra/`, `AG/RelativeSpec/` | |
+| `⊕_n H^i(X, I^n O_X)` is finite over the Rees algebra | 1.1 | missing | | | EGA III 3.3.2; the single real gap for §1.1 |
+| Theorem on formal functions | none | missing | principal case: `existsUnique_cohomologyMapLinear_eq_of_isAdicComplete`; `completionToInfinitesimalFiberSections_injective` | `AG/Cohomology/ScalarQuotient.lean`, `AG/AdicThickeningSystem/` | avoided |
+| Grothendieck existence | none | missing | `CoherentFormalModule`, `spfEquivFGModuleCat` (affine) | `AG/AdicThickeningSystem/CoherentFormalModule/` | avoided; `Gluing.lean` is upstream only |
+| Lifting sections with obstruction in `H¹` | 1.2, 2.1 | branch | `IdealSheafData.surjective_pullbackSectionsLE_of_subsingleton_cohomology_one`, `tensorPushforwardSubschemeIso`, `shortExact_tensor_toPushforwardSubscheme` | `AG/IdealSheaf/TensorSequence.lean` | identical upstream |
+| Opens containing a closed fibre | 1.2 | branch | `eq_top_of_forall_pullback_fst_mem` | `AG/Scheme/JacobsonRadical.lean` | not needed by G4, which uses properness directly |
+| Lifting finite projective modules along complete ideals | 1.2 | branch | `TauCeti.exists_finite_projective_lift` | `TauCeti/Algebra/Module/Projective/Lift.lean` | not needed on the route below |
+| Blowups | 1.1, 1.2, 2.1 | branch | `IdealSheafData.blowup`, `isProper_blowupToBase_of_isLocallyNoetherian`, `isIso_blowupToBase_restrict_compl_support`, `isEffectiveCartier_comap_blowupToBase`, `isRelativelyAmple_comap_blowupToBase`, `IsRelativelyAmple.isAmple`, `isIntegral_blowup`, `isEffectiveCartier_comap_blowupToBase_mul_left` | `AG/Blowup/`, `AG/LineBundle/RelativelyAmple.lean` | |
+| Powers of an effective Cartier ideal | 1.2, 2.1 | branch | `IdealSheafData.isIso_sheafMul`, `LineBundleClass.mk_toInvertibleSheaf_pow` | `AG/EffectiveCartierDivisor/TensorProduct.lean` | |
+| Extension of bundles after a blowup | none | upstream only | `Compactification.exists_vectorBundleExtensionProperty_blowup` | `AG/Compactification/VectorBundle.lean` | template only |
+| Witt schemes | 2.2 | missing | `wittScheme` | | in neither branch nor upstream |
+| Comparison of fppf and v-cohomology | 2.2 | missing | | | ArcTopologyAndDescent §3.4a, abelian half |
+| Flat Amitsur exactness, Čech and Leray | 2.2 | branch | `TauCeti.Amitsur.exactAt_complex_succ`, `Module.FaithfullyFlat.exact_mk_one_lTensor_sub_mk_one` | `RT/Flat/Amitsur/`, `TauCeti/CategoryTheory/Sites/SheafCohomology/Cech/` | |
+
+### Corrections to the scouting reports
+
+- `Algebra.TensorProduct.perfectRing` exists on the branch. Tensor products of perfect rings were
+  reported missing.
+- `IsLimit.exists_pullback_map_eq_of_finiteLocallyFree` is on upstream main too. Only its
+  uniqueness companion, `exists_finiteProjective_model` and `OpenPair.lean` are branch-only.
+- `Module.Flat.exists_subalgebra_fg_of_finitePresentation`, `IsLimit.exists_flat_pullback_snd`,
+  `UniversallyClosed.valuativeCriterion_existence`, `moduleSpecΓPullbackFiniteLocallyFreeIso`,
+  `existsUnique_lift_classifyingMap_iff_ker_le`, `Hom.finite_cohomology_preimageOverAffineOpen`
+  and `Compactification/VectorBundle.lean` are upstream only. One report said that no unit of
+  the bundle-lifting route needs an upstream-only file; the affine lifting unit does.
+- `ModuleTower.IsProZero` is levelwise: each level is killed by some transition. A uniform shift
+  was claimed in one report. The levelwise form is what the Frobenius argument uses.
+- The lemma "an element r of a nonzero κ-algebra R with `r ⊗ 1 = 1 ⊗ r` lies in κ" needs no
+  perfectness of κ. It is faithfully flat descent along `κ → R`.
+- The merge base is two days old, but 2995 upstream commits are missing from the branch. Many
+  files cited as common differ between the two.
+
+### Critical path to §2.1
+
+Notation. `C_p` is the category of qcqs schemes with `p = 0`. `Perf : C_p ⥤ Scheme` is
+`X ↦ X.perfection p`. `Vect` is the pseudofunctor of finite locally free modules on schemes
+(unit V0), and `F_p = Perf.op.toPseudofunctor.comp Vect`, so `F_p(U) = Vect(U_perf)`. The
+target is `F_p.IsStack` for the v-topology on `C_p`; `gVect` follows by `core_isStack`, and
+`gPic` by the same proof for `invertiblePseudofunctor`.
+
+Units are listed in dependency order. *Now* means that every dependency is on the branch.
+
+**In progress elsewhere.** Do not restart these.
+
+- **0.1** Universal homeomorphisms of perfect schemes. The path uses
+  `IsUniversalHomeomorphism.bijective_of_perfectRing`: for A perfect, B reduced and
+  `Spec B → Spec A` a universal homeomorphism, `A → B` is bijective.
+- **B** The perfection is the limit of the Frobenius tower.
+- **A3** For a cofiltered limit of qcqs schemes with affine transition maps, every finite
+  locally free module on the limit is pulled back from a stage.
+- **§1.3 assembly** `colim_F Vect(U) ≃ Vect(U_perf)`. The path uses only A3 and B applied to the
+  Frobenius tower, with the Hom half already on the branch.
+
+**Stage 1: morphisms descend.**
+
+- **M1. The equalizer of a v-cover.** *Now.* Let `A → B` be a ring map with
+  `(algebraMap A B).IsVCover`, and let `E ⊆ B` be the A-subalgebra of all b with
+  `b ⊗ 1 = 1 ⊗ b` in `B ⊗[A] B`. Then `A → E` is integral, `Spec E → Spec A` is surjective, and
+  two ring maps from E to a field that agree on A are equal. So `Spec E → Spec A` is a
+  universal homeomorphism. No assumption on the characteristic. *Paper.* 350–500 lines.
+- **M2. Functions on perfect rings descend.** Let A be a perfect `𝔽_p`-algebra, B a reduced
+  A-algebra and `A → B` a v-cover. Then `A → B` is injective with image E, and for every finite
+  projective A-module P the sequence `0 → P → P ⊗ B → P ⊗ B ⊗ B` is exact. Needs M1 and 0.1.
+  80–120 lines. This is degree 0 of §2.3 for `n = 1`.
+- **S1. v-surjective families of schemes.** *Now.* A family `fᵢ : Xᵢ → Y` is *v-surjective* when
+  every `Spec V → Y`, V a valuation domain, lifts to some `Xᵢ` after an injective local map
+  `V → W` of valuation domains. Prove stability under base change, composition and refinement;
+  that `Spec.map φ` is v-surjective exactly when `φ.hom.IsVCover`; and that jointly surjective
+  families of flat maps, universally closed surjections, and finite jointly surjective families
+  of closed immersions are v-surjective. 250–350 lines.
+- **S2. The v-topology on `C_p`.** The precoverage of finite v-surjective families on `C_p`, its
+  stability under base change, pullbacks in `C_p`, and `Perf` preserving them
+  (`Scheme.isPullback_perfection`). Needs S1. 200–300 lines.
+- **S3. Reduction to affine covers.** A pseudofunctor on `C_p` that is a Zariski stack and
+  satisfies `IsPrestackFor`, respectively `IsStackFor`, for every `Spec B → Spec A` with
+  `A → B` a v-cover is a prestack, respectively a stack, for the v-topology. Needs S2; uses
+  `IsStackFor.comp`, `IsStackFor.of_pullback`, `IsStackFor.of_le'` and
+  `IsStack.of_precoverage_of_small`. 200–300 lines.
+- **V0. The pseudofunctor `Vect`.** *Now.* The object property of finite locally free modules in
+  `qcohPseudofunctor`, with its Zariski and fpqc stack instances. Copy the invertible case.
+  200–300 lines.
+- **C3. Descent restricted along a functor.** *Now.* Let `q : D ⥤ C` preserve the pullbacks of a
+  family f in D. If F has `IsPrestackFor`, respectively `IsStackFor`, for `q ∘ f`, then
+  `q.op.toPseudofunctor.comp F` has it for f. 200–300 lines.
+- **P1. Perfection of flat maps and of v-covers.** *Now.* For a flat map `A → B` of
+  `𝔽_p`-algebras, `ColimitPerfection A → ColimitPerfection B` is flat. For a v-cover it is a
+  v-cover. Deduce the statements for `f.perfection`. 150–200 lines.
+- **M3. `F_p` is a v-prestack.** Needs M2, S1–S3, V0, C3, P1. Translate `IsPrestackFor` for
+  `Spec B_perf → Spec A_perf` into M2 with `P = Hom(M, N)`. 300–400 lines.
+
+**Stage 2: effective descent for the generating covers.**
+
+- **C1. Square lemma.** *Now.* Let F be a J-prestack on a category with pullbacks, `j : Z → Y`
+  a monomorphism, `f : X → Y`, and `E = X ×_Y Z`. Suppose `{f, j}` is J-covering, and
+  `{X → X ×_Y X, E ×_Z E → X ×_Y X}` is J-covering. Then descent data for `{f, j}` are the
+  triples `(M, N, φ)` with `M ∈ F(X)`, `N ∈ F(Z)`, `φ : M|_E ≅ N|_E`. In particular, if every
+  triple is isomorphic to the restriction of an object of `F(Y)`, then `F.IsStackFor {f, j}`,
+  and conversely. 250–350 lines.
+- **C2. The essential image is local.** *Now.* Let F be a J-prestack, f a J-covering family of S,
+  D a descent datum for f, and `v` a J-covering family of S with `F.IsStackFor v`. If the
+  pullback of D along each `v a` is in the essential image of `toDescentData`, then so is D.
+  150–250 lines.
+- **D. Abstract blowup squares.** *Now.* The structure: a pullback square with `i : Z → Y` a
+  closed immersion, `f : X → Y` proper, and f an isomorphism over the complement of Z. Prove
+  base change, independence of the scheme structure on Z, surjectivity of `X ⊔ Z → Y`, that
+  `X → X ×_Y X` and `E ×_Z E → X ×_Y X` are jointly surjective closed immersions, and the
+  blowup instance. The perfected square is not an instance, since `f_perf` is not of finite
+  type. 150–200 lines.
+- **E1. fppf covers.** `F_p.IsStackFor` for finite flat, locally finitely presented, jointly
+  surjective families in `C_p`. Needs V0, C3, P1. 100–150 lines.
+- **E2. Nilimmersions and closed pairs.** `F_p.IsStackFor {T₀ → T}` for a surjective closed
+  immersion, whose perfection is an isomorphism; and `F_p.IsStackFor {T₁ → T, T₂ → T}` for
+  closed subschemes covering an affine T, by `RingHom.milnor_patching` on the perfections and
+  `DescentData.ofPair`. Needs V0, C3. 250–350 lines.
+- **G1. Frobenius factors through thickenings.** *Now.* Let X have `p = 0`, J an ideal sheaf and
+  `n ≤ p ^ e`. There is a unique `ρ : V(J ^ n) → V(J)` with
+  `ρ ≫ J.subschemeι = (J ^ n).subschemeι ≫ X.iterateFrobenius p hX e`. 60–100 lines.
+- **G2. Uniform vanishing.** *Now.* Let R be Noetherian, `X → Spec R` proper and J an effective
+  Cartier ideal sheaf on X with ample class. There is `n₀` such that for all `n ≥ n₀` and all
+  finite locally free G on X whose restriction to `V(J)` is free, `H¹(X, G ⊗ Jⁿ) = 0`. The
+  bound does not depend on G. *Paper.* 150–250 lines.
+- **G3. Isomorphism locus.** *Now.* For a map σ of finite locally free modules on X there is an
+  open W such that `g^*σ` is an isomorphism exactly when `g : T → X` has image in W.
+  100–180 lines.
+- **G4. Trivialization near the exceptional divisor.** In the setting of G2 with `J = I·O_X`
+  for an ideal I of R, let E be finite locally free on X with a trivialization φ of `E|_{V(J)}`.
+  Then for some e there are an open `U ⊆ Spec R` containing `V(I)` and a trivialization of
+  `Frob^{e,*}E` over the preimage of U that restricts to `Frob^{e,*}φ` on `V(J)`. Needs G1–G3
+  and `surjective_pullbackSectionsLE_of_subsingleton_cohomology_one`. *Paper.* 200–300 lines.
+- **G5. Blowup pairs.** For a Noetherian `𝔽_p`-algebra R and an ideal I,
+  `F_p.IsStackFor {Bl_I(Spec R) → Spec R, V(I) → Spec R}`. Needs G4, C1, C2, D, M3, A3, B and
+  the Zariski stack property. A triple `(E, N, φ)` is trivialized Zariski-locally near `V(I)`
+  by G4 after descending E and φ to a Frobenius stage; away from `V(I)` the cover has a section.
+  *Paper.* 300–400 lines.
+
+**Stage 3: finite type v-covers of Noetherian schemes.**
+
+- **T1. Finite type and flat over a valuation ring.** *Now.* A finitely generated algebra over a
+  valuation domain V that is torsion-free as a V-module is finitely presented (Stacks 053E).
+  *Paper*, by homogenizing the ideal and Nakayama in each degree. 250–350 lines.
+- **T2. Local fppf model.** Let A be a domain with fraction field K, B a finitely presented
+  A-algebra, and V a valuation subring of K containing A along which `A → B` lifts. Then there
+  are a finitely generated A-subalgebra `D ⊆ V`, an element `h ∈ D` that is a unit of V, a
+  faithfully flat finitely presented `D[1/h]`-algebra C, and an A-algebra map `B → C`. Needs T1
+  and `Module.Flat.exists_subalgebra_fg_of_finitePresentation` (upstream only). 200–300 lines.
+- **T3. Compactness of the valuation subrings.** *Now.* Let `A ⊆ K` be a subring of a field.
+  Suppose each valuation subring `V ⊇ A` comes with finite sets `F_V ⊆ V` and `G_V ⊆ Vˣ`. Then
+  finitely many `V₁, …, V_m` suffice: every valuation subring `V ⊇ A` contains some `F_{V_j}`
+  and has `G_{V_j} ⊆ Vˣ`. From `compactSpace_patchTopology`. 80–150 lines.
+- **T4. One blowup dominates finitely many fraction algebras.** *Now.* Let A be a domain,
+  `D_j = A[a_{j1}/b_j, …]` finitely many subalgebras of K, `h_j ∈ D_j`, and
+  `I = ∏_j (b_j, a_{j1}, …)`. On `Y = Bl_I(Spec A)` the loci
+  `Y_j = {y | D_j ⊆ O_{Y,y}, h_j ∈ O_{Y,y}ˣ}` are open and map to `Spec D_j[1/h_j]` over A. If
+  every valuation subring `V ⊇ A` has `D_j ⊆ V` and `h_j ∈ Vˣ` for some j, they cover Y.
+  *Paper.* 200–300 lines.
+- **T5. Refinement after one blowup.** Let A be a Noetherian domain and `A → B` a finite type
+  v-cover. There are a nonzero ideal I and a finite fppf covering family `W_j → Bl_I(Spec A)`
+  with A-morphisms `W_j → Spec B`. Needs T2–T4. 120–200 lines.
+- **T6. Noetherian dévissage.** For a Noetherian `𝔽_p`-algebra R and a finite type v-cover
+  `R → B`, `F_p.IsStackFor {Spec B → Spec R}`. Noetherian induction on the closed subschemes of
+  `Spec R`: pass to the reduction (E2), then to irreducible components (E2), then apply T5,
+  G5, E1, `IsStackFor.of_pullback` and `IsStackFor.of_le'`; the cover over `V(I)` is the
+  inductive case. Needs T5, E1, E2, G5, M3. State it for any pseudofunctor with these
+  properties. 250–350 lines.
+
+**Stage 4: passage to all v-covers.**
+
+- **L1. v-covers descend to a stage.** Let `A = colim Aᵢ` be filtered, `A₀ → B₀` finitely
+  presented, and `A → B₀ ⊗ A` a v-cover. Then `Aᵢ → B₀ ⊗ Aᵢ` is a v-cover for some i. Needs T2,
+  patch compactness, and `Spv A = lim Spv Aᵢ`. *Paper.* 300–450 lines.
+- **L2. Continuity.** Perfection commutes with cofiltered limits with affine transition maps,
+  and if a cover f is such a limit of covers `fᵢ`, F is a prestack, objects and morphisms of F
+  over the limits come from a stage, and F is effective for each `fᵢ`, then F is effective for
+  f. Needs A3, B. Reuse `PreDescentData.IsCocycleOver` from the A3 work, which brings the
+  cocycle law to a finite stage. 300–400 lines.
+- **L3. Assembly of §2.1.** An affine v-cover is a limit of finitely presented v-covers
+  (`exists_isLimit_spec_finitePresentation`), each a base change of a finite type v-cover of a
+  finitely generated `𝔽_p`-algebra (L1), where T6 applies. Then L2 twice and S3. 150–250 lines.
+
+The path totals roughly 6,000–8,000 lines.
+
+### Risks
+
+- **M3.** The translation between `IsPrestackFor` for `qcohPseudofunctor` and the module-level
+  equalizer has no reusable lemma. The fpqc proof is specific to flat covers.
+- **C1, C2.** Universe and `eqToHom` friction in `DescentData`; compare `CT/Pair.lean`.
+- **G4, G5.** The argument is new on paper. Its weak points are the identification of
+  `(Jⁿ).sheaf` with `tensorPow` of the invertible sheaf, and the bookkeeping of Frobenius stages
+  in G5. G5 depends on A3 for the non-affine scheme `Bl_I(Spec R)`.
+- **T1.** Needs graded pieces of `MvPolynomial` and freeness of finitely generated torsion-free
+  modules over a valuation ring (`Module.free_of_flat_of_isLocalRing` after flatness).
+- **T4.** Identifying the charts of `I.blowup` with the subrings `A[I/g]` of K may cost more
+  than estimated.
+- **T2.** Needs a base bump for `RT/Flat/Models.lean`, or a local reproof.
+- **L1.** The least standard argument on the path. It replaces Rydh's approximation theorem.
+- The refinement theorem T5 is weaker than BS17 Theorem 2.9 and than ArcTopologyAndDescent
+  §§1.3–1.4a as stated: it gives no finite inductive level and no criterion for general
+  abstract blowup squares. If those targets must be met literally, relative flattening is
+  needed and is a separate project.
+- Units S1–S3, T1–T6 and L1 prove special cases of targets owned by PrismaticCohomology §2.0a
+  and ArcTopologyAndDescent §§1.3, 1.6, 3.4a. Reconcile names and statements with those roadmaps
+  before opening pull requests.
+- Upstream docstrings name the Rees finiteness and formal functions as intended next steps.
+  Check upstream before starting the §1.1 units below.
+
+### Off the critical path
+
+- **§1.2 in general.** For an abstract blowup square in `C_p`, the equivalence
+  `F_p(Y) ≃ F_p(X) ×_{F_p(E)} F_p(Z)` follows from §2.1, D and the converse half of C1. About
+  200 lines after §2.1.
+- **§1.1.** Cheapest route, *paper*: for `f : X → Spec A` proper, A Noetherian, and
+  `K = I·O_X`, show that `⊕_n H^i(X, Kⁿ)` is finite over the Rees algebra of I, by properness of
+  the relative Spec of `⊕ Kⁿ` over `Spec` of the Rees algebra. Where f is an isomorphism off
+  `V(I)`, the towers `H^i(X, Kⁿ)` for `i > 0` and the kernel and cokernel of `Iⁿ → H⁰(X, Kⁿ)`
+  are then pro-zero, so a power of Frobenius kills them, and excision for `O` follows in the
+  Frobenius colimit. This uses no completion, flattening, blowup or formal functions. Units:
+  the Rees scheme is proper (100–180 lines), cohomology of countable direct sums (40–80), Rees
+  finiteness (180–320), pro-vanishing (100–180), Frobenius on cohomology and
+  `H^i(X_perf, O) = colim_F H^i(X, O)` (200–350), excision for bundles over affine and then
+  qcqs Y (200–300).
+- **§2.2.** Still needs Witt schemes, §1.1, the v-site (S1–S2) and the abelian comparison of
+  fppf and v-cohomology. The refinement theorem T5 and L1 are the geometric inputs of that
+  comparison. Only degree 0 for `n = 1` is supplied by the path above (M2).
