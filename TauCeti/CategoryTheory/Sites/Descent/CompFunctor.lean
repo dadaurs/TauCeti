@@ -291,9 +291,9 @@ noncomputable def compFunctor :
   obj E :=
     { obj := E.obj
       hom Z r i₁ i₂ g₁ g₂ hg₁ hg₂ := compHom E g₁ g₂ (hg₁.trans hg₂.symm)
-      pullHom_hom Z' Z g r r' hr i₁ i₂ g₁ g₂ hg₁ hg₂ gg₁ gg₂ hgg₁ hgg₂ :=
+      pullHom_hom Z' Z g r r' _ i₁ i₂ g₁ g₂ hg₁ hg₂ gg₁ gg₂ hgg₁ hgg₂ :=
         pullHom_compHom E g₁ g₂ _ g gg₁ gg₂ hgg₁ hgg₂
-      hom_self Z r i g hg := compHom_self E g
+      hom_self Z r i g _ := compHom_self E g
       hom_comp Z r i₁ i₂ i₃ g₁ g₂ g₃ hg₁ hg₂ hg₃ := compHom_comp E g₁ g₂ g₃ _ _ }
   map φ :=
     { hom := φ.hom
