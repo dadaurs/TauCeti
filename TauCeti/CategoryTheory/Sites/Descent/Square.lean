@@ -11,6 +11,42 @@ import TauCeti.CategoryTheory.Sites.Descent.DescentData
 
 /-!
 # Descent along a square with one monomorphic leg
+
+Let `F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat` be a prestack for a Grothendieck topology `J`, let
+`j : Z ⟶ Y` be a monomorphism and `f : X ⟶ Y` a morphism, with `E = X ×_Y Z` and projections
+`a : E ⟶ X` and `b : E ⟶ Z`. A *triple* consists of an object `M` of `F` over `X`, an object `N`
+over `Z` and an isomorphism `φ : a^* M ≅ b^* N`. Every descent datum for the pair `{f, j}` has an
+underlying triple, given by its two objects and its transition over `E`.
+
+This file shows that descent data for `{f, j}` are the same as triples, provided that
+`X ×_Y X` is covered by the arrows which equalise the two projections or lie over `Z`
+(`CategoryTheory.Sieve.eqOrFactorsThru`). For instance, this holds if the diagonal
+`X ⟶ X ×_Y X` and the morphism `E ×_Z E ⟶ X ×_Y X` generate a covering sieve. Contrary to
+`CategoryTheory.Pseudofunctor.DescentData.ofPair`, the morphism `f` need not be a monomorphism:
+the transition over `X ×_Y X` is glued, using the prestack condition, from the identity on the
+diagonal and from `φ` followed by its inverse over `Z`.
+
+The example to have in mind is an abstract blowup square, where `j` is a closed immersion and
+`f` is proper and an isomorphism away from `Z`.
+
+## Main definitions
+
+* `CategoryTheory.Sieve.eqOrFactorsThru`: the sieve on `P` of the arrows which equalise two maps
+  `p₁ p₂ : P ⟶ X`, or whose composite with `q : P ⟶ Y` factors through `j : Z ⟶ Y`.
+* `CategoryTheory.Pseudofunctor.DescentData.ofSquare`: the descent datum for `{f, j}` of a triple.
+* `CategoryTheory.Pseudofunctor.DescentData.isoOfSquare`: every descent datum for `{f, j}` is
+  isomorphic to the descent datum of its triple.
+
+## Main results
+
+* `CategoryTheory.Pseudofunctor.DescentData.comm_of_isPullback_of_square`: morphisms between the
+  objects of two descent data for `{f, j}` which are compatible with the transitions over `E` are
+  compatible with all transitions.
+* `CategoryTheory.Pseudofunctor.DescentData.essImage_toDescentData_of_square`: a descent datum
+  for `{f, j}` is effective if its triple is the restriction of an object over `Y`.
+* `CategoryTheory.Pseudofunctor.DescentData.isStackFor_pairArrows_iff_of_square`: if `{f, j}` is
+  covering, then `F` has effective descent for `{f, j}` if and only if every triple is the
+  restriction of an object over `Y`.
 -/
 
 public section
@@ -93,6 +129,21 @@ private lemma toOver_fromOver ⦃T : C⦄ (c : T ⟶ X) (z : T ⟶ Z) (h : c ≫
 private lemma fromOver_toOver ⦃T : C⦄ (c : T ⟶ X) (z : T ⟶ Z) (h : c ≫ f = z ≫ j) :
     fromOver H φ z c h ≫ toOver H φ c z h = 𝟙 _ := by
   rw [toOver, fromOver, ← pullHom_comp, Iso.inv_hom_id, pullHom_id_self]
+
+omit H in
+private lemma pullHom_congr_left ⦃X₁ X₂ : C⦄ ⦃M₁ : F.obj (.mk (op X₁))⦄
+    ⦃M₂ : F.obj (.mk (op X₂))⦄ ⦃T : C⦄ ⦃f₁ : T ⟶ X₁⦄ ⦃f₂ : T ⟶ X₂⦄
+    (x : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂)
+    (g : T ⟶ T) (hg : g = 𝟙 T) (h₁ : g ≫ f₁ = f₁) (h₂ : g ≫ f₂ = f₂) :
+    pullHom x g f₁ f₂ h₁ h₂ = x := by
+  subst hg
+  exact pullHom_id x
+
+private lemma toOver_self (h : a ≫ f = b ≫ j) : toOver H φ a b h = φ.hom :=
+  pullHom_congr_left φ.hom _ (by apply H.hom_ext <;> simp) _ _
+
+private lemma fromOver_self (h : a ≫ f = b ≫ j) : fromOver H φ b a h = φ.inv :=
+  pullHom_congr_left φ.inv _ (by apply H.hom_ext <;> simp) _ _
 
 private lemma pullHom_toOver ⦃T : C⦄ (c : T ⟶ X) (z : T ⟶ Z) (h : c ≫ f = z ≫ j) ⦃T' : C⦄
     (g : T' ⟶ T) (c' : T' ⟶ X) (z' : T' ⟶ Z) (hc : g ≫ c = c') (hz : g ≫ z = z')
@@ -307,6 +358,16 @@ noncomputable def ofSquare (M : F.obj (.mk (op X))) (N : F.obj (.mk (op Z)))
     · obtain rfl : c₁ = c₂ := (cancel_mono j).1 (h₁.trans h₂.symm)
       exact Category.id_comp _
 
+end Construction
+
+section Triple
+
+variable [Mono j] {p₁ p₂ : P ⟶ X} (hP : IsPullback p₁ p₂ f f)
+  {J : GrothendieckTopology C} [F.IsPrestack J]
+  (hR : Sieve.eqOrFactorsThru p₁ p₂ (p₁ ≫ f) j ∈ J P)
+  (M : F.obj (.mk (op X))) (N : F.obj (.mk (op Z)))
+  (φ : (F.map a.op.toLoc).toFunctor.obj M ≅ (F.map b.op.toLoc).toFunctor.obj N)
+
 /-- The object over `X` of the descent datum of a triple. -/
 @[simp]
 theorem ofSquare_obj_left : (ofSquare H hP hR M N φ).obj left = M := by rfl
@@ -320,54 +381,150 @@ isomorphism. -/
 @[simp]
 theorem ofSquare_hom_left_right (q : E ⟶ Y) (ha : a ≫ f = q) (hb : b ≫ j = q) :
     (ofSquare H hP hR M N φ).hom q (i₁ := left) (i₂ := right) a b ha hb =
-      eqToHom (congrArg (F.map a.op.toLoc).toFunctor.obj (ofSquare_obj_left H φ hP hR)) ≫
+      eqToHom (congrArg (F.map a.op.toLoc).toFunctor.obj (ofSquare_obj_left H hP hR M N φ)) ≫
         φ.hom ≫ eqToHom (congrArg (F.map b.op.toLoc).toFunctor.obj
-          (ofSquare_obj_right H φ hP hR).symm) := by
-  have hl : eqToHom (congrArg (F.map a.op.toLoc).toFunctor.obj (ofSquare_obj_left H φ hP hR)) =
-      𝟙 ((F.map a.op.toLoc).toFunctor.obj M) := by rfl
+          (ofSquare_obj_right H hP hR M N φ).symm) := by
+  -- Both object equalities are reflexive inside the definition of `ofSquare`.
+  have hl : eqToHom (congrArg (F.map a.op.toLoc).toFunctor.obj
+      (ofSquare_obj_left H hP hR M N φ)) = 𝟙 ((F.map a.op.toLoc).toFunctor.obj M) := by rfl
   have hr : eqToHom (congrArg (F.map b.op.toLoc).toFunctor.obj
-      (ofSquare_obj_right H φ hP hR).symm) = 𝟙 ((F.map b.op.toLoc).toFunctor.obj N) := by rfl
-  rw [hl, hr, Category.id_comp, Category.comp_id]
-  have e : H.lift a b (ha.trans hb.symm) = 𝟙 E := by apply H.hom_ext <;> simp
-  change pullHom φ.hom (H.lift a b (ha.trans hb.symm)) a b _ _ = φ.hom
-  rw [← pullHom_id φ.hom]
-  congr 1
+      (ofSquare_obj_right H hP hR M N φ).symm) = 𝟙 ((F.map b.op.toLoc).toFunctor.obj N) := by rfl
+  rw [hl, hr]
+  exact (toOver_self H φ (ha.trans hb.symm)).trans
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
+
+/-- The bundled transition of the descent datum of a triple from `X` to `Z`, over `E`, is the
+given isomorphism. -/
+@[simp]
+theorem ofSquare_iso_left_right (q : E ⟶ Y) (ha : a ≫ f = q) (hb : b ≫ j = q) :
+    (ofSquare H hP hR M N φ).iso q (i₁ := left) (i₂ := right) a b ha hb =
+      eqToIso (congrArg (F.map a.op.toLoc).toFunctor.obj (ofSquare_obj_left H hP hR M N φ)) ≪≫
+        φ ≪≫ eqToIso (congrArg (F.map b.op.toLoc).toFunctor.obj
+          (ofSquare_obj_right H hP hR M N φ).symm) :=
+  Iso.ext (ofSquare_hom_left_right H hP hR M N φ q ha hb)
 
 /-- The transition of the descent datum of a triple from `Z` to `X`, over `E`, is the inverse
 of the given isomorphism. -/
 @[simp]
 theorem ofSquare_hom_right_left (q : E ⟶ Y) (ha : a ≫ f = q) (hb : b ≫ j = q) :
     (ofSquare H hP hR M N φ).hom q (i₁ := right) (i₂ := left) b a hb ha =
-      eqToHom (congrArg (F.map b.op.toLoc).toFunctor.obj (ofSquare_obj_right H φ hP hR)) ≫
+      eqToHom (congrArg (F.map b.op.toLoc).toFunctor.obj (ofSquare_obj_right H hP hR M N φ)) ≫
         φ.inv ≫ eqToHom (congrArg (F.map a.op.toLoc).toFunctor.obj
-          (ofSquare_obj_left H φ hP hR).symm) := by
-  rw [← (ofSquare H hP hR M N φ).iso_inv q (i₁ := left) (i₂ := right) a b ha hb,
-    IsIso.inv_eq_of_hom_inv_id]
-  rw [iso_hom, ofSquare_hom_left_right]
-  simp
+          (ofSquare_obj_left H hP hR M N φ).symm) := by
+  have hl : eqToHom (congrArg (F.map a.op.toLoc).toFunctor.obj
+      (ofSquare_obj_left H hP hR M N φ).symm) = 𝟙 ((F.map a.op.toLoc).toFunctor.obj M) := by rfl
+  have hr : eqToHom (congrArg (F.map b.op.toLoc).toFunctor.obj
+      (ofSquare_obj_right H hP hR M N φ)) = 𝟙 ((F.map b.op.toLoc).toFunctor.obj N) := by rfl
+  rw [hl, hr]
+  exact (fromOver_self H φ (ha.trans hb.symm)).trans
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
 
-end Construction
+/-- The bundled transition of the descent datum of a triple from `Z` to `X`, over `E`, is the
+inverse of the given isomorphism. -/
+@[simp]
+theorem ofSquare_iso_right_left (q : E ⟶ Y) (ha : a ≫ f = q) (hb : b ≫ j = q) :
+    (ofSquare H hP hR M N φ).iso q (i₁ := right) (i₂ := left) b a hb ha =
+      eqToIso (congrArg (F.map b.op.toLoc).toFunctor.obj (ofSquare_obj_right H hP hR M N φ)) ≪≫
+        φ.symm ≪≫ eqToIso (congrArg (F.map a.op.toLoc).toFunctor.obj
+          (ofSquare_obj_left H hP hR M N φ).symm) :=
+  Iso.ext (ofSquare_hom_right_left H hP hR M N φ q ha hb)
+
+end Triple
+
+section Family
+
+variable {ι : Type*} {S : C} {U : ι → C} {u : ∀ i, U i ⟶ S} {D D' : F.DescentData u}
+  (s : ∀ i, D.obj i ⟶ D'.obj i)
+
+/-- Component morphisms commute with the transitions between equal maps. -/
+private lemma comm_of_eq ⦃T : C⦄ (q : T ⟶ S) ⦃i : ι⦄ (c d : T ⟶ U i) (hc : c ≫ u i = q)
+    (hd : d ≫ u i = q) (h : c = d) :
+    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s i) := by
+  subst h
+  rw [D'.hom_self q c hc, D.hom_self q c hc, Category.comp_id, Category.id_comp]
+
+/-- If component morphisms commute with the transition from `c` to `d`, they commute with the
+transition from `d` to `c`. -/
+private lemma comm_symm ⦃T : C⦄ (q : T ⟶ S) ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
+    (hc : c ≫ u i = q) (hd : d ≫ u k = q)
+    (h : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k)) :
+    (F.map d.op.toLoc).toFunctor.map (s k) ≫ D'.hom q d c hd hc =
+      D.hom q d c hd hc ≫ (F.map c.op.toLoc).toFunctor.map (s i) := by
+  rw [← cancel_epi (D.hom q c d hc hd), ← Category.assoc, ← h, Category.assoc, D'.hom_comp,
+    D'.hom_self q c hc, D.hom_comp_assoc, D.hom_self q c hc, Category.comp_id, Category.id_comp]
+
+/-- If component morphisms commute with the transitions from `c` to `d` and from `d` to `e`,
+they commute with the transition from `c` to `e`. -/
+private lemma comm_trans ⦃T : C⦄ (q : T ⟶ S) ⦃i k l : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
+    (e : T ⟶ U l) (hc : c ≫ u i = q) (hd : d ≫ u k = q) (he : e ≫ u l = q)
+    (h₁ : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k))
+    (h₂ : (F.map d.op.toLoc).toFunctor.map (s k) ≫ D'.hom q d e hd he =
+      D.hom q d e hd he ≫ (F.map e.op.toLoc).toFunctor.map (s l)) :
+    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c e hc he =
+      D.hom q c e hc he ≫ (F.map e.op.toLoc).toFunctor.map (s l) := by
+  rw [← D'.hom_comp q c d e hc hd he, ← D.hom_comp q c d e hc hd he, ← Category.assoc, h₁,
+    Category.assoc, h₂, Category.assoc]
+
+/-- A commutative square of local morphisms pulls back to a commutative square. -/
+private lemma map_comp_pullHom {X₁ X₂ T : C} {M₁ M₁' : F.obj (.mk (op X₁))}
+    {M₂ M₂' : F.obj (.mk (op X₂))} {f₁ : T ⟶ X₁} {f₂ : T ⟶ X₂}
+    {x : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂}
+    {x' : (F.map f₁.op.toLoc).toFunctor.obj M₁' ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂'}
+    {m₁ : M₁ ⟶ M₁'} {m₂ : M₂ ⟶ M₂'}
+    (h : (F.map f₁.op.toLoc).toFunctor.map m₁ ≫ x' = x ≫ (F.map f₂.op.toLoc).toFunctor.map m₂)
+    {T' : C} (g : T' ⟶ T) (gf₁ : T' ⟶ X₁) (gf₂ : T' ⟶ X₂) (h₁ : g ≫ f₁ = gf₁)
+    (h₂ : g ≫ f₂ = gf₂) :
+    (F.map gf₁.op.toLoc).toFunctor.map m₁ ≫ pullHom x' g gf₁ gf₂ h₁ h₂ =
+      pullHom x g gf₁ gf₂ h₁ h₂ ≫ (F.map gf₂.op.toLoc).toFunctor.map m₂ := by
+  rw [← pullHom_map m₁ f₁ g gf₁ h₁, ← pullHom_map m₂ f₂ g gf₂ h₂, ← pullHom_comp,
+    ← pullHom_comp, h]
+
+/-- If component morphisms commute with the transition from `c` to `d`, they commute with the
+transition between the composites of `c` and `d` with any morphism. -/
+private lemma comm_of_comp ⦃T : C⦄ (q : T ⟶ S) ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
+    (hc : c ≫ u i = q) (hd : d ≫ u k = q)
+    (h : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k))
+    ⦃T' : C⦄ (g : T' ⟶ T) (q' : T' ⟶ S) (c' : T' ⟶ U i) (d' : T' ⟶ U k) (hgc : g ≫ c = c')
+    (hgd : g ≫ d = d') (hc' : c' ≫ u i = q') (hd' : d' ≫ u k = q') :
+    (F.map c'.op.toLoc).toFunctor.map (s i) ≫ D'.hom q' c' d' hc' hd' =
+      D.hom q' c' d' hc' hd' ≫ (F.map d'.op.toLoc).toFunctor.map (s k) := by
+  have hq : g ≫ q = q' := by rw [← hc', ← hgc, Category.assoc, hc]
+  rw [← D'.pullHom_hom g q q' hq c d hc hd c' d' hgc hgd,
+    ← D.pullHom_hom g q q' hq c d hc hd c' d' hgc hgd]
+  exact map_comp_pullHom h g c' d' hgc hgd
+
+/-- In a prestack, component morphisms commute with the transition from `c` to `d` if they do so
+after composition with the members of a covering sieve. -/
+private lemma comm_of_mem {J : GrothendieckTopology C} [F.IsPrestack J] ⦃T : C⦄ (q : T ⟶ S)
+    ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k) (hc : c ≫ u i = q) (hd : d ≫ u k = q) {R : Sieve T}
+    (hR : R ∈ J T)
+    (h : ∀ ⦃T' : C⦄ (g : T' ⟶ T), R g →
+      (F.map (g ≫ c).op.toLoc).toFunctor.map (s i) ≫
+          D'.hom (g ≫ q) (g ≫ c) (g ≫ d) (by rw [Category.assoc, hc])
+            (by rw [Category.assoc, hd]) =
+        D.hom (g ≫ q) (g ≫ c) (g ≫ d) (by rw [Category.assoc, hc])
+            (by rw [Category.assoc, hd]) ≫
+          (F.map (g ≫ d).op.toLoc).toFunctor.map (s k)) :
+    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k) := by
+  refine IsPrestack.pullHom_ext hR fun T' g hg ↦ ?_
+  rw [pullHom_comp _ _ g (g ≫ c) (g ≫ c) (g ≫ d) rfl rfl rfl,
+    pullHom_comp _ _ g (g ≫ c) (g ≫ d) (g ≫ d) rfl rfl rfl, pullHom_map, pullHom_map,
+    D'.pullHom_hom g q (g ≫ q) rfl c d hc hd (g ≫ c) (g ≫ d) rfl rfl,
+    D.pullHom_hom g q (g ≫ q) rfl c d hc hd (g ≫ c) (g ≫ d) rfl rfl]
+  exact h g hg
+
+end Family
 
 section Comparison
 
 variable [Mono j] {p₁ p₂ : P ⟶ X} (hP : IsPullback p₁ p₂ f f)
   {J : GrothendieckTopology C} [F.IsPrestack J]
   (hR : Sieve.eqOrFactorsThru p₁ p₂ (p₁ ≫ f) j ∈ J P)
-
-omit [Mono j] in
-/-- A commutative square of local morphisms pulls back to a commutative square. -/
-private lemma map_comp_pullHom {X₁ X₂ T : C} {M₁ M₁' : F.obj (.mk (op X₁))}
-    {M₂ M₂' : F.obj (.mk (op X₂))} {f₁ : T ⟶ X₁} {f₂ : T ⟶ X₂}
-    {x : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂}
-    {x' : (F.map f₁.op.toLoc).toFunctor.obj M₁' ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂'}
-    {u : M₁ ⟶ M₁'} {v : M₂ ⟶ M₂'}
-    (h : (F.map f₁.op.toLoc).toFunctor.map u ≫ x' = x ≫ (F.map f₂.op.toLoc).toFunctor.map v)
-    {T' : C} (g : T' ⟶ T) (gf₁ : T' ⟶ X₁) (gf₂ : T' ⟶ X₂) (h₁ : g ≫ f₁ = gf₁)
-    (h₂ : g ≫ f₂ = gf₂) :
-    (F.map gf₁.op.toLoc).toFunctor.map u ≫ pullHom x' g gf₁ gf₂ h₁ h₂ =
-      pullHom x g gf₁ gf₂ h₁ h₂ ≫ (F.map gf₂.op.toLoc).toFunctor.map v := by
-  rw [← pullHom_map u f₁ g gf₁ h₁, ← pullHom_map v f₂ g gf₂ h₂, ← pullHom_comp, ← pullHom_comp,
-    h]
 
 include H hP hR in
 /-- Morphisms between the objects of two descent data for `{f, j}` which commute with the
@@ -384,55 +541,118 @@ theorem comm_of_isPullback_of_square {D D' : F.DescentData (pairArrows f j)}
       (hc : c ≫ pairArrows f j i = q) (hd : d ≫ pairArrows f j k = q),
       (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
         D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k) := by
-  have hLR : ∀ ⦃T : C⦄ (q : T ⟶ Y) (c : T ⟶ X) (d : T ⟶ Z) (hc : c ≫ f = q) (hd : d ≫ j = q),
+  -- The transitions from `X` to `Z` are pullbacks of the transition over `E`.
+  have hLR ⦃T : C⦄ (q : T ⟶ Y) (c : T ⟶ X) (d : T ⟶ Z) (hc : c ≫ f = q) (hd : d ≫ j = q) :
       (F.map c.op.toLoc).toFunctor.map (s left) ≫
           D'.hom q (i₁ := left) (i₂ := right) c d hc hd =
         D.hom q (i₁ := left) (i₂ := right) c d hc hd ≫
-          (F.map d.op.toLoc).toFunctor.map (s right) := by
-    intro T q c d hc hd
-    have e : H.lift c d (hc.trans hd.symm) ≫ a ≫ f = q := by rw [H.lift_fst_assoc, hc]
-    rw [← D'.pullHom_hom (H.lift c d (hc.trans hd.symm)) (a ≫ f) q e (i₁ := left) (i₂ := right)
-        a b rfl H.w.symm c d (H.lift_fst ..) (H.lift_snd ..),
-      ← D.pullHom_hom (H.lift c d (hc.trans hd.symm)) (a ≫ f) q e (i₁ := left) (i₂ := right)
-        a b rfl H.w.symm c d (H.lift_fst ..) (H.lift_snd ..)]
-    exact map_comp_pullHom hs _ _ _ _ _
-  have hRL : ∀ ⦃T : C⦄ (q : T ⟶ Y) (d : T ⟶ Z) (c : T ⟶ X) (hd : d ≫ j = q) (hc : c ≫ f = q),
-      (F.map d.op.toLoc).toFunctor.map (s right) ≫
-          D'.hom q (i₁ := right) (i₂ := left) d c hd hc =
-        D.hom q (i₁ := right) (i₂ := left) d c hd hc ≫
-          (F.map c.op.toLoc).toFunctor.map (s left) := by
-    intro T q d c hd hc
-    rw [← cancel_epi (D.hom q (i₁ := left) (i₂ := right) c d hc hd), ← Category.assoc,
-      ← hLR q c d hc hd, Category.assoc, D'.hom_comp, D'.hom_self q _ hc, D.hom_comp_assoc,
-      D.hom_self q _ hc, Category.comp_id, Category.id_comp]
-  have hLL : ∀ ⦃T : C⦄ (q : T ⟶ Y) (c d : T ⟶ X) (hc : c ≫ f = q) (hd : d ≫ f = q),
-      (c = d ∨ ∃ z : T ⟶ Z, z ≫ j = q) →
+          (F.map d.op.toLoc).toFunctor.map (s right) :=
+    comm_of_comp s (a ≫ f) (i := left) (k := right) a b rfl H.w.symm hs
+      (H.lift c d (hc.trans hd.symm)) q c d (H.lift_fst ..) (H.lift_snd ..) hc hd
+  -- Locally on `X ×_Y X`, the two maps to `X` are equal or lie over `Z`.
+  have hLL ⦃T : C⦄ (q : T ⟶ Y) (c d : T ⟶ X) (hc : c ≫ f = q) (hd : d ≫ f = q) :
       (F.map c.op.toLoc).toFunctor.map (s left) ≫
           D'.hom q (i₁ := left) (i₂ := left) c d hc hd =
         D.hom q (i₁ := left) (i₂ := left) c d hc hd ≫
           (F.map d.op.toLoc).toFunctor.map (s left) := by
-    intro T q c d hc hd h
-    obtain rfl | ⟨z, hz⟩ := h
-    · rw [D'.hom_self q _ hc, D.hom_self q _ hc, Category.comp_id, Category.id_comp]
-    · rw [← D'.hom_comp q (i₁ := left) (i₂ := right) (i₃ := left) c z d hc hz hd,
-        ← D.hom_comp q (i₁ := left) (i₂ := right) (i₃ := left) c z d hc hz hd, ← Category.assoc,
-        hLR q c z hc hz, Category.assoc, hRL q z d hz hd, Category.assoc]
+    refine comm_of_mem s q (i := left) (k := left) c d hc hd
+      (J.pullback_stable (hP.lift c d (hc.trans hd.symm)) hR) fun T' g hg ↦ ?_
+    obtain h | ⟨z, hz⟩ := hg
+    · exact comm_of_eq s (g ≫ q) (i := left) (g ≫ c) (g ≫ d) _ _ (by simpa using h)
+    · have hz' : z ≫ j = g ≫ q := by simpa [hc] using hz
+      exact comm_trans s (g ≫ q) (i := left) (k := right) (l := left) (g ≫ c) z (g ≫ d) _ hz' _
+        (hLR (g ≫ q) (g ≫ c) z _ hz')
+        (comm_symm s (g ≫ q) (i := left) (k := right) (g ≫ d) z _ hz'
+          (hLR (g ≫ q) (g ≫ d) z _ hz'))
   intro T q i k c d hc hd
   cases i <;> cases k
-  · refine IsPrestack.pullHom_ext (J.pullback_stable (hP.lift c d (hc.trans hd.symm)) hR)
-      fun T' g hg ↦ ?_
-    rw [pullHom_comp _ _ g (g ≫ c) (g ≫ c) (g ≫ d) rfl rfl rfl,
-      pullHom_comp _ _ g (g ≫ c) (g ≫ d) (g ≫ d) rfl rfl rfl, pullHom_map, pullHom_map,
-      D'.pullHom_hom g q (g ≫ q) rfl c d hc hd (g ≫ c) (g ≫ d) rfl rfl,
-      D.pullHom_hom g q (g ≫ q) rfl c d hc hd (g ≫ c) (g ≫ d) rfl rfl]
-    refine hLL (g ≫ q) (g ≫ c) (g ≫ d) _ _ ?_
-    obtain h | ⟨z, hz⟩ := hg
-    · exact Or.inl (by simpa using h)
-    · exact Or.inr ⟨z, by simpa [hc] using hz⟩
+  · exact hLL q c d hc hd
   · exact hLR q c d hc hd
-  · exact hRL q c d hc hd
-  · obtain rfl : c = d := (cancel_mono j).1 (hc.trans hd.symm)
-    rw [D'.hom_self q _ hc, D.hom_self q _ hc, Category.comp_id, Category.id_comp]
+  · exact comm_symm s q (i := left) (k := right) d c hd hc (hLR q d c hd hc)
+  · exact comm_of_eq s q (i := right) c d hc hd ((cancel_mono j).1 (hc.trans hd.symm))
+
+/-- Every descent datum for `{f, j}` is isomorphic to the descent datum of its triple. -/
+noncomputable def isoOfSquare (D : F.DescentData (pairArrows f j)) :
+    D ≅ ofSquare H hP hR (D.obj left) (D.obj right)
+      (D.iso (a ≫ f) (i₁ := left) (i₂ := right) a b rfl H.w.symm) :=
+  isoMk (fun | left => Iso.refl _ | right => Iso.refl _)
+    (comm_of_isPullback_of_square H hP hR _
+      ((congrArg₂ (· ≫ ·) (Functor.map_id _ _) (toOver_self H _ H.w)).trans
+        ((Category.id_comp _).trans ((Category.comp_id _).symm.trans
+          (congrArg (_ ≫ ·) (Functor.map_id _ _).symm)))))
+
+/-- The component over `X` of the isomorphism between a descent datum and the descent datum of
+its triple is the identity. -/
+@[simp]
+theorem isoOfSquare_hom_hom_left (D : F.DescentData (pairArrows f j)) :
+    (isoOfSquare H hP hR D).hom.hom left = eqToHom (ofSquare_obj_left H hP hR _ _ _).symm := by
+  rfl
+
+/-- The component over `Z` of the isomorphism between a descent datum and the descent datum of
+its triple is the identity. -/
+@[simp]
+theorem isoOfSquare_hom_hom_right (D : F.DescentData (pairArrows f j)) :
+    (isoOfSquare H hP hR D).hom.hom right = eqToHom (ofSquare_obj_right H hP hR _ _ _).symm := by
+  rfl
+
+include H hP hR in
+/-- A descent datum `D` for `{f, j}` is effective as soon as its triple is the restriction of an
+object `Q` over `Y`: it suffices to give isomorphisms from the pullbacks of `Q` to the objects of
+`D` over `X` and over `Z` which, over `E = X ×_Y Z`, are compatible with the transition of `D` and
+the canonical isomorphism between the two pullbacks of `Q`. -/
+theorem essImage_toDescentData_of_square (D : F.DescentData (pairArrows f j))
+    (Q : F.obj (.mk (op Y))) (α : (F.map f.op.toLoc).toFunctor.obj Q ≅ D.obj left)
+    (β : (F.map j.op.toLoc).toFunctor.obj Q ≅ D.obj right) (q : E ⟶ Y) (ha : a ≫ f = q)
+    (hb : b ≫ j = q)
+    (h : (F.map a.op.toLoc).toFunctor.map α.hom ≫
+        D.hom q (i₁ := left) (i₂ := right) a b ha hb =
+      (F.mapComp' f.op.toLoc a.op.toLoc q.op.toLoc (by rw [← ha]; rfl)).inv.toNatTrans.app Q ≫
+        (F.mapComp' j.op.toLoc b.op.toLoc q.op.toLoc (by rw [← hb]; rfl)).hom.toNatTrans.app Q ≫
+          (F.map b.op.toLoc).toFunctor.map β.hom) :
+    (F.toDescentData (pairArrows f j)).essImage D := by
+  subst ha
+  let e : ∀ i, ((F.toDescentData (pairArrows f j)).obj Q).obj i ≅ D.obj i
+    | left => α
+    | right => β
+  exact ⟨Q, ⟨isoMk e (comm_of_isPullback_of_square H hP hR (fun i ↦ (e i).hom)
+    (h.trans (Category.assoc _ _ _).symm))⟩⟩
+
+include hP hR in
+/-- The square lemma. Let `F` be a prestack, `j : Z ⟶ Y` a monomorphism and `f : X ⟶ Y`, with
+`E = X ×_Y Z`. Assume that `{f, j}` is covering and that `X ×_Y X` is covered by the arrows which
+equalise the two projections or lie over `Z`. Then `F` has effective descent for `{f, j}` if and
+only if every triple `(M, N, φ)`, consisting of an object `M` over `X`, an object `N` over `Z`
+and an isomorphism `φ` between their pullbacks to `E`, is the restriction of an object `Q` over
+`Y`: there are isomorphisms `α : f^* Q ≅ M` and `β : j^* Q ≅ N` which over `E` are compatible
+with `φ` and the canonical isomorphism between the two pullbacks of `Q`. -/
+theorem isStackFor_pairArrows_iff_of_square
+    (hfj : Sieve.ofArrows _ (pairArrows f j) ∈ J Y) :
+    F.IsStackFor (Presieve.ofArrows _ (pairArrows f j)) ↔
+      ∀ (M : F.obj (.mk (op X))) (N : F.obj (.mk (op Z)))
+        (φ : (F.map a.op.toLoc).toFunctor.obj M ≅ (F.map b.op.toLoc).toFunctor.obj N),
+        ∃ (Q : F.obj (.mk (op Y))) (α : (F.map f.op.toLoc).toFunctor.obj Q ≅ M)
+          (β : (F.map j.op.toLoc).toFunctor.obj Q ≅ N),
+          (F.map a.op.toLoc).toFunctor.map α.hom ≫ φ.hom =
+            (F.mapComp' f.op.toLoc a.op.toLoc (a ≫ f).op.toLoc).inv.toNatTrans.app Q ≫
+              (F.mapComp' j.op.toLoc b.op.toLoc (a ≫ f).op.toLoc
+                (by rw [H.w]; rfl)).hom.toNatTrans.app Q ≫
+                (F.map b.op.toLoc).toFunctor.map β.hom := by
+  rw [isStackFor_ofArrows_iff]
+  refine ⟨fun hF M N φ ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨Q, ⟨e⟩⟩ := hF.essSurj.mem_essImage (ofSquare H hP hR M N φ)
+    exact ⟨Q, isoApp e left, isoApp e right,
+      ((congrArg (_ ≫ ·) (toOver_self H φ H.w)).symm.trans
+        (isoApp_hom_comm e (a ≫ f) (i₁ := left) (i₂ := right) a b rfl H.w.symm)).trans
+        (Category.assoc _ _ _)⟩
+  · obtain ⟨hff⟩ := (F.isPrestackFor_ofArrows_iff (pairArrows f j)).1
+      ((F.IsPrestackFor_generate_iff _).1 (F.isPrestackFor' _ hfj))
+    have := hff.full
+    have := hff.faithful
+    have : (F.toDescentData (pairArrows f j)).EssSurj := ⟨fun D ↦ by
+      obtain ⟨Q, α, β, hQ⟩ := h (D.obj left) (D.obj right)
+        (D.iso (a ≫ f) (i₁ := left) (i₂ := right) a b rfl H.w.symm)
+      exact essImage_toDescentData_of_square H hP hR D Q α β (a ≫ f) rfl H.w.symm hQ⟩
+    exact { }
 
 end Comparison
 
