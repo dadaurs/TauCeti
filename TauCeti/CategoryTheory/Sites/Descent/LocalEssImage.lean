@@ -79,37 +79,38 @@ variable (w : ∀ a j, p a j ≫ f (α a j) = g a j ≫ v a) (D : F.DescentData 
   (P : ∀ a, F.obj (.mk (op (V a))))
   (e : ∀ a, (F.toDescentData (g a)).obj (P a) ≅ (pullFunctor F (w a)).obj D)
 
+/-- The component at `j` of the trivialization `e a`, as an isomorphism from the pullback of `P a`
+to the pullback of `D.obj (α a j)` to `W a j`. -/
+private def triv (a : κ) (j : ι' a) :
+    (F.map (g a j).op.toLoc).toFunctor.obj (P a) ≅
+      (F.map (p a j).op.toLoc).toFunctor.obj (D.obj (α a j)) :=
+  isoApp (e a) j
+
 /-- The component at `j` of the trivialization `e a`, pulled back along `c : Z ⟶ W a j`: a
 morphism from the pullback of `P a` to the pullback of `D.obj (α a j)`. -/
 private def fwd {a : κ} {j : ι' a} {Z : C} (c : Z ⟶ W a j) (z : Z ⟶ V a) (x : Z ⟶ X (α a j))
     (hz : c ≫ g a j = z) (hx : c ≫ p a j = x) :
     (F.map z.op.toLoc).toFunctor.obj (P a) ⟶ (F.map x.op.toLoc).toFunctor.obj (D.obj (α a j)) :=
-  pullHom (F := F) (M₁ := P a) (M₂ := D.obj (α a j)) (f₁ := g a j) (f₂ := p a j)
-    ((e a).hom.hom j) c z x hz hx
+  pullHom (triv w D P e a j).hom c z x hz hx
 
 /-- The component at `j` of the inverse of the trivialization `e a`, pulled back along
 `c : Z ⟶ W a j`. -/
 private def bwd {a : κ} {j : ι' a} {Z : C} (c : Z ⟶ W a j) (z : Z ⟶ V a) (x : Z ⟶ X (α a j))
     (hz : c ≫ g a j = z) (hx : c ≫ p a j = x) :
     (F.map x.op.toLoc).toFunctor.obj (D.obj (α a j)) ⟶ (F.map z.op.toLoc).toFunctor.obj (P a) :=
-  pullHom (F := F) (M₁ := D.obj (α a j)) (M₂ := P a) (f₁ := p a j) (f₂ := g a j)
-    ((e a).inv.hom j) c x z hx hz
+  pullHom (triv w D P e a j).inv c x z hx hz
 
 @[reassoc]
 private lemma fwd_bwd {a : κ} {j : ι' a} {Z : C} (c : Z ⟶ W a j) (z : Z ⟶ V a)
     (x : Z ⟶ X (α a j)) (hz : c ≫ g a j = z) (hx : c ≫ p a j = x) :
     fwd w D P e c z x hz hx ≫ bwd w D P e c z x hz hx = 𝟙 _ := by
-  rw [fwd, bwd, ← pullHom_comp]
-  exact (congrArg (fun φ ↦ pullHom φ c z z hz hz) (isoApp (e a) j).hom_inv_id).trans
-    (pullHom_id_self (g a j) c z hz)
+  rw [fwd, bwd, ← pullHom_comp, Iso.hom_inv_id, pullHom_id_self]
 
 @[reassoc]
 private lemma bwd_fwd {a : κ} {j : ι' a} {Z : C} (c : Z ⟶ W a j) (z : Z ⟶ V a)
     (x : Z ⟶ X (α a j)) (hz : c ≫ g a j = z) (hx : c ≫ p a j = x) :
     bwd w D P e c z x hz hx ≫ fwd w D P e c z x hz hx = 𝟙 _ := by
-  rw [fwd, bwd, ← pullHom_comp]
-  exact (congrArg (fun φ ↦ pullHom φ c x x hx hx) (isoApp (e a) j).inv_hom_id).trans
-    (pullHom_id_self (p a j) c x hx)
+  rw [fwd, bwd, ← pullHom_comp, Iso.inv_hom_id, pullHom_id_self]
 
 private lemma pullHom_fwd {a : κ} {j : ι' a} {Z : C} (c : Z ⟶ W a j) (z : Z ⟶ V a)
     (x : Z ⟶ X (α a j)) (hz : c ≫ g a j = z) (hx : c ≫ p a j = x) {Z' : C} (r : Z' ⟶ Z)
@@ -131,6 +132,25 @@ private lemma pullHom_bwd {a : κ} {j : ι' a} {Z : C} (c : Z ⟶ W a j) (z : Z 
   subst hc'
   exact pullHom_pullHom _ _ _ _ _ _ _
 
+/-- The compatibility of the components of the trivialization `e a` with the gluing morphisms of
+`D`, over an object mapping to `W a j` and to `W a j'` compatibly with the maps to `V a`. -/
+private lemma triv_hom_comm {a : κ} {j j' : ι' a} {Z : C} (c : Z ⟶ W a j) (c' : Z ⟶ W a j')
+    (z : Z ⟶ V a) (x : Z ⟶ X (α a j)) (x' : Z ⟶ X (α a j')) (q : Z ⟶ S)
+    (hz : c ≫ g a j = z) (hz' : c' ≫ g a j' = z) (hx : c ≫ p a j = x) (hx' : c' ≫ p a j' = x')
+    (hq : z ≫ v a = q) :
+    (F.map c.op.toLoc).toFunctor.map (triv w D P e a j).hom ≫
+        (F.compIso (p a j).op c.op x.op (by rw [← op_comp, hx]) (D.obj (α a j))).inv ≫
+        D.hom q x x' (by rw [← hx, Category.assoc, w, reassoc_of% hz, hq])
+          (by rw [← hx', Category.assoc, w, reassoc_of% hz', hq]) ≫
+        (F.compIso (p a j').op c'.op x'.op (by rw [← op_comp, hx']) (D.obj (α a j'))).hom =
+      (F.compIso (g a j).op c.op z.op (by rw [← op_comp, hz]) (P a)).inv ≫
+        (F.compIso (g a j').op c'.op z.op (by rw [← op_comp, hz']) (P a)).hom ≫
+        (F.map c'.op.toLoc).toFunctor.map (triv w D P e a j').hom := by
+  have h := isoApp_hom_comm (e a) z c c' hz hz'
+  rw [pullFunctor_obj_hom_eq (w a) D z c c' q x x' hz hz' hq hx hx',
+    toDescentData_obj_hom z c c' hz hz'] at h
+  exact h.trans (Category.assoc _ _ _)
+
 /-- The pullbacks of two components of the trivialization `e a` to an object over `V a` differ
 by the gluing morphism of `D`. -/
 @[reassoc]
@@ -141,13 +161,10 @@ private lemma fwd_comp_hom {a : κ} {j j' : ι' a} {Z : C} (c : Z ⟶ W a j) (c'
     fwd w D P e c z x hz hx ≫ D.hom q x x' (by rw [← hx, Category.assoc, w, reassoc_of% hz, hq])
         (by rw [← hx', Category.assoc, w, reassoc_of% hz', hq]) =
       fwd w D P e c' z x' hz' hx' := by
-  have h := (e a).hom.comm z c c' hz hz'
-  rw [pullFunctor_obj_hom_eq (w a) D z c c' q x x' hz hz' hq hx hx',
-    toDescentData_obj_hom z c c' hz hz'] at h
-  rw [fwd, fwd, pullHom_eq_compIso, pullHom_eq_compIso, Category.assoc, Category.assoc,
-    ← cancel_epi (F.compIso (g a j).op c.op z.op (by rw [← op_comp, hz]) (P a)).inv,
+  rw [fwd, fwd, pullHom_eq_compIso, pullHom_eq_compIso,
     ← cancel_mono (F.compIso (p a j').op c'.op x'.op (by rw [← op_comp, hx']) (D.obj _)).hom]
-  simpa only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] using h
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [triv_hom_comm w D P e c c' z x x' q hz hz' hx hx' hq, Iso.hom_inv_id_assoc]
 
 @[reassoc]
 private lemma hom_comp_bwd {a : κ} {j j' : ι' a} {Z : C} (c : Z ⟶ W a j) (c' : Z ⟶ W a j')
@@ -157,8 +174,10 @@ private lemma hom_comp_bwd {a : κ} {j j' : ι' a} {Z : C} (c : Z ⟶ W a j) (c'
     D.hom q x x' (by rw [← hx, Category.assoc, w, reassoc_of% hz, hq])
         (by rw [← hx', Category.assoc, w, reassoc_of% hz', hq]) ≫ bwd w D P e c' z x' hz' hx' =
       bwd w D P e c z x hz hx := by
-  rw [← cancel_epi (fwd w D P e c z x hz hx), fwd_comp_hom_assoc w D P e c c' z x x' q hz hz' hx hx'
-    hq, fwd_bwd, fwd_bwd]
+  have h := fwd_comp_hom_assoc w D P e c c' z x x' q hz hz' hx hx' hq (bwd w D P e c' z x' hz' hx')
+  rw [fwd_bwd] at h
+  rw [← Category.id_comp (D.hom q x x' _ _ ≫ _), ← bwd_fwd w D P e c z x hz hx, Category.assoc, h,
+    Category.comp_id]
 
 /-- The transition morphism from the pullback of `P a₁` to the pullback of `P a₂` over an object
 `Z` mapping to `W a₁ j₁` and `W a₂ j₂` compatibly with the maps to `S`. -/
@@ -177,13 +196,14 @@ private def loc {a₁ a₂ : κ} {j₁ : ι' a₁} {j₂ : ι' a₂} {Z : C} (c�
 private lemma loc_congr {a₁ a₂ : κ} {j₁ j₁' : ι' a₁} {j₂ j₂' : ι' a₂} {Z : C}
     (c₁ : Z ⟶ W a₁ j₁) (c₂ : Z ⟶ W a₂ j₂) (c₁' : Z ⟶ W a₁ j₁') (c₂' : Z ⟶ W a₂ j₂')
     (z₁ : Z ⟶ V a₁) (z₂ : Z ⟶ V a₂) (x₁ : Z ⟶ X (α a₁ j₁)) (x₂ : Z ⟶ X (α a₂ j₂))
-    (x₁' : Z ⟶ X (α a₁ j₁')) (x₂' : Z ⟶ X (α a₂ j₂')) (q : Z ⟶ S)
+    (x₁' : Z ⟶ X (α a₁ j₁')) (x₂' : Z ⟶ X (α a₂ j₂')) (q q' : Z ⟶ S)
     (hz₁ : c₁ ≫ g a₁ j₁ = z₁) (hz₂ : c₂ ≫ g a₂ j₂ = z₂) (hx₁ : c₁ ≫ p a₁ j₁ = x₁)
     (hx₂ : c₂ ≫ p a₂ j₂ = x₂) (hz₁' : c₁' ≫ g a₁ j₁' = z₁) (hz₂' : c₂' ≫ g a₂ j₂' = z₂)
     (hx₁' : c₁' ≫ p a₁ j₁' = x₁') (hx₂' : c₂' ≫ p a₂ j₂' = x₂') (hq₁ : z₁ ≫ v a₁ = q)
-    (hq₂ : z₂ ≫ v a₂ = q) :
+    (hq₂ : z₂ ≫ v a₂ = q) (hq₁' : z₁ ≫ v a₁ = q') (hq₂' : z₂ ≫ v a₂ = q') :
     loc w D P e c₁ c₂ z₁ z₂ x₁ x₂ q hz₁ hz₂ hx₁ hx₂ hq₁ hq₂ =
-      loc w D P e c₁' c₂' z₁ z₂ x₁' x₂' q hz₁' hz₂' hx₁' hx₂' hq₁ hq₂ := by
+      loc w D P e c₁' c₂' z₁ z₂ x₁' x₂' q' hz₁' hz₂' hx₁' hx₂' hq₁' hq₂' := by
+  obtain rfl : q = q' := hq₁.symm.trans hq₁'
   rw [loc, loc, ← fwd_comp_hom w D P e c₁ c₁' z₁ x₁ x₁' q hz₁ hz₁' hx₁ hx₁' hq₁,
     ← hom_comp_bwd w D P e c₂' c₂ z₂ x₂' x₂ q hz₂' hz₂ hx₂' hx₂ hq₂]
   simp only [Category.assoc, hom_comp_assoc]
@@ -199,11 +219,13 @@ private lemma pullHom_loc {a₁ a₂ : κ} {j₁ : ι' a₁} {j₂ : ι' a₂} {
         (by rw [Category.assoc, hz₁, hz₁']) (by rw [Category.assoc, hz₂, hz₂'])
         (by rw [Category.assoc, hx₁]) (by rw [Category.assoc, hx₂])
         (by rw [← hz₁', Category.assoc, hq₁]) (by rw [← hz₂', Category.assoc, hq₂]) := by
+  have h₁ : x₁ ≫ f (α a₁ j₁) = q := by rw [← hx₁, Category.assoc, w, reassoc_of% hz₁, hq₁]
+  have h₂ : x₂ ≫ f (α a₂ j₂) = q := by rw [← hx₂, Category.assoc, w, reassoc_of% hz₂, hq₂]
   rw [loc, loc, pullHom_comp _ _ r z₁' (r ≫ x₁) z₂' hz₁' rfl hz₂',
     pullHom_comp _ _ r (r ≫ x₁) (r ≫ x₂) z₂' rfl rfl hz₂',
     pullHom_fwd w D P e c₁ z₁ x₁ hz₁ hx₁ r (r ≫ c₁) z₁' (r ≫ x₁) rfl hz₁' rfl,
     pullHom_bwd w D P e c₂ z₂ x₂ hz₂ hx₂ r (r ≫ c₂) z₂' (r ≫ x₂) rfl hz₂' rfl,
-    D.pullHom_hom r q (r ≫ q) rfl x₁ x₂ _ _ (r ≫ x₁) (r ≫ x₂) rfl rfl]
+    D.pullHom_hom r q (r ≫ q) rfl x₁ x₂ h₁ h₂ (r ≫ x₁) (r ≫ x₂) rfl rfl]
 
 private lemma loc_self {a : κ} {j₁ j₂ : ι' a} {Z : C} (c₁ : Z ⟶ W a j₁) (c₂ : Z ⟶ W a j₂)
     (z : Z ⟶ V a) (x₁ : Z ⟶ X (α a j₁)) (x₂ : Z ⟶ X (α a j₂)) (q : Z ⟶ S)
@@ -237,7 +259,8 @@ private lemma exists_pullHom_eq_loc {Y : C} (q : Y ⟶ S) {a₁ a₂ : κ} (y₁
         (c₂ : T ⟶ W a₂ j₂) (hc₁ : c₁ ≫ g a₁ j₁ = z₁) (hc₂ : c₂ ≫ g a₂ j₂ = z₂),
         pullHom φ r z₁ z₂ hz₁ hz₂ =
           loc w D P e c₁ c₂ z₁ z₂ (c₁ ≫ p a₁ j₁) (c₂ ≫ p a₂ j₂) q' hc₁ hc₂ rfl rfl
-            (by rw [← hz₁, Category.assoc, hy₁, hq']) (by rw [← hz₂, Category.assoc, hy₂, hq']) := by
+            (by rw [← hz₁, Category.assoc, hy₁, hq'])
+            (by rw [← hz₂, Category.assoc, hy₂, hq']) := by
   let R : Sieve Y := Sieve.pullback y₁ (Sieve.ofArrows (W a₁) (g a₁)) ⊓
     Sieve.pullback y₂ (Sieve.ofArrows (W a₂) (g a₂))
   have hR : R ∈ J Y :=
@@ -253,14 +276,14 @@ private lemma exists_pullHom_eq_loc {Y : C} (q : Y ⟶ S) {a₁ a₂ : κ} (y₁
       (by rw [← hz₁, Category.assoc, hy₁]) (by rw [← hz₂, Category.assoc, hy₂]))
     (fun T r z₁ z₂ hz₁ hz₂ hr T' s r' z₁' z₂' hz₁' hz₂' hr' hs ↦ by
       subst hs
-      rw [pullHom_loc, Category.assoc]
-      exact loc_congr w D P e _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+      exact (pullHom_loc w D P e _ _ _ _ _ _ _ _ _ _ _ _ _ s z₁' z₂' _ _).trans
+        (loc_congr w D P e _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _))
   refine ⟨φ, fun T r z₁ z₂ q' hz₁ hz₂ hq' j₁' j₂' c₁' c₂' hc₁' hc₂' ↦ ?_⟩
   have hr : R r := ⟨⟨_, c₁', g a₁ j₁', ⟨j₁'⟩, hc₁'.trans hz₁.symm⟩,
     ⟨_, c₂', g a₂ j₂', ⟨j₂'⟩, hc₂'.trans hz₂.symm⟩⟩
   subst hq'
   rw [hφ r z₁ z₂ hz₁ hz₂ hr]
-  exact loc_congr w D P e _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+  exact loc_congr w D P e _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- The gluing morphisms of the descent datum `glued`. -/
 private noncomputable def gluedHom {Y : C} (q : Y ⟶ S) {a₁ a₂ : κ} (y₁ : Y ⟶ V a₁)
@@ -314,12 +337,13 @@ private noncomputable def glued : F.DescentData v where
 
 /-- Over an object mapping to `W a₁ j₁` and `W a₂ j₂`, the gluing morphism of `glued` intertwines
 the pullbacks of the components of `e a₁` and `e a₂`, up to the gluing morphism of `D`. -/
-private lemma glued_hom_comp_fwd {Z : C} (q : Z ⟶ S) {a₁ a₂ : κ} {j₁ : ι' a₁} {j₂ : ι' a₂}
+@[reassoc]
+private lemma gluedHom_comp_fwd {Z : C} (q : Z ⟶ S) {a₁ a₂ : κ} {j₁ : ι' a₁} {j₂ : ι' a₂}
     (c₁ : Z ⟶ W a₁ j₁) (c₂ : Z ⟶ W a₂ j₂) (y₁ : Z ⟶ V a₁) (y₂ : Z ⟶ V a₂)
     (x₁ : Z ⟶ X (α a₁ j₁)) (x₂ : Z ⟶ X (α a₂ j₂)) (hy₁ : c₁ ≫ g a₁ j₁ = y₁)
     (hy₂ : c₂ ≫ g a₂ j₂ = y₂) (hx₁ : c₁ ≫ p a₁ j₁ = x₁) (hx₂ : c₂ ≫ p a₂ j₂ = x₂)
     (hq₁ : y₁ ≫ v a₁ = q) (hq₂ : y₂ ≫ v a₂ = q) :
-    (glued w D P e hg).hom q y₁ y₂ hq₁ hq₂ ≫ fwd w D P e c₂ y₂ x₂ hy₂ hx₂ =
+    gluedHom w D P e hg q y₁ y₂ hq₁ hq₂ ≫ fwd w D P e c₂ y₂ x₂ hy₂ hx₂ =
       fwd w D P e c₁ y₁ x₁ hy₁ hx₁ ≫
         D.hom q x₁ x₂ (by rw [← hx₁, Category.assoc, w, reassoc_of% hy₁, hq₁])
           (by rw [← hx₂, Category.assoc, w, reassoc_of% hy₂, hq₂]) := by
@@ -327,59 +351,98 @@ private lemma glued_hom_comp_fwd {Z : C} (q : Z ⟶ S) {a₁ a₂ : κ} {j₁ : 
   have h := pullHom_gluedHom w D P e hg q y₁ y₂ hq₁ hq₂ (𝟙 Z) y₁ y₂ q (Category.id_comp _)
     (Category.id_comp _) (Category.id_comp _) c₁ c₂ hy₁ hy₂
   rw [pullHom_id] at h
-  change gluedHom w D P e hg q y₁ y₂ hq₁ hq₂ ≫ _ = _
   rw [h, loc, Category.assoc, Category.assoc, bwd_fwd, Category.comp_id]
 
-variable (N : F.obj (.mk (op S))) (β : (F.toDescentData v).obj N ≅ glued w D P e hg)
+/-- The component at `a` of an isomorphism `β` from the descent datum induced by an object `N`
+over `S` to `glued`, as an isomorphism from the pullback of `N` to `P a`. -/
+private noncomputable def descent (N : F.obj (.mk (op S)))
+    (β : (F.toDescentData v).obj N ≅ glued w D P e hg) (a : κ) :
+    (F.map (v a).op.toLoc).toFunctor.obj N ≅ P a :=
+  isoApp β a
+
+/-- The compatibility of the components of `β` with the gluing morphisms of `glued`. -/
+@[reassoc]
+private lemma descent_hom_comm (N : F.obj (.mk (op S)))
+    (β : (F.toDescentData v).obj N ≅ glued w D P e hg) {Z : C} (q : Z ⟶ S) {a₁ a₂ : κ}
+    (y₁ : Z ⟶ V a₁) (y₂ : Z ⟶ V a₂) (hy₁ : y₁ ≫ v a₁ = q) (hy₂ : y₂ ≫ v a₂ = q) :
+    (F.map y₁.op.toLoc).toFunctor.map (descent w D P e hg N β a₁).hom ≫
+        gluedHom w D P e hg q y₁ y₂ hy₁ hy₂ =
+      (F.compIso (v a₁).op y₁.op q.op (by rw [← op_comp, hy₁]) N).inv ≫
+        (F.compIso (v a₂).op y₂.op q.op (by rw [← op_comp, hy₂]) N).hom ≫
+        (F.map y₂.op.toLoc).toFunctor.map (descent w D P e hg N β a₂).hom := by
+  have h := isoApp_hom_comm β q y₁ y₂ hy₁ hy₂
+  rw [toDescentData_obj_hom q y₁ y₂ hy₁ hy₂] at h
+  exact h.trans (Category.assoc _ _ _)
 
 /-- The components of the comparison isomorphism `descendIso`. -/
-private def descendIsoApp (aj : Σ a, ι' a) :
-    (F.map (g aj.1 aj.2 ≫ v aj.1).op.toLoc).toFunctor.obj N ≅
-      (F.map (p aj.1 aj.2).op.toLoc).toFunctor.obj (D.obj (α aj.1 aj.2)) :=
-  F.compIso (v aj.1).op (g aj.1 aj.2).op (g aj.1 aj.2 ≫ v aj.1).op rfl N ≪≫
-    (F.map (g aj.1 aj.2).op.toLoc).toFunctor.mapIso (isoApp β aj.1) ≪≫ isoApp (e aj.1) aj.2
+private noncomputable def descendIsoApp (N : F.obj (.mk (op S)))
+    (β : (F.toDescentData v).obj N ≅ glued w D P e hg) (a : κ) (j : ι' a) :
+    (F.map (g a j ≫ v a).op.toLoc).toFunctor.obj N ≅
+      (F.map (p a j).op.toLoc).toFunctor.obj (D.obj (α a j)) :=
+  F.compIso (v a).op (g a j).op (g a j ≫ v a).op rfl N ≪≫
+    (F.map (g a j).op.toLoc).toFunctor.mapIso (descent w D P e hg N β a) ≪≫ triv w D P e a j
 
 /-- The pullback of a component of `descendIso` along a morphism `c`, in terms of the pullback
 `fwd` of the corresponding component of the trivialization. -/
-private lemma map_descendIsoApp_hom (aj : Σ a, ι' a) {Z : C} (c : Z ⟶ W aj.1 aj.2)
-    (y : Z ⟶ V aj.1) (x : Z ⟶ X (α aj.1 aj.2)) (q : Z ⟶ S) (hy : c ≫ g aj.1 aj.2 = y)
-    (hx : c ≫ p aj.1 aj.2 = x) (hq : y ≫ v aj.1 = q) :
-    (F.map c.op.toLoc).toFunctor.map (descendIsoApp w D P e hg N β aj).hom =
-      (F.compIso (g aj.1 aj.2 ≫ v aj.1).op c.op q.op
+private lemma map_descendIsoApp_hom (N : F.obj (.mk (op S)))
+    (β : (F.toDescentData v).obj N ≅ glued w D P e hg) (a : κ) (j : ι' a) {Z : C}
+    (c : Z ⟶ W a j) (y : Z ⟶ V a) (x : Z ⟶ X (α a j)) (q : Z ⟶ S) (hy : c ≫ g a j = y)
+    (hx : c ≫ p a j = x) (hq : y ≫ v a = q) :
+    (F.map c.op.toLoc).toFunctor.map (descendIsoApp w D P e hg N β a j).hom =
+      (F.compIso (g a j ≫ v a).op c.op q.op
           (by rw [← op_comp, ← hq, ← hy, Category.assoc]) N).inv ≫
-        (F.compIso (v aj.1).op y.op q.op (by rw [← op_comp, hq]) N).hom ≫
-        (F.map y.op.toLoc).toFunctor.map (isoApp β aj.1).hom ≫ fwd w D P e c y x hy hx ≫
-        (F.compIso (p aj.1 aj.2).op c.op x.op (by rw [← op_comp, hx]) (D.obj _)).hom := by
+        (F.compIso (v a).op y.op q.op (by rw [← op_comp, hq]) N).hom ≫
+        (F.map y.op.toLoc).toFunctor.map (descent w D P e hg N β a).hom ≫
+        fwd w D P e c y x hy hx ≫
+        (F.compIso (p a j).op c.op x.op (by rw [← op_comp, hx]) (D.obj _)).hom := by
   rw [fwd, pullHom_eq_compIso, descendIsoApp]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Functor.map_comp, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
-  rw [← F.compIso_naturality_2_assoc (g aj.1 aj.2).op c.op y.op (by rw [← op_comp, hy])
-      (isoApp β aj.1).hom,
-    ← F.compIso_hom_comp_map_compIso_hom_assoc (v aj.1).op (g aj.1 aj.2).op c.op
-      (g aj.1 aj.2 ≫ v aj.1).op y.op q.op rfl (by rw [← op_comp, hy])
-      (by rw [← op_comp, ← hq, ← hy, Category.assoc]) (by rw [← op_comp, hq]) N]
-  simp only [Iso.inv_hom_id_assoc, isoApp_hom]
+  rw [F.compIso_hom_naturality_assoc (g a j).op c.op y.op (by rw [← op_comp, hy])
+      (descent w D P e hg N β a).hom,
+    ← F.compIso_hom_comp_map_compIso_hom_assoc (v a).op (g a j).op c.op (g a j ≫ v a).op y.op
+      q.op rfl (by rw [← op_comp, hy]) (by rw [← op_comp, ← hq, ← hy, Category.assoc])
+      (by rw [← op_comp, hq]) N, Iso.inv_hom_id_assoc]
+
+/-- The components `descendIsoApp` are compatible with the gluing morphisms of `D` and of the
+descent datum induced by `N`. -/
+private lemma descendIsoApp_comm (N : F.obj (.mk (op S)))
+    (β : (F.toDescentData v).obj N ≅ glued w D P e hg) {Z : C} (q : Z ⟶ S) {a₁ a₂ : κ}
+    {j₁ : ι' a₁} {j₂ : ι' a₂} (c₁ : Z ⟶ W a₁ j₁) (c₂ : Z ⟶ W a₂ j₂)
+    (hc₁ : c₁ ≫ g a₁ j₁ ≫ v a₁ = q) (hc₂ : c₂ ≫ g a₂ j₂ ≫ v a₂ = q) :
+    (F.map c₁.op.toLoc).toFunctor.map (descendIsoApp w D P e hg N β a₁ j₁).hom ≫
+        (F.compIso (p a₁ j₁).op c₁.op (c₁ ≫ p a₁ j₁).op rfl (D.obj (α a₁ j₁))).inv ≫
+        D.hom q (c₁ ≫ p a₁ j₁) (c₂ ≫ p a₂ j₂) (by rw [Category.assoc, w, hc₁])
+          (by rw [Category.assoc, w, hc₂]) ≫
+        (F.compIso (p a₂ j₂).op c₂.op (c₂ ≫ p a₂ j₂).op rfl (D.obj (α a₂ j₂))).hom =
+      ((F.compIso (g a₁ j₁ ≫ v a₁).op c₁.op q.op (by rw [← op_comp, hc₁]) N).inv ≫
+        (F.compIso (g a₂ j₂ ≫ v a₂).op c₂.op q.op (by rw [← op_comp, hc₂]) N).hom) ≫
+        (F.map c₂.op.toLoc).toFunctor.map (descendIsoApp w D P e hg N β a₂ j₂).hom := by
+  have h₁ : (c₁ ≫ g a₁ j₁) ≫ v a₁ = q := by rw [Category.assoc, hc₁]
+  have h₂ : (c₂ ≫ g a₂ j₂) ≫ v a₂ = q := by rw [Category.assoc, hc₂]
+  rw [map_descendIsoApp_hom w D P e hg N β a₁ j₁ c₁ _ _ q rfl rfl h₁,
+    map_descendIsoApp_hom w D P e hg N β a₂ j₂ c₂ _ _ q rfl rfl h₂]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.cancel_iso_inv_left]
+  rw [← gluedHom_comp_fwd_assoc w D P e hg q c₁ c₂ _ _ _ _ rfl rfl rfl rfl h₁ h₂,
+    descent_hom_comm_assoc w D P e hg N β q _ _ h₁ h₂, Iso.hom_inv_id_assoc]
 
 /-- The isomorphism between the descent datum induced by `N` and the restriction of `D`, relative
 to the family `g a j ≫ v a`, when `N` induces the descent datum `glued` relative to `v`. -/
-private def descendIso :
+private noncomputable def descendIso (N : F.obj (.mk (op S)))
+    (β : (F.toDescentData v).obj N ≅ glued w D P e hg) :
     (F.toDescentData (fun aj : Σ a, ι' a ↦ g aj.1 aj.2 ≫ v aj.1)).obj N ≅
       (pullFunctor F (f := f) (p := 𝟙 S) (f' := fun aj : Σ a, ι' a ↦ g aj.1 aj.2 ≫ v aj.1)
         (α := fun aj ↦ α aj.1 aj.2) (p' := fun aj ↦ p aj.1 aj.2)
         (fun aj ↦ by rw [w, Category.comp_id])).obj D :=
-  isoMk (descendIsoApp w D P e hg N β) fun Z q aj₁ aj₂ c₁ c₂ hc₁ hc₂ ↦ by
-    have hβ := isoApp_hom_comm β q (c₁ ≫ g aj₁.1 aj₁.2) (c₂ ≫ g aj₂.1 aj₂.2)
-      (by rw [Category.assoc, hc₁]) (by rw [Category.assoc, hc₂])
-    rw [toDescentData_obj_hom] at hβ
-    rw [pullFunctor_obj_hom_eq _ D q c₁ c₂ q (c₁ ≫ p aj₁.1 aj₁.2) (c₂ ≫ p aj₂.1 aj₂.2) hc₁ hc₂
-        (Category.comp_id q) rfl rfl,
-      toDescentData_obj_hom q c₁ c₂ hc₁ hc₂,
-      map_descendIsoApp_hom w D P e hg N β aj₁ c₁ _ _ q rfl rfl (by rw [Category.assoc, hc₁]),
-      map_descendIsoApp_hom w D P e hg N β aj₂ c₂ _ _ q rfl rfl (by rw [Category.assoc, hc₂])]
-    simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.cancel_iso_inv_left]
-    rw [← glued_hom_comp_fwd_assoc w D P e hg q c₁ c₂ _ _ _ _ rfl rfl rfl rfl
-      (by rw [Category.assoc, hc₁]) (by rw [Category.assoc, hc₂]), reassoc_of% hβ]
-    simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  isoMk (fun aj ↦ descendIsoApp w D P e hg N β aj.1 aj.2) fun Z q aj₁ aj₂ c₁ c₂ hc₁ hc₂ ↦ by
+    have h := descendIsoApp_comm w D P e hg N β q c₁ c₂ hc₁ hc₂
+    rw [← pullFunctor_obj_hom_eq (p := 𝟙 S) (f' := fun aj : Σ a, ι' a ↦ g aj.1 aj.2 ≫ v aj.1)
+        (α := fun aj ↦ α aj.1 aj.2) (p' := fun aj ↦ p aj.1 aj.2)
+        (fun aj ↦ by rw [w, Category.comp_id]) D q c₁ c₂ q (c₁ ≫ p aj₁.1 aj₁.2)
+        (c₂ ≫ p aj₂.1 aj₂.2) hc₁ hc₂ (Category.comp_id q) rfl rfl,
+      ← toDescentData_obj_hom (f := fun aj : Σ a, ι' a ↦ g aj.1 aj.2 ≫ v aj.1) (M := N) q c₁ c₂
+        hc₁ hc₂] at h
+    exact h
 
 end LocalEssImage
 
