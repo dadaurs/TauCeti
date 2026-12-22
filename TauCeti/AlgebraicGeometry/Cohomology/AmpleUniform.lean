@@ -13,10 +13,12 @@ import TauCeti.Algebra.Category.ModuleCat.Sheaf.Free.Tensor
 import TauCeti.AlgebraicGeometry.Modules.FiniteType
 
 /-!
-# Uniform Serre vanishing along an ample effective Cartier divisor
+# Uniform Serre vanishing for an ample effective Cartier ideal sheaf
 
-Let `X` be proper over a Noetherian ring and `J` the ideal sheaf of an effective Cartier divisor
-`D` whose class is ample. Serre vanishing gives, for each vector bundle `G`, a bound `n₀(G)` with
+Let `X` be proper over a Noetherian ring and `J` an effective Cartier ideal sheaf on `X` whose
+class is ample, with `D = V(J)` the divisor it cuts out. The ample object is the ideal sheaf
+`J = 𝒪(-D)` itself, not `𝒪(D)`: with `𝒪(D)` ample the vanishing below fails, already for a point
+on the projective line. Serre vanishing gives, for each vector bundle `G`, a bound `n₀(G)` with
 `H^q(X, G ⊗ Jⁿ) = 0` for `q > 0` and `n ≥ n₀(G)`. This file shows that one bound serves all
 vector bundles whose restriction to `D` is free
 (`AlgebraicGeometry.Scheme.IdealSheafData.exists_forall_subsingleton_cohomology_tensor_pow`).
@@ -170,10 +172,11 @@ theorem nonempty_sheaf_pow_iso_tensorPow (hJ : J.IsEffectiveCartier) (n : ℕ) :
 variable {R : Type u} [CommRing R] [IsNoetherianRing R] (f : X ⟶ Spec (.of R)) [IsProper f]
 
 include f in
-/-- **Uniform Serre vanishing.** Let `X` be proper over a Noetherian ring and `J` the ideal sheaf
-of an effective Cartier divisor `D` whose class is ample. There is `n₀` such that
-`H^q(X, G ⊗ Jⁿ) = 0` for all `q > 0`, all `n ≥ n₀` and all vector bundles `G` on `X` whose
-restriction to `D` is free: the bound does not depend on `G`. -/
+/-- **Uniform Serre vanishing.** Let `X` be proper over a Noetherian ring and `J` an effective
+Cartier ideal sheaf on `X` whose class is ample (the ideal sheaf `J = 𝒪(-D)` itself, not `𝒪(D)`),
+with `D = V(J)`. There is `n₀` such that `H^q(X, G ⊗ Jⁿ) = 0` for all `q > 0`, all `n ≥ n₀` and
+all vector bundles `G` on `X` whose restriction to `D` is free: the bound does not depend on
+`G`. -/
 theorem exists_forall_subsingleton_cohomology_tensor_pow (hJ : J.IsEffectiveCartier)
     (hA : (LineBundleClass.mk hJ.toInvertibleSheaf).IsAmple) :
     ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ (G : FiniteLocallyFreeSheaf X) (I : Type u) [Finite I],
@@ -201,9 +204,9 @@ theorem exists_forall_subsingleton_cohomology_tensor_pow (hJ : J.IsEffectiveCart
 
 include f in
 /-- **Uniform Serre vanishing for first cohomology.** Let `X` be proper over a Noetherian ring and
-`J` the ideal sheaf of an effective Cartier divisor `D` whose class is ample. There is `n₀` such
-that `H¹(X, G ⊗ Jⁿ) = 0` for all `n ≥ n₀` and all vector bundles `G` on `X` whose restriction to
-`D` is free. -/
+`J` an effective Cartier ideal sheaf on `X` whose class is ample (the ideal sheaf `J = 𝒪(-D)`
+itself, not `𝒪(D)`), with `D = V(J)`. There is `n₀` such that `H¹(X, G ⊗ Jⁿ) = 0` for all
+`n ≥ n₀` and all vector bundles `G` on `X` whose restriction to `D` is free. -/
 theorem exists_forall_subsingleton_cohomology_one_tensor_pow (hJ : J.IsEffectiveCartier)
     (hA : (LineBundleClass.mk hJ.toInvertibleSheaf).IsAmple) :
     ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ (G : FiniteLocallyFreeSheaf X) (I : Type u) [Finite I],
