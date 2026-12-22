@@ -26,15 +26,14 @@ trivial. No base change or colimit of modules is needed.
 
 For v-covers, the map `ColimitPerfection.of` is integral and a homeomorphism on spectra, hence a
 v-cover. The square `map g ∘ of = of ∘ g` and the fact that ring maps from a `p`-radical extension
-to a domain are determined by their restriction give the rest.
+to a reduced ring of characteristic `p` are determined by their restriction, which is Mathlib's
+`IsPRadical.injective_comp`, give the rest.
 
 ## Main results
 
 * `TauCeti.ColimitPerfection.exists_forall_eq_mk`: finitely many elements of the colimit perfection
   come from one copy of the ring, and from every later one.
 * `TauCeti.ColimitPerfection.map_flat`: the colimit perfection of a flat ring map is flat.
-* `IsPRadical.comp_injective_of_isDomain`: ring maps from a `p`-radical extension to a domain in
-  which `p = 0` agree once they agree on the base.
 * `RingHom.IsVCover.of_isPRadical`: a `p`-radical ring map is a v-cover.
 * `RingHom.IsVCover.of_comp_isPRadical`: if `g ∘ i` is a v-cover and `i` is `p`-radical with
   `p = 0`, then `g` is a v-cover.
@@ -53,26 +52,6 @@ public section
 
 universe u
 
-section IsPRadical
-
-variable {K L W : Type*} [CommRing K] [CommRing L] [CommRing W]
-
-/-- Ring maps from a `p`-radical extension `L` of `K` to a domain in which `p = 0` agree once they
-agree on `K`: a power `p ^ n` of each element of `L` comes from `K`, and `p ^ n`-th powers are
-injective in such a domain. -/
-theorem IsPRadical.comp_injective_of_isDomain (i : K →+* L) (p : ℕ) [hp : Fact p.Prime]
-    [IsPRadical i p] [IsDomain W] (hW : (p : W) = 0) :
-    Function.Injective fun f : L →+* W ↦ f.comp i := by
-  intro f₁ f₂ h
-  have : CharP W p := (CharP.charP_iff_prime_eq_zero hp.out).2 hW
-  refine RingHom.ext fun z ↦ ?_
-  obtain ⟨n, x, hx⟩ := IsPRadical.pow_mem i p z
-  refine iterateFrobenius_inj W p n ?_
-  rw [iterateFrobenius_def, iterateFrobenius_def, ← map_pow, ← map_pow, ← hx]
-  exact RingHom.congr_fun h x
-
-end IsPRadical
-
 namespace RingHom.IsVCover
 
 variable {A A' B : Type u} [CommRing A] [CommRing A'] [CommRing B]
@@ -86,13 +65,15 @@ theorem of_isPRadical (i : A →+* A') (p : ℕ) [NeZero p] [IsPRadical i p] : i
 a v-cover. On spectra: if `Spec B → Spec A' → Spec A` is a v-cover and the second map is
 `p`-radical, then `Spec B → Spec A'` is a v-cover. The converse cancellation
 `RingHom.IsVCover.of_comp` needs no hypothesis but concerns the other factor. -/
-theorem of_comp_isPRadical (i : A →+* A') (p : ℕ) [Fact p.Prime] [IsPRadical i p]
+theorem of_comp_isPRadical (i : A →+* A') (p : ℕ) [hp : Fact p.Prime] [IsPRadical i p]
     (hA' : (p : A') = 0) {g : A' →+* B} (h : (g.comp i).IsVCover) : g.IsVCover := by
+  rw [isVCover_iff] at h ⊢
   intro V _ _ _ φ
   obtain ⟨W, i₁, i₂, i₃, e, ψ, he, he', hψ⟩ := h V (φ.comp i)
   refine ⟨W, i₁, i₂, i₃, e, ψ, he, he', ?_⟩
-  have hW : (p : W) = 0 := by rw [← map_natCast (e.comp φ), hA', map_zero]
-  exact IsPRadical.comp_injective_of_isDomain i p hW hψ
+  have : CharP W p := (CharP.charP_iff_prime_eq_zero hp.out).2
+    (by rw [← map_natCast (e.comp φ), hA', map_zero])
+  exact IsPRadical.injective_comp W i p hψ
 
 end RingHom.IsVCover
 
@@ -148,6 +129,7 @@ theorem map_flat (hB : (p : B) = 0) {g : A →+* B} (hg : g.Flat) : (map hA hB g
       RingHom.algebraMap_toAlgebra]
   -- By flatness of `g` this relation is trivial; read the witnesses in the `(n + k)`-th copies.
   obtain ⟨κ, a, y, hy, ha⟩ := Module.Flat.isTrivialRelation_of_sum_smul_eq_zero hsum
+  beta_reduce at hy ha
   refine ⟨κ, fun i j ↦ mk A p hA (n + k) (a i j), fun j ↦ mk B p hB (n + k) (y j), fun i ↦ ?_,
     fun j ↦ ?_⟩
   · rw [hv i, ← mk_add_apply_pow_pow n k (v i), hy i, map_sum]
@@ -164,10 +146,10 @@ section VCover
 
 variable {A B : Type u} [CommRing A] [CommRing B] {hA : (p : A) = 0}
 
-variable (A p hA) in
 /-- The map from a ring to its colimit perfection is a v-cover: it is integral and a
 homeomorphism on prime spectra. -/
-theorem of_isVCover : (of A p hA).IsVCover :=
+theorem of_isVCover (A : Type u) [CommRing A] (p : ℕ) [Fact p.Prime] (hA : (p : A) = 0) :
+    (of A p hA).IsVCover :=
   .of_isPRadical (of A p hA) p
 
 /-- **The colimit perfection of a ring map is a v-cover exactly when the map is.** Both `of` maps
