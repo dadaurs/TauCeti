@@ -131,8 +131,9 @@ affine if those of the three systems are. -/
 theorem isAffineHom_pullback_map_hom {X Y S : J ⥤ QCQSCharPScheme.{u} p} (f : X ⟶ S) (g : Y ⟶ S)
     {i j : J} (a : i ⟶ j) [IsAffineHom (X.map a).hom] [IsAffineHom (Y.map a).hom]
     [IsAffineHom (S.map a).hom] : IsAffineHom ((pullback f g).map a).hom :=
-  isAffineHom_of_isPullback ((isPullback_pullback_app f g i).map (Scheme.isQCQSCharP p).ι)
-    ((isPullback_pullback_app f g j).map (Scheme.isQCQSCharP p).ι)
+  isAffineHom_of_isPullback
+    (((IsPullback.of_hasPullback f g).app i).map (Scheme.isQCQSCharP p).ι)
+    (((IsPullback.of_hasPullback f g).app j).map (Scheme.isQCQSCharP p).ι)
     (congrArg (fun φ ↦ φ.hom) ((pullback.fst f g).naturality a))
     (congrArg (fun φ ↦ φ.hom) ((pullback.snd f g).naturality a))
     (congrArg (fun φ ↦ φ.hom) (f.naturality a)) (congrArg (fun φ ↦ φ.hom) (g.naturality a))

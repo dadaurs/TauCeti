@@ -19,16 +19,14 @@ projections, is a limit cone (`CategoryTheory.Limits.isLimitOfIsPullback`). No e
 limits or fibre products in `C` is assumed: all the relevant cones and squares are given.
 
 When `C` has pullbacks, the fibre product `pullback f g` of the diagrams is computed objectwise
-(`CategoryTheory.Limits.isPullback_pullback_app`), and cones over `X`, `Y` and `S` compatible
-with `f` and `g` induce a cone over it, whose point is the fibre product of their points
+(`CategoryTheory.IsPullback.app`), and cones over `X`, `Y` and `S` compatible with `f` and `g`
+induce a cone over it, whose point is the fibre product of their points
 (`CategoryTheory.Limits.conePullback`). It is a limit cone if the three cones are
 (`CategoryTheory.Limits.isLimitConePullback`).
 
 ## Main declarations
 
 * `CategoryTheory.Limits.isLimitOfIsPullback`: limits commute with fibre products.
-* `CategoryTheory.Limits.isPullback_pullback_app`: fibre products of diagrams are computed
-  objectwise.
 * `CategoryTheory.Limits.conePullback`: the fibre product of cones over diagrams.
 * `CategoryTheory.Limits.isLimitConePullback`: the fibre product of limit cones is a limit cone.
 -/
@@ -80,15 +78,8 @@ noncomputable def isLimitOfIsPullback
 
 end
 
-variable [HasPullbacks C] (f : X ⟶ S) (g : Y ⟶ S)
-
-/-- The fibre product of two diagrams over a third is computed objectwise. -/
-lemma isPullback_pullback_app (j : J) :
-    IsPullback ((pullback.fst f g).app j) ((pullback.snd f g).app j) (f.app j) (g.app j) :=
-  (IsPullback.of_hasPullback f g).map ((evaluation J C).obj j)
-
-variable {f g} {cX : Cone X} {cY : Cone Y} {cS : Cone S} {fc : cX.pt ⟶ cS.pt}
-  {gc : cY.pt ⟶ cS.pt}
+variable [HasPullbacks C] {f : X ⟶ S} {g : Y ⟶ S} {cX : Cone X} {cY : Cone Y} {cS : Cone S}
+  {fc : cX.pt ⟶ cS.pt} {gc : cY.pt ⟶ cS.pt}
 
 /-- The fibre product of cones over diagrams: cones over `X`, `Y` and `S` compatible with
 `f : X ⟶ S` and `g : Y ⟶ S` induce a cone over the fibre product of `X` and `Y` over `S`, whose
@@ -118,7 +109,7 @@ lemma conePullback_π_app_snd (j : J) :
 /-- The fibre product of limit cones is a limit cone. -/
 noncomputable def isLimitConePullback (hX : IsLimit cX) (hY : IsLimit cY) (hS : IsLimit cS) :
     IsLimit (conePullback hf hg) :=
-  isLimitOfIsPullback (isPullback_pullback_app f g) (IsPullback.of_hasPullback fc gc)
+  isLimitOfIsPullback (IsPullback.of_hasPullback f g).app (IsPullback.of_hasPullback fc gc)
     (conePullback_π_app_fst hf hg) (conePullback_π_app_snd hf hg) hf hg hX hY hS
 
 end CategoryTheory.Limits

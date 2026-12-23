@@ -15,7 +15,9 @@ Let `F` be a pseudofunctor on a category `C` and let `f a : X a ⟶ S` be a fini
 morphisms of inverse systems in `C` indexed by a cofiltered category `J`, with cones `cS` and
 `cX a` over the systems and a compatible family `fc a` of morphisms between their points. In
 applications the cones are limit cones, so that the family `fc` is the limit of the families
-`(f a).app j`. We show that `F` has effective descent relative to `fc` as soon as
+`(f a).app j`. We show that `F` has effective descent relative to `fc` as soon as the pairwise
+fibre products of the systems `X a` over `S` carry cones whose points are the fibre products of
+the points of the cones `cX a` over the point of `cS`, and
 
 * `F` satisfies descent of morphisms relative to `fc`;
 * every object of `F` over the point of `cX a` is isomorphic to the pullback of an object over
@@ -31,11 +33,14 @@ Indeed, a descent datum relative to `fc` then consists of objects and of transit
 which come from a stage, the identity and cocycle laws hold at a later stage, and the object
 obtained by descent at a stage where descent data are effective pulls back to an object over the
 point of `cS` inducing the given descent datum. No continuity of `F` at the point of `cS` is
-used. The passage to a stage is `CategoryTheory.Pseudofunctor.exists_toDescentData_obj_iso_of_cones`.
+used. The passage to a stage is
+`CategoryTheory.Pseudofunctor.exists_toDescentData_obj_iso_of_cones`.
 
 The first two statements below take as data the inverse systems of pairwise fibre products
 `P a b` and of objects `Z a b c` through which triples of maps to the `X a` over `S` factor,
-with cones over them. The last two are the special case where `C` has pullbacks, for the
+with cones `cP a b` and `cZ a b c` over them, compatible with all the maps, the point of
+`cP a b` being the fibre product of the points of `cX a` and `cX b` over the point of `cS`.
+The last two are the special case where `C` has pullbacks, for the
 canonical systems `pullback (f a) (f b)` and
 `pullback (pullback.snd (f a) (f b)) (pullback.fst (f b) (f c))` and the cones
 `CategoryTheory.Limits.conePullback` over them, whose points are the fibre products of the cone
@@ -128,7 +133,9 @@ include hf hP hPc hp₁ hp₂ hz₁₂ hz₂₃ hZ hz₁₂c hz₂₃c hz₁ hz�
 `f a : X a ⟶ S` be a finite family of morphisms of inverse systems indexed by a cofiltered
 category `J`, with pairwise fibre products `P a b` and objects `Z a b c` through which triples
 of maps to the `X a` over `S` factor, and let `cS`, `cX a`, `cP a b`, `cZ a b c` be cones over
-these systems, compatible with all the maps (in applications, the limit cones). Assume that
+these systems, compatible with all the maps, the point of `cP a b` being the fibre product of
+the points of `cX a` and `cX b` over the point of `cS` (in applications, the limit cones).
+Assume that
 
 * every object of `F` over the point of `cX a` is isomorphic to the pullback of an object over
   a stage;
@@ -230,16 +237,16 @@ theorem isStackFor_ofArrows_of_conePullback {X : ι → J ⥤ C} {cX : ∀ a, Co
     (heff : ∀ j : J, ∃ (k : J) (_ : k ⟶ j), (F.toDescentData fun a ↦ (f a).app k).EssSurj) :
     F.IsStackFor (Presieve.ofArrows _ fc) := by
   have hc (a b : ι) (j : J) : (pullback.fst (f a) (f b)).app j ≫ (f a).app j =
-      (pullback.snd (f a) (f b)).app j ≫ (f b).app j := (isPullback_pullback_app _ _ j).w
+      (pullback.snd (f a) (f b)).app j ≫ (f b).app j := ((IsPullback.of_hasPullback _ _).app j).w
   have hc' (a b c : ι) (j : J) :
       (pullback.fst (pullback.snd (f a) (f b)) (pullback.fst (f b) (f c))).app j ≫
         (pullback.snd (f a) (f b)).app j =
       (pullback.snd (pullback.snd (f a) (f b)) (pullback.fst (f b) (f c))).app j ≫
-        (pullback.fst (f b) (f c)).app j := (isPullback_pullback_app _ _ j).w
+        (pullback.fst (f b) (f c)).app j := ((IsPullback.of_hasPullback _ _).app j).w
   exact isStackFor_ofArrows_of_cones f fc hf
     (P := fun a b ↦ pullback (f a) (f b)) (cP := fun a b ↦ conePullback (hf a) (hf b))
     (fun a b ↦ pullback.fst (f a) (f b)) (fun a b ↦ pullback.snd (f a) (f b))
-    (fun a b j ↦ isPullback_pullback_app _ _ j)
+    (fun a b j ↦ (IsPullback.of_hasPullback _ _).app j)
     (fun a b ↦ pullback.fst (fc a) (fc b)) (fun a b ↦ pullback.snd (fc a) (fc b))
     (fun a b ↦ IsPullback.of_hasPullback _ _)
     (fun a b j ↦ conePullback_π_app_fst _ _ j) (fun a b j ↦ conePullback_π_app_snd _ _ j)
@@ -253,9 +260,10 @@ theorem isStackFor_ofArrows_of_conePullback {X : ι → J ⥤ C} {cX : ∀ a, Co
     (fun a b c j ↦ by
       simp only [NatTrans.comp_app, Category.assoc, ← hc b c, reassoc_of% hc' a b c j])
     (fun a b c j Y y₁ y₂ y₃ h₁₂ h₂₃ ↦ by
-      refine ⟨(isPullback_pullback_app (pullback.snd (f a) (f b)) (pullback.fst (f b) (f c))
-        j).lift ((isPullback_pullback_app (f a) (f b) j).lift y₁ y₂ h₁₂)
-        ((isPullback_pullback_app (f b) (f c) j).lift y₂ y₃ h₂₃)
+      refine ⟨((IsPullback.of_hasPullback (pullback.snd (f a) (f b))
+        (pullback.fst (f b) (f c))).app j).lift
+        (((IsPullback.of_hasPullback (f a) (f b)).app j).lift y₁ y₂ h₁₂)
+        (((IsPullback.of_hasPullback (f b) (f c)).app j).lift y₂ y₃ h₂₃)
         (by rw [IsPullback.lift_snd, IsPullback.lift_fst]), ?_, ?_, ?_⟩ <;>
       simp only [NatTrans.comp_app, IsPullback.lift_fst_assoc, IsPullback.lift_snd_assoc,
         IsPullback.lift_fst, IsPullback.lift_snd])
