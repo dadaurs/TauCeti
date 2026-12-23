@@ -9,9 +9,9 @@ import TauCeti.Algebra.Module.ProjectiveLattice
 **This file is not the roadmap and is not exhaustive.** The definitive document is `README.md`.
 It prototypes the targets that can be stated on existing Mathlib and Tau Ceti carriers:
 
-* the Amitsur exactness of §2.3 for `n = 1`, on `TauCeti.Amitsur.complex` and
+* the augmented Amitsur sequence of §2.3 for Witt length one, on `TauCeti.Amitsur.complex` and
   `RingHom.IsVCover`;
-* the unramified loop groups of `GLₙ` of §3.2, as plain group-valued functions of a perfect ring;
+* the unramified loop groups of `GLₙ` of §3.2, on each perfect ring;
 * the pointwise lattice description of §3.3 over a perfect local ring, on
   `TauCeti.ProjectiveLattice`.
 
@@ -34,16 +34,24 @@ variable (p : ℕ) [Fact p.Prime] {A B : Type u} [CommRing A] [CommRing B] [Alge
   [CharP A p] [PerfectRing A p] [CharP B p] [PerfectRing B p]
   (M : Type u) [AddCommGroup M] [Module A M] [Module.Finite A M] [Module.Projective A M]
 
-/-- README §2.3, `n = 1`, degree zero: along a v-cover of perfect rings, a finite projective
-module is the equalizer of its two images in `B ⊗ B ⊗ M`. Flatness is not assumed: the
-perfect node mapping to its normalization is an example. -/
+-- The characteristic and perfectness instances depend on p. The maps alone do not mention p.
+include p
+
+/-- README §2.3, Witt length one. The augmentation is a monomorphism. -/
+theorem injective_augmentation_of_isVCover (hv : (algebraMap A B).IsVCover) :
+    Function.Injective (TensorProduct.mk A B M 1) := by
+  sorry
+
+/-- README §2.3, Witt length one, degree zero. The image of the augmentation equals the
+kernel of the difference of the two face maps. Together with injectivity this gives the
+equalizer, including for the nonflat normalization of the perfect node. -/
 theorem exact_augmentation_of_isVCover (hv : (algebraMap A B).IsVCover) :
     Function.Exact (TensorProduct.mk A B M 1) (Amitsur.differential (R := A) B M 0) := by
   sorry
 
-/-- README §2.3, `n = 1`, positive degrees: the Amitsur complex of a v-cover of perfect rings
-with finite projective coefficients is exact. Compare `TauCeti.Amitsur.exactAt_complex_succ`,
-the faithfully flat case. -/
+/-- README §2.3, Witt length one, positive degrees. The Amitsur complex of a v-cover
+of perfect rings with finite projective coefficients is exact. Compare
+`TauCeti.Amitsur.exactAt_complex_succ`, the faithfully flat case. -/
 theorem exactAt_amitsur_succ_of_isVCover (hv : (algebraMap A B).IsVCover) (n : ℕ) :
     (Amitsur.complex (R := A) B M).ExactAt (n + 1) := by
   sorry

@@ -1,110 +1,111 @@
-# Bhatt–Scholze Witt vector affine Grassmannian: roadmap workspace
+# Bhatt–Scholze on the Witt vector affine Grassmannian
 
-This directory is a local draft, laid out as in
-[TauCetiRoadmap](https://github.com/TauCetiProject/TauCetiRoadmap). It lives on the TauCeti
-branch `roadmap/witt-grassmannian`, a worktree of `~/Projects/Prisms/work/TauCeti` based on
-`work/etale-comparison`. Keep it out of any commit that becomes a TauCeti pull request: roadmaps
-belong in TauCetiRoadmap.
+Start with the [mathematical roadmap](PerfectSchemeVDescent/README.md). Its
+[ownership table](PerfectSchemeVDescent/README.md#scope-and-ownership) locates the results of
+[BS17](https://arxiv.org/abs/1507.06490v3) across the contributing roadmaps.
+[Suggested.lean](PerfectSchemeVDescent/Suggested.lean) gives four example signatures.
+Each `sorry` marks an open proof.
 
-- `PerfectSchemeVDescent/`: the roadmap (`README.md` is definitive; `metadata.toml`;
-  `Suggested.lean`). It owns the parts of BS17 that no existing roadmap states, and its scope
-  table assigns the results of each section of the paper to their owners.
-- `umbrellas/WittGrassmannian.toml`: the hand-written fields of an umbrella whose root is
-  `PerfectSchemeVDescent`. TauCetiRoadmap's `gen_umbrella.py` generates the member areas and the
-  target list `WittGrassmannian-targets.md` from the *Needs:* lines.
-- `patches/`: edits to existing roadmaps that go in the same TauCetiRoadmap pull request.
-  - `GeometricSatakeAndFusion-0.22-needs.patch` restricts §0.22 to `m ≥ 2`, takes `m = 1` from
-    §2.5, and replaces its EnhancedDerivedSheaves §E2.8 input with §§2.2 and 2.5.
-  - `KTheoryLowDegrees-14.4-needs.patch` points the v-descent of line bundles at §2.5. Before the
-    patch it cited a SchemeKTheoryOperations §4.10 statement that does not exist.
-  - Four `*-classical-split.patch` files move the classical statements that v-descent needs out of
-    sections that also contain ∞-categorical theorems. Each new section is written with a letter
-    suffix. Its old section cites it, and nothing is stated twice.
-    - EnhancedDerivedSheaves §E2.8a: the perfect h-topology and the inductive level of proper
-      surjections, moved verbatim from §E2.8. The h-topology's need *QuasicoherentDerived* is
-      dropped, because defining the topology does not use it.
-    - PrismaticCohomology §2.0a: v-covers of schemes and the finite-presentation refinement,
-      moved from §2.0. It points to Tau Ceti's `RingHom.IsVCover`.
-    - SchemeKTheoryOperations §4.10a: the v-topology on perfect schemes, moved from §4.10.
-    - ArcTopologyAndDescent §1.4a: new; the abstract blowup criterion for sheaves of sets and
-      stacks in groupoids.
-    - ArcTopologyAndDescent §3.4a: new; continuous h-to-v descent for sets and groupoids, and
-      the comparison of fppf and v-cohomology through Čech double complexes. §§1.3, 1.5 and 1.6
-      now cite §2.0a, §4.10a and §E2.8a; §§1.4 and 3.4 keep the space-valued cases.
+This directory travels with `bs17/vdescent-sync` so the proof and its plan can be read
+together. The roadmap package is destined for
+[TauCetiRoadmap](https://github.com/TauCetiProject/TauCetiRoadmap). Keep it separate from
+Lean implementation pull requests.
 
-Both patches apply cleanly to the TauCetiRoadmap clone at `~/Projects/TauCetiRoadmap` (commit
-`c41578b`): `git apply --check roadmap/patches/*.patch`.
+## Proof order
 
-The local branch `local/perfect-scheme-vdescent` of that clone holds the draft with the patches
-applied, as local commits that are never pushed. On it:
+1. **Effective descent at length one (§2.1).** Prove descent of maps first. For objects,
+   supply flat covers, closed pairs and blowups with their centres to Noetherian induction.
+   Approximate affine v-covers, first at fixed base and then with varying base. General
+   abstract blowup gluing follows in §2.1a.
+2. **Cohomology and Witt bundles (§§2.2–2.6).** Independently use cohomological excision
+   in §1.1 to pass from fppf to v-cohomology. Form the Witt Čech complex level by level.
+   Use GeometricSatakeAndFusion §0.22 for the higher Witt lengths on affines and §2.6
+   for Zariski gluing and the formal system.
+3. **Projectivity and comparison.** GeometricSatakeAndFusion §0.27 proves projectivity
+   using the geometric determinant. Its proof is independent of the finite-jet
+   representability argument in §0.19. Layer 3 identifies the loop quotient. Layer 4
+   compares the graded determinants, fixes the central extension convention and treats
+   the descent and K-theory appendices.
 
-- `check_roadmap_topics.py` passes;
-- `check_sections.py --base main` reports no cycles, unresolved references or missing *Needs:*;
-- `gen_umbrella.py --fix` generates the umbrella: 100 areas, about 3,000 items.
+## Where to look in Tau Ceti
 
-Known limitations of the generated umbrella:
+These are entry points at [the implementation snapshot][snapshot]. Each link identifies
+an input or a reduction. In particular the induction theorem takes the three cover cases
+as hypotheses. Check the hypotheses against §1.9 when assembling §2.1.
 
-- GeometricSatakeAndFusion writes its internal *Needs:* as markdown anchor links, which the
-  generator does not read. So GS0 sections reached through those links (§§0.17, 0.21, 0.22,
-  0.25, 0.26, …) are not scheduled. Converting them to `§0.NN` ids would fix this.
-- GS §§0.31, 0.36 and CrystallineCohomologyPartII §§1.5–1.6 have no consumer here and are not
-  in the umbrella.
-- Dependency sizes, with all patches applied: Layers 0–2 need at most 80 items each, and Layer 3
-  §§3.1–3.2 need 133. None of these depend on any ∞-categorical section: the only
-  EnhancedDerivedSheaves section they use is §E2.8a, and they avoid PrismaticCohomology §2.0.
-  §3.3 needs about 2,770 items through GeometricSatakeAndFusion §0.16. Layer 4 needs between
-  340 and 2,970 items; §§4.3–4.4 are the derived-category results of BS17 §11 and do need
-  ∞-categories.
+| Target | Lean entry points |
+| --- | --- |
+| §§0.1, 1.5 | [Universal homeomorphisms][uh], [flat covers][flat] |
+| §§1.2–1.3 | [Descent data for a square][square], [bundles on perfections][bundles] |
+| §1.4 | [Prestack on perfections][prestack], [affine equalizer][equalizer] |
+| §§1.6–1.7 | [Extending a frame after Frobenius pullback][frame] |
+| §§1.8–1.9 | [Valuation refinement][refine], [conditional induction theorem][induction] |
+| §2.1 | [Passing a v-cover to a finite stage][stage], [continuity][limit] |
 
-## Checking
+The affine equalizer and the Amitsur complex put the coefficient module on opposite
+sides of the tensor product. Use tensor symmetry when comparing the augmentations.
+To check the proposed signatures, run `lake env lean roadmap/PerfectSchemeVDescent/Suggested.lean`
+in a built Tau Ceti checkout. Inspect `#check @exact_augmentation_of_isVCover` in the
+file's namespace. The type must retain p, primality, characteristic p and perfectness of
+both rings.
 
-`Suggested.lean` imports Mathlib and three upstream TauCeti modules. It compiles with only
-`sorry` warnings when run as `lake env lean` from `~/Projects/Prisms/work/TauCeti` (TauCeti at
-`5df25fa`, Lean v4.37.0-rc1).
+For the Prisms étale comparison, §2.3 gives the localized length-one complex with ordinary
+tensor products. The hypothesis `HasRemainingTiltDescent` on `work/etale-comparison`
+involves tilts of tensor products. A separate comparison with the completed Čech nerve
+in `tiltedSlice` and `liftedAdditive` is still needed.
 
-## Reference material
+The [earlier implementation ledger][ledger] records the original scouting notes.
+The proof obligations live in the numbered sections of the mathematical roadmap.
 
-- Paper source: arXiv:1507.06490v3.
-- Axiom's Lean Stacks Project, blobless clone at `~/Projects/AxiomStacks` (Lean v4.37.0, a newer
-  Mathlib than TauCeti). Tags 0EXB–0EXE and 0EXH are the provenance for §§1.2–2.1 and for
-  GeometricSatakeAndFusion §0.23. It is a port source, not a Lake dependency: TauCeti's lakefile is
-  human-owned and the pins differ.
+## Transferring the package
 
-## Relation to the Prisms étale comparison
+Apply all six [patches](patches/) together. PrismaticCohomology, SchemeKTheoryOperations
+and EnhancedDerivedSheaves separate out the classical site definitions. ArcTopologyAndDescent
+adds the classical comparison and the varying-base argument. GeometricSatakeAndFusion
+separates the fibre criterion and makes the internal dependencies readable by the generator.
+KTheoryLowDegrees uses §2.5 for line bundles.
 
-The open hypothesis `HasRemainingTiltDescent`
-(`TauCeti/AlgebraicGeometry/Sites/Etale/Perfectoid/TiltFlatValuation.lean`, branch
-`work/etale-comparison`) asks for Čech descent of the localized tilt along finite v-families of
-valuation-product covers. PerfectSchemeVDescent §2.3 gives Amitsur exactness of a perfect ring,
-localized at an element, along a v-cover, with ordinary tensor products. The tilted Čech nerve in
-that hypothesis is built from tilts of tensor products. That is a completed object, so §2.3 is
-only the uncompleted input. Whether d-completion of the §2.3 complex already gives the completed
-nerve has not been checked: perfect rings have bounded d-power torsion, but a comparison of the
-nerves is still needed. Read `tiltedSlice` and `liftedAdditive` before claiming that §2.3
-discharges the hypothesis.
+The patch base is [`c41578b`][base]. The same six supplier READMEs occur at
+[`1203429`][tools], whose scripts support the [fingerprint record][fp]. That record
+distinguishes changed proof obligations from edits to references and section boundaries.
+Recheck it against the intended base if the suppliers have changed.
 
-## §2.1 dependency ledger (v-descent of Vect on perfect schemes), against TauCeti main 1d6a8ac64b7 (2026-12-19)
+In a clean TauCetiRoadmap checkout with those scripts, set `pkg` to the absolute path
+of this directory. The umbrella [source](umbrellas/WittGrassmannian.toml) contains only
+handwritten fields. Generate the area list and the targets in the destination checkout.
 
-| Leaf | Status on main | Where / note |
-|---|---|---|
-| Finite projective modules over filtered ring colimits (objects) | local, built | `ModuleCat/FiniteProjective/Colimit.lean` (this worktree, uncommitted) |
-| Maps of base-changed modules descend; equalities at later stage | present | `ModuleCat/FinitePresentation/Descent.lean` |
-| Affine dictionary: pullback of `M~` along `Spec φ` is `(S ⊗ M)~` | present | `Modules/Tilde/Basic.lean` `tildeFunctorCompPullbackIso` |
-| Cofiltered affine-transition limits of schemes, fp-scheme descent | present | `Limits/Affine/*`, `Limits/Descent.lean` (01ZM) |
-| Finite locally free sheaves on such limits come from a stage (01ZR) | absent | rank 1 only in open PR #58809 (`LineBundle/Limit/Basic.lean`) |
-| Perfection; X_perf → X universal homeomorphism | present | `Frobenius/Perfection.lean` |
-| X_perf = lim of Frobenius tower | absent | needed for §1.3 via 01ZR |
-| §1.3 colim_F Vect(U) ≃ Vect(U_perf) | absent | Phase A + B in progress |
-| Zariski / fpqc stack of qcoh modules; fpqc descent of finite locally free | present | `Descent/QuasicoherentSheaf/{Zariski,Fpqc}.lean`, `Descent/FiniteLocallyFreeSheaf/*` |
-| h-site (finite type), big h-topology | present | `Sites/H.lean`, `Sites/Big/H.lean` |
-| Affine v-covers are limits of fp v-covers (BS17 2.12) | present | `Limits/Affine/VCover.lean` |
-| v-topology on schemes, h-to-v criterion (BS17 2.8/2.9, Arc §§1.3, 3.4a) | absent | |
-| Abstract blowup squares | absent | |
-| Blowups (charts, ample, cohomology, strict transform, …) | present | `Blowup/*` |
-| Chow's lemma; finiteness of proper coherent cohomology | present | `Chow.lean`, `Cohomology/Proper/*` |
-| Serre vanishing | present | `Cohomology/Ample.lean` and others |
-| Theorem on formal functions | partial | injectivity only: `AdicThickeningSystem/InfinitesimalFiberSections.lean` |
-| Grothendieck existence | partial | category `CoherentFormalModule` exists; existence theorem absent |
-| Flattening by blowup (Raynaud–Gruson), or another reduction of abstract blowups to blowups | absent | largest single gap |
-| §1.1 excision on perfections, §1.2 gluing | absent | need the four rows above |
-| Perfection preserves flatness / fppf stack of U ↦ Vect(U_perf) | unchecked | |
+```sh
+base=$(git rev-parse HEAD)
+git apply --check "$pkg"/patches/*.patch
+git apply "$pkg"/patches/*.patch
+cp -R "$pkg"/PerfectSchemeVDescent TauCetiRoadmap/
+cp "$pkg"/umbrellas/WittGrassmannian.toml umbrellas/
+mkdir -p goals/fingerprint-changes
+cp "$pkg"/goals/fingerprint-changes/WittGrassmannian.toml goals/fingerprint-changes/
+python3 .github/scripts/check_roadmap_topics.py
+python3 .github/scripts/check_sections.py --base "$base" --strict
+python3 .github/scripts/check_fingerprint_changes.py --base "$base"
+python3 .github/scripts/gen_umbrella.py --fix
+python3 "$pkg"/check_coverage.py umbrellas/WittGrassmannian-targets.md
+```
+
+[The coverage check](check_coverage.py) compares the generated IDs with the ownership
+table and tests the two independent proof paths above. A missing section can otherwise
+go unnoticed when an internal link renders correctly on GitHub but the generator skips it.
+
+[snapshot]: https://github.com/dadaurs/TauCeti/commit/3fdb545388af0df8079c90de00139550dc499973
+[uh]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/UniversalHomeomorphism.lean
+[flat]: ../TauCeti/AlgebraicGeometry/Descent/PerfectionFppf.lean
+[square]: ../TauCeti/CategoryTheory/Sites/Descent/Square.lean
+[bundles]: ../TauCeti/AlgebraicGeometry/VectorBundle/Perfection.lean
+[prestack]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Prestack.lean
+[equalizer]: ../TauCeti/RingTheory/Perfect/VCoverDescent.lean
+[frame]: ../TauCeti/AlgebraicGeometry/Blowup/RelativeFrobeniusTrivialization.lean
+[refine]: ../TauCeti/AlgebraicGeometry/Blowup/VCoverRefinement.lean
+[induction]: ../TauCeti/AlgebraicGeometry/Descent/NoetherianInduction.lean
+[stage]: ../TauCeti/AlgebraicGeometry/Limits/Affine/VCoverStage.lean
+[limit]: ../TauCeti/AlgebraicGeometry/Descent/PerfectionLimit.lean
+[ledger]: https://github.com/dadaurs/TauCeti/blob/3fdb545388af0df8079c90de00139550dc499973/roadmap/PerfectSchemeVDescent/README.md#L579-L894
+[base]: https://github.com/dadaurs/TauCetiRoadmap/commit/c41578b4ba04eb4bfda4ccfa8f4f630a70ab2c74
+[tools]: https://github.com/dadaurs/TauCetiRoadmap/commit/1203429d1c28e4a8e9dd9f19dce716ec2888ddef
+[fp]: goals/fingerprint-changes/WittGrassmannian.toml

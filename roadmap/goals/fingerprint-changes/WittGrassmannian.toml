@@ -1,0 +1,136 @@
+# BS17 supplier changes. Recheck revised mathematical obligations and inputs.
+# The remaining edits change section references or move existing statements
+# to separately numbered prerequisites without changing their content.
+
+[[section]]
+key = "ArcTopologyAndDescent.1.4"
+from_fp = "a9d5c84cc509"
+to_fp = "fa819883b6ff"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "ArcTopologyAndDescent.1.5"
+from_fp = "8fcdb89aaeeb"
+to_fp = "6c32a8372262"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "ArcTopologyAndDescent.1.6"
+from_fp = "b9e7b423c6d3"
+to_fp = "4fb94f8c758f"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "ArcTopologyAndDescent.3.4"
+from_fp = "cc864ea308a1"
+to_fp = "39a2f07e68fa"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "ArcTopologyAndDescent.4.2"
+from_fp = "a1025f20c09b"
+to_fp = "c8a148b6f7f4"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "GeometricSatakeAndFusion.0.16"
+from_fp = "b32dcf1186a5"
+to_fp = "b53659969c72"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "GeometricSatakeAndFusion.0.17"
+from_fp = "1bf058a112b2"
+to_fp = "3c20c1306daf"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "GeometricSatakeAndFusion.0.20"
+from_fp = "737782a40864"
+to_fp = "75191133aea9"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "GeometricSatakeAndFusion.0.21"
+from_fp = "a91a74415386"
+to_fp = "6838ca3589a3"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "GeometricSatakeAndFusion.0.22"
+from_fp = "0300891c7763"
+to_fp = "e2e4210c129d"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "GeometricSatakeAndFusion.0.23"
+from_fp = "64809b22ee1b"
+to_fp = "752627769be5"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "GeometricSatakeAndFusion.0.24"
+from_fp = "0c5514184265"
+to_fp = "67ca5ea51be7"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "GeometricSatakeAndFusion.0.27"
+from_fp = "6ddd6df7a9a7"
+to_fp = "a07fb19c1666"
+fp_rule = 1
+kind = "strengthened"
+
+[[section]]
+key = "KTheoryLowDegrees.14.4"
+from_fp = "34a96438227c"
+to_fp = "68a31f1de599"
+fp_rule = 1
+kind = "strengthened"
+
+[[roadmap]]
+roadmap = "ArcTopologyAndDescent"
+kind = "editorial"
+fp_rule = 1
+sections = 107
+digest = "c80c439ac5e7a19bbddf3e0d940f3355d1da35bd69e620e6eece559640622197"
+
+[[section]]
+key = "EnhancedDerivedSheaves.E2.8"
+from_fp = "5bae035ae95a"
+to_fp = "3829649f65ac"
+fp_rule = 1
+kind = "editorial"
+
+[[roadmap]]
+roadmap = "GeometricSatakeAndFusion"
+kind = "editorial"
+fp_rule = 1
+sections = 10
+digest = "c8166b45f63302712337abe433b50f77761ebcd9511f951fa776673da7af09d0"
+
+[[section]]
+key = "PrismaticCohomology.2.0"
+from_fp = "d2d14e01b8ea"
+to_fp = "39d7d2bd4538"
+fp_rule = 1
+kind = "editorial"
+
+[[section]]
+key = "SchemeKTheoryOperations.4.10"
+from_fp = "3630d0cce9e5"
+to_fp = "951701901d67"
+fp_rule = 1
+kind = "editorial"

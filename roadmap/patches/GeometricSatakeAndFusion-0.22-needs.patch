@@ -1,20 +1,260 @@
---- a/TauCetiRoadmap/GeometricSatakeAndFusion/README.md	2026-12-18 12:44:07.748744592 +0100
-+++ b/TauCetiRoadmap/GeometricSatakeAndFusion/README.md	2026-12-18 12:44:07.772656339 +0100
-@@ -568,7 +568,7 @@
+--- a/TauCetiRoadmap/GeometricSatakeAndFusion/README.md
++++ b/TauCetiRoadmap/GeometricSatakeAndFusion/README.md
+@@ -154,7 +154,7 @@
+ 
+ ([FS](#source-fs), VI.1.6–VI.1.7, p. 193.)
+ 
+-*Needs:* [Loop spaces](#01-positive-and-full-loop-spaces); RelativeFarguesFontaine §§3.7–3.8, 7.6; RelativeFarguesFontaine §4.12; RelativeFarguesFontaine §§7.0–7.6; ReductiveGroupsPartII RG2.3; `CategoryTheory.ActionCategory`; RelativeFarguesFontaine §§4.7–4.13.
++*Needs:* §0.1; RelativeFarguesFontaine §§3.7–3.8, 7.6; RelativeFarguesFontaine §4.12; RelativeFarguesFontaine §§7.0–7.6; ReductiveGroupsPartII RG2.3; `CategoryTheory.ActionCategory`; RelativeFarguesFontaine §§4.7–4.13.
+ 
+ ### 0.3 Beilinson–Drinfeld Grassmannian
+ 
+@@ -179,7 +179,7 @@
+ 
+ ([FS](#source-fs), VI.1.8–VI.1.9, pp. 193–194; VI.2.2–VI.2.3 and VI.2.6, pp. 196–200; [SW](#source-sw), 21.1.3, pp. 191–192.)
+ 
+-*Needs:* [Local Hecke stack](#02-local-hecke-stack); RelativeFarguesFontaine §§7.0–7.6; AdicCoefficientsAndComparisons L1, `char-p-scheme-diamond-and-comparison-functor`; DiamondsAndVStacks D6, `pre-adic-topological-comparison`.
++*Needs:* §0.2; RelativeFarguesFontaine §§7.0–7.6; AdicCoefficientsAndComparisons L1, `char-p-scheme-diamond-and-comparison-functor`; DiamondsAndVStacks D6, `pre-adic-topological-comparison`.
+ 
+ ### 0.4 Generic change of group and closed immersions
+ 
+@@ -429,13 +429,13 @@
+ 
+ ### Lattices, types and finite-jet quotients
+ 
+-Construct the lattice functor and its proper perfect algebraic-space bounds before using determinant ampleness. Greenberg realization and smooth effective quotients give the original finite-jet route.
++The lattice functor has two constructions. The finite-jet construction gives proper perfect algebraic spaces. The geometric construction uses the Demazure resolution and determinant line to prove projectivity directly on the v-sheaf.
+ 
+ ### 0.16 Witt lattice functor
+ 
+-For a perfect `F_p`-algebra `R` let `Λ` be a finite projective `W(R)`-submodule of `W(R)[1/p]^n` with `Λ[1/p]=W(R)[1/p]^n`. `Gr^W_GL_n` is the v-sheaf of such lattices; a positive bounded piece `Gr_{≤λ}` has `Λ⊂W(R)^n` and quotient of type `≤λ`. Negative bounds are obtained by translating by `p^a`. For `O_E` coefficients use VectorBundlesAndIsocrystals Layer 0, “Ramified coefficient rings and coefficient changes”; for a general smooth model `𝓖` use `𝓖-torsors` with a punctured trivialization.
+-
+-The two pole bounds on a lattice are locally uniform; coefficients perfect; quotient type has fixed total length.
++For a perfect `F_p`-algebra `R` let `Λ` be a finite projective `W(R)`-submodule of `W(R)[1/p]^n` with `Λ[1/p]=W(R)[1/p]^n`. `Gr^W_GL_n` is the v-sheaf of such lattices. For `O_E` coefficients use VectorBundlesAndIsocrystals Layer 0, “Ramified coefficient rings and coefficient changes”; for a general smooth model `𝓖` use `𝓖-torsors` with a punctured trivialization.
++
++Prove that the two pole bounds on a lattice are locally uniform. Descend the projective module and each bounded inclusion by PerfectSchemeVDescent §§2.4, 2.6. After clearing denominators the identities between the maps descend as equalities of Witt-bundle morphisms. This gives the v-sheaf assertion before representability.
+ 
+ Use finite projectivity and bounded denominators to define the functor.
+ 
+@@ -457,7 +457,7 @@
+ 
+ ([BS](#source-bs), 8.1 and 9.4–9.5, pp. 32, 36–37.)
+ 
+-*Needs:* `WittVector`; `PerfectRing`; `Module.Projective`; VectorBundlesAndIsocrystals Layer 0, “Ramified coefficient rings and coefficient changes”; SchemeAndStackFoundations §§4.7–4.8, 4.14; ReductiveGroupsPartII RG2.3; `Module.Finite`.
++*Needs:* PerfectSchemeVDescent §§2.4, 2.6; `WittVector`; `PerfectRing`; `Module.Projective`; VectorBundlesAndIsocrystals Layer 0, “Ramified coefficient rings and coefficient changes”; SchemeAndStackFoundations §§4.7–4.8, 4.14; ReductiveGroupsPartII RG2.3; `Module.Finite`.
+ 
+ ### 0.17 Witt torsion module types
+ 
+@@ -465,7 +465,7 @@
+ 
+ `R` perfect; a uniform p-power kills `Q`; the isogeny-cokernel criterion is projective dimension at most one, including `Q=0`.
+ 
+-Import projective module algebra, Fitting-ideal tests and reducedness of perfect rings from SchemeAndStackFoundations §§0.9, 0.17 and 0.24–0.26.
++For `Λ⊂W(R)^n` put `Q=W(R)^n/Λ`. Define `Gr_{≤λ}` by the condition on the type of Q. Translate lattices by powers of p to handle other bounds. Prove that these bounds define closed subfunctors and that the exact-type stratum is open in its bound. Locally choose bases. The length of the cokernel is locally constant since the determinant divides a power of p. On a fixed-length stratum, express dominance by lower bounds on the valuations of minors of each size, hence by vanishing of finitely many initial Witt coordinates. Show that these descriptions agree on overlaps and commute with perfect base change.
+ 
+ Provide the following API.
+ 
+@@ -485,7 +485,7 @@
+ 
+ ([BS](#source-bs), 7.1–7.9, pp. 27–32.)
+ 
+-*Needs:* [Witt lattice functor](#016-witt-lattice-functor); SchemeAndStackFoundations §§0.9, 0.24–0.26; `Module.Projective`.
++*Needs:* §0.16; SchemeAndStackFoundations §§0.9, 0.24–0.26; `Module.Projective`.
+ 
+ ### 0.18 Zhu finite-jet presentation
+ 
+@@ -511,7 +511,7 @@
+ 
+ ([Zhu](#source-zhu), 1.9–1.11, pp. 418–421.)
+ 
+-*Needs:* [Witt lattice functor](#016-witt-lattice-functor); SchemeAndStackFoundations §§0.9, 0.24–0.26; ReductiveGroupsPartII RG2.3.
++*Needs:* §§0.16, 0.17; SchemeAndStackFoundations §§0.9, 0.24–0.26; ReductiveGroupsPartII RG2.3.
+ 
+ ### 0.19 Original perfect algebraic-space construction
+ 
+@@ -523,7 +523,7 @@
+ 
+ ([Zhu](#source-zhu), 1.12, 1.19–1.20; A.29–A.31, pp. 421, 425–426, 476–477.)
+ 
+-*Needs:* [Zhu finite-jet presentation](#018-zhu-finite-jet-presentation); [Witt Demazure filtration space](#020-witt-demazure-filtration-space); SchemeAndStackFoundations §§1.5–1.6, 1.13–1.17; ReductiveGroupsPartII RG2.3.
++*Needs:* §0.18; §0.20; SchemeAndStackFoundations §§1.5–1.6, 1.13–1.17; ReductiveGroupsPartII RG2.3.
+ 
+ ### Demazure filtrations and geometric determinant descent
+ 
+@@ -535,7 +535,7 @@
+ 
+ `λ` sorted nonnegative; total length fixed; all quotient maps respect the Witt action; zero `λ` gives the vanishing locus.
+ 
+-Perfect the `Quot/Grassmann` bundles of SchemeAndStackFoundations §4.14 to choose a locally free quotient `Q/pQ→G` of rank `n_λ(0)`, and recurse on `ker(Q→G)` with `λ` shifted by one column. `Q/pQ` itself can have larger rank on lower-type fibres; it is not the chosen quotient `G`. BS 7.13 gives image, uniqueness and properness. Zhu 1.13–1.18 gives the lattice-chain presentation, including reversed dual bounds for reversed chains. BS 8.6 produces a smooth projective finite-type model for the global tower.
++Use finite presentations to descend the quotient problem to Noetherian affine models, apply SchemeAndStackFoundations §4.14 there, then base change, glue and perfect to choose a locally free quotient `Q/pQ→G` of rank `n_λ(0)`, and recurse on `ker(Q→G)` with `λ` shifted by one column. `Q/pQ` itself can have larger rank on lower-type fibres; it is not the chosen quotient `G`. BS 7.13 gives image, uniqueness and properness. Zhu 1.13–1.18 gives the lattice-chain presentation, including reversed dual bounds for reversed chains. BS 8.6 produces a smooth projective finite-type model for the global tower.
+ 
+ Provide the following API.
+ 
+@@ -552,7 +552,15 @@
+ 
+ ([BS](#source-bs), 7.10–7.13 and 8.4–8.6, pp. 29–34.)
+ 
+-*Needs:* [Witt torsion module types](#017-witt-torsion-module-types); SchemeAndStackFoundations §§0.9, 0.24–0.26; SchemeAndStackFoundations §§1.5–1.6, 1.13–1.17; CrystallineCohomology CR.1.
++*Needs:* §0.17; SchemeAndStackFoundations §4.14; SchemeAndStackFoundations §§0.9, 0.24–0.26; SchemeAndStackFoundations §§1.5–1.6, 1.13–1.17; CrystallineCohomology CR.1.
++
++### 0.20a Cohomological criterion on geometric fibres
++
++Let `f : X → Y` be a perfectly proper surjection between qcqs perfect schemes. If `k → RΓ(X_y, O)` is an equivalence for every geometric point `y : Spec k → Y`, prove that `O_Y → Rf_* O_X` is an equivalence, compatibly with arbitrary perfect base change. In particular, if every geometric fibre is a point with its given residue field, f is an isomorphism. ([BS](#source-bs), Lemma 6.9 and Corollary 6.10, pp. 24–25.)
++
++Use v-locality, approximation and the valuation-ring reductions of BS §§6.2–6.4. Over a rank-one valuation ring take a finitely presented proper model. Apply the Frobenius argument of Lemma 6.9 to the cone of the unit on this model, comparing the generic and special fibres after passage to the Frobenius colimit. Include the reductions and the compatibility of this argument with perfect base change.
++
++*Needs:* PerfectSchemeVDescent §§0.1, 0.2, 2.2; SchemeAndStackFoundations §§0.24–0.26, 2.6, 4.9; EnhancedDerivedSheaves §§E1.8, E2.8.
+ 
+ ### 0.21 Fibres of the Witt resolution
+ 
+@@ -560,37 +568,39 @@
+ 
+ Nonempty geometric fibres; `Q` an isogeny cokernel.
+ 
+-Apply BS 7.14 to filtered Grassmann incidence parameters; reverse the increasing kernels of multiplication by `p` to match its decreasing-filtration convention.
++Prove the incidence calculation of BS 7.14 by induction on the filtration, applying §0.20a to the Grassmannian fibres. Reverse the increasing sequence of kernels of `Q/pQ → p^mQ/p^{m+1}Q` in BS 7.13 to obtain the decreasing filtration used in the incidence calculation.
+ 
+ ([BS](#source-bs), 7.13–7.14, pp. 30–32; [Zhu](#source-zhu), Lemma 1.18, pp. 424–425.)
+ 
+-*Needs:* [Witt Demazure filtration space](#020-witt-demazure-filtration-space); SchemeAndStackFoundations §§0.9, 0.24–0.26; SchemeAndStackFoundations §3.4.
++*Needs:* §§0.20, 0.20a; SchemeAndStackFoundations §§0.9, 0.24–0.26; SchemeAndStackFoundations §3.4.
  
  ### 0.22 Finite and formal Witt-bundle descent
  
 -For a perfect `𝔽_p`-algebra `R` and every `m≥1`, the category of finite projective `W_m(R)`-modules satisfies effective v-descent, including descent of maps, tensor products and rank. The inverse limit over reduction in `m`, with locally uniform finite rank, is the category of finite projective `W(R)`-modules. Prove compatibility of descent with this completed-system equivalence. Here `W_m(Spec R)` is the Witt scheme of SchemeAndStackFoundations §0.26; the v-site is that of perfect schemes. This result concerns ordinary Witt bundles and does not assert that finite-thickening descent alone algebraizes an arbitrary completed family. Provide descent, reduction and completion comparisons, with identity, composition, tensor and base-change laws. Its intended signature is an equivalence between finite projectives on `W_m(R)` and the descent category on the Čech nerve of a v-cover; the formal version uses the compatible tower with the stated rank bound. ([BS](#source-bs), Theorem 4.1 and its proof, pp. 15–20.)
-+For a perfect `𝔽_p`-algebra `R` and every `m≥2`, the category of finite projective `W_m(R)`-modules satisfies effective v-descent, including descent of maps, tensor products and rank. The inverse limit over reduction in `m`, with locally uniform finite rank, is the category of finite projective `W(R)`-modules. Prove compatibility of descent with this completed-system equivalence. Here `W_m(Spec R)` is the Witt scheme of SchemeAndStackFoundations §0.26; the v-site is that of perfect schemes. The case `m=1` is PerfectSchemeVDescent §2.5; induct on `m` from it, using the v-cohomology of PerfectSchemeVDescent §2.2 to compute the sections of the descended sheaf. This result concerns ordinary Witt bundles and does not assert that finite-thickening descent alone algebraizes an arbitrary completed family. Provide descent, reduction and completion comparisons, with identity, composition, tensor and base-change laws. Its intended signature is an equivalence between finite projectives on `W_m(R)` and the descent category on the Čech nerve of a v-cover; the formal version uses the compatible tower with the stated rank bound. ([BS](#source-bs), Theorem 4.1 and its proof, pp. 15–20.)
++For a perfect `𝔽_p`-algebra R and every `m≥2`, prove effective v-descent of finite projective `W_m(R)`-modules, including maps, tensor products and rank. For an affine v-cover `Spec S → Spec R`, use the rings `W_m(S^{⊗_R(q+1)})` in Čech degree q. Prove that pullback to this cosimplicial ring identifies the category of finite projective modules over `W_m(R)` with the descent category. Start with the case `m=1` of PerfectSchemeVDescent §2.5. Induct on m using PerfectSchemeVDescent §2.2 to compute sections of the descended sheaf.
++
++Identify finite projective `W(R)`-modules with compatible towers of finite projective `W_m(R)`-modules of locally uniformly bounded rank. Prove compatibility of the equivalence with descent, reduction, tensor products and base change, including the identity and composition laws. Here `W_m(Spec R)` is the Witt scheme of SchemeAndStackFoundations §0.26. ([BS](#source-bs), Theorem 4.1 and its proof, pp. 15–20.)
  
  **Checks.**
  
-@@ -576,7 +576,7 @@
- - At `m=1` the result is ordinary finite-projective descent over the perfect base, rather than descent of modules over an unrelated product of copies of `R`.
+ - The identity cover descends the free rank-`n` module with the identity cocycle to `W_m(R)^n`.
+-- At `m=1` the result is ordinary finite-projective descent over the perfect base, rather than descent of modules over an unrelated product of copies of `R`.
++- Reduction to `m=1` agrees with ordinary finite-projective descent in PerfectSchemeVDescent §2.5.
  - The compatible trivial rank-one tower recovers `W(R)`; towers with ranks tending to infinity are excluded by the uniform finite-rank condition.
  
 -*Needs:* SchemeAndStackFoundations §§0.24–0.26, 1.1; EnhancedDerivedSheaves §E2.8; `WittVector`; `Module.Finite`; `Module.Projective`.
 +*Needs:* SchemeAndStackFoundations §§0.24–0.26, 1.1; PerfectSchemeVDescent §§2.2, 2.5; `WittVector`; `Module.Finite`; `Module.Projective`.
  
  ### 0.23 Descent on Witt resolution fibres
+ 
+-Prove v-descent for finite/formal Witt bundles and the proper pfp connected-fibre criterion, then apply them to `Gr̃_λ→Gr_{≤λ}`. Pullback on line bundles is fully faithful; a line bundle trivial on every geometric fibre descends. The stronger `Rψ_*O=O` criterion applies to the same resolution and commutes with base change.
++Apply the connected-fibre criterion to `ψ : Gr̃_λ → Gr_{≤λ}` after each base change from a perfect scheme over the target v-sheaf. Pullback on line bundles is fully faithful and a line bundle trivial on every geometric fibre descends. The stronger assertion `O → Rψ_*O` is an equivalence on each such base by §§0.20a, 0.21.
+ 
+ Proper surjective pfp perfect morphism; geometric connectedness alone is the weaker sufficient criterion, not an equivalence with `Rψ_*O=O`.
+ 
+-Establish the general finite/formal Witt-bundle descent and fibral criteria stated below, using BS 4.1 and 6.1, 6.8, 6.13. Apply them to the constructed Witt resolution.
++Use affine Witt-bundle descent from [§0.22](#022-finite-and-formal-witt-bundle-descent) and its extension to qcqs perfect schemes in PerfectSchemeVDescent §2.6. The descent data over varying test schemes agree by full faithfulness.
+ 
+ ([BS](#source-bs), 6.1, 6.8, 6.13 and 8.5, pp. 20–26, 33.)
+ 
+-*Needs:* [Finite and formal Witt-bundle descent](#022-finite-and-formal-witt-bundle-descent); [Fibres of the Witt resolution](#021-fibres-of-the-witt-resolution); SchemeAndStackFoundations §§4.7–4.8, 4.14; SchemeAndStackFoundations §3.4.
+-
+-The general fibral criterion used by [Descent on Witt resolution fibres](#023-descent-on-witt-resolution-fibres) is part of this target. For a proper surjective perfectly finitely presented map `f:X→Y` of perfect schemes with geometrically connected fibres, prove that pullback on finite locally free bundles is fully faithful and that its essential image consists exactly of bundles trivial on every geometric fibre. Give the descent object, descent of morphisms, uniqueness and compatibility with perfect-base change. Separately, if every geometric fibre has `RΓ(O)=k`, prove `Rf_*O_X=O_Y` and the corresponding base-change assertion. Do not identify this stronger cohomological condition with connectedness. The intended signature is a fully faithful `f*:Vect(Y)→Vect(X)` with this essential-image characterization, specialized to rank one for determinant descent. ([BS](#source-bs), Proposition 6.1, Theorems 6.8 and 6.13, Lemma 6.9, pp. 20–26.)
++*Needs:* §§0.20a, 0.21, 0.22; PerfectSchemeVDescent §2.6; SchemeAndStackFoundations §§4.7–4.8, 4.14; SchemeAndStackFoundations §3.4.
++
++The general fibral criterion used by [Descent on Witt resolution fibres](#023-descent-on-witt-resolution-fibres) is part of this target. For a proper surjective perfectly finitely presented map `f:X→Y` of perfect schemes with geometrically connected fibres, prove that pullback on finite locally free bundles is fully faithful and that its essential image consists exactly of bundles trivial on every geometric fibre. Give the descent object, descent of morphisms, uniqueness and compatibility with perfect-base change. When the unit `O_Y → Rf_*O_X` is an equivalence, deduce geometric connectedness by perfect base change and apply the criterion. For the general connected-fibre case include the valuation-ring reduction of BS 6.13 and use the saturation theorem of EnhancedDerivedSheaves §E1.7. The intended signature is a fully faithful `f*:Vect(Y)→Vect(X)` with this essential-image characterization, specialized to rank one for determinant descent. ([BS](#source-bs), Proposition 6.1, Theorems 6.8 and 6.13, Lemma 6.9, pp. 20–26.)
+ 
+ **Checks.**
+ 
+@@ -598,7 +608,7 @@
+ - The trivial line on every fibre descends to the unit line, with endomorphisms descending as well as objects.
+ - The map `Spec k ⊔ Spec k→Spec k` has disconnected fibres and pullback is not full: independent scalars on the two components need not be equal.
+ 
+-*Needs:* [Finite and formal Witt-bundle descent](#022-finite-and-formal-witt-bundle-descent); SchemeAndStackFoundations §§0.24–0.26, 2.6, 4.9; AlgebraicVectorBundles Layers 1–3; EnhancedDerivedSheaves §§E1.8, E2.8.
++*Needs:* PerfectSchemeVDescent §2.5; SchemeAndStackFoundations §§0.24–0.26, 2.6, 4.9; AlgebraicVectorBundles Layers 1–3; EnhancedDerivedSheaves §§E1.7, E1.8, E2.8.
+ 
+ ### 0.24 Geometric determinant line
+ 
+@@ -606,7 +616,7 @@
+ 
+ Positive quotient convention `W(R)^n/Λ`; determinant of a sublattice would reverse the line.
+ 
+-Refine filtrations to full flag towers as in BS 6.11 and 8.8.
++Prove the geometric triviality calculation of BS 6.11 on filtrations of a fixed finite-length Witt module by refining to full flags and descending along the successive projective-space fibres. Apply it fibrewise, then descend by §0.23. For compatibility between bounds of fixed total length, refine both filtrations over the common one-row bound as in BS 8.8.
+ 
+ Provide the following API.
+ 
+@@ -623,7 +633,7 @@
+ 
+ ([BS](#source-bs), 6.11 and 8.8, pp. 25, 33–34.)
+ 
+-*Needs:* [Descent on Witt resolution fibres](#023-descent-on-witt-resolution-fibres); [Witt Demazure filtration space](#020-witt-demazure-filtration-space); AlgebraicVectorBundles, Layers 1–3; SchemeAndStackFoundations §3.4; AlgebraicVectorBundles Layer 3.
++*Needs:* §§0.20, 0.23; AlgebraicVectorBundles Layers 1–3; SchemeAndStackFoundations §3.4.
+ 
+ ### Positivity, projectivity and integral families
+ 
+@@ -643,7 +653,7 @@
+ 
+ ([BS](#source-bs), 8.9–8.11, pp. 34–35.)
+ 
+-*Needs:* [Determinant line](#024-geometric-determinant-line); SchemeAndStackFoundations §§3.3, 5.3–5.4.
++*Needs:* §0.24; SchemeAndStackFoundations §§3.3, 5.3–5.4.
+ 
+ ### 0.26 Frobenius models and the positivity criterion
+ 
+@@ -657,15 +667,15 @@
+ - For a constant map from a projective curve, the trivial line has the entire curve as exceptional locus. Strict positivity excludes that contraction in the Witt-bound application.
+ - On the Demazure resolution a curve contracted to the lower-type boundary has degree zero for the pulled-back determinant, even though the descended line is positive on every nonconstant curve of the bound. Ampleness of this pullback is not asserted.
+ 
+-*Needs:* SchemeAndStackFoundations §§0.24–0.26, 3.3, 3.4, 4.9, 5.3–5.4; AlgebraicVectorBundles Layer 3; [Determinant line](#024-geometric-determinant-line).
++*Needs:* §0.24; SchemeAndStackFoundations §§0.24–0.26, 3.3, 3.4, 4.9, 5.3–5.4; AlgebraicVectorBundles Layer 3.
+ 
+ ### 0.27 Projectivity of the Witt Grassmannian
+ 
+ For every dominant positive `λ`, `Gr_{≤λ}` is the perfection of a projective `F_p`-scheme and its determinant line is ample on a finite Frobenius model. Consequently all pole-bounded `GL_n` lattice pieces are perfections of projective varieties.
+ 
+-Use BS’s geometric determinant construction. Use the Keel criterion, exceptional locus and Frobenius extension/descent targets below; pfp/model theory comes from SchemeAndStackFoundations §§0.24–0.26.
+-
+-Induct on dominance. Realize the lower boundary as an iterated finite pushout of lower bounds along closed intersections, constructing the finite perfect boundary pushouts and checking their universal property as part of this target. The determinant is ample on boundary pieces; Keel’s union lemma and strict curve positivity make it ample on the boundary. Keel’s restriction criterion then makes `ψ*L` semiample because its exceptional locus lies there. Take its Stein contraction on a finite model. Strict curve positivity and fibre triviality identify its equivalence relation with the Demazure quotient; hence the contraction is `Gr_{≤λ}`. Its descended line is ample.
++Work with the bounded v-sheaf and the geometric determinant of §0.24. Apply Keel’s criterion on a finite projective model of the resolution. The finite-jet construction of §§0.18–0.19 is independent of this argument.
++
++Induct on dominance. Realize the lower boundary as an iterated finite pushout of lower bounds along closed intersections, constructing the finite perfect boundary pushouts and checking their universal property as part of this target. The determinant is ample on boundary pieces; Keel’s union lemma and strict curve positivity make it ample on the boundary. Keel’s restriction criterion then makes `ψ*L` semiample because its exceptional locus lies there. Take its Stein contraction on a finite model. Compare the two closed equivalence relations on the square of the resolution. Check equality on algebraically closed fields using geometric connectedness, chains of curves, strict curve positivity and fibre triviality. Since both maps are v-covers, the common v-sheaf quotient identifies the contraction with `Gr_{≤λ}`. Full faithfulness identifies a positive tensor power of the descended line with the ample line on the contraction.
+ 
+ **Checks.**
+ 
+@@ -673,7 +683,7 @@
+ 
+ ([BS](#source-bs), §8.4, Theorem 8.3 (statement p. 32; proof pp. 35–36), Lemmas 8.9–8.11 (pp. 34–35).)
+ 
+-*Needs:* [Frobenius models and positivity](#026-frobenius-models-and-the-positivity-criterion); [Positivity of the determinant line](#025-positivity-of-the-determinant-line); [Descent on Witt resolution fibres](#023-descent-on-witt-resolution-fibres); SchemeAndStackFoundations §§1.5–1.6, 1.13–1.17; SchemeAndStackFoundations §§3.3, 5.3–5.4.
++*Needs:* §§0.23–0.26; SchemeAndStackFoundations §§0.24–0.26; SchemeAndStackFoundations §§1.5–1.6, 1.13–1.17; SchemeAndStackFoundations §§3.3, 5.3–5.4.
+ 
+ ### 0.28 Perfect models and étale realization
+ 
+@@ -703,7 +713,7 @@
+ 
+ ([PR](#source-pr), Theorem 1.4, p. 9; §§8.b–8.c, especially Proposition 8.8, pp. 37–39; [SW](#source-sw), §§20.3–20.5, pp. 185–190; [Zhu](#source-zhu), §1.4.1, pp. 425–426, for ramified restriction of scalars.)
+ 
+-*Needs:* [Beilinson–Drinfeld Grassmannian](#03-beilinsondrinfeld-grassmannian); [Witt lattice functor](#016-witt-lattice-functor); [Projectivity of the Witt Grassmannian](#027-projectivity-of-the-witt-grassmannian); VectorBundlesAndIsocrystals Layer 0, “Ramified coefficient rings and coefficient changes”; RelativeFarguesFontaine §§3.1–3.9; ReductiveGroupsPartII RG2.3; ReductiveGroupsPartII RG2.4; SchemeAndStackFoundations §§0.24–0.26, 1.5–1.6, 1.13–1.17; AlgebraicVectorBundles Layer 3.
++*Needs:* §0.3; §0.16; §0.27; VectorBundlesAndIsocrystals Layer 0, “Ramified coefficient rings and coefficient changes”; RelativeFarguesFontaine §§3.1–3.9; ReductiveGroupsPartII RG2.3; ReductiveGroupsPartII RG2.4; SchemeAndStackFoundations §§0.24–0.26, 1.5–1.6, 1.13–1.17; AlgebraicVectorBundles Layer 3.
+ 
+ ### 0.30 Integral bounded Grassmannian families
+ 
+@@ -743,7 +753,7 @@
+ 
+ ([SW](#source-sw), 21.1.1–21.1.4, pp. 191–192.)
+ 
+-*Needs:* [Original perfect algebraic-space construction](#019-original-perfect-algebraic-space-construction); [Projectivity of the Witt Grassmannian](#027-projectivity-of-the-witt-grassmannian); [Equal-characteristic Schubert models and coefficient comparison](#029-equal-characteristic-schubert-models-and-coefficient-comparison); ReductiveGroupsPartII RG2.3; ReductiveGroupsPartII RG2.4.
++*Needs:* §§0.19, 0.27, 0.29; ReductiveGroupsPartII RG2.3; ReductiveGroupsPartII RG2.4.
+ 
+ ### 0.32 Integral parahoric ind-properness
+ 
+@@ -832,7 +842,7 @@
+ 
+ ([BS](#source-bs), 10.1 and discussion through 10.4, pp. 37–39.)
+ 
+-*Needs:* [Determinant line](#024-geometric-determinant-line); [Projectivity of the Witt Grassmannian](#027-projectivity-of-the-witt-grassmannian); VectorBundlesAndIsocrystals Layer 0, “Ramified coefficient rings and coefficient changes”; AlgebraicVectorBundles Layer 3.
++*Needs:* §§0.24, 0.27; VectorBundlesAndIsocrystals Layer 0, “Ramified coefficient rings and coefficient changes”; AlgebraicVectorBundles Layer 3.
+ 
+ ### 0.36 Sections of the Witt determinant line
+ 
+@@ -850,7 +860,7 @@
+ 
+ ([BS](#source-bs), 10.5 and 10.6, pp. 39–40.)
+ 
+-*Needs:* [Frobenius models and positivity](#026-frobenius-models-and-the-positivity-criterion); [Normalized determinant on SL_n lattices](#035-normalized-determinant-on-sl_n-lattices); SchemeAndStackFoundations §§3.3, 5.3–5.4; SchemeAndStackFoundations §§0.9, 0.24–0.26.
++*Needs:* §§0.26, 0.35; SchemeAndStackFoundations §§3.3, 5.3–5.4; SchemeAndStackFoundations §§0.9, 0.24–0.26.
+ 
+ ### 0.37 Bounded admissible affine flag loci
  
