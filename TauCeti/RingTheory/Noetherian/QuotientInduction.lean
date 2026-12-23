@@ -23,23 +23,23 @@ public section
 
 universe u
 
-/-- **Noetherian induction on quotient rings.** Let `P` be a property of commutative rings. If
-`P` holds for a Noetherian ring `R` whenever it holds for the quotients `R ⧸ I` by all nonzero
-ideals `I`, then `P` holds for every Noetherian ring. -/
-theorem IsNoetherianRing.induction_on_quotient {P : ∀ (R : Type u) [CommRing R], Prop}
-    (h : ∀ (R : Type u) [CommRing R] [IsNoetherianRing R],
-      (∀ I : Ideal R, I ≠ ⊥ → P (R ⧸ I)) → P R)
-    (R : Type u) [CommRing R] [IsNoetherianRing R] : P R := by
+/-- **Noetherian induction on quotient rings.** Let `motive` be a property of commutative rings.
+If `motive` holds for a Noetherian ring `R` whenever it holds for the quotients `R ⧸ I` by all
+nonzero ideals `I`, then `motive` holds for every Noetherian ring. -/
+theorem IsNoetherianRing.induction_on_quotient (R : Type u) [CommRing R] [IsNoetherianRing R]
+    {motive : ∀ (R : Type u) [CommRing R], Prop}
+    (quotient : ∀ (R : Type u) [CommRing R] [IsNoetherianRing R],
+      (∀ I : Ideal R, I ≠ ⊥ → motive (R ⧸ I)) → motive R) : motive R := by
   -- Induction on the kernel of a surjection from `R` onto the ring under consideration.
   suffices H : ∀ (J : Ideal R) (S : Type u) [CommRing S] (π : R →+* S),
-      Function.Surjective π → RingHom.ker π = J → P S from
+      Function.Surjective π → RingHom.ker π = J → motive S from
     H ⊥ R (RingHom.id R) Function.surjective_id (RingHom.ker_coe_equiv (RingEquiv.refl R))
   intro J
   induction J using IsNoetherian.induction with
   | hgt J ih =>
     intro S _ π hπ hJ
     have : IsNoetherianRing S := isNoetherianRing_of_surjective R S π hπ
-    refine h S fun I hI ↦ ih (I.comap π) ?_ (S ⧸ I) ((Ideal.Quotient.mk I).comp π)
+    refine quotient S fun I hI ↦ ih (I.comap π) ?_ (S ⧸ I) ((Ideal.Quotient.mk I).comp π)
       (Ideal.Quotient.mk_surjective.comp hπ) (by rw [← RingHom.comap_ker, Ideal.mk_ker])
     rw [← hJ, RingHom.ker_eq_comap_bot]
     exact lt_of_le_of_ne (Ideal.comap_mono bot_le)

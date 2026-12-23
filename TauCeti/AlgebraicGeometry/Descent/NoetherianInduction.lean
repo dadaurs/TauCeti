@@ -15,6 +15,7 @@ import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
 import TauCeti.CategoryTheory.Sites.Descent.IsStack
 import TauCeti.RingTheory.Noetherian.QuotientInduction
 import TauCeti.RingTheory.RingHom.Quotient
+import TauCeti.RingTheory.Spectrum.Prime.Topology
 
 /-!
 # Noetherian dévissage of effective descent along finite type v-covers
@@ -96,14 +97,10 @@ for every pseudofunctor. -/
 private theorem hasFiniteTypeVDescent_of_subsingleton (R : Type u) [CommRing R]
     [Subsingleton R] : HasFiniteTypeVDescent F R := by
   intro hR B φ hB _ _
-  have : Subsingleton B := φ.hom.codomain_trivial
-  have : IsIso φ := (ConcreteCategory.isIso_iff_bijective φ).2
-    ⟨Function.injective_of_subsingleton _, Function.surjective_to_subsingleton _⟩
+  have : IsEmpty (Spec (.of R)) := inferInstanceAs (IsEmpty (PrimeSpectrum R))
   have : IsIso (specMap φ hR hB) :=
     (ObjectProperty.isIso_hom_iff _).1 (inferInstanceAs (IsIso (Spec.map φ)))
-  rw [← IsStackFor_generate_iff, Sieve.generate_of_singleton_isSplitEpi, ← Sieve.generate_top,
-    IsStackFor_generate_iff]
-  exact F.isStackFor_top _
+  exact F.isStackFor_of_contains_isSplitEpi (specMap φ hR hB) ⟨⟩
 
 /-- A point of `Spec R` whose prime ideal contains `I` lies on the closed subscheme
 `Spec (R ⧸ I)`. -/
@@ -111,10 +108,7 @@ private theorem mem_range_specMap_mk {R : Type u} [CommRing R] {I : Ideal R}
     {y : Spec (.of R)} (hy : I ≤ PrimeSpectrum.asIdeal y) :
     y ∈ Set.range (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) := by
   -- on points, `Spec.map` is `PrimeSpectrum.comap` (`Spec.map_apply`)
-  have h : Set.range (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) =
-      PrimeSpectrum.zeroLocus I :=
-    (range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective).trans (by rw [Ideal.mk_ker])
-  exact h ▸ (PrimeSpectrum.mem_zeroLocus y I).2 hy
+  exact PrimeSpectrum.range_comap_quotientMk_eq_zeroLocus I ▸ (PrimeSpectrum.mem_zeroLocus y I).2 hy
 
 variable [F.IsPrestack (vTopology p)]
 
@@ -273,8 +267,8 @@ theorem isStackFor_singleton_specMap_of_isNoetherianRing_of_finiteType {A B : Co
     (hφ : φ.hom.IsVCover) (hft : φ.hom.FiniteType) :
     F.IsStackFor (.singleton (specMap φ hA hB)) := by
   suffices H : HasFiniteTypeVDescent F A from H hA φ hB hφ hft
-  refine IsNoetherianRing.induction_on_quotient (P := fun R _ ↦ HasFiniteTypeVDescent F R)
-    (fun R _ _ ih ↦ ?_) A
+  refine IsNoetherianRing.induction_on_quotient A
+    (motive := fun R _ ↦ HasFiniteTypeVDescent F R) (fun R _ _ ih ↦ ?_)
   by_cases hR : NoZeroDivisors R
   · obtain _ | _ := (noZeroDivisors_iff_isDomain_or_subsingleton R).1 hR
     · exact hasFiniteTypeVDescent_of_isDomain hflat hblowup ih
