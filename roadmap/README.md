@@ -40,7 +40,11 @@ as hypotheses. Check the hypotheses against §1.9 when assembling §2.1.
 | §1.4 | [Prestack on perfections][prestack], [affine equalizer][equalizer] |
 | §§1.6–1.7 | [Extending a frame after Frobenius pullback][frame] |
 | §§1.8–1.9 | [Valuation refinement][refine], [conditional induction theorem][induction] |
-| §2.1 | [Passing a v-cover to a finite stage][stage], [continuity][limit] |
+| §2.1 | [Passing a v-cover to a finite stage][stage], [abstract continuity][cofiltered], [bundles on a limit come from a stage][limit] |
+
+The continuity theorem of §1.9 for `U ↦ Vect(U_perf)` is not in the snapshot.
+`PerfectionLimit.lean` proves that objects come from a stage. Its module docstring
+also lists theorems on maps and on effective descent that the file does not contain.
 
 The affine equalizer and the Amitsur complex put the coefficient module on opposite
 sides of the tensor product. Use tensor symmetry when comparing the augmentations.
@@ -86,8 +90,17 @@ python3 .github/scripts/check_roadmap_topics.py
 python3 .github/scripts/check_sections.py --base "$base" --strict
 python3 .github/scripts/check_fingerprint_changes.py --base "$base"
 python3 .github/scripts/gen_umbrella.py --fix
+python3 .github/scripts/gen_goals.py --fix
+python3 .github/scripts/gen_umbrella.py
+python3 .github/scripts/gen_goals.py
 python3 "$pkg"/check_coverage.py umbrellas/WittGrassmannian-targets.md
 ```
+
+A pull request that adds a file under `umbrellas/` is checked against both generators
+at its head commit. The supplier patches add EnhancedDerivedSheaves §E2.8a to the GRH
+goal. Commit the two WittGrassmannian files together with the regenerated
+`umbrellas/GRH.toml`, `umbrellas/GRH-targets.md` and `goals/GRH-items.md`, and
+regenerate all five after each rebase.
 
 [The coverage check](check_coverage.py) compares the generated IDs with the ownership
 table and tests the two independent proof paths above. A missing section can otherwise
@@ -105,6 +118,7 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [induction]: ../TauCeti/AlgebraicGeometry/Descent/NoetherianInduction.lean
 [stage]: ../TauCeti/AlgebraicGeometry/Limits/Affine/VCoverStage.lean
 [limit]: ../TauCeti/AlgebraicGeometry/Descent/PerfectionLimit.lean
+[cofiltered]: ../TauCeti/CategoryTheory/Sites/Descent/CofilteredLimit.lean
 [ledger]: https://github.com/dadaurs/TauCeti/blob/3fdb545388af0df8079c90de00139550dc499973/roadmap/PerfectSchemeVDescent/README.md#L579-L894
 [base]: https://github.com/dadaurs/TauCetiRoadmap/commit/c41578b4ba04eb4bfda4ccfa8f4f630a70ab2c74
 [tools]: https://github.com/dadaurs/TauCetiRoadmap/commit/1203429d1c28e4a8e9dd9f19dce716ec2888ddef

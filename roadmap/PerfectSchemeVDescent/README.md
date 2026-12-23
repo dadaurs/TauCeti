@@ -112,7 +112,7 @@ Prove the following intermediate results.
   on the positive ideal powers through grade `r pᵉ`. Pass to the colimit in the two ideal
   sequences to get the asserted square. [BS17, Lemma 4.6(i).]
 
-*Needs:* SchemeAndStackFoundations §§0.1, 0.2, 0.9, 0.24, 0.29, 2.6; Tau Ceti `IdealSheafData.reesAlgebra` and `ModuleTower.IsProZero`.
+*Needs:* SchemeAndStackFoundations §§0.1, 0.2, 0.9, 0.24, 0.29, 2.6; Tau Ceti `IdealSheafData.reesAlgebra` and `CategoryTheory.Functor.IsProZero`.
 
 **Checks.** With X empty and Z the reduction of the dual numbers the comparison reduces to
 `k ≅ k`. Before perfection the class ε survives on Y. On the blowup of the affine plane at
@@ -182,10 +182,11 @@ finite surjective example detects omission of perfectness.
 
 ### 1.5 Flat covers and closed pairs
 
-Show that perfection preserves flat maps in characteristic p, by simultaneous Frobenius
-colimits on source and target. A finite jointly surjective flat family remains an fpqc cover
-after perfection, so F has effective descent for it. Also prove descent along universal
-homeomorphisms by §0.1.
+Perfection preserves flat maps by SchemeAndStackFoundations §0.24. A finite jointly surjective
+flat family remains an fpqc cover after perfection. Prove that finite local freeness of a
+quasi-coherent module can be tested after pullback to such a family, by reduction to the
+affine faithfully flat case. Hence F has effective descent for the family. Also prove
+descent along universal homeomorphisms by §0.1.
 
 For a covering pair of closed subschemes of `Spec A` cut out by I and J, identify the
 perfected ring square as a pullback with surjective restriction maps. In the reduced perfect
@@ -193,7 +194,7 @@ ring the two defining ideals have zero intersection. Use Milnor patching of fini
 and the affine pullback comparison to prove effectivity, including the case `I J = 0`
 with nonreduced A. Verify compatibility with restriction and isomorphisms.
 
-*Needs:* §§0.1, 1.2, 1.4; SchemeAndStackFoundations §§0.24, 1.1; Tau Ceti `RingHom.milnor_patching`.
+*Needs:* §§0.1, 1.2, 1.4; SchemeAndStackFoundations §§0.24, 1.1; Tau Ceti `RingHom.milnor_patching` and `isFiniteLocallyFree_of_pullback_specMap`.
 
 **Check.** The two coordinate axes of `Spec k[x,y]/(xy)` recover the perfected node by
 gluing along their intersection. Nilpotents on either side disappear after perfection.
@@ -478,7 +479,7 @@ closed subgroup by proving that its pullback to each bounded stage is closed. ([
 ### 3.3 Torsors, bounded pieces and components
 
 For a smooth affine group scheme 𝒢 over `O_K`, form the fpqc sheafification
-`Gr_𝒢` of the right cosets `LG/L⁺𝒢` on perfect k-algebras. Identify its R-points
+`Gr_𝒢` of the left cosets `g·L⁺𝒢` in `LG/L⁺𝒢` on perfect k-algebras. Identify its R-points
 functorially with 𝒢-torsors on `Spec A_R` trivialized over `A_R[1/p]`.
 Automorphisms preserving the trivialization are trivial by schematic density.
 Lift sections of the reduced torsor after an étale cover of R using smoothness
@@ -497,15 +498,16 @@ with residue field κ its fibre is `κ[π]/(π^e)`. The module becomes free over
 this algebra after a residue field extension from the cover. Descend projectivity
 along that extension and use locality of the fibre algebra to choose a basis.
 Lift the basis near the point and test the resulting map between finite
-projectives over `W(R)` on the fibre. For 𝒢 prove the DVR embedding lemma of [PR08],
-Proposition 1.3, into `GL_d × 𝔾_m` with quasi-affine quotient. Descend reductions
+projectives over `W(R)` on the fibre. For 𝒢 use the closed immersion into `GL_d`
+over `O_K` with quasi-affine fppf quotient `GL_d/𝒢` supplied by ReductiveGroupsPartII
+RG2.3.1 ([PR08], Proposition 1.3). Descend reductions
 of structure group as sections of the twisted quotient. Locally trivialize the
 ambient bundles, descend affine coordinates, and test the open condition on
 the special fibre since π belongs to the Jacobson radical. Descend punctured
 trivializations by the affine isomorphism scheme and the equalizer for
 `A_R[1/p]` from §2.3. Establish the comparisons under pullback and change of group.
 
-*Needs:* §§2.3, 2.4, 3.2; GeometricSatakeAndFusion §§0.16, 0.22; VectorBundlesAndIsocrystals Layer 0; SchemeAndStackFoundations §§0.14, 1.1, 1.15–1.16; Tau Ceti `TauCeti.ProjectiveLattice`.
+*Needs:* §§2.3, 2.4, 3.2; GeometricSatakeAndFusion §§0.16, 0.22; VectorBundlesAndIsocrystals Layer 0; ReductiveGroupsPartII RG2.3.1; SchemeAndStackFoundations §§0.14, 1.1, 1.15–1.16; Tau Ceti `TauCeti.ProjectiveLattice`.
 
 Now assume G connected reductive. Extend the finite-residue-field geometric
 results of GeometricSatakeAndFusion to perfect k. Identify the quotient under
@@ -517,10 +519,10 @@ model prove the bounds projective by ind-properness. Over the completed
 maximal unramified extension, establish the parahoric and Iwahori–Weyl
 decomposition used here, the projective simple-reflection towers covering
 Schubert closures, and the identification of the extended affine Weyl group
-modulo the affine Weyl group with `π₁(G)_I`, I inertia. Deduce
-`π₀(LG_{k̄}) ≃ π₀(Gr_{𝒢,k̄}) ≃ π₁(G)_I` via Kottwitz, retaining the
+modulo the affine Weyl group with `π₁(G)_I`, I inertia. For a connected parahoric
+model deduce `π₀(LG_{k̄}) ≃ π₀(Gr_{𝒢,k̄}) ≃ π₁(G)_I` via Kottwitz, retaining the
 `Gal(k̄/k)`-action. Use geometric components in [BS17], Corollary 9.6 and
-Proposition 9.7, p. 37, as in [Zhu17], §§1.4–1.5.
+Proposition 9.7, p. 37, as in [Zhu17], §§1.3–1.4.
 
 *Needs:* GeometricSatakeAndFusion §§0.19, 0.27, 0.31; ReductiveGroupsPartII RG2.0a.1, RG2.0a.2, RG2.3.3, RG2.4.1, RG2.4.2.
 
@@ -696,7 +698,7 @@ geometric calculation with the fixed line furnished by the supported determinant
 comparison must preserve refinement and base change. A trivializable line over the
 coefficient field comes with no preferred basis. [BS17, Lemma 6.11, §12, Proposition 12.18.]
 
-*Needs:* §4.1; GeometricSatakeAndFusion §0.24; StableHomotopyKTheory §§4.1, 4.24–4.26, 5.18–5.19; KTheoryLowDegrees §§14.1–14.6; SchemeKTheoryOperations §§3.5, 3.8, 4.11.
+*Needs:* §4.1; GeometricSatakeAndFusion §0.24; StableHomotopyKTheory §§4.1, 4.24, 4.25–4.26, 5.18–5.19; KTheoryLowDegrees §§14.1–14.6; SchemeKTheoryOperations §§3.5, 3.8, 4.11.
 
 **Check.** For two rank-one factors the degree is two. The transposition acts by the
 Koszul sign, visible in characteristic different from two.
@@ -740,7 +742,7 @@ the comparisons and changes of generality stated in its numbered targets.
 | §§10.1–10.5 | Normalized determinant, extension and sections | GS §§0.35–0.36 in their coefficient range, §4.2 here for general K, stabilization and positive powers |
 | §§11.1–11.4 | Derived descent | EnhancedDerivedSheaves §§E1.6, E1.8, E2.8 and Layer E5, SchemeKTheoryOperations §§1.7, 4.10–4.11. Corollary 11.28, Theorem 11.26 and bundle comparison are §§4.3–4.5 here |
 | §11.5 | Witt cohomology after inverting F or p | CrystallineCohomologyPartII §§0.3–1.6 and §4.6 here |
-| §12 | Picard groupoids and determinants | StableHomotopyKTheory §§4.1, 4.24–4.26, 5.18–5.19, KTheoryLowDegrees §§14.1–14.3 and §4.7 here |
+| §12 | Picard groupoids and determinants | StableHomotopyKTheory §§4.1, 4.24, 4.25–4.26, 5.18–5.19, KTheoryLowDegrees §§14.1–14.3 and §4.7 here |
 
 Question 10.6 is an open question in the paper. The statement on sections ends with
 Proposition 10.5. The ownership table includes intermediate lemmas in their proof targets.
@@ -799,8 +801,10 @@ Section 11.8 fixes the right localization boundary and the inversion in the comp
 
 ### From ReductiveGroupsPartII
 
-Use §§RG2.0a.1–RG2.0a.2 for Weil restriction, §§RG2.3.3, RG2.3.7 for parahoric group schemes
-and finite-level jets, and §§RG2.4.1–RG2.4.2 for the affine Weyl group comparison.
+Use §§RG2.0a.1–RG2.0a.2 for Weil restriction, §RG2.3.1 for quotients over a discrete
+valuation ring and the faithful representation with quasi-affine quotient, §§RG2.3.3, RG2.3.7
+for parahoric group schemes and finite-level jets, and §§RG2.4.1–RG2.4.2 for the affine Weyl
+group comparison.
 
 ### From VectorBundlesAndIsocrystals
 
@@ -813,8 +817,10 @@ properties and h-descent with Frobenius or p inverted.
 
 ### From StableHomotopyKTheory
 
-Sections 4.1, 4.24–4.26 and 5.18–5.19 supply group completion, connective spectra
-and their degree-one truncation in terms of Picard groupoids.
+Sections 4.1, 4.24 and 4.25–4.26 supply the symmetric monoidal core, Segal's summing-functor
+construction, the Segal `E∞`-monoid of a symmetric monoidal groupoid and the Picard criterion.
+Sections 5.18–5.19 identify connective spectra with sequences of deloopings and Picard
+groupoids with 1-truncated connective spectra.
 
 ### From Mathlib and Tau Ceti
 
@@ -836,4 +842,5 @@ the specified qcqs v-site.
 - [Ryd10] D. Rydh, [Submersions and effective descent of étale morphisms](https://arxiv.org/abs/0710.2488), §2.
 - [Stacks] The Stacks Project, [Tag 053E](https://stacks.math.columbia.edu/tag/053E)
   and [descent of vector bundles in positive characteristic](https://stacks.math.columbia.edu/tag/0EXB), Tags 0EX9–0EXH.
-- [Zhu17] X. Zhu, [Affine Grassmannians and the geometric Satake in mixed characteristic](https://arxiv.org/abs/1407.8519), §§1.4–1.5.
+- [Zhu17] X. Zhu, [Affine Grassmannians and the geometric Satake in mixed characteristic](https://arxiv.org/abs/1407.8519v3), §§1.3–1.4.
+  Numbering follows arXiv v3. In v1 and v2 these are §§1.4–1.5, the numbering cited in [BS17].
