@@ -25,6 +25,8 @@ This file establishes closure properties for stacks and the local effective-desc
   stack for any coarser topology.
 * `CategoryTheory.Pseudofunctor.isStackFor_top`: every pseudofunctor has effective descent for
   the maximal presieve `⊤`.
+* `CategoryTheory.Pseudofunctor.isStackFor_of_contains_isSplitEpi`: every pseudofunctor has
+  effective descent relative to a presieve that contains a split epimorphism.
 * `CategoryTheory.Pseudofunctor.isStack_bot`: every pseudofunctor is a stack for the bottom
   topology `⊥`, whose only covering sieves are maximal.
 * `CategoryTheory.Pseudofunctor.IsStackFor.comp`: transitivity of effective descent along
@@ -83,6 +85,15 @@ lemma isStackFor_top (S : C) : F.IsStackFor (⊤ : Presieve S) := by
             f₂ f₂ (Category.comp_id f₂),
           Category.comp_id, Category.id_comp]⟩⟩⟩
   exact {}
+
+variable (F) in
+/-- Every pseudofunctor has effective descent relative to a presieve that contains a split
+epimorphism, for instance an isomorphism: such a presieve generates the maximal sieve. -/
+theorem isStackFor_of_contains_isSplitEpi {S Y : C} {R : Presieve S} (f : Y ⟶ S) [IsSplitEpi f]
+    (hf : R f) : F.IsStackFor R :=
+  (F.isStackFor_iff_of_sieve_eq
+    ((Sieve.generate_of_contains_isSplitEpi f hf).trans Sieve.generate_top.symm)).2
+    (F.isStackFor_top S)
 
 /-- **Every pseudofunctor is a stack for the bottom topology**, whose only covering sieves are
 the maximal ones (`isStackFor_top`). -/

@@ -29,6 +29,9 @@ identity, cocycle and symmetry laws of the gluing isomorphisms `DescentData.iso`
 (`DescentData.iso_self`, `DescentData.iso_trans`, `DescentData.iso_symm`); the inverse law is
 Mathlib's `DescentData.iso_inv`.
 
+Restriction along `pullFunctor` preserves effective descent data, those in the essential image of
+`toDescentData` (`DescentData.essImage_toDescentData_pullFunctor_obj`).
+
 Descent data form a groupoid when each fibre over the cover is a groupoid
 (`Pseudofunctor.descentData_isGroupoid`).
 
@@ -199,6 +202,19 @@ lemma toDescentDataCompPullFunctorIso_inv_app_hom
     ((toDescentDataCompPullFunctorIso F w).inv.app M).hom j =
       (Cat.Hom.toNatIso (F.isoMapOfCommSq (CommSq.mk (w j)).op.toLoc)).hom.app M :=
   rfl
+
+variable {D} in
+/-- **Restriction preserves effective descent data.** If a descent datum `D` relative to a family
+`f i : X i ⟶ S` is in the essential image of `F.toDescentData f`, then its restriction along
+`p : S' ⟶ S` to a family `f' j : X' j ⟶ S'` with morphisms `p' j : X' j ⟶ X (α j)` over `p` is in
+the essential image of `F.toDescentData f'`. -/
+lemma essImage_toDescentData_pullFunctor_obj
+    {S' : C} {p : S' ⟶ S} {ι' : Type*} {X' : ι' → C}
+    {f' : ∀ j, X' j ⟶ S'} {α : ι' → ι} {p' : ∀ j, X' j ⟶ X (α j)}
+    (w : ∀ j, p' j ≫ f (α j) = f' j ≫ p) (hD : (F.toDescentData f).essImage D) :
+    (F.toDescentData f').essImage ((pullFunctor F w).obj D) :=
+  ⟨_, ⟨((toDescentDataCompPullFunctorIso F w).app hD.witness).symm ≪≫
+    (pullFunctor F w).mapIso hD.getIso⟩⟩
 
 /-- A compatibility square with `((F.toDescentData f).obj M).hom` on the right-hand side reduces,
 after cancelling the left `compIso`, to matching `compIso.hom` components on both sides. -/
