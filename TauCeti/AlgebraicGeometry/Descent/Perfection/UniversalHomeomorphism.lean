@@ -5,16 +5,18 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Descent.PerfectionFppf
+public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.Frobenius.PerfectUniversalHomeomorphism
 public import TauCeti.AlgebraicGeometry.Morphisms.Thickening
+public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
+public import TauCeti.CategoryTheory.Sites.Descent.IsStack
 
 /-!
-# Effective descent on the perfection along nilimmersions and universal homeomorphisms
+# Effective descent on the perfection along universal homeomorphisms
 
 Let `p` be a prime, let `C_p` be the category of quasi-compact quasi-separated schemes over `𝔽_p`
-(`AlgebraicGeometry.QCQSCharPScheme`) and let `F` be a pseudofunctor on schemes. As in
-`TauCeti.AlgebraicGeometry.Descent.PerfectionFppf`, the pseudofunctor
+(`AlgebraicGeometry.QCQSCharPScheme`) and let `F` be a pseudofunctor on schemes. The pseudofunctor
 `(QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F` on `C_p` is `U ↦ F(U^perf)`.
 
 The perfection does not see nilpotents. More generally it carries every universal homeomorphism
@@ -35,8 +37,6 @@ The absolute Frobenius of an object of `C_p` is another universal homeomorphism.
 
 ## Main results
 
-* `CategoryTheory.Pseudofunctor.isStackFor_of_contains_isSplitEpi`: every pseudofunctor has
-  effective descent relative to a presieve that contains a split epimorphism.
 * `AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_of_isUniversalHomeomorphism`: for
   every pseudofunctor `F` on schemes, `U ↦ F(U^perf)` has effective descent relative to every
   presieve of `C_p` that contains a universal homeomorphism. The case of the presieve of a single
@@ -53,23 +53,9 @@ pseudofunctor of finite locally free modules.
 
 public section
 
-universe v' u' v u
+universe v' u' u
 
 open CategoryTheory Bicategory Limits TauCeti.AlgebraicGeometry
-
-namespace CategoryTheory.Pseudofunctor
-
-variable {C : Type u} [Category.{v} C] (F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'})
-
-/-- Every pseudofunctor has effective descent relative to a presieve that contains a split
-epimorphism, for instance an isomorphism: such a presieve generates the maximal sieve. -/
-theorem isStackFor_of_contains_isSplitEpi {S Y : C} {R : Presieve S} (f : Y ⟶ S) [IsSplitEpi f]
-    (hf : R f) : F.IsStackFor R :=
-  (F.isStackFor_iff_of_sieve_eq
-    ((Sieve.generate_of_contains_isSplitEpi f hf).trans Sieve.generate_top.symm)).2
-    (F.isStackFor_top S)
-
-end CategoryTheory.Pseudofunctor
 
 namespace AlgebraicGeometry.QCQSCharPScheme
 
