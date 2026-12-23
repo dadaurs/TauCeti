@@ -113,8 +113,7 @@ theorem eq_toQuotientPullback
 /-- The kernel of the comparison map is `ker f ⊓ I`. -/
 @[simp]
 theorem ker_toQuotientPullback : ker (f.toQuotientPullback J hIJ) = ker f ⊓ I := by
-  ext a
-  simp [mem_ker, Subtype.ext_iff, Ideal.Quotient.eq_zero_iff_mem]
+  rw [toQuotientPullback, ker_pullbackLift, Ideal.mk_ker]
 
 /-- The comparison map is injective exactly when `ker f ⊓ I = ⊥`. -/
 theorem toQuotientPullback_injective_iff :
@@ -125,16 +124,8 @@ theorem toQuotientPullback_injective_iff :
 element of `I`. -/
 theorem toQuotientPullback_surjective_iff :
     Function.Surjective (f.toQuotientPullback J hIJ) ↔ (J : Set B) ⊆ f '' I := by
-  refine ⟨fun h b hb ↦ ?_, fun h ⟨⟨b, x⟩, hx⟩ ↦ ?_⟩
-  · obtain ⟨a, ha⟩ := h ⟨(b, 0), by simpa [Ideal.Quotient.eq_zero_iff_mem] using hb⟩
-    simp only [Subtype.ext_iff, coe_toQuotientPullback_apply, Prod.ext_iff,
-      Ideal.Quotient.eq_zero_iff_mem] at ha
-    exact ⟨a, ha.2, ha.1⟩
-  · obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-    obtain ⟨i, hi, hfi⟩ := h <| Ideal.Quotient.eq.mp <| by simpa using hx
-    refine ⟨a + i, Subtype.ext <| Prod.ext ?_ ?_⟩
-    · simp [hfi]
-    · simpa using Ideal.Quotient.eq_zero_iff_mem.mpr hi
+  rw [toQuotientPullback, pullbackLift_surjective_iff _ Ideal.Quotient.mk_surjective,
+    Ideal.mk_ker, Ideal.mk_ker]
 
 /-- The comparison map is bijective exactly when `ker f ⊓ I = ⊥` and every element of `J` is
 the image of an element of `I`. -/

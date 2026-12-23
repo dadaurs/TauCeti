@@ -51,9 +51,6 @@ that `Ideal.IsRadical.sup`, on sums of radical ideals of a perfect ring, takes f
 
 ## Main results
 
-* `TauCeti.ColimitPerfection.ker_mk`: the kernel of `mk A p hA n` is the nilradical of `A`.
-* `TauCeti.ColimitPerfection.mk_mem_ker_map_iff`: the class of `x` is in the kernel of the map
-  induced by `g` exactly when some `x ^ p ^ k` is in the kernel of `g`.
 * `TauCeti.ColimitPerfection.ker_map_inf_ker_map_eq_bot_iff`: the kernels of the maps induced by
   `g₁` and `g₂` meet in zero exactly when `ker g₁ * ker g₂ ≤ nilradical A`.
 * `TauCeti.ColimitPerfection.ker_map_eq_ker_map_sup_ker_map`: if `ker g = ker g₁ ⊔ ker g₂`, the
@@ -83,28 +80,6 @@ variable {p : ℕ} [hp : Fact p.Prime] {A B B₁ B₂ : Type*} [CommRing A] [Com
   [CommRing B₂] {hA : (p : A) = 0} {hB : (p : B) = 0} {hB₁ : (p : B₁) = 0} {hB₂ : (p : B₂) = 0}
 
 /-! ## Kernels of maps of colimit perfections -/
-
-variable (hA) in
-/-- The class of `x` in the `n`-th copy of `A` vanishes in the colimit perfection exactly when `x`
-is nilpotent. -/
-@[simp]
-theorem ker_mk (n : ℕ) : ker (mk A p hA n) = nilradical A := by
-  ext x
-  rw [RingHom.mem_ker, mk_eq_zero_iff, ← mem_pNilradical, pNilradical_prime hp.out]
-
-/-- The class of `x` in the `n`-th copy of `A` is in the kernel of the map of colimit perfections
-induced by `g` exactly when some power `x ^ p ^ k` is in the kernel of `g`. -/
-theorem mk_mem_ker_map_iff {g : A →+* B} {n : ℕ} {x : A} :
-    mk A p hA n x ∈ ker (map hA hB g) ↔ ∃ k : ℕ, x ^ p ^ k ∈ ker g := by
-  simp only [RingHom.mem_ker, map_mk, mk_eq_zero_iff, map_pow]
-
-/-- The kernel of the map of colimit perfections induced by `g` is monotone in the kernel of
-`g`. -/
-theorem ker_map_le_ker_map {g : A →+* B} {g₁ : A →+* B₁} (h : ker g₁ ≤ ker g) :
-    ker (map hA hB₁ g₁) ≤ ker (map hA hB g) := by
-  intro z hz
-  obtain ⟨n, x, rfl⟩ := exists_eq_mk z
-  exact mk_mem_ker_map_iff.mpr ((mk_mem_ker_map_iff.mp hz).imp fun _ hk ↦ h hk)
 
 /-- The kernels of the maps of colimit perfections induced by `g₁` and `g₂` meet in zero exactly
 when the product of the kernels of `g₁` and `g₂` consists of nilpotent elements. -/
@@ -163,7 +138,7 @@ theorem bijective_pullbackLift_map {g₁ : A →+* B₁} {g₂ : A →+* B₂} {
       (map hA hB₂ g₂) (by rw [← map_comp, ← map_comp, hq])) := by
   refine ⟨(RingHom.injective_iff_ker_eq_bot _).mpr ?_, ?_⟩
   · rw [RingHom.ker_pullbackLift, ker_map_inf_ker_map_eq_bot_iff.mpr hmul]
-  · rw [RingHom.pullbackLift_surjective_iff _ (map_surjective hA hB₁ hg₁)
+  · rw [RingHom.pullbackLift_surjective_iff_ker_comp_le_sup _ (map_surjective hA hB₁ hg₁)
       (map_surjective hA hB₂ hg₂), ← map_comp]
     exact ker_map_le_ker_map_sup_ker_map hsup
 

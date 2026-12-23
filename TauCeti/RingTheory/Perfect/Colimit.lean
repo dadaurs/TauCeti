@@ -46,11 +46,15 @@ perfection of `X`.
 
 * `TauCeti.ColimitPerfection.mk_eq_mk_iff`: `mk n x = mk n y` iff `x ^ p ^ k = y ^ p ^ k` for some
   `k`.
+* `TauCeti.ColimitPerfection.ker_mk`, `TauCeti.ColimitPerfection.ker_of`: the kernels of
+  `mk A p hA n` and of `of A p hA` are the nilradical of `A`.
 * `TauCeti.ColimitPerfection.perfectRing`: the colimit perfection is a perfect ring.
 * `TauCeti.ColimitPerfection.isPRadical`: the map `of` is `p`-radical.
 * `TauCeti.ColimitPerfection.of_bijective`: a perfect ring is its own colimit perfection.
 * `TauCeti.ColimitPerfection.map_surjective`: colimit perfection preserves surjectivity by
   `RingHom.IterateColimit.map_surjective`.
+* `TauCeti.ColimitPerfection.mk_mem_ker_map_iff`: the class of `x` is in the kernel of the map
+  induced by `g` exactly when some `x ^ p ^ k` is in the kernel of `g`.
 * `TauCeti.ColimitPerfection.isLocalization_away`: the colimit perfection of the localization
   `A[1 / f]` is the localization of the colimit perfection of `A` away from `of f`.
 
@@ -144,6 +148,21 @@ theorem mk_eq_zero_iff {n : ℕ} {x : A} : mk A p hA n x = 0 ↔ ∃ k : ℕ, x 
 
 theorem of_eq_zero_iff {x : A} : of A p hA x = 0 ↔ ∃ k : ℕ, x ^ p ^ k = 0 :=
   mk_eq_zero_iff
+
+variable (hA) in
+/-- The class of `x` in the `n`-th copy of `A` vanishes in the colimit perfection exactly when `x`
+is nilpotent. -/
+@[simp]
+theorem ker_mk (n : ℕ) : RingHom.ker (mk A p hA n) = nilradical A := by
+  ext x
+  rw [RingHom.mem_ker, mk_eq_zero_iff, ← mem_pNilradical, pNilradical_prime hp.out]
+
+variable (hA) in
+/-- The kernel of the canonical map from `A` to its colimit perfection is the nilradical of
+`A`. -/
+@[simp]
+theorem ker_of : RingHom.ker (of A p hA) = nilradical A := by
+  rw [← mk_zero_eq_of, ker_mk]
 
 /-- The prime `p` vanishes in the colimit perfection. -/
 theorem natCast_eq_zero : (p : ColimitPerfection A p hA) = 0 := by
@@ -282,6 +301,21 @@ theorem map_surjective (hA : (p : A) = 0) (hB : (p : B) = 0) {g : A →+* B}
     (hg : Function.Surjective g) : Function.Surjective (map hA hB g) := by
   rw [map_eq_iterateColimit_map]
   exact RingHom.IterateColimit.map_surjective _ hg
+
+/-- The class of `x` in the `n`-th copy of `A` is in the kernel of the map of colimit perfections
+induced by `g` exactly when some power `x ^ p ^ k` is in the kernel of `g`. -/
+theorem mk_mem_ker_map_iff {hB : (p : B) = 0} {g : A →+* B} {n : ℕ} {x : A} :
+    mk A p hA n x ∈ RingHom.ker (map hA hB g) ↔ ∃ k : ℕ, x ^ p ^ k ∈ RingHom.ker g := by
+  simp only [RingHom.mem_ker, map_mk, mk_eq_zero_iff, map_pow]
+
+/-- The kernel of the map of colimit perfections induced by `g` is monotone in the kernel of
+`g`. -/
+theorem ker_map_le_ker_map {hB : (p : B) = 0} {hC : (p : C) = 0} {g₁ : A →+* B} {g₂ : A →+* C}
+    (h : RingHom.ker g₁ ≤ RingHom.ker g₂) :
+    RingHom.ker (map hA hB g₁) ≤ RingHom.ker (map hA hC g₂) := by
+  intro z hz
+  obtain ⟨n, x, rfl⟩ := exists_eq_mk z
+  exact mk_mem_ker_map_iff.mpr ((mk_mem_ker_map_iff.mp hz).imp fun _ hk ↦ h hk)
 
 /-- The map induced by `g` is the extension of `of ∘ g`. -/
 theorem map_eq_lift (hB : (p : B) = 0) (g : A →+* B) :
