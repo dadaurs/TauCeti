@@ -51,6 +51,10 @@ ideal of `A₁`. When `f` is surjective, so is `pullbackSnd f g` (Mathlib's
 * `RingHom.map_pullbackFst_ker_pullbackSnd_eq`: the first projection maps `ker (pullbackSnd)`
   onto `ker f`; this is the counterpart of Mathlib's `RingHom.map_pullbackSnd_ker_pullbackFst_eq`.
 * `RingHom.ker_pullbackFst_inf_ker_pullbackSnd`: the two projections are jointly injective.
+* `RingHom.ker_pullbackLift`: the kernel of the homomorphism induced by `φ₁` and `φ₂` is
+  `ker φ₁ ⊓ ker φ₂`.
+* `RingHom.pullbackLift_surjective_iff`: for surjective `φ₁` and `φ₂`, the induced homomorphism is
+  surjective exactly when the kernel of the composite to `T` is contained in `ker φ₁ ⊔ ker φ₂`.
 * `AlgHom.mem_pullback_iff`, `AlgHom.pullback_hom_ext`, `AlgHom.eq_pullbackLift`: membership,
   extensionality, and uniqueness for algebra homomorphisms into `AlgHom.pullback`.
 
@@ -379,6 +383,45 @@ theorem coe_kerPullbackFstEquiv_apply (x : ker (f.pullbackFst g)) :
 theorem coe_coe_kerPullbackFstEquiv_symm_apply (s : ker g) :
     (((kerPullbackFstEquiv f g).symm s : f.pullback g) : R × S) = (0, (s : S)) :=
   (rfl)
+
+/-! ## Kernel and surjectivity of the induced homomorphism -/
+
+section LiftKer
+
+variable {f g}
+
+/-- The kernel of the homomorphism into the fibre product `R ×_T S` induced by `φ₁` and `φ₂` is
+`ker φ₁ ⊓ ker φ₂`. -/
+@[simp]
+theorem ker_pullbackLift {U : Type*} [Semiring U] (φ₁ : U →+* R) (φ₂ : U →+* S)
+    (h : f.comp φ₁ = g.comp φ₂) : ker (f.pullbackLift g φ₁ φ₂ h) = ker φ₁ ⊓ ker φ₂ := by
+  ext u
+  simp [mem_ker, Subtype.ext_iff, Prod.ext_iff]
+
+/-- For surjective `φ₁ : U →+* R` and `φ₂ : U →+* S` that agree over `T`, the induced
+homomorphism `U →+* R ×_T S` is surjective exactly when the kernel of the common composite
+`U →+* T` is contained in `ker φ₁ ⊔ ker φ₂`, that is when the image of `U` in `T` is the quotient
+of `U` by `ker φ₁ ⊔ ker φ₂`. Together with `RingHom.ker_pullbackLift` this recognises the commuting
+squares of surjections that are fibre products. -/
+theorem pullbackLift_surjective_iff {U : Type*} [Ring U] {φ₁ : U →+* R} {φ₂ : U →+* S}
+    (h : f.comp φ₁ = g.comp φ₂) (hφ₁ : Function.Surjective φ₁) (hφ₂ : Function.Surjective φ₂) :
+    Function.Surjective (f.pullbackLift g φ₁ φ₂ h) ↔ ker (f.comp φ₁) ≤ ker φ₁ ⊔ ker φ₂ := by
+  refine ⟨fun hs u hu ↦ ?_, fun hker x ↦ ?_⟩
+  · obtain ⟨v, hv⟩ := hs ⟨(φ₁ u, 0), by simpa using hu⟩
+    simp only [Subtype.ext_iff, coe_pullbackLift_apply, Prod.ext_iff] at hv
+    exact Submodule.mem_sup.mpr ⟨u - v, by simp [mem_ker, hv.1], v, hv.2, sub_add_cancel u v⟩
+  · obtain ⟨u₁, h₁⟩ := hφ₁ (x : R × S).1
+    obtain ⟨u₂, h₂⟩ := hφ₂ (x : R × S).2
+    have hu : u₁ - u₂ ∈ ker (f.comp φ₁) := by
+      rw [mem_ker, sub_eq_add_neg, map_add, comp_apply, h₁, pullback_comm_sq_apply, ← h₂,
+        ← comp_apply, ← h, ← map_add, add_neg_cancel, map_zero]
+    obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp (hker hu)
+    refine ⟨u₁ - a, Subtype.ext <| Prod.ext ?_ ?_⟩
+    · simpa [h₁] using ha
+    · rw [show u₁ - a = u₂ + b by grind]
+      simpa [h₂] using hb
+
+end LiftKer
 
 end RingHom
 
