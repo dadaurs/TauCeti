@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Free
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 
 /-!
@@ -16,8 +17,9 @@ each point (`AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_iff_forall_exi
 This file shows that the neighbourhood can be given a prescribed shape. Let `f : X ⟶ Spec R` be a
 morphism that induces the topology of `X`: a closed immersion, or more generally a morphism that
 is a topological embedding. The preimages `f⁻¹(D(g))` of the basic opens of `Spec R` then form a
-basis of the topology of `X`, so every point of `X` has a neighbourhood of the form `f⁻¹(D(g))`
-over which the sheaf is free
+basis of the topology of `X`, and a trivialization over an open subset restricts to every smaller
+one (`AlgebraicGeometry.Scheme.Modules.nonempty_pullback_iso_free_of_range_subset`). So every
+point of `X` has a neighbourhood of the form `f⁻¹(D(g))` over which the sheaf is free
 (`AlgebraicGeometry.Scheme.Modules.exists_mem_basicOpen_pullback_iso_free`).
 
 The same holds on perfections. Let `Z` be a scheme over `𝔽_p` and `j : Z ⟶ Spec R` a morphism
@@ -35,8 +37,6 @@ trivialized compatibly with a localization of the base.
 
 ## Main declarations
 
-* `AlgebraicGeometry.Scheme.Modules.nonempty_pullback_iso_free_of_range_subset`: a module that is
-  free over an open subset has a free pullback along every morphism with image in that subset;
 * `AlgebraicGeometry.Scheme.Modules.exists_mem_basicOpen_pullback_iso_free`: a finite locally free
   sheaf is free over `f⁻¹(D(g))` for some basic open `D(g)` containing the image of a given point,
   when `f : X ⟶ Spec R` induces the topology of `X`;
@@ -59,16 +59,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} {M : X.Modules}
-
-/-- A module that is free over an open subset `U` has a free pullback along every morphism whose
-image lies in `U`. -/
-theorem nonempty_pullback_iso_free_of_range_subset {U : X.Opens} {I : Type u}
-    (e : (pullback U.ι).obj M ≅ SheafOfModules.free I) {T : Scheme.{u}} (g : T ⟶ X)
-    (hg : Set.range g ⊆ U) : Nonempty ((pullback g).obj M ≅ SheafOfModules.free I) :=
-  let h : T ⟶ U := IsOpenImmersion.lift U.ι g (by simpa using hg)
-  ⟨(pullbackCongr (IsOpenImmersion.lift_fac U.ι g _)).symm.app M ≪≫
-    ((pullbackComp h U.ι).app M).symm ≪≫ (pullback h).mapIso e ≪≫
-    SheafOfModules.pullbackObjFreeIso h.toRingCatSheafHom I⟩
 
 /-- Let `f : X ⟶ Spec R` be a morphism that induces the topology of `X`, for instance a closed
 immersion. Every point `x` of `X` has a neighbourhood of the form `f⁻¹(D(g))`, for a basic open
