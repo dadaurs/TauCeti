@@ -150,7 +150,8 @@ include hc hπ in
 is induced by a unique morphism from `T` to the perfection of the limit of `D`. -/
 private theorem existsUnique_comp_perfection :
     ∃! m : T ⟶ c.pt.obj.perfection p c.pt.natCast_eq_zero, ∀ j,
-      m ≫ (c.π.app j).hom.perfection p c.pt.natCast_eq_zero (D.obj j).natCast_eq_zero = π j := by
+      m ≫ (c.π.app j).hom.perfection p c.pt.natCast_eq_zero (D.obj j).natCast_eq_zero =
+        π j := by
   refine ⟨Scheme.perfectionLift (stageLift hc π hπ) (stageLift_succ_frobenius hc π hπ),
     fun j ↦ ?_, fun m hm ↦ ?_⟩ <;>
     refine Scheme.perfection_hom_ext_of_fromPerfectionStage fun n ↦ ?_
