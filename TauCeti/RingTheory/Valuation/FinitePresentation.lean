@@ -63,6 +63,34 @@ theorem Submodule.inf_smul_sup_le_smul_of_disjoint {R M : Type*} [CommRing R] [A
     simpa using A.sub_mem hxA (Submodule.smul_le_right ha)
   simpa [hb0] using ha
 
+/-- Let `I' ≤ I` be ideals of a graded `R`-algebra `S`, with `I'` homogeneous, and `m` an ideal
+of `R` such that `I ≤ I' + m S`. If the graded piece `I ∩ 𝒜 d` is pure in `𝒜 d` with respect to
+`m`, meaning that `I ∩ m • 𝒜 d ≤ m • (I ∩ 𝒜 d)`, then it lies in `I' ∩ 𝒜 d + m • (I ∩ 𝒜 d)`. -/
+private lemma Ideal.restrictScalars_inf_le_sup_smul_of_le_sup_map {ι R S : Type*} [DecidableEq ι]
+    [AddMonoid ι] [CommRing R] [CommRing S] [Algebra R S] (𝒜 : ι → Submodule R S)
+    [GradedAlgebra 𝒜] {m : Ideal R} {I I' : Ideal S} (hI'I : I' ≤ I) (hI' : I'.IsHomogeneous 𝒜)
+    (hle : I ≤ I' ⊔ m.map (algebraMap R S)) {d : ι}
+    (hpure : I.restrictScalars R ⊓ 𝒜 d ⊓ m • 𝒜 d ≤ m • (I.restrictScalars R ⊓ 𝒜 d)) :
+    I.restrictScalars R ⊓ 𝒜 d ≤
+      I'.restrictScalars R ⊓ 𝒜 d ⊔ m • (I.restrictScalars R ⊓ 𝒜 d) := by
+  rintro x ⟨hxI, hxd⟩
+  obtain ⟨a, ha, e, he, rfl⟩ := Submodule.mem_sup.1 (hle hxI)
+  have hsum : a + e = GradedAlgebra.proj 𝒜 d a + GradedAlgebra.proj 𝒜 d e := by
+    rw [← map_add, GradedAlgebra.proj_apply, DirectSum.decompose_of_mem_same 𝒜 hxd]
+  have had : GradedAlgebra.proj 𝒜 d a ∈ I'.restrictScalars R ⊓ 𝒜 d :=
+    ⟨by simpa using hI' d ha, by simp⟩
+  have hed : GradedAlgebra.proj 𝒜 d e ∈ m • 𝒜 d := by
+    have he' : e ∈ m • (⊤ : Submodule R S) := by rwa [Ideal.smul_top_eq_map]
+    have := Submodule.mem_map_of_mem (f := GradedAlgebra.proj 𝒜 d) he'
+    rw [Submodule.map_smul''] at this
+    refine Submodule.smul_mono le_rfl ?_ this
+    rintro _ ⟨y, -, rfl⟩
+    simp
+  have hedI : GradedAlgebra.proj 𝒜 d e ∈ I.restrictScalars R ⊓ 𝒜 d :=
+    ⟨(Submodule.add_mem_iff_right I (hI'I had.1)).1 (hsum ▸ hxI), by simp⟩
+  rw [hsum]
+  exact Submodule.add_mem_sup had (hpure ⟨hedI, hed⟩)
+
 /-- A graded form of Nakayama's lemma. Let `S` be a graded algebra over a commutative ring `R`,
 `m` an ideal of `R` contained in the Jacobson radical, and `I` a homogeneous ideal of `S`.
 Suppose that every graded piece `I ∩ 𝒜 d` is a finitely generated `R`-module and is pure in
@@ -99,36 +127,35 @@ theorem Ideal.IsHomogeneous.fg_of_fg_map_quotient {ι R S : Type*} [DecidableEq 
   have hI'I : I' ≤ I := Ideal.span_le.2 fun x hx ↦ (hGT hx).2
   have hI'hom : I'.IsHomogeneous 𝒜 := Ideal.homogeneous_span 𝒜 _ fun x hx ↦ (hGT hx).1
   refine ⟨G, le_antisymm hI'I ?_⟩
-  -- Nakayama's lemma in each degree.
-  have key (d : ι) : I.restrictScalars R ⊓ 𝒜 d ≤ I'.restrictScalars R ⊓ 𝒜 d := by
-    refine Submodule.le_of_le_smul_of_le_jacobson (hfg d) hm ?_
-    rintro x ⟨hxI, hxd⟩
-    obtain ⟨a, ha, e, he, rfl⟩ := Submodule.mem_sup.1 (hle hxI)
-    have hsum : a + e = GradedAlgebra.proj 𝒜 d a + GradedAlgebra.proj 𝒜 d e := by
-      rw [← map_add, GradedAlgebra.proj_apply, DirectSum.decompose_of_mem_same 𝒜 hxd]
-    have had : GradedAlgebra.proj 𝒜 d a ∈ I'.restrictScalars R ⊓ 𝒜 d :=
-      ⟨by simpa using hI'hom d ha, by simp⟩
-    have hed : GradedAlgebra.proj 𝒜 d e ∈ m • 𝒜 d := by
-      have he' : e ∈ m • (⊤ : Submodule R S) := by rwa [Ideal.smul_top_eq_map]
-      have := Submodule.mem_map_of_mem (f := GradedAlgebra.proj 𝒜 d) he'
-      rw [Submodule.map_smul''] at this
-      refine Submodule.smul_mono le_rfl ?_ this
-      rintro _ ⟨y, -, rfl⟩
-      simp
-    have hedI : GradedAlgebra.proj 𝒜 d e ∈ I.restrictScalars R ⊓ 𝒜 d := by
-      refine ⟨?_, by simp⟩
-      have : GradedAlgebra.proj 𝒜 d e = (a + e) - GradedAlgebra.proj 𝒜 d a := by
-        rw [hsum]; ring
-      rw [this]
-      exact I.sub_mem hxI (hI'I had.1)
-    rw [hsum]
-    exact Submodule.add_mem_sup had (hpure d ⟨hedI, hed⟩)
   intro x hx
   rw [← DirectSum.sum_support_decompose 𝒜 x]
-  exact Ideal.sum_mem _ fun d _ ↦ (key d ⟨hI d hx, SetLike.coe_mem _⟩).1
+  -- Nakayama's lemma in each degree.
+  exact Ideal.sum_mem _ fun d _ ↦ (Submodule.le_of_le_smul_of_le_jacobson (hfg d) hm
+    (restrictScalars_inf_le_sup_smul_of_le_sup_map 𝒜 hI'I hI'hom hle (hpure d))
+    ⟨hI d hx, SetLike.coe_mem _⟩).1
 
 variable {V C : Type*} [CommRing V] [IsDomain V] [ValuationRing V] [CommRing C] [Algebra V C]
   [Module.IsTorsionFree V C]
+
+/-- Over a valuation ring `V`, let `A` be a finitely generated submodule of `M` and `g` a linear map
+from `M` to a torsion-free module. Then the elements of `A` killed by `g` form a finitely generated
+direct summand `K` of `A`. -/
+private lemma Submodule.fg_and_exists_disjoint_sup_eq_of_mem_iff {M N : Type*} [AddCommGroup M]
+    [Module V M] [AddCommGroup N] [Module V N] [Module.IsTorsionFree V N] (K : Submodule V M)
+    {A : Submodule V M} (hA : A.FG) (g : M →ₗ[V] N) (hKA : K ≤ A)
+    (hK : ∀ x ∈ A, x ∈ K ↔ g x = 0) :
+    K.FG ∧ ∃ K' : Submodule V M, Disjoint K K' ∧ K ⊔ K' = A := by
+  have : Module.Finite V A := Module.Finite.of_fg hA
+  obtain ⟨K', hK'⟩ := LinearMap.isComplemented_ker_of_valuationRing (g.domRestrict A)
+  have := Module.Finite.of_isCompl hK'
+  obtain rfl : K = (LinearMap.ker (g.domRestrict A)).map A.subtype := by
+    ext x
+    refine ⟨fun hx ↦ ⟨⟨x, hKA hx⟩, (hK x (hKA hx)).1 hx, rfl⟩, ?_⟩
+    rintro ⟨y, hy, rfl⟩
+    exact (hK y y.property).2 hy
+  refine ⟨(Module.Finite.iff_fg.1 this).map _, K'.map A.subtype,
+    Submodule.disjoint_map A.injective_subtype hK'.disjoint, ?_⟩
+  rw [← Submodule.map_sup, hK'.sup_eq_top, Submodule.map_top, Submodule.range_subtype]
 
 /-- Over a valuation ring `V`, the kernel of an algebra map from a polynomial ring in finitely
 many variables to a torsion-free `V`-algebra is finitely generated. -/
@@ -158,28 +185,15 @@ theorem MvPolynomial.fg_ker_of_isTorsionFree_of_valuationRing {σ : Type*} [Fini
   rw [hker]
   refine Ideal.FG.map ?_ _
   -- The graded pieces of `H` are direct summands.
-  have hpiece (d : ℕ) : ∃ K K' : Submodule V (MvPolynomial (Option σ) V),
-      K = H.restrictScalars V ⊓ 𝒜 d ∧ K.FG ∧ Disjoint K K' ∧ K ⊔ K' = 𝒜 d := by
-    have : Module.Finite V (𝒜 d) := Module.Finite.of_fg (homogeneousSubmodule_fg _ _ d)
-    obtain ⟨K', hK'⟩ :=
-      LinearMap.isComplemented_ker_of_valuationRing (g.toLinearMap.domRestrict (𝒜 d))
-    have := Module.Finite.of_isCompl hK'
-    refine ⟨(LinearMap.ker (g.toLinearMap.domRestrict (𝒜 d))).map (𝒜 d).subtype,
-      K'.map (𝒜 d).subtype, ?_, (Module.Finite.iff_fg.1 this).map _,
-      Submodule.disjoint_map (𝒜 d).injective_subtype hK'.disjoint, ?_⟩
-    · ext x
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact ⟨hmemH y.property hy, y.property⟩
-      · rintro ⟨hxH, hxd⟩
-        exact ⟨⟨x, hxd⟩, hHg hxH, rfl⟩
-    · rw [← Submodule.map_sup, hK'.sup_eq_top, Submodule.map_top, Submodule.range_subtype]
+  have hpiece (d : ℕ) := (H.restrictScalars V ⊓ 𝒜 d).fg_and_exists_disjoint_sup_eq_of_mem_iff
+    (homogeneousSubmodule_fg _ _ d) g.toLinearMap inf_le_right fun F hF ↦
+      ⟨fun h ↦ hHg h.1, fun h ↦ ⟨hmemH hF h, hF⟩⟩
   refine Ideal.IsHomogeneous.fg_of_fg_map_quotient 𝒜 (m := IsLocalRing.maximalIdeal V)
     (IsLocalRing.ringJacobson_eq_maximalIdeal (R := V)).ge (HomogeneousIdeal.isHomogeneous _)
     (fun d ↦ ?_) (fun d ↦ ?_) ?_
-  · obtain ⟨K, K', rfl, hK, -, -⟩ := hpiece d
+  · obtain ⟨hK, -⟩ := hpiece d
     exact hK
-  · obtain ⟨K, K', rfl, -, hdisj, hsup⟩ := hpiece d
+  · obtain ⟨-, K', hdisj, hsup⟩ := hpiece d
     have := Submodule.inf_smul_sup_le_smul_of_disjoint hdisj (IsLocalRing.maximalIdeal V)
     rwa [hsup] at this
   · -- Hilbert's basis theorem over the residue field.
