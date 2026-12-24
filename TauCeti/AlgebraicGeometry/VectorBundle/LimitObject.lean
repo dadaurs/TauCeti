@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofun
 public import TauCeti.AlgebraicGeometry.VectorBundle.Limit
 import TauCeti.AlgebraicGeometry.Sites.Fpqc
 import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
-import TauCeti.CategoryTheory.Sites.Descent.PreDescentData
+import TauCeti.CategoryTheory.Sites.Descent.CofilteredLimit
 
 /-!
 # Finite locally free sheaves on a limit of schemes come from a finite stage
@@ -57,8 +57,10 @@ locally free modules at the stages and at the limit.
 * `CategoryTheory.Limits.IsLimit.exists_isOpenCover_pullback_iso_free_of_finiteLocallyFree`: a
   finite locally free sheaf on the limit is free on the preimages of the members of a finite
   affine open cover of some stage.
-* `CategoryTheory.Limits.IsLimit.exists_pullback_obj_iso_of_finiteLocallyFree`: every finite
-  locally free sheaf on the limit is the pullback of a finite locally free sheaf on some stage.
+* `CategoryTheory.Limits.IsLimit.exists_iso_map_obj_of_vectPseudofunctor` and
+  `CategoryTheory.Limits.IsLimit.exists_pullback_obj_iso_of_finiteLocallyFree`: every finite
+  locally free module on the limit is the pullback of a finite locally free module on some
+  stage, in terms of the pseudofunctor and of sheaves.
 
 ## References
 
@@ -366,51 +368,36 @@ theorem exists_isOpenCover_pullback_iso_free_of_finiteLocallyFree
     Scheme.exists_isOpenCover_and_isAffine D c hc (fun j : J ↦ j.val) hJ fun j ↦ j.property.1
   exact ⟨i, s, inferInstance, V, hV, fun a ↦ (hVU a).1, fun a ↦ (hVU a).2 ▸ a.val.property.2⟩
 
-/-- **Finite locally free sheaves on a limit come from a finite stage.** Every finite locally
-free sheaf on the limit of a cofiltered diagram of quasi-compact quasi-separated schemes with
-affine transition morphisms is isomorphic to the pullback of a finite locally free sheaf on some
-member of the diagram. -/
-@[stacks 01ZR "(1), for finite locally free modules"]
-theorem exists_pullback_obj_iso_of_finiteLocallyFree [∀ i, QuasiSeparatedSpace (D.obj i)]
-    (hc : IsLimit c) (E : FiniteLocallyFreeSheaf c.pt) :
-    ∃ (i : I) (M : FiniteLocallyFreeSheaf (D.obj i)),
-      Nonempty ((PB (c.π.app i)).obj M.obj ≅ E.obj) := by
-  obtain ⟨i₀, s, _, V, hV, hVaff, htriv⟩ :=
-    hc.exists_isOpenCover_pullback_iso_free_of_finiteLocallyFree E
-  choose n hn θ using htriv
+/-- The preimages of the members of an open cover under a morphism form an fpqc covering
+family. -/
+private lemma ofArrows_preimage_ι_mem_fpqcTopology {X Y : Scheme.{u}} {s : Type u}
+    {V : s → X.Opens} (hV : IsOpenCover V) (g : Y ⟶ X) :
+    Sieve.ofArrows _ (fun a ↦ (g ⁻¹ᵁ V a).ι) ∈ Scheme.fpqcTopology Y :=
+  Scheme.ofArrows_opens_mem_fpqcTopology (fun a ↦ g ⁻¹ᵁ V a) (hV.comap g.base.hom).iSup_eq_top
+
+omit [∀ i, CompactSpace (D.obj i)] in
+/-- A descent datum of finite locally free modules for the preimages in the limit of a finite
+affine open cover `V` of a stage `i₀`, each of whose objects comes from a stage over `i₀`, is
+the descent datum of the pullback of a finite locally free module over a stage. -/
+private lemma exists_toDescentData_obj_iso_of_opensDiagram [∀ i, QuasiSeparatedSpace (D.obj i)]
+    (hc : IsLimit c) {i₀ : I} {s : Type u} [Finite s] {V : s → (D.obj i₀).Opens}
+    (hV : IsOpenCover V) (hVaff : ∀ a, IsAffineOpen (V a))
+    (DE : vectPseudofunctor.DescentData fun a ↦ opensConeι c (V a)) (j₀ : Over i₀)
+    (N : ∀ a, vectPseudofunctor.obj (.mk (Opposite.op ((opensDiagram D i₀ (V a)).obj j₀))))
+    (e : ∀ a, DE.obj a ≅ (vectPseudofunctor.map
+      ((opensCone D c i₀ (V a)).π.app j₀).op.toLoc).toFunctor.obj (N a)) :
+    ∃ (k : Over i₀) (M : vectPseudofunctor.obj (.mk (Opposite.op (D.obj k.left)))),
+      Nonempty ((vectPseudofunctor.toDescentData fun a ↦ opensConeι c (V a)).obj
+        ((vectPseudofunctor.map (c.π.app k.left).op.toLoc).toFunctor.obj M) ≅ DE) := by
   -- Preimages of the members of `V` and of their intersections are quasi-compact.
   have hV₂ (a b : s) : IsCompact ((V a ⊓ V b : (D.obj i₀).Opens) : Set (D.obj i₀)) :=
     (hVaff a).isCompact.inter_of_isOpen (hVaff b).isCompact (V a).isOpen (V b).isOpen
   have hV₃ (a b d : s) : IsCompact ((V a ⊓ V b ⊓ V d : (D.obj i₀).Opens) : Set (D.obj i₀)) :=
     (hV₂ a b).inter_of_isOpen (hVaff d).isCompact (V a ⊓ V b).isOpen (V d).isOpen
-  -- The preimages of the cover `V` under any morphism form an fpqc covering family.
-  have hcov {Y : Scheme.{u}} (g : Y ⟶ D.obj i₀) :
-      Sieve.ofArrows _ (fun a ↦ (g ⁻¹ᵁ V a).ι) ∈ Scheme.fpqcTopology Y :=
-    Scheme.ofArrows_opens_mem_fpqcTopology (fun a ↦ g ⁻¹ᵁ V a) (hV.comap g.base.hom).iSup_eq_top
-  -- The sheaf `E` over the limit, in the pseudofunctor of finite locally free modules.
-  let fc (a : s) := opensConeι c (V a)
-  let Ev : vectPseudofunctor.obj (.mk (Opposite.op (c.whisker (Over.forget i₀)).pt)) :=
-    (vectPseudofunctorEquiv c.pt).inverse.obj E
-  have := vectPseudofunctor.isEquivalence_toDescentData fc (hcov (c.π.app i₀))
-  -- On the preimage of `V a`, the sheaf `E` is the pullback of a free sheaf on the stage `i₀`.
-  let N (a : s) : vectPseudofunctor.obj
-      (.mk (Opposite.op ((opensDiagram D i₀ (V a)).obj (Over.mk (𝟙 i₀))))) :=
-    (vectPseudofunctorEquiv _).inverse.obj (FiniteLocallyFreeSheaf.free _ (n a))
-  let e (a : s) : ((vectPseudofunctor.toDescentData fc).obj Ev).obj a ≅
-      (vectPseudofunctor.map
-        ((opensCone D c i₀ (V a)).π.app (Over.mk (𝟙 i₀))).op.toLoc).toFunctor.obj (N a) :=
-    ObjectProperty.isoMk _ (ObjectProperty.isoMk _ ((θ a).some ≪≫
-      (SheafOfModules.pullbackObjFreeIso
-        ((opensCone D c i₀ (V a)).π.app (Over.mk (𝟙 i₀))).toRingCatSheafHom (n a)).symm))
-  have heff (j : Over i₀) : ∃ (k : Over i₀) (_ : k ⟶ j),
-      (vectPseudofunctor.toDescentData fun a ↦ (opensDiagramι D i₀ (V a)).app k).EssSurj := by
-    have := vectPseudofunctor.isEquivalence_toDescentData
-      (fun a ↦ (opensDiagramι D i₀ (V a)).app j) (hcov (D.map j.hom))
-    exact ⟨j, 𝟙 j, inferInstance⟩
-  obtain ⟨k, M, ⟨iso⟩⟩ := Pseudofunctor.exists_toDescentData_obj_iso_of_cones
+  exact Pseudofunctor.exists_toDescentData_obj_iso_of_cones
     (F := vectPseudofunctor) (S := Over.forget i₀ ⋙ D) (cS := c.whisker (Over.forget i₀))
     (X := fun a ↦ opensDiagram D i₀ (V a)) (cX := fun a ↦ opensCone D c i₀ (V a))
-    (fun a ↦ opensDiagramι D i₀ (V a)) fc
+    (fun a ↦ opensDiagramι D i₀ (V a)) (fun a ↦ opensConeι c (V a))
     (fun a j ↦ opensCone_π_app_comp_opensDiagramι_app (V a) j)
     (P := fun a b ↦ opensDiagram D i₀ (V a ⊓ V b))
     (cP := fun a b ↦ opensCone D c i₀ (V a ⊓ V b))
@@ -440,11 +427,47 @@ theorem exists_pullback_obj_iso_of_finiteLocallyFree [∀ i, QuasiSeparatedSpace
     (fun a b d j ↦ opensCone_π_app_comp_opensDiagramHomOfLE _ j)
     (fun a b ↦ exists_pullHom_eq_opensDiagram hc (hV₂ a b))
     (fun a ↦ exists_map_eq_opensDiagram hc (hVaff a).isCompact)
-    (fun a b d ↦ exists_map_eq_opensDiagram hc (hV₃ a b d)) heff
-    ((vectPseudofunctor.toDescentData fc).obj Ev) (Over.mk (𝟙 i₀)) N e
-  let Φ := (Functor.FullyFaithful.ofFullyFaithful (vectPseudofunctor.toDescentData fc)).preimageIso
-    iso
-  exact ⟨k.left, ⟨M.obj.obj, M.property⟩,
-    ⟨(ObjectProperty.ι _).mapIso ((vectPseudofunctorEquiv _).functor.mapIso Φ)⟩⟩
+    (fun a b d ↦ exists_map_eq_opensDiagram hc (hV₃ a b d))
+    (fun j ↦ ⟨j, 𝟙 j, (vectPseudofunctor.isEquivalence_toDescentData
+      (fun a ↦ (opensDiagramι D i₀ (V a)).app j)
+      (ofArrows_preimage_ι_mem_fpqcTopology hV (D.map j.hom))).essSurj⟩) DE j₀ N e
+
+/-- Every finite locally free module on the limit of a cofiltered diagram of quasi-compact
+quasi-separated schemes with affine transition morphisms is isomorphic to the pullback of a
+finite locally free module on some member of the diagram, in terms of the pseudofunctor of
+finite locally free modules. -/
+theorem exists_iso_map_obj_of_vectPseudofunctor [∀ i, QuasiSeparatedSpace (D.obj i)]
+    (hc : IsLimit c) (M : vectPseudofunctor.obj (.mk (Opposite.op c.pt))) :
+    ∃ (i : I) (N : vectPseudofunctor.obj (.mk (Opposite.op (D.obj i)))),
+      Nonempty (M ≅ (vectPseudofunctor.map (c.π.app i).op.toLoc).toFunctor.obj N) := by
+  obtain ⟨i₀, s, _, V, hV, hVaff, htriv⟩ :=
+    hc.exists_isOpenCover_pullback_iso_free_of_finiteLocallyFree ⟨M.obj.obj, M.property⟩
+  choose n hn θ using htriv
+  let fc (a : s) := opensConeι c (V a)
+  have := vectPseudofunctor.isEquivalence_toDescentData fc
+    (ofArrows_preimage_ι_mem_fpqcTopology hV (c.π.app i₀))
+  -- On the preimage of `V a`, the module `M` is the pullback of a free module on the stage `i₀`.
+  obtain ⟨k, N, ⟨iso⟩⟩ := hc.exists_toDescentData_obj_iso_of_opensDiagram hV hVaff
+    ((vectPseudofunctor.toDescentData fc).obj M) (Over.mk (𝟙 i₀))
+    (fun a ↦ (vectPseudofunctorEquiv _).inverse.obj (FiniteLocallyFreeSheaf.free _ (n a)))
+    fun a ↦ ObjectProperty.isoMk _ (ObjectProperty.isoMk _ ((θ a).some ≪≫
+      (SheafOfModules.pullbackObjFreeIso
+        ((opensCone D c i₀ (V a)).π.app (Over.mk (𝟙 i₀))).toRingCatSheafHom (n a)).symm))
+  exact ⟨k.left, N, ⟨((Functor.FullyFaithful.ofFullyFaithful
+    (vectPseudofunctor.toDescentData fc)).preimageIso iso).symm⟩⟩
+
+/-- **Finite locally free sheaves on a limit come from a finite stage.** Every finite locally
+free sheaf on the limit of a cofiltered diagram of quasi-compact quasi-separated schemes with
+affine transition morphisms is isomorphic to the pullback of a finite locally free sheaf on some
+member of the diagram. -/
+@[stacks 01ZR "(1), for finite locally free modules"]
+theorem exists_pullback_obj_iso_of_finiteLocallyFree [∀ i, QuasiSeparatedSpace (D.obj i)]
+    (hc : IsLimit c) (E : FiniteLocallyFreeSheaf c.pt) :
+    ∃ (i : I) (M : FiniteLocallyFreeSheaf (D.obj i)),
+      Nonempty ((PB (c.π.app i)).obj M.obj ≅ E.obj) := by
+  obtain ⟨i, N, ⟨e⟩⟩ :=
+    hc.exists_iso_map_obj_of_vectPseudofunctor ((vectPseudofunctorEquiv c.pt).inverse.obj E)
+  exact ⟨i, ⟨N.obj.obj, N.property⟩,
+    ⟨(ObjectProperty.ι _).mapIso ((vectPseudofunctorEquiv _).functor.mapIso e.symm)⟩⟩
 
 end CategoryTheory.Limits.IsLimit

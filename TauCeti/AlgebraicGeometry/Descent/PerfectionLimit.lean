@@ -42,9 +42,6 @@ Lemma 32.10.2 (01ZR)).
 
 * `AlgebraicGeometry.isAffineHom_of_isPullback`: a morphism between fibre products induced by
   affine morphisms of the factors over a separated morphism of the bases is affine.
-* `CategoryTheory.Limits.IsLimit.exists_iso_map_obj_of_vectPseudofunctor`: finite locally free
-  modules over a cofiltered limit of schemes come from a stage, in terms of the pseudofunctor of
-  finite locally free modules.
 * `CategoryTheory.Limits.IsLimit.exists_iso_map_obj_of_perfection_comp_vectPseudofunctor`,
   `CategoryTheory.Limits.IsLimit.exists_pullHom_eq_of_perfection_comp_vectPseudofunctor`,
   `CategoryTheory.Limits.IsLimit.exists_map_eq_of_perfection_comp_vectPseudofunctor`: objects
@@ -96,28 +93,6 @@ theorem isAffineHom_of_isPullback {P' X' Y' S' P X Y S : Scheme.{u}} {p₁' : P'
   infer_instance
 
 end AlgebraicGeometry
-
-namespace CategoryTheory.Limits.IsLimit
-
-open AlgebraicGeometry
-
-variable {I : Type u} [Category.{u} I] [IsCofiltered I] {D : I ⥤ Scheme.{u}}
-  [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)] [∀ i, CompactSpace (D.obj i)]
-  [∀ i, QuasiSeparatedSpace (D.obj i)] {c : Cone D}
-
-/-- Every finite locally free module on the limit of a cofiltered diagram of quasi-compact
-quasi-separated schemes with affine transition morphisms is isomorphic to the pullback of a
-finite locally free module on some member of the diagram, in terms of the pseudofunctor of
-finite locally free modules. -/
-theorem exists_iso_map_obj_of_vectPseudofunctor (hc : IsLimit c)
-    (M : vectPseudofunctor.obj (.mk (Opposite.op c.pt))) :
-    ∃ (i : I) (N : vectPseudofunctor.obj (.mk (Opposite.op (D.obj i)))),
-      Nonempty (M ≅ (vectPseudofunctor.map (c.π.app i).op.toLoc).toFunctor.obj N) := by
-  obtain ⟨i, N, ⟨e⟩⟩ := hc.exists_pullback_obj_iso_of_finiteLocallyFree ⟨M.obj.obj, M.property⟩
-  exact ⟨i, (vectPseudofunctorEquiv _).inverse.obj N,
-    ⟨ObjectProperty.isoMk _ (ObjectProperty.isoMk _ e.symm)⟩⟩
-
-end CategoryTheory.Limits.IsLimit
 
 namespace AlgebraicGeometry.QCQSCharPScheme
 
