@@ -13,6 +13,7 @@ import Mathlib.RingTheory.Flat.EquationalCriterion
 import TauCeti.RingTheory.Flat.Amitsur.VCover
 import TauCeti.RingTheory.Perfect.Basic
 import TauCeti.RingTheory.Perfect.PerfectClosure
+import TauCeti.RingTheory.Perfect.VCoverDescent
 
 /-!
 # Checks: the Amitsur complex of the normalization of the perfected node
@@ -26,6 +27,15 @@ from `A`, that is, when `f` and `g` have the same value at the origin.
 
 The node and its restriction to the branches are `TauCeti.NodeAlgebra k 0` and
 `TauCeti.NodeAlgebra.branchMap`.
+
+## Main results
+
+* `TauCeti.Examples.PerfectNodeChecks.mem_range_restrict_iff`: the functions on the perfected node
+  are the pairs of functions on the two branches with the same value at the origin.
+* `TauCeti.Examples.PerfectNodeChecks.isVCover_restrict` and
+  `TauCeti.Examples.PerfectNodeChecks.not_flat_restrict`: `A →+* B` is a v-cover and not flat.
+* `TauCeti.Examples.PerfectNodeChecks.tmul_one_eq_one_tmul_iff`: `b ⊗ 1 = 1 ⊗ b` in `B ⊗[A] B` if
+  and only if the two components of `b` have the same value at the origin.
 
 ## References
 
@@ -86,7 +96,7 @@ instance : Algebra (PerfectNode k p) (PerfectLine k p × PerfectLine k p) :=
   (restrict k p).toAlgebra
 
 /-- The structure map of this algebra is the restriction map. -/
-private theorem algebraMap_eq :
+theorem algebraMap_eq :
     algebraMap (PerfectNode k p) (PerfectLine k p × PerfectLine k p) = restrict k p := (rfl)
 
 /-- The value of a function on the perfected line at the origin. -/
@@ -139,6 +149,16 @@ theorem isVCover_restrict :
   exact .of_isIntegral_of_injective (algebraMap_isIntegral_iff.2 inferInstance)
     (restrict_injective k p)
 
+/-- The two images in `B ⊗[A] B` of a pair of functions on the two branches agree if and only if the
+two functions have the same value at the origin. -/
+theorem tmul_one_eq_one_tmul_iff (b : PerfectLine k p × PerfectLine k p) :
+    b ⊗ₜ[PerfectNode k p] (1 : PerfectLine k p × PerfectLine k p) = 1 ⊗ₜ b ↔
+      origin k p b.1 = origin k p b.2 := by
+  have := isReduced_of_perfectRing (PerfectLine k p × PerfectLine k p) p
+  rw [← mem_range_restrict_iff, ← algebraMap_eq, ← sub_eq_zero,
+    ← Algebra.TensorProduct.includeLeftSubRight_apply]
+  exact (isVCover_restrict k p).isEffective_of_perfectRing p (CharP.cast_eq_zero _ p) b
+
 /-- The degree-zero Amitsur cocycles of the normalization of the perfected node are the pairs of
 functions on the two branches with the same value at the origin. -/
 example (b : PerfectLine k p × PerfectLine k p) :
@@ -153,7 +173,7 @@ example (b : PerfectLine k p × PerfectLine k p) :
 
 /-- The normalization of the perfected node is not flat, so faithfully flat descent does not
 apply to it. -/
-example : ¬ Module.Flat (PerfectNode k p) (PerfectLine k p × PerfectLine k p) := by
+theorem not_flat_restrict : ¬ Module.Flat (PerfectNode k p) (PerfectLine k p × PerfectLine k p) := by
   intro _
   -- The function `y` on the node, which vanishes on the first branch, kills `(1, 0)`.
   let y' : PerfectNode k p := PerfectClosure.of _ p (coord 0 1)

@@ -10,7 +10,6 @@ public import TauCeti.Examples.RingTheory.Flat.Amitsur.PerfectNode
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Units
 import TauCeti.RingTheory.Flat.Amitsur.Units
 import TauCeti.RingTheory.Perfect.Basic
-import TauCeti.RingTheory.Perfect.VCoverDescent
 
 /-!
 # Checks: units and automorphisms of the trivial line bundle on the perfected node
@@ -18,7 +17,8 @@ import TauCeti.RingTheory.Perfect.VCoverDescent
 Let `k` be a field of characteristic `p`, let `A` be the perfection of the node `k[x, y] / (x y)`
 and let `B = k[x]_perf × k[y]_perf` be the product of the perfections of its two branches. The
 normalization `Spec B ⟶ Spec A` is a v-cover which is not flat
-(`TauCeti.Examples.PerfectNodeChecks.isVCover_restrict`). Nevertheless the automorphisms of the
+(`TauCeti.Examples.PerfectNodeChecks.isVCover_restrict`,
+`TauCeti.Examples.PerfectNodeChecks.not_flat_restrict`). Nevertheless the automorphisms of the
 structure sheaf descend along it, and descent computes the group of units of `A` as an equalizer: a
 unit of `B` is a pair of units on the two branches, its two pullbacks to `B ⊗[A] B` agree if and
 only if the two units have the same value at the origin, and these pairs are the units of `A`.
@@ -31,7 +31,7 @@ only if the two units have the same value at the origin, and these pairs are the
 
 public section
 
-open CategoryTheory MonoidalCategory TensorProduct AlgebraicGeometry
+open CategoryTheory MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 
 namespace TauCeti.Examples.PerfectNodeChecks
@@ -39,17 +39,6 @@ namespace TauCeti.Examples.PerfectNodeChecks
 universe u
 
 variable (k : Type u) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
-
-/-- The two pullbacks to `B ⊗[A] B` of a pair of functions on the two branches agree if and only if
-the two functions have the same value at the origin. -/
-theorem tmul_one_eq_one_tmul_iff (b : PerfectLine k p × PerfectLine k p) :
-    b ⊗ₜ[PerfectNode k p] (1 : PerfectLine k p × PerfectLine k p) = 1 ⊗ₜ b ↔
-      origin k p b.1 = origin k p b.2 := by
-  have := isReduced_of_perfectRing (PerfectLine k p × PerfectLine k p) p
-  rw [← mem_range_restrict_iff, ← sub_eq_zero,
-    ← Algebra.TensorProduct.includeLeftSubRight_apply]
-  -- `restrict` is the structure map of the algebra, so its range is that of `algebraMap`.
-  exact (isVCover_restrict k p).isEffective_of_perfectRing p (CharP.cast_eq_zero _ p) b
 
 /-- **The units of the perfected node.** A pair of units `u` and `v` on the two branches comes from
 a unit on the perfected node, which is then unique, if and only if `u` and `v` have the same value

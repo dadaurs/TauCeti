@@ -192,4 +192,4 @@ theorem RingHom.IsVCover.existsUnique_mapAut_pullback_eq_iff {A B : Type u} [Com
       (Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom (algebraMap A B)))).mapAut M a =
         unitsMulEquivAut (R := .of B) _ u) ↔ (u : B) ⊗ₜ[A] (1 : B) = 1 ⊗ₜ (u : B) :=
   (h.isEffective_of_perfectRing p hA).existsUnique_mapAut_pullback_eq_iff
-    (h.injective_algebraMap_of_perfectRing p hA) M u
+    (h.injective_algebraMap_of_perfectRing p) M u

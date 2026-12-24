@@ -35,7 +35,8 @@ Reducedness of `B` is used only to know that `E` is reduced, and no reducedness 
 
 ## Main results
 
-Throughout `h : (algebraMap A B).IsVCover`, `A` is perfect with `p = 0` and `B` is reduced.
+Throughout `h : (algebraMap A B).IsVCover`, `A` is perfect with `p = 0` and `B` is reduced. The
+statements on injectivity need neither `p = 0` nor `B` reduced.
 
 * `RingHom.IsVCover.bijective_algebraMap_equalizer_of_perfectRing`: `A →+* E` is bijective.
 * `RingHom.IsVCover.injective_algebraMap_of_perfectRing`: `A →+* B` is injective.
@@ -85,10 +86,15 @@ theorem bijective_algebraMap_equalizer_of_perfectRing (h : (algebraMap A B).IsVC
     (fun K _ ↦ h.comp_algebraMap_injective_of_le_equalizer le_rfl K)
     (h.comap_algebraMap_subalgebra_surjective E)
 
-/-- A v-cover from a perfect ring in which `p = 0` to a reduced ring is injective. -/
-theorem injective_algebraMap_of_perfectRing (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) :
-    Function.Injective (algebraMap A B) := fun _ _ hxy ↦
-  (h.bijective_algebraMap_equalizer_of_perfectRing p hA).1 (Subtype.ext hxy)
+omit [IsReduced B] in
+include p in
+/-- A v-cover from a perfect ring is injective. A perfect ring is reduced, so this is a case of
+`RingHom.IsVCover.injective`. -/
+theorem injective_algebraMap_of_perfectRing (h : (algebraMap A B).IsVCover) :
+    Function.Injective (algebraMap A B) :=
+  have : IsReduced A := (isReduced_iff_pow_one_lt p (Fact.out : p.Prime).one_lt).2 fun _ hx ↦
+    PerfectRing.bijective_frobenius.1 (hx.trans (zero_pow (NeZero.ne p)).symm)
+  h.injective
 
 /-- Let `A` be a perfect ring in which `p = 0` and `A →+* B` a v-cover with `B` reduced. Then
 every `b : B` with `b ⊗ 1 = 1 ⊗ b` in `B ⊗[A] B` comes from `A`. -/
@@ -108,12 +114,14 @@ section Module
 
 variable (P : Type*) [AddCommGroup P] [Module A P] [Module.Flat A P]
 
-/-- Let `A` be a perfect ring in which `p = 0`, `A →+* B` a v-cover with `B` reduced, and `P` a
-flat `A`-module. Then `x ↦ x ⊗ 1 : P → P ⊗[A] B` is injective. -/
-theorem injective_mk_flip_one_of_perfectRing (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) :
+omit [IsReduced B] in
+include p in
+/-- Let `A` be a perfect ring, `A →+* B` a v-cover and `P` a flat `A`-module. Then
+`x ↦ x ⊗ 1 : P → P ⊗[A] B` is injective. -/
+theorem injective_mk_flip_one_of_perfectRing (h : (algebraMap A B).IsVCover) :
     Function.Injective ((TensorProduct.mk A P B).flip 1) := by
   have hinj := Module.Flat.lTensor_preserves_injective_linearMap (M := P) (Algebra.linearMap A B)
-    (h.injective_algebraMap_of_perfectRing p hA)
+    (h.injective_algebraMap_of_perfectRing p)
   intro x y hxy
   exact (TensorProduct.rid A P).symm.injective (hinj (by simpa using hxy))
 
@@ -170,7 +178,7 @@ theorem existsUnique_mk_flip_one_comp_eq (h : (algebraMap A B).IsVCover) (hA : (
     (hg : (Algebra.TensorProduct.includeLeft : B →ₐ[A] B ⊗[A] B).toLinearMap.lTensor P ∘ₗ g =
       (Algebra.TensorProduct.includeRight : B →ₐ[A] B ⊗[A] B).toLinearMap.lTensor P ∘ₗ g) :
     ∃! f : Q →ₗ[A] P, (TensorProduct.mk A P B).flip 1 ∘ₗ f = g := by
-  have hinj := h.injective_mk_flip_one_of_perfectRing p P hA
+  have hinj := h.injective_mk_flip_one_of_perfectRing p P
   have hrange (q : Q) : g q ∈ LinearMap.range ((TensorProduct.mk A P B).flip 1) :=
     (h.lTensor_includeLeft_eq_lTensor_includeRight_iff p P hA).1 congr($hg q)
   refine ⟨g.codRestrictOfInjective _ hinj hrange,

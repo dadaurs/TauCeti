@@ -77,4 +77,4 @@ theorem RingHom.IsVCover.existsUnique_unitsMap_algebraMap_eq_iff_of_perfectRing 
     (∃! a : Aˣ, Units.map (algebraMap A B : A →* B) a = u) ↔
       (u : B) ⊗ₜ[A] (1 : B) = 1 ⊗ₜ (u : B) :=
   (h.isEffective_of_perfectRing p hA).existsUnique_unitsMap_algebraMap_eq_iff
-    (h.injective_algebraMap_of_perfectRing p hA) u
+    (h.injective_algebraMap_of_perfectRing p) u

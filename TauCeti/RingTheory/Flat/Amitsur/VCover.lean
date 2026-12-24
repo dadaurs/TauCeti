@@ -10,7 +10,7 @@ public import TauCeti.RingTheory.Flat.Amitsur.Complex
 public import TauCeti.RingTheory.RingHom.VCover
 
 import TauCeti.RingTheory.Perfect.VCoverDescent
-import TauCeti.RingTheory.Spectrum.Prime.Topology
+import TauCeti.RingTheory.RingHom.VCover.Equalizer
 
 /-!
 # The augmentation of the Amitsur complex of a v-cover
@@ -67,9 +67,8 @@ variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
 augmentation `x ↦ 1 ⊗ x : M → B ⊗[A] M` of the Amitsur complex is injective. -/
 theorem injective_augmentation_of_isVCover [IsReduced A] (h : (algebraMap A B).IsVCover) :
     Function.Injective (TensorProduct.mk A B M 1) := by
-  have hker := (RingHom.denseRange_comap_iff_injective _).1 h.comap_surjective.denseRange
   have hinj := (Module.Flat.rTensor_preserves_injective_linearMap (M := M) (Algebra.linearMap A B)
-    hker).comp (TensorProduct.lid A M).symm.injective
+    h.injective).comp (TensorProduct.lid A M).symm.injective
   exact fun x y hxy ↦ hinj (by simpa using hxy)
 
 /-- Let `A` be a perfect ring in which `p = 0`, `A →+* B` a v-cover with `B` reduced, and `M` a

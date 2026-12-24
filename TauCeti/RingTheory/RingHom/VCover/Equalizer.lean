@@ -13,6 +13,7 @@ import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
 import Mathlib.RingTheory.Valuation.LocalSubring
 import TauCeti.RingTheory.IntegralClosure.Quotient
 import TauCeti.RingTheory.Spectrum.Prime.TensorProduct
+import TauCeti.RingTheory.Spectrum.Prime.Topology
 import TauCeti.RingTheory.TensorProduct.Maps
 import TauCeti.RingTheory.Valuation.ValuationSubring
 
@@ -44,6 +45,7 @@ containing the image of `A`. The v-cover lifts `A →+* 𝒪` to `ψ : B →+* W
 
 ## Main results
 
+* `RingHom.IsVCover.injective`: a v-cover out of a reduced ring is injective.
 * `Algebra.TensorProduct.apply_eq_apply_of_tmul_one_eq_one_tmul`: ring homomorphisms out of `B`
   agreeing on `A` agree on every `e` with `e ⊗ 1 = 1 ⊗ e`.
 * `RingHom.IsVCover.exists_lift_eq_of_tmul_one_eq_one_tmul`: the valuative lift above.
@@ -115,6 +117,12 @@ theorem IsIntegral.of_forall_mem_valuationSubring_residueField {A B : Type*} [Co
 namespace RingHom.IsVCover
 
 variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
+
+omit [Algebra A B] in
+/-- A v-cover out of a reduced ring is injective: it is surjective on prime spectra, so its kernel
+is nilpotent. -/
+protected theorem injective [IsReduced A] {f : A →+* B} (h : f.IsVCover) : Function.Injective f :=
+  (denseRange_comap_iff_injective f).1 h.comap_surjective.denseRange
 
 /-- Let `A →+* B` be a v-cover, `g : B →+* K` a homomorphism to a field and `𝒪` a valuation
 subring of `K` containing the image of `A`. Then there are an extension `ε : 𝒪 →+* W` of valuation
