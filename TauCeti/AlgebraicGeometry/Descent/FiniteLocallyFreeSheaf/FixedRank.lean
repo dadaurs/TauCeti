@@ -6,8 +6,11 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
+public import TauCeti.AlgebraicGeometry.Morphisms.VSurjective
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Invertible
+import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.Basic
+import TauCeti.AlgebraicGeometry.Morphisms.Flat.Rank
+import TauCeti.AlgebraicGeometry.VectorBundle.Pushforward
 import TauCeti.CategoryTheory.Sites.Descent.ObjectProperty
 
 /-!
@@ -18,12 +21,16 @@ modules of constant rank `r` form a full subpseudofunctor of the pseudofunctor `
 finite locally free modules.
 
 Let `f i : X i ⟶ Y` be a family of morphisms of schemes along which morphisms of finite locally
-free modules on `Y` are determined by their pullbacks. The images of the `f i` then meet every
-nonempty open and closed subset of `Y`
-(`TauCeti.AlgebraicGeometry.Descent.exists_mem_of_faithful_toDescentData_vectPseudofunctor`). As the
-rank is locally constant, a finite locally free module on `Y` has constant rank `r` if and only if
-its pullbacks to the `X i` do. Consequently, finite locally free modules of rank `r` have effective
-descent along every presieve along which all finite locally free modules have.
+free modules on `Y` are determined by their pullbacks. No flatness, finiteness or surjectivity of
+the family is assumed. The images of the `f i` then meet every nonempty open and closed subset `Z`
+of `Y`: otherwise the direct image of `𝒪_Z`, which is a nonzero finite locally free module on `Y`,
+would have zero pullback to every `X i`. As the rank is locally constant, a finite locally free
+module on `Y` has constant rank `r` if and only if its pullbacks to the `X i` do. Consequently,
+finite locally free modules of rank `r` have effective descent along every presieve along which all
+finite locally free modules have.
+
+If the family `f` is v-surjective, then it is jointly surjective on points, so the whole rank
+function of a finite locally free module on `Y` is determined by those of its pullbacks.
 
 ## Main definitions
 
@@ -35,6 +42,8 @@ descent along every presieve along which all finite locally free modules have.
 
 ## Main results
 
+* `TauCeti.AlgebraicGeometry.Descent.exists_mem_of_faithful_toDescentData_vectPseudofunctor`: the
+  images of the `X i` meet every nonempty open and closed subset of `Y`.
 * `TauCeti.AlgebraicGeometry.Descent.isConstantRank_iff_forall_pullback_of_faithful_toDescentData`:
   a finite locally free module on `Y` has constant rank `r` if and only if its pullbacks to the
   `X i` do.
@@ -43,16 +52,20 @@ descent along every presieve along which all finite locally free modules have.
 * `TauCeti.AlgebraicGeometry.Descent.isStackFor_fixedRankPseudofunctor_of_vectPseudofunctor`:
   effective descent of finite locally free modules along a presieve implies effective descent of
   those of rank `r`.
+* `AlgebraicGeometry.IsVSurjective.rank_eq_iff_forall_pullback` and
+  `AlgebraicGeometry.IsVSurjective.isConstantRank_iff_forall_pullback`: the rank function of a
+  finite locally free module, and whether it is constant of value `r`, can be checked on a
+  v-surjective family.
 
 ## References
 
-* The Stacks Project, Tag 01C9, for the rank of a finite locally free module, and Section 8.4 for
-  effective descent.
+* The Stacks Project, Tag 01C9, for the rank of a finite locally free module, and Sections 8.3 and
+  8.4 for effective descent.
 -/
 
 public section
 
-open CategoryTheory Opposite AlgebraicGeometry
+open CategoryTheory Limits MonoidalCategory Opposite AlgebraicGeometry
 
 namespace TauCeti.AlgebraicGeometry.Descent
 
@@ -282,6 +295,45 @@ theorem rank_apply_eq_of_toDescentData_iso {M : vectPseudofunctor.obj (.mk (op Y
         (Pseudofunctor.DescentData.isoApp e i)))) x)
 
 /-- If morphisms of finite locally free modules on `Y` are determined by their pullbacks along a
+family `f i : X i ⟶ Y`, and the pullbacks of a finite locally free module `E` are zero, then `E`
+is zero. -/
+private theorem isZero_of_faithful_toDescentData_vectPseudofunctor
+    [(vectPseudofunctor.toDescentData f).Faithful] (E : FiniteLocallyFreeSheaf Y)
+    (hE : ∀ i, IsZero ((Scheme.Modules.pullback (f i)).obj E.obj)) : IsZero E.obj := by
+  let M := (vectPseudofunctorEquiv Y).inverse.obj E
+  let z : M ⟶ M := ObjectProperty.homMk (ObjectProperty.homMk (0 : E.obj ⟶ E.obj))
+  have hz : 𝟙 M = z := by
+    apply (vectPseudofunctor.toDescentData f).map_injective
+    ext i
+    apply ObjectProperty.hom_ext
+    apply ObjectProperty.hom_ext
+    exact (hE i).eq_of_src _ _
+  exact (IsZero.iff_id_eq_zero _).2 congr($(hz).hom.hom)
+
+/-- If morphisms of finite locally free modules on `Y` are determined by their pullbacks along a
+family `f i : X i ⟶ Y`, then the images of the `f i` meet every nonempty open and closed subset
+of `Y`. -/
+theorem exists_mem_of_faithful_toDescentData_vectPseudofunctor
+    [(vectPseudofunctor.toDescentData f).Faithful] (Z : TopologicalSpace.Clopens Y)
+    (hZ : (Z : Set Y).Nonempty) : ∃ (i : ι) (x : X i), f i x ∈ Z := by
+  by_contra! h
+  let U : Y.Opens := Z.toOpens
+  have : IsClosedImmersion U.ι := U.isClosedImmersion_ι_iff.2 Z.isClosed
+  let E := (FiniteLocallyFreeSheaf.pushforward U.ι).obj (𝟙_ _)
+  have hE (y : Y) : E.rank y = 0 ↔ y ∉ Z := by
+    rw [FiniteLocallyFreeSheaf.rank_pushforward_unit_apply,
+      Scheme.Hom.finrank_eq_zero_iff_notMem_range, U.range_ι]
+    rfl
+  obtain ⟨y, hy⟩ := hZ
+  refine (hE y).1 (E.isZero_obj_iff_forall_rank_eq_zero.1
+    (isZero_of_faithful_toDescentData_vectPseudofunctor f E fun i ↦ ?_) y) hy
+  rw [← FiniteLocallyFreeSheaf.pullback_obj_obj,
+    FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero]
+  intro x
+  rw [FiniteLocallyFreeSheaf.rank_pullback_apply, hE]
+  exact h i x
+
+/-- If morphisms of finite locally free modules on `Y` are determined by their pullbacks along a
 family `f i : X i ⟶ Y`, then a finite locally free module on `Y` has constant rank `r` if and only
 if its pullbacks to the `X i` have constant rank `r`. -/
 theorem isConstantRank_iff_forall_pullback_of_faithful_toDescentData
@@ -312,3 +364,33 @@ theorem isStackFor_fixedRankPseudofunctor_of_vectPseudofunctor (r : ℕ) {Y : Sc
   exact (isConstantRank_prop_iff r _ _).1 (hM _ f.property) x
 
 end TauCeti.AlgebraicGeometry.Descent
+
+/-! ### The rank along a v-surjective family -/
+
+namespace AlgebraicGeometry.IsVSurjective
+
+universe w u
+
+open TauCeti.AlgebraicGeometry
+
+variable {ι : Type w} {Y : Scheme.{u}} {X : ι → Scheme.{u}} {f : ∀ i, X i ⟶ Y}
+
+/-- Let `f i : X i ⟶ Y` be a v-surjective family of schemes. Two finite locally free modules on `Y`
+have the same rank function if and only if their pullbacks to every `X i` do. -/
+theorem rank_eq_iff_forall_pullback (hf : IsVSurjective f) (E F : FiniteLocallyFreeSheaf Y) :
+    E.rank = F.rank ↔ ∀ i, ((FiniteLocallyFreeSheaf.pullback (f i)).obj E).rank =
+      ((FiniteLocallyFreeSheaf.pullback (f i)).obj F).rank := by
+  simp only [LocallyConstant.ext_iff, FiniteLocallyFreeSheaf.rank_pullback_apply]
+  exact hf.forall_iff
+
+/-- Let `f i : X i ⟶ Y` be a v-surjective family of schemes. A finite locally free module on `Y` has
+constant rank `r` if and only if its pullback to every `X i` has constant rank `r`. -/
+theorem isConstantRank_iff_forall_pullback (hf : IsVSurjective f) (E : FiniteLocallyFreeSheaf Y)
+    (r : ℕ) :
+    FiniteLocallyFreeSheaf.isConstantRank Y r E ↔
+      ∀ i, FiniteLocallyFreeSheaf.isConstantRank (X i) r
+        ((FiniteLocallyFreeSheaf.pullback (f i)).obj E) := by
+  simp only [FiniteLocallyFreeSheaf.isConstantRank_iff, FiniteLocallyFreeSheaf.rank_pullback_apply]
+  exact hf.forall_iff
+
+end AlgebraicGeometry.IsVSurjective

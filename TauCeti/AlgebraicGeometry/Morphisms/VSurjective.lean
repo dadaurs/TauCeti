@@ -54,7 +54,9 @@ v-surjective.
   `AlgebraicGeometry.IsVSurjective.pullback_fst`, `AlgebraicGeometry.IsVSurjective.pullback_snd`:
   v-surjective families are stable under base change.
 * `AlgebraicGeometry.IsVSurjective.exists_mem_range`: a v-surjective family is jointly
-  surjective.
+  surjective. Hence a property of points of `Y` can be checked on the family
+  (`AlgebraicGeometry.IsVSurjective.forall_iff`), and `Y` is quasi-compact if the family is finite
+  and its members are quasi-compact (`AlgebraicGeometry.IsVSurjective.compactSpace`).
 * `AlgebraicGeometry.exists_valuationRing_of_specializes`: a specialization in a scheme over
   `Spec V` lying over the specialization from the generic to the closed point is dominated by the
   spectrum of a valuation domain extending `V`.
@@ -194,6 +196,22 @@ theorem exists_mem_range (hf : IsVSurjective f) (y : Y) : ∃ i, y ∈ Set.range
     hf (IsLocalRing.ResidueField (Y.presheaf.stalk y)) (Y.fromSpecResidueField y)
   exact ⟨i, h (closedPoint W), (apply_apply_eq hh _).trans <|
     (Scheme.Hom.comp_apply _ _ _).trans (Scheme.fromSpecResidueField_apply _ _)⟩
+
+/-- A property holds at every point of `Y` if and only if it holds at the images of the points of
+the members of a v-surjective family: the members are jointly surjective. -/
+protected theorem forall_iff (hf : IsVSurjective f) {P : Y → Prop} :
+    (∀ y, P y) ↔ ∀ i x, P (f i x) :=
+  ⟨fun h i x ↦ h _, fun h y ↦ by
+    obtain ⟨i, x, rfl⟩ := hf.exists_mem_range y
+    exact h i x⟩
+
+/-- A scheme with a finite v-surjective family of quasi-compact schemes over it is quasi-compact: it
+is the union of their images. -/
+theorem compactSpace [Finite ι] [∀ i, CompactSpace (X i)] (hf : IsVSurjective f) :
+    CompactSpace Y := by
+  refine ⟨?_⟩
+  rw [← Set.iUnion_eq_univ_iff.2 hf.exists_mem_range]
+  exact isCompact_iUnion fun i ↦ isCompact_range (f i).continuous
 
 end IsVSurjective
 

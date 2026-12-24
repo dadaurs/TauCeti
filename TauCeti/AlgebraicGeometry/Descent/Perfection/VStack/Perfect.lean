@@ -149,9 +149,7 @@ theorem isEquivalence_toDescentData_of_isPerfect (hf : IsVSurjective f)
     [((QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F).IsStack
       (QCQSCharPScheme.vTopology p)] :
     (F.toDescentData f).IsEquivalence := by
-  have : CompactSpace Y := ⟨by
-    rw [← Set.iUnion_eq_univ_iff.2 hf.exists_mem_range]
-    exact isCompact_iUnion fun i ↦ isCompact_range (f i).continuous⟩
+  have := hf.compactSpace
   let Y' : PerfectQCQSScheme.{u} p := ⟨Y, Scheme.isPerfectQCQS_iff.2 ⟨‹_›, ‹_›, ‹_›⟩⟩
   let X' (i : ι) : PerfectQCQSScheme.{u} p :=
     ⟨X i, Scheme.isPerfectQCQS_iff.2 ⟨inferInstance, inferInstance, inferInstance⟩⟩
