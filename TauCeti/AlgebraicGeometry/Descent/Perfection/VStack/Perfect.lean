@@ -1,0 +1,237 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Basic
+public import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Invertible
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Perfect
+public import TauCeti.CategoryTheory.Sites.Descent.Restriction
+import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
+import TauCeti.CategoryTheory.Sites.Descent.GluingMorphisms
+
+/-!
+# Vector bundles on perfect schemes form a stack for the v-topology
+
+Let `p` be a prime. The pseudofunctor `U ↦ Vect(U^perf)` of finite locally free modules on the
+perfection is a stack for the v-topology on the category `C_p` of quasi-compact quasi-separated
+schemes over `𝔽_p`
+(`AlgebraicGeometry.QCQSCharPScheme.isStack_perfection_comp_vectPseudofunctor_vTopology`). A perfect
+scheme is its own perfection. Hence finite locally free modules on perfect quasi-compact
+quasi-separated schemes satisfy v-descent themselves, without passing to perfections:
+
+* the pseudofunctor `X ↦ Vect(X)` on the category of perfect quasi-compact quasi-separated schemes
+  (`AlgebraicGeometry.PerfectQCQSScheme`) is a stack for the v-topology;
+* for a finite v-surjective family `f i : X i ⟶ Y` of such schemes, pullback is an equivalence from
+  `Vect(Y)` to the category of descent data relative to the family `f`. The test objects of these
+  descent data are arbitrary schemes over `Y`;
+* for `M` and `N` in `Vect(Y)`, morphisms `(f i)^* M ⟶ (f i)^* N` which agree on the fibre products
+  `X i ×[Y] X j` glue to a unique morphism `M ⟶ N`.
+
+The same holds for invertible modules, and for the groupoids of finite locally free and of
+invertible modules and their isomorphisms, so that isomorphisms glue as well.
+
+These statements are proved for every pseudofunctor `F` on schemes such that `U ↦ F(U^perf)` is a
+stack for the v-topology of `C_p`. No descent condition on `F` itself is needed.
+
+Perfectness cannot be omitted. For the closed immersion `Spec 𝔽_p ⟶ Spec 𝔽_p[ε]`, which is
+v-surjective, pullback of finite locally free modules is not faithful: it sends the automorphism
+`1 + ε` of the structure sheaf to the identity.
+
+## Main results
+
+For a pseudofunctor `F` on schemes as above:
+
+* `AlgebraicGeometry.PerfectQCQSScheme.isStack_ι_comp`: the restriction of `F` to perfect schemes is
+  a stack for the v-topology.
+* `AlgebraicGeometry.IsVSurjective.isEquivalence_toDescentData_of_isPerfect`: `F` has effective
+  descent relative to a finite v-surjective family of perfect schemes.
+* `AlgebraicGeometry.IsVSurjective.existsUnique_map_eq_of_isPerfect`: gluing of morphisms of `F`
+  along such a family.
+
+The cases of finite locally free modules, of invertible modules and of their groupoids are:
+
+* `isStack_ι_comp_vectPseudofunctor`, `isStack_ι_comp_core_vectPseudofunctor`,
+  `isStack_ι_comp_invertiblePseudofunctor` and `isStack_ι_comp_picardGroupoidPseudofunctor`, in the
+  namespace `AlgebraicGeometry.PerfectQCQSScheme`.
+* `isEquivalence_toDescentData_vectPseudofunctor`,
+  `isEquivalence_toDescentData_core_vectPseudofunctor`,
+  `isEquivalence_toDescentData_invertiblePseudofunctor`,
+  `isEquivalence_toDescentData_picardGroupoidPseudofunctor` and
+  `existsUnique_map_eq_vectPseudofunctor`, in the namespace `AlgebraicGeometry.IsVSurjective`.
+
+## References
+
+* B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*, Invent. Math.
+  209 (2017), Corollary 4.4 for morphisms and Theorem 4.1 (ii) for objects, both for Witt vectors of
+  length one.
+-/
+
+public section
+
+universe w v' u' u
+
+open CategoryTheory Limits Opposite Bicategory TauCeti.AlgebraicGeometry
+  TauCeti.AlgebraicGeometry.Descent
+open CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat (pullHom)
+
+namespace AlgebraicGeometry
+
+/-! ### Stacks on the category of perfect schemes -/
+
+namespace PerfectQCQSScheme
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- Let `F` be a pseudofunctor on schemes such that `U ↦ F(U^perf)` is a stack for the v-topology on
+quasi-compact quasi-separated schemes over `𝔽_p`. Then the restriction of `F` to perfect
+quasi-compact quasi-separated schemes is a stack for the v-topology. -/
+instance isStack_ι_comp (F : LocallyDiscrete Scheme.{u}ᵒᵖ ⥤ᵖ Cat.{v', u'})
+    [((QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F).IsStack
+      (QCQSCharPScheme.vTopology p)] :
+    ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp F).IsStack (vTopology p) :=
+  F.isStack_toPseudofunctor_comp_of_iso
+    (Functor.IsDenseSubsite.coverPreserving _ (QCQSCharPScheme.vTopology p) _) (perfectionIso p)
+
+/-- **Vector bundles on perfect schemes form a stack for the v-topology** (Bhatt–Scholze 2017,
+Theorem 4.1 (ii), for Witt vectors of length one). The pseudofunctor `X ↦ Vect(X)` of finite locally
+free modules on perfect quasi-compact quasi-separated schemes over `𝔽_p` is a stack for the
+v-topology. -/
+theorem isStack_ι_comp_vectPseudofunctor :
+    ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp vectPseudofunctor.{u}).IsStack
+      (vTopology p) :=
+  inferInstance
+
+/-- The pseudofunctor in groupoids which sends a perfect quasi-compact quasi-separated scheme over
+`𝔽_p` to the finite locally free modules on it and their isomorphisms is a stack for the
+v-topology. -/
+theorem isStack_ι_comp_core_vectPseudofunctor :
+    ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp vectPseudofunctor.{u}.core).IsStack
+      (vTopology p) :=
+  inferInstance
+
+/-- Invertible modules on perfect quasi-compact quasi-separated schemes over `𝔽_p` form a stack for
+the v-topology. -/
+theorem isStack_ι_comp_invertiblePseudofunctor :
+    ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp invertiblePseudofunctor.{u}).IsStack
+      (vTopology p) :=
+  inferInstance
+
+/-- The pseudofunctor which sends a perfect quasi-compact quasi-separated scheme over `𝔽_p` to its
+Picard groupoid is a stack for the v-topology. -/
+theorem isStack_ι_comp_picardGroupoidPseudofunctor :
+    ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp picardGroupoidPseudofunctor.{u}).IsStack
+      (vTopology p) :=
+  inferInstance
+
+end PerfectQCQSScheme
+
+/-! ### Descent along a finite v-surjective family of perfect schemes -/
+
+namespace IsVSurjective
+
+variable (p : ℕ) [Fact p.Prime] {ι : Type w} [Finite ι] {Y : Scheme.{u}} {X : ι → Scheme.{u}}
+  [QuasiSeparatedSpace Y] [Y.IsPerfect p] [∀ i, CompactSpace (X i)] [∀ i, QuasiSeparatedSpace (X i)]
+  [∀ i, (X i).IsPerfect p] {f : ∀ i, X i ⟶ Y}
+
+include p in
+/-- Let `F` be a pseudofunctor on schemes such that `U ↦ F(U^perf)` is a stack for the v-topology on
+quasi-compact quasi-separated schemes over `𝔽_p`, and let `f i : X i ⟶ Y` be a finite v-surjective
+family of perfect quasi-compact quasi-separated schemes. Pullback is an equivalence from the
+category of objects of `F` over `Y` to the category of descent data relative to the family `f`.
+
+Quasi-compactness of `Y` is not a hypothesis: `Y` is a finite union of images of the quasi-compact
+schemes `X i`. -/
+theorem isEquivalence_toDescentData_of_isPerfect (hf : IsVSurjective f)
+    (F : LocallyDiscrete Scheme.{u}ᵒᵖ ⥤ᵖ Cat.{v', u'})
+    [((QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F).IsStack
+      (QCQSCharPScheme.vTopology p)] :
+    (F.toDescentData f).IsEquivalence := by
+  have : CompactSpace Y := ⟨by
+    rw [← Set.iUnion_eq_univ_iff.2 hf.exists_mem_range]
+    exact isCompact_iUnion fun i ↦ isCompact_range (f i).continuous⟩
+  let Y' : PerfectQCQSScheme.{u} p := ⟨Y, Scheme.isPerfectQCQS_iff.2 ⟨‹_›, ‹_›, ‹_›⟩⟩
+  let X' (i : ι) : PerfectQCQSScheme.{u} p :=
+    ⟨X i, Scheme.isPerfectQCQS_iff.2 ⟨inferInstance, inferInstance, inferInstance⟩⟩
+  let f' (i : ι) : X' i ⟶ Y' := ObjectProperty.homMk (f i)
+  have h := ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp F).isStackFor _
+    (PerfectQCQSScheme.ofArrows_mem_vTopology f' hf)
+  rwa [Pseudofunctor.isStackFor_toPseudofunctor_comp_ofArrows_iff,
+    Pseudofunctor.isStackFor_ofArrows_iff] at h
+
+include p in
+/-- Let `F` be a pseudofunctor on schemes such that `U ↦ F(U^perf)` is a stack for the v-topology on
+quasi-compact quasi-separated schemes over `𝔽_p`, and let `f i : X i ⟶ Y` be a finite v-surjective
+family of perfect quasi-compact quasi-separated schemes. Let `M` and `N` be objects of `F` over `Y`.
+Morphisms `φ i : (f i)^* M ⟶ (f i)^* N` whose pullbacks to `X i ×[Y] X j` agree are the pullbacks of
+a unique morphism `M ⟶ N`. -/
+theorem existsUnique_map_eq_of_isPerfect (hf : IsVSurjective f)
+    (F : LocallyDiscrete Scheme.{u}ᵒᵖ ⥤ᵖ Cat.{v', u'})
+    [((QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F).IsStack
+      (QCQSCharPScheme.vTopology p)] {M N : F.obj (.mk (op Y))}
+    (φ : ∀ i, (F.map (f i).op.toLoc).toFunctor.obj M ⟶ (F.map (f i).op.toLoc).toFunctor.obj N)
+    (hφ : ∀ i j, pullHom (φ i) (pullback.fst (f i) (f j)) (pullback.fst (f i) (f j) ≫ f i)
+        (pullback.fst (f i) (f j) ≫ f i) =
+      pullHom (φ j) (pullback.snd (f i) (f j)) (pullback.fst (f i) (f j) ≫ f i)
+        (pullback.fst (f i) (f j) ≫ f i) pullback.condition.symm pullback.condition.symm) :
+    ∃! ψ : M ⟶ N, ∀ i, (F.map (f i).op.toLoc).toFunctor.map ψ = φ i :=
+  ((F.isStackFor_ofArrows_iff f).2 <|
+    hf.isEquivalence_toDescentData_of_isPerfect p F).isPrestackFor
+      |>.existsUnique_map_eq_ofArrows_pullback φ hφ
+
+include p in
+/-- **Descent of vector bundles on perfect schemes along v-covers** (Bhatt–Scholze 2017,
+Theorem 4.1 (ii), for Witt vectors of length one). Let `f i : X i ⟶ Y` be a finite v-surjective
+family of perfect quasi-compact quasi-separated schemes over `𝔽_p`. Pullback is an equivalence from
+the category of finite locally free modules on `Y` to the category of descent data of finite locally
+free modules relative to the family `f`. -/
+theorem isEquivalence_toDescentData_vectPseudofunctor (hf : IsVSurjective f) :
+    (vectPseudofunctor.toDescentData f).IsEquivalence :=
+  hf.isEquivalence_toDescentData_of_isPerfect p _
+
+include p in
+/-- Let `f i : X i ⟶ Y` be a finite v-surjective family of perfect quasi-compact quasi-separated
+schemes over `𝔽_p`. Pullback is an equivalence from the groupoid of finite locally free modules on
+`Y` and their isomorphisms to the groupoid of descent data relative to the family `f`. -/
+theorem isEquivalence_toDescentData_core_vectPseudofunctor (hf : IsVSurjective f) :
+    (vectPseudofunctor.core.toDescentData f).IsEquivalence :=
+  hf.isEquivalence_toDescentData_of_isPerfect p _
+
+include p in
+/-- Let `f i : X i ⟶ Y` be a finite v-surjective family of perfect quasi-compact quasi-separated
+schemes over `𝔽_p`. Pullback is an equivalence from the category of invertible modules on `Y` to the
+category of descent data of invertible modules relative to the family `f`. -/
+theorem isEquivalence_toDescentData_invertiblePseudofunctor (hf : IsVSurjective f) :
+    (invertiblePseudofunctor.toDescentData f).IsEquivalence :=
+  hf.isEquivalence_toDescentData_of_isPerfect p _
+
+include p in
+/-- Let `f i : X i ⟶ Y` be a finite v-surjective family of perfect quasi-compact quasi-separated
+schemes over `𝔽_p`. Pullback is an equivalence from the Picard groupoid of `Y` to the groupoid of
+descent data for Picard groupoids relative to the family `f`. -/
+theorem isEquivalence_toDescentData_picardGroupoidPseudofunctor (hf : IsVSurjective f) :
+    (picardGroupoidPseudofunctor.toDescentData f).IsEquivalence :=
+  hf.isEquivalence_toDescentData_of_isPerfect p _
+
+include p in
+/-- **Gluing of morphisms of vector bundles on perfect schemes along v-covers** (Bhatt–Scholze 2017,
+Corollary 4.4, for Witt vectors of length one). Let `f i : X i ⟶ Y` be a finite v-surjective family
+of perfect quasi-compact quasi-separated schemes over `𝔽_p`, and let `M` and `N` be finite locally
+free modules on `Y`. Morphisms `φ i : (f i)^* M ⟶ (f i)^* N` whose pullbacks to `X i ×[Y] X j` agree
+are the pullbacks of a unique morphism `M ⟶ N`. -/
+theorem existsUnique_map_eq_vectPseudofunctor (hf : IsVSurjective f)
+    {M N : vectPseudofunctor.obj (.mk (op Y))}
+    (φ : ∀ i, (vectPseudofunctor.map (f i).op.toLoc).toFunctor.obj M ⟶
+      (vectPseudofunctor.map (f i).op.toLoc).toFunctor.obj N)
+    (hφ : ∀ i j, pullHom (φ i) (pullback.fst (f i) (f j)) (pullback.fst (f i) (f j) ≫ f i)
+        (pullback.fst (f i) (f j) ≫ f i) =
+      pullHom (φ j) (pullback.snd (f i) (f j)) (pullback.fst (f i) (f j) ≫ f i)
+        (pullback.fst (f i) (f j) ≫ f i) pullback.condition.symm pullback.condition.symm) :
+    ∃! ψ : M ⟶ N, ∀ i, (vectPseudofunctor.map (f i).op.toLoc).toFunctor.map ψ = φ i :=
+  hf.existsUnique_map_eq_of_isPerfect p _ φ hφ
+
+end IsVSurjective
+
+end AlgebraicGeometry
