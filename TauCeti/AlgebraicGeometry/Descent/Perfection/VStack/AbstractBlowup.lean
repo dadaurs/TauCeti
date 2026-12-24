@@ -6,13 +6,10 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
-public import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
-public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.CategoricalPullback
 public import TauCeti.CategoryTheory.Bicategory.Functor.Core
-public import TauCeti.CategoryTheory.Sites.Descent.Square.CategoricalPullback
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Basic
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Core
-import TauCeti.AlgebraicGeometry.Sites.VTopology.BlowupSquare
 
 /-!
 # Gluing vector bundles on perfections along abstract blowup squares
@@ -36,16 +33,13 @@ equivalence of categories. The same holds for the groupoids of vector bundles an
 isomorphisms. No Noetherian hypothesis is needed, and `f` need not be locally of finite
 presentation.
 
-The proof is formal from descent for the v-topology, and applies to every stack `F` for the
-v-topology of `C_p`. The pair `{f, i}` is a v-covering, so objects of `F` over `Y` are descent data
-for `{f, i}`; and as `X ×_Y X` is covered by the diagonal and the part over `Z`, descent data for
-`{f, i}` are the same as triples. The equivalence is compatible with base change by
+The proof applies to every stack for the v-topology of `C_p`
+(`AlgebraicGeometry.IsAbstractBlowupSquare.isEquivalence_toCategoricalPullback`), and vector
+bundles on perfections form such a stack. The equivalence is compatible with base change by
 `CategoryTheory.Pseudofunctor.toCategoricalPullbackCompPullIso`.
 
 ## Main results
 
-* `AlgebraicGeometry.IsAbstractBlowupSquare.isEquivalence_toCategoricalPullback`: for a stack `F`
-  for the v-topology, objects over `Y` are equivalent to triples.
 * `isEquivalence_toCategoricalPullback_perfection_comp_vectPseudofunctor` and
   `isEquivalence_toCategoricalPullback_core_perfection_comp_vectPseudofunctor`, both in the
   namespace `AlgebraicGeometry.QCQSCharPScheme`: the case of `U ↦ Vect(U^perf)` and of its core.
@@ -59,7 +53,7 @@ for `{f, i}`; and as `X ×_Y X` is covered by the diagonal and the part over `Z`
 
 public section
 
-universe v' u' u
+universe u
 
 open CategoryTheory Limits TauCeti.AlgebraicGeometry.Descent
 
@@ -68,32 +62,6 @@ namespace AlgebraicGeometry
 open QCQSCharPScheme
 
 variable {p : ℕ} {E X Z Y : QCQSCharPScheme.{u} p} {e : E ⟶ X} {q : E ⟶ Z} {f : X ⟶ Y} {i : Z ⟶ Y}
-
-namespace IsAbstractBlowupSquare
-
-/-- An abstract blowup square of quasi-compact quasi-separated schemes over `𝔽_p` is cartesian in
-the category `C_p` of these schemes. -/
-theorem isPullback_qcqsCharPScheme (h : IsAbstractBlowupSquare e.hom q.hom f.hom i.hom) :
-    IsPullback e q f i :=
-  .of_map (Scheme.isQCQSCharP p).ι (ObjectProperty.hom_ext _ h.isPullback.w) h.isPullback
-
-/-- **Gluing along abstract blowup squares.** Let `F` be a stack for the v-topology on
-quasi-compact quasi-separated schemes over `𝔽_p`. For an abstract blowup square of such schemes,
-the functor which sends an object of `F` over `Y` to the triple of its pullbacks to `X` and to `Z`
-and of the canonical isomorphism over `E` is an equivalence of categories. -/
-theorem isEquivalence_toCategoricalPullback
-    (h : IsAbstractBlowupSquare e.hom q.hom f.hom i.hom)
-    (F : Pseudofunctor (LocallyDiscrete (QCQSCharPScheme.{u} p)ᵒᵖ) Cat.{v', u'})
-    [F.IsStack (vTopology p)] :
-    (F.toCategoricalPullback h.isPullback_qcqsCharPScheme.w).IsEquivalence := by
-  have := h.isClosedImmersion
-  have : Mono i := (Scheme.isQCQSCharP p).ι.mono_of_mono_map (inferInstanceAs (Mono i.hom))
-  exact (F.isStackFor_pairArrows_iff_isEquivalence_toCategoricalPullback
-    h.isPullback_qcqsCharPScheme (.of_hasPullback f f)
-    (h.eqOrFactorsThru_mem_vTopology (.of_hasPullback f f))).1
-      (F.isStackFor _ h.ofArrows_pairArrows_mem_vTopology)
-
-end IsAbstractBlowupSquare
 
 namespace QCQSCharPScheme
 
