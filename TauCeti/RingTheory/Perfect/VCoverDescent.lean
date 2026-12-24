@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
 public import TauCeti.RingTheory.Flat.Amitsur.Basic
 public import TauCeti.RingTheory.RingHom.VCover
 
-import TauCeti.AlgebraicGeometry.Frobenius.Perfect.UniversalHomeomorphism
+import TauCeti.RingTheory.Perfect.UniversalHomeomorphism
 import TauCeti.RingTheory.RingHom.VCover.Equalizer
 
 /-!
@@ -80,14 +80,10 @@ theorem bijective_algebraMap_equalizer_of_perfectRing (h : (algebraMap A B).IsVC
   have : IsReduced E := isReduced_of_injective (algebraMap E B) Subtype.val_injective
   have hint : Algebra.IsIntegral A E := h.isIntegral_of_le_equalizer le_rfl
   -- `Spec E → Spec A` is a universal homeomorphism onto the spectrum of a perfect ring.
-  have : TauCeti.AlgebraicGeometry.IsUniversalHomeomorphism
-      (AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap A E))) :=
-    (TauCeti.AlgebraicGeometry.IsUniversalHomeomorphism.SpecMap_iff _).2
-      ⟨algebraMap_isIntegral_iff.2 hint,
-        fun K _ ↦ h.comp_algebraMap_injective_of_le_equalizer le_rfl K,
-        h.comap_algebraMap_subalgebra_surjective E⟩
-  exact TauCeti.AlgebraicGeometry.IsUniversalHomeomorphism.bijective_of_perfectRing
-    (CommRingCat.ofHom (algebraMap A E)) p hA
+  exact PerfectRing.bijective_of_isIntegral_of_injective_comp _ p hA
+    (algebraMap_isIntegral_iff.2 hint)
+    (fun K _ ↦ h.comp_algebraMap_injective_of_le_equalizer le_rfl K)
+    (h.comap_algebraMap_subalgebra_surjective E)
 
 /-- A v-cover from a perfect ring in which `p = 0` to a reduced ring is injective. -/
 theorem injective_algebraMap_of_perfectRing (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) :

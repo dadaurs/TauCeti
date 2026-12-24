@@ -46,6 +46,8 @@ perfection of `X`.
 
 * `TauCeti.ColimitPerfection.mk_eq_mk_iff`: `mk n x = mk n y` iff `x ^ p ^ k = y ^ p ^ k` for some
   `k`.
+* `TauCeti.ColimitPerfection.exists_forall_eq_mk`: finitely many elements of the colimit perfection
+  come from one copy of the ring, and from every later one.
 * `TauCeti.ColimitPerfection.ker_mk`, `TauCeti.ColimitPerfection.ker_of`: the kernels of
   `mk A p hA n` and of `of A p hA` are the nilradical of `A`.
 * `TauCeti.ColimitPerfection.perfectRing`: the colimit perfection is a perfect ring.
@@ -136,6 +138,24 @@ theorem mk_pow_pow (n : ℕ) (x : A) : mk A p hA n x ^ p ^ n = of A p hA x := by
 @[simp]
 theorem mk_succ_pow (n : ℕ) (x : A) : mk A p hA (n + 1) x ^ p = mk A p hA n x := by
   rw [← map_pow, mk_succ_apply_pow]
+
+/-- The class of `x` in the `n`-th copy of `A` is the class of `x ^ p ^ (m - n)` in the `m`-th
+copy, for `n ≤ m`. -/
+theorem mk_eq_mk_of_le {n m : ℕ} (h : n ≤ m) (x : A) :
+    mk A p hA n x = mk A p hA m (x ^ p ^ (m - n)) := by
+  have key := mk_add_apply_pow_pow (hA := hA) n (m - n) x
+  rw [Nat.add_sub_cancel' h] at key
+  exact key.symm
+
+/-- Finitely many elements of the colimit perfection come from one copy of `A`, and then from
+every later copy. -/
+theorem exists_forall_eq_mk {ι : Type*} [Finite ι] (z : ι → ColimitPerfection A p hA) :
+    ∃ N : ℕ, ∀ n, N ≤ n → ∃ x : ι → A, ∀ i, z i = mk A p hA n (x i) := by
+  choose m y hy using fun i ↦ exists_eq_mk (z i)
+  obtain ⟨N, hN⟩ := Set.finite_range m |>.bddAbove
+  refine ⟨N, fun n hn ↦ ⟨fun i ↦ y i ^ p ^ (n - m i), fun i ↦ ?_⟩⟩
+  rw [hy i]
+  exact mk_eq_mk_of_le ((hN ⟨i, rfl⟩).trans hn) (y i)
 
 /-- **Equality in the colimit perfection.** Two elements of the same copy of `A` agree in the
 colimit perfection exactly when they agree after raising to some power `p ^ k`. -/

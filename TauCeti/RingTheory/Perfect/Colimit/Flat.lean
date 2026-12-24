@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.Flat.EquationalCriterion
 public import Mathlib.RingTheory.RingHom.Flat
 public import TauCeti.RingTheory.Perfect.Colimit
 public import TauCeti.RingTheory.RingHom.VCover
+import TauCeti.RingTheory.RingHom.VCover.IsPRadical
 
 /-!
 # The colimit perfection of flat maps and of v-covers
@@ -24,19 +25,13 @@ relation `∑ i, g (u i ^ p ^ k) * v i ^ p ^ k = 0` in `B`. It is trivial becaus
 the elements witnessing this, read `k` copies further, witness that the original relation is
 trivial. No base change or colimit of modules is needed.
 
-For v-covers, the map `ColimitPerfection.of` is integral and a homeomorphism on spectra, hence a
-v-cover. The square `map g ∘ of = of ∘ g` and the fact that ring maps from a `p`-radical extension
-to a reduced ring of characteristic `p` are determined by their restriction, which is Mathlib's
-`IsPRadical.injective_comp`, give the rest.
+For v-covers, the map `ColimitPerfection.of` is `p`-radical, hence a v-cover
+(`RingHom.IsVCover.of_isPRadical`). The rest follows from the square `map g ∘ of = of ∘ g` and the
+cancellation of `p`-radical maps (`RingHom.IsVCover.of_comp_isPRadical`).
 
 ## Main results
 
-* `TauCeti.ColimitPerfection.exists_forall_eq_mk`: finitely many elements of the colimit perfection
-  come from one copy of the ring, and from every later one.
 * `TauCeti.ColimitPerfection.map_flat`: the colimit perfection of a flat ring map is flat.
-* `RingHom.IsVCover.of_isPRadical`: a `p`-radical ring map is a v-cover.
-* `RingHom.IsVCover.of_comp_isPRadical`: if `g ∘ i` is a v-cover and `i` is `p`-radical with
-  `p = 0`, then `g` is a v-cover.
 * `TauCeti.ColimitPerfection.of_isVCover`: the map from a ring to its colimit perfection is a
   v-cover.
 * `TauCeti.ColimitPerfection.map_isVCover_iff`: the colimit perfection of `g` is a v-cover exactly
@@ -52,31 +47,6 @@ public section
 
 universe u
 
-namespace RingHom.IsVCover
-
-variable {A A' B : Type u} [CommRing A] [CommRing A'] [CommRing B]
-
-/-- A `p`-radical ring map is a v-cover: it is integral and a homeomorphism on prime spectra. -/
-theorem of_isPRadical (i : A →+* A') (p : ℕ) [NeZero p] [IsPRadical i p] : i.IsVCover :=
-  of_isIntegral_of_comap_surjective (IsPRadical.isIntegral i p)
-    (IsPRadical.isHomeomorph_comap i p).surjective
-
-/-- If `g ∘ i` is a v-cover and `i` is a `p`-radical map to a ring in which `p = 0`, then `g` is
-a v-cover. On spectra: if `Spec B → Spec A' → Spec A` is a v-cover and the second map is
-`p`-radical, then `Spec B → Spec A'` is a v-cover. The converse cancellation
-`RingHom.IsVCover.of_comp` needs no hypothesis but concerns the other factor. -/
-theorem of_comp_isPRadical (i : A →+* A') (p : ℕ) [hp : Fact p.Prime] [IsPRadical i p]
-    (hA' : (p : A') = 0) {g : A' →+* B} (h : (g.comp i).IsVCover) : g.IsVCover := by
-  rw [isVCover_iff] at h ⊢
-  intro V _ _ _ φ
-  obtain ⟨W, i₁, i₂, i₃, e, ψ, he, he', hψ⟩ := h V (φ.comp i)
-  refine ⟨W, i₁, i₂, i₃, e, ψ, he, he', ?_⟩
-  have : CharP W p := (CharP.charP_iff_prime_eq_zero hp.out).2
-    (by rw [← map_natCast (e.comp φ), hA', map_zero])
-  exact IsPRadical.injective_comp W i p hψ
-
-end RingHom.IsVCover
-
 namespace TauCeti.ColimitPerfection
 
 variable {p : ℕ} [hp : Fact p.Prime]
@@ -84,24 +54,6 @@ variable {p : ℕ} [hp : Fact p.Prime]
 section Flat
 
 variable {A B : Type*} [CommRing A] [CommRing B] {hA : (p : A) = 0}
-
-/-- The class of `x` in the `n`-th copy of `A` is the class of `x ^ p ^ (m - n)` in the `m`-th
-copy, for `n ≤ m`. -/
-theorem mk_eq_mk_of_le {n m : ℕ} (h : n ≤ m) (x : A) :
-    mk A p hA n x = mk A p hA m (x ^ p ^ (m - n)) := by
-  have key := mk_add_apply_pow_pow (hA := hA) n (m - n) x
-  rw [Nat.add_sub_cancel' h] at key
-  exact key.symm
-
-/-- Finitely many elements of the colimit perfection come from one copy of `A`, and then from
-every later copy. -/
-theorem exists_forall_eq_mk {ι : Type*} [Finite ι] (z : ι → ColimitPerfection A p hA) :
-    ∃ N : ℕ, ∀ n, N ≤ n → ∃ x : ι → A, ∀ i, z i = mk A p hA n (x i) := by
-  choose m y hy using fun i ↦ exists_eq_mk (z i)
-  obtain ⟨N, hN⟩ := Set.finite_range m |>.bddAbove
-  refine ⟨N, fun n hn ↦ ⟨fun i ↦ y i ^ p ^ (n - m i), fun i ↦ ?_⟩⟩
-  rw [hy i]
-  exact mk_eq_mk_of_le ((hN ⟨i, rfl⟩).trans hn) (y i)
 
 /-- **The colimit perfection of a flat ring map is flat** (Bhatt–Scholze 2017, Lemma 3.4 (xii)).
 A relation in the colimit perfection of `B` with coefficients in that of `A` is, after raising to
