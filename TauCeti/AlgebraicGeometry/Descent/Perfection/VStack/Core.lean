@@ -35,6 +35,9 @@ file draws two consequences.
 
 * `AlgebraicGeometry.QCQSCharPScheme.isStack_core_perfection_comp_vectPseudofunctor_vTopology`:
   the core of `U ↦ Vect(U^perf)` is a stack for the v-topology of `C_p`.
+* `AlgebraicGeometry.QCQSCharPScheme.isEquivalence_toDescentData_perfection_map`: effective descent
+  relative to the perfections of a finite v-surjective family, for every pseudofunctor `F` on
+  schemes such that `U ↦ F(U^perf)` is a stack for the v-topology of `C_p`.
 * `AlgebraicGeometry.QCQSCharPScheme.isEquivalence_toDescentData_vectPseudofunctor_perfection_map`:
   for a finite v-surjective family `X i ⟶ Y`, the category `Vect(Y^perf)` is equivalent to the
   category of descent data relative to the family `X i^perf ⟶ Y^perf`.
@@ -49,7 +52,7 @@ file draws two consequences.
 
 public section
 
-universe w u
+universe w v' u' u
 
 open CategoryTheory Opposite TauCeti.AlgebraicGeometry.Descent
 
@@ -70,16 +73,27 @@ section
 variable {ι : Type w} [Finite ι] {Y : QCQSCharPScheme.{u} p} {X : ι → QCQSCharPScheme.{u} p}
   (f : ∀ i, X i ⟶ Y)
 
+/-- Let `F` be a pseudofunctor on schemes such that `U ↦ F(U^perf)` is a stack for the v-topology
+of `C_p`, and let `X i ⟶ Y` be a finite v-surjective family of quasi-compact quasi-separated schemes
+over `𝔽_p`. Then `F` has effective descent relative to the perfections `X i^perf ⟶ Y^perf`. The
+descent data are relative to these morphisms in the category of all schemes. -/
+theorem isEquivalence_toDescentData_perfection_map
+    (F : Pseudofunctor (LocallyDiscrete Scheme.{u}ᵒᵖ) Cat.{v', u'})
+    [((perfection p).op.toPseudofunctor.comp F).IsStack (vTopology p)]
+    (hf : IsVSurjective fun i ↦ (f i).hom) :
+    (F.toDescentData fun i ↦ (perfection p).map (f i)).IsEquivalence := by
+  rw [← Pseudofunctor.isStackFor_ofArrows_iff,
+    ← Pseudofunctor.isStackFor_toPseudofunctor_comp_ofArrows_iff]
+  exact Pseudofunctor.isStackFor (J := vTopology p) _ _ (ofArrows_mem_vTopology f hf)
+
 /-- Let `X i ⟶ Y` be a finite v-surjective family of quasi-compact quasi-separated schemes over
 `𝔽_p`. Pullback is an equivalence from the category of finite locally free modules on the
 perfection of `Y` to the category of descent data of finite locally free modules relative to the
 perfections `X i^perf ⟶ Y^perf`. -/
 theorem isEquivalence_toDescentData_vectPseudofunctor_perfection_map
     (hf : IsVSurjective fun i ↦ (f i).hom) :
-    (vectPseudofunctor.toDescentData fun i ↦ (perfection p).map (f i)).IsEquivalence := by
-  rw [← Pseudofunctor.isStackFor_ofArrows_iff,
-    ← Pseudofunctor.isStackFor_toPseudofunctor_comp_ofArrows_iff]
-  exact Pseudofunctor.isStackFor (J := vTopology p) _ _ (ofArrows_mem_vTopology f hf)
+    (vectPseudofunctor.toDescentData fun i ↦ (perfection p).map (f i)).IsEquivalence :=
+  isEquivalence_toDescentData_perfection_map f vectPseudofunctor hf
 
 /-- **Descent of vector bundles on perfections along v-covers.** Let `X i ⟶ Y` be a finite
 v-surjective family of quasi-compact quasi-separated schemes over `𝔽_p`, for instance a single

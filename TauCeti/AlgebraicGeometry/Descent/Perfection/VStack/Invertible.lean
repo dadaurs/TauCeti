@@ -10,8 +10,9 @@ public import TauCeti.AlgebraicGeometry.LineBundle.PicardGroupoid.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.Sites.VTopology
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Invertible
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Basic
+import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Core
 import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
-import TauCeti.CategoryTheory.Sites.Descent.Core
+import TauCeti.CategoryTheory.Sites.Descent.Restriction
 
 /-!
 # Invertible modules on perfections form a stack for the v-topology
@@ -75,13 +76,7 @@ v-topology. -/
 instance isStack_perfection_comp_picardGroupoidPseudofunctor_vTopology :
     ((perfection.{u} p).op.toPseudofunctor.comp picardGroupoidPseudofunctor).IsStack
       (vTopology p) :=
-  .of_isStackFor fun _ R hR ↦ by
-    have h := ((perfection.{u} p).op.toPseudofunctor.comp invertiblePseudofunctor).isStackFor' R hR
-    rw [Pseudofunctor.isStackFor_toPseudofunctor_comp_iff, Pseudofunctor.isStackFor_iff] at h ⊢
-    let G := invertiblePseudofunctor.toDescentData
-      fun f : (R.arrows.map (perfection p)).category ↦ f.obj.hom
-    have : G.core.IsEquivalence := G.asEquivalence.core.isEquivalence_functor
-    exact invertiblePseudofunctor.isEquivalence_core_toDescentData _
+  invertiblePseudofunctor.isStack_toPseudofunctor_comp_core (perfection p)
 
 /-- Let `X i ⟶ Y` be a finite v-surjective family of quasi-compact quasi-separated schemes over
 `𝔽_p`. Pullback is an equivalence from the category of invertible modules on the perfection of `Y`
@@ -90,9 +85,7 @@ to the category of descent data of invertible modules relative to the perfection
 theorem isEquivalence_toDescentData_invertiblePseudofunctor_perfection_map {ι : Type w} [Finite ι]
     {Y : QCQSCharPScheme.{u} p} {X : ι → QCQSCharPScheme.{u} p} (f : ∀ i, X i ⟶ Y)
     (hf : IsVSurjective fun i ↦ (f i).hom) :
-    (invertiblePseudofunctor.toDescentData fun i ↦ (perfection p).map (f i)).IsEquivalence := by
-  rw [← Pseudofunctor.isStackFor_ofArrows_iff,
-    ← Pseudofunctor.isStackFor_toPseudofunctor_comp_ofArrows_iff]
-  exact Pseudofunctor.isStackFor (J := vTopology p) _ _ (ofArrows_mem_vTopology f hf)
+    (invertiblePseudofunctor.toDescentData fun i ↦ (perfection p).map (f i)).IsEquivalence :=
+  isEquivalence_toDescentData_perfection_map f invertiblePseudofunctor hf
 
 end AlgebraicGeometry.QCQSCharPScheme
