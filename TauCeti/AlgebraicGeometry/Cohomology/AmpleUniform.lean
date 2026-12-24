@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 public import TauCeti.AlgebraicGeometry.IdealSheaf.TensorSequence
 import Mathlib.Algebra.Category.Grp.Zero
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.Free.Tensor
-import TauCeti.AlgebraicGeometry.Modules.FiniteType
 
 /-!
 # Uniform Serre vanishing for an ample effective Cartier ideal sheaf

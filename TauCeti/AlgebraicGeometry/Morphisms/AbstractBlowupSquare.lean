@@ -10,9 +10,7 @@ public import TauCeti.AlgebraicGeometry.Blowup.Restriction
 public import TauCeti.AlgebraicGeometry.IdealSheaf.SubschemeMap
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
-import Mathlib.AlgebraicGeometry.PullbackCarrier
 import TauCeti.AlgebraicGeometry.Morphisms.Separated
-import TauCeti.CategoryTheory.Limits.Shapes.Pullback.Map
 
 /-!
 # Abstract blowup squares

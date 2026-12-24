@@ -12,7 +12,6 @@ public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 import TauCeti.Algebra.Ring.Hom
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
-import TauCeti.AlgebraicGeometry.Modules.RationalFunctions
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.RingTheory.Valuation.ValuationSubring
 
