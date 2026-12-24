@@ -48,9 +48,10 @@ of the colimit perfections are the perfections of the spectra
 
 ## Main results
 
-* `AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_vectPseudofunctor_specMap`:
-  effective descent for the pair of closed immersions given by two surjective homomorphisms
-  `g₁ : R ⟶ B₁`, `g₂ : R ⟶ B₂` with `ker g₁ * ker g₂ ≤ nilradical R`.
+* `isStackFor_perfection_comp_vectPseudofunctor_pairArrows_specMap`, in the namespace
+  `AlgebraicGeometry.QCQSCharPScheme`: effective descent for the pair of closed
+  immersions given by two surjective homomorphisms `g₁ : R ⟶ B₁`, `g₂ : R ⟶ B₂` with
+  `ker g₁ * ker g₂ ≤ nilradical R`.
 * `AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_vectPseudofunctor_quotientMk`:
   the case of the quotients by two ideals.
 
@@ -118,8 +119,9 @@ private lemma exists_isPullback_colimitPerfection_map {R B₁ B₂ : CommRingCat
 their kernels consists of nilpotent elements: `Spec R` is the union of its closed subschemes
 `Spec B₁` and `Spec B₂` as a topological space. The pseudofunctor `U ↦ Vect(U^perf)` has effective
 descent for the pair `{Spec B₁ ⟶ Spec R, Spec B₂ ⟶ Spec R}`. -/
-theorem isStackFor_perfection_comp_vectPseudofunctor_specMap {R B₁ B₂ : CommRingCat.{u}}
-    (g₁ : R ⟶ B₁) (g₂ : R ⟶ B₂) (hR : (p : R) = 0) (h₁ : (p : B₁) = 0) (h₂ : (p : B₂) = 0)
+theorem isStackFor_perfection_comp_vectPseudofunctor_pairArrows_specMap
+    {R B₁ B₂ : CommRingCat.{u}} (g₁ : R ⟶ B₁) (g₂ : R ⟶ B₂) (hR : (p : R) = 0)
+    (h₁ : (p : B₁) = 0) (h₂ : (p : B₂) = 0)
     (hg₁ : Function.Surjective g₁) (hg₂ : Function.Surjective g₂)
     (h : RingHom.ker g₁.hom * RingHom.ker g₂.hom ≤ nilradical R) :
     ((perfection p).op.toPseudofunctor.comp vectPseudofunctor).IsStackFor
@@ -146,7 +148,7 @@ theorem isStackFor_perfection_comp_vectPseudofunctor_quotientMk {R : Type u} [Co
     ((perfection.{u} p).op.toPseudofunctor.comp vectPseudofunctor).IsStackFor
       (.ofArrows _ (pairArrows (specMap (CommRingCat.ofHom (Ideal.Quotient.mk J₁)) hR h₁)
         (specMap (CommRingCat.ofHom (Ideal.Quotient.mk J₂)) hR h₂))) :=
-  isStackFor_perfection_comp_vectPseudofunctor_specMap _ _ hR h₁ h₂ Ideal.Quotient.mk_surjective
-    Ideal.Quotient.mk_surjective (by simpa using h)
+  isStackFor_perfection_comp_vectPseudofunctor_pairArrows_specMap _ _ hR h₁ h₂
+    Ideal.Quotient.mk_surjective Ideal.Quotient.mk_surjective (by simpa using h)
 
 end AlgebraicGeometry.QCQSCharPScheme

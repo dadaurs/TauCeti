@@ -55,65 +55,6 @@ namespace TauCeti.AlgebraicGeometry.Descent
 
 open _root_.AlgebraicGeometry Pseudofunctor.DescentData
 
-/-- The composition comparison of `vectPseudofunctor`, for a given composite `k = f ≫ g`, is that of
-`qcohPseudofunctor` on underlying quasi-coherent modules. -/
-private lemma vectPseudofunctor_mapComp'_hom_toNatTrans_app_hom
-    {T T' T'' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') (g : T' ⟶ T'') (k : T ⟶ T'')
-    (h : f ≫ g = k) (P : vectPseudofunctor.obj T) :
-    ((vectPseudofunctor.mapComp' f g k h).hom.toNatTrans.app P).hom =
-      (qcohPseudofunctor.mapComp' f g k h).hom.toNatTrans.app P.obj := by
-  subst h
-  simp only [mapComp'_eq_mapComp]
-  exact vectPseudofunctor_mapComp_hom_toNatTrans_app_hom f g P
-
-/-- The inverse composition comparison of `vectPseudofunctor`, for a given composite `k = f ≫ g`, is
-that of `qcohPseudofunctor` on underlying quasi-coherent modules. -/
-private lemma vectPseudofunctor_mapComp'_inv_toNatTrans_app_hom
-    {T T' T'' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') (g : T' ⟶ T'') (k : T ⟶ T'')
-    (h : f ≫ g = k) (P : vectPseudofunctor.obj T) :
-    ((vectPseudofunctor.mapComp' f g k h).inv.toNatTrans.app P).hom =
-      (qcohPseudofunctor.mapComp' f g k h).inv.toNatTrans.app P.obj := by
-  subst h
-  simp only [mapComp'_eq_mapComp]
-  exact vectPseudofunctor_mapComp_inv_toNatTrans_app_hom f g P
-
-/-- The transitions of the canonical descent datum of a finite locally free module are those of the
-underlying quasi-coherent module. -/
-private lemma vectPseudofunctor_toDescentData_obj_hom_hom {ι : Type*} {S Y : Scheme.{u}}
-    {X : ι → Scheme.{u}} (f : ∀ i, X i ⟶ S) {i j : ι} {a : Y ⟶ X i} {b : Y ⟶ X j} {q : Y ⟶ S}
-    (ha : a ≫ f i = q) (hb : b ≫ f j = q) (P : vectPseudofunctor.obj (.mk (op S))) :
-    (((vectPseudofunctor.toDescentData f).obj P).hom q a b ha hb).hom =
-      ((qcohPseudofunctor.toDescentData f).obj P.obj).hom q a b ha hb :=
-  ((congrArg InducedCategory.Hom.hom
-    (DescentData.ofObj_hom (F := vectPseudofunctor) (f := f) P Y q i j a b ha hb)).trans
-      ((InducedCategory.comp_hom _ _).trans (congrArg₂ (· ≫ ·)
-        (vectPseudofunctor_mapComp'_inv_toNatTrans_app_hom ..)
-        (vectPseudofunctor_mapComp'_hom_toNatTrans_app_hom ..)))).trans
-    (DescentData.ofObj_hom (F := qcohPseudofunctor) (f := f) P.obj Y q i j a b ha hb).symm
-
-/-- Morphisms of finite locally free modules from the components of the canonical descent datum of
-`P` are compatible with its transition over a square precisely when the underlying morphisms of
-modules are compatible with the canonical isomorphism of iterated pullbacks. -/
-private lemma vectPseudofunctor_toDescentData_obj_hom_comp_iff {ι : Type*} {S Y : Scheme.{u}}
-    {X : ι → Scheme.{u}} (f : ∀ i, X i ⟶ S) {i j : ι} {a : Y ⟶ X i} {b : Y ⟶ X j}
-    (sq : CommSq a b (f i) (f j)) (P : vectPseudofunctor.obj (.mk (op S)))
-    {L : vectPseudofunctor.obj (.mk (op (X i)))} {M : vectPseudofunctor.obj (.mk (op (X j)))}
-    (σ : ((vectPseudofunctor.toDescentData f).obj P).obj i ⟶ L)
-    (τ : ((vectPseudofunctor.toDescentData f).obj P).obj j ⟶ M)
-    (e : (vectPseudofunctor.map a.op.toLoc).toFunctor.obj L ⟶
-      (vectPseudofunctor.map b.op.toLoc).toFunctor.obj M) :
-    (vectPseudofunctor.map a.op.toLoc).toFunctor.map σ ≫ e =
-      ((vectPseudofunctor.toDescentData f).obj P).hom (a ≫ f i) a b rfl sq.w.symm ≫
-        (vectPseudofunctor.map b.op.toLoc).toFunctor.map τ ↔
-    (Scheme.Modules.pullback a).map σ.hom.hom ≫ e.hom.hom =
-      (Scheme.Modules.pullbackCompIsoOfCommSq sq).hom.app P.obj.obj ≫
-        (Scheme.Modules.pullback b).map τ.hom.hom := by
-  have h := congrArg (· ≫ (qcohPseudofunctor.map b.op.toLoc).toFunctor.map τ.hom)
-    (vectPseudofunctor_toDescentData_obj_hom_hom f rfl sq.w.symm P)
-  exact Iff.trans ⟨fun h' ↦ (congrArg InducedCategory.Hom.hom h').trans h,
-      fun h' ↦ ObjectProperty.hom_ext _ (h'.trans h.symm)⟩
-    (qcohPseudofunctor_toDescentData_obj_hom_comp_iff f sq P.obj σ.hom τ.hom e.hom)
-
 /-! ### Pairs of monomorphisms
 
 The schemes and morphisms are general in this section: the statements are applied to spectra, where

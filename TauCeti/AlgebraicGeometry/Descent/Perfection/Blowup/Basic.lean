@@ -173,21 +173,10 @@ theorem isStackFor_perfection_comp_vectPseudofunctor_blowupToBase {Z : QCQSCharP
       (pairArrows
         (ObjectProperty.homMk I.blowupToBase :
           (⟨I.blowup, S.property.of_hom I.blowupToBase⟩ : QCQSCharPScheme.{u} p) ⟶ S) j)) := by
-  subst hj
-  -- The closed immersion `j` is the inclusion of the closed subscheme of its ideal sheaf, up to
-  -- an isomorphism.
-  have hι : inv j.hom.toImage ≫ j.hom = j.hom.ker.subschemeι := by
-    rw [IsIso.inv_comp_eq, Hom.toImage_imageι]
-  have hE := (j.hom.ker.isPullback_comap_subschemeι j.hom.ker.blowupToBase).paste_vert
-    (.of_vert_isIso ⟨(Category.comp_id _).trans hι.symm⟩ :
-      IsPullback j.hom.ker.subschemeι (inv j.hom.toImage) (𝟙 _) j.hom)
-  rw [Category.comp_id] at hE
-  refine isStackFor_perfection_comp_vectPseudofunctor_of_isAbstractBlowupSquare
-    j.hom.ker.isEffectiveCartier_comap_blowupToBase
-    (j.hom.ker.isRelativelyAmple_comap_blowupToBase_iff.2 inferInstance)
-    (j.hom.ker.isAbstractBlowupSquare_blowup.of_range_subset hE ?_)
-  rw [← hι, Hom.comp_base, TopCat.coe_comp]
-  exact Set.range_comp_subset_range _ _
+  obtain ⟨q, hq⟩ := I.exists_isAbstractBlowupSquare_blowup j.hom hj
+  exact isStackFor_perfection_comp_vectPseudofunctor_of_isAbstractBlowupSquare
+    I.isEffectiveCartier_comap_blowupToBase
+    (I.isRelativelyAmple_comap_blowupToBase_iff.2 inferInstance) hq
 
 /-- **Effective descent for the blowup of a Noetherian ring in an ideal.** Let `R` be a Noetherian
 ring in which the prime `p` vanishes and let `I` be an ideal of `R`. Then the pseudofunctor

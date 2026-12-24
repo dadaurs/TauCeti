@@ -46,6 +46,9 @@ locus where `f` is an isomorphism.
   `AlgebraicGeometry.IsAbstractBlowupSquare.pullback`,
   `AlgebraicGeometry.IsAbstractBlowupSquare.restrict`: abstract blowup squares are stable under
   base change, in particular under restriction to an open of the base.
+* `AlgebraicGeometry.IsAbstractBlowupSquare.exists_restrict_comap`: the restriction over an open
+  of the base of an abstract blowup square with exceptional divisor `V(J)` is an abstract blowup
+  square with exceptional divisor cut out by the restriction of `J`.
 * `AlgebraicGeometry.IsAbstractBlowupSquare.of_range_subset`: the condition depends on `Z` only
   through the image of `i`, and the centre `Z` may be enlarged.
 * `AlgebraicGeometry.IsAbstractBlowupSquare.mem_range_or_mem_range`: the morphisms `f` and `i` are
@@ -60,7 +63,8 @@ locus where `f` is an isomorphism.
 * `AlgebraicGeometry.Scheme.IdealSheafData.isAbstractBlowupSquare_blowup`: a proper blowup of a
   scheme along an ideal sheaf, with its centre and its exceptional divisor, is an abstract blowup
   square. This covers ideal sheaves of finite type and all ideal sheaves on locally Noetherian
-  schemes.
+  schemes. `AlgebraicGeometry.Scheme.IdealSheafData.exists_isAbstractBlowupSquare_blowup` is the
+  same statement with the centre given by any closed immersion with this ideal sheaf.
 
 ## Implementation notes
 
@@ -201,6 +205,26 @@ theorem restrict (h : IsAbstractBlowupSquare e q f i) (U : Y.Opens) :
   exact h.of_isPullback (isPullback_morphismRestrict f U).flip
     (isPullback_morphismRestrict i U).flip hr
 
+/-- The restriction over an open `V` of the base of an abstract blowup square whose exceptional
+divisor is the closed subscheme of an ideal sheaf `J` is an abstract blowup square whose
+exceptional divisor is the closed subscheme of the restriction of `J`. Compare
+`AlgebraicGeometry.IsAbstractBlowupSquare.restrict`, where the exceptional divisor of the
+restriction is an open subscheme of the exceptional divisor. -/
+theorem exists_restrict_comap {J : X.IdealSheafData} {q : J.subscheme ⟶ Z}
+    (h : IsAbstractBlowupSquare J.subschemeι q f i) (V : Y.Opens) :
+    ∃ b : (J.comap (f ⁻¹ᵁ V).ι).subscheme ⟶ (i ⁻¹ᵁ V).toScheme,
+      IsAbstractBlowupSquare (J.comap (f ⁻¹ᵁ V).ι).subschemeι b (f ∣_ V) (i ∣_ V) := by
+  have hX := (isPullback_morphismRestrict f V).flip
+  have hZ := (isPullback_morphismRestrict i V).flip
+  -- The exceptional divisor of the restriction is the fibre product of `f⁻¹(V)` and `Z` over `Y`.
+  have hE := (J.isPullback_comap_subschemeι (f ⁻¹ᵁ V).ι).paste_vert h.isPullback
+  rw [← morphismRestrict_ι] at hE
+  refine ⟨hZ.lift _ _ (hE.w.symm.trans (Category.assoc _ _ _).symm),
+    h.of_isPullback hX hZ (IsPullback.of_right ?_ ?_ hZ).flip⟩
+  · rw [hZ.lift_fst]
+    exact hE.flip
+  · exact hZ.lift_snd _ _ _
+
 end BaseChange
 
 /-- **The morphisms `f` and `i` of an abstract blowup square are jointly surjective.** -/
@@ -274,6 +298,25 @@ theorem isAbstractBlowupSquare_blowup [IsProper I.blowupToBase] :
   centre_subset_range := by
     rw [range_subschemeι, ← Set.disjoint_compl_left_iff_subset]
     exact I.blowupToBase.disjoint_centre_iff.mpr I.isIso_blowupToBase_restrict_compl_support
+
+/-- **The blowup square, for a closed immersion.** Let `j : Z ⟶ X` be a closed immersion with ideal
+sheaf `I` whose blowup `Bl_I X ⟶ X` is proper. Then the blowup, `j` and the exceptional divisor
+`V(I 𝒪_{Bl_I X})` form an abstract blowup square. -/
+theorem exists_isAbstractBlowupSquare_blowup [IsProper I.blowupToBase] {Z : Scheme.{u}}
+    (j : Z ⟶ X) [IsClosedImmersion j] (hj : j.ker = I) :
+    ∃ q : (I.comap I.blowupToBase).subscheme ⟶ Z,
+      IsAbstractBlowupSquare (I.comap I.blowupToBase).subschemeι q I.blowupToBase j := by
+  subst hj
+  -- `j` is the inclusion of the closed subscheme of its ideal sheaf, up to an isomorphism.
+  have hι : inv j.toImage ≫ j = j.ker.subschemeι := by
+    rw [IsIso.inv_comp_eq, Hom.toImage_imageι]
+  have hE := (j.ker.isPullback_comap_subschemeι j.ker.blowupToBase).paste_vert
+    (.of_vert_isIso ⟨(Category.comp_id _).trans hι.symm⟩ :
+      IsPullback j.ker.subschemeι (inv j.toImage) (𝟙 _) j)
+  rw [Category.comp_id] at hE
+  refine ⟨_, j.ker.isAbstractBlowupSquare_blowup.of_range_subset hE ?_⟩
+  rw [← hι, Hom.comp_base, TopCat.coe_comp]
+  exact Set.range_comp_subset_range _ _
 
 end Scheme.IdealSheafData
 

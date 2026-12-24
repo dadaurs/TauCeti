@@ -70,9 +70,6 @@ effective descent datum
 
 ## Main statements
 
-* `AlgebraicGeometry.IsAbstractBlowupSquare.exists_restrict_comap`: the restriction over an open
-  of the base of an abstract blowup square with exceptional divisor `V(J)` is an abstract blowup
-  square with exceptional divisor cut out by the restriction of `J`.
 * `exists_opens_essImage_toDescentData_pullFunctor_obj_of_isAbstractBlowupSquare`, in the
   namespace `AlgebraicGeometry.QCQSCharPScheme`: the local effectivity of descent data near the
   centre.
@@ -93,34 +90,6 @@ open CategoryTheory Limits Opposite Topology WalkingPair
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 
 namespace AlgebraicGeometry
-
-/-! ### Abstract blowup squares whose exceptional divisor is cut out by an ideal sheaf -/
-
-namespace IsAbstractBlowupSquare
-
-variable {X Z S : Scheme.{u}} {f : X ⟶ S} {i : Z ⟶ S} {J : X.IdealSheafData}
-  {q : J.subscheme ⟶ Z}
-
-/-- The restriction over an open `V` of the base of an abstract blowup square whose exceptional
-divisor is the closed subscheme of an ideal sheaf `J` is an abstract blowup square whose
-exceptional divisor is the closed subscheme of the restriction of `J`. Compare
-`AlgebraicGeometry.IsAbstractBlowupSquare.restrict`, where the exceptional divisor of the
-restriction is an open subscheme of the exceptional divisor. -/
-theorem exists_restrict_comap (h : IsAbstractBlowupSquare J.subschemeι q f i) (V : S.Opens) :
-    ∃ b : (J.comap (f ⁻¹ᵁ V).ι).subscheme ⟶ (i ⁻¹ᵁ V).toScheme,
-      IsAbstractBlowupSquare (J.comap (f ⁻¹ᵁ V).ι).subschemeι b (f ∣_ V) (i ∣_ V) := by
-  have hX := (isPullback_morphismRestrict f V).flip
-  have hZ := (isPullback_morphismRestrict i V).flip
-  -- The exceptional divisor of the restriction is the fibre product of `f⁻¹(V)` and `Z` over `S`.
-  have hE := (J.isPullback_comap_subschemeι (f ⁻¹ᵁ V).ι).paste_vert h.isPullback
-  rw [← morphismRestrict_ι] at hE
-  refine ⟨hZ.lift _ _ (hE.w.symm.trans (Category.assoc _ _ _).symm),
-    h.of_isPullback hX hZ (IsPullback.of_right ?_ ?_ hZ).flip⟩
-  · rw [hZ.lift_fst]
-    exact hE.flip
-  · exact hZ.lift_snd _ _ _
-
-end IsAbstractBlowupSquare
 
 namespace QCQSCharPScheme
 

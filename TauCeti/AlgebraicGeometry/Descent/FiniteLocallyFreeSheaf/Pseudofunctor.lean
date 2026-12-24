@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Tau Ceti contributors
+Authors: The Tau Ceti contributors, Axel Delaval, Jie Xu, Shitan Xu
 -/
 module
 
@@ -27,6 +27,12 @@ A quasi-coherent module is finite locally free as soon as its pullbacks along an
 family are. Together with fpqc descent of quasi-coherent modules, this makes `vectPseudofunctor`
 a stack for the fpqc topology, hence for the fppf and Zariski topologies.
 
+Most of this file is adapted from the files
+`TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Basic` and
+`TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc` by Axel Delaval, Jie Xu and Shitan
+Xu, which treat invertible modules. The construction of the pseudofunctor, the proof that finite
+local freeness is fpqc local and the proof of descent follow theirs for invertibility closely.
+
 ## Main declarations
 
 * `TauCeti.AlgebraicGeometry.Descent.isFiniteLocallyFree`: finite local freeness as a
@@ -36,6 +42,9 @@ a stack for the fpqc topology, hence for the fppf and Zariski topologies.
 * `TauCeti.AlgebraicGeometry.Descent.vectPseudofunctorEquiv`: its fibre over `X` is equivalent to
   `FiniteLocallyFreeSheaf X`, and `vectPseudofunctorEquivPullbackIso` makes the equivalences
   compatible with pullback;
+* `TauCeti.AlgebraicGeometry.Descent.vectPseudofunctor_toDescentData_obj_hom_comp_iff`:
+  compatibility of morphisms with the transitions of a canonical descent datum, in terms of
+  pullbacks of the underlying modules;
 * `TauCeti.AlgebraicGeometry.isFiniteLocallyFree_iff_forall_pullback_of_mem_fpqcTopology`:
   finite local freeness of a quasi-coherent module is fpqc local;
 * `TauCeti.AlgebraicGeometry.Descent.vectPseudofunctor_isStack_fpqcTopology`, with its fppf and
@@ -65,8 +74,8 @@ section Local
 
 /-- The composite pullback of a module is finite locally free exactly when the iterated
 pullback is. -/
-theorem isFiniteLocallyFree_pullback_comp_iff {A B C : Scheme.{u}}
-    (M : A.Modules) (f : B ⟶ A) (g : C ⟶ B) :
+theorem _root_.AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_pullback_comp_iff
+    {A B C : Scheme.{u}} (M : A.Modules) (f : B ⟶ A) (g : C ⟶ B) :
     Scheme.Modules.isFiniteLocallyFree C ((Scheme.Modules.pullback (g ≫ f)).obj M) ↔
       Scheme.Modules.isFiniteLocallyFree C
         ((Scheme.Modules.pullback g).obj ((Scheme.Modules.pullback f).obj M)) :=
@@ -75,11 +84,11 @@ theorem isFiniteLocallyFree_pullback_comp_iff {A B C : Scheme.{u}}
     (Scheme.Modules.isFiniteLocallyFree C).prop_of_iso ((Scheme.Modules.pullbackComp g f).app M)⟩
 
 /-- The composite pullback of a module is finite locally free if the first pullback is. -/
-theorem isFiniteLocallyFree_pullback_comp {A B C : Scheme.{u}}
-    (M : A.Modules) (f : B ⟶ A) (g : C ⟶ B)
+theorem _root_.AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_pullback_comp
+    {A B C : Scheme.{u}} (M : A.Modules) (f : B ⟶ A) (g : C ⟶ B)
     (hM : Scheme.Modules.isFiniteLocallyFree B ((Scheme.Modules.pullback f).obj M)) :
     Scheme.Modules.isFiniteLocallyFree C ((Scheme.Modules.pullback (g ≫ f)).obj M) :=
-  (isFiniteLocallyFree_pullback_comp_iff M f g).2
+  (Scheme.Modules.isFiniteLocallyFree_pullback_comp_iff M f g).2
     (Scheme.Modules.isFiniteLocallyFree_pullback g hM)
 
 /-- Over an affine base, an fpqc covering sieve with finite locally free pullbacks contains a
@@ -101,7 +110,7 @@ private theorem isFiniteLocallyFree_spec_of_mem_fpqcTopology {R : CommRingCat.{u
   have hV (i : 𝒱.cover.I₀) : Scheme.Modules.isFiniteLocallyFree (𝒱.cover.X i)
       ((Scheme.Modules.pullback (𝒱.cover.f i)).obj M) := by
     rw [← a.w₀ i]
-    exact isFiniteLocallyFree_pullback_comp M (𝒰.f (a.s₀ i)) (a.h₀ i)
+    exact Scheme.Modules.isFiniteLocallyFree_pullback_comp M (𝒰.f (a.s₀ i)) (a.h₀ i)
       (h _ (hle _ _ (Presieve.ofArrows.mk (a.s₀ i))))
   have : Finite 𝒱.cover.I₀ := hfin
   let _ : Fintype 𝒱.cover.I₀ := Fintype.ofFinite _
@@ -116,13 +125,14 @@ private theorem isFiniteLocallyFree_spec_of_mem_fpqcTopology {R : CommRingCat.{u
       ((Scheme.Modules.pullback (Sigma.desc 𝒲.f)).obj M) := by
     apply (Scheme.Modules.isFiniteLocallyFree_iff_forall_pullback (sigmaOpenCover 𝒲.X) _).2
     intro i
-    apply (isFiniteLocallyFree_pullback_comp_iff M (Sigma.desc 𝒲.f) (Sigma.ι 𝒲.X i)).1
+    apply (Scheme.Modules.isFiniteLocallyFree_pullback_comp_iff M (Sigma.desc 𝒲.f)
+      (Sigma.ι 𝒲.X i)).1
     exact (Scheme.Modules.isFiniteLocallyFree (𝒲.X i)).prop_of_iso
       ((Scheme.Modules.pullbackCongr (Sigma.ι_comp_desc 𝒲.f i)).app M).symm (hV (k i))
   refine isFiniteLocallyFree_of_pullback_specMap φ
     ((flat_and_surjective_SpecMap_iff φ).mp ⟨hflat, hsurj⟩) M ?_
   rw [hφ]
-  exact isFiniteLocallyFree_pullback_comp M _ e.hom hσ
+  exact Scheme.Modules.isFiniteLocallyFree_pullback_comp M _ e.hom hσ
 
 /-- A quasi-coherent module is finite locally free if its pullback along every arrow in an
 fpqc covering sieve is finite locally free. -/
@@ -137,7 +147,7 @@ theorem isFiniteLocallyFree_of_mem_fpqcTopology {X : Scheme.{u}}
     obtain ⟨R, rfl⟩ := hY
     refine isFiniteLocallyFree_spec_of_mem_fpqcTopology _ _
       (Scheme.fpqcTopology.pullback_stable f hS) (fun {_} g hg ↦ ?_)
-    exact (isFiniteLocallyFree_pullback_comp_iff M f g).1 (h _ hg)
+    exact (Scheme.Modules.isFiniteLocallyFree_pullback_comp_iff M f g).1 (h _ hg)
   exact (Scheme.Modules.isFiniteLocallyFree_iff_forall_pullback X.affineCover M).2 fun i ↦
     hAffine (X.affineCover.f i) (X.exists_spec_affineCover_X i)
 
@@ -153,7 +163,7 @@ theorem isFiniteLocallyFree_iff_forall_pullback_of_mem_fpqcTopology {ι : Type v
     fun h ↦ isFiniteLocallyFree_of_mem_fpqcTopology M hf ?_⟩
   intro Z g hg
   rw [← Sieve.ofArrows.fac hg]
-  exact isFiniteLocallyFree_pullback_comp M _ _ (h (Sieve.ofArrows.i hg))
+  exact Scheme.Modules.isFiniteLocallyFree_pullback_comp M _ _ (h (Sieve.ofArrows.i hg))
 
 end Local
 
@@ -246,6 +256,69 @@ theorem vectPseudofunctor_mapComp_inv_toNatTrans_app_hom
     (M : vectPseudofunctor.obj T) :
     ((vectPseudofunctor.mapComp f g).inv.toNatTrans.app M).hom =
       (qcohPseudofunctor.mapComp f g).inv.toNatTrans.app M.obj := (rfl)
+
+/-- The composition comparison of `vectPseudofunctor`, for a given composite `k = f ≫ g`, is that of
+`qcohPseudofunctor` on underlying quasi-coherent modules. -/
+@[simp]
+theorem vectPseudofunctor_mapComp'_hom_toNatTrans_app_hom
+    {T T' T'' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') (g : T' ⟶ T'') (k : T ⟶ T'')
+    (h : f ≫ g = k) (P : vectPseudofunctor.obj T) :
+    ((vectPseudofunctor.mapComp' f g k h).hom.toNatTrans.app P).hom =
+      (qcohPseudofunctor.mapComp' f g k h).hom.toNatTrans.app P.obj := by
+  subst h
+  simp only [Pseudofunctor.mapComp'_eq_mapComp]
+  exact vectPseudofunctor_mapComp_hom_toNatTrans_app_hom f g P
+
+/-- The inverse composition comparison of `vectPseudofunctor`, for a given composite `k = f ≫ g`, is
+that of `qcohPseudofunctor` on underlying quasi-coherent modules. -/
+@[simp]
+theorem vectPseudofunctor_mapComp'_inv_toNatTrans_app_hom
+    {T T' T'' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') (g : T' ⟶ T'') (k : T ⟶ T'')
+    (h : f ≫ g = k) (P : vectPseudofunctor.obj T) :
+    ((vectPseudofunctor.mapComp' f g k h).inv.toNatTrans.app P).hom =
+      (qcohPseudofunctor.mapComp' f g k h).inv.toNatTrans.app P.obj := by
+  subst h
+  simp only [Pseudofunctor.mapComp'_eq_mapComp]
+  exact vectPseudofunctor_mapComp_inv_toNatTrans_app_hom f g P
+
+/-- The transitions of the canonical descent datum of a finite locally free module are those of the
+underlying quasi-coherent module. -/
+theorem vectPseudofunctor_toDescentData_obj_hom_hom {ι : Type*} {S Y : Scheme.{u}}
+    {X : ι → Scheme.{u}} (f : ∀ i, X i ⟶ S) {i j : ι} {a : Y ⟶ X i} {b : Y ⟶ X j} {q : Y ⟶ S}
+    (ha : a ≫ f i = q) (hb : b ≫ f j = q) (P : vectPseudofunctor.obj (.mk (op S))) :
+    (((vectPseudofunctor.toDescentData f).obj P).hom q a b ha hb).hom =
+      ((qcohPseudofunctor.toDescentData f).obj P.obj).hom q a b ha hb :=
+  ((congrArg InducedCategory.Hom.hom
+    (Pseudofunctor.DescentData.ofObj_hom (F := vectPseudofunctor) (f := f) P Y q i j a b ha
+      hb)).trans
+      ((InducedCategory.comp_hom _ _).trans (congrArg₂ (· ≫ ·)
+        (vectPseudofunctor_mapComp'_inv_toNatTrans_app_hom ..)
+        (vectPseudofunctor_mapComp'_hom_toNatTrans_app_hom ..)))).trans
+    (Pseudofunctor.DescentData.ofObj_hom (F := qcohPseudofunctor) (f := f) P.obj Y q i j a b ha
+      hb).symm
+
+/-- Morphisms of finite locally free modules from the components of the canonical descent datum of
+`P` are compatible with its transition over a square precisely when the underlying morphisms of
+modules are compatible with the canonical isomorphism of iterated pullbacks. -/
+theorem vectPseudofunctor_toDescentData_obj_hom_comp_iff {ι : Type*} {S Y : Scheme.{u}}
+    {X : ι → Scheme.{u}} (f : ∀ i, X i ⟶ S) {i j : ι} {a : Y ⟶ X i} {b : Y ⟶ X j}
+    (sq : CommSq a b (f i) (f j)) (P : vectPseudofunctor.obj (.mk (op S)))
+    {L : vectPseudofunctor.obj (.mk (op (X i)))} {M : vectPseudofunctor.obj (.mk (op (X j)))}
+    (σ : ((vectPseudofunctor.toDescentData f).obj P).obj i ⟶ L)
+    (τ : ((vectPseudofunctor.toDescentData f).obj P).obj j ⟶ M)
+    (e : (vectPseudofunctor.map a.op.toLoc).toFunctor.obj L ⟶
+      (vectPseudofunctor.map b.op.toLoc).toFunctor.obj M) :
+    (vectPseudofunctor.map a.op.toLoc).toFunctor.map σ ≫ e =
+      ((vectPseudofunctor.toDescentData f).obj P).hom (a ≫ f i) a b rfl sq.w.symm ≫
+        (vectPseudofunctor.map b.op.toLoc).toFunctor.map τ ↔
+    (Scheme.Modules.pullback a).map σ.hom.hom ≫ e.hom.hom =
+      (Scheme.Modules.pullbackCompIsoOfCommSq sq).hom.app P.obj.obj ≫
+        (Scheme.Modules.pullback b).map τ.hom.hom := by
+  have h := congrArg (· ≫ (qcohPseudofunctor.map b.op.toLoc).toFunctor.map τ.hom)
+    (vectPseudofunctor_toDescentData_obj_hom_hom f rfl sq.w.symm P)
+  exact Iff.trans ⟨fun h' ↦ (congrArg InducedCategory.Hom.hom h').trans h,
+      fun h' ↦ ObjectProperty.hom_ext _ (h'.trans h.symm)⟩
+    (qcohPseudofunctor_toDescentData_obj_hom_comp_iff f sq P.obj σ.hom τ.hom e.hom)
 
 /-! ### Comparison with `FiniteLocallyFreeSheaf` -/
 
