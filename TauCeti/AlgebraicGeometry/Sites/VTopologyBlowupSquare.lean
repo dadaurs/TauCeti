@@ -57,18 +57,6 @@ open QCQSCharPScheme
 
 variable {p : ℕ}
 
-/-- Two universally closed morphisms of quasi-compact quasi-separated schemes over `𝔽_p` whose
-images cover the target form a covering for the v-topology. -/
-private theorem ofArrows_pairArrows_mem_vTopology_of_universallyClosed
-    {S U V : QCQSCharPScheme.{u} p} (f : U ⟶ S) (g : V ⟶ S) [UniversallyClosed f.hom]
-    [UniversallyClosed g.hom] (hs : ∀ y : S.obj, y ∈ Set.range f.hom ∨ y ∈ Set.range g.hom) :
-    Sieve.ofArrows _ (pairArrows f g) ∈ vTopology p S := by
-  refine ofArrows_mem_vTopology _ (.of_universallyClosed ?_ fun y ↦ ?_)
-  · rintro (_ | _)
-    exacts [inferInstanceAs (UniversallyClosed f.hom), inferInstanceAs (UniversallyClosed g.hom)]
-  · obtain hy | hy := hs y
-    exacts [⟨.left, hy⟩, ⟨.right, hy⟩]
-
 namespace IsAbstractBlowupSquare
 
 variable {E X Z Y : QCQSCharPScheme.{u} p} {e : E ⟶ X} {q : E ⟶ Z} {f : X ⟶ Y} {i : Z ⟶ Y}

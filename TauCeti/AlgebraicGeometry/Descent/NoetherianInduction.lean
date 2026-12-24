@@ -159,12 +159,10 @@ private theorem isStackFor_singleton_specMap_of_pairArrows {R : Type u} [CommRin
   · -- the pair is a v-covering: both morphisms are universally closed
     have : IsClosedImmersion (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) :=
       .spec_of_surjective _ Ideal.Quotient.mk_surjective
-    refine Precoverage.generate_mem_toGrothendieck
-      (ofArrows_mem_vPrecoverage_of_universallyClosed (fun a ↦ ?_) fun y ↦ ?_)
-    · cases a
-      exacts [inferInstanceAs (UniversallyClosed x.hom),
-        inferInstanceAs (UniversallyClosed (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))))]
-    · exact (hs y).elim (fun h ↦ ⟨.left, h⟩) fun h ↦ ⟨.right, mem_range_specMap_mk h⟩
+    have : UniversallyClosed (specMap (CommRingCat.ofHom (Ideal.Quotient.mk I)) hR hI).hom :=
+      inferInstanceAs (UniversallyClosed (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))))
+    exact ofArrows_pairArrows_mem_vTopology_of_universallyClosed _ _ fun y ↦
+      (hs y).imp_right mem_range_specMap_mk
   · cases a
     exacts [hX, isStackFor_pullback_specMap_mk I ih hR hI φ hB hφ hft]
 

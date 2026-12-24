@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.CategoryTheory.Limits.FullSubcategory
 public import TauCeti.AlgebraicGeometry.Frobenius.PerfectionLimit
 public import TauCeti.AlgebraicGeometry.Limits.Affine.Transition
@@ -31,6 +32,11 @@ its projections to the `Dⱼ` are affine; so the inclusion `C_p ⥤ Scheme` crea
 
 ## Main results
 
+* `AlgebraicGeometry.isAffineHom_of_isPullback`: a morphism between fibre products induced by
+  affine morphisms of the factors over a separated morphism of the bases is affine. So the
+  transition maps of a fibre product of diagrams of `C_p` are affine
+  (`AlgebraicGeometry.QCQSCharPScheme.isAffineHom_pullback_map_hom`) as soon as those of the two
+  factors are and those of the base are separated.
 * `AlgebraicGeometry.Scheme.isQCQSCharP_of_isLimit`: the limit of a cofiltered diagram of
   schemes with affine transition maps is quasi-compact, quasi-separated and of characteristic
   `p` as soon as one member is.
@@ -56,6 +62,32 @@ universe w' w u
 open CategoryTheory Limits
 
 namespace AlgebraicGeometry
+
+/-- A morphism between fibre products induced by affine morphisms of the factors over a
+separated morphism of the bases is affine. -/
+theorem isAffineHom_of_isPullback {P' X' Y' S' P X Y S : Scheme.{u}} {p₁' : P' ⟶ X'}
+    {p₂' : P' ⟶ Y'} {f' : X' ⟶ S'} {g' : Y' ⟶ S'} {p₁ : P ⟶ X} {p₂ : P ⟶ Y} {f : X ⟶ S}
+    {g : Y ⟶ S} (h' : IsPullback p₁' p₂' f' g') (h : IsPullback p₁ p₂ f g) {m : P' ⟶ P}
+    {u : X' ⟶ X} {v : Y' ⟶ Y} {w : S' ⟶ S} (hu : m ≫ p₁ = p₁' ≫ u) (hv : m ≫ p₂ = p₂' ≫ v)
+    (hf : f' ≫ w = u ≫ f) (hg : g' ≫ w = v ≫ g) [IsAffineHom u] [IsAffineHom v]
+    [IsSeparated w] : IsAffineHom m := by
+  -- The morphism `X' ×_S Y' ⟶ X ×_S Y` is induced by `u` and `v` over `S`.
+  let b : pullback (f' ≫ w) (g' ≫ w) ⟶ pullback f g :=
+    pullback.map (f' ≫ w) (g' ≫ w) f g u v (𝟙 S) ((Category.comp_id _).trans hf)
+      ((Category.comp_id _).trans hg)
+  have : IsAffineHom b :=
+    have : MorphismProperty.IsStableUnderComposition @IsAffineHom.{u} :=
+      (inferInstance :
+        MorphismProperty.IsMultiplicative @IsAffineHom.{u}).toIsStableUnderComposition
+    MorphismProperty.pullbackMap (P := @IsAffineHom.{u}) ‹_› ‹_› hf hg
+  -- The morphism `X' ×_{S'} Y' ⟶ X' ×_S Y'` is a base change of the diagonal of `w`, hence a
+  -- closed immersion.
+  have hm : m = h'.isoPullback.hom ≫ pullback.mapDesc f' g' w ≫ b ≫ h.isoPullback.inv := by
+    apply h.hom_ext
+    · simp [b, hu]
+    · simp [b, hv]
+  rw [hm]
+  infer_instance
 
 namespace Scheme
 
@@ -98,7 +130,42 @@ instance hasLimit_of_isAffineHom : HasLimit D :=
 
 end Inclusion
 
+/-- The transition maps of the fibre product of two inverse systems of `C_p` over a third are
+affine if those of the two systems are affine and those of the third are separated. -/
+instance isAffineHom_pullback_map_hom {J : Type w} [Category.{w'} J]
+    {X Y S : J ⥤ QCQSCharPScheme.{u} p} (f : X ⟶ S) (g : Y ⟶ S)
+    {i j : J} (a : i ⟶ j) [IsAffineHom (X.map a).hom] [IsAffineHom (Y.map a).hom]
+    [IsSeparated (S.map a).hom] : IsAffineHom ((pullback f g).map a).hom :=
+  isAffineHom_of_isPullback
+    (((IsPullback.of_hasPullback f g).app i).map (Scheme.isQCQSCharP p).ι)
+    (((IsPullback.of_hasPullback f g).app j).map (Scheme.isQCQSCharP p).ι)
+    (congrArg (fun φ ↦ φ.hom) ((pullback.fst f g).naturality a))
+    (congrArg (fun φ ↦ φ.hom) ((pullback.snd f g).naturality a))
+    (congrArg (fun φ ↦ φ.hom) (f.naturality a)).symm
+    (congrArg (fun φ ↦ φ.hom) (g.naturality a)).symm
+
 variable [Fact p.Prime]
+
+section Diagram
+
+variable {J : Type w} [Category.{w'} J] (D : J ⥤ QCQSCharPScheme.{u} p)
+
+/-- A transition map of the diagram of perfections of a diagram of `C_p` is affine if the
+transition map of the diagram of `C_p` is. -/
+instance isAffineHom_comp_perfection_map {i j : J} (f : i ⟶ j) [IsAffineHom (D.map f).hom] :
+    IsAffineHom ((D ⋙ perfection p).map f) :=
+  inferInstanceAs (IsAffineHom ((perfection p).map (D.map f)))
+
+/-- The members of the diagram of perfections of a diagram of `C_p` are quasi-compact. -/
+instance compactSpace_comp_perfection_obj (j : J) : CompactSpace ↥((D ⋙ perfection p).obj j) :=
+  inferInstanceAs (CompactSpace ↥((perfection p).obj (D.obj j)))
+
+/-- The members of the diagram of perfections of a diagram of `C_p` are quasi-separated. -/
+instance quasiSeparatedSpace_comp_perfection_obj (j : J) :
+    QuasiSeparatedSpace ↥((D ⋙ perfection p).obj j) :=
+  inferInstanceAs (QuasiSeparatedSpace ↥((perfection p).obj (D.obj j)))
+
+end Diagram
 
 section Family
 

@@ -5,11 +5,11 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import TauCeti.AlgebraicGeometry.Descent.PerfectionFppf
+public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Cofiltered
 public import TauCeti.AlgebraicGeometry.VectorBundle.LimitObject
 public import TauCeti.CategoryTheory.Sites.Descent.CofilteredLimit
+public import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
 
 /-!
 # Effective descent on the perfection along a cofiltered limit of covers
@@ -23,10 +23,9 @@ cofiltered inverse systems of `C_p`, the transition maps of the `X a` being affi
 `U ↦ Vect(U^perf)` satisfies descent of morphisms relative to the family `fc`, and every stage is
 refined by a stage `k` such that descent data relative to the family `(f a).app k` are effective,
 then it has effective descent relative to the family `fc`
-(`AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_vectPseudofunctor_ofArrows_of_isLimit`,
-and
-`AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_vectPseudofunctor_singleton_of_isLimit`
-for a single morphism of inverse systems).
+(`isStackFor_perfection_comp_vectPseudofunctor_ofArrows_of_isLimit`, and
+`isStackFor_perfection_comp_vectPseudofunctor_singleton_of_isLimit` for a single morphism of
+inverse systems, both in the namespace `AlgebraicGeometry.QCQSCharPScheme`).
 
 This is the abstract statement
 `CategoryTheory.Pseudofunctor.isStackFor_ofArrows_of_conePullback`, whose hypotheses on the
@@ -40,16 +39,15 @@ Lemma 32.10.2 (01ZR)).
 
 ## Main results
 
-* `AlgebraicGeometry.isAffineHom_of_isPullback`: a morphism between fibre products induced by
-  affine morphisms of the factors over a separated morphism of the bases is affine.
 * `CategoryTheory.Limits.IsLimit.exists_iso_map_obj_of_perfection_comp_vectPseudofunctor`,
   `CategoryTheory.Limits.IsLimit.exists_pullHom_eq_of_perfection_comp_vectPseudofunctor`,
   `CategoryTheory.Limits.IsLimit.exists_map_eq_of_perfection_comp_vectPseudofunctor`: objects
   and morphisms of `U ↦ Vect(U^perf)` over a cofiltered limit of `C_p` with affine transition
   maps come from a stage, uniquely up to passing to a later stage.
-* `AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_vectPseudofunctor_ofArrows_of_isLimit`,
-  `AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_vectPseudofunctor_singleton_of_isLimit`:
-  effective descent for `U ↦ Vect(U^perf)` relative to a cofiltered limit of covers.
+* `isStackFor_perfection_comp_vectPseudofunctor_ofArrows_of_isLimit`,
+  `isStackFor_perfection_comp_vectPseudofunctor_singleton_of_isLimit`, in the namespace
+  `AlgebraicGeometry.QCQSCharPScheme`: effective descent for `U ↦ Vect(U^perf)` relative to a
+  cofiltered limit of covers.
 
 ## References
 
@@ -60,80 +58,9 @@ Lemma 32.10.2 (01ZR)).
 
 public section
 
-universe w' w u
+universe w u
 
 open CategoryTheory Limits Opposite TauCeti.AlgebraicGeometry.Descent
-
-namespace AlgebraicGeometry
-
-/-- A morphism between fibre products induced by affine morphisms of the factors over a
-separated morphism of the bases is affine. -/
-theorem isAffineHom_of_isPullback {P' X' Y' S' P X Y S : Scheme.{u}} {p₁' : P' ⟶ X'}
-    {p₂' : P' ⟶ Y'} {f' : X' ⟶ S'} {g' : Y' ⟶ S'} {p₁ : P ⟶ X} {p₂ : P ⟶ Y} {f : X ⟶ S}
-    {g : Y ⟶ S} (h' : IsPullback p₁' p₂' f' g') (h : IsPullback p₁ p₂ f g) {m : P' ⟶ P}
-    {u : X' ⟶ X} {v : Y' ⟶ Y} {w : S' ⟶ S} (hu : m ≫ p₁ = p₁' ≫ u) (hv : m ≫ p₂ = p₂' ≫ v)
-    (hf : f' ≫ w = u ≫ f) (hg : g' ≫ w = v ≫ g) [IsAffineHom u] [IsAffineHom v]
-    [IsSeparated w] : IsAffineHom m := by
-  -- The morphism `X' ×_S Y' ⟶ X ×_S Y` is induced by `u` and `v` over `S`.
-  let b : pullback (f' ≫ w) (g' ≫ w) ⟶ pullback f g :=
-    pullback.map (f' ≫ w) (g' ≫ w) f g u v (𝟙 S) ((Category.comp_id _).trans hf)
-      ((Category.comp_id _).trans hg)
-  have : IsAffineHom b :=
-    have : MorphismProperty.IsStableUnderComposition @IsAffineHom.{u} :=
-      (inferInstance :
-        MorphismProperty.IsMultiplicative @IsAffineHom.{u}).toIsStableUnderComposition
-    MorphismProperty.pullbackMap (P := @IsAffineHom.{u}) ‹_› ‹_› hf hg
-  -- The morphism `X' ×_{S'} Y' ⟶ X' ×_S Y'` is a base change of the diagonal of `w`, hence a
-  -- closed immersion.
-  have hm : m = h'.isoPullback.hom ≫ pullback.mapDesc f' g' w ≫ b ≫ h.isoPullback.inv := by
-    apply h.hom_ext
-    · simp [b, hu]
-    · simp [b, hv]
-  rw [hm]
-  infer_instance
-
-end AlgebraicGeometry
-
-namespace AlgebraicGeometry.QCQSCharPScheme
-
-variable {p : ℕ} {J : Type w} [Category.{w'} J]
-
-/-- The transition maps of the fibre product of two inverse systems of `C_p` over a third are
-affine if those of the two systems are affine and those of the third are separated. -/
-instance isAffineHom_pullback_map_hom {X Y S : J ⥤ QCQSCharPScheme.{u} p} (f : X ⟶ S) (g : Y ⟶ S)
-    {i j : J} (a : i ⟶ j) [IsAffineHom (X.map a).hom] [IsAffineHom (Y.map a).hom]
-    [IsSeparated (S.map a).hom] : IsAffineHom ((pullback f g).map a).hom :=
-  isAffineHom_of_isPullback
-    (((IsPullback.of_hasPullback f g).app i).map (Scheme.isQCQSCharP p).ι)
-    (((IsPullback.of_hasPullback f g).app j).map (Scheme.isQCQSCharP p).ι)
-    (congrArg (fun φ ↦ φ.hom) ((pullback.fst f g).naturality a))
-    (congrArg (fun φ ↦ φ.hom) ((pullback.snd f g).naturality a))
-    (congrArg (fun φ ↦ φ.hom) (f.naturality a)).symm
-    (congrArg (fun φ ↦ φ.hom) (g.naturality a)).symm
-
-variable [Fact p.Prime] (D : J ⥤ QCQSCharPScheme.{u} p)
-
-/-- The perfection functor of `C_p` preserves affine morphisms. -/
-instance isAffineHom_perfection_map {X Y : QCQSCharPScheme.{u} p} (f : X ⟶ Y)
-    [IsAffineHom f.hom] : IsAffineHom ((perfection p).map f) :=
-  inferInstanceAs (IsAffineHom (f.hom.perfection p X.natCast_eq_zero Y.natCast_eq_zero))
-
-/-- A transition map of the diagram of perfections of a diagram of `C_p` is affine if the
-transition map of the diagram of `C_p` is. -/
-instance isAffineHom_comp_perfection_map {i j : J} (f : i ⟶ j) [IsAffineHom (D.map f).hom] :
-    IsAffineHom ((D ⋙ perfection p).map f) :=
-  inferInstanceAs (IsAffineHom ((perfection p).map (D.map f)))
-
-/-- The members of the diagram of perfections of a diagram of `C_p` are quasi-compact. -/
-instance compactSpace_comp_perfection_obj (j : J) : CompactSpace ↥((D ⋙ perfection p).obj j) :=
-  inferInstanceAs (CompactSpace ↥((perfection p).obj (D.obj j)))
-
-/-- The members of the diagram of perfections of a diagram of `C_p` are quasi-separated. -/
-instance quasiSeparatedSpace_comp_perfection_obj (j : J) :
-    QuasiSeparatedSpace ↥((D ⋙ perfection p).obj j) :=
-  inferInstanceAs (QuasiSeparatedSpace ↥((perfection p).obj (D.obj j)))
-
-end AlgebraicGeometry.QCQSCharPScheme
 
 namespace CategoryTheory.Limits.IsLimit
 

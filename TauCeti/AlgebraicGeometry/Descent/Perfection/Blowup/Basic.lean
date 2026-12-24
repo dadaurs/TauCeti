@@ -151,14 +151,10 @@ theorem isStackFor_perfection_comp_vectPseudofunctor_of_isAbstractBlowupSquare :
   have hW' (s : S.obj) : ∃ W : S.obj.Opens, IsAffineOpen W ∧ s ∈ W ∧ W ≤ U s :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.1 S.obj.isBasis_affineOpens (hsU s)
   choose W hW hsW hWU using hW'
-  have (s : S.obj) : CompactSpace (W s).toScheme :=
-    isCompact_iff_compactSpace.mp (IsAffineOpen.isCompact (hW s))
-  let v (s : S.obj) :
-      (⟨(W s).toScheme, S.property.of_hom_of_compactSpace (W s).ι⟩ : QCQSCharPScheme.{u} p) ⟶ S :=
-    ObjectProperty.homMk (W s).ι
+  let v (s : S.obj) := S.opensι (W s) (IsAffineOpen.isCompact (hW s))
   have hv : Presieve.ofArrows _ v ∈ zariskiPrecoverage p S :=
     ofArrows_mem_zariskiPrecoverage_iff.2 ⟨fun s ↦ ⟨s, (W s).range_ι ▸ hsW s⟩,
-      fun s ↦ inferInstanceAs (IsOpenImmersion (W s).ι)⟩
+      fun s ↦ inferInstance⟩
   exact DescentData.essImage_toDescentData_of_pullback (J := vTopology p) hfj
     (zariskiTopology_le_vTopology S (Precoverage.generate_mem_toGrothendieck hv))
     (isStackFor_perfection_comp_of_mem_zariskiPrecoverage vectPseudofunctor hv) D

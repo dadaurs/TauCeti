@@ -87,25 +87,10 @@ namespace QCQSCharPScheme
 
 variable {p : ℕ} [Fact p.Prime] {S : QCQSCharPScheme.{u} p}
 
-/-- The perfection of a quasi-compact scheme over `𝔽_p` is quasi-compact. -/
-instance (Y : QCQSCharPScheme.{u} p) : CompactSpace ↥((perfection p).obj Y) :=
-  QuasiCompact.compactSpace_of_compactSpace (X := Y.obj.perfection p Y.natCast_eq_zero)
-    (Y.obj.fromPerfection p Y.natCast_eq_zero)
-
-/-- The perfection of a quasi-separated scheme over `𝔽_p` is quasi-separated. -/
-instance (Y : QCQSCharPScheme.{u} p) : QuasiSeparatedSpace ↥((perfection p).obj Y) :=
-  quasiSeparatedSpace_of_quasiSeparated (X := Y.obj.perfection p Y.natCast_eq_zero)
-    (Y.obj.fromPerfection p Y.natCast_eq_zero)
-
 /-- The perfection functor of `C_p` preserves flat morphisms. -/
 instance {X Y : QCQSCharPScheme.{u} p} (f : X ⟶ Y) [Flat f.hom] :
     Flat ((perfection p).map f) :=
   inferInstanceAs (Flat (f.hom.perfection p X.natCast_eq_zero Y.natCast_eq_zero))
-
-/-- The perfection functor of `C_p` preserves open immersions. -/
-instance {X Y : QCQSCharPScheme.{u} p} (f : X ⟶ Y) [IsOpenImmersion f.hom] :
-    IsOpenImmersion ((perfection p).map f) :=
-  inferInstanceAs (IsOpenImmersion (f.hom.perfection p X.natCast_eq_zero Y.natCast_eq_zero))
 
 section
 

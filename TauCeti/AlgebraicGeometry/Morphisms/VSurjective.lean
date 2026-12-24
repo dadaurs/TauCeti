@@ -47,6 +47,8 @@ v-surjective.
   family with a member that has a section, in particular an isomorphism, is v-surjective.
 * `AlgebraicGeometry.IsVSurjective.of_refinement`: a family refined by a v-surjective family is
   v-surjective.
+* `AlgebraicGeometry.IsVSurjective.reindex`: v-surjectivity is preserved by reindexing along a
+  surjection.
 * `AlgebraicGeometry.IsVSurjective.comp`: v-surjective families compose.
 * `AlgebraicGeometry.IsVSurjective.of_isPullback`,
   `AlgebraicGeometry.IsVSurjective.pullback_fst`, `AlgebraicGeometry.IsVSurjective.pullback_snd`:
@@ -58,7 +60,8 @@ v-surjective.
   spectrum of a valuation domain extending `V`.
 * `AlgebraicGeometry.isVSurjective_iff_exists_specializes`: the criterion by specializations.
 * `AlgebraicGeometry.isVSurjective_specMap_iff`: `Spec.map φ` is v-surjective if and only if
-  `φ` is a v-cover of rings.
+  `φ` is a v-cover of rings, and `AlgebraicGeometry.isVSurjective_iff_isVCover_appTop` is the
+  same statement for a morphism of affine schemes and its homomorphism on global sections.
 * `AlgebraicGeometry.IsVSurjective.of_flat`: jointly surjective families of flat morphisms are
   v-surjective; in particular so are Zariski, étale and fpqc coverings.
 * `AlgebraicGeometry.IsVSurjective.of_universallyClosed`: jointly surjective families of
@@ -141,6 +144,14 @@ theorem of_refinement {κ : Type*} {Z : κ → Scheme.{u}} {g : ∀ j, Z j ⟶ Y
   obtain ⟨j, W, i₁, i₂, i₃, e, h, he, he', hh⟩ := hg V p
   obtain ⟨i, a, ha⟩ := H j
   exact ⟨i, W, i₁, i₂, i₃, e, h ≫ a, he, he', by rw [Category.assoc, ha, hh]⟩
+
+/-- A family obtained from a v-surjective family by reindexing along a surjection is
+v-surjective. -/
+theorem reindex {κ : Type*} {e : κ → ι} (he : Function.Surjective e) (hf : IsVSurjective f) :
+    IsVSurjective fun k => f (e k) :=
+  hf.of_refinement fun i => by
+    obtain ⟨k, rfl⟩ := he i
+    exact ⟨k, 𝟙 _, Category.id_comp _⟩
 
 /-- v-surjective families compose: if `f i : X i ⟶ Y` is v-surjective and so is
 `g i j : Z i j ⟶ X i` for every `i`, then the family of composites `Z i j ⟶ Y` is
@@ -270,6 +281,15 @@ theorem isVSurjective_specMap_iff {ι : Type*} [Nonempty ι] {A B : CommRingCat.
     have : φ ≫ CommRingCat.ofHom ψ = Spec.preimage g ≫ CommRingCat.ofHom e :=
       CommRingCat.hom_ext hψ
     rw [← Spec.map_comp, this, Spec.map_comp, Spec.map_preimage]
+
+/-- A morphism of affine schemes is v-surjective if and only if the induced homomorphism on
+global sections is a v-cover of rings. The family is constant over a nonempty index type. -/
+theorem isVSurjective_iff_isVCover_appTop {ι : Type*} [Nonempty ι] {X Y : Scheme.{u}}
+    [IsAffine X] [IsAffine Y] (f : X ⟶ Y) :
+    IsVSurjective (fun _ : ι => f) ↔ f.appTop.hom.IsVCover := by
+  rw [← isVSurjective_specMap_iff (ι := ι)]
+  exact ⟨.of_isPullback fun _ => .of_horiz_isIso ⟨(Scheme.isoSpec_inv_naturality f).symm⟩,
+    .of_isPullback fun _ => .of_horiz_isIso ⟨Scheme.isoSpec_hom_naturality f⟩⟩
 
 namespace IsVSurjective
 

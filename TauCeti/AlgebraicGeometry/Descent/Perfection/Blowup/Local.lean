@@ -134,32 +134,6 @@ noncomputable section
 
 section Restrict
 
-/-- A quasi-compact open subscheme of an object of `C_p`, as an object of `C_p`. -/
-private def opensObj (X : QCQSCharPScheme.{u} p) (W : X.obj.Opens)
-    (hW : IsCompact (W : Set X.obj)) : QCQSCharPScheme.{u} p :=
-  ⟨W.toScheme,
-    have : CompactSpace W.toScheme := isCompact_iff_compactSpace.mp hW
-    X.property.of_hom_of_compactSpace W.ι⟩
-
-/-- The inclusion of a quasi-compact open subscheme of an object of `C_p`. -/
-private def opensι (X : QCQSCharPScheme.{u} p) (W : X.obj.Opens)
-    (hW : IsCompact (W : Set X.obj)) : opensObj X W hW ⟶ X :=
-  ObjectProperty.homMk W.ι
-
-/-- A morphism to an object of `C_p` with image in a quasi-compact open `W` factors through
-`W`. -/
-private lemma exists_comp_opensι_eq (X : QCQSCharPScheme.{u} p) (W : X.obj.Opens)
-    (hW : IsCompact (W : Set X.obj)) {T : QCQSCharPScheme.{u} p} (c : T ⟶ X)
-    (hc : Set.range c.hom ⊆ W) : ∃ l : T ⟶ opensObj X W hW, l ≫ opensι X W hW = c := by
-  rw [← Scheme.Opens.range_ι] at hc
-  exact ⟨ObjectProperty.homMk (IsOpenImmersion.lift W.ι c.hom hc : T.obj ⟶ W.toScheme),
-    ObjectProperty.hom_ext _ (IsOpenImmersion.lift_fac W.ι c.hom hc)⟩
-
-/-- The inclusion of a quasi-compact open subscheme of an object of `C_p` is a monomorphism. -/
-private instance (X : QCQSCharPScheme.{u} p) (W : X.obj.Opens)
-    (hW : IsCompact (W : Set X.obj)) : Mono (opensι X W hW) :=
-  (Scheme.isQCQSCharP p).ι.mono_of_mono_map (inferInstanceAs (Mono W.ι))
-
 variable {X Z S : QCQSCharPScheme.{u} p}
 
 /-- The preimage of a quasi-compact open `V` of `S` under a morphism `g : X ⟶ S` of `C_p`, as an
@@ -172,16 +146,6 @@ private abbrev restrictObj (g : X ⟶ S) (V : S.obj.Opens) (hV : IsCompact (V : 
 private abbrev restrictι (g : X ⟶ S) (V : S.obj.Opens) (hV : IsCompact (V : Set S.obj)) :
     restrictObj g V hV ⟶ X :=
   opensι X (g.hom ⁻¹ᵁ V) (g.hom.isCompact_preimage hV)
-
-/-- The restriction of a morphism `g : X ⟶ S` of `C_p` over a quasi-compact open `V` of `S`. -/
-private def restrictHom (g : X ⟶ S) (V : S.obj.Opens) (hV : IsCompact (V : Set S.obj)) :
-    restrictObj g V hV ⟶ opensObj S V hV :=
-  ObjectProperty.homMk (g.hom ∣_ V)
-
-/-- The restriction of `g` over `V` lies over `g`. -/
-private lemma restrictι_comp (g : X ⟶ S) (V : S.obj.Opens) (hV : IsCompact (V : Set S.obj)) :
-    restrictι g V hV ≫ g = restrictHom g V hV ≫ opensι S V hV :=
-  ObjectProperty.hom_ext _ (morphismRestrict_ι g.hom V).symm
 
 variable (f : X ⟶ S) (j : Z ⟶ S) (V : S.obj.Opens) (hV : IsCompact (V : Set S.obj))
 
@@ -196,7 +160,7 @@ private lemma pairRestrictι_comp (k : WalkingPair) :
     pairRestrictι f j V hV k ≫ pairArrows f j k =
       pairArrows (restrictHom f V hV) (restrictHom j V hV) k ≫ opensι S V hV := by
   cases k
-  exacts [restrictι_comp f V hV, restrictι_comp j V hV]
+  exacts [(restrictHom_comp_opensι f V hV).symm, (restrictHom_comp_opensι j V hV).symm]
 
 /-- A morphism to `X` or to `Z` lying over `V` factors through the restriction over `V`. -/
 private lemma exists_comp_pairRestrictι_eq {k : WalkingPair} {W : QCQSCharPScheme.{u} p}
