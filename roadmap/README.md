@@ -136,7 +136,7 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [fp]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/FinitelyPresented.lean
 [refine]: ../TauCeti/AlgebraicGeometry/Blowup/VCoverRefinement.lean
 [induction]: ../TauCeti/AlgebraicGeometry/Descent/NoetherianInduction.lean
-[stage]: ../TauCeti/AlgebraicGeometry/Limits/Affine/VCoverStage.lean
+[stage]: ../TauCeti/RingTheory/RingHom/VCover/Stage.lean
 [limit]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Limit.lean
 [cofiltered]: ../TauCeti/CategoryTheory/Sites/Descent/CofilteredLimit.lean
 [ledger]: https://github.com/dadaurs/TauCeti/blob/3fdb545388af0df8079c90de00139550dc499973/roadmap/PerfectSchemeVDescent/README.md#L579-L894

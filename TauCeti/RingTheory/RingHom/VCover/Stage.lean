@@ -5,11 +5,13 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.Order.DirectedInverseSystem
 public import Mathlib.RingTheory.FinitePresentation
 public import TauCeti.AlgebraicGeometry.AdicSpace.PatchPresentation
-public import TauCeti.RingTheory.RingHom.VCover
+public import TauCeti.AlgebraicGeometry.AdicSpace.ValuationSpectrum.OfValuationRing
+public import TauCeti.RingTheory.RingHom.VCover.ValuativeLift
 import TauCeti.Algebra.Colimit.DirectLimit
-import TauCeti.AlgebraicGeometry.AdicSpace.ValuationSpectrum.DirectLimit
+import TauCeti.AlgebraicGeometry.AdicSpace.ValuationSpectrum.PatchTopology
 import TauCeti.RingTheory.Extension.Presentation.Models
 import TauCeti.RingTheory.Valuation.FppfModel
 
@@ -29,8 +31,9 @@ bases. The index is a directed preorder, not a general filtered category.
 ## Proof
 
 A homomorphism `φ : R → V` to a valuation domain has a point `comap φ (ofValuationRing V)` of
-the valuation spectrum `Spv R`, and `φ` *lifts valuatively* along `f : R → S`
-(`RingHom.HasValuativeLift`) if `f` passes the test of `RingHom.IsVCover` at `φ`.
+the valuation spectrum `Spv R` (`TauCeti.ValuationSpectrum.ofValuationRing`), and `φ`
+*lifts valuatively* along `f : R → S` (`RingHom.HasValuativeLift`) if `f` passes the test of
+`RingHom.IsVCover` at `φ`.
 
 * *Openness.* If `S` is of finite type over `R`, the kernel of `φ` is finitely generated and
   `φ` lifts valuatively along `R → S`, then so does every homomorphism to a valuation domain
@@ -55,29 +58,19 @@ the valuation spectrum `Spv R`, and `φ` *lifts valuatively* along `f : R → S`
   be the set of the points of `Spv (A i)` that are at most one everywhere and restrict outside
   `U`. If no `K i` were empty, the compactness statement would give a point of `Spv L`, hence a
   homomorphism from `L` to a valuation domain
-  whose restriction to `R` does not lift, contradicting the hypothesis. At a stage where `K i`
-  is empty every homomorphism to a valuation domain restricts into `U`, so it lifts.
+  (`TauCeti.ValuationSpectrum.exists_comap_ofValuationRing_eq`) whose restriction to `R` does not
+  lift, contradicting the hypothesis. At a stage where `K i` is empty every homomorphism to a
+  valuation domain restricts into `U`, so it lifts.
 
 The general statement needs no Noetherian hypothesis on the stages: only the auxiliary subring
 `R` is Noetherian, and it is not required to be a stage.
 
-## Main definitions
-
-* `TauCeti.ValuationSpectrum.ofValuationRing`: the point of the valuation spectrum of a
-  valuation domain, given by divisibility.
-* `RingHom.HasValuativeLift`: a homomorphism to a valuation domain lifts along a ring
-  homomorphism after an injective local homomorphism of valuation domains.
-
 ## Main results
 
-* `TauCeti.ValuationSpectrum.exists_comap_ofValuationRing_eq`: a point of `Spv A` that is at
-  most one everywhere is the point of a homomorphism to a valuation domain.
 * `RingHom.HasValuativeLift.exists_isOpen_patchTopology`: openness of valuative lifting.
 * `RingHom.exists_isOpen_patchTopology_forall_mem_iff_hasValuativeLift`: over a Noetherian ring the
   valuative lifting locus of an algebra of finite type is an open subset of the valuation spectrum
   for the patch topology.
-* `TauCeti.ValuationSpectrum.exists_forall_comap_mem_of_isClosed_patchTopology`: patch
-  compactness for the valuation spectrum of a directed colimit.
 * `RingHom.IsVCover.exists_stage_forall_hasValuativeLift`,
   `RingHom.IsVCover.exists_stage_isVCover_tensorProduct`: a finitely presented v-cover of a
   directed colimit descends to a stage.
@@ -98,267 +91,9 @@ universe u
 
 open TensorProduct
 
-namespace TauCeti.ValuationSpectrum
-
-open Topology
-
-/-! ### The point of a homomorphism to a valuation domain -/
-
-section ValuationRing
-
-variable (V : Type*) [CommRing V] [IsDomain V] [ValuationRing V]
-
-/-- The point of the valuation spectrum of a valuation domain `V` given by divisibility:
-`x` is at most `y` when `y` divides `x`. -/
-def ofValuationRing : Spv V :=
-  ⟨{ vle x y := y ∣ x
-     vle_total x y := ValuationRing.dvd_total y x
-     vle_trans hxy hyz := dvd_trans hyz hxy
-     vle_add hxz hyz := dvd_add hxz hyz
-     mul_vle_mul_left h z := mul_dvd_mul_right h z
-     vle_mul_cancel hz h := by
-       refine (mul_dvd_mul_iff_right fun h0 ↦ hz ?_).mp h
-       rw [h0]
-     not_vle_one_zero h := zero_ne_one (zero_dvd_iff.mp h).symm
-     vle_mul_comm {x y} := (mul_comm y x).dvd }⟩
-
-variable {V}
-
-/-- The point of a valuation domain compares by divisibility. -/
-@[simp]
-theorem vle_ofValuationRing {x y : V} : (ofValuationRing V).toValuativeRel.vle x y ↔ y ∣ x :=
-  Iff.rfl
-
-end ValuationRing
-
-section Field
-
-variable {K : Type*} [Field K]
-
-/-- The point of a valuation subring of a field, defined by divisibility, is the restriction
-of the point of the field with that valuation subring. -/
-theorem comap_subtype_valuationSubring (w : Spv K) :
-    comap w.valuation.valuationSubring.subtype w =
-      ofValuationRing w.valuation.valuationSubring := by
-  refine ext' fun x y ↦ ?_
-  rw [comap_vle, vle_ofValuationRing, ← valuation_le_iff]
-  exact (Valuation.integer.integers w.valuation).le_iff_dvd
-
-end Field
-
-section TestMap
-
-variable {A : Type u} [CommRing A]
-
-/-- The point of a homomorphism to a valuation domain is at most one on every element. -/
-theorem vle_one_comap_ofValuationRing {V : Type*} [CommRing V] [IsDomain V] [ValuationRing V]
-    (ψ : A →+* V) (a : A) : (comap ψ (ofValuationRing V)).toValuativeRel.vle a 1 := by
-  rw [comap_vle, vle_ofValuationRing, map_one]
-  exact one_dvd _
-
-/-- A point of the valuation spectrum that is at most one on every element is the point of
-a homomorphism to a valuation domain: the valuation subring of the fraction field of the
-quotient by the support. -/
-theorem exists_comap_ofValuationRing_eq (v : Spv A) (hv : ∀ a, v.toValuativeRel.vle a 1) :
-    ∃ (V : Type u) (_ : CommRing V) (_ : IsDomain V) (_ : ValuationRing V) (ψ : A →+* V),
-      comap ψ (ofValuationRing V) = v := by
-  let K := FractionRing (A ⧸ v.supp)
-  let q : Spv (A ⧸ v.supp) := quotientLift v.supp le_rfl
-  have hq : comap (Ideal.Quotient.mk v.supp) q = v := comap_quotientLift v.supp le_rfl
-  have hS : nonZeroDivisors (A ⧸ v.supp) ≤ q.supp.primeCompl := by
-    intro x hx hmem
-    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-    have ha : a ∈ v.supp := by
-      rw [← hq, mem_supp_iff, comap_vle, map_zero]
-      exact (mem_supp_iff _ _).mp hmem
-    exact nonZeroDivisors.ne_zero hx (Ideal.Quotient.eq_zero_iff_mem.mpr ha)
-  let w : Spv K := localizationComapSection (nonZeroDivisors (A ⧸ v.supp)) K q hS
-  let ψ₀ : A →+* K := (algebraMap (A ⧸ v.supp) K).comp (Ideal.Quotient.mk v.supp)
-  have hw : comap ψ₀ w = v := by
-    rw [← comap_comap, comap_localizationComapSection, hq]
-  have hmem (a : A) : ψ₀ a ∈ w.valuation.valuationSubring := by
-    rw [Valuation.mem_valuationSubring_iff, ← map_one w.valuation, valuation_le_iff,
-      ← map_one ψ₀, ← comap_vle, hw]
-    exact hv a
-  refine ⟨w.valuation.valuationSubring, inferInstance, inferInstance, inferInstance,
-    ψ₀.codRestrict w.valuation.valuationSubring.toSubring hmem, ?_⟩
-  rw [← comap_subtype_valuationSubring, comap_comap]
-  exact hw
-
-end TestMap
-
-/-! ### The patch topology -/
-
-section Patch
-
-variable {A B : Type*} [CommRing A] [CommRing B]
-
-/-- The condition `a ≤ b` is clopen for the patch topology. -/
-theorem isClopen_patchTopology_setOf_vle (a b : A) :
-    IsClopen[patchTopology A] {v : Spv A | v.toValuativeRel.vle a b} := by
-  let : TopologicalSpace (Spv A) := patchTopology A
-  have h : {v : Spv A | v.toValuativeRel.vle a b} =
-      toPatch ⁻¹' {g : A × A → Bool | g (a, b) = true} := by
-    ext v
-    simp
-  rw [h]
-  exact ((isClopen_discrete {true}).preimage (continuous_apply (a, b))).preimage
-    isClosedEmbedding_toPatch.continuous
-
-/-- The patch topology is Hausdorff. -/
-theorem t2Space_patchTopology : @T2Space (Spv A) (patchTopology A) :=
-  let : TopologicalSpace (Spv A) := patchTopology A
-  isClosedEmbedding_toPatch.isEmbedding.t2Space
-
-/-- Pulling back along a ring homomorphism is continuous for the patch topologies. -/
-theorem continuous_patchTopology_comap (φ : A →+* B) :
-    Continuous[patchTopology B, patchTopology A] (comap φ) := by
-  let : TopologicalSpace (Spv A) := patchTopology A
-  let : TopologicalSpace (Spv B) := patchTopology B
-  refine isClosedEmbedding_toPatch.isInducing.continuous_iff.mpr (continuous_pi fun p ↦ ?_)
-  have h : (fun v : Spv B ↦ (toPatch ∘ comap φ) v p) = fun v ↦ toPatch v (φ p.1, φ p.2) := by
-    funext v
-    rw [Bool.eq_iff_iff]
-    simp
-  rw [h]
-  exact (continuous_apply (φ p.1, φ p.2)).comp isClosedEmbedding_toPatch.continuous
-
-end Patch
-
-/-! ### The valuation spectrum of a directed colimit -/
-
-section DirectLimit
-
-variable {ι : Type*} [Preorder ι] [IsDirectedOrder ι] {A : ι → Type*} [∀ i, CommRing (A i)]
-  {t : ∀ i j, i ≤ j → A i →+* A j} [DirectedSystem A fun i j h ↦ t i j h]
-  {L : Type*} [CommRing L] {φ : ∀ i, A i →+* L}
-
-/-- **Patch compactness for the valuation spectrum of a directed colimit.** Let `L` be the
-colimit of a directed system of rings `A i`, and let `K i` be nonempty patch-closed subsets of
-the spaces `Spv (A i)` that the transition maps of the valuation spectra respect. Then some
-point of `Spv L` restricts into every `K i`. -/
-theorem exists_forall_comap_mem_of_isClosed_patchTopology
-    (hφt : ∀ i j (h : i ≤ j) a, φ j (t i j h a) = φ i a) (hcover : ∀ x : L, ∃ i a, φ i a = x)
-    (hker : ∀ i (a b : A i), φ i a = φ i b → ∃ j, ∃ h : i ≤ j, t i j h a = t i j h b)
-    (K : ∀ i, Set (Spv (A i))) (hK : ∀ i, IsClosed[patchTopology (A i)] (K i))
-    (hne : ∀ i, (K i).Nonempty)
-    (hmap : ∀ i j (h : i ≤ j), ∀ v ∈ K j, comap (t i j h) v ∈ K i) :
-    ∃ v : Spv L, ∀ i, comap (φ i) v ∈ K i := by
-  classical
-  let : ∀ i, TopologicalSpace (Spv (A i)) := fun i ↦ patchTopology (A i)
-  have : ∀ i, CompactSpace (Spv (A i)) := fun i ↦ compactSpace_patchTopology
-  have : ∀ i, T2Space (Spv (A i)) := fun i ↦ t2Space_patchTopology
-  have hcomap (i j) (h : i ≤ j) : Continuous (comap (t i j h)) :=
-    continuous_patchTopology_comap _
-  have : Nonempty ι := ⟨(hcover 0).choose⟩
-  -- the families that are compatible below `j` and lie in `K j` at `j`
-  let C : ι → Set (∀ i, Spv (A i)) := fun j ↦
-    {w | w j ∈ K j ∧ ∀ i (h : i ≤ j), comap (t i j h) (w j) = w i}
-  have hCcl (j) : IsClosed (C j) := by
-    have hC : C j = (fun w ↦ w j) ⁻¹' K j ∩
-        ⋂ i, ⋂ (h : i ≤ j), {w | comap (t i j h) (w j) = w i} := by
-      ext w
-      simp [C]
-    rw [hC]
-    exact ((hK j).preimage (continuous_apply j)).inter (isClosed_iInter fun i ↦
-      isClosed_iInter fun h ↦ isClosed_eq ((hcomap i j h).comp (continuous_apply j))
-        (continuous_apply i))
-  have hCdir : Directed (· ⊇ ·) C := fun j₁ j₂ ↦ by
-    obtain ⟨k, h₁, h₂⟩ := exists_ge_ge j₁ j₂
-    have aux : ∀ j, j ≤ k → C k ⊆ C j := fun j hjk w hw ↦ by
-      have hwj : w j = comap (t j k hjk) (w k) := (hw.2 j hjk).symm
-      refine ⟨hwj ▸ hmap j k hjk _ hw.1, fun i h ↦ ?_⟩
-      rw [hwj, comap_comap, TauCeti.DirectedSystem.ringHom_comp, hw.2]
-    exact ⟨k, aux j₁ h₁, aux j₂ h₂⟩
-  have hCne (j) : (C j).Nonempty := by
-    obtain ⟨v, hv⟩ := hne j
-    have hself : comap (t j j le_rfl) v = v := by
-      rw [TauCeti.DirectedSystem.ringHom_self t, comap_id, id]
-    refine ⟨fun i ↦ if h : i ≤ j then comap (t i j h) v else (hne i).some, ?_, fun i h ↦ ?_⟩
-    · simp only [dite_eq_left le_rfl, hself]
-      exact hv
-    · simp only [dite_eq_left le_rfl, dite_eq_left h, hself]
-  obtain ⟨w, hw⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed C hCdir
-    hCne (fun j ↦ (hCcl j).isCompact) hCcl
-  rw [Set.mem_iInter] at hw
-  have hwr : w ∈ Set.range fun (v : Spv L) i ↦ comap (φ i) v := by
-    rw [range_pi_comap hφt hcover hker]
-    exact fun i j h ↦ (hw j).2 i h
-  obtain ⟨v, rfl⟩ := hwr
-  exact ⟨v, fun i ↦ (hw i).1⟩
-
-end DirectLimit
-
-end TauCeti.ValuationSpectrum
-
 namespace RingHom
 
 open TauCeti TauCeti.ValuationSpectrum Topology
-
-/-! ### Valuative lifts -/
-
-section HasValuativeLift
-
-variable {A B : Type*} [CommRing A] [CommRing B] {V : Type u} [CommRing V]
-
-/-- A homomorphism `φ : A →+* V` *lifts valuatively* along `f : A →+* B` if there are a
-valuation domain `W`, an injective local homomorphism `e : V →+* W` and `ψ : B →+* W` with
-`ψ ∘ f = e ∘ φ`. A homomorphism is a v-cover when every homomorphism to a valuation domain
-lifts valuatively along it. -/
-def HasValuativeLift (f : A →+* B) (φ : A →+* V) : Prop :=
-  ∃ (W : Type u) (_ : CommRing W) (_ : IsDomain W) (_ : ValuationRing W) (e : V →+* W)
-    (ψ : B →+* W), Function.Injective e ∧ IsLocalHom e ∧ ψ.comp f = e.comp φ
-
-/-- Unfolding `RingHom.HasValuativeLift`. -/
-theorem hasValuativeLift_iff (f : A →+* B) (φ : A →+* V) :
-    f.HasValuativeLift φ ↔
-      ∃ (W : Type u) (_ : CommRing W) (_ : IsDomain W) (_ : ValuationRing W) (e : V →+* W)
-        (ψ : B →+* W), Function.Injective e ∧ IsLocalHom e ∧ ψ.comp f = e.comp φ :=
-  Iff.rfl
-
-/-- If `φ` lifts valuatively along `f`, then its restriction along `g` lifts valuatively along
-any `f'` forming a commutative square with `f` over `g`. -/
-theorem HasValuativeLift.of_comp_eq {A' B' : Type*} [CommRing A'] [CommRing B'] {f : A →+* B}
-    {φ : A →+* V} (h : f.HasValuativeLift φ) {f' : A' →+* B'} {g : A' →+* A} (u : B' →+* B)
-    (hu : u.comp f' = f.comp g) : f'.HasValuativeLift (φ.comp g) := by
-  obtain ⟨W, i₁, i₂, i₃, e, ψ, he, he', hψ⟩ := h
-  exact ⟨W, i₁, i₂, i₃, e, ψ.comp u, he, he', by
-    rw [RingHom.comp_assoc, hu, ← RingHom.comp_assoc, hψ, RingHom.comp_assoc]⟩
-
-/-- Valuative lifts pass to pushouts: a homomorphism out of `S` lifts valuatively along
-`S →+* S'` if its restriction to `R` lifts valuatively along `R →+* R'`, for a pushout square
-of rings `R`, `S`, `R'`, `S'`. -/
-theorem HasValuativeLift.of_isPushout (R S R' S' : Type*) [CommRing R] [CommRing S]
-    [CommRing R'] [CommRing S'] [Algebra R S] [Algebra R R'] [Algebra R S'] [Algebra S S']
-    [Algebra R' S'] [IsScalarTower R S S'] [IsScalarTower R R' S'] [Algebra.IsPushout R S R' S']
-    {φ : S →+* V} (h : (algebraMap R R').HasValuativeLift (φ.comp (algebraMap R S))) :
-    (algebraMap S S').HasValuativeLift φ := by
-  obtain ⟨W, i₁, i₂, i₃, e, ψ, he, he', hψ⟩ := h
-  let _ : Algebra R W := ((e.comp φ).comp (algebraMap R S)).toAlgebra
-  let F : S →ₐ[R] W := { e.comp φ with commutes' := fun _ ↦ rfl }
-  let G : R' →ₐ[R] W := { ψ with commutes' := fun r ↦ congr($hψ r) }
-  refine ⟨W, i₁, i₂, i₃, e, (Algebra.pushoutDesc S' F G fun _ _ ↦ mul_comm _ _).toRingHom, he,
-    he', ?_⟩
-  ext x
-  exact Algebra.pushoutDesc_left S' F G (fun _ _ ↦ mul_comm _ _) x
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-/-- Valuative lifts pass to base changes: a homomorphism out of `S` lifts valuatively along
-`S →+* S ⊗[R] T` if its restriction to `R` lifts valuatively along `R →+* T`. -/
-theorem HasValuativeLift.tensorProduct {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
-    [Algebra R S] [Algebra R T] {φ : S →+* V}
-    (h : (algebraMap R T).HasValuativeLift (φ.comp (algebraMap R S))) :
-    (algebraMap S (S ⊗[R] T)).HasValuativeLift φ :=
-  .of_isPushout R S T (S ⊗[R] T) h
-
-end HasValuativeLift
-
-/-- A homomorphism is a v-cover if and only if every homomorphism to a valuation domain lifts
-valuatively along it. -/
-theorem isVCover_iff_forall_hasValuativeLift {A B : Type u} [CommRing A] [CommRing B]
-    (f : A →+* B) : f.IsVCover ↔ ∀ (V : Type u) [CommRing V] [IsDomain V] [ValuationRing V]
-      (φ : A →+* V), f.HasValuativeLift φ :=
-  isVCover_iff f
 
 /-! ### Openness of valuative lifting -/
 
@@ -390,8 +125,7 @@ private theorem exists_valuationSubring_fractionRing_quotient (φ : R →+* V) (
     ((ι.comp O.subtype).codRestrict _ hmem)
   have he₀ (x : O) : algebraMap V K (e₀ x) = ι x := by
     rw [← ValuationRing.coe_equivInteger_apply]
-    simp [e₀]
-    rfl
+    exact congrArg Subtype.val ((ValuationRing.equivInteger V K).apply_symm_apply _)
   have hO (r : R) : algebraMap R κ r ∈ O := by
     rw [ValuationSubring.mem_comap, hι]
     exact (ValuationRing.mem_integer_iff V K _).mpr ⟨φ r, rfl⟩
@@ -511,7 +245,7 @@ theorem HasValuativeLift.exists_isOpen_patchTopology {S : Type u} [CommRing S] [
       ∀ (V' : Type u) [CommRing V'] [IsDomain V'] [ValuationRing V'] (φ' : R →+* V'),
         comap φ' (ofValuationRing V') ∈ N → (algebraMap R S).HasValuativeLift φ' := by
   classical
-  obtain ⟨W, _, _, _, e, ψ, he, _, hψ⟩ := h
+  obtain ⟨W, _, _, _, e, ψ, he, _, hψ⟩ := (hasValuativeLift_iff _ _).mp h
   have : (RingHom.ker φ).IsPrime := RingHom.ker_isPrime φ
   let p := RingHom.ker φ
   obtain ⟨O, hO, e₀, he₀, _, hφ⟩ := exists_valuationSubring_fractionRing_quotient φ p rfl

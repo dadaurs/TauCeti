@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.RingHom.FinitePresentation
 public import TauCeti.RingTheory.RingHom.VCover
 import TauCeti.Algebra.Category.Ring.AdjoinFinset.BaseChange
 import TauCeti.Algebra.Category.Ring.Approximation
-import TauCeti.AlgebraicGeometry.Limits.Affine.VCoverStage
+import TauCeti.RingTheory.RingHom.VCover.Stage
 
 /-!
 # Presentations of v-covers as filtered colimits of v-covers of finite type algebras

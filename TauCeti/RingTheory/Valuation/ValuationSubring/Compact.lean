@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.RingTheory.Valuation.ValuationSubring
-import TauCeti.AlgebraicGeometry.AdicSpace.PatchPresentation
+import TauCeti.AlgebraicGeometry.AdicSpace.ValuationSpectrum.PatchTopology
 
 /-!
 # Compactness of the valuation subrings containing a subring
@@ -46,22 +46,6 @@ open TauCeti TauCeti.ValuationSpectrum
 
 variable {K : Type*} [Field K]
 
-/-- The valuation of the valuation subring of a point of the valuation spectrum of a field
-compares elements as the point does. -/
-private theorem valuation_valuationSubring_le_iff (w : Spv K) (x y : K) :
-    w.valuation.valuationSubring.valuation x ≤ w.valuation.valuationSubring.valuation y ↔
-      w.toValuativeRel.vle x y :=
-  ((Valuation.isEquiv_valuation_valuationSubring w.valuation) x y).symm.trans
-    (w.valuation_le_iff x y)
-
-/-- The condition `x ∈ V` on the valuation subring `V` of a point of the valuation spectrum of a
-field is a basic open subset. -/
-private theorem mem_valuationSubring_iff_mem_basicOpen (w : Spv K) (x : K) :
-    x ∈ w.valuation.valuationSubring ↔ w ∈ basicOpen x 1 := by
-  rw [← valuation_le_one_iff, ← map_one w.valuation.valuationSubring.valuation,
-    valuation_valuationSubring_le_iff, basicOpen_one_right]
-  rfl
-
 /-- **Quasi-compactness of the Zariski–Riemann space.** Let `s` be a subset of a field `K`, and let
 `F i` be finite subsets of `K`. If every valuation subring `V` of `K` containing `s` contains some
 `F i`, then finitely many indices suffice. A condition that `g ≠ 0` is a unit of `V` is included by
@@ -71,14 +55,16 @@ theorem exists_finset_forall_exists_subset (s : Set K) {ι : Type*} (F : ι → 
     ∃ t : Finset ι, ∀ V : ValuationSubring K, s ⊆ V → ∃ i ∈ t, F i ⊆ V := by
   let : TopologicalSpace (Spv K) := patchTopology K
   have : CompactSpace (Spv K) := compactSpace_patchTopology
-  let Z (E : Set K) : Set (Spv K) := ⋂ a ∈ E, basicOpen a 1
+  let Z (E : Set K) : Set (Spv K) := ⋂ a ∈ E, {w | w.toValuativeRel.vle a 1}
   have hZ : IsClosed (Z s) :=
-    isClosed_biInter fun a _ ↦ (isClopen_patchTopology_basicOpen a 1).isClosed
+    isClosed_biInter fun a _ ↦ (isClopen_patchTopology_setOf_vle a 1).isClosed
   have hU (i : ι) : IsOpen (Z (F i)) :=
-    (hF i).isOpen_biInter fun x _ ↦ (isClopen_patchTopology_basicOpen x 1).isOpen
+    (hF i).isOpen_biInter fun x _ ↦ (isClopen_patchTopology_setOf_vle x 1).isOpen
   have hmem (E : Set K) (w : Spv K) : w ∈ Z E ↔ E ⊆ w.valuation.valuationSubring := by
-    simp only [Z, Set.mem_iInter]
-    exact forall₂_congr fun a _ ↦ (mem_valuationSubring_iff_mem_basicOpen w a).symm
+    simp only [Z, Set.mem_iInter, Set.mem_ofPred_eq]
+    refine forall₂_congr fun a _ ↦ ?_
+    rw [SetLike.mem_coe, Valuation.mem_valuationSubring_iff, ← map_one w.valuation,
+      w.valuation_le_iff]
   obtain ⟨t, ht⟩ := hZ.isCompact.elim_finite_subcover (Z ∘ F) hU fun w hw ↦ by
     obtain ⟨i, hi⟩ := h _ ((hmem s w).mp hw)
     exact Set.mem_iUnion.mpr ⟨i, (hmem (F i) w).mpr hi⟩
