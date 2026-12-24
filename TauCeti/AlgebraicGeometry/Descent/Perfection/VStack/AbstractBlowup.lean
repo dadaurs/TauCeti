@@ -54,7 +54,7 @@ for `{f, i}`; and as `X ×_Y X` is covered by the diagonal and the part over `Z`
 
 * B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*, Invent. Math.
   209 (2017), Lemma 4.6 (ii), for Noetherian schemes, and Theorem 4.1 (ii),
-  both for Witt vectors of length one.
+  for Witt vectors of length one.
 -/
 
 public section
