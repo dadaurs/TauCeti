@@ -82,7 +82,7 @@ EtaleDualityAndPerverseSheavesPartII and ShortGRH/CohomologyOfFunctorsOnTestRing
 citations follow the separated sections.
 
 The patch base is the official `main` at [`5006ff2`][base], whose scripts support the
-[fingerprint record][fp]. That record distinguishes changed proof obligations from edits
+[fingerprint record][fingerprint]. That record distinguishes changed proof obligations from edits
 to references and section boundaries. Recheck it against the intended base if the
 suppliers have changed.
 
@@ -152,4 +152,4 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [cofiltered]: ../TauCeti/CategoryTheory/Sites/Descent/CofilteredLimit.lean
 [ledger]: https://github.com/dadaurs/TauCeti/blob/3fdb545388af0df8079c90de00139550dc499973/roadmap/PerfectSchemeVDescent/README.md#L579-L894
 [base]: https://github.com/TauCetiProject/TauCetiRoadmap/commit/5006ff29e22442f49d854e50ca3fb4b2616c5bf1
-[fp]: goals/fingerprint-changes/WittGrassmannian.toml
+[fingerprint]: goals/fingerprint-changes/WittGrassmannian.toml
