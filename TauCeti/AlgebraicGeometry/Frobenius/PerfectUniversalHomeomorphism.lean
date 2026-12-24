@@ -9,6 +9,7 @@ public import Mathlib.FieldTheory.PurelyInseparable.Basic
 public import Mathlib.RingTheory.Ideal.GoingUp
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+public import Mathlib.RingTheory.Support
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
 public import TauCeti.RingTheory.Conductor
 
@@ -36,7 +37,7 @@ power in `A` lies in `A`; hence `I` is a radical ideal of `A` and of `C`. If `I`
 would have a minimal prime `𝔭`, with a unique prime `Q` of `C` above it. Locally at `𝔭` the
 radical ideal `I` of `C` is then `Q`, and `C = A + Q` by triviality of the residue field
 extension, so every element of `C` is a fraction of elements of `A` with denominator outside `𝔭`.
-A common denominator for finitely many module generators of `C` lies in `I` and not in `𝔭`, a
+So `𝔭` is not in the support of the finite module `C / A`, whose annihilator is `I ⊆ 𝔭`, a
 contradiction. So `I = A`, that is `C = A`.
 
 Neither hypothesis can be dropped. The Checks at the end of the file treat the two morphisms
@@ -51,6 +52,9 @@ perfect and not only reduced.
 
 * `PerfectRing.mem_range_algebraMap_of_pow_mem_range`: a perfect ring `A` of characteristic `p` is
   closed under `p`-power roots in every reduced `A`-algebra.
+* `PerfectRing.isRadical_conductor`, `PerfectRing.isRadical_map_conductor`: the conductor of a
+  reduced algebra `C` over a perfect ring `A` of characteristic `p` is a radical ideal of `A`, and
+  its image is a radical ideal of `C`.
 * `PerfectRing.perfectField_residueField`: the residue fields of a perfect ring of characteristic
   `p` are perfect fields.
 * `PerfectRing.exists_mul_sub_mem_of_injective_comp`: a ring map out of a perfect ring that is
@@ -114,6 +118,63 @@ theorem mem_range_algebraMap_of_pow_mem_range [IsReduced C] (hA : (p : A) = 0) (
     obtain ⟨a', rfl⟩ := (PerfectRing.bijective_frobenius (R := A) (p := p)).2 a
     exact ⟨a', frobenius_inj C p (by simpa [frobenius_def] using ha)⟩
 
+/-- The conductor `{a : A | a • C ⊆ A}` of a reduced algebra `C` over a perfect ring `A` in which
+`p = 0` is a radical ideal of `A`. -/
+theorem isRadical_conductor [IsReduced C] (hA : (p : A) = 0) :
+    (TauCeti.Algebra.conductor A C).IsRadical := by
+  rintro a ⟨n, ha⟩
+  have ha' : a ^ p ^ n ∈ TauCeti.Algebra.conductor A C :=
+    Ideal.pow_mem_of_pow_mem _ ha (Nat.lt_pow_self (Fact.out : p.Prime).one_lt).le
+  refine TauCeti.Algebra.mem_conductor_iff.2 fun c ↦
+    mem_range_algebraMap_of_pow_mem_range p hA n ?_
+  rw [mul_pow, ← map_pow]
+  exact TauCeti.Algebra.mem_conductor_iff.1 ha' _
+
+/-- The image in `C` of the conductor `{a : A | a • C ⊆ A}` of a reduced algebra `C` over a perfect
+ring `A` in which `p = 0` is a radical ideal of `C`. -/
+theorem isRadical_map_conductor [IsReduced C] (hA : (p : A) = 0) :
+    ((TauCeti.Algebra.conductor A C).map (algebraMap A C)).IsRadical := by
+  rintro y ⟨n, hy⟩
+  have hy' := Ideal.pow_mem_of_pow_mem _ hy (Nat.lt_pow_self (Fact.out : p.Prime).one_lt).le
+  rw [TauCeti.Algebra.map_conductor] at hy'
+  obtain ⟨a, ha, hay⟩ := TauCeti.Algebra.image_conductor.symm.subset hy'
+  obtain ⟨a₀, rfl⟩ := mem_range_algebraMap_of_pow_mem_range p hA n ⟨a, hay⟩
+  have hker : a - a₀ ^ p ^ n ∈ TauCeti.Algebra.conductor A C :=
+    TauCeti.Algebra.ker_algebraMap_le_conductor (by simp [RingHom.mem_ker, hay])
+  exact Ideal.mem_map_of_mem _
+    (isRadical_conductor p hA ⟨p ^ n, (Submodule.sub_mem_iff_right _ ha).1 hker⟩)
+
+omit [PerfectRing A p] in
+/-- Let `𝔭` be a minimal prime over an ideal `I` of `A` whose extension to `C` is radical, and let
+`Q` contain every prime of `C` above `𝔭`. Then, locally at `𝔭`, the ideal `Q` lies in the extension
+of `I`. -/
+private lemma exists_smul_mem_map_of_mem_minimalPrimes {I : Ideal A}
+    (hI : (I.map (algebraMap A C)).IsRadical) {𝔭 : Ideal A} (h𝔭 : 𝔭 ∈ I.minimalPrimes)
+    {Q : Ideal C} (hQ : ∀ P : Ideal C, P.IsPrime → P.comap (algebraMap A C) = 𝔭 → Q ≤ P)
+    {x : C} (hx : x ∈ Q) : ∃ t : A, t ∉ 𝔭 ∧ t • x ∈ I.map (algebraMap A C) := by
+  have := h𝔭.1.1
+  -- Otherwise there is a prime of `C` over `I`, not containing `x` and contracting into `𝔭`.
+  by_contra! hcon
+  let S : Submonoid C := 𝔭.primeCompl.map (algebraMap A C) ⊔ Submonoid.powers x
+  have hdisj : Disjoint (I.map (algebraMap A C) : Set C) S := by
+    rw [Set.disjoint_left]
+    rintro y hyJ hyS
+    obtain ⟨_, ⟨t, ht, rfl⟩, _, ⟨n, rfl⟩, rfl⟩ := Submonoid.mem_sup.1 hyS
+    refine hcon t ht (hI ⟨n + 1, ?_⟩)
+    have : (t • x) ^ (n + 1) = (algebraMap A C t ^ n * x) * (algebraMap A C t * x ^ n) := by
+      rw [Algebra.smul_def]
+      ring
+    rw [this]
+    exact Ideal.mul_mem_left _ _ hyJ
+  obtain ⟨P, hP, hJP, hPS⟩ := Ideal.exists_le_prime_disjoint _ S hdisj
+  have hP𝔭 : P.comap (algebraMap A C) ≤ 𝔭 := fun a ha ↦ by
+    by_contra ha𝔭
+    exact Set.disjoint_left.1 hPS ha (Submonoid.mem_sup_left ⟨a, ha𝔭, rfl⟩)
+  have hP𝔭' := le_antisymm hP𝔭
+    (h𝔭.2 ⟨inferInstance, fun a ha ↦ hJP (Ideal.mem_map_of_mem _ ha)⟩ hP𝔭)
+  exact Set.disjoint_left.1 hPS (hQ P hP hP𝔭' hx)
+    (Submonoid.mem_sup_right (Submonoid.mem_powers x))
+
 /-- **A finite reduced algebra over a perfect ring with trivial fibres is a quotient.** Let `A` be
 a perfect ring in which `p = 0` and `C` a finite reduced `A`-algebra. Suppose that distinct primes
 of `C` have distinct contractions to `A`, and that modulo every prime `Q` of `C` each element of
@@ -130,82 +191,33 @@ theorem surjective_algebraMap_of_finite_of_comap_injective [IsReduced C] [Module
     (hres : ∀ (Q : Ideal C) [Q.IsPrime] (c : C),
       ∃ s : A, algebraMap A C s ∉ Q ∧ ∃ a : A, s • c - algebraMap A C a ∈ Q) :
     Function.Surjective (algebraMap A C) := by
-  classical
-  have hp : p.Prime := Fact.out
-  set R : Submodule A C := LinearMap.range (Algebra.linearMap A C)
-  have hRmem (c : C) : c ∈ R ↔ c ∈ (algebraMap A C).range := Iff.rfl
-  -- The conductor of `C` into `A`.
-  let I : Ideal A := TauCeti.Algebra.conductor A C
-  have hI (a : A) : a ∈ I ↔ ∀ c : C, a • c ∈ R := by simp [I, R, Algebra.smul_def]
   rw [← TauCeti.Algebra.conductor_eq_top_iff]
   by_contra hItop
-  -- The conductor is a radical ideal of `A`.
-  have hIrad (a : A) (n : ℕ) (ha : a ^ n ∈ I) : a ∈ I := by
-    have ha' : a ^ p ^ n ∈ I := I.pow_mem_of_pow_mem ha (Nat.lt_pow_self hp.one_lt).le
-    refine (hI a).2 fun c ↦ (hRmem _).2 (mem_range_algebraMap_of_pow_mem_range p hA n ?_)
-    rw [smul_pow]
-    exact (hI _).1 ha' _
-  -- Its image in `C` is an ideal of `C`.
-  have hJ (y : C) (hy : y ∈ I.map (algebraMap A C)) : ∃ a ∈ I, algebraMap A C a = y := by
-    rw [TauCeti.Algebra.map_conductor] at hy
-    exact TauCeti.Algebra.image_conductor.symm.subset hy
-  -- That ideal of `C` is radical as well.
-  have hJrad (y : C) (n : ℕ) (hy : y ^ n ∈ I.map (algebraMap A C)) :
-      y ∈ I.map (algebraMap A C) := by
-    obtain ⟨a, ha, hay⟩ := hJ _ (Ideal.pow_mem_of_pow_mem _ hy (Nat.lt_pow_self hp.one_lt).le)
-    obtain ⟨a₀, rfl⟩ := mem_range_algebraMap_of_pow_mem_range p hA n ⟨a, hay⟩
-    have hker : a - a₀ ^ p ^ n ∈ I :=
-      TauCeti.Algebra.ker_algebraMap_le_conductor (by simp [RingHom.mem_ker, hay])
-    exact Ideal.mem_map_of_mem _ (hIrad a₀ (p ^ n) ((Submodule.sub_mem_iff_right I ha).1 hker))
   -- A minimal prime `𝔭` over the conductor, and the prime `Q` of `C` above it.
   obtain ⟨𝔭, h𝔭⟩ := Ideal.nonempty_minimalPrimes hItop
   have := h𝔭.1.1
   obtain ⟨Q, -, hQ, hQ𝔭⟩ := Ideal.exists_ideal_over_prime_of_isIntegral 𝔭 (⊥ : Ideal C)
     fun a ha ↦ h𝔭.1.2 (TauCeti.Algebra.ker_algebraMap_le_conductor (by simpa using ha))
-  -- Locally at `𝔭`, the prime `Q` is the image of the conductor: otherwise there is a prime of
-  -- `C` over the conductor, away from `x` and contracting into `𝔭`, which has to be `Q`.
-  have hloc (x : C) (hx : x ∈ Q) : ∃ t : A, t ∉ 𝔭 ∧ t • x ∈ I.map (algebraMap A C) := by
-    by_contra! hcon
-    let S : Submonoid C := 𝔭.primeCompl.map (algebraMap A C) ⊔ Submonoid.powers x
-    have hdisj : Disjoint (I.map (algebraMap A C) : Set C) S := by
-      rw [Set.disjoint_left]
-      rintro y hyJ hyS
-      obtain ⟨_, ⟨t, ht, rfl⟩, _, ⟨n, rfl⟩, rfl⟩ := Submonoid.mem_sup.1 hyS
-      refine hcon t ht (hJrad _ (n + 1) ?_)
-      have : (t • x) ^ (n + 1) = (algebraMap A C t ^ n * x) * (algebraMap A C t * x ^ n) := by
-        rw [Algebra.smul_def]
-        ring
-      rw [this]
-      exact Ideal.mul_mem_left _ _ hyJ
-    obtain ⟨P, hP, hJP, hPS⟩ := Ideal.exists_le_prime_disjoint _ S hdisj
-    have hP𝔭 : P.comap (algebraMap A C) ≤ 𝔭 := fun a ha ↦ by
-      by_contra ha𝔭
-      exact Set.disjoint_left.1 hPS ha (Submonoid.mem_sup_left ⟨a, ha𝔭, rfl⟩)
-    obtain rfl : P = Q := huniq P Q hP hQ <| (le_antisymm hP𝔭
-      (h𝔭.2 ⟨inferInstance, fun a ha ↦ hJP (Ideal.mem_map_of_mem _ ha)⟩ hP𝔭)).trans hQ𝔭.symm
-    exact Set.disjoint_left.1 hPS hx (Submonoid.mem_sup_right (Submonoid.mem_powers x))
-  -- Hence every element of `C` is a fraction of elements of `A` with denominator outside `𝔭`.
-  have hfrac (c : C) : ∃ u : A, u ∉ 𝔭 ∧ u • c ∈ R := by
+  -- Every element of `C` is a fraction of elements of `A` with denominator outside `𝔭`.
+  have hfrac (c : C) : ∃ u ∉ 𝔭, u • c ∈ (1 : Submodule A C) := by
     obtain ⟨s, hs, a, ha⟩ := hres Q c
-    obtain ⟨t, ht, htx⟩ := hloc _ ha
-    obtain ⟨a', -, ha'⟩ := hJ _ htx
-    refine ⟨t * s, 𝔭.primeCompl.mul_mem ht fun hs' ↦ hs (hQ𝔭 ▸ hs' :), a' + t * a, ?_⟩
-    simp only [map_add, map_mul, ha', Algebra.smul_def, Algebra.linearMap_apply]
+    -- Locally at `𝔭`, the prime `Q` is the image of the conductor.
+    obtain ⟨t, ht, htx⟩ := exists_smul_mem_map_of_mem_minimalPrimes
+      (isRadical_map_conductor p hA) h𝔭 (fun P hP h ↦ (huniq P Q hP hQ (h.trans hQ𝔭.symm)).ge) ha
+    rw [TauCeti.Algebra.map_conductor] at htx
+    obtain ⟨a', -, ha'⟩ := TauCeti.Algebra.image_conductor.symm.subset htx
+    refine ⟨t * s, 𝔭.primeCompl.mul_mem ht fun hs' ↦ hs (hQ𝔭 ▸ hs' :),
+      Submodule.mem_one.2 ⟨a' + t * a, ?_⟩⟩
+    simp only [map_add, map_mul, ha', Algebra.smul_def]
     ring
-  -- A common denominator for a finite generating set lies in the conductor and not in `𝔭`.
-  obtain ⟨G, hG⟩ := Module.Finite.fg_top (R := A) (M := C)
-  choose u hu huR using hfrac
-  have huG : ∏ g ∈ G, u g ∉ 𝔭 := fun h ↦ by
-    obtain ⟨g, -, hg⟩ := (Ideal.IsPrime.prod_mem_iff).1 h
-    exact hu g hg
-  refine huG (h𝔭.1.2 ((hI _).2 fun c ↦ ?_))
-  have : (⊤ : Submodule A C) ≤ R.comap ((∏ g ∈ G, u g) • LinearMap.id) := by
-    rw [← hG, Submodule.span_le]
-    intro g hg
-    simp only [SetLike.mem_coe, Submodule.mem_comap, LinearMap.smul_apply, LinearMap.id_apply]
-    rw [← Finset.mul_prod_erase G u hg, mul_comm, mul_smul]
-    exact R.smul_mem _ (huR g)
-  exact this trivial
+  -- So `𝔭` is not in the support of `C / A`, whose annihilator is the conductor.
+  have hsupp : (⟨𝔭, this⟩ : PrimeSpectrum A) ∉ Module.support A (C ⧸ (1 : Submodule A C)) := by
+    refine Module.notMem_support_iff'.2 fun x ↦ ?_
+    obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+    obtain ⟨u, hu, huc⟩ := hfrac c
+    exact ⟨u, hu, (Submodule.Quotient.mk_eq_zero _).2 huc⟩
+  rw [Module.mem_support_iff_of_finite, ← TauCeti.Algebra.conductor_eq_annihilator] at hsupp
+  exact hsupp h𝔭.1.2
 
 end Conductor
 
