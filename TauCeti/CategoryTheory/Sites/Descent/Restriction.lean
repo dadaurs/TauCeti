@@ -33,8 +33,8 @@ stack for any topology on `E`. An example is the perfection functor `r` on quasi
 quasi-separated schemes over `𝔽_p` and the inclusion `q` of the perfect schemes, on which perfection
 is isomorphic to the identity.
 
-Restricting `F` and then keeping only the isomorphisms in the fibres is the same as doing this in the
-opposite order (`Pseudofunctor.comp_core`). So the restriction of the fibrewise core of `F` is a
+Restricting `F` and then keeping only the isomorphisms in the fibres is the same as doing this in
+the opposite order (`Pseudofunctor.comp_core`). So the restriction of the fibrewise core of `F` is a
 stack as soon as the restriction of `F` is (`Pseudofunctor.isStack_toPseudofunctor_comp_core`).
 
 ## Main results

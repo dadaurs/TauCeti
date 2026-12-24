@@ -34,8 +34,8 @@ quasi-separated schemes satisfy v-descent themselves, without passing to perfect
   `X i ×[Y] X j` glue to a unique morphism `M ⟶ N`.
 
 The same holds for invertible modules, and for the groupoids of finite locally free and of
-invertible modules and their isomorphisms, so that isomorphisms glue as well. For finite locally free
-modules of a fixed rank see `TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.FixedRank`.
+invertible modules and their isomorphisms, so that isomorphisms glue as well. For finite locally
+free modules of a fixed rank see `TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.FixedRank`.
 
 These statements are proved for every pseudofunctor `F` on schemes such that `U ↦ F(U^perf)` is a
 stack for the v-topology of `C_p`. No descent condition on `F` itself is needed.

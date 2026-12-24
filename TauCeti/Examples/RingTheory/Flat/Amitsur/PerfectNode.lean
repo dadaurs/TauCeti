@@ -173,7 +173,8 @@ example (b : PerfectLine k p × PerfectLine k p) :
 
 /-- The normalization of the perfected node is not flat, so faithfully flat descent does not
 apply to it. -/
-theorem not_flat_restrict : ¬ Module.Flat (PerfectNode k p) (PerfectLine k p × PerfectLine k p) := by
+theorem not_flat_restrict :
+    ¬ Module.Flat (PerfectNode k p) (PerfectLine k p × PerfectLine k p) := by
   intro _
   -- The function `y` on the node, which vanishes on the first branch, kills `(1, 0)`.
   let y' : PerfectNode k p := PerfectClosure.of _ p (coord 0 1)
