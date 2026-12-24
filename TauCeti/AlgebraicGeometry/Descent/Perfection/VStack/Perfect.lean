@@ -24,6 +24,9 @@ quasi-separated schemes satisfy v-descent themselves, without passing to perfect
 
 * the pseudofunctor `X ↦ Vect(X)` on the category of perfect quasi-compact quasi-separated schemes
   (`AlgebraicGeometry.PerfectQCQSScheme`) is a stack for the v-topology;
+* for `M` and `N` in `Vect(X)`, the homomorphisms between the pullbacks of `M` and `N` form a sheaf
+  for the v-topology on perfect quasi-compact quasi-separated schemes over `X`, and so do the
+  isomorphisms;
 * for a finite v-surjective family `f i : X i ⟶ Y` of such schemes, pullback is an equivalence from
   `Vect(Y)` to the category of descent data relative to the family `f`. The test objects of these
   descent data are arbitrary schemes over `Y`;
@@ -31,7 +34,8 @@ quasi-separated schemes satisfy v-descent themselves, without passing to perfect
   `X i ×[Y] X j` glue to a unique morphism `M ⟶ N`.
 
 The same holds for invertible modules, and for the groupoids of finite locally free and of
-invertible modules and their isomorphisms, so that isomorphisms glue as well.
+invertible modules and their isomorphisms, so that isomorphisms glue as well. For finite locally free
+modules of a fixed rank see `TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.FixedRank`.
 
 These statements are proved for every pseudofunctor `F` on schemes such that `U ↦ F(U^perf)` is a
 stack for the v-topology of `C_p`. No descent condition on `F` itself is needed.
@@ -46,6 +50,8 @@ For a pseudofunctor `F` on schemes as above:
 
 * `AlgebraicGeometry.PerfectQCQSScheme.isStack_ι_comp`: the restriction of `F` to perfect schemes is
   a stack for the v-topology.
+* `AlgebraicGeometry.PerfectQCQSScheme.isSheaf_presheafHom_ι_comp`: the morphisms between the
+  pullbacks of two objects of `F` form a sheaf for the v-topology.
 * `AlgebraicGeometry.IsVSurjective.isEquivalence_toDescentData_of_isPerfect`: `F` has effective
   descent relative to a finite v-surjective family of perfect schemes. The equivalence is
   `AlgebraicGeometry.IsVSurjective.descentEquivalence`. More generally, the family may be infinite
@@ -59,6 +65,8 @@ The cases of finite locally free modules, of invertible modules and of their gro
 * `isStack_ι_comp_vectPseudofunctor`, `isStack_ι_comp_core_vectPseudofunctor`,
   `isStack_ι_comp_invertiblePseudofunctor` and `isStack_ι_comp_picardGroupoidPseudofunctor`, in the
   namespace `AlgebraicGeometry.PerfectQCQSScheme`.
+* `isSheaf_presheafHom_vectPseudofunctor` and `isSheaf_presheafHom_core_vectPseudofunctor`, in the
+  same namespace: the Hom sheaf and the Isom sheaf of two finite locally free modules.
 * `isEquivalence_toDescentData_vectPseudofunctor`,
   `isEquivalence_toDescentData_core_vectPseudofunctor`,
   `isEquivalence_toDescentData_invertiblePseudofunctor`,
@@ -128,6 +136,44 @@ theorem isStack_ι_comp_picardGroupoidPseudofunctor :
     ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp picardGroupoidPseudofunctor.{u}).IsStack
       (vTopology p) :=
   inferInstance
+
+/-! ### Hom sheaves -/
+
+/-- Let `F` be a pseudofunctor on schemes such that `U ↦ F(U^perf)` is a stack for the v-topology on
+quasi-compact quasi-separated schemes over `𝔽_p`. Let `X` be a perfect quasi-compact quasi-separated
+scheme and let `M` and `N` be objects of `F` over `X`. The presheaf `T ↦ Hom(M|_T, N|_T)` on perfect
+quasi-compact quasi-separated schemes `T` over `X` is a sheaf for the v-topology. -/
+theorem isSheaf_presheafHom_ι_comp (F : LocallyDiscrete Scheme.{u}ᵒᵖ ⥤ᵖ Cat.{v', u'})
+    [((QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F).IsStack
+      (QCQSCharPScheme.vTopology p)]
+    (X : PerfectQCQSScheme.{u} p) (M N : F.obj (.mk (op X.obj))) :
+    Presheaf.IsSheaf ((vTopology p).over X)
+      (((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp F).presheafHom (S := X) M N) :=
+  Pseudofunctor.IsPrestack.isSheaf _ _ _
+
+/-- **Homomorphisms of vector bundles on perfect schemes form a sheaf for the v-topology**
+(Bhatt–Scholze 2017, Corollary 4.4, for Witt vectors of length one). Let `M` and `N` be finite
+locally free modules on a perfect quasi-compact quasi-separated scheme `X` over `𝔽_p`. The presheaf
+which sends a perfect quasi-compact quasi-separated scheme `T ⟶ X` to the set of homomorphisms from
+the pullback of `M` to the pullback of `N` is a sheaf for the v-topology. -/
+theorem isSheaf_presheafHom_vectPseudofunctor (X : PerfectQCQSScheme.{u} p)
+    (M N : vectPseudofunctor.obj (.mk (op X.obj))) :
+    Presheaf.IsSheaf ((vTopology p).over X)
+      (((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp vectPseudofunctor).presheafHom
+        (S := X) M N) :=
+  isSheaf_presheafHom_ι_comp vectPseudofunctor X M N
+
+/-- **Isomorphisms of vector bundles on perfect schemes form a sheaf for the v-topology.** Let `M`
+and `N` be finite locally free modules on a perfect quasi-compact quasi-separated scheme `X` over
+`𝔽_p`, viewed as objects of the groupoid of such modules. The presheaf which sends a perfect
+quasi-compact quasi-separated scheme `T ⟶ X` to the set of isomorphisms from the pullback of `M` to
+the pullback of `N` is a sheaf for the v-topology. -/
+theorem isSheaf_presheafHom_core_vectPseudofunctor (X : PerfectQCQSScheme.{u} p)
+    (M N : vectPseudofunctor.core.obj (.mk (op X.obj))) :
+    Presheaf.IsSheaf ((vTopology p).over X)
+      (((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp vectPseudofunctor.core).presheafHom
+        (S := X) M N) :=
+  isSheaf_presheafHom_ι_comp vectPseudofunctor.core X M N
 
 end PerfectQCQSScheme
 
