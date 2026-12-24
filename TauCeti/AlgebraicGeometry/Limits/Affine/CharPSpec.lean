@@ -51,15 +51,8 @@ variable (D) in
 /-- The spectra of a diagram of rings in which `p` vanishes, as a diagram of `C_p` on the
 opposite index category. -/
 @[expose]
-noncomputable def specFunctor : Iᵒᵖ ⥤ QCQSCharPScheme.{u} p where
-  obj i := spec (D.obj i.unop) (hD i.unop)
-  map f := specMap (D.map f.unop) (hD _) (hD _)
-  map_id i := by
-    ext1
-    simp
-  map_comp f g := by
-    ext1
-    simp
+noncomputable def specFunctor : Iᵒᵖ ⥤ QCQSCharPScheme.{u} p :=
+  ObjectProperty.lift _ (D.op ⋙ Scheme.Spec) fun i ↦ Scheme.isQCQSCharP_spec_iff.2 (hD i.unop)
 
 /-- The member of `specFunctor D hD` at `i` is the spectrum of `D.obj i`. -/
 @[simp]
@@ -115,17 +108,8 @@ variable {c} in
 /-- **The spectrum of a colimit of rings in which `p` vanishes is the limit of the spectra** in
 the category `C_p`: the cone of spectra of a colimit cocone is a limit cone. -/
 noncomputable def isLimitSpecCone (h : IsColimit c) : IsLimit (specCone hD c hc) :=
-  -- The spectra form a limit cone of schemes, and `C_p` is a full subcategory of schemes.
-  let hS : IsLimit (Scheme.Spec.mapCone c.op) := isLimitOfPreserves Scheme.Spec h.op
-  { lift s := ObjectProperty.homMk (hS.lift ⟨s.pt.obj,
-      { app i := (s.π.app i).hom
-        naturality i j f := (Category.id_comp _).trans congr(($(s.w f)).hom).symm }⟩)
-    fac s i := by
-      ext1
-      exact hS.fac _ i
-    uniq s m hm := by
-      ext1
-      exact hS.uniq ⟨s.pt.obj, _⟩ m.hom fun i ↦ congr(($(hm i)).hom) }
+  -- The spectra form a limit cone of schemes, and the inclusion of `C_p` reflects limits.
+  isLimitOfReflects (Scheme.isQCQSCharP p).ι (isLimitOfPreserves Scheme.Spec h.op)
 
 /-- A morphism of cocones of rings in which `p` vanishes, over a morphism `g` of diagrams and
 given by a homomorphism `φ` between their points, induces a morphism of the cones of spectra. -/

@@ -21,15 +21,16 @@ algebras in two steps, each a filtered colimit in the category of commutative ri
 * A v-cover `A ⟶ B` is the filtered colimit of v-covers `A ⟶ B i` of finite presentation of the
   same ring `A` (`RingHom.IsVCover.ind_finitePresentation`): the ring `B` is the filtered colimit
   of `A`-algebras of finite presentation, and each of them receives `A` by a v-cover because the
-  v-cover `A ⟶ B` factors through it.
+  v-cover `A ⟶ B` factors through it. The same presentation is stated for the spectra, as a
+  limit of schemes over `Spec A`, in `RingHom.IsVCover.exists_isLimit_spec_finitePresentation`.
 * Let `A` be an algebra over a ring `R`. A v-cover `A ⟶ B` of finite presentation is the
   filtered colimit of v-covers `A i ⟶ B i` of finite presentation, where the `A i` are
-  subalgebras of `A` that are finitely generated over `R`
-  (`RingHom.IsVCover.exists_isColimit_finiteType_of_finitePresentation`). Indeed `A ⟶ B` is the
-  base change of a v-cover `K ⟶ M` of finite presentation of a finitely generated subalgebra `K`
-  of `A` (`RingHom.IsVCover.exists_subalgebra_fg_isVCover`), the ring `A` is the directed union
-  of its subalgebras `A i` that are finitely generated over `K`, and `B` is the filtered colimit
-  of the base changes `B i = A i ⊗[K] M`
+  subalgebras of `A` that are finitely generated over `R`, and it is the base change of each of
+  them (`RingHom.IsVCover.exists_isColimit_finiteType_of_finitePresentation`). Indeed `A ⟶ B` is
+  the base change of a v-cover `K ⟶ M` of finite presentation of a finitely generated subalgebra
+  `K` of `A` (`RingHom.IsVCover.exists_subalgebra_fg_isVCover`), the ring `A` is the directed
+  union of its subalgebras `A i` that are finitely generated over `K`, and `B` is the filtered
+  colimit of the base changes `B i = A i ⊗[K] M`
   (`TauCeti.CommRingCat.isColimitAdjoinFinsetBaseChangeCocone`).
 
 For `R = ℤ`, or for `R` a field, the rings `A i` of the second step are Noetherian. So the two
@@ -52,7 +53,7 @@ of covers.
   finite presentation of the same ring.
 * `RingHom.IsVCover.exists_isColimit_finiteType_of_finitePresentation`: a v-cover of finite
   presentation of an `R`-algebra is a filtered colimit of v-covers of finite presentation of
-  finitely generated `R`-algebras.
+  finitely generated `R`-algebras, of each of which it is the base change.
 
 ## References
 
@@ -89,13 +90,14 @@ finitely generated algebras.** Let `A` be an algebra over a ring `R` and let `φ
 v-cover of finite presentation. Then there are small filtered diagrams of rings `DA` and `DB` with
 colimits `A` and `B`, and a morphism of diagrams `g : DA ⟶ DB` with colimit `φ`, such that every
 `DA.obj i` is a subring of `A` that receives `R` by a homomorphism of finite type lifting the
-structure map of `A`, and every `g.app i` is a v-cover of finite presentation. -/
+structure map of `A`, and every `g.app i` is a v-cover of finite presentation with base change
+`φ`. -/
 theorem exists_isColimit_finiteType_of_finitePresentation (R : Type*) [CommRing R] [Algebra R A]
     (hφ : φ.hom.IsVCover) (hfp : φ.hom.FinitePresentation) :
     ∃ (I : Type u) (_ : SmallCategory I) (_ : IsFiltered I) (DA DB : I ⥤ CommRingCat.{u})
       (g : DA ⟶ DB) (a : DA ⟶ (Functor.const I).obj A) (b : DB ⟶ (Functor.const I).obj B),
       Nonempty (IsColimit (Cocone.mk A a)) ∧ Nonempty (IsColimit (Cocone.mk B b)) ∧
-        ∀ i, a.app i ≫ φ = g.app i ≫ b.app i ∧ Function.Injective (a.app i).hom ∧
+        ∀ i, IsPushout (a.app i) (g.app i) φ (b.app i) ∧ Function.Injective (a.app i).hom ∧
           (∃ r : R →+* DA.obj i, r.FiniteType ∧ (a.app i).hom.comp r = algebraMap R A) ∧
           (g.app i).hom.IsVCover ∧ (g.app i).hom.FinitePresentation := by
   let _ : Algebra A B := φ.hom.toAlgebra
@@ -104,6 +106,9 @@ theorem exists_isColimit_finiteType_of_finitePresentation (R : Type*) [CommRing 
   obtain ⟨K, M, _, _, hK, _, hM, ⟨e⟩⟩ := exists_subalgebra_fg_isVCover R (A := A) (B := B) hφ
   have : Algebra.FiniteType R K := (Subalgebra.fg_iff_finiteType K).mp hK
   let ε : CommRingCat.of (A ⊗[K] M) ≅ B := e.toRingEquiv.toCommRingCatIso
+  have hε : CommRingCat.ofHom (algebraMap A (A ⊗[K] M)) ≫ ε.hom = φ := by
+    ext x
+    exact e.commutes x
   have hcB : IsColimit ((adjoinFinsetBaseChangeCocone K A M).extend ε.hom) :=
     (isColimitAdjoinFinsetBaseChangeCocone K A M).ofIsoColimit
       (Cocone.extendIso (adjoinFinsetBaseChangeCocone K A M) ε)
@@ -112,11 +117,10 @@ theorem exists_isColimit_finiteType_of_finitePresentation (R : Type*) [CommRing 
     adjoinFinsetBaseChangeDiagram K A M, adjoinFinsetBaseChangeHom K A M,
     (adjoinFinsetCocone K A).ι, ((adjoinFinsetBaseChangeCocone K A M).extend ε.hom).ι,
     ⟨isColimitAdjoinFinsetCocone K A⟩, ⟨hcB⟩, fun s ↦ ⟨?_, Subtype.val_injective, ?_, ?_, ?_⟩⟩
-  · have hε : CommRingCat.ofHom (algebraMap A (A ⊗[K] M)) ≫ ε.hom = φ := by
-      ext x
-      exact e.commutes x
-    exact (congrArg (_ ≫ ·) hε).symm.trans
-      (adjoinFinsetCocone_ι_app_comp_algebraMap_assoc K A M s ε.hom)
+  · exact (isPushout_adjoinFinsetBaseChangeHom_app K A M s).of_iso (Iso.refl _) (Iso.refl _)
+      (Iso.refl _) ε ((Category.comp_id _).trans (Category.id_comp _).symm)
+      ((Category.comp_id _).trans (Category.id_comp _).symm)
+      (hε.trans (Category.id_comp _).symm) (Category.id_comp _).symm
   · refine ⟨(algebraMap K (Algebra.adjoin K (s : Set A))).comp (algebraMap R K), ?_, ?_⟩
     · exact (finiteType_algebraMap.mpr ((Subalgebra.fg_iff_finiteType _).mp
         (Subalgebra.fg_adjoin_finset s))).comp (finiteType_algebraMap.mpr inferInstance)

@@ -5,9 +5,13 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import TauCeti.Algebra.Category.Ring.AdjoinFinset
+import Mathlib.Algebra.Category.Ring.Constructions
 import Mathlib.RingTheory.TensorProduct.DirectLimitFG
+import TauCeti.RingTheory.TensorProduct.BaseChange.Algebra
+import TauCeti.RingTheory.TensorProduct.Maps
 
 /-!
 # The base change of an algebra as the colimit of the base changes of its subalgebras
@@ -21,7 +25,7 @@ same image in `A ⊗[R] M` have the same image in `R[t] ⊗[R] M` for some finit
 (`TensorProduct.Algebra.eq_of_fg_of_subtype_eq`). So the
 homomorphism `A → A ⊗[R] M` is the filtered colimit of the homomorphisms `R[s] → R[s] ⊗[R] M`,
 compatibly with the description of `A` as the colimit of the `R[s]`
-(`TauCeti.CommRingCat.isColimitAdjoinFinsetCocone`).
+(`TauCeti.CommRingCat.isColimitAdjoinFinsetCocone`), and it is the base change of each of them.
 
 ## Main declarations
 
@@ -32,6 +36,10 @@ compatibly with the description of `A` as the colimit of the `R[s]`
   diagram.
 * `TauCeti.CommRingCat.adjoinFinsetBaseChangeHom`: the natural transformation with components
   `R[s] → R[s] ⊗[R] M` from the diagram of the subalgebras `R[s]`.
+* `TauCeti.CommRingCat.isPushout_algebraMap_tensorProduct_map`,
+  `TauCeti.CommRingCat.isPushout_adjoinFinsetBaseChangeHom_app`: the homomorphism
+  `A → A ⊗[R] M` is the base change of `S → S ⊗[R] M` for an `R`-algebra `S` over which `A` is
+  an algebra, in particular of `R[s] → R[s] ⊗[R] M`.
 -/
 
 public section
@@ -100,9 +108,9 @@ private lemma map_inclusion_rTensor_inclusion {S T U : Subalgebra R A} (hST : S 
     Algebra.TensorProduct.map (Subalgebra.inclusion hTU) (AlgHom.id R M)
         (LinearMap.rTensor M (Subalgebra.inclusion hST).toLinearMap z) =
       Algebra.TensorProduct.map (Subalgebra.inclusion (hST.trans hTU)) (AlgHom.id R M) z := by
-  induction z using TensorProduct.inductionOn with
-  | tmul a m => simp
-  | add x y hx hy => simp [hx, hy]
+  rw [AlgHom.rTensor_toLinearMap_apply, ← AlgHom.comp_apply, ← Algebra.TensorProduct.map_comp]
+  -- The composite of the two inclusions is the inclusion `S ≤ U` by definition.
+  rfl
 
 /-- The base change `A ⊗[R] M` of an `R`-algebra `A` is the filtered colimit of the base changes
 `R[s] ⊗[R] M` of its finitely generated `R`-subalgebras. -/
@@ -123,26 +131,17 @@ noncomputable def isColimitAdjoinFinsetBaseChangeCocone :
       (map_inclusion_rTensor_inclusion hsB ht x).symm.trans
         ((congrArg _ hB).trans (map_inclusion_rTensor_inclusion hsB ht y))⟩
 
-variable {R A M} in
-/-- The structure maps `S → S ⊗[R] M` are compatible with the base change of an algebra
-homomorphism `f : S → T`. -/
-private lemma algebraMap_comp_eq_map_comp_algebraMap {S T : Type*} [CommRing S] [Algebra R S]
-    [CommRing T] [Algebra R T] (f : S →ₐ[R] T) :
-    (algebraMap T (T ⊗[R] M)).comp f.toRingHom =
-      (Algebra.TensorProduct.map f (AlgHom.id R M)).toRingHom.comp (algebraMap S (S ⊗[R] M)) := by
-  ext x
-  simp [Algebra.TensorProduct.algebraMap_apply]
-
 /-- The homomorphisms `R[s] → R[s] ⊗[R] M` from the finitely generated `R`-subalgebras of `A` to
 their base changes, as a natural transformation. -/
 noncomputable def adjoinFinsetBaseChangeHom :
     adjoinFinsetDiagram R A ⟶ adjoinFinsetBaseChangeDiagram R A M where
   app s := CommRingCat.ofHom
     (algebraMap (Algebra.adjoin R (s : Set A)) (Algebra.adjoin R (s : Set A) ⊗[R] M))
+  -- The structure map `S → S ⊗[R] M` is `Algebra.TensorProduct.includeLeftRingHom` by definition.
   naturality _ _ h := (CommRingCat.ofHom_comp _ _).symm.trans <|
-    (congrArg CommRingCat.ofHom (algebraMap_comp_eq_map_comp_algebraMap (M := M)
-      (Subalgebra.inclusion (Algebra.adjoin_mono (Finset.coe_subset.mpr h.le))))).trans
-        (CommRingCat.ofHom_comp _ _)
+    (congrArg CommRingCat.ofHom (Algebra.TensorProduct.map_comp_includeLeftRingHom
+      (Subalgebra.inclusion (Algebra.adjoin_mono (Finset.coe_subset.mpr h.le)))
+      (AlgHom.id R M)).symm).trans (CommRingCat.ofHom_comp _ _)
 
 /-- The component at `s` is the structure map of the base change of `R[s]`. -/
 @[simp]
@@ -150,14 +149,28 @@ lemma adjoinFinsetBaseChangeHom_app (s : Finset A) :
     (adjoinFinsetBaseChangeHom R A M).app s = CommRingCat.ofHom
       (algebraMap (Algebra.adjoin R (s : Set A)) (Algebra.adjoin R (s : Set A) ⊗[R] M)) := (rfl)
 
-/-- The homomorphisms `R[s] → R[s] ⊗[R] M` are compatible with `A → A ⊗[R] M`: the cocones
-`adjoinFinsetCocone R A` and `adjoinFinsetBaseChangeCocone R A M` make it their colimit. -/
-@[reassoc]
-lemma adjoinFinsetCocone_ι_app_comp_algebraMap (s : Finset A) :
-    (adjoinFinsetCocone R A).ι.app s ≫ CommRingCat.ofHom (algebraMap A (A ⊗[R] M)) =
-      (adjoinFinsetBaseChangeHom R A M).app s ≫ (adjoinFinsetBaseChangeCocone R A M).ι.app s :=
-  (CommRingCat.ofHom_comp _ _).symm.trans <|
-    (congrArg CommRingCat.ofHom (algebraMap_comp_eq_map_comp_algebraMap (M := M)
-      (Algebra.adjoin R (s : Set A)).val)).trans (CommRingCat.ofHom_comp _ _)
+attribute [local instance] baseChangeTensorAlgebra isScalarTower_baseChangeTensorAlgebra in
+variable {R A} in
+/-- For an `R`-algebra `S` and an `S`-algebra `A`, the homomorphism `A → A ⊗[R] M` is the base
+change of `S → S ⊗[R] M` along `S → A`. -/
+lemma isPushout_algebraMap_tensorProduct_map (S : Type u) [CommRing S] [Algebra R S]
+    [Algebra S A] [IsScalarTower R S A] :
+    IsPushout (CommRingCat.ofHom (algebraMap S A)) (CommRingCat.ofHom (algebraMap S (S ⊗[R] M)))
+      (CommRingCat.ofHom (algebraMap A (A ⊗[R] M)))
+      (CommRingCat.ofHom
+        (Algebra.TensorProduct.map (IsScalarTower.toAlgHom R S A) (AlgHom.id R M)).toRingHom) :=
+  have := isPushout_baseChangeTensorAlgebra (F := R) (C := S) (k := A) (R := M)
+  -- The structure map of `A ⊗[R] M` over `S ⊗[R] M` is the base change of `S → A`.
+  algebraMap_baseChangeTensorAlgebra (F := R) (C := S) (k := A) (R := M) ▸
+    (CommRingCat.isPushout_of_isPushout S (S ⊗[R] M) A (A ⊗[R] M)).flip
+
+/-- The homomorphism `A → A ⊗[R] M` is the base change of each of the homomorphisms
+`R[s] → R[s] ⊗[R] M` along the inclusion `R[s] → A`. -/
+lemma isPushout_adjoinFinsetBaseChangeHom_app (s : Finset A) :
+    IsPushout ((adjoinFinsetCocone R A).ι.app s) ((adjoinFinsetBaseChangeHom R A M).app s)
+      (CommRingCat.ofHom (algebraMap A (A ⊗[R] M)))
+      ((adjoinFinsetBaseChangeCocone R A M).ι.app s) :=
+  -- The four homomorphisms are those of `isPushout_algebraMap_tensorProduct_map` by definition.
+  isPushout_algebraMap_tensorProduct_map M (Algebra.adjoin R (s : Set A))
 
 end TauCeti.CommRingCat
