@@ -13,6 +13,7 @@ import TauCeti.CategoryTheory.Sites.Over.Basic
 import TauCeti.CategoryTheory.Sites.Over.Injective
 import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Detection
 import TauCeti.CategoryTheory.Sites.SheafCohomology.DisjointSections
+import TauCeti.CategoryTheory.Sites.SheafCohomology.LocalVanishing
 import TauCeti.CategoryTheory.Sites.SheafCohomology.Over
 
 /-!
@@ -116,12 +117,13 @@ theorem subsingleton_H'_succ_of_forall_cech_exactAt [∀ X : C, HasFiniteProduct
   induction n using Nat.strong_induction_on generalizing X with
   | _ n ih =>
   refine subsingleton_of_forall_eq 0 fun x ↦ ?_
-  let R := injectiveResolution F
-  obtain ⟨ι, T, f, hf, hV, hB, hC⟩ := hcov X hX _ (R.cohomologyPresheaf_equalizerSieve_zero_mem n x)
+  obtain ⟨ι, T, f, hf, hV, hB, hC⟩ :=
+    hcov X hX _ (Sheaf.cohomologyPresheaf_equalizerSieve_zero_mem F n x)
   refine cohomologyPresheaf_eq_zero_of_cechExactAt_over f hf n
     (fun m a k hk ↦ ih k hk _ (hB m a)) (hC n) x fun i ↦ ?_
   obtain ⟨κ, V, g, hg, hG⟩ := hV i
-  refine R.cohomologyPresheaf_eq_zero_of_isLimit_restrictions n g (fun G ↦ (hG G).some) _ fun k ↦ ?_
+  refine (injectiveResolution F).cohomologyPresheaf_eq_zero_of_isLimit_restrictions n g
+    (fun G ↦ (hG G).some) _ fun k ↦ ?_
   rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
   exact (hg k).trans (map_zero _)
 
