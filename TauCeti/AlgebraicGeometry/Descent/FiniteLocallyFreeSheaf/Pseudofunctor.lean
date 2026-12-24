@@ -14,6 +14,8 @@ import TauCeti.AlgebraicGeometry.Cover.Sigma
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Affine
 import TauCeti.AlgebraicGeometry.Sites.BigZariski
 import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
+import TauCeti.CategoryTheory.Functor.Basic
+import TauCeti.CategoryTheory.Sites.Descent.ObjectProperty
 import TauCeti.CategoryTheory.Sites.Descent.StrongTrans
 
 /-!
@@ -30,8 +32,8 @@ a stack for the fpqc topology, hence for the fppf and Zariski topologies.
 Most of this file is adapted from the files
 `TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Basic` and
 `TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc` by Axel Delaval, Jie Xu and Shitan
-Xu, which treat invertible modules. The construction of the pseudofunctor, the proof that finite
-local freeness is fpqc local and the proof of descent follow theirs for invertibility closely.
+Xu, which treat invertible modules. The construction of the pseudofunctor and the proof that finite
+local freeness is fpqc local follow theirs for invertibility closely.
 
 ## Main declarations
 
@@ -41,7 +43,8 @@ local freeness is fpqc local and the proof of descent follow theirs for invertib
   modules;
 * `TauCeti.AlgebraicGeometry.Descent.vectPseudofunctorEquiv`: its fibre over `X` is equivalent to
   `FiniteLocallyFreeSheaf X`, and `vectPseudofunctorEquivPullbackIso` makes the equivalences
-  compatible with pullback;
+  compatible with pullback. In particular restriction identifies two morphisms if and only if
+  pullback of sheaves does, by `vectPseudofunctor_map_toFunctor_map_eq_iff`;
 * `TauCeti.AlgebraicGeometry.Descent.vectPseudofunctor_toDescentData_obj_hom_comp_iff`:
   compatibility of morphisms with the transitions of a canonical descent datum, in terms of
   pullbacks of the underlying modules;
@@ -404,6 +407,17 @@ theorem vectPseudofunctorEquivPullbackIso_inv_app_hom {X Y : Scheme.{u}} (f : X 
     ((vectPseudofunctorEquivPullbackIso f).inv.app M).hom =
       eqToHom (vectPseudofunctorEquiv_pullback_obj_obj f M).symm := (rfl)
 
+/-- Restriction of `vectPseudofunctor` along `f` identifies two morphisms if and only if pullback of
+finite locally free sheaves along `f` identifies the corresponding morphisms of sheaves. -/
+theorem vectPseudofunctor_map_toFunctor_map_eq_iff {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {M N : vectPseudofunctor.obj (.mk (op Y))} {φ ψ : M ⟶ N} :
+    (vectPseudofunctor.map f.op.toLoc).toFunctor.map φ =
+        (vectPseudofunctor.map f.op.toLoc).toFunctor.map ψ ↔
+      (FiniteLocallyFreeSheaf.pullback f).map ((vectPseudofunctorEquiv Y).functor.map φ) =
+        (FiniteLocallyFreeSheaf.pullback f).map ((vectPseudofunctorEquiv Y).functor.map ψ) :=
+  (vectPseudofunctorEquiv X).functor.map_injective.eq_iff.symm.trans
+    (Functor.map_eq_map_iff_of_iso (vectPseudofunctorEquivPullbackIso f))
+
 /-! ### Descent -/
 
 private noncomputable def finiteLocallyFreeInclusionFullyFaithful (U : Scheme.{u}) :
@@ -411,33 +425,21 @@ private noncomputable def finiteLocallyFreeInclusionFullyFaithful (U : Scheme.{u
       (.mk (op U))).toFunctor.FullyFaithful :=
   (isFiniteLocallyFree.prop (.mk (op U))).fullyFaithfulι
 
-/-- Finite locally free modules and their morphisms descend across any fpqc covering family. -/
-private theorem vectPseudofunctor_isEquivalence_toDescentData
-    {ι : Type v} {X : Scheme.{u}} {Y : ι → Scheme.{u}} (f : ∀ i, Y i ⟶ X)
-    (hf : Sieve.ofArrows Y f ∈ Scheme.fpqcTopology X) :
-    (vectPseudofunctor.toDescentData f).IsEquivalence := by
-  have := qcohPseudofunctor.isEquivalence_toDescentData f hf
-  let η := Pseudofunctor.ObjectProperty.ι isFiniteLocallyFree.{u}
-  apply η.isEquivalence_toDescentData_of_essImage f finiteLocallyFreeInclusionFullyFaithful
-  intro M hM
-  have : M.obj.IsQuasicoherent := M.property
-  refine ⟨⟨M, (isFiniteLocallyFree_prop_iff _ _).mpr
-    ((isFiniteLocallyFree_iff_forall_pullback_of_mem_fpqcTopology f hf M.obj).2 ?_)⟩,
-    ⟨Iso.refl _⟩⟩
-  intro j
-  obtain ⟨N, ⟨e⟩⟩ := hM j
-  let e' := (_root_.SheafOfModules.isQuasicoherent (Y j).ringCatSheaf).ι.mapIso e
-  have hp := qcohPseudofunctor_map_toFunctor_obj_obj (f j).op.toLoc M
-  exact (Scheme.Modules.isFiniteLocallyFree (Y j)).prop_of_iso (e' ≪≫ eqToIso hp)
-    ((isFiniteLocallyFree_prop_iff _ _).mp N.property)
-
 /-- The pseudofunctor of finite locally free modules is an fpqc stack. -/
 instance vectPseudofunctor_isStack_fpqcTopology :
     vectPseudofunctor.{u}.IsStack Scheme.fpqcTopology :=
   .of_isStackFor fun _ R hR ↦
-    (Pseudofunctor.isStackFor_iff _ _).2
-      (vectPseudofunctor_isEquivalence_toDescentData _
-        (by simpa only [Sieve.ofArrows_category', Sieve.generate_sieve] using hR))
+    isFiniteLocallyFree.isStackFor_fullsubcategory (qcohPseudofunctor.isStackFor' R hR)
+      fun M hM ↦ by
+        have : M.obj.IsQuasicoherent := M.property
+        refine (isFiniteLocallyFree_prop_iff _ _).2
+          ((isFiniteLocallyFree_iff_forall_pullback_of_mem_fpqcTopology
+            (fun f : R.arrows.category ↦ f.obj.hom)
+            (by simpa only [Sieve.ofArrows_category', Sieve.generate_sieve] using hR) M.obj).2
+              fun f ↦ ?_)
+        exact (congrArg (Scheme.Modules.isFiniteLocallyFree f.obj.left)
+          (qcohPseudofunctor_map_toFunctor_obj_obj f.obj.hom.op.toLoc M)).mp
+            ((isFiniteLocallyFree_prop_iff _ _).1 (hM _ f.property))
 
 /-- The pseudofunctor of finite locally free modules is an fppf stack. -/
 instance vectPseudofunctor_isStack_fppfTopology :

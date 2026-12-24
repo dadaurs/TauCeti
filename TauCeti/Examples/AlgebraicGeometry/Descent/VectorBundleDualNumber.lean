@@ -110,14 +110,11 @@ private theorem exists_iso_ne_id_vectPseudofunctor_map_specMap_fstHom_eq_id :
   obtain ⟨E, u, hu, h⟩ := exists_iso_ne_id_pullback_specMap_fstHom_eq_id k
   refine ⟨_, (vectPseudofunctorEquiv _).inverse.mapIso u, ?_, ?_⟩
   · rwa [Functor.mapIso_hom, ← CategoryTheory.Functor.map_id, Ne, Functor.map_injective_iff]
-  · -- Under the fibre equivalences, restriction of `vectPseudofunctor` is pullback.
-    let α := (vectPseudofunctorEquiv _).inverse.isoWhiskerLeft (vectPseudofunctorEquivPullbackIso
-      (Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom))) ≪≫
-        (Functor.associator _ _ _).symm ≪≫
-          Functor.isoWhiskerRight (vectPseudofunctorEquiv _).counitIso _ ≪≫ Functor.leftUnitor _
-    apply (vectPseudofunctorEquiv _).functor.map_injective
-    have := (Functor.map_eq_map_iff_of_iso α).2 (h.trans (CategoryTheory.Functor.map_id _ _).symm)
-    exact this.trans (by simp)
+  · rw [← CategoryTheory.Functor.map_id, vectPseudofunctor_map_toFunctor_map_eq_iff]
+    -- The fibre equivalence sends `inverse.map u` to `u`, up to its counit.
+    refine (Functor.map_eq_map_iff_of_iso (Functor.isoWhiskerRight
+      (vectPseudofunctorEquiv _).counitIso _)).2 ?_
+    exact h.trans (CategoryTheory.Functor.map_id _ _).symm
 
 end TauCeti.AlgebraicGeometry
 

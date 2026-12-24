@@ -25,7 +25,7 @@ effective descent relative to `R`.
 
 ## References
 
-* The Stacks Project, Chapter 8, *Stacks*, Section 8.4, for effective descent.
+* The Stacks Project, Chapter 8, *Stacks*, Sections 8.3 and 8.4, for effective descent.
 -/
 
 public section
