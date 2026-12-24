@@ -32,21 +32,23 @@ Lean implementation pull requests.
 ## Where to look in Tau Ceti
 
 These are entry points at [the implementation snapshot][snapshot]. Each link identifies
-an input or a reduction. In particular the induction theorem takes the three cover cases
-as hypotheses. Check the hypotheses against §1.9 when assembling §2.1.
+an input, a reduction or the theorem itself.
 
 | Target | Lean entry points |
 | --- | --- |
-| §§0.1, 1.5 | [Universal homeomorphisms][uh], [flat covers][flat] |
+| §§0.1, 1.5 | [Universal homeomorphisms][uh], [flat covers][flat], [closed pairs][pair] |
 | §§1.2–1.3 | [Descent data for a square][square], [bundles on perfections][bundles] |
 | §1.4 | [v-prestack on perfections][prestack], [affine equalizer][equalizer] |
-| §§1.6–1.7 | [Extending a frame after Frobenius pullback][frame], [local effectivity for a blowup square][local] |
+| §§1.6–1.7 | [Extending a frame after Frobenius pullback][frame], [local effectivity for a blowup square][local], [blowup pairs][blow] |
 | §§1.8–1.9 | [Valuation refinement][refine], [conditional induction theorem][induction] |
-| §2.1 | [Passing a v-cover to a finite stage][stage], [abstract continuity][cofiltered], [continuity for bundles on perfections][limit] |
+| §2.1 | [v-stack theorem][vstack], [groupoids and single covers][core], [invertible modules][inv], [passing a v-cover to a finite stage][stage], [abstract continuity][cofiltered], [continuity for bundles on perfections][limit] |
+| §2.1a | [Gluing along abstract blowups][abs], [h-descent on finitely presented schemes][fp] |
 
-At the snapshot the v-prestack theorem of §1.4, the continuity theorem of §1.9 for
-`U ↦ Vect(U_perf)` and the local form of §1.7 are proved. The induction theorem still
-takes the closed pairs of §1.5 and the blowup pairs of §1.7 as hypotheses.
+At the snapshot §2.1 is proved with no `sorry`. The induction theorem takes the three cover
+cases of §1.9 as hypotheses, and [the Noetherian case][noeth] discharges them. Of §2.1a the
+gluing equivalence, its groupoid form and h-descent are proved. Its compatibility with
+tensor products and duals is not. The Check of §2.1 for the dual numbers is not in the
+Lean files either.
 
 The affine equalizer and the Amitsur complex put the coefficient module on opposite
 sides of the tensor product. Use tensor symmetry when comparing the augmentations.
@@ -115,7 +117,7 @@ table and tests the two independent proof paths above. It also tests that §2.1 
 wait for LocalFieldsRamificationPartII §1.5. A missing section can otherwise
 go unnoticed when an internal link renders correctly on GitHub but the generator skips it.
 
-[snapshot]: https://github.com/dadaurs/TauCeti/commit/6b748b9b6d287cf7b8939ab8f344432cd2a3dd20
+[snapshot]: https://github.com/dadaurs/TauCeti/commit/10d5b1ae831c367ffbb60d9bf000e048ec7c813b
 [uh]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/UniversalHomeomorphism.lean
 [flat]: ../TauCeti/AlgebraicGeometry/Descent/PerfectionFppf.lean
 [square]: ../TauCeti/CategoryTheory/Sites/Descent/Square.lean
@@ -124,6 +126,14 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [equalizer]: ../TauCeti/RingTheory/Perfect/VCoverDescent.lean
 [frame]: ../TauCeti/AlgebraicGeometry/Blowup/RelativeFrobeniusTrivialization.lean
 [local]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Blowup/Local.lean
+[pair]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/ClosedPair.lean
+[blow]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Blowup/Basic.lean
+[noeth]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Noetherian.lean
+[vstack]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Basic.lean
+[core]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Core.lean
+[inv]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Invertible.lean
+[abs]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/AbstractBlowup.lean
+[fp]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/FinitelyPresented.lean
 [refine]: ../TauCeti/AlgebraicGeometry/Blowup/VCoverRefinement.lean
 [induction]: ../TauCeti/AlgebraicGeometry/Descent/NoetherianInduction.lean
 [stage]: ../TauCeti/AlgebraicGeometry/Limits/Affine/VCoverStage.lean
