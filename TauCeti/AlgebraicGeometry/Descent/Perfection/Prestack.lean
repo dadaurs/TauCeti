@@ -33,8 +33,10 @@ morphism `Spec B ⟶ Spec A` of `C_p` induced by a v-cover `φ : A ⟶ B`. The p
 preserves fibre products and sends `Spec B ⟶ Spec A` to the spectrum of the map
 `A_perf ⟶ B_perf` of colimit perfections
 (`AlgebraicGeometry.Scheme.specColimitPerfectionIsoPerfection_hom_naturality`), which is again a
-v-cover, of a perfect ring by a reduced one. Along the spectrum of such a v-cover morphisms of
-finite locally free modules descend
+v-cover, of a perfect ring by a reduced one; descent of morphisms relative to a morphism only
+depends on its isomorphism class as an arrow
+(`CategoryTheory.Pseudofunctor.IsPrestackFor.singleton_of_isIso`). Along the spectrum of such a
+v-cover morphisms of finite locally free modules descend
 (`TauCeti.AlgebraicGeometry.Descent.vectPseudofunctor_isPrestackFor_singleton_specMap`), because
 the global sections of a finite locally free module are projective, hence flat.
 
@@ -62,35 +64,9 @@ injective for a module `N` that is not flat.
 
 public section
 
-universe v' u' u
+universe u
 
 open CategoryTheory Limits Opposite
-
-namespace CategoryTheory.Pseudofunctor
-
-variable {C : Type*} [Category* C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat.{v', u'}}
-
-/-- **Descent of morphisms relative to a morphism is invariant under isomorphisms of arrows.** If
-the arrows `g : Y ⟶ S` and `g' : Y' ⟶ S'` are isomorphic and `F` satisfies descent of morphisms
-relative to `g'`, then it does relative to `g`. -/
-theorem IsPrestackFor.singleton_of_isIso {Y Y' S S' : C} {g : Y ⟶ S} {g' : Y' ⟶ S'}
-    (a : S' ⟶ S) (b : Y' ⟶ Y) [IsIso a] [IsIso b] (w : b ≫ g = g' ≫ a)
-    (h : F.IsPrestackFor (Presieve.singleton g')) : F.IsPrestackFor (Presieve.singleton g) := by
-  have hs : (Sieve.generate (Presieve.singleton g)).pullback a =
-      Sieve.generate (Presieve.singleton g') := by
-    ext T u
-    constructor
-    · rintro ⟨_, v, _, ⟨⟩, hv⟩
-      refine ⟨_, v ≫ inv b, _, ⟨⟩, ?_⟩
-      rw [Category.assoc, ← cancel_mono a, Category.assoc, Category.assoc, ← w,
-        IsIso.inv_hom_id_assoc, hv]
-    · rintro ⟨_, v, _, ⟨⟩, rfl⟩
-      exact ⟨_, v ≫ b, _, ⟨⟩, by rw [Category.assoc, w, Category.assoc]⟩
-  rw [← IsPrestackFor_generate_iff]
-  refine IsPrestackFor.of_pullback_of_isIso a ?_
-  rwa [hs, IsPrestackFor_generate_iff]
-
-end CategoryTheory.Pseudofunctor
 
 namespace TauCeti.AlgebraicGeometry.Descent
 

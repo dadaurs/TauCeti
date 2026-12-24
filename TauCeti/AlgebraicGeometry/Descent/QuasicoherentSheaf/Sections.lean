@@ -31,9 +31,8 @@ of `f^* N` has equal restrictions along any two morphisms to `X` over `Spec A`, 
 pullback of a unique global section `τ s` of `N`
 (`AlgebraicGeometry.Scheme.Modules.existsUnique_pullbackSectionsLE_eq_of_isSheafFor_singleton`).
 As `M` is quasi-coherent on an affine scheme, the linear map `τ` is the map on global sections of
-a unique morphism `M ⟶ N` (`AlgebraicGeometry.Scheme.Modules.exists_hom_app_top_eq`,
-`AlgebraicGeometry.Scheme.Modules.hom_ext_of_app_top`), and morphisms out of `f^* M` are
-determined by their values on the pullbacks of the global sections of `M`
+a unique morphism `M ⟶ N`, and morphisms out of `f^* M` are determined by their values on the
+pullbacks of the global sections of `M`
 (`AlgebraicGeometry.Scheme.Modules.pullback_hom_ext_of_pullbackSectionsLE_top`).
 
 The fpqc descent of morphisms in `TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Prestack`
@@ -43,9 +42,6 @@ source.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.hom_ext_of_app_top`,
-  `AlgebraicGeometry.Scheme.Modules.exists_hom_app_top_eq`: morphisms from a quasi-coherent module
-  on `Spec A` are the linear maps on global sections.
 * `AlgebraicGeometry.Scheme.Modules.pullback_hom_ext_of_pullbackSectionsLE_top`: a morphism out of
   the pullback of a quasi-coherent module on `Spec A` is determined by its values on the
   pullbacks of global sections.
@@ -77,15 +73,7 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 
 section Affine
 
-variable {A : CommRingCat.{u}} {M N : (Spec A).Modules} [M.IsQuasicoherent]
-
-/-- Two morphisms from a quasi-coherent module on `Spec A` that agree on global sections are
-equal. -/
-theorem hom_ext_of_app_top {φ ψ : M ⟶ N} (h : ∀ s : Γ(M, ⊤), φ.app ⊤ s = ψ.app ⊤ s) : φ = ψ := by
-  apply (moduleSpecΓFunctor_map_bijective M N).1
-  ext x
-  apply N.moduleSpecΓAddEquiv.injective
-  rw [Hom.moduleSpecΓAddEquiv_naturality, Hom.moduleSpecΓAddEquiv_naturality, h]
+variable {A : CommRingCat.{u}}
 
 /-- An additive map between modules that commutes with scalars is a morphism of `ModuleCat`. The
 map is taken unbundled, on the carriers of objects of `ModuleCat`, because the module structure on
@@ -95,32 +83,44 @@ private lemma exists_moduleCatHom_apply_eq {R : Type u} [CommRing R] {P Q : Modu
     (hsmul : ∀ (r : R) (x : P), τ (r • x) = r • τ x) : ∃ g : P ⟶ Q, ∀ x, g x = τ x :=
   ⟨ModuleCat.ofHom { toFun := τ, map_add' := hadd, map_smul' := hsmul }, fun _ ↦ rfl⟩
 
-/-- A linear map between the global sections of modules on `Spec A`, the source being
-quasi-coherent, is the map on global sections of a morphism of modules. The morphism is unique by
-`hom_ext_of_app_top`. -/
-theorem exists_hom_app_top_eq (τ : Γ(M, ⊤) →ₗ[Γ(Spec A, ⊤)] Γ(N, ⊤)) :
-    ∃ φ : M ⟶ N, ∀ s : Γ(M, ⊤), φ.app ⊤ s = τ s := by
-  obtain ⟨g, hg⟩ := exists_moduleCatHom_apply_eq
-    (fun x : ↥(moduleSpecΓFunctor.obj M) ↦ N.moduleSpecΓAddEquiv.symm (τ (M.moduleSpecΓAddEquiv x)))
-    (fun x y ↦ by simp only [map_add]) fun r x ↦ by
-      rw [M.moduleSpecΓAddEquiv_smul, τ.map_smul, N.moduleSpecΓAddEquiv_symm_smul]
-  obtain ⟨φ, hφ⟩ := (moduleSpecΓFunctor_map_bijective M N).2 g
-  refine ⟨φ, fun s ↦ ?_⟩
-  have h := congr(N.moduleSpecΓAddEquiv ($hφ (M.moduleSpecΓAddEquiv.symm s)))
-  rw [Hom.moduleSpecΓAddEquiv_naturality, AddEquiv.apply_symm_apply] at h
-  rw [h, hg, AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
+/-- On `Spec A`, taking global sections is bijective on morphisms from a quasi-coherent module to
+any module. -/
+private theorem sectionsFunctor_map_top_bijective_spec (M N : (Spec A).Modules)
+    [M.IsQuasicoherent] : Function.Bijective ((sectionsFunctor ⊤).map : (M ⟶ N) → _) := by
+  refine ⟨fun φ ψ h ↦ (moduleSpecΓFunctor_map_bijective M N).1 ?_, fun τ ↦ ?_⟩
+  · ext x
+    apply N.moduleSpecΓAddEquiv.injective
+    rw [Hom.moduleSpecΓAddEquiv_naturality, Hom.moduleSpecΓAddEquiv_naturality]
+    exact congr(($h).hom (M.moduleSpecΓAddEquiv x))
+  · let τ' : Γ(M, ⊤) →ₗ[Γ(Spec A, ⊤)] Γ(N, ⊤) := τ.hom
+    obtain ⟨g, hg⟩ := exists_moduleCatHom_apply_eq
+      (fun x : ↥(moduleSpecΓFunctor.obj M) ↦
+        N.moduleSpecΓAddEquiv.symm (τ' (M.moduleSpecΓAddEquiv x)))
+      (fun x y ↦ by simp only [map_add]) fun r x ↦ by
+        rw [M.moduleSpecΓAddEquiv_smul, τ'.map_smul, N.moduleSpecΓAddEquiv_symm_smul]
+    obtain ⟨φ, hφ⟩ := (moduleSpecΓFunctor_map_bijective M N).2 g
+    refine ⟨φ, ModuleCat.hom_ext (LinearMap.ext fun (s : Γ(M, ⊤)) ↦ ?_)⟩
+    have h := congr(N.moduleSpecΓAddEquiv ($hφ (M.moduleSpecΓAddEquiv.symm s)))
+    rw [Hom.moduleSpecΓAddEquiv_naturality, AddEquiv.apply_symm_apply, hg,
+      AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply] at h
+    exact h
 
 /-- A morphism out of the pullback `f^* M` of a quasi-coherent module `M` on `Spec A` is
 determined by its values on the pullbacks of the global sections of `M`. -/
 theorem pullback_hom_ext_of_pullbackSectionsLE_top {X : Scheme.{u}} {f : X ⟶ Spec A}
-    {P : X.Modules} {u v : (pullback f).obj M ⟶ P}
+    {M : (Spec A).Modules} [M.IsQuasicoherent] {P : X.Modules} {u v : (pullback f).obj M ⟶ P}
     (h : ∀ s : Γ(M, ⊤), u.app ⊤ (f.pullbackSectionsLE M ⊤ ⊤ f.preimage_top.ge s) =
       v.app ⊤ (f.pullbackSectionsLE M ⊤ ⊤ f.preimage_top.ge s)) : u = v := by
   apply ((pullbackPushforwardAdjunction f).homEquiv _ _).injective
-  refine hom_ext_of_app_top fun s ↦ ?_
-  rw [pullbackPushforwardAdjunction_homEquiv_app_apply,
-    pullbackPushforwardAdjunction_homEquiv_app_apply, ← Hom.pullbackSectionsLE_top]
-  exact h s
+  refine (sectionsFunctor_map_top_bijective_spec M _).1
+    (ModuleCat.hom_ext (LinearMap.ext fun (s : Γ(M, ⊤)) ↦ ?_))
+  -- The functor of global sections sends a morphism to its component over `⊤`.
+  have hs : ((pullbackPushforwardAdjunction f).homEquiv _ _ u).app ⊤ s =
+      ((pullbackPushforwardAdjunction f).homEquiv _ _ v).app ⊤ s := by
+    rw [pullbackPushforwardAdjunction_homEquiv_app_apply,
+      pullbackPushforwardAdjunction_homEquiv_app_apply, ← Hom.pullbackSectionsLE_top]
+    exact h s
+  exact hs
 
 end Affine
 
@@ -191,14 +191,16 @@ theorem existsUnique_pullback_map_eq_of_isSheafFor_singleton {A : CommRingCat.{u
   have hτsmul (c : Γ(Spec A, ⊤)) (s : Γ(M, ⊤)) : τ (c • s) = c • τ s :=
     (hτu _ _ (by rw [map_smulₛₗ, map_smulₛₗ, hτ, Hom.app_smul])).symm
   -- `τ` is linear, hence the map on global sections of a morphism `φ : M ⟶ N`.
-  obtain ⟨φ, hφ⟩ := exists_hom_app_top_eq (M := M) (N := N)
-    { toFun := τ, map_add' := hτadd, map_smul' := hτsmul }
+  obtain ⟨φ, hφ₀⟩ := (sectionsFunctor_map_top_bijective_spec M N).2
+    (ModuleCat.ofHom { toFun := τ, map_add' := hτadd, map_smul' := hτsmul })
+  have hφ (s : Γ(M, ⊤)) : φ.app ⊤ s = τ s := congr(($hφ₀).hom s)
   have hmap (ψ : M ⟶ N) (s : Γ(M, ⊤)) :
       ((pullback f).map ψ).app ⊤ (ρ M s) = ρ N (ψ.app ⊤ s) :=
     Hom.pullbackSectionsLE_naturality f M ⊤ ⊤ _ ψ s
   refine ⟨φ, pullback_hom_ext_of_pullbackSectionsLE_top fun s ↦ ?_, fun ψ hψ ↦ ?_⟩
   · exact (hmap φ s).trans ((congrArg (ρ N) (hφ s)).trans (hτ s))
-  · refine hom_ext_of_app_top fun s ↦ (hτu s _ ?_).trans (hφ s).symm
+  · refine (sectionsFunctor_map_top_bijective_spec M N).1 (ModuleCat.hom_ext (LinearMap.ext
+      fun (s : Γ(M, ⊤)) ↦ (hτu s (ψ.app ⊤ s) ?_).trans (hφ s).symm))
     rw [← hmap, hψ]
 
 end Descent

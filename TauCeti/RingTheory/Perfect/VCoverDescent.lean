@@ -7,6 +7,7 @@ module
 
 public import Mathlib.FieldTheory.Perfect
 public import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
+public import TauCeti.RingTheory.Flat.Amitsur.Basic
 public import TauCeti.RingTheory.RingHom.VCover
 
 import TauCeti.AlgebraicGeometry.Frobenius.PerfectUniversalHomeomorphism
@@ -45,6 +46,9 @@ Throughout `h : (algebraMap A B).IsVCover`, `A` is perfect with `p = 0` and `B` 
 * `RingHom.IsVCover.injective_mk_flip_one_of_perfectRing` and
   `RingHom.IsVCover.exact_mk_flip_one_lTensor_includeLeftSubRight`: for a flat `A`-module `P`, the
   sequence `0 → P → P ⊗[A] B → P ⊗[A] (B ⊗[A] B)` is exact.
+* `RingHom.IsVCover.exact_mk_one_amitsur_d₀_of_perfectRing`: the same exactness for the Amitsur
+  sequence `P → B ⊗[A] P → B ⊗[A] (B ⊗[A] P)`, the form in which faithfully flat descent is stated
+  (`Module.FaithfullyFlat.exact_mk_one_lTensor_sub_mk_one`).
 * `RingHom.IsVCover.existsUnique_mk_flip_one_comp_eq`: a linear map `Q → P ⊗[A] B` equalized by
   the two coprojections factors uniquely through `P → P ⊗[A] B`.
 
@@ -139,6 +143,27 @@ theorem exact_mk_flip_one_lTensor_includeLeftSubRight (h : (algebraMap A B).IsVC
       obtain ⟨x, rfl⟩ := (TensorProduct.rid A P).symm.surjective x
       simpa using hx⟩,
     fun ⟨x, hx⟩ ↦ ⟨x ⊗ₜ 1, by simpa using hx⟩⟩
+
+/-- Let `A` be a perfect ring in which `p = 0`, `A →+* B` a v-cover with `B` reduced, and `P` a
+flat `A`-module. Then the Amitsur sequence `P → B ⊗[A] P → B ⊗[A] (B ⊗[A] P)`, with maps
+`x ↦ 1 ⊗ x` and `b ⊗ x ↦ b ⊗ (1 ⊗ x) - 1 ⊗ (b ⊗ x)`, is exact. This is
+`RingHom.IsVCover.exact_mk_flip_one_lTensor_includeLeftSubRight` with the tensor factors
+reordered, in the form of `Module.FaithfullyFlat.exact_mk_one_lTensor_sub_mk_one`. -/
+theorem exact_mk_one_amitsur_d₀_of_perfectRing (h : (algebraMap A B).IsVCover)
+    (hA : (p : A) = 0) :
+    Function.Exact (TensorProduct.mk A B P 1) (TauCeti.Amitsur.d₀ B P) := by
+  refine LinearMap.exact_of_comp_of_mem_range (TauCeti.Amitsur.d₀_comp_mk_one B P) fun y hy ↦ ?_
+  -- `θ` reorders `B ⊗ (B ⊗ P)` as `P ⊗ (B ⊗ B)`.
+  let θ : B ⊗[A] (B ⊗[A] P) ≃ₗ[A] P ⊗[A] (B ⊗[A] B) :=
+    (TensorProduct.assoc A B B P).symm ≪≫ₗ TensorProduct.comm A (B ⊗[A] B) P
+  have hθ : θ.toLinearMap ∘ₗ TauCeti.Amitsur.d₀ B P =
+      (Algebra.TensorProduct.includeLeftSubRight A B).lTensor P ∘ₗ
+        (TensorProduct.comm A B P).toLinearMap :=
+    TensorProduct.ext' fun b x ↦ by
+      simp [θ, tmul_sub, Algebra.TensorProduct.includeLeftSubRight_apply]
+  obtain ⟨x, hx⟩ := (h.exact_mk_flip_one_lTensor_includeLeftSubRight p P hA _).1
+    (congr($hθ y).symm.trans (congrArg θ hy |>.trans (map_zero θ)))
+  exact ⟨x, (TensorProduct.comm A B P).injective hx⟩
 
 /-- Let `A` be a perfect ring in which `p = 0`, `A →+* B` a v-cover with `B` reduced, and `P` a
 flat `A`-module. An element of `P ⊗[A] B` has the same image under the two coprojections
