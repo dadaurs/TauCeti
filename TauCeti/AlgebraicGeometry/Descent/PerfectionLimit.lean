@@ -111,8 +111,8 @@ quasi-separated schemes with affine transition morphisms is isomorphic to the pu
 finite locally free module on some member of the diagram, in terms of the pseudofunctor of
 finite locally free modules. -/
 theorem exists_iso_map_obj_of_vectPseudofunctor (hc : IsLimit c)
-    (M : vectPseudofunctor.obj (.mk (op c.pt))) :
-    ∃ (i : I) (N : vectPseudofunctor.obj (.mk (op (D.obj i)))),
+    (M : vectPseudofunctor.obj (.mk (Opposite.op c.pt))) :
+    ∃ (i : I) (N : vectPseudofunctor.obj (.mk (Opposite.op (D.obj i)))),
       Nonempty (M ≅ (vectPseudofunctor.map (c.π.app i).op.toLoc).toFunctor.obj N) := by
   obtain ⟨i, N, ⟨e⟩⟩ := hc.exists_pullback_obj_iso_of_finiteLocallyFree ⟨M.obj.obj, M.property⟩
   exact ⟨i, (vectPseudofunctorEquiv _).inverse.obj N,
@@ -136,7 +136,8 @@ theorem isAffineHom_pullback_map_hom {X Y S : J ⥤ QCQSCharPScheme.{u} p} (f : 
     (((IsPullback.of_hasPullback f g).app j).map (Scheme.isQCQSCharP p).ι)
     (congrArg (fun φ ↦ φ.hom) ((pullback.fst f g).naturality a))
     (congrArg (fun φ ↦ φ.hom) ((pullback.snd f g).naturality a))
-    (congrArg (fun φ ↦ φ.hom) (f.naturality a)) (congrArg (fun φ ↦ φ.hom) (g.naturality a))
+    (congrArg (fun φ ↦ φ.hom) (f.naturality a)).symm
+    (congrArg (fun φ ↦ φ.hom) (g.naturality a)).symm
 
 variable [Fact p.Prime]
 
