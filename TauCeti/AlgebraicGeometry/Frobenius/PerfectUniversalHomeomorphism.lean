@@ -394,6 +394,7 @@ instance isIso_perfection_of_isUniversalHomeomorphism [IsUniversalHomeomorphism 
 
 /-- The perfection of a morphism `f` of schemes over `𝔽_p` is an isomorphism exactly when `f` is a
 universal homeomorphism. -/
+@[simp]
 theorem isIso_perfection_iff :
     IsIso (f.perfection p hX hY) ↔ IsUniversalHomeomorphism f :=
   ⟨fun _ ↦ (f.isUniversalHomeomorphism_perfection_iff p hX hY).1 inferInstance,

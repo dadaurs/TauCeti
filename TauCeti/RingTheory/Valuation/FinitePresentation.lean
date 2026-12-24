@@ -52,7 +52,7 @@ open MvPolynomial
 
 /-- A direct summand is pure: if `A` and `B` are disjoint submodules, then the elements of `A`
 that lie in `I • (A ⊔ B)` lie in `I • A`. -/
-theorem Submodule.inf_smul_sup_le_smul_of_disjoint {R M : Type*} [CommRing R] [AddCommGroup M]
+theorem Submodule.inf_smul_sup_le_smul_of_disjoint {R M : Type*} [Ring R] [AddCommGroup M]
     [Module R M] {A B : Submodule R M} (h : Disjoint A B) (I : Ideal R) :
     A ⊓ I • (A ⊔ B) ≤ I • A := by
   rintro x ⟨hxA, hx⟩

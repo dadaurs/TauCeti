@@ -78,14 +78,15 @@ theorem exists_pullback_map_eq_of_finiteLocallyFree [∀ i, QuasiSeparatedSpace 
   exact (totalSpaceIhomHomEquiv_comp E F _ _ (c.w j.hom) b').symm.trans
     ((congrArg (totalSpaceIhomHomEquiv E F _) hbs).trans (Equiv.apply_symm_apply _ _))
 
+omit [∀ i, CompactSpace (D.obj i)] in
 include hc in
-/-- Two morphisms of finite locally free sheaves on a stage of a cofiltered limit of
-quasi-compact schemes with affine transitions whose pullbacks to the limit agree already have
-equal pullbacks to a refinement of that stage. Bundle maps are sections of the total space of the
-internal Hom, which is of finite presentation over the stage, and two such sections that agree on
-the limit agree at a later stage. -/
+/-- Two morphisms of finite locally free sheaves on a quasi-compact stage of a cofiltered limit of
+schemes with affine transitions whose pullbacks to the limit agree already have equal pullbacks to
+a refinement of that stage. Bundle maps are sections of the total space of the internal Hom, which
+is of finite presentation over the stage, and two such sections that agree on the limit agree at a
+later stage. -/
 theorem exists_pullback_map_eq_of_finiteLocallyFree_of_pullback_map_eq {i : I}
-    {E F : FiniteLocallyFreeSheaf (D.obj i)} {a b : E.obj ⟶ F.obj}
+    [CompactSpace (D.obj i)] {E F : FiniteLocallyFreeSheaf (D.obj i)} {a b : E.obj ⟶ F.obj}
     (hab : (PB (c.π.app i)).map a = (PB (c.π.app i)).map b) :
     ∃ (j : I) (f : j ⟶ i), (PB (D.map f)).map a = (PB (D.map f)).map b := by
   let V := (totalSpaceScheme (D.obj i)).obj ((ihom E).obj F)
@@ -98,7 +99,7 @@ theorem exists_pullback_map_eq_of_finiteLocallyFree_of_pullback_map_eq {i : I}
   have {j k : Over i} (f : j ⟶ k) : IsAffineHom ((Over.forget i ⋙ D).map f) :=
     inferInstanceAs (IsAffineHom (D.map f.left))
   have (j : Over i) : CompactSpace ((Over.forget i ⋙ D).obj j) :=
-    inferInstanceAs (CompactSpace (D.obj j.left))
+    QuasiCompact.compactSpace_of_compactSpace (D.map j.hom)
   let q : Over.forget i ⋙ D ⟶ (Functor.const _).obj (D.obj i) :=
     { app j := D.map j.hom
       naturality j k f := by simp [← D.map_comp] }

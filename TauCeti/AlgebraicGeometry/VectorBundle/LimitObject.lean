@@ -166,10 +166,11 @@ variable {I : Type u} [Category.{u} I] [IsCofiltered I] {D : I ⥤ Scheme.{u}}
 
 /-! ### Morphisms -/
 
-/-- Two morphisms of finite locally free modules on a stage of a cofiltered limit of
-quasi-compact schemes with affine transitions whose pullbacks to the limit agree have equal
-pullbacks to a later stage, in terms of the pseudofunctor of finite locally free modules. -/
-theorem exists_map_eq_of_vectPseudofunctor (hc : IsLimit c) {i : I}
+omit [∀ i, CompactSpace (D.obj i)] in
+/-- Two morphisms of finite locally free modules on a quasi-compact stage of a cofiltered limit of
+schemes with affine transitions whose pullbacks to the limit agree have equal pullbacks to a later
+stage, in terms of the pseudofunctor of finite locally free modules. -/
+theorem exists_map_eq_of_vectPseudofunctor (hc : IsLimit c) {i : I} [CompactSpace (D.obj i)]
     {M N : vectPseudofunctor.obj (.mk (Opposite.op (D.obj i)))} {φ ψ : M ⟶ N}
     (h : (vectPseudofunctor.map (c.π.app i).op.toLoc).toFunctor.map φ =
       (vectPseudofunctor.map (c.π.app i).op.toLoc).toFunctor.map ψ) :

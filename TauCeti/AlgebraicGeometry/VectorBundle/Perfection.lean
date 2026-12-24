@@ -98,7 +98,7 @@ open Pseudofunctor.LocallyDiscreteOpToCat
 The restriction `modulesPullHom` of morphisms between pullbacks of modules is Mathlib's `pullHom`
 for the pullback pseudofunctor of modules. The lemmas below are the general properties of
 `pullHom` (transitivity, compatibility with composition and identities, independence of the
-morphism restricted along), read for `modulesPullHom`; they are only used in this file. -/
+morphism restricted along), read for `modulesPullHom`. -/
 
 section
 
@@ -347,11 +347,13 @@ theorem exists_modulesPullHom_eq_of_finiteLocallyFree [∀ i, QuasiSeparatedSpac
   obtain ⟨j, f, b, hb⟩ := hc.exists_pullback_map_eq_of_finiteLocallyFree E F a
   exact ⟨j, f, b, (modulesPullHom_eq_conj b _ _ (c.w f)).trans hb⟩
 
+omit [∀ i, CompactSpace (D.obj i)] in
 include hc in
-/-- Two morphisms between the pullbacks to a stage `j ⟶ i` of finite locally free sheaves on the
-stage `i` of a cofiltered limit of quasi-compact schemes with affine transitions whose
+/-- Two morphisms between the pullbacks to a quasi-compact stage `j ⟶ i` of finite locally free
+sheaves on the stage `i` of a cofiltered limit of schemes with affine transitions whose
 restrictions to the limit agree have equal restrictions to a later stage. -/
 theorem exists_modulesPullHom_eq_of_modulesPullHom_eq {i j : I} (f : j ⟶ i)
+    [CompactSpace (D.obj j)]
     {E F : FiniteLocallyFreeSheaf (D.obj i)}
     {b b' : (PB (D.map f)).obj E.obj ⟶ (PB (D.map f)).obj F.obj}
     (h : modulesPullHom b (c.π.app j) (c.π.app i) (c.π.app i) (c.w f) (c.w f) =

@@ -62,11 +62,12 @@ noncomputable section
 
 namespace AlgebraicGeometry.Scheme
 
-/-- A global function on a scheme is a unit if and only if it vanishes nowhere. -/
-theorem isUnit_iff_basicOpen_eq_top {X : Scheme.{u}} (s : Γ(X, ⊤)) :
-    IsUnit s ↔ X.basicOpen s = ⊤ :=
-  ⟨X.basicOpen_of_isUnit, fun h ↦ X.toRingedSpace.isUnit_of_isUnit_germ ⊤ s fun x _ ↦
-    (X.mem_basicOpen_top s x).mp (h.ge (Opens.mem_top x))⟩
+/-- A function on an open subset of a scheme is a unit if and only if it vanishes nowhere on that
+open subset. -/
+theorem isUnit_iff_basicOpen_eq {X : Scheme.{u}} {U : X.Opens} (s : Γ(X, U)) :
+    IsUnit s ↔ X.basicOpen s = U :=
+  ⟨X.basicOpen_of_isUnit, fun h ↦ X.toRingedSpace.isUnit_of_isUnit_germ U s fun x hx ↦
+    (X.mem_basicOpen s x hx).mp (h.ge hx)⟩
 
 namespace Modules
 
@@ -211,7 +212,7 @@ theorem isIso_pullback_map_freeMatrixHom_hom_iff_range_subset [DecidableEq J] (f
     IsIso ((Scheme.Modules.pullback f).map (freeMatrixHom A).hom) ↔
       Set.range f ⊆ X.basicOpen (A.submatrix id e).det := by
   rw [isIso_pullback_map_freeMatrixHom_hom_iff, isIso_freeMatrixHom_iff_isUnit_det _ e,
-    submatrix_map, ← RingHom.mapMatrix_apply, ← RingHom.map_det, Scheme.isUnit_iff_basicOpen_eq_top,
+    submatrix_map, ← RingHom.mapMatrix_apply, ← RingHom.map_det, Scheme.isUnit_iff_basicOpen_eq,
     ← Scheme.preimage_basicOpen_top, Set.range_subset_iff]
   exact ⟨fun h y ↦ h.ge (Opens.mem_top y), fun h ↦ top_unique fun y _ ↦ h y⟩
 
