@@ -50,18 +50,15 @@ locus where `f` is an isomorphism.
   base change, in particular under restriction to an open of the base.
 * `AlgebraicGeometry.IsAbstractBlowupSquare.of_range_subset`: the condition depends on `Z` only
   through the image of `i`, and the centre `Z` may be enlarged.
-* `AlgebraicGeometry.IsAbstractBlowupSquare.mem_range_or_mem_range`,
-  `AlgebraicGeometry.IsAbstractBlowupSquare.surjective_coprodDesc`: the morphisms `f` and `i` are
+* `AlgebraicGeometry.IsAbstractBlowupSquare.mem_range_or_mem_range`: the morphisms `f` and `i` are
   jointly surjective.
 * `AlgebraicGeometry.IsAbstractBlowupSquare.isClosedImmersion_of_comp_eq_id`,
   `AlgebraicGeometry.IsAbstractBlowupSquare.isClosedImmersion_of_isPullback`,
   `AlgebraicGeometry.IsAbstractBlowupSquare.mem_range_or_mem_range_of_isPullback`: for any fibre
   product `P` of `f` with itself, every section of the first projection, for instance the
   diagonal `X ⟶ P`, and the base change `P ×_Y Z ⟶ P` of `i` are closed immersions whose images
-  cover `P`.
-* `AlgebraicGeometry.IsAbstractBlowupSquare.isClosedImmersion_pullbackMap`,
-  `AlgebraicGeometry.IsAbstractBlowupSquare.mem_range_diagonal_or_mem_range_pullbackMap`: the
-  same for the diagonal `X ⟶ X ×_Y X` and the morphism `E ×_Z E ⟶ X ×_Y X`.
+  cover `P`. By Mathlib's `CategoryTheory.IsPullback.pullback_map`, one may take for the second
+  the morphism `E ×_Z E ⟶ X ×_Y X`.
 * `AlgebraicGeometry.Scheme.IdealSheafData.isAbstractBlowupSquare_blowup`: a proper blowup of a
   scheme along an ideal sheaf, with its centre and its exceptional divisor, is an abstract blowup
   square. This covers ideal sheaves of finite type and all ideal sheaves on locally Noetherian
@@ -217,19 +214,6 @@ theorem mem_range_or_mem_range (h : IsAbstractBlowupSquare e q f i) (y : Y) :
       (h.compl_range_subset_isoLocus hy)
     exact .inl ⟨x, hx⟩
 
-/-- The images of `f` and `i` in an abstract blowup square cover the base. -/
-theorem range_union_range (h : IsAbstractBlowupSquare e q f i) :
-    Set.range f ∪ Set.range i = Set.univ :=
-  Set.eq_univ_of_forall h.mem_range_or_mem_range
-
-/-- The morphism `X ⨿ Z ⟶ Y` of an abstract blowup square is surjective. -/
-theorem surjective_coprodDesc (h : IsAbstractBlowupSquare e q f i) :
-    Surjective (coprod.desc f i) := by
-  refine ⟨fun y ↦ ?_⟩
-  obtain ⟨x, rfl⟩ | ⟨z, rfl⟩ := h.mem_range_or_mem_range y
-  · exact ⟨(coprod.inl : X ⟶ X ⨿ Z) x, by rw [← Scheme.Hom.comp_apply, coprod.inl_desc]⟩
-  · exact ⟨(coprod.inr : Z ⟶ X ⨿ Z) z, by rw [← Scheme.Hom.comp_apply, coprod.inr_desc]⟩
-
 section Diagonal
 
 variable {P W : Scheme.{u}} {p₁ p₂ : P ⟶ X} {δ : X ⟶ P} {w : W ⟶ P} {z : W ⟶ Z}
@@ -268,35 +252,6 @@ theorem mem_range_or_mem_range_of_isPullback (h : IsAbstractBlowupSquare e q f i
       rw [← Scheme.Hom.comp_apply, h₁]
       rfl
     exact .inl ⟨p₁ c, p₁.injOn_preimage_isoLocus (hmem _ hδ) (hmem c rfl) hδ⟩
-
-/-- The diagonal `X ⟶ X ×_Y X` and the base change `(X ×_Y X) ×_Y Z ⟶ X ×_Y X` of the centre
-are jointly surjective. -/
-theorem mem_range_diagonal_or_mem_range_fst (h : IsAbstractBlowupSquare e q f i)
-    (c : ↥(Limits.pullback f f)) :
-    c ∈ Set.range (pullback.diagonal f) ∨
-      c ∈ Set.range (pullback.fst (pullback.fst f f ≫ f) i) :=
-  h.mem_range_or_mem_range_of_isPullback (.of_hasPullback f f) (pullback.diagonal_fst f)
-    (.of_hasPullback _ _) c
-
-/-- The square with vertices `E ×_Z E`, `X ×_Y X`, `Z` and `Y` is cartesian: the fibre product
-`E ×_Z E` is the part of `X ×_Y X` lying over `Z`. -/
-theorem isPullback_pullbackMap (h : IsAbstractBlowupSquare e q f i) :
-    IsPullback (pullback.map q q f f e e i h.isPullback.w.symm h.isPullback.w.symm)
-      (pullback.fst q q ≫ q) (pullback.fst f f ≫ f) i :=
-  (IsPullback.pullback_map h.isPullback.flip h.isPullback.flip).flip
-
-/-- The morphism `E ×_Z E ⟶ X ×_Y X` of an abstract blowup square is a closed immersion. -/
-theorem isClosedImmersion_pullbackMap (h : IsAbstractBlowupSquare e q f i) :
-    IsClosedImmersion (pullback.map q q f f e e i h.isPullback.w.symm h.isPullback.w.symm) :=
-  h.isClosedImmersion_of_isPullback h.isPullback_pullbackMap
-
-/-- **The diagonal `X ⟶ X ×_Y X` and `E ×_Z E ⟶ X ×_Y X` are jointly surjective.** -/
-theorem mem_range_diagonal_or_mem_range_pullbackMap (h : IsAbstractBlowupSquare e q f i)
-    (c : ↥(Limits.pullback f f)) :
-    c ∈ Set.range (pullback.diagonal f) ∨
-      c ∈ Set.range (pullback.map q q f f e e i h.isPullback.w.symm h.isPullback.w.symm) :=
-  h.mem_range_or_mem_range_of_isPullback (.of_hasPullback f f) (pullback.diagonal_fst f)
-    h.isPullback_pullbackMap c
 
 end Diagonal
 

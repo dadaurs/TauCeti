@@ -51,10 +51,6 @@ a stack for the Zariski topology of `C_p` as soon as `F` is a Zariski stack.
   presieve containing such a family.
 * `AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_vectPseudofunctor_ofArrows_of_flat`:
   the case of `U ↦ Vect(U^perf)`.
-* `AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_bot`,
-  `AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_ofArrows_sigmaι`: the value of
-  `U ↦ F(U^perf)` on the empty scheme is a point, and its value on a finite coproduct is the
-  product of its values on the members, both expressed as effective descent.
 * `AlgebraicGeometry.QCQSCharPScheme.isStack_perfection_comp_zariskiTopology`: for a Zariski
   stack `F`, the pseudofunctor `U ↦ F(U^perf)` is a stack for the Zariski topology of `C_p`.
 
@@ -177,23 +173,6 @@ theorem isStackFor_perfection_comp_singleton_of_flat {X : QCQSCharPScheme.{u} p}
     ((perfection p).op.toPseudofunctor.comp F).IsStackFor (Presieve.singleton f) :=
   isStackFor_perfection_comp_of_flat F (fun _ : PUnit.{1} ↦ f) (fun _ ↦ .mk)
     (fun _ ↦ inferInstance) fun y ↦ ⟨⟨⟩, f.hom.surjective y⟩
-
-/-- Let `F` be an fpqc stack on schemes. The pseudofunctor `U ↦ F(U^perf)` on `C_p` has effective
-descent relative to the empty family on an object with empty underlying space: its value on such
-an object is a point. -/
-theorem isStackFor_perfection_comp_bot [IsEmpty S.obj] :
-    ((perfection p).op.toPseudofunctor.comp F).IsStackFor (⊥ : Presieve S) :=
-  isStackFor_perfection_comp_of_flat F (S := S) (X := fun i : PEmpty.{1} ↦ i.elim)
-    (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim) fun y ↦ isEmptyElim y
-
-/-- Let `F` be an fpqc stack on schemes. The pseudofunctor `U ↦ F(U^perf)` on `C_p` has effective
-descent relative to the inclusions of the members of a finite family into their coproduct: its
-value on a finite coproduct is the product of its values on the members. -/
-theorem isStackFor_perfection_comp_ofArrows_sigmaι {ι : Type w} [Finite ι]
-    (X : ι → QCQSCharPScheme.{u} p) :
-    ((perfection p).op.toPseudofunctor.comp F).IsStackFor (Presieve.ofArrows X (sigmaι X)) :=
-  isStackFor_perfection_comp_ofArrows_of_flat F (fun _ ↦ inferInstance)
-    fun x ↦ ⟨_, (sigmaOpenCover fun i ↦ (X i).obj).covers x⟩
 
 /-- **Effective descent of finite locally free modules on the perfection along fppf covers.** The
 pseudofunctor `U ↦ Vect(U^perf)` on `C_p` has effective descent relative to every finite jointly

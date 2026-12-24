@@ -47,15 +47,11 @@ perfect schemes then identifies `L` with `X^perf`.
 * `AlgebraicGeometry.Scheme.isLimitPerfectionCone X p hX`: this cone is a limit cone.
 * `AlgebraicGeometry.Scheme.perfectionLift g hg`: the morphism `T ⟶ X^perf` from an arbitrary
   scheme `T` induced by such a sequence.
-* `AlgebraicGeometry.Scheme.perfectionIsoOfIsLimit`: the point of any limit cone over the
-  Frobenius tower is the perfection.
 
 ## Main results
 
 * `AlgebraicGeometry.Scheme.IsPerfect.isIso_iterateFrobenius`: on a perfect scheme, every
   iterate of the absolute Frobenius is an isomorphism.
-* `AlgebraicGeometry.Scheme.isAffineHom_frobeniusTower_map`: the transition maps of the Frobenius
-  tower are affine.
 * `AlgebraicGeometry.Scheme.fromPerfectionStage_zero`: the projection to the bottom stage is the
   structure morphism `X^perf ⟶ X`.
 * `AlgebraicGeometry.Scheme.fromPerfectionStage_iterateFrobenius`: the projection to the `n`-th
@@ -131,12 +127,6 @@ theorem frobeniusTower_map {i j : (ULift.{u} ℕ)ᵒᵖ} (f : i ⟶ j) :
 instance isUniversalHomeomorphism_frobeniusTower_map {i j : (ULift.{u} ℕ)ᵒᵖ} (f : i ⟶ j) :
     TauCeti.AlgebraicGeometry.IsUniversalHomeomorphism ((X.frobeniusTower p hX).map f) :=
   isUniversalHomeomorphism_iterateFrobenius hX _
-
-/-- The transition maps of the Frobenius tower are affine. This is a named statement only:
-instance search already finds it, because universal homeomorphisms are affine. -/
-theorem isAffineHom_frobeniusTower_map {i j : (ULift.{u} ℕ)ᵒᵖ} (f : i ⟶ j) :
-    IsAffineHom ((X.frobeniusTower p hX).map f) :=
-  inferInstance
 
 /-- The stages of the Frobenius tower of a quasi-compact scheme are quasi-compact. -/
 instance compactSpace_frobeniusTower_obj [CompactSpace X] (i : (ULift.{u} ℕ)ᵒᵖ) :
@@ -422,27 +412,6 @@ theorem perfectionLift_eq_homPerfectionEquiv_symm {T : Scheme.{u}} [IsPerfect T 
     (g : ℕ → (T ⟶ X)) (hg : ∀ n, g (n + 1) ≫ X.frobenius p hX = g n) :
     perfectionLift g hg = (X.homPerfectionEquiv p hX T).symm (g 0) :=
   perfection_hom_ext (by simp)
-
-/-- The point of a limit cone over the Frobenius tower of `X` is the perfection of `X`. -/
-def perfectionIsoOfIsLimit {c : Cone (X.frobeniusTower p hX)} (hc : IsLimit c) :
-    X.perfection p hX ≅ c.pt :=
-  (X.isLimitPerfectionCone p hX).conePointUniqueUpToIso hc
-
-/-- The identification of the perfection with the point of a limit cone over the Frobenius tower
-is compatible with the projections to the stages. -/
-@[reassoc (attr := simp)]
-theorem perfectionIsoOfIsLimit_hom_π_app {c : Cone (X.frobeniusTower p hX)} (hc : IsLimit c)
-    (n : ℕ) :
-    (perfectionIsoOfIsLimit hc).hom ≫ c.π.app (op ⟨n⟩) = X.fromPerfectionStage p hX n :=
-  (X.isLimitPerfectionCone p hX).conePointUniqueUpToIso_hom_comp hc (op ⟨n⟩)
-
-/-- The identification of the point of a limit cone over the Frobenius tower with the perfection
-is compatible with the projections to the stages. -/
-@[reassoc (attr := simp)]
-theorem perfectionIsoOfIsLimit_inv_fromPerfectionStage {c : Cone (X.frobeniusTower p hX)}
-    (hc : IsLimit c) (n : ℕ) :
-    (perfectionIsoOfIsLimit hc).inv ≫ X.fromPerfectionStage p hX n = c.π.app (op ⟨n⟩) :=
-  (X.isLimitPerfectionCone p hX).conePointUniqueUpToIso_inv_comp hc (op ⟨n⟩)
 
 end
 
