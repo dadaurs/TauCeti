@@ -8,6 +8,7 @@ module
 public import Mathlib.RingTheory.Valuation.LocalSubring
 public import TauCeti.AlgebraicGeometry.Blowup.Modification
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
+public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 import TauCeti.Algebra.Ring.Hom
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
@@ -35,7 +36,7 @@ The openness and the morphisms need no blowup: they hold on every integral schem
 field of `X` (`AlgebraicGeometry.Scheme.isOpen_fractionLocus`,
 `AlgebraicGeometry.Scheme.exists_hom_Spec_away_of_subset_fractionLocus`), in particular on every
 integral scheme dominating `Spec A`, for the subalgebras of `K`
-(`AlgebraicGeometry.Scheme.Hom.fractionOpens`). The blowup `Y` is such a scheme
+(`AlgebraicGeometry.Scheme.fractionOpens`). The blowup `Y` is such a scheme
 (`AlgebraicGeometry.Scheme.IdealSheafData.isIntegral_blowup`,
 `AlgebraicGeometry.Scheme.IdealSheafData.isDominant_blowupToBase_of_support_ne_top`). These
 statements rest on the fact that a rational function which is regular at every point of an open
@@ -52,13 +53,11 @@ in `𝒪_{X,x}`. No description of the charts of the blowup is needed.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Hom.baseToFunctionField`: the homomorphism from `A` to the function
-  field of an integral scheme over `Spec A`.
 * `AlgebraicGeometry.Scheme.fractionLocus`: the locus of the points `x` such that a homomorphism
   `ψ : D →+* K(X)` takes its values in `𝒪_{X,x}` and `ψ h` is a unit of `𝒪_{X,x}`.
-* `AlgebraicGeometry.Scheme.Hom.fractionRingToFunctionField`: the embedding of the fraction field
+* `AlgebraicGeometry.Scheme.fractionRingToFunctionField`: the embedding of the fraction field
   of a domain `A` into the function field of an integral scheme dominating `Spec A`.
-* `AlgebraicGeometry.Scheme.Hom.fractionOpens`: for such a scheme, a finitely generated subalgebra
+* `AlgebraicGeometry.Scheme.fractionOpens`: for such a scheme, a finitely generated subalgebra
   `D` of the fraction field and `h` in `D`, the open locus `{x | D ⊆ 𝒪_{X,x}, h ∈ 𝒪_{X,x}ˣ}`.
 
 ## Main results
@@ -68,10 +67,10 @@ in `𝒪_{X,x}`. No description of the charts of the blowup is needed.
 * `AlgebraicGeometry.Scheme.isOpen_fractionLocus`: fraction loci of finitely generated algebras
   are open.
 * `AlgebraicGeometry.Scheme.exists_hom_Spec_away_of_subset_fractionLocus` and
-  `AlgebraicGeometry.Scheme.Hom.exists_hom_fractionOpens_Spec_away`: the fraction locus of `D`
+  `AlgebraicGeometry.Scheme.exists_hom_fractionOpens_Spec_away`: the fraction locus of `D`
   and `h` maps to `Spec D[1/h]` over the base.
 * `AlgebraicGeometry.Scheme.exists_mem_fractionLocus_of_isEffectiveCartier` and
-  `AlgebraicGeometry.Scheme.Hom.iSup_fractionOpens_eq_top_of_isEffectiveCartier`: the fraction
+  `AlgebraicGeometry.Scheme.iSup_fractionOpens_eq_top_of_isEffectiveCartier`: the fraction
   loci cover an integral scheme on which the ideals `(b j, a j)` become effective Cartier
   divisors.
 * `AlgebraicGeometry.exists_iSup_opens_blowup_eq_top_and_hom_Spec_away`: the open cover of the
@@ -168,44 +167,29 @@ theorem isOpen_setOf_mem_range_algebraMap_stalk (t : X.functionField) :
 
 variable {X}
 
-/-- The homomorphism from the coordinate ring `A` of an affine base `Spec A` to the function
-field of an integral scheme `X` over it. -/
-noncomputable def Hom.baseToFunctionField {A : Type u} [CommRing A] (f : X ⟶ Spec (.of A)) :
-    A →+* X.functionField :=
-  (X.germToFunctionField ⊤).hom.comp ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop).hom
-
-/-- Defining equation for the sealed definition `Scheme.Hom.baseToFunctionField`. -/
-theorem Hom.baseToFunctionField_def {A : Type u} [CommRing A] (f : X ⟶ Spec (.of A)) :
-    f.baseToFunctionField =
-      (X.germToFunctionField ⊤).hom.comp ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop).hom :=
-  (rfl)
-
-/-- The image in the function field of an element of the coordinate ring of the base is the germ
-of its pullback to any nonempty open subset. -/
-theorem Hom.baseToFunctionField_apply {A : Type u} [CommRing A] (f : X ⟶ Spec (.of A)) (r : A)
-    (U : X.Opens) [Nonempty U] :
-    f.baseToFunctionField r = X.germToFunctionField U
-      (X.presheaf.map (homOfLE le_top).op (f.appTop ((Scheme.ΓSpecIso (.of A)).inv r))) :=
-  (X.presheaf.germ_res_apply (homOfLE le_top) _ _ _).symm
+variable {A : Type u} [CommRing A] [X.Over (Spec (.of A))]
 
 /-- The elements of the coordinate ring of the base are regular at every point. -/
-theorem Hom.baseToFunctionField_mem_range {A : Type u} [CommRing A] (f : X ⟶ Spec (.of A))
-    (r : A) (x : X) :
-    f.baseToFunctionField r ∈ (algebraMap (X.presheaf.stalk x) X.functionField).range :=
-  ⟨X.presheaf.germ ⊤ x trivial (f.appTop ((Scheme.ΓSpecIso (.of A)).inv r)),
-    algebraMap_germ_eq_germToFunctionField X _ _⟩
+theorem baseRingToFunctionField_mem_range (r : A) (x : X) :
+    baseRingToFunctionField A X r ∈ (algebraMap (X.presheaf.stalk x) X.functionField).range := by
+  refine ⟨baseRingToStalk A X x r, ?_⟩
+  rw [baseRingToStalk_apply, baseRingToFunctionField_apply]
+  exact algebraMap_germ_eq_germToFunctionField X _ _
 
-/-- For a dominant morphism from an integral scheme to the spectrum of a domain `A`, the
+variable (X A) in
+/-- For an integral scheme with a dominant structure morphism to the spectrum of a domain `A`, the
 homomorphism from `A` to the function field is injective. -/
-theorem Hom.baseToFunctionField_injective {A : Type u} [CommRing A] [IsDomain A]
-    (f : X ⟶ Spec (.of A)) [IsDominant f] : Function.Injective f.baseToFunctionField := by
-  have h : f.baseToFunctionField = ((Scheme.ΓSpecIso (.of A)).inv ≫
-      (Spec (.of A)).germToFunctionField ⊤ ≫ f.functionFieldMap).hom := by
-    rw [f.germToFunctionField_functionFieldMap ⊤]
+theorem baseRingToFunctionField_injective [IsDomain A] [IsDominant (X ↘ Spec (.of A))] :
+    Function.Injective (baseRingToFunctionField A X) := by
+  have h : baseRingToFunctionField A X = ((Scheme.ΓSpecIso (.of A)).inv ≫
+      (Spec (.of A)).germToFunctionField ⊤ ≫ (X ↘ Spec (.of A)).functionFieldMap).hom := by
+    rw [(X ↘ Spec (.of A)).germToFunctionField_functionFieldMap ⊤]
+    ext r
+    rw [baseRingToFunctionField_apply, Modules.baseRingToGlobalSections_apply]
     rfl
   rw [h]
   simp only [CommRingCat.hom_comp, RingHom.coe_comp]
-  exact f.functionFieldMap.hom.injective.comp
+  exact (X ↘ Spec (.of A)).functionFieldMap.hom.injective.comp
     (((Spec (.of A)).germToFunctionField_injective ⊤).comp
       (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of A)).inv).injective)
 
@@ -240,7 +224,7 @@ theorem inv_mem_range_of_mem_fractionLocus {D : Type*} [CommRing D] {ψ : D →+
   refine ⟨↑u⁻¹, eq_inv_of_mul_eq_one_left ?_⟩
   rw [← hu, ← map_mul, Units.inv_mul, map_one]
 
-variable {A D : Type u} [CommRing A] [CommRing D] [Algebra A D] (f : X ⟶ Spec (.of A))
+variable {A D : Type u} [CommRing A] [CommRing D] [Algebra A D] [X.Over (Spec (.of A))]
   (ψ : D →+* X.functionField) (h : D)
 
 /-- **Fraction loci are open.** Let `X` be an integral scheme over `Spec A` and `D` a finitely
@@ -248,7 +232,8 @@ generated `A`-algebra with a homomorphism `ψ` of `A`-algebras to the function f
 locus of the points `x` such that `ψ` takes its values in `𝒪_{X,x}` and `ψ h` is a unit of
 `𝒪_{X,x}` is open. -/
 theorem isOpen_fractionLocus [Algebra.FiniteType A D]
-    (hψ : ψ.comp (algebraMap A D) = f.baseToFunctionField) : IsOpen (X.fractionLocus ψ h) := by
+    (hψ : ψ.comp (algebraMap A D) = baseRingToFunctionField A X) :
+    IsOpen (X.fractionLocus ψ h) := by
   obtain ⟨T, hT⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra A D).FG)
   -- the locus is cut out by finitely many conditions, on the generators of `D` and on `(ψ h)⁻¹`
   have key : X.fractionLocus ψ h =
@@ -268,7 +253,7 @@ theorem isOpen_fractionLocus [Algebra.FiniteType A D]
         | mem t ht => exact hT' t ht
         | algebraMap r =>
           rw [← RingHom.comp_apply, hψ]
-          exact f.baseToFunctionField_mem_range r x
+          exact baseRingToFunctionField_mem_range r x
         | add y z _ _ hy hz => rw [map_add]; exact add_mem hy hz
         | mul y z _ _ hy hz => rw [map_mul]; exact mul_mem hy hz
       refine ⟨hall, ?_⟩
@@ -287,10 +272,11 @@ over `Spec A` and `D` an `A`-algebra with a homomorphism `ψ` of `A`-algebras to
 field of `X`. An open subset `U` of `X` at whose points `ψ` takes its values in the local ring
 and `ψ h` is a unit of the local ring has a morphism to `Spec D[1/h]` over `Spec A`. -/
 theorem exists_hom_Spec_away_of_subset_fractionLocus
-    (hψ : ψ.comp (algebraMap A D) = f.baseToFunctionField) (U : X.Opens)
+    (hψ : ψ.comp (algebraMap A D) = baseRingToFunctionField A X) (U : X.Opens)
     (hU : (U : Set X) ⊆ X.fractionLocus ψ h) :
     ∃ g : U.toScheme ⟶ Spec (.of (Localization.Away h)),
-      g ≫ Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away h))) = U.ι ≫ f := by
+      g ≫ Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away h))) =
+        U.ι ≫ X ↘ Spec (.of A) := by
   by_cases hne : Nonempty U
   · -- `ψ` factors through the sections over `U`, which embed into the function field
     have hinj := X.germToFunctionField_injective U
@@ -313,14 +299,16 @@ theorem exists_hom_Spec_away_of_subset_fractionLocus
     let θ' : Localization.Away h →+* Γ(X, U) := IsLocalization.Away.lift h hunit
     refine ⟨U.toSpecΓ ≫ Spec.map (CommRingCat.ofHom θ'), ?_⟩
     have hcomp : CommRingCat.ofHom (algebraMap A (Localization.Away h)) ≫ CommRingCat.ofHom θ' =
-        (Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop ≫ X.presheaf.map (homOfLE le_top).op := by
+        (Scheme.ΓSpecIso (.of A)).inv ≫ (X ↘ Spec (.of A)).appTop ≫
+          X.presheaf.map (homOfLE le_top).op := by
       ext r
       refine hinj ?_
       have h1 : θ' (algebraMap A (Localization.Away h) r) = θ (algebraMap A D r) := by
         rw [IsScalarTower.algebraMap_apply A D (Localization.Away h)]
         exact IsLocalization.Away.lift_eq h hunit _
       simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply]
-      rw [h1, hθ, ← RingHom.comp_apply, hψ, f.baseToFunctionField_apply r U]
+      rw [h1, hθ, ← RingHom.comp_apply, hψ, baseRingToFunctionField_eq_comp_appLE A X U]
+      rfl
     rw [Category.assoc, ← Spec.map_comp, hcomp, Spec.map_comp, Spec.map_comp, Category.assoc,
       Scheme.Opens.toSpecΓ_SpecMap_presheaf_map_top_assoc, ← Scheme.toSpecΓ_naturality_assoc,
       toSpecΓ_SpecMap_ΓSpecIso_inv, Category.comp_id]
@@ -360,7 +348,7 @@ theorem IdealSheafData.isEffectiveCartier_comap_ofIdealTop_of_prod {Y : Scheme.{
 section Cover
 
 variable {X : Scheme.{u}} [IsIntegral X] {A : Type u} {K : Type*} [CommRing A] [Field K]
-  [Algebra A K] {ι : Type*} (f : X ⟶ Spec (.of A)) (φ : K →+* X.functionField) (b : ι → A)
+  [Algebra A K] {ι : Type*} [X.Over (Spec (.of A))] (φ : K →+* X.functionField) (b : ι → A)
   (a : ι → Set A) (D : ι → Subalgebra A K)
 
 /-- **Fraction loci cover.** Let `X` be an integral scheme over `Spec A` whose function field
@@ -370,21 +358,23 @@ If every valuation subring `V` of `K` containing `A` contains some `D j` with `h
 `V`, then every point `x` of `X` has, for some `j`, the algebra `D j` contained in `𝒪_{X,x}` and
 `h j` a unit of `𝒪_{X,x}`. -/
 theorem exists_mem_fractionLocus_of_isEffectiveCartier
-    (hφ : φ.comp (algebraMap A K) = f.baseToFunctionField)
+    (hφ : φ.comp (algebraMap A K) = baseRingToFunctionField A X)
     (hb : ∀ j, algebraMap A K (b j) ≠ 0)
     (hD : ∀ j, D j =
       Algebra.adjoin A ((fun r ↦ algebraMap A K r / algebraMap A K (b j)) '' a j))
     (hI : ∀ j, ((IdealSheafData.ofIdealTop ((Ideal.span (insert (b j) (a j))).map
-      (Scheme.ΓSpecIso (.of A)).inv.hom)).comap f).IsEffectiveCartier)
+      (Scheme.ΓSpecIso (.of A)).inv.hom)).comap (X ↘ Spec (.of A))).IsEffectiveCartier)
     (h : ∀ j, D j)
     (hV : ∀ V : ValuationSubring K, Set.range (algebraMap A K) ⊆ V →
       ∃ j, (D j : Set K) ⊆ V ∧ V.valuation (h j : K) = 1) (x : X) :
     ∃ j, x ∈ X.fractionLocus (φ.comp (D j).val.toRingHom) (h j) := by
   let i := algebraMap (X.presheaf.stalk x) X.functionField
   let α : A →+* X.presheaf.stalk x :=
-    ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
+    ((Scheme.ΓSpecIso (.of A)).inv ≫ (X ↘ Spec (.of A)).appTop ≫
+      X.presheaf.germ ⊤ x trivial).hom
   have hα (r : A) : i (α r) = φ (algebraMap A K r) := by
-    rw [← RingHom.comp_apply φ, hφ]
+    rw [← RingHom.comp_apply φ, hφ, baseRingToFunctionField_apply,
+      Modules.baseRingToGlobalSections_apply]
     exact algebraMap_germ_eq_germToFunctionField X _ _
   -- a valuation subring of the function field dominating the local ring at `x`
   obtain ⟨W, hW⟩ := (LocalSubring.range i).exists_le_valuationSubring
@@ -471,51 +461,53 @@ theorem Scheme.IdealSheafData.support_ofIdealTop_map_ΓSpecIso_inv_ne_top {I : I
   refine hI (eq_bot_iff.2 fun r hr ↦ ?_)
   simpa using (PrimeSpectrum.mem_zeroLocus _ _).1 hmem (Ideal.mem_map_of_mem _ hr)
 
-namespace Scheme.Hom
+namespace Scheme
 
-variable {X : Scheme.{u}} [IsIntegral X] (f : X ⟶ Spec (.of A)) [IsDominant f]
+variable {X : Scheme.{u}} [IsIntegral X] [X.Over (Spec (.of A))]
+  [IsDominant (X ↘ Spec (.of A))]
 
-variable (K) in
+variable (A K X) in
 /-- The embedding of the fraction field `K` of a domain `A` into the function field of an
-integral scheme `X` with a dominant morphism to `Spec A`. -/
+integral scheme `X` with a dominant structure morphism to `Spec A`. -/
 noncomputable def fractionRingToFunctionField : K →+* X.functionField :=
-  IsFractionRing.lift f.baseToFunctionField_injective
+  IsFractionRing.lift (X.baseRingToFunctionField_injective A)
 
 /-- The embedding of the fraction field of `A` into the function field of `X` extends the
 homomorphism from `A`. -/
 @[simp]
 theorem fractionRingToFunctionField_algebraMap (r : A) :
-    f.fractionRingToFunctionField K (algebraMap A K r) = f.baseToFunctionField r :=
-  IsFractionRing.lift_algebraMap f.baseToFunctionField_injective r
+    fractionRingToFunctionField A K X (algebraMap A K r) = baseRingToFunctionField A X r :=
+  IsFractionRing.lift_algebraMap (X.baseRingToFunctionField_injective A) r
 
 /-- The embedding of the fraction field of `A` into the function field of `X` extends the
 homomorphism from `A`. -/
 theorem fractionRingToFunctionField_comp_algebraMap :
-    (f.fractionRingToFunctionField K).comp (algebraMap A K) = f.baseToFunctionField := by
+    (fractionRingToFunctionField A K X).comp (algebraMap A K) = baseRingToFunctionField A X := by
   ext r
   rw [RingHom.comp_apply]
-  exact f.fractionRingToFunctionField_algebraMap (K := K) r
+  exact fractionRingToFunctionField_algebraMap r
 
 /-- The embedding of a subalgebra of the fraction field of `A` into the function field of `X`
 is a homomorphism of `A`-algebras. -/
 theorem fractionRingToFunctionField_comp_val_comp_algebraMap (D : Subalgebra A K) :
-    ((f.fractionRingToFunctionField K).comp D.val.toRingHom).comp (algebraMap A D) =
-      f.baseToFunctionField :=
-  f.fractionRingToFunctionField_comp_algebraMap (K := K) ▸ rfl
+    ((fractionRingToFunctionField A K X).comp D.val.toRingHom).comp (algebraMap A D) =
+      baseRingToFunctionField A X :=
+  fractionRingToFunctionField_comp_algebraMap (A := A) (X := X) (K := K) ▸ rfl
 
 /-- The *fraction locus* of a finitely generated subalgebra `D` of the fraction field of `A`
-and of an element `h` of `D`, on an integral scheme `X` with a dominant morphism to `Spec A`:
-the open subset of the points `x` such that `D ⊆ 𝒪_{X,x}` and `h` is a unit of `𝒪_{X,x}`. -/
+and of an element `h` of `D`, on an integral scheme `X` with a dominant structure morphism to
+`Spec A`: the open subset of the points `x` such that `D ⊆ 𝒪_{X,x}` and `h` is a unit of
+`𝒪_{X,x}`. -/
 noncomputable def fractionOpens (D : Subalgebra A K) [Algebra.FiniteType A D] (h : D) :
     X.Opens :=
-  ⟨X.fractionLocus ((f.fractionRingToFunctionField K).comp D.val.toRingHom) h,
-    isOpen_fractionLocus f _ h (f.fractionRingToFunctionField_comp_val_comp_algebraMap D)⟩
+  ⟨X.fractionLocus ((fractionRingToFunctionField A K X).comp D.val.toRingHom) h,
+    isOpen_fractionLocus _ h (fractionRingToFunctionField_comp_val_comp_algebraMap D)⟩
 
 /-- The underlying set of the fraction locus. -/
 @[simp]
 theorem coe_fractionOpens (D : Subalgebra A K) [Algebra.FiniteType A D] (h : D) :
-    (f.fractionOpens D h : Set X) =
-      X.fractionLocus ((f.fractionRingToFunctionField K).comp D.val.toRingHom) h :=
+    (X.fractionOpens D h : Set X) =
+      X.fractionLocus ((fractionRingToFunctionField A K X).comp D.val.toRingHom) h :=
   (rfl)
 
 /-- **Fraction loci map to the spectra of the fraction algebras.** The locus of the points `x`
@@ -523,17 +515,17 @@ of `X` such that `D ⊆ 𝒪_{X,x}` and `h` is a unit of `𝒪_{X,x}` has a morp
 over `Spec A`. -/
 theorem exists_hom_fractionOpens_Spec_away (D : Subalgebra A K) [Algebra.FiniteType A D]
     (h : D) :
-    ∃ g : (f.fractionOpens D h).toScheme ⟶ Spec (.of (Localization.Away h)),
+    ∃ g : (X.fractionOpens D h).toScheme ⟶ Spec (.of (Localization.Away h)),
       g ≫ Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away h))) =
-        (f.fractionOpens D h).ι ≫ f :=
-  exists_hom_Spec_away_of_subset_fractionLocus f _ h
-    (f.fractionRingToFunctionField_comp_val_comp_algebraMap D) _ subset_rfl
+        (X.fractionOpens D h).ι ≫ X ↘ Spec (.of A) :=
+  exists_hom_Spec_away_of_subset_fractionLocus _ h
+    (fractionRingToFunctionField_comp_val_comp_algebraMap D) _ subset_rfl
 
 /-- **Fraction loci cover a scheme where the ideals of fractions are invertible.** Let `A` be a
-domain with fraction field `K`, and `X` an integral scheme with a dominant morphism to `Spec A`.
-Let `D j = A[a/b j : a ∈ a j]` be finitely generated subalgebras of `K` with elements `h j`, such
-that every ideal `(b j, a j)` becomes an effective Cartier divisor on `X`. If every valuation
-subring `V` of `K` containing `A` contains some `D j` with `h j` a unit of `V`, then the
+domain with fraction field `K`, and `X` an integral scheme with a dominant structure morphism to
+`Spec A`. Let `D j = A[a/b j : a ∈ a j]` be finitely generated subalgebras of `K` with elements
+`h j`, such that every ideal `(b j, a j)` becomes an effective Cartier divisor on `X`. If every
+valuation subring `V` of `K` containing `A` contains some `D j` with `h j` a unit of `V`, then the
 fraction loci of the `D j` and `h j` cover `X`. -/
 theorem iSup_fractionOpens_eq_top_of_isEffectiveCartier {ι : Type*} (b : ι → A)
     (hb : ∀ j, b j ≠ 0) (a : ι → Set A) (D : ι → Subalgebra A K)
@@ -541,18 +533,18 @@ theorem iSup_fractionOpens_eq_top_of_isEffectiveCartier {ι : Type*} (b : ι →
     (hD : ∀ j, D j =
       Algebra.adjoin A ((fun r ↦ algebraMap A K r / algebraMap A K (b j)) '' a j))
     (hI : ∀ j, ((ofIdealTop ((Ideal.span (insert (b j) (a j))).map
-      (Scheme.ΓSpecIso (.of A)).inv.hom)).comap f).IsEffectiveCartier)
+      (Scheme.ΓSpecIso (.of A)).inv.hom)).comap (X ↘ Spec (.of A))).IsEffectiveCartier)
     (h : ∀ j, D j)
     (hV : ∀ V : ValuationSubring K, Set.range (algebraMap A K) ⊆ V →
       ∃ j, (D j : Set K) ⊆ V ∧ V.valuation (h j : K) = 1) :
-    ⨆ j, f.fractionOpens (D j) (h j) = ⊤ := by
+    ⨆ j, X.fractionOpens (D j) (h j) = ⊤ := by
   refine eq_top_iff.2 fun x _ ↦ ?_
-  obtain ⟨j, hj⟩ := exists_mem_fractionLocus_of_isEffectiveCartier f
-    (f.fractionRingToFunctionField K) b a D f.fractionRingToFunctionField_comp_algebraMap
+  obtain ⟨j, hj⟩ := exists_mem_fractionLocus_of_isEffectiveCartier
+    (fractionRingToFunctionField A K X) b a D fractionRingToFunctionField_comp_algebraMap
     (fun j ↦ (map_ne_zero_iff _ (IsFractionRing.injective A K)).2 (hb j)) hD hI h hV x
   exact Opens.mem_iSup.2 ⟨j, hj⟩
 
-end Scheme.Hom
+end Scheme
 
 /-- **One blowup dominates finitely many fraction algebras.** Let `A` be a domain with fraction
 field `K`, and let `D j = A[a/b j : a ∈ a j]` be finitely many finitely generated subalgebras of
@@ -577,15 +569,20 @@ theorem exists_iSup_opens_blowup_eq_top_and_hom_Spec_away {ι : Type*} [Fintype 
   have hsupp := support_ofIdealTop_map_ΓSpecIso_inv_ne_top
     (Ideal.prod_span_insert_ne_bot b hb fun j ↦ (a j : Set A))
   have := isIntegral_blowup hsupp
-  have := isDominant_blowupToBase_of_support_ne_top hsupp
   have (j : ι) : Algebra.FiniteType A (D j) := by
     rw [← Subalgebra.fg_iff_finiteType, hD j]
     classical
     exact ⟨(a j).image _, by rw [Finset.coe_image]⟩
-  refine ⟨fun j ↦ Scheme.Hom.fractionOpens _ (D j) (h j),
-    Scheme.Hom.iSup_fractionOpens_eq_top_of_isEffectiveCartier _ b hb (fun j ↦ (a j : Set A)) D
+  -- the blowup is a scheme over `Spec A` by its structure morphism, which is dominant
+  let _ : (ofIdealTop ((∏ j, Ideal.span (insert (b j) (a j : Set A))).map
+    (Scheme.ΓSpecIso (.of A)).inv.hom)).blowup.Over (Spec (.of A)) := ⟨blowupToBase _⟩
+  have : IsDominant ((ofIdealTop ((∏ j, Ideal.span (insert (b j) (a j : Set A))).map
+    (Scheme.ΓSpecIso (.of A)).inv.hom)).blowup ↘ Spec (.of A)) :=
+    isDominant_blowupToBase_of_support_ne_top hsupp
+  refine ⟨fun j ↦ Scheme.fractionOpens (D j) (h j),
+    Scheme.iSup_fractionOpens_eq_top_of_isEffectiveCartier b hb (fun j ↦ (a j : Set A)) D
       hD (fun j ↦ ?_) h hV,
-    fun j ↦ Scheme.Hom.exists_hom_fractionOpens_Spec_away _ (D j) (h j)⟩
+    fun j ↦ Scheme.exists_hom_fractionOpens_Spec_away (D j) (h j)⟩
   -- the product ideal becomes invertible on its blowup, hence so does each factor
   exact isEffectiveCartier_comap_ofIdealTop_of_prod Finset.univ
     (fun j ↦ Ideal.span (insert (b j) (a j : Set A))) _

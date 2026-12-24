@@ -73,9 +73,6 @@ effective descent datum
 * `AlgebraicGeometry.IsAbstractBlowupSquare.exists_restrict_comap`: the restriction over an open
   of the base of an abstract blowup square with exceptional divisor `V(J)` is an abstract blowup
   square with exceptional divisor cut out by the restriction of `J`.
-* `AlgebraicGeometry.Scheme.Modules.exists_mem_pullback_perfection_iso_free_of_isBasis`: a finite
-  locally free module on the perfection of `Z` is free over the preimage of a member of any
-  basis of opens of `S`, for `j : Z ⟶ S` inducing the topology of `Z`.
 * `exists_opens_essImage_toDescentData_pullFunctor_obj_of_isAbstractBlowupSquare`, in the
   namespace `AlgebraicGeometry.QCQSCharPScheme`: the local effectivity of descent data near the
   centre.
@@ -124,35 +121,6 @@ theorem exists_restrict_comap (h : IsAbstractBlowupSquare J.subschemeι q f i) (
   · exact hZ.lift_snd _ _ _
 
 end IsAbstractBlowupSquare
-
-/-! ### Trivializing a module on the perfection over a member of a basis -/
-
-/-- Let `Z` be a scheme over `𝔽_p`, `j : Z ⟶ S` a morphism that induces the topology of `Z`, for
-instance a closed immersion, and `B` a basis of opens of `S`, for instance the affine opens. For
-every point `z` of `Z`, a given finite locally free module on the perfection of `Z` is free of
-finite rank on the perfection of the open subscheme `j⁻¹(V)` of `Z`, for some member `V` of `B`
-containing `j z`. -/
-theorem Scheme.Modules.exists_mem_pullback_perfection_iso_free_of_isBasis {Z S : Scheme.{u}}
-    (j : Z ⟶ S) (hj : IsInducing j) {B : Set S.Opens} (hB : TopologicalSpace.Opens.IsBasis B)
-    (p : ℕ) [Fact p.Prime] (hZ : (p : Γ(Z, ⊤)) = 0) {N : (Z.perfection p hZ).Modules}
-    (hN : isFiniteLocallyFree (Z.perfection p hZ) N) (z : Z) :
-    ∃ V ∈ B, j z ∈ V ∧ ∃ I : Type u, Finite I ∧
-      Nonempty ((pullback ((j ⁻¹ᵁ V).ι.perfection p
-        (natCast_eq_zero_of_hom (j ⁻¹ᵁ V).ι hZ) hZ)).obj N ≅ SheafOfModules.free I) := by
-  obtain ⟨z, rfl⟩ := (Z.fromPerfection p hZ).surjective z
-  obtain ⟨W, hzW, I, hI, ⟨e⟩⟩ := (isFiniteLocallyFree_iff_forall_exists_iso_free N).mp hN z
-  -- The preimages of the members of `B` form a basis of the perfection of `Z`.
-  have hind : IsInducing (Z.fromPerfection p hZ ≫ j) :=
-    hj.comp (IsUniversalHomeomorphism.isHomeomorph (Z.fromPerfection p hZ)).isInducing
-  obtain ⟨_, ⟨_, ⟨V, hV, rfl⟩, rfl⟩, hzV, hVW⟩ :=
-    (hind.isTopologicalBasis hB).exists_subset_of_mem_open hzW W.isOpen
-  refine ⟨V, hV, hzV, I, hI, nonempty_pullback_iso_free_of_range_subset
-    (((restrictFunctorIsoPullback W.ι).app N).symm ≪≫ e) _ ?_⟩
-  rintro _ ⟨y, rfl⟩
-  -- The perfection of the inclusion of `j⁻¹(V)` lies over that inclusion.
-  refine hVW ((Hom.mem_preimage (f := Z.fromPerfection p hZ) (U := j ⁻¹ᵁ V)).2 ?_)
-  rw [← Hom.comp_apply, Hom.perfection_fromPerfection, Hom.comp_apply]
-  exact Subtype.property _
 
 namespace QCQSCharPScheme
 
@@ -539,8 +507,8 @@ theorem exists_opens_essImage_toDescentData_pullFunctor_obj_of_isAbstractBlowupS
   have := h.isClosedImmersion
   -- The object of `D` over `Z` is free over an affine open `V` of `S` containing `j z`.
   obtain ⟨V, hV, hzV, I, hI, ⟨e⟩⟩ :=
-    Scheme.Modules.exists_mem_pullback_perfection_iso_free_of_isBasis j.hom
-      j.hom.isClosedEmbedding.isInducing S.obj.isBasis_affineOpens p Z.natCast_eq_zero
+    Scheme.Modules.exists_mem_pullback_perfection_iso_free_of_isBasis p Z.natCast_eq_zero j.hom
+      j.hom.isClosedEmbedding.isInducing S.obj.isBasis_affineOpens
       ((vectPseudofunctorEquiv _).functor.obj (D.obj right)).property z
   obtain ⟨U, θ, hU, hθr, hθl⟩ := exists_hom_pullFunctor_obj_of_iso_free hJ hA h D hV
     ((toModulesMapIso (restrictι j V (IsAffineOpen.isCompact hV))).app (D.obj right) ≪≫ e)

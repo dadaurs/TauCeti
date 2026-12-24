@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.Power
 public import TauCeti.AlgebraicGeometry.VectorBundle.IsoLocus
 public import TauCeti.AlgebraicGeometry.VectorBundle.LimitObject
 public import TauCeti.AlgebraicGeometry.VectorBundle.Perfection
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Free
 
 /-!
 # Trivializing a vector bundle near an ample divisor after a Frobenius twist
@@ -92,24 +93,24 @@ variable {X Y Z : Scheme.{u}} {I : Type u} [Finite I]
 /-! ### Pulling back morphisms out of free sheaves -/
 
 /-- The identification `g^* 𝒪_X^I ≅ 𝒪_Y^I` of the pullback of a free sheaf, as an isomorphism of
-modules on the source. It is Mathlib's `SheafOfModules.pullbackObjFreeIso`. -/
+modules on the source. It is Mathlib's `SheafOfModules.pullbackObjFreeIso`, whose composites are
+formed in `SheafOfModules` and are not reducibly composites in `Y.Modules`. Giving it this type
+lets `rw` and `simp` find the composites below. -/
 def pullbackObjFreeIso (g : Y ⟶ X) (I : Type u) [Finite I] :
     (pullback g).obj (free X I).obj ≅ (free Y I).obj :=
   SheafOfModules.pullbackObjFreeIso g.toRingCatSheafHom I
 
-/-- The identification `g^* 𝒪_X^I ≅ 𝒪_Y^I` is Mathlib's `SheafOfModules.pullbackObjFreeIso`. -/
-lemma pullbackObjFreeIso_eq (g : Y ⟶ X) (I : Type u) [Finite I] :
-    pullbackObjFreeIso g I = SheafOfModules.pullbackObjFreeIso g.toRingCatSheafHom I :=
-  (rfl)
-
-/-- The basis section `ιFree i` of the free sheaf `𝒪_X^I`, as a morphism of modules on `X`. -/
+/-- The basis section `ιFree i` of the free sheaf `𝒪_X^I`, as a morphism of modules on `X`. The
+type is given for the same reason as in `pullbackObjFreeIso`. -/
 private def freeι (X : Scheme.{u}) (i : I) : 𝟙_ X.Modules ⟶ (free X I).obj :=
   SheafOfModules.ιFree i
 
+/-- `free_obj_hom_ext` in terms of `freeι`. -/
 private lemma freeι_hom_ext {M : X.Modules} {a b : (free X I).obj ⟶ M}
     (h : ∀ i, freeι X i ≫ a = freeι X i ≫ b) : a = b :=
   free_obj_hom_ext h
 
+/-- `ιFree_pullbackObjFreeIso_inv` in terms of `freeι` and `pullbackObjFreeIso`. -/
 private lemma freeι_pullbackObjFreeIso_inv (g : Y ⟶ X) (i : I) :
     freeι Y i ≫ (pullbackObjFreeIso g I).inv =
       (pullbackObjUnitIso g).inv ≫ (pullback g).map (freeι X i) :=
@@ -317,9 +318,8 @@ theorem mem_fiberSubsetOpen_isoLocus_of_isIso_pullback_map (f : X ⟶ S) [Univer
 isomorphism is an isomorphism. -/
 theorem isIso_of_isIso_pullback_map_of_surjective (g : T ⟶ X) [Surjective g]
     [IsIso ((Scheme.Modules.pullback g).map σ)] : IsIso σ := by
-  have := Hom.isIso_pullback_map_of_range_subset_isoLocus σ (𝟙 X) fun x _ ↦
-    range_subset_isoLocus_of_isIso_pullback_map σ g (g.surjective x)
-  exact (NatIso.isIso_map_iff (Scheme.Modules.pullbackId X) σ).mp this
+  refine Hom.isoLocus_eq_top_iff.mp (top_unique fun x _ ↦ ?_)
+  exact range_subset_isoLocus_of_isIso_pullback_map σ g (g.surjective x)
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
 
@@ -397,18 +397,16 @@ theorem exists_forall_pullbackFreeHom_pow_eq (hJ : J.IsEffectiveCartier)
         (free (J ^ n).subscheme I).obj),
       ∃ σ : (free X I).obj ⟶ G.obj,
         pullbackFreeHom (J ^ n).subschemeι σ = τ.inv ∧ (J.support : Set X) ⊆ σ.isoLocus := by
-  obtain ⟨n₀, hn₀⟩ := exists_forall_subsingleton_cohomology_one_tensor_pow f hJ hA
+  obtain ⟨n₀, hn₀⟩ := exists_forall_subsingleton_cohomology_tensor_pow f hJ hA
   refine ⟨max n₀ 1, by simp, fun n hn G I _ τ ↦ ?_⟩
   have hle : J ^ n ≤ J := J.pow_le_self (Nat.one_le_iff_ne_zero.mp ((le_max_right _ _).trans hn))
   -- The restriction of `G` to `V(J)` is free, being the restriction of that to `V(Jⁿ)`.
   have hfree : Nonempty ((FiniteLocallyFreeSheaf.pullback J.subschemeι).obj G ≅
       free J.subscheme I) :=
     ⟨ObjectProperty.isoMk _ (eqToIso (pullback_obj_obj J.subschemeι G) ≪≫
-      (pullbackCongr (inclusion_subschemeι hle)).symm.app G.obj ≪≫
-      ((Scheme.Modules.pullbackComp (inclusion hle) (J ^ n).subschemeι).app G.obj).symm ≪≫
-      (Scheme.Modules.pullback (inclusion hle)).mapIso τ ≪≫ pullbackObjFreeIso (inclusion hle) I)⟩
+      pullbackIsoFreeOfCompEq τ (inclusion_subschemeι hle))⟩
   obtain ⟨σ, hσ⟩ := (J ^ n).exists_pullbackFreeHom_subschemeι_eq G
-    (hn₀ n ((le_max_left _ _).trans hn) G I hfree) τ.inv
+    (hn₀ n ((le_max_left _ _).trans hn) G I hfree 1 Nat.one_pos) τ.inv
   have : IsIso ((Scheme.Modules.pullback (J ^ n).subschemeι).map σ) :=
     (isIso_pullbackFreeHom_iff _ σ).mp (hσ ▸ inferInstance)
   refine ⟨σ, hσ, ?_⟩

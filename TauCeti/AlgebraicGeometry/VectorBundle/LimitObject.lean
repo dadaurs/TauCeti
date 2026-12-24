@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.VectorBundle.Limit
 import TauCeti.AlgebraicGeometry.Sites.Fpqc
+import TauCeti.AlgebraicGeometry.VectorBundle.LocalTrivialization
 import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 import TauCeti.CategoryTheory.Sites.Descent.CofilteredLimit
 
@@ -48,8 +49,6 @@ locally free modules at the stages and at the limit.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.exists_isAffineOpen_mem_pullback_iso_free`: every point has
-  an affine open neighbourhood on which a finite locally free module is free of finite rank.
 * `CategoryTheory.Limits.IsLimit.exists_map_eq_of_vectPseudofunctor` and
   `CategoryTheory.Limits.IsLimit.exists_pullHom_eq_of_vectPseudofunctor`: morphisms of finite
   locally free modules over the limit come from a stage, uniquely up to passing to a later
@@ -154,29 +153,6 @@ private lemma exists_lift_of_inf_le {X Y : Scheme.{u}} {W U₁ U₂ U₃ : X.Ope
   · rw [← e₂, ← hφ, Category.assoc, Scheme.homOfLE_homOfLE]
 
 end AlgebraicGeometry.Scheme
-
-namespace AlgebraicGeometry.Scheme.Modules
-
-/-- Every point of a scheme has an affine open neighbourhood over which a given finite locally
-free module is free of finite rank. -/
-theorem exists_isAffineOpen_mem_pullback_iso_free {X : Scheme.{u}} {M : X.Modules}
-    (hM : isFiniteLocallyFree X M) (x : X) :
-    ∃ U : X.Opens, IsAffineOpen U ∧ x ∈ U ∧ ∃ n : Type u, Finite n ∧
-      Nonempty ((pullback U.ι).obj M ≅ SheafOfModules.free n) := by
-  obtain ⟨𝒰, h𝒰⟩ := (isFiniteLocallyFree_iff_exists_openCover M).mp hM
-  obtain ⟨y, hy⟩ := 𝒰.covers x
-  obtain ⟨n, hn, ⟨e⟩⟩ := h𝒰 (𝒰.idx x)
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUle⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-    (show x ∈ (𝒰.f (𝒰.idx x)).opensRange from ⟨y, hy⟩) (𝒰.f (𝒰.idx x)).opensRange.isOpen
-  let U : X.Opens := U
-  let g : (U : Scheme) ⟶ 𝒰.X (𝒰.idx x) :=
-    IsOpenImmersion.lift (𝒰.f (𝒰.idx x)) U.ι (by simpa using hUle)
-  have hg : g ≫ 𝒰.f (𝒰.idx x) = U.ι := IsOpenImmersion.lift_fac _ _ _
-  exact ⟨U, hU, hxU, n, hn, ⟨(pullbackCongr hg).symm.app M ≪≫
-    ((pullbackComp g (𝒰.f (𝒰.idx x))).app M).symm ≪≫ (pullback g).mapIso e ≪≫
-    SheafOfModules.pullbackObjFreeIso g.toRingCatSheafHom n⟩⟩
-
-end AlgebraicGeometry.Scheme.Modules
 
 namespace CategoryTheory.Limits.IsLimit
 

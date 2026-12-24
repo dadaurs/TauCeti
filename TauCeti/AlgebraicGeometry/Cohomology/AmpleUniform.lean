@@ -41,9 +41,7 @@ so that `H^q(X, G ⊗ Jⁿ⁺¹) = 0` implies `H^q(X, G ⊗ Jⁿ) = 0` as soon a
 * `AlgebraicGeometry.Scheme.IdealSheafData.subsingleton_cohomology_tensor_pow_of_succ`: the
   descending step;
 * `AlgebraicGeometry.Scheme.IdealSheafData.exists_forall_subsingleton_cohomology_tensor_pow`:
-  uniform Serre vanishing in all positive degrees, and
-  `AlgebraicGeometry.Scheme.IdealSheafData.exists_forall_subsingleton_cohomology_one_tensor_pow`,
-  its case of first cohomology.
+  uniform Serre vanishing in all positive degrees.
 -/
 
 public section
@@ -201,19 +199,5 @@ theorem exists_forall_subsingleton_cohomology_tensor_pow (hJ : J.IsEffectiveCart
     (fun m _ hm ↦ subsingleton_cohomology_tensor_pow_of_succ G I e hJ m q
       (hn₀ m (hn.trans hm) q hq))
     (le_max_left n N) (hN (max n N) (le_max_right n N) q hq)
-
-include f in
-/-- **Uniform Serre vanishing for first cohomology.** Let `X` be proper over a Noetherian ring and
-`J` an effective Cartier ideal sheaf on `X` whose class is ample (the ideal sheaf `J = 𝒪(-D)`
-itself, not `𝒪(D)`), with `D = V(J)`. There is `n₀` such that `H¹(X, G ⊗ Jⁿ) = 0` for all
-`n ≥ n₀` and all vector bundles `G` on `X` whose restriction to `D` is free. -/
-theorem exists_forall_subsingleton_cohomology_one_tensor_pow (hJ : J.IsEffectiveCartier)
-    (hA : (LineBundleClass.mk hJ.toInvertibleSheaf).IsAmple) :
-    ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ (G : FiniteLocallyFreeSheaf X) (I : Type u) [Finite I],
-      Nonempty ((FiniteLocallyFreeSheaf.pullback J.subschemeι).obj G ≅
-        FiniteLocallyFreeSheaf.free J.subscheme I) →
-      Subsingleton (Cohomology (G.obj ⊗ (J ^ n).sheaf) 1) := by
-  obtain ⟨n₀, hn₀⟩ := exists_forall_subsingleton_cohomology_tensor_pow f hJ hA
-  exact ⟨n₀, fun n hn G I _ hG ↦ hn₀ n hn G I hG 1 Nat.one_pos⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData

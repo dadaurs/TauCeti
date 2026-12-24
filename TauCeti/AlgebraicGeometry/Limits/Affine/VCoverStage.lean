@@ -667,7 +667,8 @@ private theorem exists_stage_forall_hasValuativeLift_of_isNoetherianRing {R S : 
       by_contra hc
       exact hnot ⟨fun a ↦ by rw [comap_comap]; exact vle_one_comap_ofValuationRing _ a,
         fun h hmem ↦ hc ⟨h, hmem⟩⟩
-    rwa [comap_comap, comap_comap, ← RingHom.comp_assoc s, TauCeti.DirectedSystem.ringHom_comp] at hmem
+    rwa [comap_comap, comap_comap, ← RingHom.comp_assoc s,
+      TauCeti.DirectedSystem.ringHom_comp] at hmem
 
 include hφt hcover hker in
 /-- **A finitely presented v-cover of a directed colimit descends to a stage**, lifting form.

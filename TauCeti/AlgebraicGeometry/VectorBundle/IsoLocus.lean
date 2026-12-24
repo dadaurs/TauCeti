@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import TauCeti.AlgebraicGeometry.VectorBundle.Free.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
+import TauCeti.AlgebraicGeometry.VectorBundle.LocalTrivialization
 
 /-!
 # The isomorphism locus of a map of finite locally free sheaves
@@ -40,15 +41,15 @@ of that point (`FiniteLocallyFreeSheaf.exists_opens_isIso_pullback_ι_map`).
   modules;
 * `AlgebraicGeometry.Scheme.Modules.Hom.isIso_pullback_map_of_range_subset_isoLocus`: pullbacks
   along morphisms landing in the isomorphism locus are isomorphisms;
+* `AlgebraicGeometry.Scheme.Modules.Hom.isoLocus_eq_top_iff`: the isomorphism locus of `σ` is `X`
+  if and only if `σ` is an isomorphism;
 * `FiniteLocallyFreeSheaf.freeMatrixHom_bijective`: every morphism of finite free sheaves is the
   morphism of a unique matrix;
 * `FiniteLocallyFreeSheaf.isIso_freeMatrixHom_iff_isUnit_det`: the morphism of a square matrix is
   an isomorphism if and only if the determinant of the matrix is a unit;
 * `FiniteLocallyFreeSheaf.isIso_pullback_map_iff_range_subset_isoLocus`: a pullback of a morphism
   `σ` of finite locally free sheaves is an isomorphism if and only if the morphism pulled back
-  along lands in the isomorphism locus of `σ`;
-* `FiniteLocallyFreeSheaf.exists_opens_forall_isIso_pullback_map_iff`: the existence of an open
-  subset with this property.
+  along lands in the isomorphism locus of `σ`.
 -/
 
 public section
@@ -117,6 +118,13 @@ theorem le_isoLocus_iff {σ : M ⟶ N} {U : X.Opens} :
     U ≤ σ.isoLocus ↔ IsIso ((pullback U.ι).map σ) :=
   ⟨fun h ↦ isIso_pullback_map_of_range_subset_isoLocus σ _ (U.range_ι.subset.trans h),
     fun h ↦ le_sSup h⟩
+
+/-- The isomorphism locus of `σ` is the whole scheme if and only if `σ` is an isomorphism. -/
+@[simp]
+theorem isoLocus_eq_top_iff {σ : M ⟶ N} : σ.isoLocus = ⊤ ↔ IsIso σ := by
+  refine ⟨fun h ↦ ?_, fun _ ↦ top_le_iff.mp (le_isoLocus_iff.mpr inferInstance)⟩
+  have := isIso_pullback_map_of_range_subset_isoLocus σ (𝟙 X) (h ▸ Set.subset_univ _)
+  exact (NatIso.isIso_map_iff (pullbackId X) σ).mp this
 
 end Hom
 
@@ -217,21 +225,13 @@ theorem exists_opens_iso_free_and_iso_free (E F : FiniteLocallyFreeSheaf X) (x :
     ∃ U : X.Opens, x ∈ U ∧ ∃ (I J : Type u) (_ : Finite I) (_ : Finite J),
       Nonempty ((Scheme.Modules.pullback U.ι).obj E.obj ≅ (free U I).obj) ∧
         Nonempty ((Scheme.Modules.pullback U.ι).obj F.obj ≅ (free U J).obj) := by
-  obtain ⟨U₁, hx₁, I, hI, ⟨e₁⟩⟩ :=
-    (isFiniteLocallyFree_iff_forall_exists_iso_free E.obj).mp E.property x
-  obtain ⟨U₂, hx₂, J, hJ, ⟨e₂⟩⟩ :=
-    (isFiniteLocallyFree_iff_forall_exists_iso_free F.obj).mp F.property x
-  -- A trivialization over an open `U` restricts to a trivialization over a smaller open `V`.
-  have key {U V : X.Opens} (h : V ≤ U) (M : X.Modules) (K : Type u)
-      (e : M.restrict U.ι ≅ SheafOfModules.free K) :
-      Nonempty ((Scheme.Modules.pullback V.ι).obj M ≅ SheafOfModules.free K) :=
-    ⟨(pullbackCongr (X.homOfLE_ι h).symm).app M ≪≫
-      ((pullbackComp (X.homOfLE h) U.ι).app M).symm ≪≫
-      (Scheme.Modules.pullback (X.homOfLE h)).mapIso
-        (((restrictFunctorIsoPullback U.ι).app M).symm ≪≫ e) ≪≫
-      SheafOfModules.pullbackObjFreeIso (X.homOfLE h).toRingCatSheafHom K⟩
-  exact ⟨U₁ ⊓ U₂, ⟨hx₁, hx₂⟩, I, J, hI, hJ, key inf_le_left E.obj I e₁,
-    key inf_le_right F.obj J e₂⟩
+  obtain ⟨U₁, -, hx₁, I, hI, ⟨e₁⟩⟩ := exists_isAffineOpen_mem_pullback_iso_free E.property x
+  obtain ⟨U₂, -, hx₂, J, hJ, ⟨e₂⟩⟩ := exists_isAffineOpen_mem_pullback_iso_free F.property x
+  exact ⟨U₁ ⊓ U₂, ⟨hx₁, hx₂⟩, I, J, hI, hJ,
+    nonempty_pullback_iso_free_of_range_subset e₁ _
+      ((Scheme.Opens.range_ι _).trans_subset inf_le_left),
+    nonempty_pullback_iso_free_of_range_subset e₂ _
+      ((Scheme.Opens.range_ι _).trans_subset inf_le_right)⟩
 
 variable {T : Scheme.{u}}
 
@@ -294,14 +294,6 @@ theorem isIso_pullback_map_iff_range_subset_isoLocus (g : T ⟶ X) :
     IsIso ((Scheme.Modules.pullback g).map σ) ↔ Set.range g ⊆ σ.isoLocus :=
   ⟨fun _ ↦ range_subset_isoLocus_of_isIso_pullback_map σ g,
     Hom.isIso_pullback_map_of_range_subset_isoLocus σ g⟩
-
-/-- For a morphism `σ` of finite locally free sheaves on `X` there is an open subset `W` of `X`
-such that the pullback of `σ` along `g : T ⟶ X` is an isomorphism exactly when `g` lands in
-`W`. -/
-theorem exists_opens_forall_isIso_pullback_map_iff :
-    ∃ W : X.Opens, ∀ (T : Scheme.{u}) (g : T ⟶ X),
-      IsIso ((Scheme.Modules.pullback g).map σ) ↔ Set.range g ⊆ W :=
-  ⟨σ.isoLocus, fun _ g ↦ isIso_pullback_map_iff_range_subset_isoLocus σ g⟩
 
 end IsoLocus
 
