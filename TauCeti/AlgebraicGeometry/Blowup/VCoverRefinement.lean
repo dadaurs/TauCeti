@@ -137,6 +137,32 @@ theorem Scheme.exists_isAffine_flat_comp_eq_of_isAffineHom {X S T : Scheme.{u}}
     z, by rw [Scheme.Hom.comp_apply, hz]; rfl⟩
   rw [Category.assoc, pullback.condition]
 
+/-- Let `C` be a faithfully flat algebra of finite presentation over an `A`-algebra `D`, which
+receives the `A`-algebra `B`, and let `U` be an open subset of a scheme `Y` over `Spec A`, with a
+morphism `U ⟶ Spec D` over `Spec A`. Every point of `U` is in the image of a flat morphism
+`w : W ⟶ Y` locally of finite presentation from an affine scheme `W`, such that `W` maps to
+`Spec B` over `Spec A`. -/
+private lemma exists_isAffine_flat_comp_SpecMap_eq {A B C D : Type u} [CommRing A] [CommRing B]
+    [CommRing C] [CommRing D] [Algebra A B] [Algebra A D] [Algebra D C]
+    [Module.FaithfullyFlat D C] [Algebra.FinitePresentation D C] (f : B →+* C)
+    (hf : f.comp (algebraMap A B) = (algebraMap D C).comp (algebraMap A D)) {Y : Scheme.{u}}
+    (π : Y ⟶ Spec (.of A)) {U : Y.Opens} (g : U.toScheme ⟶ Spec (.of D))
+    (hg : g ≫ Spec.map (CommRingCat.ofHom (algebraMap A D)) = U.ι ≫ π) {y : Y} (hy : y ∈ U) :
+    ∃ (W : Scheme.{u}) (w : W ⟶ Y) (q : W ⟶ Spec (.of B)), IsAffine W ∧ Flat w ∧
+      LocallyOfFinitePresentation w ∧
+      q ≫ Spec.map (CommRingCat.ofHom (algebraMap A B)) = w ≫ π ∧ y ∈ Set.range w := by
+  obtain ⟨_, _⟩ := (flat_and_surjective_SpecMap_iff (CommRingCat.ofHom (algebraMap D C))).2
+    (RingHom.faithfullyFlat_algebraMap_iff.2 inferInstance)
+  have : LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap D C))) :=
+    (LocallyOfFinitePresentation.SpecMap_iff _).2
+      (RingHom.finitePresentation_algebraMap.2 inferInstance)
+  obtain ⟨W, w, q, hW, _, _, hc, z, hz⟩ := Scheme.exists_isAffine_flat_comp_eq_of_isAffineHom g
+    (Spec.map (CommRingCat.ofHom (algebraMap D C))) ⟨y, hy⟩
+  refine ⟨W, w ≫ U.ι, q ≫ Spec.map (CommRingCat.ofHom f), hW, inferInstance, inferInstance,
+    ?_, z, by rw [Scheme.Hom.comp_apply, hz]; rfl⟩
+  rw [Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hf, CommRingCat.ofHom_comp,
+    Spec.map_comp, ← Category.assoc, ← hc, Category.assoc, hg, Category.assoc]
+
 open Scheme IdealSheafData in
 /-- **Refinement of a finite type v-cover after one blowup.** Let `A` be a domain and `A → B` a
 v-cover of finite type. Then there are a nonzero finitely generated ideal `I` of `A` and a
@@ -178,22 +204,10 @@ theorem exists_blowup_flat_refinement_of_isVCover {A B : Type u} [CommRing A]
       y ∈ Set.range w := by
     obtain ⟨j, hj⟩ := Opens.mem_iSup.1 (hU ▸ Opens.mem_top y)
     obtain ⟨f, hf⟩ := hfB j
-    obtain ⟨_, _⟩ := (flat_and_surjective_SpecMap_iff
-      (CommRingCat.ofHom (algebraMap (D j) (C j)))).2
-      (RingHom.faithfullyFlat_algebraMap_iff.2 (hff j))
-    have : LocallyOfFinitePresentation
-        (Spec.map (CommRingCat.ofHom (algebraMap (D j) (C j)))) :=
-      (LocallyOfFinitePresentation.SpecMap_iff _).2
-        (RingHom.finitePresentation_algebraMap.2 (hfp j))
-    obtain ⟨W, w, q, hW, _, _, hc, z, hz⟩ :=
-      Scheme.exists_isAffine_flat_comp_eq_of_isAffineHom
-        (g j ≫ Spec.map (CommRingCat.ofHom (algebraMap (D j) (Localization.Away (1 : D j)))))
-        (Spec.map (CommRingCat.ofHom (algebraMap (D j) (C j)))) ⟨y, hj⟩
-    refine ⟨W, w ≫ (U j).ι, q ≫ Spec.map (CommRingCat.ofHom f), hW, inferInstance, inferInstance,
-      ?_, z, by rw [Scheme.Hom.comp_apply, hz]; rfl⟩
-    rw [Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hf, CommRingCat.ofHom_comp,
-      Spec.map_comp, ← Category.assoc, ← hc, Category.assoc, Category.assoc, Category.assoc,
-      ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq, hg j]
+    refine exists_isAffine_flat_comp_SpecMap_eq f hf _
+      (g j ≫ Spec.map (CommRingCat.ofHom (algebraMap (D j) (Localization.Away (1 : D j))))) ?_ hj
+    rw [Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq,
+      hg j]
   choose W w q hW hwf hwp hq hyw using key
   -- these images are open, and finitely many of them cover the blowup
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun y ↦ Set.range (w y))
