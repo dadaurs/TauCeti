@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import Mathlib.RingTheory.DualNumber
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic

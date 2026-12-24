@@ -78,11 +78,10 @@ private lemma map_compIso_inv_comp_compIso_hom_comp {B₀ : Type*} [Category* B�
       (P.compIso g h gh hgh ((P.map f.toLoc).toFunctor.obj M)).inv ≫
         (P.compIso f gh t hft M).inv ≫ (P.compIso ab d t hdt M).hom := by
   have hfgt : fg ≫ h = t := by rw [← hfg, Category.assoc, hgh, hft]
-  have haeh : a ≫ eh = t := by rw [← heh, reassoc_of% hae, hfgt]
   -- Associativity for the three paths `f, g, h`, `a, e, h` and `a, b, d` from `S₀` to `X₂`.
-  have h₁ := P.map_compIso_inv_comp_compIso_inv f g h fg gh t hfg hgh hfgt hft M
-  have h₂ := P.compIso_hom_comp_map_compIso_hom a e h fg eh t hae heh hfgt haeh M
-  have h₃ := P.compIso_hom_comp_map_compIso_hom a b d ab eh t hab hbd hdt haeh M
+  have h₁ := P.map_compIso_inv_comp_compIso_inv f g h fg gh t hfg hgh hfgt M
+  have h₂ := P.compIso_hom_comp_map_compIso_hom a e h fg eh t hae heh hfgt M
+  have h₃ := P.compIso_hom_comp_map_compIso_hom a b d ab eh t hab hbd hdt M
   rw [← reassoc_of% h₁, Functor.map_comp, Category.assoc]
   congr 1
   rw [← cancel_epi (P.compIso fg h t hfgt M).hom, reassoc_of% h₂, Iso.hom_inv_id_assoc,

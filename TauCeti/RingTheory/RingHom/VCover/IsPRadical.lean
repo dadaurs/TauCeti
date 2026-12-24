@@ -7,7 +7,7 @@ module
 
 public import Mathlib.FieldTheory.IsPerfectClosure
 public import TauCeti.RingTheory.RingHom.VCover
-import TauCeti.RingTheory.Perfect.IsPRadical
+import TauCeti.RingTheory.Perfect.IsPRadical.Basic
 
 /-!
 # `p`-radical ring maps are v-covers

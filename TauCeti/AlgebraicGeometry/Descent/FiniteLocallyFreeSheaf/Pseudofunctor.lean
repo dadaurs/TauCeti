@@ -75,17 +75,6 @@ universe u v
 
 section Local
 
-/-- The composite pullback of a module is finite locally free exactly when the iterated
-pullback is. -/
-theorem _root_.AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_pullback_comp_iff
-    {A B C : Scheme.{u}} (M : A.Modules) (f : B ⟶ A) (g : C ⟶ B) :
-    Scheme.Modules.isFiniteLocallyFree C ((Scheme.Modules.pullback (g ≫ f)).obj M) ↔
-      Scheme.Modules.isFiniteLocallyFree C
-        ((Scheme.Modules.pullback g).obj ((Scheme.Modules.pullback f).obj M)) :=
-  ⟨(Scheme.Modules.isFiniteLocallyFree C).prop_of_iso
-      ((Scheme.Modules.pullbackComp g f).app M).symm,
-    (Scheme.Modules.isFiniteLocallyFree C).prop_of_iso ((Scheme.Modules.pullbackComp g f).app M)⟩
-
 /-- The composite pullback of a module is finite locally free if the first pullback is. -/
 theorem _root_.AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_pullback_comp
     {A B C : Scheme.{u}} (M : A.Modules) (f : B ⟶ A) (g : C ⟶ B)

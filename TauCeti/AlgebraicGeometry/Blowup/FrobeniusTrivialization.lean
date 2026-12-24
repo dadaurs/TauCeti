@@ -154,7 +154,7 @@ theorem exists_forall_pullbackFreeHom_iterateFrobenius_eq (hJ : J.IsEffectiveCar
     ∃ n₀ : ℕ, 0 < n₀ ∧ ∀ e : ℕ, n₀ ≤ p ^ e → ∀ (E : FiniteLocallyFreeSheaf X) (I : Type u)
       [Finite I] (φ : (Scheme.Modules.pullback J.subschemeι).obj E.obj ≅ (free J.subscheme I).obj),
       ∃ σ : (free X I).obj ⟶ (Scheme.Modules.pullback (X.iterateFrobenius p hX e)).obj E.obj,
-        pullbackFreeHom J.subschemeι σ ≫ (pullbackCompIsoOfCommSq (commSq_iterateFrobenius
+        pullbackFreeHom J.subschemeι σ ≫ (Modules.pullbackCompIsoOfCommSq (commSq_iterateFrobenius
             J.subschemeι (natCast_eq_zero_of_hom J.subschemeι hX) hX e)).hom.app E.obj =
           pullbackFreeHom (J.subscheme.iterateFrobenius p
             (natCast_eq_zero_of_hom J.subschemeι hX) e) φ.inv ∧
@@ -171,7 +171,7 @@ theorem exists_forall_pullbackFreeHom_iterateFrobenius_eq (hJ : J.IsEffectiveCar
   obtain ⟨σ, hσ, hsupp⟩ := H (p ^ e) he
     ⟨(Scheme.Modules.pullback (X.iterateFrobenius p hX e)).obj E.obj,
       isFiniteLocallyFree_pullback _ E.property⟩ I
-    (asIso (pullbackFreeHom ρ φ.inv ≫ (pullbackCompIsoOfCommSq sq).inv.app E.obj)).symm
+    (asIso (pullbackFreeHom ρ φ.inv ≫ (Modules.pullbackCompIsoOfCommSq sq).inv.app E.obj)).symm
   refine ⟨σ, ?_, hsupp⟩
   exact pullbackFreeHom_comp_pullbackCompIsoOfCommSq_of_comp (inclusion_subschemeι hle)
     (J.inclusion_subschemePowFrobenius hX le_rfl hle) sq _ σ φ.inv (by
@@ -205,7 +205,7 @@ private lemma exists_isIso_fromPerfectionStage_eq [CompactSpace X] [QuasiSeparat
       pullbackFreeHom (D.fromPerfectionStage p hD m) β ≫
           (Scheme.Modules.pullbackComp _ _).hom.app _ ≫ (pullbackCongr hDd).hom.app _ =
         a ≫ (Scheme.Modules.pullback (i.perfection p hD hX)).map θ.inv ≫
-          (pullbackCompIsoOfCommSq
+          (Modules.pullbackCompIsoOfCommSq
             (commSq_perfection_fromPerfectionStage i hD hX l)).hom.app E₀.obj := by
   obtain ⟨l, E₀, ⟨θ⟩⟩ := exists_pullback_fromPerfectionStage_iso E'
   let E₀D : FiniteLocallyFreeSheaf D :=
@@ -213,7 +213,8 @@ private lemma exists_isIso_fromPerfectionStage_eq [CompactSpace X] [QuasiSeparat
   let a' : (free (D.perfection p hD) I).obj ⟶
       (Scheme.Modules.pullback (D.fromPerfectionStage p hD l)).obj E₀D.obj :=
     a ≫ (Scheme.Modules.pullback (i.perfection p hD hX)).map θ.inv ≫
-      (pullbackCompIsoOfCommSq (commSq_perfection_fromPerfectionStage i hD hX l)).hom.app E₀.obj
+      (Modules.pullbackCompIsoOfCommSq
+        (commSq_perfection_fromPerfectionStage i hD hX l)).hom.app E₀.obj
   obtain ⟨k, g, β, hβ⟩ := (D.isLimitPerfectionCone p hD)
     |>.exists_pullbackFreeHom_eq_of_finiteLocallyFree (i := .op ⟨l⟩) E₀D a'
   refine ⟨l, k.unop.down, _, (D.perfectionCone p hD).w g, (X.perfectionCone p hX).w g, E₀, θ, β,
@@ -238,13 +239,14 @@ private lemma pullbackFreeHom_perfection_of_pullbackFreeHom_iterateFrobenius (m 
     (σ : (free X I).obj ⟶ (Scheme.Modules.pullback (X.iterateFrobenius p hX n)).obj M)
     (ψ : (free D I).obj ⟶ (Scheme.Modules.pullback i).obj M)
     (h : pullbackFreeHom i σ ≫
-        (pullbackCompIsoOfCommSq (commSq_iterateFrobenius i hD hX n)).hom.app M =
+        (Modules.pullbackCompIsoOfCommSq (commSq_iterateFrobenius i hD hX n)).hom.app M =
       pullbackFreeHom (D.iterateFrobenius p hD n) ψ) :
     pullbackFreeHom (i.perfection p hD hX)
           (pullbackFreeHom (X.fromPerfectionStage p hX (m + n)) σ ≫
             (Scheme.Modules.pullbackComp _ _).hom.app M ≫
               (pullbackCongr (X.fromPerfectionStage_add_iterateFrobenius p hX m n)).hom.app M) ≫
-        (pullbackCompIsoOfCommSq (commSq_perfection_fromPerfectionStage i hD hX m)).hom.app M =
+        (Modules.pullbackCompIsoOfCommSq
+          (commSq_perfection_fromPerfectionStage i hD hX m)).hom.app M =
       pullbackFreeHom (D.fromPerfectionStage p hD m) ψ := by
   have hDm := D.fromPerfectionStage_add_iterateFrobenius p hD m n
   have h' := pullbackFreeHom_comp_pullbackCompIsoOfCommSq_of_commSq
@@ -287,8 +289,9 @@ theorem exists_pullbackFreeHom_perfection_eq (hJ : J.IsEffectiveCartier)
     ⟨(Scheme.Modules.pullback (X.iterateFrobenius p hX d)).obj E₀.obj,
       isFiniteLocallyFree_pullback _ E₀.property⟩
   let ψ : (free J.subscheme I).obj ⟶ (Scheme.Modules.pullback i).obj E.obj :=
-    β ≫ (pullbackCompIsoOfCommSq (commSq_iterateFrobenius i hD hX d)).inv.app E₀.obj
-  have hψ : ψ ≫ (pullbackCompIsoOfCommSq (commSq_iterateFrobenius i hD hX d)).hom.app E₀.obj =
+    β ≫ (Modules.pullbackCompIsoOfCommSq (commSq_iterateFrobenius i hD hX d)).inv.app E₀.obj
+  have hψ : ψ ≫
+      (Modules.pullbackCompIsoOfCommSq (commSq_iterateFrobenius i hD hX d)).hom.app E₀.obj =
       β := by
     dsimp only [ψ]
     rw [Category.assoc, Iso.inv_hom_id_app]

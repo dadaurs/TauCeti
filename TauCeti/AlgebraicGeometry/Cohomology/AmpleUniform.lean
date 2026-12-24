@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.Ample
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
-public import TauCeti.AlgebraicGeometry.IdealSheaf.TensorSequence
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
 import Mathlib.Algebra.Category.Grp.Zero
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.Free.Tensor
 

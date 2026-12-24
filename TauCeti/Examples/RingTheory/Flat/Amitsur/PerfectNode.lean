@@ -12,6 +12,7 @@ import Mathlib.FieldTheory.IsPerfectClosure
 import Mathlib.RingTheory.Flat.EquationalCriterion
 import TauCeti.RingTheory.Flat.Amitsur.VCover
 import TauCeti.RingTheory.Perfect.Basic
+import TauCeti.RingTheory.Perfect.IsPRadical.Basic
 import TauCeti.RingTheory.Perfect.PerfectClosure
 import TauCeti.RingTheory.Perfect.VCoverDescent
 
