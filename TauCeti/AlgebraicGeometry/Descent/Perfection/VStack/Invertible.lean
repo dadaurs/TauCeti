@@ -46,7 +46,7 @@ All of these are in the namespace `AlgebraicGeometry.QCQSCharPScheme`.
 ## References
 
 * B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*, Invent. Math.
-  209 (2017), Theorem 4.1 (ii), for Witt vectors of length one.
+  209 (2017), Theorem 4.1 (ii), for vector bundles, and for Witt vectors of length one.
 -/
 
 public section

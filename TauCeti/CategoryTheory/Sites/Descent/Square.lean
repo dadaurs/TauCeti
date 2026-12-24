@@ -26,6 +26,10 @@ This file shows that descent data for `{f, j}` are the same as triples, provided
 the transition over `X ×_Y X` is glued, using the prestack condition, from the identity on the
 diagonal and from `φ` followed by its inverse over `Z`.
 
+These are statements about single descent data and triples.
+`TauCeti.CategoryTheory.Sites.Descent.Square.CategoricalPullback` upgrades them to an equivalence
+between the category of descent data for `{f, j}` and the category of triples.
+
 The example to have in mind is an abstract blowup square, where `j` is a closed immersion and
 `f` is proper and an isomorphism away from `Z`.
 

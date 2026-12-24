@@ -74,6 +74,11 @@ and which contains every point whose fibre lies in `D`.
   a free sheaf to the pullback of a vector bundle to a cofiltered limit of schemes comes from a
   stage;
 * the three forms of the trivialization theorem above.
+
+## References
+
+* B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*,
+  Invent. Math. 209 (2017), Section 4, for descent of vector bundles on perfect schemes.
 -/
 
 public section

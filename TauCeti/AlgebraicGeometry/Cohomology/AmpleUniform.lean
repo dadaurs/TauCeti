@@ -41,6 +41,11 @@ so that `H^q(X, G ⊗ Jⁿ⁺¹) = 0` implies `H^q(X, G ⊗ Jⁿ) = 0` as soon a
   descending step;
 * `AlgebraicGeometry.Scheme.IdealSheafData.exists_forall_subsingleton_cohomology_tensor_pow`:
   uniform Serre vanishing in all positive degrees.
+
+## References
+
+* B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*,
+  Invent. Math. 209 (2017), Section 4, for descent of vector bundles on perfect schemes.
 -/
 
 public section
