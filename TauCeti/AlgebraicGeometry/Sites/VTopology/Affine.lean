@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.CategoryTheory.Sites.Descent.IsStack
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 
 import Mathlib.CategoryTheory.Sites.Descent.Precoverage
 import TauCeti.CategoryTheory.Sites.Descent.IsPrestack

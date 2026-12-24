@@ -119,8 +119,8 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 
 [snapshot]: https://github.com/dadaurs/TauCeti/commit/10d5b1ae831c367ffbb60d9bf000e048ec7c813b
 [uh]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/UniversalHomeomorphism.lean
-[flat]: ../TauCeti/AlgebraicGeometry/Descent/PerfectionFppf.lean
-[square]: ../TauCeti/CategoryTheory/Sites/Descent/Square.lean
+[flat]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Fppf.lean
+[square]: ../TauCeti/CategoryTheory/Sites/Descent/Square/Basic.lean
 [bundles]: ../TauCeti/AlgebraicGeometry/VectorBundle/Perfection.lean
 [prestack]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Prestack.lean
 [equalizer]: ../TauCeti/RingTheory/Perfect/VCoverDescent.lean
@@ -137,7 +137,7 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [refine]: ../TauCeti/AlgebraicGeometry/Blowup/VCoverRefinement.lean
 [induction]: ../TauCeti/AlgebraicGeometry/Descent/NoetherianInduction.lean
 [stage]: ../TauCeti/AlgebraicGeometry/Limits/Affine/VCoverStage.lean
-[limit]: ../TauCeti/AlgebraicGeometry/Descent/PerfectionLimit.lean
+[limit]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Limit.lean
 [cofiltered]: ../TauCeti/CategoryTheory/Sites/Descent/CofilteredLimit.lean
 [ledger]: https://github.com/dadaurs/TauCeti/blob/3fdb545388af0df8079c90de00139550dc499973/roadmap/PerfectSchemeVDescent/README.md#L579-L894
 [base]: https://github.com/TauCetiProject/TauCetiRoadmap/commit/5006ff29e22442f49d854e50ca3fb4b2616c5bf1

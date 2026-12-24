@@ -8,8 +8,8 @@ module
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import Mathlib.CategoryTheory.Sites.Descent.Precoverage
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
-public import TauCeti.AlgebraicGeometry.Frobenius.PerfectionFlat
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Flat
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
 
 /-!

@@ -12,7 +12,7 @@ public import TauCeti.RingTheory.RingHom.VCover
 import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 import TauCeti.AlgebraicGeometry.Blowup.FractionAlgebra
 import TauCeti.RingTheory.Valuation.FppfModel
-import TauCeti.RingTheory.Valuation.SubringCompact
+import TauCeti.RingTheory.Valuation.ValuationSubring.Compact
 
 /-!
 # Refinement of a finite type v-cover after one blowup

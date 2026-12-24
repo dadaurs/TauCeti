@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 
 /-!
 # The v-topology on perfect quasi-compact quasi-separated schemes

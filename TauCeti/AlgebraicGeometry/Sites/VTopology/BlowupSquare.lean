@@ -6,8 +6,8 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
-public import TauCeti.CategoryTheory.Sites.Descent.Square
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
+public import TauCeti.CategoryTheory.Sites.Descent.Square.Basic
 
 /-!
 # Abstract blowup squares and the v-topology

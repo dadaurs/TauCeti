@@ -7,12 +7,12 @@ module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 public import TauCeti.CategoryTheory.Bicategory.Functor.Core
 public import TauCeti.CategoryTheory.Sites.Descent.Square.CategoricalPullback
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Basic
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Core
-import TauCeti.AlgebraicGeometry.Sites.VTopologyBlowupSquare
+import TauCeti.AlgebraicGeometry.Sites.VTopology.BlowupSquare
 
 /-!
 # Gluing vector bundles on perfections along abstract blowup squares

@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.Pair
 import TauCeti.Algebra.Category.Ring.Pullback
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.ClosedPair

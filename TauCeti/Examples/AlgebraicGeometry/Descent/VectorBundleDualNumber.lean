@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.DualNumber
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 public import TauCeti.CategoryTheory.Bicategory.Functor.Core
 import TauCeti.Algebra.DualNumber.Basic
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Faithful

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Sites.Descent.IsStack
 public import TauCeti.AlgebraicGeometry.LineBundle.PicardGroupoid.Pseudofunctor
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Invertible
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Basic
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Core

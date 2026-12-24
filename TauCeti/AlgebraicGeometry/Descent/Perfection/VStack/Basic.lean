@@ -6,13 +6,13 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
+import TauCeti.AlgebraicGeometry.Descent.Perfection.Limit
 import TauCeti.AlgebraicGeometry.Descent.Perfection.Noetherian
 import TauCeti.AlgebraicGeometry.Descent.Perfection.Prestack
-import TauCeti.AlgebraicGeometry.Descent.PerfectionLimit
 import TauCeti.AlgebraicGeometry.Limits.Affine.CharPSpec
 import TauCeti.AlgebraicGeometry.Limits.Affine.VCover.Presentation
-import TauCeti.AlgebraicGeometry.Sites.VTopologyAffine
+import TauCeti.AlgebraicGeometry.Sites.VTopology.Affine
 
 /-!
 # Vector bundles on perfections form a stack for the v-topology
@@ -28,7 +28,7 @@ datum. No finiteness condition is imposed on the schemes or on the morphisms of 
 beyond those in the definition of `C_p`.
 
 By `AlgebraicGeometry.QCQSCharPScheme.isStack_vTopology_iff` it suffices to treat Zariski
-coverings, which is done in `TauCeti.AlgebraicGeometry.Descent.PerfectionFppf`, and a single
+coverings, which is done in `TauCeti.AlgebraicGeometry.Descent.Perfection.Fppf`, and a single
 morphism `Spec B ⟶ Spec A` of `C_p` induced by a v-cover `A ⟶ B`
 (`AlgebraicGeometry.QCQSCharPScheme.isStackFor_perfection_comp_vectPseudofunctor_of_isVCover`). The
 latter is reduced to v-covers of finite type of Noetherian rings

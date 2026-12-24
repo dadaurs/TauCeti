@@ -8,10 +8,10 @@ module
 public import TauCeti.AlgebraicGeometry.Cohomology.AmpleUniform
 public import TauCeti.AlgebraicGeometry.Fibers.SubsetOpen
 public import TauCeti.AlgebraicGeometry.Frobenius.IdealPower
-public import TauCeti.AlgebraicGeometry.Frobenius.PerfectionLimit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Power
 public import TauCeti.AlgebraicGeometry.VectorBundle.IsoLocus
-public import TauCeti.AlgebraicGeometry.VectorBundle.LimitObject
+public import TauCeti.AlgebraicGeometry.VectorBundle.Limit.Object
 public import TauCeti.AlgebraicGeometry.VectorBundle.Perfection
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Free
 

@@ -6,9 +6,9 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
-public import TauCeti.AlgebraicGeometry.Frobenius.PerfectUniversalHomeomorphism
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.UniversalHomeomorphism
 public import TauCeti.AlgebraicGeometry.Morphisms.Thickening
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
 public import TauCeti.CategoryTheory.Sites.Descent.IsStack
 

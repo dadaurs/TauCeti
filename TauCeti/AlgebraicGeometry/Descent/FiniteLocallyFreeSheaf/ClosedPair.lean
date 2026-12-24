@@ -10,7 +10,7 @@ public import TauCeti.CategoryTheory.Sites.Descent.Pair
 import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 import TauCeti.Algebra.Category.Ring.Pullback
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Patching
-import TauCeti.CategoryTheory.Sites.Descent.Square
+import TauCeti.CategoryTheory.Sites.Descent.Square.Basic
 
 /-!
 # Effective descent of vector bundles along a union of two closed subschemes

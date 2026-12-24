@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Sites.Descent.IsStack
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.Pair
 import Mathlib.CategoryTheory.Sites.Descent.Precoverage
 import TauCeti.AlgebraicGeometry.Blowup.VCoverRefinement

@@ -10,8 +10,8 @@ public import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
 public import TauCeti.RingTheory.Flat.Amitsur.Basic
 public import TauCeti.RingTheory.RingHom.VCover
 
-import TauCeti.AlgebraicGeometry.Frobenius.PerfectUniversalHomeomorphism
-import TauCeti.RingTheory.RingHom.VCoverEqualizer
+import TauCeti.AlgebraicGeometry.Frobenius.Perfect.UniversalHomeomorphism
+import TauCeti.RingTheory.RingHom.VCover.Equalizer
 
 /-!
 # Functions on perfect rings descend along v-covers

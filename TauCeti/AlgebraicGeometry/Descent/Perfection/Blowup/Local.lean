@@ -6,11 +6,11 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Blowup.RelativeFrobeniusTrivialization
+public import TauCeti.AlgebraicGeometry.Descent.Perfection.Fppf
 public import TauCeti.AlgebraicGeometry.Descent.Perfection.Prestack
-public import TauCeti.AlgebraicGeometry.Descent.PerfectionFppf
-public import TauCeti.AlgebraicGeometry.Sites.VTopologyBlowupSquare
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.BlowupSquare
 public import TauCeti.AlgebraicGeometry.VectorBundle.LocalTrivialization
-public import TauCeti.CategoryTheory.Sites.Descent.Square
+public import TauCeti.CategoryTheory.Sites.Descent.Square.Basic
 import TauCeti.CategoryTheory.Sites.Descent.DescentData
 
 /-!

@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
 public import TauCeti.AlgebraicGeometry.Morphisms.VSurjective
-public import TauCeti.RingTheory.Perfect.ColimitFlat
+public import TauCeti.RingTheory.Perfect.Colimit.Flat
 
 /-!
 # The perfection of flat morphisms and of v-surjective families

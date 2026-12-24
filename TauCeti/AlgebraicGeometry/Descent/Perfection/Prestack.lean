@@ -5,15 +5,15 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Descent.PerfectionFppf
+public import TauCeti.AlgebraicGeometry.Descent.Perfection.Fppf
 public import TauCeti.RingTheory.RingHom.VCover
 import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PerfectVCover
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Affine
-import TauCeti.AlgebraicGeometry.Sites.VTopologyAffine
+import TauCeti.AlgebraicGeometry.Sites.VTopology.Affine
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 import TauCeti.CategoryTheory.Sites.Descent.IsoInvariance
 import TauCeti.CategoryTheory.Sites.Descent.StrongTrans
-import TauCeti.RingTheory.Perfect.ColimitFlat
+import TauCeti.RingTheory.Perfect.Colimit.Flat
 
 /-!
 # Morphisms of vector bundles on perfect schemes descend along v-covers
@@ -29,7 +29,7 @@ on the overlaps. This is the descent of morphisms in the v-descent of vector bun
 schemes of Bhatt and Scholze; effectivity of descent data is not treated here.
 
 By `AlgebraicGeometry.QCQSCharPScheme.isPrestack_vTopology_iff` it suffices to treat Zariski
-coverings, which is done in `TauCeti.AlgebraicGeometry.Descent.PerfectionFppf`, and a single
+coverings, which is done in `TauCeti.AlgebraicGeometry.Descent.Perfection.Fppf`, and a single
 morphism `Spec B ⟶ Spec A` of `C_p` induced by a v-cover `φ : A ⟶ B`. The perfection functor
 preserves fibre products and sends `Spec B ⟶ Spec A` to the spectrum of the map
 `A_perf ⟶ B_perf` of colimit perfections

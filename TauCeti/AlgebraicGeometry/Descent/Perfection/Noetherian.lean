@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 import TauCeti.AlgebraicGeometry.Descent.NoetherianInduction
 import TauCeti.AlgebraicGeometry.Descent.Perfection.Blowup.Basic
 import TauCeti.AlgebraicGeometry.Descent.Perfection.ClosedPair

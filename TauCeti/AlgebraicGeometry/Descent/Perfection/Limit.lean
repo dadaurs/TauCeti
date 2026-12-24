@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Cofiltered
-public import TauCeti.AlgebraicGeometry.VectorBundle.LimitObject
+public import TauCeti.AlgebraicGeometry.VectorBundle.Limit.Object
 public import TauCeti.CategoryTheory.Sites.Descent.CofilteredLimit
 public import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
 

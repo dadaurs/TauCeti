@@ -6,8 +6,8 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Basic
-public import TauCeti.AlgebraicGeometry.Frobenius.PerfectionLimit
-public import TauCeti.AlgebraicGeometry.VectorBundle.LimitObject
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.VectorBundle.Limit.Object
 import TauCeti.CategoryTheory.Sites.Descent.DescentData
 import TauCeti.CategoryTheory.Sites.Descent.IsPrestack
 
@@ -29,7 +29,7 @@ existential form, as in `TauCeti.AlgebraicGeometry.VectorBundle.Limit`:
 They follow from the corresponding statements for cofiltered limits of quasi-compact
 quasi-separated schemes with affine transition morphisms
 (`TauCeti.AlgebraicGeometry.VectorBundle.Limit` and
-`TauCeti.AlgebraicGeometry.VectorBundle.LimitObject`), because `X^perf` is the limit of the
+`TauCeti.AlgebraicGeometry.VectorBundle.Limit.Object`), because `X^perf` is the limit of the
 Frobenius tower `⋯ ⟶ X ⟶ X ⟶ X` (`AlgebraicGeometry.Scheme.isLimitPerfectionCone`).
 
 A morphism `b : f^* M ⟶ f^* N` at a stage is pulled back along `g` to a later stage or to the

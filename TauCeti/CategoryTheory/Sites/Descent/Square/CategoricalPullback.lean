@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
-public import TauCeti.CategoryTheory.Sites.Descent.Square
+public import TauCeti.CategoryTheory.Sites.Descent.Square.Basic
 import TauCeti.CategoryTheory.Functor.Basic
 
 /-!
@@ -31,7 +31,7 @@ Suppose that the square is cartesian, that `j` is a monomorphism, that `F` is a 
 category of descent data for the pair `{f, j}` is equivalent to the category of triples, and so
 `F` has effective descent for `{f, j}` if and only if the functor from objects over `Y` to triples
 is an equivalence. This upgrades to categories the statements about single descent data and
-triples of `TauCeti.CategoryTheory.Sites.Descent.Square`.
+triples of `TauCeti.CategoryTheory.Sites.Descent.Square.Basic`.
 
 ## Main definitions
 

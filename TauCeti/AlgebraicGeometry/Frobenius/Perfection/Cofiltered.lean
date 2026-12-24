@@ -7,9 +7,9 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.CategoryTheory.Limits.FullSubcategory
-public import TauCeti.AlgebraicGeometry.Frobenius.PerfectionLimit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
 public import TauCeti.AlgebraicGeometry.Limits.Affine.Transition
-public import TauCeti.AlgebraicGeometry.Sites.VTopology
+public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 
 /-!
 # The perfection commutes with cofiltered limits with affine transition maps
