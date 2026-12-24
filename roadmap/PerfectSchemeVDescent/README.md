@@ -169,10 +169,12 @@ integrality and the field test for universal injectivity. When A is perfect and 
 §0.1 identifies D with A. Tensor the resulting exact sequence with a finite projective
 A-module. Apply it to Hom modules after perfecting an affine cover.
 
-Verify that perfection preserves v-covers and pullbacks, and that a Zariski stack on `C_p`
-is a v-prestack, respectively a v-stack, if it has the corresponding descent property for
-single affine v-covers of affines. Supply the reduction using finite affine refinements and
-disjoint unions. Prove the pullback compatibility of the affine module dictionary.
+Verify that perfection preserves v-covers and pullbacks. For a cover pass each valuation
+ring and its injective local extension to their perfections and use the universal property
+of perfection. Prove that a Zariski stack on `C_p` is a v-prestack, respectively a v-stack,
+if it has the corresponding descent property for single affine v-covers of affines. Supply
+the reduction using finite affine refinements and disjoint unions. Prove the pullback
+compatibility of the affine module dictionary.
 
 *Needs:* §0.1; PrismaticCohomology §2.0a; SchemeAndStackFoundations §§0.24, 1.1; Tau Ceti `RingHom.IsVCover` and `FiniteLocallyFreeSheaf.finiteProjectiveEquiv`.
 
@@ -241,12 +243,13 @@ bundle pulled back from the point. It cannot occur in a gluing triple.
 For a finite type v-cover `A → B` of a Noetherian domain, find a nonzero ideal I and a finite
 fppf covering family of `Bl_I(Spec A)` whose members map to `Spec B` over A. Prove both steps.
 
-- A torsion-free algebra of finite type over a valuation domain is finitely presented
-  [Stacks, Tag 053E]. Given a valuation subring V of `Frac A` containing A, take the image
-  of `B ⊗_A V` in a lifting extension of V. It is flat by torsion-freeness and faithful
-  because the closed point lifts. Descend a flat finitely presented model and the map from
-  B to a finitely generated subalgebra `D ⊆ V` over A. Invert an element of D that is a
-  unit of V to ensure surjectivity, using openness of a flat finitely presented map.
+- A torsion-free algebra of finite type over a valuation domain is finitely presented by
+  LocalFieldsRamificationPartII §1.5a [Stacks, Tag 053E]. Given a valuation subring V of
+  `Frac A` containing A, take the image of `B ⊗_A V` in a lifting extension of V. It is
+  flat by torsion-freeness and faithful because the closed point lifts. Descend a flat
+  finitely presented model and the map from B to a finitely generated subalgebra
+  `D ⊆ V` over A. Invert an element of D that is a unit of V to ensure surjectivity,
+  using openness of a flat finitely presented map.
 - Compactness in the constructible topology gives finitely many such tests on valuation
   subrings, each prescribing finitely many fractions and units. For a presentation
   `Dⱼ = A[aⱼ₁/bⱼ,…,aⱼᵣ/bⱼ]` with unit test `hⱼ`, blow up the product of the nonzero ideals
@@ -255,7 +258,7 @@ fppf covering family of `Bl_I(Spec A)` whose members map to `Spec B` over A. Pro
   of the transformed ideals to see that the selected denominator generates its ideal there.
   Pull the fppf models back along these opens.
 
-*Needs:* PrismaticCohomology §2.0a; SchemeAndStackFoundations §0.9; Tau Ceti `RingHom.IsVCover`, `ValuationSpectrum.compactSpace_patchTopology` and `IdealSheafData.blowup`; Mathlib `ValuationSubring` and `Module.Flat`.
+*Needs:* PrismaticCohomology §2.0a; LocalFieldsRamificationPartII §1.5a; SchemeAndStackFoundations §0.9; Tau Ceti `RingHom.IsVCover`, `ValuationSpectrum.compactSpace_patchTopology` and `IdealSheafData.blowup`; Mathlib `ValuationSubring` and `Module.Flat`.
 
 **Check.** For a faithfully flat finitely presented cover take the unit ideal and the
 original cover. Nonvanishing of I ensures that its centre is a proper closed subset.
@@ -276,10 +279,11 @@ refinement, composition and checking effectivity on base changes used in this in
 
 Separately, for a cofiltered limit of affine arrows with affine transitions, prove that
 effective descent passes to the limit for a prestack continuous on all levels of the Čech
-nerve through the triple product, including the base. Descend the object, the transition
-isomorphism and its inverse, then the cocycle equation to one stage. This uses both
-existence and eventual equality of maps. Prove this continuity for `U ↦ Vect(U_perf)`
-using §1.3 and commutation of perfection with cofiltered limits.
+nerve through the triple product, including the base. Here the prestack is on qcqs schemes
+over an arbitrary base with the v-topology, and the characteristic plays no role. Descend
+the object, the transition isomorphism and its inverse, then the cocycle equation to one
+stage. This uses both existence and eventual equality of maps. Prove this continuity for
+`U ↦ Vect(U_perf)` using §1.3 and commutation of perfection with cofiltered limits.
 
 *Needs:* §§1.2–1.4, 1.8; SchemeAndStackFoundations §§0.9, 0.24; Mathlib `CategoryTheory.Pseudofunctor.DescentData` and `IsNoetherianRing`.
 
@@ -627,26 +631,55 @@ complexes. ([BS17], Corollary 11.28, p. 47.)
 
 For a finitely presented map of Noetherian rings `A → B`, prove that
 `Spec B → Spec A` is an h-cover exactly when the map is descendable.
-Use `descendable_hCover_noetherian` for the forward implication. For the
-converse establish [BHL17], Theorem 1.10 for connective affine spectral
-rings. Quasi-compact opens correspond contravariantly to localizations C
-with `C ⊗ C ≃ C` by multiplication, bounded above in cohomological degrees
-and compact as commutative algebras.
+Use `descendable_hCover_noetherian` for the forward implication.
 
-Prove descent of these localizations along the derived Čech nerve using
-symmetric monoidal module descent. Use the finite descendability index for
-boundedness and the empty-or-contractible mapping spaces out of idempotent
-algebras for compactness under filtered colimits. Deduce surjectivity by
-conservativity on residue fields and the quotient property by descent of
-saturated quasi-compact opens. Repeat after every base change to a discrete
-valuation ring V, using `B ⊗ᴸ_A V` and the spectrum of its degree-zero
-truncation. That spectrum is Noetherian, so every open is quasi-compact.
-Prove the discrete valuation criterion over a Noetherian target
-([Ryd10], Proposition 2.7 and Theorem 2.8) to deduce universal
-subtrusiveness and hence the h-cover property.
-([BS17], Theorem 11.26 and footnote 23, pp. 45–46.)
+For the converse prove the discrete valuation criterion over a Noetherian
+target ([Ryd10], Proposition 2.7 and Theorem 2.8). Let `Spec B → Spec A` be
+of finite type with A Noetherian, and suppose `Spec(B ⊗_A V) → Spec V` is
+submersive for every discrete valuation ring V over A. Then the map is
+universally subtrusive, hence an h-cover when it is finitely presented.
+Over such V the closed fibre is not open, so a point of the generic fibre
+specializes into it. Testing on `κ[[t]]` for each residue field κ of A gives
+surjectivity. For a valuation ring W over A let `A_λ` run over the finitely
+generated A-subalgebras of W. Dominate the local ring of `A_λ` at the centre
+of W by a discrete valuation ring of its fraction field, or use that field
+when the centre is zero. This gives primes `P ⊆ Q` of `B ⊗_A A_λ` over zero
+and the centre. Such pairs form a nonempty closed subset for the
+constructible topology, compatibly in λ. A point of the inverse limit is a
+pair of primes of `B ⊗_A W` over the generic and the closed point. A
+valuation ring of the residue field of P dominating the local ring of
+`(B ⊗_A W)/P` at Q extends W.
 
-*Needs:* EnhancedDerivedSheaves §E2.8; EnhancedDerivedSheaves Layer E5:descent; ArcTopologyAndDescent §§1.3, 1.7.
+Now let `A → B` be descendable and V a discrete valuation ring over A with
+uniformizer π, fraction field F and residue field k. Put `R = B ⊗ᴸ_A V`, a
+commutative algebra in `D(V)` with `H⁰(R) = B ⊗_A V`. It is descendable over
+V by base change. For a quasi-compact open `U = ⋃ D(fᵢ)` of `Spec H⁰(R)` let
+`O_U` be the finite limit of the localizations of R at the products of the
+`fᵢ` over the nonempty sets of indices. Prove that `O_U` is a commutative
+R-algebra with `O_U ⊗_R O_U ≃ O_U` by multiplication, that it depends only
+on U and commutes with base change in R, and that `O_U ⊗_R κ(x)` is nonzero
+exactly for x in U. Mapping spaces out of such idempotent algebras are empty
+or contractible. If U is saturated for `Spec H⁰(R) → Spec V`, its two
+inverse images in `Spec H⁰(R ⊗ᴸ_V R)` coincide. The two pullbacks of `O_U`
+are then equivalent, and this equivalence is a descent datum. By symmetric
+monoidal module descent `O_U` descends to a commutative algebra C in `D(V)`,
+idempotent by conservativity.
+
+Prove that an idempotent commutative algebra C in `D(V)` is 0, F or V. Over
+a field such an algebra is zero or the field. Apply this to `C[1/π]` over F
+and to `C ⊗ᴸ_V k` over k. A complex for which both vanish is zero. Applied
+to C and to the cofibres of `C → C[1/π]` and `V → C`, this settles every
+case except `C[1/π] = 0` with `C ⊗ᴸ_V k = k`. In that case the fibre of
+`V → C` would be F. Every map `F → V` in `D(V)` is zero, since V is
+π-adically separated, and this forces `C[1/π] ≠ 0`. Hence U is empty, the
+generic fibre or the whole spectrum, so it is the inverse image of an open
+subset of `Spec V`. The spectrum of `H⁰(R)` is Noetherian, so every open
+subset is quasi-compact. Surjectivity follows from conservativity on residue
+fields. Therefore `Spec(B ⊗_A V) → Spec V` is submersive. The proof in
+[BS17] applies [BHL17], Theorem 1.10 over A. The classification over V
+replaces it. ([BS17], Theorem 11.26 and footnote 23, pp. 45–46.)
+
+*Needs:* EnhancedDerivedSheaves §§E2.8, E5:abstract.2, E5:abstract.3, E5:abstract.4; EnhancedDerivedSheaves Layer E5:descent; ArcTopologyAndDescent §§1.3, 1.7; IntegralClosureOfIdealsAndReductionsPartII §7.1; Mathlib `LocalSubring.exists_le_valuationSubring` and `IsDiscreteValuationRing`.
 
 **Checks.**
 
@@ -672,17 +705,18 @@ bundle leaves the degree-zero stratum.
 
 ### 4.6 Comparing Witt cohomology on perfect test schemes
 
-For S a Noetherian `𝔽_p`-scheme of finite Krull dimension, compare the two h-sheaves
-`RΓ(X,W𝒪_X)[1/F]` and `RΓ(X,W𝒪_X)[1/p]` on finitely presented S-schemes. Identify the map
-as localization at p using `FV = VF = p`. Show that this identification intertwines
-the two descent maps for each h-cover. Use the uniform coconnectivity bound supplied for the
-Čech terms when commuting p-inversion with totalization. On any perfect affine `Spec A`
+Let S be a Noetherian `𝔽_p`-scheme of finite Krull dimension. By
+CrystallineCohomologyPartII §§1.5 and 1.6 the functors `RΓ(X,W𝒪_X)[1/F]` and
+`RΓ(X,W𝒪_X)[1/p]` are h-sheaves on finitely presented S-schemes, and §0.3 there identifies
+the second with the localization of the first at p. Show that this identification intertwines
+the two descent maps for each h-cover. Here p-inversion commutes with the totalization of
+the Čech terms by EnhancedDerivedSheaves §E5:animation.3. On any perfect affine `Spec A`
 compare the unlocalized Witt sections in §2.2 with Zariski Witt cohomology via reduction
 and the derived inverse limit. Frobenius is already invertible there. Use this comparison
 on perfect affine tests without requiring an arbitrary perfection to be finitely presented
 over S. [BS17, Theorem 11.40 and Proposition 11.41.]
 
-*Needs:* §2.2; CrystallineCohomologyPartII §§0.3–1.6; EnhancedDerivedSheaves §§E5:animation.2, E5:animation.3.
+*Needs:* §2.2; CrystallineCohomologyPartII §§0.3, 1.5, 1.6; EnhancedDerivedSheaves §§E5:animation.2, E5:animation.3.
 
 **Check.** On `Spec 𝔽_p` the comparison is the inclusion `ℤ_p → ℚ_p`. Inverting Frobenius
 alone leaves p a nonunit.
@@ -727,12 +761,12 @@ the comparisons and changes of generality stated in its numbered targets.
 | BS17 | Result | Owner |
 | --- | --- | --- |
 | §§2.1–2.6 | Valuation tests, refinement, inductive level | PrismaticCohomology §2.0a, ArcTopologyAndDescent §1.7, EnhancedDerivedSheaves §E2.8a |
-| §§2.7–2.15 | h-site, blowup criteria, approximation and change of topology | ArcTopologyAndDescent §§1.1, 1.3, 1.4, 1.4a, 1.6, 3.4, 3.4a |
+| §§2.7–2.15 | h-site, blowup criteria, approximation and change of topology | ArcTopologyAndDescent §§1.1, 1.3, 1.4, 1.4a, 1.6, 3.4, 3.4a, with the gluing data of §1.2 and the continuity of §1.9 here |
 | §§3.1–3.15 | Perfection and models, including line bundles | SchemeAndStackFoundations §§0.23–0.26 and GS §0.26. Lemma 3.8 and Proposition 3.12 are §§0.1–0.2 here |
 | §§3.16–3.18 | Tor-independence and base change | EnhancedDerivedSheaves §§E1.6, E1.8 |
 | Theorem 4.1(i), Corollary 4.4 | Acyclicity and descent of maps | §§2.2–2.4 here |
-| Theorem 4.1(ii) | Effective descent | §§2.1, 2.5 here at length one, GS §0.22 for affine Witt bundles, §2.6 here for all perfect schemes |
-| Remark 4.2, Proposition 4.5 | Subcanonicity and transfer | ArcTopologyAndDescent §§1.4, 1.5 |
+| Theorem 4.1(ii) | Effective descent | §§2.1, 2.5 here at length one, with LocalFieldsRamificationPartII §1.5a in the refinement of §1.8. GS §0.22 for affine Witt bundles, §2.6 here for all perfect schemes |
+| Remark 4.2, Proposition 4.5 | Subcanonicity and transfer | ArcTopologyAndDescent §§1.4, 1.5, with perfection of covers in §1.4 here |
 | Lemma 4.6 | Cohomological excision and bundle gluing | §§1.1, 1.2, 2.1a here |
 | §§5.1–5.7 | Graded lines, supported K-theory and determinant | KTheoryLowDegrees §§14.1–14.5, SchemeKTheoryOperations §§3.5, 3.8, 4.11 |
 | §§6.1–6.14 | Connected-fibre descent and valuation reductions | GS §§0.20a, 0.23, EnhancedDerivedSheaves §E1.7. Lemma 6.11 has geometric and supported forms in GS §0.24 and KTheoryLowDegrees §14.6 |
@@ -740,8 +774,8 @@ the comparisons and changes of generality stated in its numbered targets.
 | §8 | Bounded lattices, resolution, determinant and projectivity | GS §§0.16–0.27. The geometric proof in GS §0.27 is independent of Zhu representability in GS §0.19. Comparison is §4.1 here |
 | §9 | Loops, quotient, ind-representability and geometric components | Layer 3 here with GS §§0.16, 0.19, 0.27, 0.31 |
 | §§10.1–10.5 | Normalized determinant, extension and sections | GS §§0.35–0.36 in their coefficient range, §4.2 here for general K, stabilization and positive powers |
-| §§11.1–11.4 | Derived descent | EnhancedDerivedSheaves §§E1.6, E1.8, E2.8 and Layer E5, SchemeKTheoryOperations §§1.7, 4.10–4.11. Corollary 11.28, Theorem 11.26 and bundle comparison are §§4.3–4.5 here |
-| §11.5 | Witt cohomology after inverting F or p | CrystallineCohomologyPartII §§0.3–1.6 and §4.6 here |
+| §§11.1–11.4 | Derived descent | EnhancedDerivedSheaves §§E1.6, E1.8, E2.8 and Layer E5, SchemeKTheoryOperations §§1.7, 4.10–4.11. Corollary 11.28, Theorem 11.26 and bundle comparison are §§4.3–4.5 here. The discrete valuation rings in §4.4 come from IntegralClosureOfIdealsAndReductionsPartII §7.1 |
+| §11.5 | Witt cohomology after inverting F or p | CrystallineCohomologyPartII §§0.3 and 1.1–1.6, and §4.6 here |
 | §12 | Picard groupoids and determinants | StableHomotopyKTheory §§4.1, 4.24, 4.25–4.26, 5.18–5.19, KTheoryLowDegrees §§14.1–14.3 and §4.7 here |
 
 Question 10.6 is an open question in the paper. The statement on sections ends with
@@ -771,7 +805,8 @@ affine approximation with fixed and varying base, and universal subtrusiveness. 
 
 Use §§E1.6–E1.8 for perfect ring and valuation calculations, §§E2.8, E2.8a for h-descent
 and geometric generators, and the descent and animation sections of Layer E5 for enhanced
-module descent and Witt localization.
+module descent and Witt localization. Sections E5:abstract.2–E5:abstract.4 supply commutative
+algebras, their modules and localizations, and the symmetric monoidal derived category of a ring.
 
 ### From SchemeKTheoryOperations
 
@@ -806,14 +841,24 @@ valuation ring and the faithful representation with quasi-affine quotient, §§R
 for parahoric group schemes and finite-level jets, and §§RG2.4.1–RG2.4.2 for the affine Weyl
 group comparison.
 
+### From LocalFieldsRamificationPartII
+
+Section 1.5a supplies finite presentation of torsion-free finite type algebras over a
+valuation ring.
+
+### From IntegralClosureOfIdealsAndReductionsPartII
+
+Section 7.1 supplies discrete valuation rings dominating Noetherian local domains.
+
 ### From VectorBundlesAndIsocrystals
 
 Layer 0 supplies the strict ramified Witt lift for a finite residue field.
 
 ### From CrystallineCohomologyPartII
 
-Sections 0.3–1.6 give the Frobenius localization of Witt cohomology, its excision
-properties and h-descent with Frobenius or p inverted.
+Section 0.3 gives the Frobenius localization of Witt cohomology and its localization at p.
+Sections 1.1–1.4 give fppf descent and excision, and §§1.5–1.6 give h-descent with Frobenius
+or p inverted.
 
 ### From StableHomotopyKTheory
 

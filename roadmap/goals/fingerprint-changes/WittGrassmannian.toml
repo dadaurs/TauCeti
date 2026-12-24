@@ -3,30 +3,46 @@
 # to separately numbered prerequisites without changing their content.
 
 [[section]]
+key = "ArcTopologyAndDescent.Layer1"
+from_fp = "9b707bdcf515"
+to_fp = "63fc622a695f"
+fp_rule = 1
+kind = "strengthened"
+note = "The Dependencies of the layer gain PerfectSchemeVDescent §§1.2 and 1.4, and the layer gains §1.4a."
+
+[[section]]
 key = "ArcTopologyAndDescent.1.4"
 from_fp = "a9d5c84cc509"
-to_fp = "fa819883b6ff"
+to_fp = "c1b7b7f69f17"
 fp_rule = 1
 kind = "strengthened"
 
 [[section]]
 key = "ArcTopologyAndDescent.1.5"
 from_fp = "8fcdb89aaeeb"
-to_fp = "6c32a8372262"
+to_fp = "ec54fa9289b6"
 fp_rule = 1
 kind = "strengthened"
 
 [[section]]
 key = "ArcTopologyAndDescent.1.6"
 from_fp = "b9e7b423c6d3"
-to_fp = "4fb94f8c758f"
+to_fp = "a99bfe3173e3"
 fp_rule = 1
 kind = "strengthened"
 
 [[section]]
+key = "ArcTopologyAndDescent.Layer3"
+from_fp = "a4e359e25a7d"
+to_fp = "3649b3d52bda"
+fp_rule = 1
+kind = "strengthened"
+note = "The Dependencies of the layer gain PerfectSchemeVDescent §1.9, and the layer gains §3.4a."
+
+[[section]]
 key = "ArcTopologyAndDescent.3.4"
 from_fp = "cc864ea308a1"
-to_fp = "39a2f07e68fa"
+to_fp = "fbe1c67bf9fc"
 fp_rule = 1
 kind = "strengthened"
 
@@ -36,6 +52,44 @@ from_fp = "a1025f20c09b"
 to_fp = "c8a148b6f7f4"
 fp_rule = 1
 kind = "strengthened"
+
+[[roadmap]]
+roadmap = "ArcTopologyAndDescent"
+kind = "editorial"
+fp_rule = 1
+sections = 105
+digest = "db5cdba5dfb19f8ebf7ad5e51a8f78f81227414402a127a1a771eee7234a9474"
+
+[[roadmap]]
+roadmap = "CohomologyOfFunctorsOnTestRings"
+kind = "editorial"
+fp_rule = 1
+sections = 4
+digest = "df3152324394e40b3f0315f544045079ab35192145d79b3c7dc1065e4cff7709"
+note = "Citations of scheme v-covers and of their stability under composition and base change follow them from PrismaticCohomology §2.0 to §2.0a, in §§3.3, 8.1 and 8.2, in the Needs of §§8.1 and 8.2 and in the list of results taken from other roadmaps. The v-descent of torsion étale cohomology stays cited from §2.0."
+
+[[roadmap]]
+roadmap = "CrystallineCohomologyPartII"
+kind = "editorial"
+fp_rule = 1
+sections = 29
+digest = "6dc39360b1ae77cb6e02a8886a65fa94ff2921daafe351c762957bc6162cd11e"
+note = "The citation of the finite-presentation refinement of v-covers follows it from PrismaticCohomology §2.0 to §2.0a, in §1.5 and in the Dependencies of Layer 1."
+
+[[roadmap]]
+roadmap = "DiamondsAndVStacksPartII"
+kind = "editorial"
+fp_rule = 1
+sections = 26
+digest = "f8cdabe2593c6077759f18ac19c92c6f0730cc3360ee3bfddeeff075cff0f564"
+note = "Citations of scheme v-covers and of the v-topology on perfect schemes follow them to PrismaticCohomology §2.0a and SchemeKTheoryOperations §4.10a, in D7.6, D7.10, D8.1 to D8.5 and the Dependencies of Layers D7 and D8."
+
+[[section]]
+key = "EnhancedDerivedSheaves.E2.8"
+from_fp = "5bae035ae95a"
+to_fp = "3829649f65ac"
+fp_rule = 1
+kind = "editorial"
 
 [[section]]
 key = "GeometricSatakeAndFusion.0.16"
@@ -93,6 +147,13 @@ to_fp = "a07fb19c1666"
 fp_rule = 1
 kind = "strengthened"
 
+[[roadmap]]
+roadmap = "GeometricSatakeAndFusion"
+kind = "editorial"
+fp_rule = 1
+sections = 10
+digest = "c8166b45f63302712337abe433b50f77761ebcd9511f951fa776673da7af09d0"
+
 [[section]]
 key = "KTheoryLowDegrees.14.4"
 from_fp = "34a96438227c"
@@ -100,26 +161,13 @@ to_fp = "68a31f1de599"
 fp_rule = 1
 kind = "strengthened"
 
-[[roadmap]]
-roadmap = "ArcTopologyAndDescent"
-kind = "editorial"
-fp_rule = 1
-sections = 107
-digest = "c80c439ac5e7a19bbddf3e0d940f3355d1da35bd69e620e6eece559640622197"
-
 [[section]]
-key = "EnhancedDerivedSheaves.E2.8"
-from_fp = "5bae035ae95a"
-to_fp = "3829649f65ac"
+key = "LocalFieldsRamificationPartII.1.5"
+from_fp = "3425811a2bd7"
+to_fp = "c6bef19b7617"
 fp_rule = 1
 kind = "editorial"
-
-[[roadmap]]
-roadmap = "GeometricSatakeAndFusion"
-kind = "editorial"
-fp_rule = 1
-sections = 10
-digest = "c8166b45f63302712337abe433b50f77761ebcd9511f951fa776673da7af09d0"
+note = "Adds a pointer to the new §1.5a. The statements and their routes are unchanged."
 
 [[section]]
 key = "PrismaticCohomology.2.0"
@@ -131,6 +179,6 @@ kind = "editorial"
 [[section]]
 key = "SchemeKTheoryOperations.4.10"
 from_fp = "3630d0cce9e5"
-to_fp = "951701901d67"
+to_fp = "84ba555c41ec"
 fp_rule = 1
 kind = "editorial"

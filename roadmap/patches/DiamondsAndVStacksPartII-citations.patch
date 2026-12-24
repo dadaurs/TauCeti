@@ -1,0 +1,116 @@
+diff --git a/TauCetiRoadmap/DiamondsAndVStacksPartII/README.md b/TauCetiRoadmap/DiamondsAndVStacksPartII/README.md
+index 660b699..0486c1a 100644
+--- a/TauCetiRoadmap/DiamondsAndVStacksPartII/README.md
++++ b/TauCetiRoadmap/DiamondsAndVStacksPartII/README.md
+@@ -230,7 +230,7 @@ For example, the identity of a perfect affine scheme is a v-cover and its ⋄ is
+ - For a perfect rank-one valuation ring V with fraction field K and residue field κ, Spec(K × κ) → Spec V is surjective on ordinary points but not a v-cover: no extension of V lifts the full generic-to-closed specialization into either component. The discrete adic spectrum map is therefore not surjective.
+ - The identity and a proper surjection are v-covers; the generic-point inclusion into the perfect affine line omits every closed point and fails both cover tests.
+ 
+-*Needs:* D7.8, D7.9, PrismaticCohomology §2.0, SchemeKTheoryOperations §4.10, ArcTopologyAndDescent §1.7, DiamondsAndVStacks D4.8, DiamondsAndVStacks D5.12, D7.4.
++*Needs:* D7.8, D7.9, PrismaticCohomology §2.0a, SchemeKTheoryOperations §4.10a, ArcTopologyAndDescent §1.7, DiamondsAndVStacks D4.8, DiamondsAndVStacks D5.12, D7.4.
+ 
+ (GLE, §3.1, Definition 3.4, Lemma 3.5, Lemma 3.6 and Proposition 3.7, pp. 22–23.)
+ 
+@@ -246,7 +246,7 @@ For example, for X = Spec 𝔽_p[`t^(1/p^∞)`], the endomorphisms of the v-shea
+ 
+ Applications include SW20 proof of Proposition 18.4.1: recovers (𝔛_red)^perf from the closed complement of the analytic locus.
+ 
+-*Needs:* D7.4, D7.5, D7.10, DiamondsAndVStacks D6.8, DiamondsAndVStacks D1.4, ArcTopologyAndDescent §1.5, ArcTopologyAndDescent §1.7, ArcTopologyAndDescent §3.10, ArcTopologyAndDescent §7.8, PrismaticCohomology §2.0, Mathlib `AlgebraicGeometry.Scheme.Pullback.exists_preimage_pullback`.
++*Needs:* D7.4, D7.5, D7.10, DiamondsAndVStacks D6.8, DiamondsAndVStacks D1.4, ArcTopologyAndDescent §1.5, ArcTopologyAndDescent §1.7, ArcTopologyAndDescent §3.10, ArcTopologyAndDescent §7.8, PrismaticCohomology §§2.0, 2.0a, Mathlib `AlgebraicGeometry.Scheme.Pullback.exists_preimage_pullback`.
+ 
+ (SW20, Lecture 18, §18.3, Proposition 18.3.1 and proof, pp. 163–166; GLE, §3.2, Proposition 3.16(1), p. 25.)
+ 
+@@ -272,7 +272,7 @@ For the cuspidal cubic, t ↦ (t²,t³) has residue extension degree one and giv
+ 
+ ### Dependencies
+ 
+-AdicSpacesPartII R0.13, R0.21, R0.22, R1.7; ArcTopologyAndDescent §§1.5–1.7, 3.10, 7.8; PrismaticCohomology §2.0; SchemeKTheoryOperations §4.10; DiamondsAndVStacks D0–D6; PerfectoidSpaces P2; SchemeAndStackFoundations §§0.23–0.24.
++AdicSpacesPartII R0.13, R0.21, R0.22, R1.7; ArcTopologyAndDescent §§1.5–1.7, 3.10, 7.8; PrismaticCohomology §§2.0 and 2.0a; SchemeKTheoryOperations §4.10a; DiamondsAndVStacks D0–D6; PerfectoidSpaces P2; SchemeAndStackFoundations §§0.23–0.24.
+ 
+ ## Layer D8: Scheme-theoretic v-sheaves and the reduction functor
+ 
+@@ -284,7 +284,7 @@ Small scheme-theoretic v-sheaves form the category SchPerf~, and each of them ha
+ 
+ **Construction.** For a cutoff cardinal κ let PCAlg^op_κ be the category of perfect affine 𝔽_p-schemes whose underlying space and ring of global sections have cardinality at most κ, with the v-topology (a small family is a cover when a finite subfamily is universally subtrusive), and SchPerf~_κ its topos. For κ < λ the inverse-image (extension) functor induced by inclusion of sites gives fully faithful embeddings SchPerf~_κ → SchPerf~_λ; the category SchPerf~ of small scheme-theoretic v-sheaves is the filtered union over all cutoff cardinals. Representable functors of perfect schemes are objects; the topology is subcanonical.
+ 
+-Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10, whose covers are the v-covers of PrismaticCohomology §2.0, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
++Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10a, whose covers are the v-covers of PrismaticCohomology §2.0a, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
+ 
+ *Proof sketch.* Given S → T with T κ-small, there are S → T′ → T with T′ κ-small and S → T′ a v-cover (Gleason Lemma 3.10). Hence every v-cover S′ → S of perfect affine schemes is a cofiltered inverse limit of v-covers between κ-small perfect affine schemes; equivalently, its map of coordinate rings is a filtered colimit of maps of κ-small rings, and evaluating a presheaf on it is a filtered colimit of its values on the κ-small covers. Hence the inverse-image extension from the κ-small to the λ-small topos is fully faithful (Gleason Proposition 3.9), and the colimit over cutoff cardinals exists as in DiamondsAndVStacks D0.23. Subcanonicity: ArcTopologyAndDescent §1.5 gives it for qcqs perfect schemes, and the descent of the underlying map with gluing over affine opens in the proof of D7.6 extends it to every perfect scheme.
+ 
+@@ -305,14 +305,14 @@ For example, a perfect scheme represents an object of SchPerf~.
+ 
+ Applications include Gleason Definition 3.12: target category of the reduction functor; AGLR Definition 2.19: X^red is a small v-sheaf on perfect k-schemes; GLX §3.4: the reduction of an integral shtuka moduli space is a perfect scheme in this category.
+ 
+-*Needs:* SchemeKTheoryOperations §4.10, PrismaticCohomology §2.0, ArcTopologyAndDescent §1.5, ArcTopologyAndDescent §1.6, D7.6, DiamondsAndVStacks D0.23, DiamondsAndVStacks D2.3, Mathlib `PerfectRing`.
++*Needs:* SchemeKTheoryOperations §4.10a, PrismaticCohomology §2.0a, ArcTopologyAndDescent §1.5, ArcTopologyAndDescent §1.6, D7.6, DiamondsAndVStacks D0.23, DiamondsAndVStacks D2.3, Mathlib `PerfectRing`.
+ 
+ (GLE, §3.1, the paragraph after Remark 3.8, Lemma 3.10, Proposition 3.9 and the definition of SchPerf~, pp. 23–24.)
+ 
+ **D8.2 The underlying space of a scheme-theoretic v-sheaf.**
+ **Construction.** For S ∈ SchPerf~, |S| is the set of equivalence classes of maps Spec k → S from perfect fields, two maps being equivalent if they are dominated by a common perfect field. Choosing a surjection X = ⨿ S_i → S from perfect affine schemes and a surjection Y → X ×_S X of the same kind, |S| = |X|/|Y| with the quotient topology, independent of choices; maps of scheme-theoretic v-sheaves induce continuous maps, and for S representable by a perfect scheme |S| is its Zariski space.
+ 
+-Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10, whose covers are the v-covers of PrismaticCohomology §2.0, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
++Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10a, whose covers are the v-covers of PrismaticCohomology §2.0a, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
+ 
+ *Proof sketch.* Existence of the presentations: smallness (Gleason Proposition 3.14(1)). Independence of choices and functoriality as for small v-sheaves (DiamondsAndVStacks D4.5 and D4.8), using that v-covers of perfect schemes are surjective on points and submersive (ArcTopologyAndDescent §1.7).
+ 
+@@ -343,7 +343,7 @@ The functor ⋄ extends from perfect affine schemes to scheme-theoretic v-sheave
+ 
+ **Construction.** The functor S ↦ S^⋄ of D7.4 on perfect affine schemes is continuous for the v-topologies, so it extends uniquely to a colimit-preserving functor ⋄ : SchPerf~ → (small v-sheaves) commuting with finite limits, with (Spec A)^⋄ = Spd(A, A) for A perfect and discrete; the extension is compatible with the passage between cutoff cardinals.
+ 
+-Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10, whose covers are the v-covers of PrismaticCohomology §2.0, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
++Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10a, whose covers are the v-covers of PrismaticCohomology §2.0a, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
+ 
+ *Proof sketch.* Continuity: v-covers of perfect affine schemes go to surjections (D7.10) and ⋄ preserves fibre products (D7.4). The general topos formalism (the morphism-of-topoi formalism of DiamondsAndVStacks D0) extends a continuous finite-limit-preserving functor on the site to the inverse image of a morphism of topoi f_κ : (v-sheaves)_κ → SchPerf~_κ, compatible in κ (Gleason Proposition 3.11).
+ 
+@@ -371,7 +371,7 @@ Applications include Gleason Definition 3.20: the square (F^red)^⋄ → F defin
+ **D8.4 The reduction functor F ↦ F^red.**
+ **Construction.** The reduction functor (−)^red from small v-sheaves to small scheme-theoretic v-sheaves is the right adjoint of ⋄: F^red(Spec R) = Hom(Spec(R)^⋄, F) = F(Spd(R, R)) for R perfect. It preserves limits and smallness, and comes with the counit (F^red)^⋄ → F and the unit S → (S^⋄)^red.
+ 
+-Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10, whose covers are the v-covers of PrismaticCohomology §2.0, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
++Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10a, whose covers are the v-covers of PrismaticCohomology §2.0a, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
+ 
+ *Proof sketch.* Right adjoint of the inverse image of the morphism of topoi of D8.3, assembled over cutoff cardinals; the formula is the adjunction applied to representables (Gleason Remark 3.13). Smallness: the direct image preserves κ-smallness (Gleason Proposition 3.11), so F^red is small.
+ 
+@@ -402,7 +402,7 @@ Applications include Gleason §4: target of the specialization map and of Heuer'
+ **D8.5 Reduced scheme-theoretic v-sheaves and full faithfulness of ⋄.**
+ **Definition.** A small scheme-theoretic v-sheaf S is reduced if the unit S → (S^⋄)^red is an isomorphism. Every perfect scheme is reduced, and ⋄ is fully faithful on reduced objects: Hom(G^⋄, F^⋄) = Hom(G, F) for G arbitrary and F reduced.
+ 
+-Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10, whose covers are the v-covers of PrismaticCohomology §2.0, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
++Scheme-theoretic v-sheaves are sheaves on the category PCAlg^op of perfect affine 𝔽_p-schemes with the v-topology of SchemeKTheoryOperations §4.10a, whose covers are the v-covers of PrismaticCohomology §2.0a, made small through cutoff cardinals as in DiamondsAndVStacks D0.23 and D2.3.
+ 
+ *Proof sketch.* Representables: Theorem 2.32 of Gleason (D7.11) applied to Y = Spec R and X perfect gives (X^⋄)^red = X. Full faithfulness: Hom(G^⋄, F^⋄) = Hom(G, (F^⋄)^red) = Hom(G, F) by adjunction.
+ 
+@@ -568,7 +568,7 @@ Reduction sends Spd ℤ_p to Spec 𝔽_p and Spd ℚ_p to ∅. For Spd(ℤ_p[[T]
+ 
+ ### Dependencies
+ 
+-D7; DiamondsAndVStacks D0–D6; DiamondEtaleCohomology C8.24; ArcTopologyAndDescent §§1.5–1.7; PrismaticCohomology §2.0; SchemeKTheoryOperations §4.10; AdicSpacesPartIII F0.4; Mathlib adjunctions and pullbacks.
++D7; DiamondsAndVStacks D0–D6; DiamondEtaleCohomology C8.24; ArcTopologyAndDescent §§1.5–1.7; PrismaticCohomology §2.0a; SchemeKTheoryOperations §4.10a; AdicSpacesPartIII F0.4; Mathlib adjunctions and pullbacks.
+ 
+ ## Layer D9: Specializing v-sheaves, prekimberlites and formal neighbourhoods
+ 
+@@ -1743,7 +1743,7 @@ The cuspidal normalization, the two formal discs, the discrete four-point olivin
+ 
+ This roadmap owns Layers D7–D11 above. SchemeAndStackFoundations §§4.9–4.10 owns formal functions and the proper-scheme existence and morphism theorems; the corresponding AdicSpacesPartIII F0 interfaces are adapters of those results. DiamondsAndVStacks stops at D6.9: it supplies small v-sheaves and v-stacks, diamonds, underlying spaces and morphism classes (D0–D5), analytic diamondification and its étale comparison (D6.1–D6.5), pre-adic diamondification (D6.6), the integral Galois quotient (D6.7), its point map (D6.8), and seminormal rigid full faithfulness (D6.9). Those constructions are imported without a second definition. D7 adds universal-homeomorphism invariance, through the general residue-field supplier contract, and the full theory for perfect discrete sources, rather than another analytic diamondification.
+ 
+-SchemeAndStackFoundations §§0.14, 0.21, 0.23–0.26 owns henselian pairs, excellence, scheme universal homeomorphisms, perfection and weak normality. Its §0.23a includes arbitrary elementwise nil ideals. Its scheme and formal extensions of mixed-characteristic weak normality and absolute weak normalization are supplier contracts below. PrismaticCohomology §2.0 owns scheme v-covers tested by valuation rings of arbitrary rank, and SchemeKTheoryOperations §4.10 owns the v-topology on qcqs perfect 𝔽_p-schemes. ArcTopologyAndDescent §§1.5–1.7, 3.10 and 7.8 own subcanonicity on qcqs perfect schemes, right cancellation, universal submersiveness and adic detection of v-covers, valuation-product covers and representable descent for perfect schemes. D7.6 extends subcanonicity to arbitrary perfect schemes, and D7.10 owns the comparison with surjectivity of the associated v-sheaves.
++SchemeAndStackFoundations §§0.14, 0.21, 0.23–0.26 owns henselian pairs, excellence, scheme universal homeomorphisms, perfection and weak normality. Its §0.23a includes arbitrary elementwise nil ideals. Its scheme and formal extensions of mixed-characteristic weak normality and absolute weak normalization are supplier contracts below. PrismaticCohomology §2.0a owns scheme v-covers tested by valuation rings of arbitrary rank, and SchemeKTheoryOperations §4.10a owns the v-topology on qcqs perfect 𝔽_p-schemes. ArcTopologyAndDescent §§1.5–1.7, 3.10 and 7.8 own subcanonicity on qcqs perfect schemes, right cancellation, universal submersiveness and adic detection of v-covers, valuation-product covers and representable descent for perfect schemes. D7.6 extends subcanonicity to arbitrary perfect schemes, and D7.10 owns the comparison with surjectivity of the associated v-sheaves.
+ 
+ RigidAnalyticGeometry §8.2 owns classical points of affinoid algebras and their constructible density. AdicSpacesPartII R0 and R1 owns Huber pairs, adic morphisms, finite morphisms, rigid spaces, relative scheme–adic fibre products and rigid–adic comparison. AdicSpacesPartIII F0 and R2 owns formal schemes, completions, generic fibres, classical specialization, classical tubes and the formal-scheme adapters for formal functions and formal GAGA. F0.3 owns the finite-ideal formal-scheme carrier without noetherianity; the contract below requests its reduction interface and the extension of R2.3's comparison to that generality. FiniteFlatGroupsAndIntegralPadicHodgeTheory §R07.2.27 owns the global bounded-function recovery theorem, including restriction compatibility and its corrected de Jong proof route; D10.4 owns only the local connectedness theorem used by D11.15. AdicCoefficientsAndComparisons L1 owns the analytic scheme functor on schemes locally of finite type over O; D10.1 extends its domain to all O-schemes and identifies the restriction with that functor. D10.2 extends the R2.9 comparison from topologically finite type to locally formally finite type by taking the relative generic fibre; it does not identify that fibre with the entire analytic locus. PerfectoidSpaces owns perfectoid spaces, marked untilts, tilting and perfectoid residue fields. DiamondEtaleCohomology C4 supplies partial properness and properness. These notions are not reconstructed here.
+ 
+@@ -1777,11 +1777,11 @@ D0.1 and AdicSpacesPartII R0.19.1–R0.19.3 supply local spectrality, patch topo
+ 
+ ### From TauCetiRoadmap.PrismaticCohomology
+ 
+-§2.0 supplies the v-covers of qcqs schemes: a qcqs map Y → T is a v-cover when every Spec V → T, for V a valuation ring of arbitrary rank, lifts to Y after an injective local extension of valuation rings V → W. It supplies stability of v-covers under composition and base change, their finite-presentation refinement, and the statement that every v-cover is an arc-cover. This is the scheme v-cover of GLE Definition 3.4(1).
++§2.0a supplies the v-covers of qcqs schemes: a qcqs map Y → T is a v-cover when every Spec V → T, for V a valuation ring of arbitrary rank, lifts to Y after an injective local extension of valuation rings V → W. It supplies stability of v-covers under composition and base change and their finite-presentation refinement. §2.0 supplies the statement that every v-cover is an arc-cover. This is the scheme v-cover of GLE Definition 3.4(1).
+ 
+ ### From TauCetiRoadmap.SchemeKTheoryOperations
+ 
+-§4.10 supplies the v-topology on qcqs perfect 𝔽_p-schemes, generated by valuation lifting after extension, with its identity, composition, refinement and base-change rules. On perfect affine schemes a small family covers exactly when a finite subfamily has a v-covering disjoint union (GLE Definition 3.4(2)): a covering sieve contains a finite jointly covering family, each member factors through some member of the given family, and the right-cancellation rule of ArcTopologyAndDescent §1.6 passes the cover to that finite subfamily.
++§4.10a supplies the v-topology on qcqs perfect 𝔽_p-schemes, generated by valuation lifting after extension, with its identity, composition, refinement and base-change rules. On perfect affine schemes a small family covers exactly when a finite subfamily has a v-covering disjoint union (GLE Definition 3.4(2)): a covering sieve contains a finite jointly covering family, each member factors through some member of the given family, and the right-cancellation rule of ArcTopologyAndDescent §1.6 passes the cover to that finite subfamily.
+ 
+ ### From TauCetiRoadmap.ArcTopologyAndDescent
+ 

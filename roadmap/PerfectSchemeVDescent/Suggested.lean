@@ -2,6 +2,7 @@ import Mathlib
 import TauCeti.RingTheory.RingHom.VCover
 import TauCeti.RingTheory.Flat.Amitsur.Complex
 import TauCeti.Algebra.Module.ProjectiveLattice
+import TauCeti.RingTheory.WittVector.Units
 
 /-!
 # v-descent on perfect schemes: suggested signatures
@@ -11,9 +12,9 @@ It prototypes the targets that can be stated on existing Mathlib and Tau Ceti ca
 
 * the augmented Amitsur sequence of §2.3 for Witt length one, on `TauCeti.Amitsur.complex` and
   `RingHom.IsVCover`;
-* the unramified loop groups of `GLₙ` of §3.2, on each perfect ring;
-* the pointwise lattice description of §3.3 over a perfect local ring, on
-  `TauCeti.ProjectiveLattice`.
+* the unramified loop groups of `GLₙ` of §3.2, on each ring of characteristic p;
+* the pointwise lattice description of §3.3 over a reduced local ring, on
+  `TauCeti.ProjectiveLattice`. It is proved here from existing Tau Ceti theorems.
 
 Layers 1 and 2 at the level of schemes, the ramified coefficients of Layer 3, and the
 comparisons of Layer 4 use objects that other roadmaps construct (h- and v-sites, Witt schemes,
@@ -60,7 +61,7 @@ end Amitsur
 
 section Loop
 
-variable (p : ℕ) [Fact p.Prime] (n : ℕ) (R : Type u) [CommRing R] [CharP R p] [PerfectRing R p]
+variable (p : ℕ) [Fact p.Prime] (n : ℕ) (R : Type u) [CommRing R] [CharP R p]
 
 /-- The ring `W(R)[1/p]` of README §3.2 for `K = W(k)[1/p]`. -/
 abbrev WittLocalized : Type u :=
@@ -74,19 +75,41 @@ abbrev positiveLoopGL : Type u :=
 abbrev loopGL : Type u :=
   GL (Fin n) (WittLocalized p R)
 
+/-- The Witt vectors of a local ring of characteristic p form a local ring. A Witt vector is a
+unit exactly when its zeroth coordinate is a unit of `R`, by
+`WittVector.isUnit_iff_isUnit_coeff_zero`. -/
+theorem isLocalRing_wittVector [IsLocalRing R] : IsLocalRing (WittVector p R) :=
+  haveI : IsLocalHom (WittVector.constantCoeff : WittVector p R →+* R) :=
+    ⟨fun _ h ↦ WittVector.isUnit_iff_isUnit_coeff_zero.mpr h⟩
+  RingHom.domain_isLocalRing (WittVector.constantCoeff : WittVector p R →+* R)
+
+/-- For a reduced ring of characteristic p the map `W(R) → W(R)[1/p]` is injective, since p is
+a nonzerodivisor of `W(R)` by `WittVector.p_mem_nonZeroDivisors_iff_isReduced`. Reducedness is
+necessary. A perfect ring is reduced (`TauCeti.isReduced_of_perfectRing`). -/
+theorem injective_algebraMap_wittLocalized [IsReduced R] :
+    Function.Injective (algebraMap (WittVector p R) (WittLocalized p R)) :=
+  IsLocalization.injective _ <| Submonoid.powers_le.mpr <|
+    WittVector.p_mem_nonZeroDivisors_iff_isReduced.mpr inferInstance
+
+instance faithfulSMul_wittLocalized [IsReduced R] :
+    FaithfulSMul (WittVector p R) (WittLocalized p R) :=
+  (faithfulSMul_iff_algebraMap_injective _ _).mpr (injective_algebraMap_wittLocalized p R)
+
 /-- Lattices in `W(R)[1/p]ⁿ`, the points of `Gr_{GLₙ}` (README §3.3, GeometricSatakeAndFusion
 §0.16). -/
 abbrev WittLattice : Type u :=
   ProjectiveLattice (WittVector p R) (WittLocalized p R) (Fin n → WittLocalized p R)
 
-/-- README §3.3, pointwise form over a perfect local ring: every lattice is a translate of the
-standard lattice by a linear automorphism of `W(R)[1/p]ⁿ`. Over a general perfect ring this holds
-Zariski-locally on `Spec R`, which is the README statement. -/
-theorem exists_smul_standard_eq [IsLocalRing R] [FaithfulSMul (WittVector p R) (WittLocalized p R)]
-    (Λ : WittLattice p n R) :
-    ∃ g : (Fin n → WittLocalized p R) ≃ₗ[WittLocalized p R] (Fin n → WittLocalized p R),
-      g • ProjectiveLattice.standard (WittVector p R) (WittLocalized p R) (Fin n) = Λ := by
-  sorry
+/-- README §3.3, pointwise form over a reduced local ring, in particular a perfect local ring:
+the loop group acts transitively on lattices. This is
+`TauCeti.ProjectiveLattice.exists_GL_smul_standard_eq` for the local ring `W(R)` and its
+localization at p. Over a general perfect ring it holds Zariski-locally on `Spec R`, which is
+the README statement. -/
+theorem exists_loopGL_smul_standard_eq [IsLocalRing R] [IsReduced R] (Λ : WittLattice p n R) :
+    ∃ g : loopGL p n R,
+      g • ProjectiveLattice.standard (WittVector p R) (WittLocalized p R) (Fin n) = Λ :=
+  haveI := isLocalRing_wittVector p R
+  ProjectiveLattice.exists_GL_smul_standard_eq (Submonoid.powers (p : WittVector p R)) Λ
 
 end Loop
 

@@ -1,0 +1,72 @@
+diff --git a/TauCetiRoadmap/ShortGRH/CohomologyOfFunctorsOnTestRings/README.md b/TauCetiRoadmap/ShortGRH/CohomologyOfFunctorsOnTestRings/README.md
+index 13f58bf..59d5466 100644
+--- a/TauCetiRoadmap/ShortGRH/CohomologyOfFunctorsOnTestRings/README.md
++++ b/TauCetiRoadmap/ShortGRH/CohomologyOfFunctorsOnTestRings/README.md
+@@ -755,7 +755,7 @@ algebraically closed field `k` and every `z ∈ Y(k)`, `U` contains every point
+ `P_i(z) = P_j(z)` implies `P_i(x) = P_j(x)`. Then `U` is dense for `LC_Λ`.
+ 
+ **In standard terms.** An affine morphism `p : X → Y` of quasi-compact quasi-separated schemes that is onto on points
+-with values in valuation rings of algebraically closed fields is a v-cover (PrismaticCohomology §2.0), and through
++with values in valuation rings of algebraically closed fields is a v-cover (PrismaticCohomology §2.0a), and through
+ 8.2, (b) for its functors of points and torsion `Λ` makes its Čech complex compute the étale cohomology of `Y`
+ (1.1 (b), 2.3 (a)): the v-descent of torsion étale cohomology of PrismaticCohomology §2.0, for such covers.
+ 
+@@ -1659,7 +1659,7 @@ to a section over `Spec A`. (b) A section over `Spec A` of the target of an epim
+ positive degrees. (c) The sections of a constant sheaf over a scheme are the locally constant functions on it. (d) For
+ `Z = Spec R`, ArcTopologyAndDescent §3.10 gives a v-cover `R → ∏_i V_i` by aic valuation domains, and the product is a
+ test ring (1.2 (a), (b)); for `Z` quasi-compact quasi-separated, compose with a finite affine open cover, v-covers
+-being stable under composition (PrismaticCohomology §2.0), and take the product of the finitely many test rings.
++being stable under composition (PrismaticCohomology §2.0a), and take the product of the finitely many test rings.
+ 
+ Let `A` be a test ring.
+ (a) Every étale surjective morphism `U → Spec A` has a section.
+@@ -1668,12 +1668,13 @@ every such sheaf `F` and every `n > 0`.
+ (c) For an abelian group `Λ`, the sections over `Spec A` of the constant sheaf `Λ` form the group `LC_Λ(A)` of 1.3. So
+ the étale cohomology of `Spec A` with coefficients `Λ` is `LC_Λ(A)` in degree `0` and vanishes in positive degrees,
+ naturally in `A` and `Λ`.
+-(d) Every quasi-compact quasi-separated scheme `Z` has a v-cover `Spec B → Z` (PrismaticCohomology §2.0) with `B` a
++(d) Every quasi-compact quasi-separated scheme `Z` has a v-cover `Spec B → Z` (PrismaticCohomology §2.0a) with `B` a
+ test ring.
+ 
+-*Needs:* 1.2, 1.3; ArcTopologyAndDescent §3.10 (Aic valuations detect v-descent); PrismaticCohomology §2.0 (Arc
+-descent for the comparisons); SchemeAndStackFoundations §0.9 (Limits of schemes, Noetherian approximation and
+-spreading out), §0.14 (Henselian pairs: characterisations, permanence, finite étale algebras, Elkik).
++*Needs:* 1.2, 1.3; ArcTopologyAndDescent §3.10 (Aic valuations detect v-descent); PrismaticCohomology §2.0a (v-covers
++of schemes and their finite-presentation refinement); SchemeAndStackFoundations §0.9 (Limits of schemes, Noetherian
++approximation and spreading out), §0.14 (Henselian pairs: characterisations, permanence, finite étale algebras,
++Elkik).
+ 
+ ### 8.2 Cohomology on test rings and étale cohomology
+ 
+@@ -1698,7 +1699,7 @@ are disjoint unions of the functors of points of the fibre products `Spec B_0 ×
+ `F_ét`: write `U_i → Z` for the members of the family and `U_{i_0…i_m}` for their fibre products over `Z`, which are
+ quasi-compact and quasi-separated because `Z` is quasi-separated. One member `U_0 = Spec B_0 → Z` is a v-cover
+ (8.1 (d)), and so is its base change `U_0 ×_Z W → W` along every morphism `W → Z` of quasi-compact quasi-separated
+-schemes (PrismaticCohomology §2.0); along each of these morphisms `F_ét` has Čech descent, torsion étale cohomology
++schemes (PrismaticCohomology §2.0a); along each of these morphisms `F_ét` has Čech descent, torsion étale cohomology
+ having arc-descent, hence v-descent (PrismaticCohomology §2.0, which states descent for one cover of quasi-compact
+ quasi-separated schemes at a time). Descent along the whole family follows formally. Let `P_n` be the `(n + 1)`-fold
+ fibre power of `U_0` over `Z`, and `C^{m,n} := ∏_{i_0, …, i_m} F_ét(U_{i_0…i_m} ×_Z P_n)`, a bicosimplicial object.
+@@ -1734,8 +1735,9 @@ the base change `Y_B` and the locus `Y_{I=0}` of 1.3 are the functors of points
+ `X ×_R Spec(R/(I))`, and the cohomology on tests over an `R`-algebra `A` of the functor of points of `X` on
+ `A`-algebras is that of `h_{X ×_R Spec A}` (2.3 (d); this is 5.6 (a)).
+ 
+-*Needs:* 1.1, 1.3, 2.3, 2.6, 8.1; PrismaticCohomology §2.0 (Arc descent for the comparisons);
+-EtaleCohomologyFoundations §F.1 (Derived sheaves and coherent diagrams).
++*Needs:* 1.1, 1.3, 2.3, 2.6, 8.1; PrismaticCohomology §2.0 (Arc descent for the comparisons), §2.0a (v-covers of
++schemes and their finite-presentation refinement); EtaleCohomologyFoundations §F.1 (Derived sheaves and coherent
++diagrams).
+ 
+ ### 8.3 `ℓ`-adic cohomology on test rings and `ℓ`-adic étale cohomology
+ 
+@@ -2112,8 +2114,8 @@ and Dolbeault cohomology), §2.5 (Holomorphic-form sheaves and the Dolbeault the
+   PadicComparisonForFunctorCohomology §6.3.
+ - Absolutely integrally closed rings: the definition, fields, quotients and localisations (used in 1.2, 4.2):
+   ArcTopologyAndDescent §0.1.
+-- v-covers, their stability under composition and base change, and arc-descent, hence v-descent, of torsion étale
+-  cohomology (used in 8.1, 8.2): PrismaticCohomology §2.0.
++- v-covers and their stability under composition and base change (used in 8.1, 8.2): PrismaticCohomology §2.0a.
++- Arc-descent, hence v-descent, of torsion étale cohomology (used in 8.2): PrismaticCohomology §2.0.
+ - v-covers of a ring by products of aic valuation domains (used in 8.1): ArcTopologyAndDescent §3.10.
+ - Lifting along henselian pairs, spreading out over limits, étale coordinates of smooth morphisms, the vanishing of
+   quasi-coherent cohomology on affine schemes with flat base change, continuity of étale cohomology along limits and

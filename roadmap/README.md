@@ -3,8 +3,10 @@
 Start with the [mathematical roadmap](PerfectSchemeVDescent/README.md). Its
 [ownership table](PerfectSchemeVDescent/README.md#scope-and-ownership) locates the results of
 [BS17](https://arxiv.org/abs/1507.06490v3) across the contributing roadmaps.
-[Suggested.lean](PerfectSchemeVDescent/Suggested.lean) gives four example signatures.
-Each `sorry` marks an open proof.
+[Suggested.lean](PerfectSchemeVDescent/Suggested.lean) gives three example signatures for
+§2.3. Each `sorry` marks an open proof. Its loop group section has no `sorry`. It proves
+the pointwise lattice statement of §3.3 from Tau Ceti's
+`ProjectiveLattice.exists_GL_smul_standard_eq`.
 
 This directory travels with `bs17/vdescent-sync` so the proof and its plan can be read
 together. The roadmap package is destined for
@@ -37,21 +39,22 @@ as hypotheses. Check the hypotheses against §1.9 when assembling §2.1.
 | --- | --- |
 | §§0.1, 1.5 | [Universal homeomorphisms][uh], [flat covers][flat] |
 | §§1.2–1.3 | [Descent data for a square][square], [bundles on perfections][bundles] |
-| §1.4 | [Prestack on perfections][prestack], [affine equalizer][equalizer] |
-| §§1.6–1.7 | [Extending a frame after Frobenius pullback][frame] |
+| §1.4 | [v-prestack on perfections][prestack], [affine equalizer][equalizer] |
+| §§1.6–1.7 | [Extending a frame after Frobenius pullback][frame], [local effectivity for a blowup square][local] |
 | §§1.8–1.9 | [Valuation refinement][refine], [conditional induction theorem][induction] |
-| §2.1 | [Passing a v-cover to a finite stage][stage], [abstract continuity][cofiltered], [bundles on a limit come from a stage][limit] |
+| §2.1 | [Passing a v-cover to a finite stage][stage], [abstract continuity][cofiltered], [continuity for bundles on perfections][limit] |
 
-The continuity theorem of §1.9 for `U ↦ Vect(U_perf)` is not in the snapshot.
-`PerfectionLimit.lean` proves that objects come from a stage. Its module docstring
-also lists theorems on maps and on effective descent that the file does not contain.
+At the snapshot the v-prestack theorem of §1.4, the continuity theorem of §1.9 for
+`U ↦ Vect(U_perf)` and the local form of §1.7 are proved. The induction theorem still
+takes the closed pairs of §1.5 and the blowup pairs of §1.7 as hypotheses.
 
 The affine equalizer and the Amitsur complex put the coefficient module on opposite
 sides of the tensor product. Use tensor symmetry when comparing the augmentations.
 To check the proposed signatures, run `lake env lean roadmap/PerfectSchemeVDescent/Suggested.lean`
-in a built Tau Ceti checkout. Inspect `#check @exact_augmentation_of_isVCover` in the
-file's namespace. The type must retain p, primality, characteristic p and perfectness of
-both rings.
+in a built Tau Ceti checkout. The file imports `TauCeti.RingTheory.WittVector.Units` and
+`TauCeti.Algebra.Module.ProjectiveLattice`, which must be built. Inspect
+`#check @exact_augmentation_of_isVCover` in the file's namespace. The type must retain p,
+primality, characteristic p and perfectness of both rings.
 
 For the Prisms étale comparison, §2.3 gives the localized length-one complex with ordinary
 tensor products. The hypothesis `HasRemainingTiltDescent` on `work/etale-comparison`
@@ -63,16 +66,20 @@ The proof obligations live in the numbered sections of the mathematical roadmap.
 
 ## Transferring the package
 
-Apply all six [patches](patches/) together. PrismaticCohomology, SchemeKTheoryOperations
+Apply all eleven [patches](patches/) together. PrismaticCohomology, SchemeKTheoryOperations
 and EnhancedDerivedSheaves separate out the classical site definitions. ArcTopologyAndDescent
-adds the classical comparison and the varying-base argument. GeometricSatakeAndFusion
-separates the fibre criterion and makes the internal dependencies readable by the generator.
-KTheoryLowDegrees uses §2.5 for line bundles.
+adds the classical comparison and the varying-base argument, and cites §§1.2, 1.4 and 1.9
+of the new roadmap. GeometricSatakeAndFusion separates the fibre criterion and makes the
+internal dependencies readable by the generator. KTheoryLowDegrees uses §2.5 for line
+bundles. LocalFieldsRamificationPartII gains §1.5a on finite presentation over valuation
+rings. In CrystallineCohomologyPartII, DiamondsAndVStacksPartII,
+EtaleDualityAndPerverseSheavesPartII and ShortGRH/CohomologyOfFunctorsOnTestRings the
+citations follow the separated sections.
 
-The patch base is [`c41578b`][base]. The same six supplier READMEs occur at
-[`1203429`][tools], whose scripts support the [fingerprint record][fp]. That record
-distinguishes changed proof obligations from edits to references and section boundaries.
-Recheck it against the intended base if the suppliers have changed.
+The patch base is the official `main` at [`5006ff2`][base], whose scripts support the
+[fingerprint record][fp]. That record distinguishes changed proof obligations from edits
+to references and section boundaries. Recheck it against the intended base if the
+suppliers have changed.
 
 In a clean TauCetiRoadmap checkout with those scripts, set `pkg` to the absolute path
 of this directory. The umbrella [source](umbrellas/WittGrassmannian.toml) contains only
@@ -98,15 +105,17 @@ python3 "$pkg"/check_coverage.py umbrellas/WittGrassmannian-targets.md
 
 A pull request that adds a file under `umbrellas/` is checked against both generators
 at its head commit. The supplier patches add EnhancedDerivedSheaves §E2.8a to the GRH
-goal. Commit the two WittGrassmannian files together with the regenerated
-`umbrellas/GRH.toml`, `umbrellas/GRH-targets.md` and `goals/GRH-items.md`, and
-regenerate all five after each rebase.
+goal and change the fingerprint of CohomologyOfFunctorsOnTestRings §3.3 there. Commit the
+two WittGrassmannian files together with the regenerated `umbrellas/GRH.toml`,
+`umbrellas/GRH-targets.md` and `goals/GRH-items.md`, and regenerate all five after each
+rebase.
 
 [The coverage check](check_coverage.py) compares the generated IDs with the ownership
-table and tests the two independent proof paths above. A missing section can otherwise
+table and tests the two independent proof paths above. It also tests that §2.1 does not
+wait for LocalFieldsRamificationPartII §1.5. A missing section can otherwise
 go unnoticed when an internal link renders correctly on GitHub but the generator skips it.
 
-[snapshot]: https://github.com/dadaurs/TauCeti/commit/3fdb545388af0df8079c90de00139550dc499973
+[snapshot]: https://github.com/dadaurs/TauCeti/commit/6b748b9b6d287cf7b8939ab8f344432cd2a3dd20
 [uh]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/UniversalHomeomorphism.lean
 [flat]: ../TauCeti/AlgebraicGeometry/Descent/PerfectionFppf.lean
 [square]: ../TauCeti/CategoryTheory/Sites/Descent/Square.lean
@@ -114,12 +123,12 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [prestack]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Prestack.lean
 [equalizer]: ../TauCeti/RingTheory/Perfect/VCoverDescent.lean
 [frame]: ../TauCeti/AlgebraicGeometry/Blowup/RelativeFrobeniusTrivialization.lean
+[local]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Blowup/Local.lean
 [refine]: ../TauCeti/AlgebraicGeometry/Blowup/VCoverRefinement.lean
 [induction]: ../TauCeti/AlgebraicGeometry/Descent/NoetherianInduction.lean
 [stage]: ../TauCeti/AlgebraicGeometry/Limits/Affine/VCoverStage.lean
 [limit]: ../TauCeti/AlgebraicGeometry/Descent/PerfectionLimit.lean
 [cofiltered]: ../TauCeti/CategoryTheory/Sites/Descent/CofilteredLimit.lean
 [ledger]: https://github.com/dadaurs/TauCeti/blob/3fdb545388af0df8079c90de00139550dc499973/roadmap/PerfectSchemeVDescent/README.md#L579-L894
-[base]: https://github.com/dadaurs/TauCetiRoadmap/commit/c41578b4ba04eb4bfda4ccfa8f4f630a70ab2c74
-[tools]: https://github.com/dadaurs/TauCetiRoadmap/commit/1203429d1c28e4a8e9dd9f19dce716ec2888ddef
+[base]: https://github.com/TauCetiProject/TauCetiRoadmap/commit/5006ff29e22442f49d854e50ca3fb4b2616c5bf1
 [fp]: goals/fingerprint-changes/WittGrassmannian.toml
