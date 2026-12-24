@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
+public import TauCeti.AlgebraicGeometry.VectorBundle.Free.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.Limit
 import TauCeti.AlgebraicGeometry.Sites.Fpqc
 import TauCeti.AlgebraicGeometry.VectorBundle.LocalTrivialization
@@ -60,6 +61,8 @@ locally free modules at the stages and at the limit.
   `CategoryTheory.Limits.IsLimit.exists_pullback_obj_iso_of_finiteLocallyFree`: every finite
   locally free module on the limit is the pullback of a finite locally free module on some
   stage, in terms of the pseudofunctor and of sheaves.
+* `CategoryTheory.Limits.IsLimit.exists_pullbackFreeHom_eq_of_finiteLocallyFree`: a morphism from
+  a free sheaf to the pullback of a finite locally free sheaf to the limit comes from a stage.
 
 ## References
 
@@ -446,5 +449,30 @@ theorem exists_pullback_obj_iso_of_finiteLocallyFree [∀ i, QuasiSeparatedSpace
     hc.exists_iso_map_obj_of_vectPseudofunctor ((vectPseudofunctorEquiv c.pt).inverse.obj E)
   exact ⟨i, ⟨N.obj.obj, N.property⟩,
     ⟨(ObjectProperty.ι _).mapIso ((vectPseudofunctorEquiv _).functor.mapIso e.symm)⟩⟩
+
+open FiniteLocallyFreeSheaf in
+/-- A morphism from a free sheaf on a cofiltered limit of quasi-compact quasi-separated schemes
+with affine transitions to the pullback of a finite locally free sheaf on a stage is the pullback
+of a morphism out of the free sheaf on a later stage. -/
+theorem exists_pullbackFreeHom_eq_of_finiteLocallyFree [∀ i, QuasiSeparatedSpace (D.obj i)]
+    (hc : IsLimit c) {i : I} (E : FiniteLocallyFreeSheaf (D.obj i)) {n : Type u} [Finite n]
+    (a : (free c.pt n).obj ⟶ (PB (c.π.app i)).obj E.obj) :
+    ∃ (j : I) (f : j ⟶ i) (β : (free (D.obj j) n).obj ⟶ (PB (D.map f)).obj E.obj),
+      pullbackFreeHom (c.π.app j) β ≫
+        (Scheme.Modules.pullbackComp (c.π.app j) (D.map f)).hom.app E.obj ≫
+          (pullbackCongr (c.w f)).hom.app E.obj = a := by
+  obtain ⟨j, f, b, hb⟩ := hc.exists_pullback_map_eq_of_finiteLocallyFree (free (D.obj i) n) E
+    ((Scheme.Modules.pullbackObjFreeIso (c.π.app i) n).hom ≫ a)
+  refine ⟨j, f, (Scheme.Modules.pullbackObjFreeIso (D.map f) n).inv ≫ b, ?_⟩
+  have hb' : (PB (c.π.app j)).map b ≫
+      (Scheme.Modules.pullbackComp (c.π.app j) (D.map f)).hom.app E.obj ≫
+        (pullbackCongr (c.w f)).hom.app E.obj =
+      (Scheme.Modules.pullbackComp (c.π.app j) (D.map f)).hom.app (free (D.obj i) n).obj ≫
+        (pullbackCongr (c.w f)).hom.app (free (D.obj i) n).obj ≫
+          (Scheme.Modules.pullbackObjFreeIso (c.π.app i) n).hom ≫ a := by
+    rw [← hb]
+    simp
+  rw [pullbackFreeHom_def, Functor.map_comp, Category.assoc, Category.assoc, hb',
+    pullbackObjFreeIso_inv_comp_assoc, Iso.inv_hom_id_assoc]
 
 end CategoryTheory.Limits.IsLimit

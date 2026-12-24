@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import TauCeti.AlgebraicGeometry.Fibers.SubsetOpen
 public import TauCeti.AlgebraicGeometry.VectorBundle.Free.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 import TauCeti.AlgebraicGeometry.VectorBundle.LocalTrivialization
@@ -41,6 +42,9 @@ of that point (`FiniteLocallyFreeSheaf.exists_opens_isIso_pullback_ι_map`).
   modules;
 * `AlgebraicGeometry.Scheme.Modules.Hom.isIso_pullback_map_of_range_subset_isoLocus`: pullbacks
   along morphisms landing in the isomorphism locus are isomorphisms;
+* `AlgebraicGeometry.Scheme.Modules.Hom.isIso_pullback_map_of_range_comp_subset_fiberSubsetOpen`:
+  for a closed morphism `f : X ⟶ Y`, the points of `Y` whose fibre lies in the isomorphism locus
+  form an open subset, and pullbacks along morphisms lying over it are isomorphisms;
 * `AlgebraicGeometry.Scheme.Modules.Hom.isoLocus_eq_top_iff`: the isomorphism locus of `σ` is `X`
   if and only if `σ` is an isomorphism;
 * `FiniteLocallyFreeSheaf.freeMatrixHom_bijective`: every morphism of finite free sheaves is the
@@ -49,7 +53,9 @@ of that point (`FiniteLocallyFreeSheaf.exists_opens_isIso_pullback_ι_map`).
   an isomorphism if and only if the determinant of the matrix is a unit;
 * `FiniteLocallyFreeSheaf.isIso_pullback_map_iff_range_subset_isoLocus`: a pullback of a morphism
   `σ` of finite locally free sheaves is an isomorphism if and only if the morphism pulled back
-  along lands in the isomorphism locus of `σ`.
+  along lands in the isomorphism locus of `σ`;
+* `FiniteLocallyFreeSheaf.isIso_of_isIso_pullback_map_of_surjective`: a morphism of finite locally
+  free sheaves is an isomorphism if its pullback along a surjective morphism is one.
 -/
 
 public section
@@ -108,6 +114,16 @@ theorem isIso_pullback_map_of_range_subset_isoLocus (σ : M ⟶ N) (g : Y ⟶ X)
   have := hiso y
   rw [← isIso_pullback_map_comp_iff, ← morphismRestrict_ι]
   exact isIso_pullback_map_comp _ _ σ
+
+/-- For a closed morphism `f : X ⟶ Y` and a morphism of modules `σ` on `X`, the pullback of `σ`
+along a morphism lying over the open subset of `Y` of the points whose fibre lies in the
+isomorphism locus of `σ` is an isomorphism. -/
+theorem isIso_pullback_map_of_range_comp_subset_fiberSubsetOpen (σ : M ⟶ N)
+    (f : X ⟶ Y) [UniversallyClosed f] (g : Z ⟶ X)
+    (h : Set.range (g ≫ f) ⊆ f.fiberSubsetOpen σ.isoLocus) : IsIso ((pullback g).map σ) :=
+  isIso_pullback_map_of_range_subset_isoLocus σ g <| by
+    rintro _ ⟨t, rfl⟩
+    exact (f.mem_fiberSubsetOpen _ _).mp (h ⟨t, rfl⟩) (g t) rfl
 
 /-- A morphism of modules is an isomorphism over its isomorphism locus. -/
 instance isIso_pullback_isoLocus_ι_map (σ : M ⟶ N) : IsIso ((pullback σ.isoLocus.ι).map σ) :=
@@ -295,6 +311,24 @@ theorem isIso_pullback_map_iff_range_subset_isoLocus (g : T ⟶ X) :
     IsIso ((Scheme.Modules.pullback g).map σ) ↔ Set.range g ⊆ σ.isoLocus :=
   ⟨fun _ ↦ range_subset_isoLocus_of_isIso_pullback_map σ g,
     Hom.isIso_pullback_map_of_range_subset_isoLocus σ g⟩
+
+variable {S : Scheme.{u}}
+
+/-- A point of the base whose fibre lies in the image of a morphism along which the pullback of
+a morphism `σ` of finite locally free sheaves is an isomorphism, lies in the open subset of the
+base of the points whose fibre lies in the isomorphism locus of `σ`. -/
+theorem mem_fiberSubsetOpen_isoLocus_of_isIso_pullback_map (f : X ⟶ S) [UniversallyClosed f]
+    (g : T ⟶ X) [IsIso ((Scheme.Modules.pullback g).map σ)] {s : S}
+    (hs : f ⁻¹' {s} ⊆ Set.range g) : s ∈ f.fiberSubsetOpen σ.isoLocus :=
+  (f.mem_fiberSubsetOpen _ s).mpr fun _ hx ↦
+    range_subset_isoLocus_of_isIso_pullback_map σ g (hs hx)
+
+/-- A morphism of finite locally free sheaves whose pullback along a surjective morphism is an
+isomorphism is an isomorphism. -/
+theorem isIso_of_isIso_pullback_map_of_surjective (g : T ⟶ X) [Surjective g]
+    [IsIso ((Scheme.Modules.pullback g).map σ)] : IsIso σ := by
+  refine Hom.isoLocus_eq_top_iff.mp (top_unique fun x _ ↦ ?_)
+  exact range_subset_isoLocus_of_isIso_pullback_map σ g (g.surjective x)
 
 end IsoLocus
 
