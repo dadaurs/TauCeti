@@ -127,9 +127,9 @@ theorem augmentedBaseLocus_eq_preimage_of_pullback_fromPerfection_eq_pow
     -- The ample class makes `X^perf`, hence `X`, quasi-compact and quasi-separated.
     have := hM.compactSpace
     have := hM.quasiSeparatedSpace
-    let e := (IsUniversalHomeomorphism.isHomeomorph (X.fromPerfection p hX)).homeomorph
-    have : CompactSpace X := e.compactSpace
-    have : QuasiSeparatedSpace X := (quasiSeparatedSpace_congr e).mp inferInstance
+    let π := X.fromPerfection p hX
+    have : CompactSpace X := π.surjective.compactSpace π.continuous
+    have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_surjective π
     -- Up to powers of `p`, the line bundle `M` and its section `s` come from `X`.
     obtain ⟨m, b, hb⟩ := exists_pullback_fromPerfection_eq_pow (mk M)
     obtain ⟨M₀, hM₀⟩ := mk_surjective (b ^ p ^ n)
