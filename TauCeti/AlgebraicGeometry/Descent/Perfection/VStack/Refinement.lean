@@ -25,10 +25,11 @@ descent data with pullback along `Y' ⟶ Y`. This holds for every pseudofunctor
 (`CategoryTheory.Pseudofunctor.DescentData.toDescentDataCompPullFunctorIso`), and so do the
 compatibilities with identities and with the composition of refinements. If the pseudofunctor has
 effective descent relative to both families, then the inverse equivalences commute with pullback as
-well (`CategoryTheory.Pseudofunctor.DescentData.invToDescentDataCompMapIso`). For finite
-v-surjective families of perfect schemes as above, effective descent is given by
-`AlgebraicGeometry.IsVSurjective.isEquivalence_toDescentData_vectPseudofunctor` and its analogues
-for the other pseudofunctors. See the module `TauCeti.CategoryTheory.Sites.Descent.Refinement`.
+well (`CategoryTheory.Pseudofunctor.DescentData.invToDescentDataCompMapIso`). See the module
+`TauCeti.CategoryTheory.Sites.Descent.Refinement`. For finite v-surjective families of perfect
+schemes as above, this says that the bundle obtained by descent from the restriction of a descent
+datum is the pullback of the bundle obtained by descent from the datum itself
+(`AlgebraicGeometry.IsVSurjective.descentEquivalenceInverseCompMapIso`).
 
 ## Main results
 
@@ -41,6 +42,9 @@ All declarations are in the namespace `AlgebraicGeometry.IsVSurjective`.
   `isEquivalence_pullFunctor_invertiblePseudofunctor` and
   `isEquivalence_pullFunctor_picardGroupoidPseudofunctor`: the cases of finite locally free modules,
   of invertible modules and of their groupoids.
+* `descentEquivalenceInverseCompMapIso`: the inverses of the descent equivalences commute with
+  pullback along a morphism `Y' ⟶ Y`, with the characterization
+  `map_descentEquivalenceInverseCompMapIso_hom_app`.
 
 ## References
 
@@ -60,7 +64,7 @@ open CategoryTheory.Pseudofunctor (DescentData)
 namespace AlgebraicGeometry.IsVSurjective
 
 variable (p : ℕ) [Fact p.Prime] {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [Y.IsPerfect p]
-  {ι : Type w} [Finite ι] {X : ι → Scheme.{u}} [∀ i, CompactSpace (X i)]
+  {ι : Type w} {X : ι → Scheme.{u}} [∀ i, CompactSpace (X i)]
   [∀ i, QuasiSeparatedSpace (X i)] [∀ i, (X i).IsPerfect p] {f : ∀ i, X i ⟶ Y}
   {κ : Type w'} [Finite κ] {Z : κ → Scheme.{u}} [∀ j, CompactSpace (Z j)]
   [∀ j, QuasiSeparatedSpace (Z j)] [∀ j, (Z j).IsPerfect p] {g : ∀ j, Z j ⟶ Y}
@@ -69,27 +73,27 @@ variable (p : ℕ) [Fact p.Prime] {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [Y.Is
 include p in
 /-- **Descent data on perfect schemes do not change under refinement of v-covers.** Let `F` be a
 pseudofunctor on schemes such that `U ↦ F(U^perf)` is a stack for the v-topology on quasi-compact
-quasi-separated schemes over `𝔽_p`. Let `f i : X i ⟶ Y` and `g j : Z j ⟶ Y` be finite families of
-perfect quasi-compact quasi-separated schemes, and suppose that `g` is v-surjective and that `g j`
-factors as `Z j ⟶ X (α j) ⟶ Y`. Restriction along these factorizations is an equivalence from the
-descent data relative to `f` to the descent data relative to `g`.
+quasi-separated schemes over `𝔽_p`. Let `f i : X i ⟶ Y` and `g j : Z j ⟶ Y` be families of perfect
+quasi-compact quasi-separated schemes, and suppose that `g` is finite and v-surjective and that
+`g j` factors as `Z j ⟶ X (α j) ⟶ Y`. Restriction along these factorizations is an equivalence from
+the descent data relative to `f` to the descent data relative to `g`.
 
-The family `f` is then v-surjective as well. -/
+The family `f` is then v-surjective as well. It need not be finite. -/
 theorem isEquivalence_pullFunctor_of_isPerfect (hg : IsVSurjective g)
     (w : ∀ j, a j ≫ f (α j) = g j) (F : LocallyDiscrete Scheme.{u}ᵒᵖ ⥤ᵖ Cat.{v', u'})
     [((QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F).IsStack
       (QCQSCharPScheme.vTopology p)] :
     (DescentData.pullFunctor F (p := 𝟙 Y) (f := f) (f' := g) (p' := a)
       (by simpa)).IsEquivalence := by
-  have hf : IsVSurjective f := hg.of_refinement fun j ↦ ⟨α j, a j, w j⟩
-  have := hf.isEquivalence_toDescentData_of_isPerfect p F
+  have := hg.isEquivalence_toDescentData_of_isPerfect_of_refinement p
+    (fun j ↦ ⟨α j, a j, w j⟩) F
   have := hg.isEquivalence_toDescentData_of_isPerfect p F
   exact DescentData.isEquivalence_pullFunctor F _
 
 include p in
 /-- **Descent data of vector bundles do not change under refinement of v-covers.** Let
 `g j : Z j ⟶ Y` be a finite v-surjective family of perfect quasi-compact quasi-separated schemes
-over `𝔽_p` which refines a finite family `f i : X i ⟶ Y` of such schemes. Restriction is an
+over `𝔽_p` which refines a family `f i : X i ⟶ Y` of such schemes. Restriction is an
 equivalence from the descent data of finite locally free modules relative to `f` to those relative
 to `g`. -/
 theorem isEquivalence_pullFunctor_vectPseudofunctor (hg : IsVSurjective g)
@@ -100,7 +104,7 @@ theorem isEquivalence_pullFunctor_vectPseudofunctor (hg : IsVSurjective g)
 
 include p in
 /-- Let `g j : Z j ⟶ Y` be a finite v-surjective family of perfect quasi-compact quasi-separated
-schemes over `𝔽_p` which refines a finite family `f i : X i ⟶ Y` of such schemes. Restriction is an
+schemes over `𝔽_p` which refines a family `f i : X i ⟶ Y` of such schemes. Restriction is an
 equivalence from the groupoid of descent data of finite locally free modules relative to `f` to that
 relative to `g`. -/
 theorem isEquivalence_pullFunctor_core_vectPseudofunctor (hg : IsVSurjective g)
@@ -111,7 +115,7 @@ theorem isEquivalence_pullFunctor_core_vectPseudofunctor (hg : IsVSurjective g)
 
 include p in
 /-- Let `g j : Z j ⟶ Y` be a finite v-surjective family of perfect quasi-compact quasi-separated
-schemes over `𝔽_p` which refines a finite family `f i : X i ⟶ Y` of such schemes. Restriction is an
+schemes over `𝔽_p` which refines a family `f i : X i ⟶ Y` of such schemes. Restriction is an
 equivalence from the descent data of invertible modules relative to `f` to those relative to `g`. -/
 theorem isEquivalence_pullFunctor_invertiblePseudofunctor (hg : IsVSurjective g)
     (w : ∀ j, a j ≫ f (α j) = g j) :
@@ -121,7 +125,7 @@ theorem isEquivalence_pullFunctor_invertiblePseudofunctor (hg : IsVSurjective g)
 
 include p in
 /-- Let `g j : Z j ⟶ Y` be a finite v-surjective family of perfect quasi-compact quasi-separated
-schemes over `𝔽_p` which refines a finite family `f i : X i ⟶ Y` of such schemes. Restriction is an
+schemes over `𝔽_p` which refines a family `f i : X i ⟶ Y` of such schemes. Restriction is an
 equivalence from the groupoid of descent data for Picard groupoids relative to `f` to that relative
 to `g`. -/
 theorem isEquivalence_pullFunctor_picardGroupoidPseudofunctor (hg : IsVSurjective g)
@@ -129,5 +133,46 @@ theorem isEquivalence_pullFunctor_picardGroupoidPseudofunctor (hg : IsVSurjectiv
     (DescentData.pullFunctor picardGroupoidPseudofunctor (p := 𝟙 Y) (f := f) (f' := g) (p' := a)
       (by simpa)).IsEquivalence :=
   hg.isEquivalence_pullFunctor_of_isPerfect p w _
+
+/-! ### Pullback of the objects obtained by descent -/
+
+section Pullback
+
+variable [Finite ι] {Y' : Scheme.{u}} [QuasiSeparatedSpace Y'] [Y'.IsPerfect p] {q : Y' ⟶ Y}
+  {Z' : κ → Scheme.{u}} [∀ j, CompactSpace (Z' j)] [∀ j, QuasiSeparatedSpace (Z' j)]
+  [∀ j, (Z' j).IsPerfect p] {g' : ∀ j, Z' j ⟶ Y'} {a' : ∀ j, Z' j ⟶ X (α j)}
+  (F : LocallyDiscrete Scheme.{u}ᵒᵖ ⥤ᵖ Cat.{v', u'})
+  [((QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F).IsStack (QCQSCharPScheme.vTopology p)]
+
+/-- **Descent along v-covers commutes with pullback.** Let `F` be a pseudofunctor on schemes such
+that `U ↦ F(U^perf)` is a stack for the v-topology on quasi-compact quasi-separated schemes over
+`𝔽_p`. Let `f i : X i ⟶ Y` and `g' j : Z' j ⟶ Y'` be finite v-surjective families of perfect
+quasi-compact quasi-separated schemes, and let `q : Y' ⟶ Y` be a morphism such that `g' j ≫ q`
+factors as `Z' j ⟶ X (α j) ⟶ Y`. The pullback along `q` of the object which descends a descent datum
+`D` relative to `f` is the object which descends the restriction of `D` to `g'`. -/
+noncomputable def descentEquivalenceInverseCompMapIso (hf : IsVSurjective f)
+    (hg' : IsVSurjective g') (w : ∀ j, a' j ≫ f (α j) = g' j ≫ q) :
+    (hf.descentEquivalence p F).inverse ⋙ (F.map q.op.toLoc).toFunctor ≅
+      DescentData.pullFunctor F w ⋙ (hg'.descentEquivalence p F).inverse :=
+  have := hf.isEquivalence_toDescentData_of_isPerfect p F
+  have := hg'.isEquivalence_toDescentData_of_isPerfect p F
+  DescentData.invToDescentDataCompMapIso F w
+
+/-- The isomorphism `descentEquivalenceInverseCompMapIso` is compatible with the identifications of
+`D`, and of its restriction to `g'`, with the canonical descent data of the objects which descend
+them. As pullback to descent data is faithful, this property characterizes it. -/
+@[reassoc]
+theorem map_descentEquivalenceInverseCompMapIso_hom_app (hf : IsVSurjective f)
+    (hg' : IsVSurjective g') (w : ∀ j, a' j ≫ f (α j) = g' j ≫ q) (D : F.DescentData f) :
+    (F.toDescentData g').map ((descentEquivalenceInverseCompMapIso p F hf hg' w).hom.app D) ≫
+        (hg'.descentEquivalence p F).counitIso.hom.app ((DescentData.pullFunctor F w).obj D) =
+      (DescentData.toDescentDataCompPullFunctorIso F w).inv.app
+          ((hf.descentEquivalence p F).inverse.obj D) ≫
+        (DescentData.pullFunctor F w).map ((hf.descentEquivalence p F).counitIso.hom.app D) :=
+  have := hf.isEquivalence_toDescentData_of_isPerfect p F
+  have := hg'.isEquivalence_toDescentData_of_isPerfect p F
+  DescentData.map_invToDescentDataCompMapIso_hom_app F w D
+
+end Pullback
 
 end AlgebraicGeometry.IsVSurjective

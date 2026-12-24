@@ -21,7 +21,8 @@ that it is an equivalence of symmetric monoidal categories. The same holds for i
 and, more generally, for every monoidal pseudofunctor `F` on schemes such that `U ↦ F(U^perf)` is a
 stack for the v-topology.
 
-Write `e` for the equivalence `hf.descentEquivalence p F`, so that `e.inverse.obj D` is the module
+Write `e` for the equivalence `hf.descentEquivalence p F`
+(`AlgebraicGeometry.IsVSurjective.descentEquivalence`), so that `e.inverse.obj D` is the module
 on `Y` obtained by descent from the descent datum `D`. Since `e.inverse` is strong monoidal:
 
 * the module that descends the tensor product of two descent data is the tensor product of the
@@ -39,7 +40,6 @@ modules, the components of this isomorphism are the canonical comparisons
 
 ## Main results
 
-* `AlgebraicGeometry.IsVSurjective.descentEquivalence`: the descent equivalence.
 * `AlgebraicGeometry.IsVSurjective.braidedDescentEquivalenceFunctor` and
   `AlgebraicGeometry.IsVSurjective.braidedDescentEquivalenceInverse`: the equivalence and its
   inverse are braided monoidal functors, if the pullback functors of `F` are braided. The two
@@ -69,16 +69,6 @@ variable (p : ℕ) [Fact p.Prime] {ι : Type w} [Finite ι] {Y : Scheme.{u}} {X 
   [∀ i, (X i).IsPerfect p] {f : ∀ i, X i ⟶ Y} (hf : IsVSurjective f)
   (F : LocallyDiscrete Scheme.{u}ᵒᵖ ⥤ᵖ Cat.{v', u'})
   [((QCQSCharPScheme.perfection p).op.toPseudofunctor.comp F).IsStack (QCQSCharPScheme.vTopology p)]
-
-/-- Let `F` be a pseudofunctor on schemes such that `U ↦ F(U^perf)` is a stack for the v-topology on
-quasi-compact quasi-separated schemes over `𝔽_p`, and let `f i : X i ⟶ Y` be a finite v-surjective
-family of perfect quasi-compact quasi-separated schemes. This is the equivalence from the category
-of objects of `F` over `Y` to the category of descent data relative to the family `f`. Its inverse
-sends a descent datum to the object over `Y` obtained by descent. -/
-@[expose, simps! functor]
-def descentEquivalence : F.obj (.mk (op Y)) ≌ F.DescentData f :=
-  have := hf.isEquivalence_toDescentData_of_isPerfect p F
-  (F.toDescentData f).asEquivalence
 
 section Monoidal
 
