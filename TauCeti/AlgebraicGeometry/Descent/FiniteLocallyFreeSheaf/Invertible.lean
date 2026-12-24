@@ -7,7 +7,9 @@ module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Basic
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
+public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PullHom
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.FixedRank
+import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 import TauCeti.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 import TauCeti.CategoryTheory.Sites.Descent.StrongTrans
 
@@ -35,6 +37,8 @@ checked on fpqc coverings: see `TauCeti.AlgebraicGeometry.Descent.FiniteLocallyF
 * `TauCeti.AlgebraicGeometry.Descent.isStackFor_invertiblePseudofunctor_of_vectPseudofunctor`:
   effective descent of finite locally free modules along a presieve implies effective descent of
   invertible modules.
+* `TauCeti.AlgebraicGeometry.Descent.bijective_homMk_qcohSmul`: the endomorphisms of an invertible
+  module in the fibre of `invertiblePseudofunctor` are the multiplications by global functions.
 -/
 
 public section
@@ -87,5 +91,16 @@ theorem isStackFor_invertiblePseudofunctor_of_vectPseudofunctor {Y : Scheme.{u}}
     ((isInvertible_prop_iff _ _).1 ?_)
   exact (isInvertible.prop _).prop_of_iso
     ((isFiniteLocallyFree.prop (.mk (op f.obj.left))).ι.mapIso e) N.property
+
+/-- The endomorphisms of an invertible module `M` on `Z`, viewed as an object of the fibre of
+`invertiblePseudofunctor` over `Z`, are the multiplications by global functions on `Z`, and distinct
+functions give distinct endomorphisms. -/
+theorem bijective_homMk_qcohSmul {Z : Scheme.{u}} (M : invertiblePseudofunctor.obj (.mk (op Z))) :
+    Function.Bijective fun r : Γ(Z, ⊤) ↦ (ObjectProperty.homMk (qcohSmul M.obj r) : M ⟶ M) := by
+  have hM : SheafOfModules.isInvertible Z M.obj.obj := (isInvertible_prop_iff _ _).1 M.property
+  refine ⟨fun r s h ↦ Scheme.Modules.globalSectionsSmul_injective M.obj.obj
+    congr(($h).hom.hom), fun φ ↦ ?_⟩
+  obtain ⟨r, hr, -⟩ := Scheme.Modules.existsUnique_globalSectionsSmul_eq M.obj.obj φ.hom.hom
+  exact ⟨r, ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ hr)⟩
 
 end TauCeti.AlgebraicGeometry.Descent

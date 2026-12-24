@@ -7,9 +7,10 @@ module
 
 public import Mathlib.RingTheory.TensorProduct.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect
-public import TauCeti.AlgebraicGeometry.LineBundle.Affine.Automorphisms
+public import TauCeti.AlgebraicGeometry.LineBundle.Automorphisms
 public import TauCeti.AlgebraicGeometry.Morphisms.VSurjective
 import Mathlib.AlgebraicGeometry.Morphisms.Descent
+import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Invertible
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Perfect
 import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PullHom
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection
@@ -60,16 +61,6 @@ open CategoryTheory Limits MonoidalCategory Opposite TauCeti.AlgebraicGeometry
 open CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat (pullHom)
 
 namespace AlgebraicGeometry.IsVSurjective
-
-/-- Endomorphisms of an invertible module are the multiplications by global functions. -/
-private theorem bijective_homMk_qcohSmul {Z : Scheme.{u}}
-    (M : invertiblePseudofunctor.obj (.mk (op Z))) :
-    Function.Bijective fun r : Γ(Z, ⊤) ↦ (ObjectProperty.homMk (qcohSmul M.obj r) : M ⟶ M) := by
-  have hM : SheafOfModules.isInvertible Z M.obj.obj := M.property
-  refine ⟨fun r s h ↦ Scheme.Modules.globalSectionsSmul_injective M.obj.obj
-    congr(($h).hom.hom), fun φ ↦ ?_⟩
-  obtain ⟨r, hr, -⟩ := Scheme.Modules.existsUnique_globalSectionsSmul_eq M.obj.obj φ.hom.hom
-  exact ⟨r, ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ hr)⟩
 
 /-- A function on a reduced scheme is determined by its pullbacks along a jointly surjective
 family. -/

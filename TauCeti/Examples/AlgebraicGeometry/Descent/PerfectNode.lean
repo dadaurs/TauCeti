@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.LineBundle.Affine.Automorphisms
+public import TauCeti.AlgebraicGeometry.LineBundle.Automorphisms
 public import TauCeti.Examples.RingTheory.Flat.Amitsur.PerfectNode
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Units
 import TauCeti.RingTheory.Flat.Amitsur.Units
