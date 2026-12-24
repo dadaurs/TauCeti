@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete.Monoidal
+public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete.Monoidal.Basic
 public import TauCeti.CategoryTheory.Monoidal.TensorHom
 public import TauCeti.CategoryTheory.Sites.Descent.DescentData
 

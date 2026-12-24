@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
-public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete.Monoidal
+public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete.Monoidal.Basic
 public import TauCeti.CategoryTheory.Monoidal.Subcategory
 
 /-!

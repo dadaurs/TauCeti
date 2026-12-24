@@ -11,7 +11,7 @@ public import TauCeti.CategoryTheory.Bicategory.Functor.Core
 public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 import TauCeti.CategoryTheory.Bicategory.Adjunction.Cat
 import TauCeti.CategoryTheory.Bicategory.Adjunction.LocallyDiscrete
-import TauCeti.CategoryTheory.Bicategory.Functor.CompCore
+import TauCeti.CategoryTheory.Bicategory.Functor.Pseudofunctor
 import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.LocallyDiscrete
 import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
 import TauCeti.CategoryTheory.Sites.Descent.Core
@@ -33,8 +33,9 @@ stack for any topology on `E`. An example is the perfection functor `r` on quasi
 quasi-separated schemes over `𝔽_p` and the inclusion `q` of the perfect schemes, on which perfection
 is isomorphic to the identity.
 
-The restriction of the fibrewise core of `F` is a stack as soon as the restriction of `F` is
-(`Pseudofunctor.isStack_toPseudofunctor_comp_core`).
+Restricting `F` and then keeping only the isomorphisms in the fibres is the same as doing this in the
+opposite order (`Pseudofunctor.comp_core`). So the restriction of the fibrewise core of `F` is a
+stack as soon as the restriction of `F` is (`Pseudofunctor.isStack_toPseudofunctor_comp_core`).
 
 ## Main results
 
@@ -44,6 +45,8 @@ The restriction of the fibrewise core of `F` is a stack as soon as the restricti
   `CategoryTheory.Pseudofunctor.isStack_toPseudofunctor_comp_comp_iff`: invariance under
   isomorphisms of functors, and restriction along a composite.
 * `CategoryTheory.Pseudofunctor.isStack_toPseudofunctor_comp_of_iso`: the combination of these.
+* `CategoryTheory.Pseudofunctor.comp_core`: the fibrewise core commutes with precomposition by a
+  pseudofunctor.
 * `CategoryTheory.Pseudofunctor.isStack_toPseudofunctor_comp_core`: the version for fibrewise cores.
 
 ## References
@@ -53,11 +56,32 @@ The restriction of the fibrewise core of `F` is a stack as soon as the restricti
 
 public section
 
-universe v₂ u₂ v₁ u₁ v' v u' u
+universe w₁ v₂ u₂ v₁ u₁ v' w v u' u
 
 namespace CategoryTheory.Pseudofunctor
 
 open Opposite Bicategory Limits
+
+section
+
+variable {A : Type u₁} [Bicategory.{w₁, v₁} A] [IsLocallyGroupoid A] {B : Type u}
+  [Bicategory.{w, v} B] [IsLocallyGroupoid B]
+
+/-- Taking fibrewise cores commutes with precomposition by a pseudofunctor. -/
+theorem comp_core (P : A ⥤ᵖ B) (F : B ⥤ᵖ Cat.{v', u'}) : (P.comp F).core = P.comp F.core := by
+  -- The two sides have the same underlying prelax functor. Their unit and composition comparisons
+  -- have the same underlying morphisms.
+  refine hext rfl (fun X ↦ heq_of_eq ?_) fun f g ↦ heq_of_eq ?_
+  · refine Iso.ext <| Cat.Hom₂.ext <| NatTrans.ext <| funext fun M ↦
+      Core.hom_ext <| ((P.comp F).core_mapId_hom_app_iso_hom X M).trans ?_
+    exact congrArg ((F.map₂ (P.mapId X).hom).toNatTrans.app M.of ≫ ·)
+      (F.core_mapId_hom_app_iso_hom _ M).symm
+  · refine Iso.ext <| Cat.Hom₂.ext <| NatTrans.ext <| funext fun M ↦
+      Core.hom_ext <| ((P.comp F).core_mapComp_hom_app_iso_hom f g M).trans ?_
+    exact congrArg ((F.map₂ (P.mapComp f g).hom).toNatTrans.app M.of ≫ ·)
+      (F.core_mapComp_hom_app_iso_hom _ _ M).symm
+
+end
 
 variable {C : Type u} [Category.{v} C] {D : Type u₁} [Category.{v₁} D]
   {E : Type u₂} [Category.{v₂} E] {K : GrothendieckTopology D}

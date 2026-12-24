@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Invertible
 public import TauCeti.AlgebraicGeometry.Sites.VTopology.Perfect
 public import TauCeti.CategoryTheory.Sites.Descent.Restriction
 import TauCeti.CategoryTheory.Sites.Descent.CompFunctor
-import TauCeti.CategoryTheory.Sites.Descent.GluingMorphisms
+import TauCeti.CategoryTheory.Sites.Descent.DescentData
 
 /-!
 # Vector bundles on perfect schemes form a stack for the v-topology
