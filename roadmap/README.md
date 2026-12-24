@@ -44,13 +44,14 @@ an input, a reduction or the theorem itself.
 | §2.1 | [v-stack theorem][vstack], [groupoids and single covers][core], [invertible modules][inv], [passing a v-cover to a finite stage][stage], [abstract continuity][cofiltered], [continuity for bundles on perfections][limit], [dual numbers][dual] |
 | §2.1a | [Gluing along abstract blowups][abs], [h-descent on finitely presented schemes][fp] |
 | §2.3 | [Degree zero at Witt length one][amitsur] |
-| §2.5 | [Perfect schemes][perfect], [fixed rank][fixedrank] |
+| §§2.4–2.5 | [Perfect schemes and Hom sheaves][perfect], [fixed rank][fixedrank], [tensor products and duals][monoidal], [refinements][refinement], [units][units], [perfected node][node] |
 
 At the snapshot §2.1 is proved with no `sorry`. The induction theorem takes the three cover
 cases of §1.9 as hypotheses, and [the Noetherian case][noeth] discharges them. Of §2.1a the
 gluing equivalence, its groupoid form and h-descent are proved. Its compatibility with
-tensor products and duals is not. Section 2.5 is in progress. Its stack statements, gluing
-of morphisms and the version for bundles of fixed rank are proved.
+tensor products and duals is not. Section 2.5 is proved, including
+compatibility with rank, duals, tensor products and refinements, the Hom sheaves and the
+unit check. This also gives §2.4 at Witt length one.
 
 The affine equalizer and the Amitsur complex put the coefficient module on opposite
 sides of the tensor product. Use tensor symmetry when comparing the augmentations.
@@ -119,7 +120,7 @@ table and tests the two independent proof paths above. It also tests that §2.1 
 wait for LocalFieldsRamificationPartII §1.5. A missing section can otherwise
 go unnoticed when an internal link renders correctly on GitHub but the generator skips it.
 
-[snapshot]: https://github.com/dadaurs/TauCeti/commit/7c10c5403287420f7028d9d874c08440b8d1686d
+[snapshot]: https://github.com/dadaurs/TauCeti/commit/814da8c0f1e5a6dd828ca25d58174529a268854e
 [uh]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/UniversalHomeomorphism.lean
 [flat]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Fppf.lean
 [square]: ../TauCeti/CategoryTheory/Sites/Descent/Square/Basic.lean
@@ -140,6 +141,10 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [perfect]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Perfect.lean
 [fixedrank]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/FixedRank.lean
 [dual]: ../TauCeti/Examples/AlgebraicGeometry/Descent/VectorBundleDualNumber.lean
+[monoidal]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Monoidal.lean
+[refinement]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Refinement.lean
+[units]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Units.lean
+[node]: ../TauCeti/Examples/AlgebraicGeometry/Descent/PerfectNode.lean
 [refine]: ../TauCeti/AlgebraicGeometry/Blowup/VCoverRefinement.lean
 [induction]: ../TauCeti/AlgebraicGeometry/Descent/NoetherianInduction.lean
 [stage]: ../TauCeti/RingTheory/RingHom/VCover/Stage.lean
