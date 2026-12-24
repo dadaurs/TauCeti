@@ -64,50 +64,6 @@ open LocallyDiscreteOpToCat
 
 variable {C : Type u} [Category.{v} C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat.{v', u'}}
 
-namespace LocallyDiscreteOpToCat
-
-/-- Two local morphisms have the same restriction along `g` if and only if the pullback functor
-of `g` identifies them. -/
-lemma pullHom_eq_pullHom_iff ⦃X₁ X₂ : C⦄ ⦃M₁ : F.obj (.mk (op X₁))⦄ ⦃M₂ : F.obj (.mk (op X₂))⦄
-    ⦃Y : C⦄ ⦃f₁ : Y ⟶ X₁⦄ ⦃f₂ : Y ⟶ X₂⦄
-    (φ ψ : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂)
-    ⦃Y' : C⦄ (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁)
-    (hgf₂ : g ≫ f₂ = gf₂) :
-    pullHom φ g gf₁ gf₂ hgf₁ hgf₂ = pullHom ψ g gf₁ gf₂ hgf₁ hgf₂ ↔
-      (F.map g.op.toLoc).toFunctor.map φ = (F.map g.op.toLoc).toFunctor.map ψ := by
-  constructor
-  · intro h
-    rw [map_eq_pullHom φ g gf₁ gf₂ hgf₁ hgf₂, map_eq_pullHom ψ g gf₁ gf₂ hgf₁ hgf₂, h]
-  · intro h
-    simp only [pullHom, h]
-
-/-- If the pullback functor of `g` identifies two local morphisms, so does the pullback functor
-of every morphism factoring through `g`. -/
-lemma map_eq_map_of_comp ⦃X₁ X₂ : C⦄ ⦃M₁ : F.obj (.mk (op X₁))⦄ ⦃M₂ : F.obj (.mk (op X₂))⦄
-    ⦃Y : C⦄ ⦃f₁ : Y ⟶ X₁⦄ ⦃f₂ : Y ⟶ X₂⦄
-    (φ ψ : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂)
-    ⦃Y' Y'' : C⦄ (g : Y' ⟶ Y) (g' : Y'' ⟶ Y') (k : Y'' ⟶ Y) (hk : g' ≫ g = k)
-    (h : (F.map g.op.toLoc).toFunctor.map φ = (F.map g.op.toLoc).toFunctor.map ψ) :
-    (F.map k.op.toLoc).toFunctor.map φ = (F.map k.op.toLoc).toFunctor.map ψ := by
-  subst hk
-  rw [← pullHom_eq_pullHom_iff φ ψ (g' ≫ g) (g' ≫ g ≫ f₁) (g' ≫ g ≫ f₂) (Category.assoc _ _ _)
-      (Category.assoc _ _ _),
-    ← pullHom_pullHom φ g (g ≫ f₁) (g ≫ f₂) g' (g' ≫ g ≫ f₁) (g' ≫ g ≫ f₂) rfl rfl rfl rfl,
-    ← pullHom_pullHom ψ g (g ≫ f₁) (g ≫ f₂) g' (g' ≫ g ≫ f₁) (g' ≫ g ≫ f₂) rfl rfl rfl rfl,
-    (pullHom_eq_pullHom_iff φ ψ g (g ≫ f₁) (g ≫ f₂) rfl rfl).2 h]
-
-/-- The restriction of a local morphism only depends on the morphism restricted along. -/
-lemma pullHom_congr ⦃X₁ X₂ : C⦄ ⦃M₁ : F.obj (.mk (op X₁))⦄ ⦃M₂ : F.obj (.mk (op X₂))⦄
-    ⦃Y : C⦄ ⦃f₁ : Y ⟶ X₁⦄ ⦃f₂ : Y ⟶ X₂⦄
-    (φ : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂)
-    ⦃Y' : C⦄ {g g' : Y' ⟶ Y} (h : g = g') (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁)
-    (hgf₂ : g ≫ f₂ = gf₂) :
-    pullHom φ g gf₁ gf₂ hgf₁ hgf₂ = pullHom φ g' gf₁ gf₂ (h ▸ hgf₁) (h ▸ hgf₂) := by
-  subst h
-  rfl
-
-end LocallyDiscreteOpToCat
-
 /-! ### Transition morphisms defined after a base change -/
 
 namespace PreDescentData
@@ -548,10 +504,7 @@ lemma baseChangeHom_comm_of_isPullback (D : F.DescentData f')
   rw [← D.pullHom_hom γ _ q' hq _ _ rfl (hP' a b).w.symm _ _ hγ₁ hγ₂,
     ← pullHom_baseChangeHom hP hom w ht' _ (p₁' a b) (p₂' a b) rfl (hP' a b).w.symm γ q' g₁ g₂
       hq hγ₁ hγ₂]
-  dsimp only [pullHom]
-  rw [mapComp'_hom_naturality_assoc, ← Functor.map_comp_assoc, he, Functor.map_comp_assoc,
-    mapComp'_inv_naturality]
-  simp only [Category.assoc]
+  exact map_comp_pullHom (he a b) γ g₁ g₂ hγ₁ hγ₂
 
 end Pullback
 

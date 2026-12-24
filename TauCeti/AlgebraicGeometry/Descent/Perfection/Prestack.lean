@@ -11,6 +11,7 @@ import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PerfectVCover
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Affine
 import TauCeti.AlgebraicGeometry.Sites.VTopologyAffine
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
+import TauCeti.CategoryTheory.Sites.Descent.IsoInvariance
 import TauCeti.CategoryTheory.Sites.Descent.StrongTrans
 import TauCeti.RingTheory.Perfect.ColimitFlat
 

@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 public import Mathlib.CategoryTheory.Sites.Descent.DescentData
 public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 import TauCeti.CategoryTheory.CommSq
+import TauCeti.CategoryTheory.Sites.Descent.IsPrestack
 
 /-!
 # Descent data utilities
@@ -32,6 +33,20 @@ Mathlib's `DescentData.iso_inv`.
 Restriction along `pullFunctor` preserves effective descent data, those in the essential image of
 `toDescentData` (`DescentData.essImage_toDescentData_pullFunctor_obj`).
 
+Suppose that the restriction of `D` along `v₁ : S₁ ⟶ S` to a family `f₁` receives a morphism `θ`
+from an effective descent datum. Then the restriction of `D` to a family `f₂` over a morphism
+`S₂ ⟶ S₁` is effective as soon as the pullbacks of the components of `θ` to the members of `f₂` are
+isomorphisms (`DescentData.essImage_toDescentData_pullFunctor_obj_of_hom`). The typical case is a
+morphism from a free object to a locally free one, which is an isomorphism over an open part of
+`S₁` only.
+
+A family of morphisms between the objects of two descent data commutes with the transition between
+two maps `c` and `d` if it does so for the reversed pair, for two pairs that compose to it, for a
+pair that `(c, d)` factors through, or locally for a topology for which `F` is a prestack
+(`DescentData.comm_symm`, `DescentData.comm_trans`, `DescentData.comm_of_comp`,
+`DescentData.comm_of_mem`). These rules reduce the compatibility of a morphism of descent data to
+the pairs that generate the others.
+
 Descent data form a groupoid when each fibre over the cover is a groupoid
 (`Pseudofunctor.descentData_isGroupoid`).
 
@@ -46,6 +61,10 @@ compatibility condition used when descent data are compared with coalgebras.
 The argument for `homMkOfIsPullback` is that of Mathlib's
 `CategoryTheory.Pseudofunctor.DescentData'.comm`, which proves the same compatibility for descent
 data stated on chosen pullbacks.
+
+## References
+
+* The Stacks Project, Chapter 8, *Stacks*, Section 8.3, *Descent data in fibred categories*.
 -/
 
 public section
@@ -369,3 +388,197 @@ lemma homMkOfIsPullback_hom (φ : ∀ i, D₁.obj i ⟶ D₂.obj i) {P : ι → 
   by rfl
 
 end CategoryTheory.Pseudofunctor.DescentData
+
+namespace CategoryTheory.Pseudofunctor
+
+variable {C : Type*} [Category* C] {F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat}
+
+/-! ### Restriction of local morphisms -/
+
+namespace LocallyDiscreteOpToCat
+
+/-- Two local morphisms have the same restriction along `g` if and only if the pullback functor
+of `g` identifies them. -/
+lemma pullHom_eq_pullHom_iff ⦃X₁ X₂ : C⦄ ⦃M₁ : F.obj (.mk (op X₁))⦄ ⦃M₂ : F.obj (.mk (op X₂))⦄
+    ⦃Y : C⦄ ⦃f₁ : Y ⟶ X₁⦄ ⦃f₂ : Y ⟶ X₂⦄
+    (φ ψ : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂)
+    ⦃Y' : C⦄ (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁)
+    (hgf₂ : g ≫ f₂ = gf₂) :
+    pullHom φ g gf₁ gf₂ hgf₁ hgf₂ = pullHom ψ g gf₁ gf₂ hgf₁ hgf₂ ↔
+      (F.map g.op.toLoc).toFunctor.map φ = (F.map g.op.toLoc).toFunctor.map ψ := by
+  constructor
+  · intro h
+    rw [map_eq_pullHom φ g gf₁ gf₂ hgf₁ hgf₂, map_eq_pullHom ψ g gf₁ gf₂ hgf₁ hgf₂, h]
+  · intro h
+    simp only [pullHom, h]
+
+/-- If the pullback functor of `g` identifies two morphisms over `Y`, so does the pullback functor
+of every morphism factoring through `g`. -/
+lemma map_eq_map_of_comp ⦃Y : C⦄ {M N : F.obj (.mk (op Y))} (φ ψ : M ⟶ N) ⦃Y' Y'' : C⦄
+    (g : Y' ⟶ Y) (g' : Y'' ⟶ Y') (k : Y'' ⟶ Y) (hk : g' ≫ g = k)
+    (h : (F.map g.op.toLoc).toFunctor.map φ = (F.map g.op.toLoc).toFunctor.map ψ) :
+    (F.map k.op.toLoc).toFunctor.map φ = (F.map k.op.toLoc).toFunctor.map ψ := by
+  rw [← pullHom_map φ g g' k hk, ← pullHom_map ψ g g' k hk, h]
+
+/-- The restriction of a local morphism only depends on the morphism restricted along. -/
+lemma pullHom_congr ⦃X₁ X₂ : C⦄ ⦃M₁ : F.obj (.mk (op X₁))⦄ ⦃M₂ : F.obj (.mk (op X₂))⦄
+    ⦃Y : C⦄ ⦃f₁ : Y ⟶ X₁⦄ ⦃f₂ : Y ⟶ X₂⦄
+    (φ : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂)
+    ⦃Y' : C⦄ {g g' : Y' ⟶ Y} (h : g = g') (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁)
+    (hgf₂ : g ≫ f₂ = gf₂) :
+    pullHom φ g gf₁ gf₂ hgf₁ hgf₂ = pullHom φ g' gf₁ gf₂ (h ▸ hgf₁) (h ▸ hgf₂) := by
+  subst h
+  rfl
+
+/-- A commutative square of local morphisms pulls back to a commutative square. -/
+lemma map_comp_pullHom {X₁ X₂ T : C} {M₁ M₁' : F.obj (.mk (op X₁))}
+    {M₂ M₂' : F.obj (.mk (op X₂))} {f₁ : T ⟶ X₁} {f₂ : T ⟶ X₂}
+    {x : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂}
+    {x' : (F.map f₁.op.toLoc).toFunctor.obj M₁' ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂'}
+    {m₁ : M₁ ⟶ M₁'} {m₂ : M₂ ⟶ M₂'}
+    (h : (F.map f₁.op.toLoc).toFunctor.map m₁ ≫ x' = x ≫ (F.map f₂.op.toLoc).toFunctor.map m₂)
+    {T' : C} (g : T' ⟶ T) (gf₁ : T' ⟶ X₁) (gf₂ : T' ⟶ X₂) (h₁ : g ≫ f₁ = gf₁)
+    (h₂ : g ≫ f₂ = gf₂) :
+    (F.map gf₁.op.toLoc).toFunctor.map m₁ ≫ pullHom x' g gf₁ gf₂ h₁ h₂ =
+      pullHom x g gf₁ gf₂ h₁ h₂ ≫ (F.map gf₂.op.toLoc).toFunctor.map m₂ := by
+  rw [← pullHom_map m₁ f₁ g gf₁ h₁, ← pullHom_map m₂ f₂ g gf₂ h₂, ← pullHom_comp,
+    ← pullHom_comp, h]
+
+end LocallyDiscreteOpToCat
+
+/-! ### Component morphisms that commute with the transitions of two descent data -/
+
+namespace DescentData
+
+open LocallyDiscreteOpToCat
+
+section Family
+
+variable {ι : Type*} {S : C} {U : ι → C} {u : ∀ i, U i ⟶ S} {D D' : F.DescentData u}
+  (s : ∀ i, D.obj i ⟶ D'.obj i)
+
+/-- Component morphisms commute with the transitions between equal maps. -/
+lemma comm_of_eq ⦃T : C⦄ (q : T ⟶ S) ⦃i : ι⦄ (c d : T ⟶ U i) (hc : c ≫ u i = q)
+    (hd : d ≫ u i = q) (h : c = d) :
+    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s i) := by
+  subst h
+  rw [D'.hom_self q c hc, D.hom_self q c hc, Category.comp_id, Category.id_comp]
+
+/-- If component morphisms commute with the transition from `c` to `d`, they commute with the
+transition from `d` to `c`. -/
+lemma comm_symm ⦃T : C⦄ (q : T ⟶ S) ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
+    (hc : c ≫ u i = q) (hd : d ≫ u k = q)
+    (h : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k)) :
+    (F.map d.op.toLoc).toFunctor.map (s k) ≫ D'.hom q d c hd hc =
+      D.hom q d c hd hc ≫ (F.map c.op.toLoc).toFunctor.map (s i) := by
+  rw [← cancel_epi (D.hom q c d hc hd), ← Category.assoc, ← h, Category.assoc, D'.hom_comp,
+    D'.hom_self q c hc, D.hom_comp_assoc, D.hom_self q c hc, Category.comp_id, Category.id_comp]
+
+/-- If component morphisms commute with the transitions from `c` to `d` and from `d` to `e`,
+they commute with the transition from `c` to `e`. -/
+lemma comm_trans ⦃T : C⦄ (q : T ⟶ S) ⦃i k l : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
+    (e : T ⟶ U l) (hc : c ≫ u i = q) (hd : d ≫ u k = q) (he : e ≫ u l = q)
+    (h₁ : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k))
+    (h₂ : (F.map d.op.toLoc).toFunctor.map (s k) ≫ D'.hom q d e hd he =
+      D.hom q d e hd he ≫ (F.map e.op.toLoc).toFunctor.map (s l)) :
+    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c e hc he =
+      D.hom q c e hc he ≫ (F.map e.op.toLoc).toFunctor.map (s l) := by
+  rw [← D'.hom_comp q c d e hc hd he, ← D.hom_comp q c d e hc hd he, ← Category.assoc, h₁,
+    Category.assoc, h₂, Category.assoc]
+
+/-- If component morphisms commute with the transition from `c` to `d`, they commute with the
+transition between the composites of `c` and `d` with any morphism. -/
+lemma comm_of_comp ⦃T : C⦄ (q : T ⟶ S) ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
+    (hc : c ≫ u i = q) (hd : d ≫ u k = q)
+    (h : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k))
+    ⦃T' : C⦄ (g : T' ⟶ T) (q' : T' ⟶ S) (c' : T' ⟶ U i) (d' : T' ⟶ U k) (hgc : g ≫ c = c')
+    (hgd : g ≫ d = d') (hc' : c' ≫ u i = q') (hd' : d' ≫ u k = q') :
+    (F.map c'.op.toLoc).toFunctor.map (s i) ≫ D'.hom q' c' d' hc' hd' =
+      D.hom q' c' d' hc' hd' ≫ (F.map d'.op.toLoc).toFunctor.map (s k) := by
+  have hq : g ≫ q = q' := by rw [← hc', ← hgc, Category.assoc, hc]
+  rw [← D'.pullHom_hom g q q' hq c d hc hd c' d' hgc hgd,
+    ← D.pullHom_hom g q q' hq c d hc hd c' d' hgc hgd]
+  exact map_comp_pullHom h g c' d' hgc hgd
+
+/-- In a prestack, component morphisms commute with the transition from `c` to `d` if they do so
+after composition with the members of a covering sieve. -/
+lemma comm_of_mem {J : GrothendieckTopology C} [F.IsPrestack J] ⦃T : C⦄ (q : T ⟶ S)
+    ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k) (hc : c ≫ u i = q) (hd : d ≫ u k = q) {R : Sieve T}
+    (hR : R ∈ J T)
+    (h : ∀ ⦃T' : C⦄ (g : T' ⟶ T), R g →
+      (F.map (g ≫ c).op.toLoc).toFunctor.map (s i) ≫
+          D'.hom (g ≫ q) (g ≫ c) (g ≫ d) (by rw [Category.assoc, hc])
+            (by rw [Category.assoc, hd]) =
+        D.hom (g ≫ q) (g ≫ c) (g ≫ d) (by rw [Category.assoc, hc])
+            (by rw [Category.assoc, hd]) ≫
+          (F.map (g ≫ d).op.toLoc).toFunctor.map (s k)) :
+    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
+      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k) := by
+  refine IsPrestack.pullHom_ext hR fun T' g hg ↦ ?_
+  rw [pullHom_comp _ _ g (g ≫ c) (g ≫ c) (g ≫ d) rfl rfl rfl,
+    pullHom_comp _ _ g (g ≫ c) (g ≫ d) (g ≫ d) rfl rfl rfl, pullHom_map, pullHom_map,
+    D'.pullHom_hom g q (g ≫ q) rfl c d hc hd (g ≫ c) (g ≫ d) rfl rfl,
+    D.pullHom_hom g q (g ≫ q) rfl c d hc hd (g ≫ c) (g ≫ d) rfl rfl]
+  exact h g hg
+
+end Family
+
+/-! ### Descent data that receive a morphism from an effective descent datum -/
+
+section EssImage
+
+variable {S : C} {ι : Type*} {X : ι → C} {f : ∀ i, X i ⟶ S}
+
+/-- A morphism of descent data whose components are isomorphisms is an isomorphism. -/
+lemma isIso_of_isIso_hom {D₁ D₂ : F.DescentData f} (φ : D₁ ⟶ D₂) [∀ i, IsIso (φ.hom i)] :
+    IsIso φ :=
+  (isoMk (fun i ↦ asIso (φ.hom i)) φ.comm).isIso_hom
+
+variable {S₁ : C} {v₁ : S₁ ⟶ S} {ι₁ : Type*} {X₁ : ι₁ → C} {f₁ : ∀ k, X₁ k ⟶ S₁}
+  {α₁ : ι₁ → ι} {x₁ : ∀ k, X₁ k ⟶ X (α₁ k)}
+  {S₂ : C} {v₂ : S₂ ⟶ S₁} {ι₂ : Type*} {X₂ : ι₂ → C} {f₂ : ∀ k, X₂ k ⟶ S₂}
+  {α₂ : ι₂ → ι₁} {x₂ : ∀ k, X₂ k ⟶ X₁ (α₂ k)}
+  {v : S₂ ⟶ S} {α : ι₂ → ι} {x : ∀ k, X₂ k ⟶ X (α k)}
+
+/-- **Effectivity of a restriction can be checked in two steps.** If the restriction of `D` along
+`v₁ : S₁ ⟶ S` to a family `f₁`, restricted along `v₂ : S₂ ⟶ S₁` to a family `f₂`, is effective,
+then so is the restriction of `D` to `f₂` along any morphisms over `v₂ ≫ v₁`. -/
+lemma essImage_toDescentData_pullFunctor_obj_of_comp (w₁ : ∀ k, x₁ k ≫ f (α₁ k) = f₁ k ≫ v₁)
+    (w₂ : ∀ k, x₂ k ≫ f₁ (α₂ k) = f₂ k ≫ v₂) (hv : v₂ ≫ v₁ = v)
+    (w : ∀ k, x k ≫ f (α k) = f₂ k ≫ v) {D : F.DescentData f}
+    (h : (F.toDescentData f₂).essImage ((pullFunctor F w₂).obj ((pullFunctor F w₁).obj D))) :
+    (F.toDescentData f₂).essImage ((pullFunctor F w).obj D) :=
+  Functor.essImage.ofIso ((pullFunctorCompIso F w₁ w₂ v hv fun _ ↦ rfl).app D ≪≫
+    (pullFunctorIso F _ w).app D) h
+
+/-- **A descent datum is effective where a morphism from an effective datum is invertible.** Let
+`D` be a descent datum relative to a family `f`, and `θ : D₁ ⟶ D|_{f₁}` a morphism from an
+effective descent datum to the restriction of `D` to a family `f₁` over `v₁ : S₁ ⟶ S`. Let `f₂`
+be a family over `v₂ : S₂ ⟶ S₁` with morphisms `x₂ k : X₂ k ⟶ X₁ (α₂ k)` over `v₂` such that the
+pullback of each component of `θ` along `x₂ k` is an isomorphism. Then the restriction of `D` to
+`f₂`, along any morphisms `x k : X₂ k ⟶ X (α k)` over `v₂ ≫ v₁`, is in the essential image of
+`F.toDescentData f₂`. -/
+theorem essImage_toDescentData_pullFunctor_obj_of_hom
+    (w₁ : ∀ k, x₁ k ≫ f (α₁ k) = f₁ k ≫ v₁) (D : F.DescentData f) {D₁ : F.DescentData f₁}
+    (hD₁ : (F.toDescentData f₁).essImage D₁) (θ : D₁ ⟶ (pullFunctor F w₁).obj D)
+    (w₂ : ∀ k, x₂ k ≫ f₁ (α₂ k) = f₂ k ≫ v₂)
+    (hθ : ∀ k, IsIso ((F.map (x₂ k).op.toLoc).toFunctor.map (θ.hom (α₂ k))))
+    (hv : v₂ ≫ v₁ = v) (w : ∀ k, x k ≫ f (α k) = f₂ k ≫ v) :
+    (F.toDescentData f₂).essImage ((pullFunctor F w).obj D) := by
+  have (k : ι₂) : IsIso (((pullFunctor F w₂).map θ).hom k) := by
+    rw [pullFunctor_map_hom]
+    exact hθ k
+  have : IsIso ((pullFunctor F w₂).map θ) := isIso_of_isIso_hom _
+  exact essImage_toDescentData_pullFunctor_obj_of_comp w₁ w₂ hv w
+    (Functor.essImage.ofIso (asIso ((pullFunctor F w₂).map θ))
+      (essImage_toDescentData_pullFunctor_obj w₂ hD₁))
+
+end EssImage
+
+end DescentData
+
+end CategoryTheory.Pseudofunctor

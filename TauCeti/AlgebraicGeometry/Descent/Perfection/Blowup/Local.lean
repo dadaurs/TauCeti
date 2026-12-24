@@ -10,8 +10,8 @@ public import TauCeti.AlgebraicGeometry.Descent.Perfection.Prestack
 public import TauCeti.AlgebraicGeometry.Descent.PerfectionFppf
 public import TauCeti.AlgebraicGeometry.Sites.VTopologyBlowupSquare
 public import TauCeti.AlgebraicGeometry.VectorBundle.LocalTrivialization
-public import TauCeti.CategoryTheory.Sites.Descent.EssImageOfHom
-public import TauCeti.CategoryTheory.Sites.Descent.HomOfSquare
+public import TauCeti.CategoryTheory.Sites.Descent.Square
+import TauCeti.CategoryTheory.Sites.Descent.DescentData
 
 /-!
 # Descent data for a blowup and its centre are effective near the centre

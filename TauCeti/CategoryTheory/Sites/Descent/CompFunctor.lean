@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 public import TauCeti.CategoryTheory.Sites.Descent.IsPrestack
+import TauCeti.CategoryTheory.Sites.Descent.DescentData
 
 /-!
 # Restricting descent data along a functor
@@ -251,33 +252,13 @@ lemma compHom_comm {E₁ E₂ : (q.op.toPseudofunctor.comp F).DescentData f} (φ
     (h : g₁ ≫ q.map (f i₁) = g₂ ≫ q.map (f i₂)) :
     (F.map g₁.op.toLoc).toFunctor.map (φ.hom i₁) ≫ compHom E₂ g₁ g₂ h =
       compHom E₁ g₁ g₂ h ≫ (F.map g₂.op.toLoc).toFunctor.map (φ.hom i₂) := by
-  have hφ := φ.comm (pullback.fst (f i₁) (f i₂) ≫ f i₁) (pullback.fst (f i₁) (f i₂))
-    (pullback.snd (f i₁) (f i₂)) rfl pullback.condition.symm
-  let u := ((IsPullback.of_hasPullback (f i₁) (f i₂)).map q).lift g₁ g₂ h
-  have hu₁ : u ≫ q.map (pullback.fst (f i₁) (f i₂)) = g₁ := IsPullback.lift_fst _ _ _ _
-  have hu₂ : u ≫ q.map (pullback.snd (f i₁) (f i₂)) = g₂ := IsPullback.lift_snd _ _ _ _
-  -- Pull the commutative square of `φ` over `pullback (f i₁) (f i₂)` back along `u`.
-  have e₁ := pullHom_comp (F := F) (M₁ := E₁.obj i₁) (M₂ := E₂.obj i₁) (M₃ := E₂.obj i₂)
-    (f₁ := q.map (pullback.fst (f i₁) (f i₂))) (f₂ := q.map (pullback.fst (f i₁) (f i₂)))
-    (f₃ := q.map (pullback.snd (f i₁) (f i₂)))
-    ((F.map (q.map (pullback.fst (f i₁) (f i₂))).op.toLoc).toFunctor.map (φ.hom i₁))
-    (E₂.hom (pullback.fst (f i₁) (f i₂) ≫ f i₁) (pullback.fst (f i₁) (f i₂))
-      (pullback.snd (f i₁) (f i₂)) rfl pullback.condition.symm) u g₁ g₁ g₂ hu₁ hu₁ hu₂
-  have e₂ := pullHom_comp (F := F) (M₁ := E₁.obj i₁) (M₂ := E₁.obj i₂) (M₃ := E₂.obj i₂)
-    (f₁ := q.map (pullback.fst (f i₁) (f i₂))) (f₂ := q.map (pullback.snd (f i₁) (f i₂)))
-    (f₃ := q.map (pullback.snd (f i₁) (f i₂)))
-    (E₁.hom (pullback.fst (f i₁) (f i₂) ≫ f i₁) (pullback.fst (f i₁) (f i₂))
-      (pullback.snd (f i₁) (f i₂)) rfl pullback.condition.symm)
-    ((F.map (q.map (pullback.snd (f i₁) (f i₂))).op.toLoc).toFunctor.map (φ.hom i₂))
-    u g₁ g₂ g₂ hu₁ hu₂ hu₂
-  have m₁ := pullHom_map (F := F) (M := E₁.obj i₁) (N := E₂.obj i₁) (φ.hom i₁)
-    (q.map (pullback.fst (f i₁) (f i₂))) u g₁ hu₁
-  have m₂ := pullHom_map (F := F) (M := E₁.obj i₂) (N := E₂.obj i₂) (φ.hom i₂)
-    (q.map (pullback.snd (f i₁) (f i₂))) u g₂ hu₂
-  exact (congrArg (· ≫ _) m₁.symm).trans (e₁.symm.trans ((congr(pullHom (F := F)
-    (M₁ := E₁.obj i₁) (M₂ := E₂.obj i₂) (f₁ := q.map (pullback.fst (f i₁) (f i₂)))
-    (f₂ := q.map (pullback.snd (f i₁) (f i₂))) $hφ u g₁ g₂ hu₁ hu₂)).trans
-    (e₂.trans (congrArg (_ ≫ ·) m₂))))
+  have hu₁ := ((IsPullback.of_hasPullback (f i₁) (f i₂)).map q).lift_fst g₁ g₂ h
+  have hu₂ := ((IsPullback.of_hasPullback (f i₁) (f i₂)).map q).lift_snd g₁ g₂ h
+  -- Pull the commutative square of `φ` over `pullback (f i₁) (f i₂)` back to `Z`.
+  rw [compHom_eq_pullHom E₂ _ _ _ rfl pullback.condition.symm _ g₁ g₂ hu₁ hu₂,
+    compHom_eq_pullHom E₁ _ _ _ rfl pullback.condition.symm _ g₁ g₂ hu₁ hu₂]
+  exact map_comp_pullHom (F := F) (φ.comm _ (pullback.fst (f i₁) (f i₂))
+    (pullback.snd (f i₁) (f i₂)) rfl pullback.condition.symm) _ g₁ g₂ hu₁ hu₂
 
 variable (q F f)
 

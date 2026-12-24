@@ -42,7 +42,7 @@ The statements below take as data the inverse systems of pairwise fibre products
 `P a b` and of objects `Z a b c` through which triples of maps to the `X a` over `S` factor,
 with cones `cP a b` and `cZ a b c` over them, compatible with all the maps, the point of
 `cP a b` being the fibre product of the points of `cX a` and `cX b` over the point of `cS`.
-The last two statements are the special case where `C` has pullbacks, for the
+The last statement is the special case where `C` has pullbacks, for the
 canonical systems `pullback (f a) (f b)` and
 `pullback (pullback.snd (f a) (f b)) (pullback.fst (f b) (f c))` and the cones
 `CategoryTheory.Limits.conePullback` over them, whose points are the fibre products of the cone
@@ -63,8 +63,6 @@ points; they are limit cones when the cones `cS` and `cX a` are
   relative to `fc`.
 * `CategoryTheory.Pseudofunctor.isStackFor_ofArrows_of_conePullback`: the same statement for the
   canonical systems of fibre products in a category with pullbacks.
-* `CategoryTheory.Pseudofunctor.isStackFor_singleton_of_conePullback`: the case of a single
-  morphism of inverse systems.
 
 ## References
 
@@ -509,49 +507,6 @@ theorem isStackFor_ofArrows_of_conePullback {X : ι → J ⥤ C} {cX : ∀ a, Co
       rw [NatTrans.comp_app, ← Category.assoc, conePullback_π_app_snd, Category.assoc,
         conePullback_π_app_snd, Category.assoc])
     hobj hexP heqX heqZ heff hpre
-
-omit [Finite ι] in
-/-- **Effective descent along the limit of an inverse system of covers**, for a single morphism
-`f : X ⟶ S` of inverse systems in a category with pullbacks: the case of a one-member family of
-`CategoryTheory.Pseudofunctor.isStackFor_ofArrows_of_conePullback`. -/
-theorem isStackFor_singleton_of_conePullback {X : J ⥤ C} {cX : Cone X} (f : X ⟶ S)
-    (fc : cX.pt ⟶ cS.pt) (hf : ∀ j, cX.π.app j ≫ f.app j = fc ≫ cS.π.app j)
-    (hpre : F.IsPrestackFor (Presieve.singleton fc))
-    (hobj : ∀ M : F.obj (.mk (op cX.pt)), ∃ (j : J) (N : F.obj (.mk (op (X.obj j)))),
-      Nonempty (M ≅ (F.map (cX.π.app j).op.toLoc).toFunctor.obj N))
-    (hexP : ∀ (j : J) (M N : F.obj (.mk (op ((pullback f f).obj j))))
-      (α : (F.map ((conePullback hf hf).π.app j).op.toLoc).toFunctor.obj M ⟶
-        (F.map ((conePullback hf hf).π.app j).op.toLoc).toFunctor.obj N),
-      ∃ (j' : J) (g : j' ⟶ j) (β : (F.map ((pullback f f).map g).op.toLoc).toFunctor.obj M ⟶
-          (F.map ((pullback f f).map g).op.toLoc).toFunctor.obj N),
-        pullHom β ((conePullback hf hf).π.app j') ((conePullback hf hf).π.app j)
-          ((conePullback hf hf).π.app j) ((conePullback hf hf).w g)
-          ((conePullback hf hf).w g) = α)
-    (heqX : ∀ (j : J) (M N : F.obj (.mk (op (X.obj j)))) (φ ψ : M ⟶ N),
-      (F.map (cX.π.app j).op.toLoc).toFunctor.map φ =
-        (F.map (cX.π.app j).op.toLoc).toFunctor.map ψ →
-      ∃ (j' : J) (g : j' ⟶ j), (F.map (X.map g).op.toLoc).toFunctor.map φ =
-        (F.map (X.map g).op.toLoc).toFunctor.map ψ)
-    (heqZ : ∀ (j : J)
-      (M N : F.obj (.mk (op ((pullback (pullback.snd f f) (pullback.fst f f)).obj j))))
-      (φ ψ : M ⟶ N),
-      (F.map ((conePullback (conePullback_π_app_snd hf hf)
-          (conePullback_π_app_fst hf hf)).π.app j).op.toLoc).toFunctor.map φ =
-        (F.map ((conePullback (conePullback_π_app_snd hf hf)
-          (conePullback_π_app_fst hf hf)).π.app j).op.toLoc).toFunctor.map ψ →
-      ∃ (j' : J) (g : j' ⟶ j),
-        (F.map ((pullback (pullback.snd f f) (pullback.fst f f)).map g).op.toLoc).toFunctor.map
-            φ =
-          (F.map ((pullback (pullback.snd f f) (pullback.fst f f)).map g).op.toLoc).toFunctor.map
-            ψ)
-    (heff : ∀ j : J, ∃ (k : J) (_ : k ⟶ j), F.IsStackFor (Presieve.singleton (f.app k))) :
-    F.IsStackFor (Presieve.singleton fc) := by
-  rw [← Presieve.ofArrows_pUnit.{0}] at hpre ⊢
-  refine isStackFor_ofArrows_of_conePullback (fun _ : PUnit.{1} ↦ f) (fun _ ↦ fc) (fun _ ↦ hf)
-    hpre (fun _ ↦ hobj) (fun _ _ ↦ hexP) (fun _ ↦ heqX) (fun _ _ _ ↦ heqZ) fun j ↦ ?_
-  obtain ⟨k, g, hk⟩ := heff j
-  rw [← Presieve.ofArrows_pUnit.{0}, isStackFor_ofArrows_iff] at hk
-  exact ⟨k, g, inferInstance⟩
 
 end Pullback
 

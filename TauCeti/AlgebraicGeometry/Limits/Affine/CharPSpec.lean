@@ -21,7 +21,7 @@ rings is the limit of the spectra, in schemes and hence in the full subcategory 
 These constructions turn a presentation of a homomorphism of rings as a colimit of homomorphisms
 into a presentation of the morphism of spectra as a limit of an inverse system of morphisms of
 `C_p` with affine transition maps, which is the input of limit arguments for descent on `C_p`
-such as `CategoryTheory.Pseudofunctor.isStackFor_singleton_of_conePullback`.
+such as `CategoryTheory.Pseudofunctor.isStackFor_ofArrows_of_conePullback`.
 
 ## Main declarations
 

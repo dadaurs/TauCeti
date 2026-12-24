@@ -44,7 +44,7 @@ with affine transition maps; for rings in which a number `p` vanishes this is
 `AlgebraicGeometry.QCQSCharPScheme.specNatTrans`. The fibre products of the stages are then
 inverse systems whose limits are the fibre products of the limits
 (`CategoryTheory.Limits.isLimitConePullback`), which is the form in which limit arguments for
-descent such as `CategoryTheory.Pseudofunctor.isStackFor_singleton_of_conePullback` take a limit
+descent such as `CategoryTheory.Pseudofunctor.isStackFor_ofArrows_of_conePullback` take a limit
 of covers.
 
 ## Main results

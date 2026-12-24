@@ -42,11 +42,21 @@ The example to have in mind is an abstract blowup square, where `j` is a closed 
 * `CategoryTheory.Pseudofunctor.DescentData.comm_of_isPullback_of_square`: morphisms between the
   objects of two descent data for `{f, j}` which are compatible with the transitions over `E` are
   compatible with all transitions.
+* `CategoryTheory.Pseudofunctor.DescentData.exists_hom_of_isPullback_of_square`: a morphism `s`
+  over `X` and an isomorphism `τ` over `Z` are the components of a morphism of descent data if the
+  pullback of `s` to `E` is the composite of the transition, the pullback of `τ` and the inverse
+  transition. This is the form of the compatibility to use when `s` is constructed by extending a
+  prescribed morphism from `E` to `X`.
 * `CategoryTheory.Pseudofunctor.DescentData.essImage_toDescentData_of_square`: a descent datum
   for `{f, j}` is effective if its triple is the restriction of an object over `Y`.
 * `CategoryTheory.Pseudofunctor.DescentData.isStackFor_pairArrows_iff_of_square`: if `{f, j}` is
   covering, then `F` has effective descent for `{f, j}` if and only if every triple is the
   restriction of an object over `Y`.
+
+## References
+
+* B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*,
+  Invent. Math. 209 (2017), Section 2, for gluing along abstract blowup squares.
 -/
 
 public section
@@ -130,20 +140,11 @@ private lemma fromOver_toOver ⦃T : C⦄ (c : T ⟶ X) (z : T ⟶ Z) (h : c ≫
     fromOver H φ z c h ≫ toOver H φ c z h = 𝟙 _ := by
   rw [toOver, fromOver, ← pullHom_comp, Iso.inv_hom_id, pullHom_id_self]
 
-omit H in
-private lemma pullHom_congr_left ⦃X₁ X₂ : C⦄ ⦃M₁ : F.obj (.mk (op X₁))⦄
-    ⦃M₂ : F.obj (.mk (op X₂))⦄ ⦃T : C⦄ ⦃f₁ : T ⟶ X₁⦄ ⦃f₂ : T ⟶ X₂⦄
-    (x : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂)
-    (g : T ⟶ T) (hg : g = 𝟙 T) (h₁ : g ≫ f₁ = f₁) (h₂ : g ≫ f₂ = f₂) :
-    pullHom x g f₁ f₂ h₁ h₂ = x := by
-  subst hg
-  exact pullHom_id x
-
 private lemma toOver_self (h : a ≫ f = b ≫ j) : toOver H φ a b h = φ.hom :=
-  pullHom_congr_left φ.hom _ (by apply H.hom_ext <;> simp) _ _
+  (pullHom_congr φ.hom (H.hom_ext (by simp) (by simp)) _ _ _ _).trans (pullHom_id φ.hom)
 
 private lemma fromOver_self (h : a ≫ f = b ≫ j) : fromOver H φ b a h = φ.inv :=
-  pullHom_congr_left φ.inv _ (by apply H.hom_ext <;> simp) _ _
+  (pullHom_congr φ.inv (H.hom_ext (by simp) (by simp)) _ _ _ _).trans (pullHom_id φ.inv)
 
 private lemma pullHom_toOver ⦃T : C⦄ (c : T ⟶ X) (z : T ⟶ Z) (h : c ≫ f = z ≫ j) ⦃T' : C⦄
     (g : T' ⟶ T) (c' : T' ⟶ X) (z' : T' ⟶ Z) (hc : g ≫ c = c') (hz : g ≫ z = z')
@@ -431,95 +432,6 @@ theorem ofSquare_iso_right_left (q : E ⟶ Y) (ha : a ≫ f = q) (hb : b ≫ j =
 
 end Triple
 
-section Family
-
-variable {ι : Type*} {S : C} {U : ι → C} {u : ∀ i, U i ⟶ S} {D D' : F.DescentData u}
-  (s : ∀ i, D.obj i ⟶ D'.obj i)
-
-/-- Component morphisms commute with the transitions between equal maps. -/
-private lemma comm_of_eq ⦃T : C⦄ (q : T ⟶ S) ⦃i : ι⦄ (c d : T ⟶ U i) (hc : c ≫ u i = q)
-    (hd : d ≫ u i = q) (h : c = d) :
-    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
-      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s i) := by
-  subst h
-  rw [D'.hom_self q c hc, D.hom_self q c hc, Category.comp_id, Category.id_comp]
-
-/-- If component morphisms commute with the transition from `c` to `d`, they commute with the
-transition from `d` to `c`. -/
-private lemma comm_symm ⦃T : C⦄ (q : T ⟶ S) ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
-    (hc : c ≫ u i = q) (hd : d ≫ u k = q)
-    (h : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
-      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k)) :
-    (F.map d.op.toLoc).toFunctor.map (s k) ≫ D'.hom q d c hd hc =
-      D.hom q d c hd hc ≫ (F.map c.op.toLoc).toFunctor.map (s i) := by
-  rw [← cancel_epi (D.hom q c d hc hd), ← Category.assoc, ← h, Category.assoc, D'.hom_comp,
-    D'.hom_self q c hc, D.hom_comp_assoc, D.hom_self q c hc, Category.comp_id, Category.id_comp]
-
-/-- If component morphisms commute with the transitions from `c` to `d` and from `d` to `e`,
-they commute with the transition from `c` to `e`. -/
-private lemma comm_trans ⦃T : C⦄ (q : T ⟶ S) ⦃i k l : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
-    (e : T ⟶ U l) (hc : c ≫ u i = q) (hd : d ≫ u k = q) (he : e ≫ u l = q)
-    (h₁ : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
-      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k))
-    (h₂ : (F.map d.op.toLoc).toFunctor.map (s k) ≫ D'.hom q d e hd he =
-      D.hom q d e hd he ≫ (F.map e.op.toLoc).toFunctor.map (s l)) :
-    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c e hc he =
-      D.hom q c e hc he ≫ (F.map e.op.toLoc).toFunctor.map (s l) := by
-  rw [← D'.hom_comp q c d e hc hd he, ← D.hom_comp q c d e hc hd he, ← Category.assoc, h₁,
-    Category.assoc, h₂, Category.assoc]
-
-/-- A commutative square of local morphisms pulls back to a commutative square. -/
-private lemma map_comp_pullHom {X₁ X₂ T : C} {M₁ M₁' : F.obj (.mk (op X₁))}
-    {M₂ M₂' : F.obj (.mk (op X₂))} {f₁ : T ⟶ X₁} {f₂ : T ⟶ X₂}
-    {x : (F.map f₁.op.toLoc).toFunctor.obj M₁ ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂}
-    {x' : (F.map f₁.op.toLoc).toFunctor.obj M₁' ⟶ (F.map f₂.op.toLoc).toFunctor.obj M₂'}
-    {m₁ : M₁ ⟶ M₁'} {m₂ : M₂ ⟶ M₂'}
-    (h : (F.map f₁.op.toLoc).toFunctor.map m₁ ≫ x' = x ≫ (F.map f₂.op.toLoc).toFunctor.map m₂)
-    {T' : C} (g : T' ⟶ T) (gf₁ : T' ⟶ X₁) (gf₂ : T' ⟶ X₂) (h₁ : g ≫ f₁ = gf₁)
-    (h₂ : g ≫ f₂ = gf₂) :
-    (F.map gf₁.op.toLoc).toFunctor.map m₁ ≫ pullHom x' g gf₁ gf₂ h₁ h₂ =
-      pullHom x g gf₁ gf₂ h₁ h₂ ≫ (F.map gf₂.op.toLoc).toFunctor.map m₂ := by
-  rw [← pullHom_map m₁ f₁ g gf₁ h₁, ← pullHom_map m₂ f₂ g gf₂ h₂, ← pullHom_comp,
-    ← pullHom_comp, h]
-
-/-- If component morphisms commute with the transition from `c` to `d`, they commute with the
-transition between the composites of `c` and `d` with any morphism. -/
-private lemma comm_of_comp ⦃T : C⦄ (q : T ⟶ S) ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k)
-    (hc : c ≫ u i = q) (hd : d ≫ u k = q)
-    (h : (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
-      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k))
-    ⦃T' : C⦄ (g : T' ⟶ T) (q' : T' ⟶ S) (c' : T' ⟶ U i) (d' : T' ⟶ U k) (hgc : g ≫ c = c')
-    (hgd : g ≫ d = d') (hc' : c' ≫ u i = q') (hd' : d' ≫ u k = q') :
-    (F.map c'.op.toLoc).toFunctor.map (s i) ≫ D'.hom q' c' d' hc' hd' =
-      D.hom q' c' d' hc' hd' ≫ (F.map d'.op.toLoc).toFunctor.map (s k) := by
-  have hq : g ≫ q = q' := by rw [← hc', ← hgc, Category.assoc, hc]
-  rw [← D'.pullHom_hom g q q' hq c d hc hd c' d' hgc hgd,
-    ← D.pullHom_hom g q q' hq c d hc hd c' d' hgc hgd]
-  exact map_comp_pullHom h g c' d' hgc hgd
-
-/-- In a prestack, component morphisms commute with the transition from `c` to `d` if they do so
-after composition with the members of a covering sieve. -/
-private lemma comm_of_mem {J : GrothendieckTopology C} [F.IsPrestack J] ⦃T : C⦄ (q : T ⟶ S)
-    ⦃i k : ι⦄ (c : T ⟶ U i) (d : T ⟶ U k) (hc : c ≫ u i = q) (hd : d ≫ u k = q) {R : Sieve T}
-    (hR : R ∈ J T)
-    (h : ∀ ⦃T' : C⦄ (g : T' ⟶ T), R g →
-      (F.map (g ≫ c).op.toLoc).toFunctor.map (s i) ≫
-          D'.hom (g ≫ q) (g ≫ c) (g ≫ d) (by rw [Category.assoc, hc])
-            (by rw [Category.assoc, hd]) =
-        D.hom (g ≫ q) (g ≫ c) (g ≫ d) (by rw [Category.assoc, hc])
-            (by rw [Category.assoc, hd]) ≫
-          (F.map (g ≫ d).op.toLoc).toFunctor.map (s k)) :
-    (F.map c.op.toLoc).toFunctor.map (s i) ≫ D'.hom q c d hc hd =
-      D.hom q c d hc hd ≫ (F.map d.op.toLoc).toFunctor.map (s k) := by
-  refine IsPrestack.pullHom_ext hR fun T' g hg ↦ ?_
-  rw [pullHom_comp _ _ g (g ≫ c) (g ≫ c) (g ≫ d) rfl rfl rfl,
-    pullHom_comp _ _ g (g ≫ c) (g ≫ d) (g ≫ d) rfl rfl rfl, pullHom_map, pullHom_map,
-    D'.pullHom_hom g q (g ≫ q) rfl c d hc hd (g ≫ c) (g ≫ d) rfl rfl,
-    D.pullHom_hom g q (g ≫ q) rfl c d hc hd (g ≫ c) (g ≫ d) rfl rfl]
-  exact h g hg
-
-end Family
-
 section Comparison
 
 variable [Mono j] {p₁ p₂ : P ⟶ X} (hP : IsPullback p₁ p₂ f f)
@@ -570,6 +482,23 @@ theorem comm_of_isPullback_of_square {D D' : F.DescentData (pairArrows f j)}
   · exact hLR q c d hc hd
   · exact comm_symm s q (i := left) (k := right) d c hd hc (hLR q d c hd hc)
   · exact comm_of_eq s q (i := right) c d hc hd ((cancel_mono j).1 (hc.trans hd.symm))
+
+include H hP hR in
+/-- **Morphisms of descent data along a square with invertible component over `Z`.** Let `D` and
+`D'` be descent data for `{f, j}`, `τ` an isomorphism between their objects over `Z`, and `s` a
+morphism between their objects over `X`. If the pullback of `s` to `E = X ×_Y Z` is the composite
+of the transition of `D`, the pullback of `τ` and the inverse transition of `D'`, then `s` and
+`τ` are the components of a morphism of descent data. -/
+theorem exists_hom_of_isPullback_of_square {D D' : F.DescentData (pairArrows f j)}
+    (s : D.obj left ⟶ D'.obj left) (τ : D.obj right ≅ D'.obj right)
+    (h : (F.map a.op.toLoc).toFunctor.map s =
+      (D.iso (a ≫ f) (i₁ := left) (i₂ := right) a b rfl H.w.symm ≪≫
+        (F.map b.op.toLoc).toFunctor.mapIso τ ≪≫
+        (D'.iso (a ≫ f) (i₁ := left) (i₂ := right) a b rfl H.w.symm).symm).hom) :
+    ∃ θ : D ⟶ D', θ.hom left = s ∧ θ.hom right = τ.hom :=
+  ⟨⟨fun k ↦ WalkingPair.casesOn k s τ.hom, comm_of_isPullback_of_square H hP hR _
+    ((Iso.eq_comp_inv (D'.iso (a ≫ f) (i₁ := left) (i₂ := right) a b rfl H.w.symm)).1
+      (h.trans (Category.assoc _ _ _).symm))⟩, rfl, rfl⟩
 
 /-- Every descent datum for `{f, j}` is isomorphic to the descent datum of its triple. -/
 noncomputable def isoOfSquare (D : F.DescentData (pairArrows f j)) :

@@ -74,10 +74,9 @@ theorem essImage_toDescentData_pullFunctor_obj_of_comp_eq (D : F.DescentData f) 
       (F.isStackFor_of_contains_isSplitEpi (𝟙 V) (Presieve.ofArrows.mk PUnit.unit))
   -- Restrict `D` along `t` to this family, and from there to the family `g`.
   have w₁ (_ : PUnit.{1}) : t ≫ f i = 𝟙 V ≫ v := by rw [ht, Category.id_comp]
-  have w₂ (j : ι') : (g j ≫ t) ≫ f i = g j ≫ v := by rw [Category.assoc, ht]
-  exact Functor.essImage.ofIso
-    ((pullFunctorCompIso F w₁ (fun _ ↦ rfl) v).app D ≪≫ (pullFunctorIso F w₂ w).app D)
-    (essImage_toDescentData_pullFunctor_obj (p' := g) (α := fun _ ↦ PUnit.unit) (fun _ ↦ rfl)
+  exact essImage_toDescentData_pullFunctor_obj_of_comp w₁ (x₂ := g)
+    (α₂ := fun _ ↦ PUnit.unit) (fun _ ↦ rfl) (Category.id_comp v) w
+    (essImage_toDescentData_pullFunctor_obj _
       (Functor.EssSurj.mem_essImage _ ((pullFunctor F w₁).obj D)))
 
 end CategoryTheory.Pseudofunctor.DescentData

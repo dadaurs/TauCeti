@@ -8,8 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.PerfectionLimit
 public import TauCeti.AlgebraicGeometry.VectorBundle.LimitObject
+import TauCeti.CategoryTheory.Sites.Descent.DescentData
 import TauCeti.CategoryTheory.Sites.Descent.IsPrestack
-import TauCeti.CategoryTheory.Sites.Descent.PreDescentData
 
 /-!
 # Finite locally free sheaves on the perfection
@@ -166,8 +166,8 @@ private lemma modulesPullHom_eq_of_comp_eq {Y'' : Scheme.{u}}
     (h : modulesPullHom φ g gf₁ gf₂ hgf₁ hgf₂ = modulesPullHom ψ g gf₁ gf₂ hgf₁ hgf₂) :
     modulesPullHom φ k kf₁ kf₂ hkf₁ hkf₂ = modulesPullHom ψ k kf₁ kf₂ hkf₁ hkf₂ :=
   (modulesPullHom_eq_iff φ ψ k kf₁ kf₂ hkf₁ hkf₂).2
-    (map_eq_map_of_comp (F := modulesPseudofunctor) (M₁ := M₁) (M₂ := M₂) (f₁ := f₁) (f₂ := f₂)
-      φ ψ g g' k hk ((modulesPullHom_eq_iff φ ψ g gf₁ gf₂ hgf₁ hgf₂).1 h))
+    (map_eq_map_of_comp (F := modulesPseudofunctor) φ ψ g g' k hk
+      ((modulesPullHom_eq_iff φ ψ g gf₁ gf₂ hgf₁ hgf₂).1 h))
 
 /-- For morphisms between two pullbacks along the same morphism `f₁`, the restriction
 `modulesPullHom φ g gf₁ gf₁` is `g^* φ` conjugated by the composite of the composition isomorphism
