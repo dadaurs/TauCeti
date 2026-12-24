@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.Sites.VTopology.CategoricalPullback
 public import TauCeti.CategoryTheory.Bicategory.Functor.Core

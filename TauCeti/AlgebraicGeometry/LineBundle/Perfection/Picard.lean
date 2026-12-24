@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Basic
-import TauCeti.AlgebraicGeometry.LineBundle.Limit
+import TauCeti.AlgebraicGeometry.LineBundle.Limit.Basic
 
 /-!
 # The Picard group of the perfection

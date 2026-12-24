@@ -401,7 +401,8 @@ private lemma map_descendIsoApp_hom (N : F.obj (.mk (op S)))
   rw [F.compIso_hom_naturality_assoc (g a j).op c.op y.op (by rw [← op_comp, hy])
       (descent w D P e hg N β a).hom,
     ← F.compIso_hom_comp_map_compIso_hom_assoc (v a).op (g a j).op c.op (g a j ≫ v a).op y.op
-      q.op rfl (by rw [← op_comp, hy]) (by rw [← op_comp, ← hq, ← hy, Category.assoc]) N, Iso.inv_hom_id_assoc]
+      q.op rfl (by rw [← op_comp, hy]) (by rw [← op_comp, ← hq, ← hy, Category.assoc]) N,
+    Iso.inv_hom_id_assoc]
 
 /-- The components `descendIsoApp` are compatible with the gluing morphisms of `D` and of the
 descent datum induced by `N`. -/
