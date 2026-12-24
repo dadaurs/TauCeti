@@ -41,14 +41,16 @@ an input, a reduction or the theorem itself.
 | §1.4 | [v-prestack on perfections][prestack], [affine equalizer][equalizer] |
 | §§1.6–1.7 | [Extending a frame after Frobenius pullback][frame], [local effectivity for a blowup square][local], [blowup pairs][blow] |
 | §§1.8–1.9 | [Valuation refinement][refine], [conditional induction theorem][induction] |
-| §2.1 | [v-stack theorem][vstack], [groupoids and single covers][core], [invertible modules][inv], [passing a v-cover to a finite stage][stage], [abstract continuity][cofiltered], [continuity for bundles on perfections][limit] |
+| §2.1 | [v-stack theorem][vstack], [groupoids and single covers][core], [invertible modules][inv], [passing a v-cover to a finite stage][stage], [abstract continuity][cofiltered], [continuity for bundles on perfections][limit], [dual numbers][dual] |
 | §2.1a | [Gluing along abstract blowups][abs], [h-descent on finitely presented schemes][fp] |
+| §2.3 | [Degree zero at Witt length one][amitsur] |
+| §2.5 | [Perfect schemes][perfect], [fixed rank][fixedrank] |
 
 At the snapshot §2.1 is proved with no `sorry`. The induction theorem takes the three cover
 cases of §1.9 as hypotheses, and [the Noetherian case][noeth] discharges them. Of §2.1a the
 gluing equivalence, its groupoid form and h-descent are proved. Its compatibility with
-tensor products and duals is not. The Check of §2.1 for the dual numbers is not in the
-Lean files either.
+tensor products and duals is not. Section 2.5 is in progress. Its stack statements, gluing
+of morphisms and the version for bundles of fixed rank are proved.
 
 The affine equalizer and the Amitsur complex put the coefficient module on opposite
 sides of the tensor product. Use tensor symmetry when comparing the augmentations.
@@ -117,7 +119,7 @@ table and tests the two independent proof paths above. It also tests that §2.1 
 wait for LocalFieldsRamificationPartII §1.5. A missing section can otherwise
 go unnoticed when an internal link renders correctly on GitHub but the generator skips it.
 
-[snapshot]: https://github.com/dadaurs/TauCeti/commit/10d5b1ae831c367ffbb60d9bf000e048ec7c813b
+[snapshot]: https://github.com/dadaurs/TauCeti/commit/7c10c5403287420f7028d9d874c08440b8d1686d
 [uh]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/UniversalHomeomorphism.lean
 [flat]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Fppf.lean
 [square]: ../TauCeti/CategoryTheory/Sites/Descent/Square/Basic.lean
@@ -134,6 +136,10 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [inv]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Invertible.lean
 [abs]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/AbstractBlowup.lean
 [fp]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/FinitelyPresented.lean
+[amitsur]: ../TauCeti/RingTheory/Flat/Amitsur/VCover.lean
+[perfect]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/Perfect.lean
+[fixedrank]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/VStack/FixedRank.lean
+[dual]: ../TauCeti/Examples/AlgebraicGeometry/Descent/VectorBundleDualNumber.lean
 [refine]: ../TauCeti/AlgebraicGeometry/Blowup/VCoverRefinement.lean
 [induction]: ../TauCeti/AlgebraicGeometry/Descent/NoetherianInduction.lean
 [stage]: ../TauCeti/RingTheory/RingHom/VCover/Stage.lean
