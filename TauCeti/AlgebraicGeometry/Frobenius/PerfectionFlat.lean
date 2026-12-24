@@ -139,36 +139,22 @@ namespace IsVSurjective
 over the perfection of `Y` lifts to the base change `X i ×[Y] Y^perf` of a member of the family,
 and then to `(X i)^perf`, which is universally homeomorphic to that base change. -/
 protected theorem perfection (hf : IsVSurjective f) :
-    IsVSurjective fun i ↦ (f i).perfection p (hX i) hY := by
-  rw [isVSurjective_iff] at hf ⊢
-  intro V _ _ _ g
-  obtain ⟨i, W₁, _, _, _, e₁, h₁, he₁, _, hh₁⟩ := hf V (g ≫ Y.fromPerfection p hY)
-  have hc : IsVSurjective fun _ : Unit ↦ (f i).perfectionToPullback p (hX i) hY :=
-    .of_universallyClosed (fun _ ↦ inferInstance)
-      fun y ↦ ⟨(), ((f i).perfectionToPullback p (hX i) hY).surjective y⟩
-  rw [isVSurjective_iff] at hc
-  obtain ⟨-, W₂, i₁, i₂, i₃, e₂, h₂, he₂, _, hh₂⟩ := hc W₁
-    (pullback.lift h₁ (Spec.map (CommRingCat.ofHom e₁) ≫ g) (by rw [hh₁, Category.assoc]))
-  refine ⟨i, W₂, i₁, i₂, i₃, e₂.comp e₁, h₂, he₂.comp he₁, inferInstance, ?_⟩
-  rw [← (f i).perfectionToPullback_snd p (hX i) hY, ← Category.assoc, hh₂, Category.assoc,
-    pullback.lift_snd, CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc]
+    IsVSurjective fun i ↦ (f i).perfection p (hX i) hY :=
+  ((hf.pullback_snd (Y.fromPerfection p hY)).comp (κ := fun _ ↦ Unit)
+    (g := fun i _ ↦ (f i).perfectionToPullback p (hX i) hY) fun i ↦
+      .of_universallyClosed (fun _ ↦ inferInstance) fun y ↦
+        ⟨(), ((f i).perfectionToPullback p (hX i) hY).surjective y⟩).of_refinement
+    fun ⟨i, _⟩ ↦ ⟨i, 𝟙 _, by simp⟩
 
 /-- If the perfections of a family of morphisms form a v-surjective family, then the family is
 v-surjective: the structure morphism of the perfection of `Y` is a universal homeomorphism, hence
 v-surjective. -/
 theorem of_perfection (hf : IsVSurjective fun i ↦ (f i).perfection p (hX i) hY) :
-    IsVSurjective f := by
-  have hc : IsVSurjective fun _ : Unit ↦ Y.fromPerfection p hY :=
-    .of_universallyClosed (fun _ ↦ inferInstance)
-      fun y ↦ ⟨(), (Y.fromPerfection p hY).surjective y⟩
-  rw [isVSurjective_iff] at hf hc ⊢
-  intro V _ _ _ g
-  obtain ⟨-, W₁, _, _, _, e₁, h₁, he₁, _, hh₁⟩ := hc V g
-  obtain ⟨i, W₂, i₁, i₂, i₃, e₂, h₂, he₂, _, hh₂⟩ := hf W₁ h₁
-  refine ⟨i, W₂, i₁, i₂, i₃, e₂.comp e₁, h₂ ≫ (X i).fromPerfection p (hX i), he₂.comp he₁,
-    inferInstance, ?_⟩
-  rw [Category.assoc, ← (f i).perfection_fromPerfection p (hX i) hY, ← Category.assoc, hh₂,
-    Category.assoc, hh₁, CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc]
+    IsVSurjective f :=
+  (IsVSurjective.comp (f := fun _ : Unit ↦ Y.fromPerfection p hY)
+    (.of_universallyClosed (fun _ ↦ inferInstance)
+      fun y ↦ ⟨(), (Y.fromPerfection p hY).surjective y⟩) fun _ ↦ hf).of_refinement
+    fun ⟨_, i⟩ ↦ ⟨i, (X i).fromPerfection p (hX i), by simp⟩
 
 end IsVSurjective
 

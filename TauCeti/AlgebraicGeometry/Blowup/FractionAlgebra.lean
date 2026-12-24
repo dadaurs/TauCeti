@@ -94,28 +94,31 @@ universe u
 
 section Algebra
 
-/-- Let `O` be a local ring embedded in a field `L` and dominated by a valuation subring `W` of
-`L`. An element of `O` which is a unit of `W` is a unit of `O`. -/
+/-- Let `O` be a local ring with a homomorphism to a field `L` whose image is dominated by a
+valuation subring `W` of `L`. An element of `O` whose image is a unit of `W` is a unit of `O`. -/
 theorem IsLocalRing.isUnit_of_valuation_eq_one {O L : Type*} [CommRing O] [IsLocalRing O]
-    [Field L] {i : O →+* L} (hi : Function.Injective i) {W : ValuationSubring L}
+    [Field L] {i : O →+* L} {W : ValuationSubring L}
     (hW : LocalSubring.range i ≤ W.toLocalSubring) {c : O} (hc : W.valuation (i c) = 1) :
     IsUnit c := by
   obtain ⟨hle, hloc⟩ := hW
   have h1 : IsUnit (Subring.inclusion hle ⟨i c, c, rfl⟩) :=
     (W.valuation_eq_one_iff ⟨i c, hle ⟨c, rfl⟩⟩).2 hc
   obtain ⟨⟨_, e, rfl⟩, he⟩ := isUnit_iff_exists_inv.1 (hloc.map_nonunit _ h1)
-  exact IsUnit.of_mul_eq_one e (hi (by simpa using congrArg Subtype.val he))
+  have he' : i (c * e) = 1 := by simpa using congrArg Subtype.val he
+  -- `1 - c * e` lies in the kernel of `i`, so it is not a unit, and `c * e` is one
+  refine isUnit_of_mul_isUnit_left (y := e) (by_contra fun hn ↦ ?_)
+  have hu := (IsLocalRing.isUnit_or_isUnit_one_sub_self (c * e)).resolve_left hn
+  exact (hu.map i).ne_zero (by rw [map_sub, he', map_one, sub_self])
 
-/-- Let `O` be a local ring embedded in a field `L` and dominated by a valuation subring `W` of
-`L`. Let `S` be a subset of `O` generating a principal ideal, and `b` a nonzero element of `S`
-such that all the quotients `x / b`, `x ∈ S`, lie in `W`. Then `b` divides every element of `S`
-in `O`, that is, `b` generates the ideal. -/
+/-- Let `O` be a local ring with a homomorphism to a field `L` whose image is dominated by a
+valuation subring `W` of `L`. Let `S` be a subset of `O` generating a principal ideal, and `b` an
+element of `S` with nonzero image in `L` such that all the quotients `x / b`, `x ∈ S`, lie in `W`.
+Then `b` divides every element of `S` in `O`, that is, `b` generates the ideal. -/
 theorem IsLocalRing.dvd_of_span_eq_span_singleton_of_div_mem {O L : Type*} [CommRing O]
-    [IsLocalRing O] [Field L] {i : O →+* L} (hi : Function.Injective i) {W : ValuationSubring L}
+    [IsLocalRing O] [Field L] {i : O →+* L} {W : ValuationSubring L}
     (hW : LocalSubring.range i ≤ W.toLocalSubring) {S : Set O} {g : O}
-    (hS : Ideal.span S = Ideal.span {g}) {b : O} (hb : b ∈ S) (hb0 : b ≠ 0)
+    (hS : Ideal.span S = Ideal.span {g}) {b : O} (hb : b ∈ S) (hib : i b ≠ 0)
     (h : ∀ x ∈ S, i x / i b ∈ W) {x : O} (hx : x ∈ S) : b ∣ x := by
-  have hib : i b ≠ 0 := fun h0 ↦ hb0 (hi (h0.trans i.map_zero.symm))
   have hiW (r : O) : i r ∈ W := hW.1 ⟨r, rfl⟩
   have hspan : ∀ z ∈ Ideal.span S, i z / i b ∈ W := fun z hz ↦ by
     induction hz using Submodule.span_induction with
@@ -128,14 +131,14 @@ theorem IsLocalRing.dvd_of_span_eq_span_singleton_of_div_mem {O L : Type*} [Comm
   obtain ⟨d, rfl⟩ : g ∣ b := Ideal.mem_span_singleton.1 (hS ▸ Ideal.subset_span hb)
   have h1 : i d * (i g / i (g * d)) = 1 := by
     rw [← mul_div_assoc, mul_comm, ← map_mul, div_self hib]
-  obtain ⟨u, rfl⟩ : IsUnit d := IsLocalRing.isUnit_of_valuation_eq_one hi hW
+  obtain ⟨u, rfl⟩ : IsUnit d := IsLocalRing.isUnit_of_valuation_eq_one hW
     ((W.valuation_eq_one_iff_mem_and_inv_mem (left_ne_zero_of_mul_eq_one h1)).2
       ⟨hiW d, eq_inv_of_mul_eq_one_right h1 ▸ hg⟩)
   obtain ⟨e, rfl⟩ : g ∣ x := Ideal.mem_span_singleton.1 (hS ▸ Ideal.subset_span hx)
   exact ⟨↑u⁻¹ * e, by simp [mul_assoc]⟩
 
 /-- In a domain, a finite product of ideals each containing a nonzero element is nonzero. -/
-theorem Ideal.prod_span_insert_ne_bot {A ι : Type*} [CommRing A] [IsDomain A] [Fintype ι]
+private theorem Ideal.prod_span_insert_ne_bot {A ι : Type*} [CommRing A] [IsDomain A] [Fintype ι]
     (b : ι → A) (hb : ∀ j, b j ≠ 0) (a : ι → Set A) :
     ∏ j, Ideal.span (insert (b j) (a j)) ≠ ⊥ := by
   rw [← Ideal.zero_eq_bot, Finset.prod_ne_zero_iff]
@@ -378,7 +381,6 @@ theorem exists_mem_fractionLocus_of_isEffectiveCartier
       ∃ j, (D j : Set K) ⊆ V ∧ V.valuation (h j : K) = 1) (x : X) :
     ∃ j, x ∈ X.fractionLocus (φ.comp (D j).val.toRingHom) (h j) := by
   let i := algebraMap (X.presheaf.stalk x) X.functionField
-  have hi : Function.Injective i := IsFractionRing.injective _ _
   let α : A →+* X.presheaf.stalk x :=
     ((Scheme.ΓSpecIso (.of A)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
   have hα (r : A) : i (α r) = φ (algebraMap A K r) := by
@@ -388,8 +390,7 @@ theorem exists_mem_fractionLocus_of_isEffectiveCartier
   obtain ⟨W, hW⟩ := (LocalSubring.range i).exists_le_valuationSubring
   obtain ⟨j, hjD, hjh⟩ := hV (W.comap φ) (by
     rintro _ ⟨r, rfl⟩
-    change φ (algebraMap A K r) ∈ W
-    rw [← hα]
+    rw [SetLike.mem_coe, ValuationSubring.mem_comap, ← hα]
     exact hW.1 ⟨α r, rfl⟩)
   -- the ideal `(b j, a j) 𝒪_{X,x}` is principal, hence generated by `b j`
   obtain ⟨g, -, hg⟩ := (hI j).exists_stalkIdeal_eq_span_singleton x
@@ -405,8 +406,8 @@ theorem exists_mem_fractionLocus_of_isEffectiveCartier
       exact W.one_mem
     · exact hjD (hD j ▸ Algebra.subset_adjoin ⟨r, hr, rfl⟩)
   have hdvd (r : A) (hr : r ∈ a j) : α (b j) ∣ α r :=
-    IsLocalRing.dvd_of_span_eq_span_singleton_of_div_mem hi hW hg ⟨b j, Set.mem_insert _ _, rfl⟩
-      (fun h0 ↦ hib (by rw [h0, map_zero])) hdiv ⟨r, Set.mem_insert_of_mem _ hr, rfl⟩
+    IsLocalRing.dvd_of_span_eq_span_singleton_of_div_mem hW hg ⟨b j, Set.mem_insert _ _, rfl⟩
+      hib hdiv ⟨r, Set.mem_insert_of_mem _ hr, rfl⟩
   -- so the generators `a / b j` of `D j` lie in `𝒪_{X,x}`
   have hmem : ∀ t ∈ D j, φ t ∈ i.range := by
     intro t ht
@@ -423,7 +424,7 @@ theorem exists_mem_fractionLocus_of_isEffectiveCartier
   refine ⟨j, fun d ↦ hmem d d.property, ?_⟩
   -- and `h j`, a unit of `W` lying in `𝒪_{X,x}`, is a unit of `𝒪_{X,x}`
   obtain ⟨c, hc⟩ := hmem (h j) (h j).property
-  have hcu : IsUnit c := IsLocalRing.isUnit_of_valuation_eq_one hi hW (by
+  have hcu : IsUnit c := IsLocalRing.isUnit_of_valuation_eq_one hW (by
     rw [hc]
     exact ValuationSubring.valuation_map_eq_one le_rfl hjh)
   exact ⟨hcu.unit, hc⟩

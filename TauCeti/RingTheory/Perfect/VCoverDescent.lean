@@ -39,10 +39,9 @@ Throughout `h : (algebraMap A B).IsVCover`, `A` is perfect with `p = 0` and `B` 
 
 * `RingHom.IsVCover.bijective_algebraMap_equalizer_of_perfectRing`: `A →+* E` is bijective.
 * `RingHom.IsVCover.injective_algebraMap_of_perfectRing`: `A →+* B` is injective.
-* `RingHom.IsVCover.equalizer_includeLeft_includeRight_eq_bot`: the equalizer of
-  `B ⇉ B ⊗[A] B` is the image of `A`.
 * `RingHom.IsVCover.isEffective_of_perfectRing`: the sequence `A → B → B ⊗[A] B`, with second map
-  `b ↦ b ⊗ 1 - 1 ⊗ b`, is exact.
+  `b ↦ b ⊗ 1 - 1 ⊗ b`, is exact. Mathlib's `Algebra.IsEffective.eqLocus_includeLeft_includeRight`
+  restates this as: the equalizer of `B ⇉ B ⊗[A] B` is the image of `A`.
 * `RingHom.IsVCover.injective_mk_flip_one_of_perfectRing` and
   `RingHom.IsVCover.exact_mk_flip_one_lTensor_includeLeftSubRight`: for a flat `A`-module `P`, the
   sequence `0 → P → P ⊗[A] B → P ⊗[A] (B ⊗[A] B)` is exact.
@@ -101,15 +100,6 @@ theorem exists_algebraMap_eq_of_tmul_one_eq_one_tmul (h : (algebraMap A B).IsVCo
     (hA : (p : A) = 0) {b : B} (hb : b ⊗ₜ[A] (1 : B) = 1 ⊗ₜ b) : ∃ a, algebraMap A B a = b := by
   obtain ⟨a, ha⟩ := (h.bijective_algebraMap_equalizer_of_perfectRing p hA).2 ⟨b, hb⟩
   exact ⟨a, congrArg Subtype.val ha⟩
-
-/-- Let `A` be a perfect ring in which `p = 0` and `A →+* B` a v-cover with `B` reduced. Then
-the equalizer of the two coprojections `B ⇉ B ⊗[A] B` is the image of `A`. -/
-theorem equalizer_includeLeft_includeRight_eq_bot (h : (algebraMap A B).IsVCover)
-    (hA : (p : A) = 0) :
-    AlgHom.equalizer (Algebra.TensorProduct.includeLeft : B →ₐ[A] B ⊗[A] B)
-      Algebra.TensorProduct.includeRight = ⊥ :=
-  eq_bot_iff.2 fun _ hb ↦
-    Algebra.mem_bot.2 (h.exists_algebraMap_eq_of_tmul_one_eq_one_tmul p hA hb)
 
 /-- Let `A` be a perfect ring in which `p = 0` and `A →+* B` a v-cover with `B` reduced. Then
 the sequence `A → B → B ⊗[A] B`, with second map `b ↦ b ⊗ 1 - 1 ⊗ b`, is exact. -/
@@ -187,12 +177,10 @@ theorem existsUnique_mk_flip_one_comp_eq (h : (algebraMap A B).IsVCover) (hA : (
   have hinj := h.injective_mk_flip_one_of_perfectRing p P hA
   have hrange (q : Q) : g q ∈ LinearMap.range ((TensorProduct.mk A P B).flip 1) :=
     (h.lTensor_includeLeft_eq_lTensor_includeRight_iff p P hA).1 congr($hg q)
-  let e := LinearEquiv.ofInjective _ hinj
-  have he (q : Q) : (e (e.symm ⟨g q, hrange q⟩) : P ⊗[A] B) = g q :=
-    congrArg Subtype.val (e.apply_symm_apply ⟨g q, hrange q⟩)
-  refine ⟨e.symm.toLinearMap ∘ₗ g.codRestrict _ hrange, LinearMap.ext he, ?_⟩
-  rintro f rfl
-  exact LinearMap.ext fun q ↦ hinj (he q).symm
+  refine ⟨g.codRestrictOfInjective _ hinj hrange,
+    LinearMap.ext (g.codRestrictOfInjective_comp_apply _ hinj hrange),
+    fun f hf ↦ LinearMap.ext fun q ↦ hinj ?_⟩
+  exact congr($hf q).trans (g.codRestrictOfInjective_comp_apply _ hinj hrange q).symm
 
 end Module
 

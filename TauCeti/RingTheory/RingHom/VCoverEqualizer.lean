@@ -11,8 +11,10 @@ public import TauCeti.RingTheory.RingHom.VCover
 
 import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
 import Mathlib.RingTheory.Valuation.LocalSubring
+import TauCeti.RingTheory.IntegralClosure.Quotient
 import TauCeti.RingTheory.Spectrum.Prime.TensorProduct
 import TauCeti.RingTheory.TensorProduct.Maps
+import TauCeti.RingTheory.Valuation.ValuationSubring
 
 /-!
 # The equalizer of a v-cover
@@ -104,30 +106,11 @@ theorem IsIntegral.of_forall_mem_valuationSubring_residueField {A B : Type*} [Co
     [CommRing B] [Algebra A B] {b : B}
     (H : ∀ (𝔔 : Ideal B) [𝔔.IsPrime] (𝒪 : ValuationSubring 𝔔.ResidueField),
       (∀ a, algebraMap A 𝔔.ResidueField a ∈ 𝒪) → algebraMap B 𝔔.ResidueField b ∈ 𝒪) :
-    IsIntegral A b := by
-  by_contra hb
-  -- The values at `b` of the monic polynomials form a submonoid not containing zero.
-  let M : Submonoid B :=
-    { carrier := {x | ∃ f : Polynomial A, f.Monic ∧ Polynomial.aeval b f = x}
-      one_mem' := ⟨1, Polynomial.monic_one, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨f, hf, rfl⟩ ⟨g, hg, rfl⟩
-        exact ⟨f * g, hf.mul hg, by simp⟩ }
-  have hM : Disjoint ((⊥ : Ideal B) : Set B) M := by
-    rw [Set.disjoint_left]
-    rintro _ hx ⟨f, hf, rfl⟩
-    exact hb ⟨f, hf, by simpa [Polynomial.aeval_def] using hx⟩
-  obtain ⟨𝔔, _, -, hdisj⟩ := Ideal.exists_le_prime_disjoint ⊥ M hM
-  -- So the image of `b` in the residue field of some prime `𝔔` is not integral over `A`.
-  have hx : algebraMap B 𝔔.ResidueField b ∉ (integralClosure A 𝔔.ResidueField).toSubring := by
-    rintro ⟨f, hf, hfx⟩
-    rw [← Polynomial.aeval_def, Polynomial.aeval_algebraMap_apply,
-      Ideal.algebraMap_residueField_eq_zero] at hfx
-    exact Set.disjoint_left.mp hdisj hfx ⟨f, hf, rfl⟩
-  have : IsIntegrallyClosedIn (integralClosure A 𝔔.ResidueField).toSubring 𝔔.ResidueField :=
-    inferInstanceAs (IsIntegrallyClosedIn (integralClosure A 𝔔.ResidueField) 𝔔.ResidueField)
-  obtain ⟨𝒪, h𝒪, hx𝒪⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hx
-  exact hx𝒪 (H 𝔔 𝒪 fun a ↦ h𝒪 (Subalgebra.algebraMap_mem _ a))
+    IsIntegral A b :=
+  -- Integrality may be tested modulo the minimal primes, where `B` embeds into a residue field.
+  TauCeti.isIntegral_of_forall_isMinimalPrime fun J hJ ↦
+    have := hJ.isPrime
+    isIntegral_algebraMap_iff.1 (ValuationSubring.isIntegral_iff_forall_algebraMap_mem.2 (H J))
 
 namespace RingHom.IsVCover
 

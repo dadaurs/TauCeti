@@ -100,14 +100,13 @@ theorem RingHom.IsVCover.exists_fin_subalgebra_fg_faithfullyFlat_finitePresentat
   choose D C instC instA hD hDV hff hfp hf using key
   choose T hT using hD
   obtain ⟨t, -, ht⟩ :=
-    ValuationSubring.exists_finset_subtype_forall_exists_subset_and_valuation_eq_one
-      (Set.range (algebraMap A K)) T (fun _ _ ↦ ∅)
-      (fun V hV x hx ↦ hDV V hV x (hT V hV ▸ Algebra.subset_adjoin hx)) (by simp)
+    ValuationSubring.exists_finset_subtype_forall_exists_subset (Set.range (algebraMap A K)) T
+      fun V hV x hx ↦ hDV V hV x (hT V hV ▸ Algebra.subset_adjoin hx)
   let e := t.equivFin
   refine ⟨t.card, fun k ↦ D (e.symm k).val.val (e.symm k).val.property,
     fun k ↦ C (e.symm k).val.val (e.symm k).val.property, fun k ↦ instC _ _, fun k ↦ instA _ _,
     fun k ↦ ⟨_, hT _ _⟩, fun k ↦ hff _ _, fun k ↦ hfp _ _, fun k ↦ hf _ _, fun V hV ↦ ?_⟩
-  obtain ⟨W, hW, hTV, -⟩ := ht V hV
+  obtain ⟨W, hW, hTV⟩ := ht V hV
   refine ⟨e ⟨W, hW⟩, fun x hx ↦ ?_⟩
   simp only [Equiv.symm_apply_apply, SetLike.mem_coe] at hx
   rw [← hT W.val W.property] at hx

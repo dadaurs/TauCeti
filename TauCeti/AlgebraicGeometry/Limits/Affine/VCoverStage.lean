@@ -8,6 +8,7 @@ module
 public import Mathlib.RingTheory.FinitePresentation
 public import TauCeti.AlgebraicGeometry.AdicSpace.PatchPresentation
 public import TauCeti.RingTheory.RingHom.VCover
+import TauCeti.Algebra.Colimit.DirectLimit
 import TauCeti.AlgebraicGeometry.AdicSpace.ValuationSpectrum.DirectLimit
 import TauCeti.RingTheory.Extension.Presentation.Models
 import TauCeti.RingTheory.Valuation.FppfModel
@@ -249,9 +250,6 @@ theorem exists_forall_comap_mem_of_isClosed_patchTopology
   have : ∀ i, T2Space (Spv (A i)) := fun i ↦ t2Space_patchTopology
   have hcomap (i j) (h : i ≤ j) : Continuous (comap (t i j h)) :=
     continuous_patchTopology_comap _
-  have htt (i j k) (hij : i ≤ j) (hjk : j ≤ k) :
-      (t j k hjk).comp (t i j hij) = t i k (hij.trans hjk) :=
-    RingHom.ext fun a ↦ DirectedSystem.map_map' (f := t) hij hjk a
   have : Nonempty ι := ⟨(hcover 0).choose⟩
   -- the families that are compatible below `j` and lie in `K j` at `j`
   let C : ι → Set (∀ i, Spv (A i)) := fun j ↦
@@ -270,14 +268,12 @@ theorem exists_forall_comap_mem_of_isClosed_patchTopology
     have aux : ∀ j, j ≤ k → C k ⊆ C j := fun j hjk w hw ↦ by
       have hwj : w j = comap (t j k hjk) (w k) := (hw.2 j hjk).symm
       refine ⟨hwj ▸ hmap j k hjk _ hw.1, fun i h ↦ ?_⟩
-      rw [hwj, comap_comap, htt, hw.2]
+      rw [hwj, comap_comap, TauCeti.DirectedSystem.ringHom_comp, hw.2]
     exact ⟨k, aux j₁ h₁, aux j₂ h₂⟩
   have hCne (j) : (C j).Nonempty := by
     obtain ⟨v, hv⟩ := hne j
     have hself : comap (t j j le_rfl) v = v := by
-      have hid : t j j le_rfl = RingHom.id _ :=
-        RingHom.ext fun a ↦ DirectedSystem.map_self' (f := t) a
-      rw [hid, comap_id, id]
+      rw [TauCeti.DirectedSystem.ringHom_self t, comap_id, id]
     refine ⟨fun i ↦ if h : i ≤ j then comap (t i j h) v else (hne i).some, ?_, fun i h ↦ ?_⟩
     · simp only [dite_eq_left le_rfl, hself]
       exact hv
@@ -621,9 +617,7 @@ private theorem comap_mem_valuationsOutside {R : Type u} [CommRing R] {i₀ : ι
   refine ⟨fun a ↦ ?_, fun hi ↦ ?_⟩
   · rw [comap_vle, map_one]
     exact hv.1 _
-  · have htt : (t i j h).comp (t i₀ i hi) = t i₀ j (hi.trans h) :=
-      RingHom.ext fun a ↦ DirectedSystem.map_map' (f := t) hi h a
-    rw [comap_comap, ← RingHom.comp_assoc, htt]
+  · rw [comap_comap, ← RingHom.comp_assoc, TauCeti.DirectedSystem.ringHom_comp]
     exact hv.2 _
 
 include hφt hcover hker in
@@ -673,9 +667,7 @@ private theorem exists_stage_forall_hasValuativeLift_of_isNoetherianRing {R S : 
       by_contra hc
       exact hnot ⟨fun a ↦ by rw [comap_comap]; exact vle_one_comap_ofValuationRing _ a,
         fun h hmem ↦ hc ⟨h, hmem⟩⟩
-    have htt : (t i k hik).comp (t i₀ i h) = t i₀ k h₀k :=
-      RingHom.ext fun a ↦ DirectedSystem.map_map' (f := t) h hik a
-    rwa [comap_comap, comap_comap, ← RingHom.comp_assoc s, htt] at hmem
+    rwa [comap_comap, comap_comap, ← RingHom.comp_assoc s, TauCeti.DirectedSystem.ringHom_comp] at hmem
 
 include hφt hcover hker in
 /-- **A finitely presented v-cover of a directed colimit descends to a stage**, lifting form.
@@ -707,9 +699,8 @@ theorem IsVCover.exists_stage_forall_hasValuativeLift (i₀ : ι) {B : Type u} [
   refine ⟨j, hj, fun k hk hjk V _ _ _ ψ ↦ ?_⟩
   refine HasValuativeLift.of_isPushout R (A i₀) S B ?_
   have h := H V (ψ.comp (t j k hjk))
-  have htt : (t j k hjk).comp (t i₀ j hj) = t i₀ k hk :=
-    RingHom.ext fun a ↦ DirectedSystem.map_map' (f := t) hj hjk a
-  rwa [RingHom.comp_assoc, ← RingHom.comp_assoc _ (t i₀ j hj), htt, ← RingHom.comp_assoc] at h
+  rwa [RingHom.comp_assoc, ← RingHom.comp_assoc _ (t i₀ j hj), TauCeti.DirectedSystem.ringHom_comp,
+    ← RingHom.comp_assoc] at h
 
 include hφt hcover hker in
 /-- **A finitely presented v-cover of a directed colimit descends to a stage.** Let `L` be the

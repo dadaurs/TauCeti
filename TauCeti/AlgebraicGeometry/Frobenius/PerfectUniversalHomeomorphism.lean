@@ -12,6 +12,8 @@ public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
 public import Mathlib.RingTheory.Support
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
 public import TauCeti.RingTheory.Conductor
+import TauCeti.RingTheory.Perfect.Basic
+import TauCeti.RingTheory.Perfect.Localization
 
 /-!
 # Universal homeomorphisms of perfect schemes are isomorphisms
@@ -230,15 +232,14 @@ variable {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B) (p : ℕ) [Fa
 `p = 0`, then the residue field of `A` at every prime ideal is a perfect field. -/
 theorem perfectField_residueField (hA : (p : A) = 0) (𝔭 : Ideal A) [𝔭.IsPrime] :
     PerfectField 𝔭.ResidueField := by
-  have : CharP 𝔭.ResidueField p := (CharP.charP_iff_prime_eq_zero Fact.out).2
-    (by rw [← map_natCast (algebraMap A _), hA, map_zero])
-  have : PerfectRing 𝔭.ResidueField p := .ofSurjective _ p fun x ↦ by
-    obtain ⟨a, s, -, rfl⟩ := IsFractionRing.div_surjective (A := A ⧸ 𝔭) x
-    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
-    obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective s
-    obtain ⟨a, rfl⟩ := (PerfectRing.bijective_frobenius (R := A) (p := p)).2 a
-    obtain ⟨s, rfl⟩ := (PerfectRing.bijective_frobenius (R := A) (p := p)).2 s
-    exact ⟨algebraMap A _ a / algebraMap A _ s, by simp [frobenius_def]⟩
+  have := (Ideal.Quotient.mk 𝔭).domain_nontrivial
+  have : CharP A p := (CharP.charP_iff_prime_eq_zero Fact.out).2 hA
+  have : CharP (A ⧸ 𝔭) p := (CharP.charP_iff_prime_eq_zero Fact.out).2
+    (by rw [← map_natCast (Ideal.Quotient.mk 𝔭), hA, map_zero])
+  have : CharP 𝔭.ResidueField p :=
+    charP_of_injective_algebraMap (Ideal.injective_algebraMap_quotient_residueField 𝔭) p
+  have := Ideal.IsRadical.perfectRing_quotient (I := 𝔭) p (Ideal.IsPrime.isRadical inferInstance)
+  have := IsLocalization.perfectRing p (nonZeroDivisors (A ⧸ 𝔭)) 𝔭.ResidueField
   exact PerfectRing.toPerfectField _ p
 
 /-- **A universally injective map out of a perfect ring has trivial residue field extensions.**
@@ -296,8 +297,10 @@ theorem IsUniversalHomeomorphism.bijective_of_perfectRing [PerfectRing A p] (hA 
     [IsReduced B] [IsUniversalHomeomorphism (Spec.map φ)] : Function.Bijective φ.hom := by
   obtain ⟨hint, -, hsurj⟩ := (IsUniversalHomeomorphism.SpecMap_iff φ).1 ‹_›
   -- `A` is reduced and every prime of `A` is contracted from `B`, so `φ` is injective.
-  have : IsReduced A := (isReduced_iff_pow_one_lt p (Fact.out : p.Prime).one_lt).2 fun _ hs ↦
-    PerfectRing.bijective_frobenius.1 (hs.trans (zero_pow (Fact.out : p.Prime).ne_zero).symm)
+  have : IsReduced A := by
+    nontriviality A
+    have : CharP A p := (CharP.charP_iff_prime_eq_zero Fact.out).2 hA
+    exact isReduced_of_perfectRing A p
   have hinj : Function.Injective φ.hom := by
     rw [RingHom.injective_iff_ker_eq_bot, ← le_bot_iff, ← nilradical_eq_bot_iff.2 ‹_›]
     exact (PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical φ.hom).1 hsurj.denseRange

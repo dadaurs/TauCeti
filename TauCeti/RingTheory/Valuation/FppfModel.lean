@@ -17,6 +17,7 @@ import Mathlib.RingTheory.Flat.Localization
 import Mathlib.RingTheory.Ideal.GoingDown
 import Mathlib.RingTheory.Localization.Away.AdjoinRoot
 import Mathlib.RingTheory.Spectrum.Prime.Chevalley
+import TauCeti.Algebra.Ring.Hom
 import TauCeti.RingTheory.Extension.Presentation.Models
 import TauCeti.RingTheory.Flat.CoefficientDescent
 import TauCeti.RingTheory.Flat.Locus
@@ -151,6 +152,7 @@ theorem exists_subalgebra_fg_flat_finitePresentation_of_isPrime {R₀ V S : Type
         (κ.toRingHom.comp
           (Algebra.TensorProduct.includeRight (R := R₀) (A := R) (B := S)).toRingHom)
       commutes' := fun r ↦ by
+        -- unfold the composite; `simp` would also rewrite `algebraMap` as a pure tensor under `κ`
         change (Algebra.TensorProduct.includeRight (R := R) (A := V) (B := T)) (κ
           ((Algebra.TensorProduct.includeRight (R := R₀) (A := R) (B := S))
             (algebraMap R₀ S r))) = _
@@ -205,9 +207,7 @@ theorem exists_finiteType_int_flat_finitePresentation_of_isPrime (V : Type u) (C
       algebraMap V C (algebraMap R V r) from ε.commutes _]
   · obtain ⟨σ, rfl⟩ := hsub hx
     obtain ⟨t, ht⟩ := hφ σ
-    refine ⟨t, ?_⟩
-    change φ (ε.symm (algebraMap S C σ)) = _
-    rw [Algebra.IsPushout.equiv_symm_algebraMap_right, ht]
+    exact ⟨t, (congrArg φ (Algebra.IsPushout.equiv_symm_algebraMap_right R₀ V S C σ)).trans ht⟩
 
 /-- The image of a flat homomorphism of finite presentation is open: every prime `Q` of `T` has
 a principal open neighbourhood of its contraction to `R` in the image of
@@ -285,7 +285,7 @@ theorem Algebra.TensorProduct.exists_ringHom_comp_eq_of_flat {A B R D V T : Type
   have hι : Function.Injective ι :=
     Module.Flat.rTensor_preserves_injective_linearMap (M := T)
       (IsScalarTower.toAlgHom R D V).toLinearMap hDV
-  have hrange (b : B) : ∃ c, ι c = φ b := by
+  have hrange (b : B) : ∃ c, ι.toRingHom c = φ b := by
     have hb : b ∈ Algebra.adjoin A s := hs ▸ Algebra.mem_top
     induction hb using Algebra.adjoin_induction with
     | mem x hx =>
@@ -293,25 +293,12 @@ theorem Algebra.TensorProduct.exists_ringHom_comp_eq_of_flat {A B R D V T : Type
       exact ⟨1 ⊗ₜ t, by simp [ι, ht]⟩
     | algebraMap a =>
       exact ⟨algebraMap A D a ⊗ₜ 1, by simp [ι, hφ, ← IsScalarTower.algebraMap_apply]⟩
-    | add x y _ _ hx hy =>
-      obtain ⟨c, hc⟩ := hx
-      obtain ⟨d, hd⟩ := hy
-      exact ⟨c + d, by rw [map_add, map_add, hc, hd]⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨c, hc⟩ := hx
-      obtain ⟨d, hd⟩ := hy
-      exact ⟨c * d, by rw [map_mul, map_mul, hc, hd]⟩
-  choose f₀ hf₀ using hrange
-  refine ⟨{ toFun := f₀
-            map_one' := hι (by rw [hf₀, map_one, map_one])
-            map_mul' := fun x y ↦ hι (by rw [hf₀, map_mul, map_mul, hf₀, hf₀])
-            map_zero' := hι (by rw [hf₀, map_zero, map_zero])
-            map_add' := fun x y ↦ hι (by rw [hf₀, map_add, map_add, hf₀, hf₀]) }, ?_, ?_⟩
-  · ext a
-    apply hι
-    simp [hf₀, hφ, ι, Algebra.TensorProduct.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
-  · ext b
-    exact hf₀ b
+    | add x y _ _ hx hy => rw [map_add]; exact ι.toRingHom.range.add_mem hx hy
+    | mul x y _ _ hx hy => rw [map_mul]; exact ι.toRingHom.range.mul_mem hx hy
+  refine ⟨φ.codRestrictOfInjective ι.toRingHom hι hrange, RingHom.ext fun a ↦ hι ?_,
+    φ.codRestrictOfInjective_comp _ hι hrange⟩
+  refine (φ.codRestrictOfInjective_comp_apply _ hι hrange _).trans ?_
+  simp [hφ, ι, Algebra.TensorProduct.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
 
 namespace ValuationRing
 
@@ -353,9 +340,7 @@ private theorem exists_flat_finitePresentation_ringHom_tensorProduct (e : V →+
     (Algebra.TensorProduct.includeRight : B →ₐ[A] V ⊗[A] B).toRingHom
   have hφ₀ (a : A) : φ₀ (algebraMap A B a) = algebraMap V Φ.range (algebraMap A V a) :=
     Subtype.ext (by
-      change Φ (1 ⊗ₜ algebraMap A B a) = e (algebraMap A V a)
-      rw [Algebra.TensorProduct.lift_tmul, map_one, one_mul]
-      exact congr($hψ a))
+      simpa [φ₀, Φ, ψA] using IsScalarTower.algebraMap_apply A V W a)
   obtain ⟨s, hs⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra A B).FG)
   -- a flat model of `C'` near the prime above the maximal ideal of `V`
   obtain ⟨R, _, _, T, _, _, χ, Q, hR, -, hT, hfp, _, hQc, hχ⟩ :=
@@ -398,8 +383,9 @@ theorem exists_subalgebra_fg_faithfullyFlat_finitePresentation {K : Type u} [Com
   let _ : Algebra R D := ((algebraMap R K).codRestrict D hRD).toAlgebra
   have : IsScalarTower R D K := .of_algebraMap_eq fun _ ↦ rfl
   have hunitD : IsUnit (algebraMap R D h) := IsUnit.of_mul_eq_one ⟨_, huD⟩ (Subtype.ext (by
-    change algebraMap V K (algebraMap R V h) * algebraMap V K ↑hunit.unit⁻¹ = 1
-    rw [← map_mul, hunit.mul_val_inv, map_one]))
+    rw [Subalgebra.coe_mul, Subalgebra.coe_one, ← D.algebraMap_apply,
+      ← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply R V K, ← map_mul,
+      hunit.mul_val_inv, map_one]))
   have hff : Module.FaithfullyFlat D (D ⊗[R] T) :=
     .tensorProduct_of_forall_mem_range_comap hunitD hsub
   -- the map from `B` descends from `V ⊗[R] T` to `D ⊗[R] T`
