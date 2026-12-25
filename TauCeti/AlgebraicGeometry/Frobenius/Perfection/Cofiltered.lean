@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.CategoryTheory.Limits.FullSubcategory
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.Limits.Affine.Transition
 public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 
@@ -210,7 +210,7 @@ private theorem stageLift_succ_frobenius (n : ℕ) :
   refine hc.hom_ext fun j ↦ ?_
   rw [Functor.mapCone_π_app, ObjectProperty.ι_map, Category.assoc,
     Scheme.frobenius_naturality _ (D.obj j).natCast_eq_zero, stageLift_comp_assoc,
-    stageLift_comp, Scheme.fromPerfectionStage_succ_frobenius]
+    stageLift_comp, Scheme.fromPerfectionStage_succ_comp_frobenius]
 
 include hc hπ in
 /-- A compatible family of morphisms from a scheme `T` to the perfections of the members of `D`
@@ -222,12 +222,12 @@ private theorem existsUnique_comp_perfection :
   refine ⟨Scheme.perfectionLift (stageLift hc π hπ) (stageLift_succ_frobenius hc π hπ),
     fun j ↦ ?_, fun m hm ↦ ?_⟩ <;>
     refine Scheme.perfection_hom_ext_of_fromPerfectionStage fun n ↦ ?_
-  · rw [Category.assoc, Scheme.Hom.perfection_fromPerfectionStage (X := c.pt.obj),
+  · rw [Category.assoc, Scheme.Hom.perfection_fromPerfectionStage p (X := c.pt.obj),
       Scheme.perfectionLift_fromPerfectionStage_assoc, stageLift_comp]
   · rw [Scheme.perfectionLift_fromPerfectionStage]
     refine hc.hom_ext fun j ↦ ?_
     rw [Functor.mapCone_π_app, ObjectProperty.ι_map, stageLift_comp, ← hm j, Category.assoc,
-      Category.assoc, Scheme.Hom.perfection_fromPerfectionStage (X := c.pt.obj)]
+      Category.assoc, Scheme.Hom.perfection_fromPerfectionStage p (X := c.pt.obj)]
 
 end Family
 

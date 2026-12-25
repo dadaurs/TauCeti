@@ -13,7 +13,7 @@ import Mathlib.AlgebraicGeometry.Morphisms.Descent
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Invertible
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Perfect
 import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PullHom
-import TauCeti.AlgebraicGeometry.Frobenius.Perfection
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
 import TauCeti.RingTheory.Perfect.VCoverDescent
 
 /-!

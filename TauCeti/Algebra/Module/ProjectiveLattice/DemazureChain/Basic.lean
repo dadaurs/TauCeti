@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Module.ProjectiveLattice.Modification
 public import TauCeti.RingTheory.Filtration.Demazure
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
 # Demazure chains of lattices

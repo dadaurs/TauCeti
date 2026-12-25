@@ -213,10 +213,11 @@ theorem IsSemiample.of_pullback_of_pow_eq_mul_inv
     have hcoh := (TauCeti.isEffectiveCartier_pow hI k).subsingleton_cohomology_tensor_sheaf_iff M 1
       |>.mp (hk n ((Nat.le_succ _).trans (Nat.le_mul_of_pos_left _ hm)) _
         (by rw [mk_tensorProduct, hM, mk_toInvertibleSheaf_pow]) 1 one_pos)
-    obtain ⟨t, ht⟩ := i.exists_mapsTo_nonvanishingLocus_of_surjective_pullbackSectionsLE M
+    obtain ⟨t, ht⟩ := i.exists_preimage_nonvanishingLocus_eq_of_surjective_pullbackSectionsLE M
       ((I ^ k).surjective_pullbackSectionsLE_of_subsingleton_cohomology_one
         ((InvertibleSheaf.toFiniteLocallyFree X).obj M) hcoh) s
-    exact ⟨n, Nat.mul_pos hm (Nat.succ_pos _), M, hM, t, ht y hs⟩
+    rw [← ht] at hs
+    exact ⟨n, Nat.mul_pos hm (Nat.succ_pos _), M, hM, t, hs⟩
   · -- Multiply a section of `L ⊗ A^{⊗ j}` by a power of the canonical section of `𝒪(D)`.
     obtain ⟨j, hj, hj₀⟩ := ((ha.eventually_isGloballyGenerated_mul_pow l).and
       (Filter.eventually_gt_atTop 0)).exists

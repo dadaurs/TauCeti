@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.VSurjective
 public import TauCeti.RingTheory.Perfect.Colimit.Flat
 

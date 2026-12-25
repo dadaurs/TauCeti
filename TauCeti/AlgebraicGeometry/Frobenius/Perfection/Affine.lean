@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Characteristic
 
 /-!

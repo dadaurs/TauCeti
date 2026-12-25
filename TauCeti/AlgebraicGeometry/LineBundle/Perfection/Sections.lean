@@ -97,7 +97,7 @@ theorem bijective_tensorPowSection_of_isPerfect [IsPerfect X p] (n : ℕ) (U : X
 def sectionsToPerfection (n : ℕ) : Γ(TauCeti.tensorPow L (p ^ n), ⊤) →+
     Γ((pullback (X.fromPerfection p hX)).obj L, ⊤) :=
   ((pullbackFrobeniusRootIso hX L
-      (X.fromPerfectionStage_iterateFrobenius p hX n)).hom.app ⊤).hom.comp
+      (X.fromPerfectionStage_comp_iterateFrobenius_self p hX n)).hom.app ⊤).hom.comp
     ((X.fromPerfectionStage p hX n).pullbackSections _ ⊤).toAddMonoidHom
 
 variable {L} in
@@ -105,7 +105,8 @@ variable {L} in
 of the Frobenius tower. -/
 theorem sectionsToPerfection_apply (n : ℕ) (s : Γ(TauCeti.tensorPow L (p ^ n), ⊤)) :
     sectionsToPerfection hX L n s =
-      (pullbackFrobeniusRootIso hX L (X.fromPerfectionStage_iterateFrobenius p hX n)).hom.app ⊤
+      (pullbackFrobeniusRootIso hX L
+        (X.fromPerfectionStage_comp_iterateFrobenius_self p hX n)).hom.app ⊤
         ((X.fromPerfectionStage p hX n).pullbackSections _ ⊤ s) := (rfl)
 
 variable {L} in
@@ -219,7 +220,7 @@ theorem sectionsToPerfection_sectionsFrobenius (n : ℕ) (s : Γ(TauCeti.tensorP
   rw [sectionsToPerfection_apply, sectionsToPerfection_apply, sectionsFrobenius_apply,
     ← Scheme.Hom.pullbackSectionsLE_top, ← Scheme.Hom.pullbackSectionsLE_top]
   exact pullbackFrobeniusRootIso_hom_app_tensorPowPrimePowIso hX L _
-    (X.fromPerfectionStage_add_iterateFrobenius p hX n 1) _ _ _ s
+    (X.fromPerfectionStage_comp_iterateFrobenius p hX n 1) _ _ _ s
 
 /-- The sequence of groups `Γ(X, L) → Γ(X, L^{⊗ p}) → Γ(X, L^{⊗ p ^ 2}) → ⋯` with transition maps
 `s ↦ s ^ p`, for a line bundle `L` on a scheme `X` over `𝔽_p`. -/

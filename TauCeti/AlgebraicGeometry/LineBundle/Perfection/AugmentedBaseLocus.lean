@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.AugmentedBaseLocus
 public import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Extension
 public import TauCeti.AlgebraicGeometry.LineBundle.Semiample.Basic

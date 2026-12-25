@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Stage
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalHomeomorphism
 import TauCeti.AlgebraicGeometry.Morphisms.FinitePresentation.Basic
@@ -65,7 +65,8 @@ private theorem isUniversalHomeomorphism_equalizer_lift [IsPerfect X p]
   let ι := equalizer.ι ψ F
   have hE : (p : Γ(equalizer ψ F, ⊤)) = 0 := natCast_eq_zero_of_hom ι hT
   have hP := T.natCast_perfection_eq_zero p hT
-  have hqF : q ≫ F = T.fromPerfection p hT := T.fromPerfectionStage_iterateFrobenius p hT n
+  have hqF : q ≫ F = T.fromPerfection p hT :=
+    T.fromPerfectionStage_comp_iterateFrobenius_self p hT n
   have hq {S : Scheme.{u}} [IsPerfect S p] {a b : S ⟶ T.perfection p hT} (h : a ≫ q = b ≫ q) :
       a = b := perfection_hom_ext (by rw [← hqF, reassoc_of% h])
   let P := (equalizer ψ F).perfection p hE
@@ -75,7 +76,8 @@ private theorem isUniversalHomeomorphism_equalizer_lift [IsPerfect X p]
   obtain ⟨e, he⟩ : ∃ e : P ⟶ T.perfection p hT, e ≫ q = fromPerfection _ p hE ≫ ι :=
     ⟨(T.homPerfectionEquiv p hT P).symm (fromPerfection _ p hE ≫ ι) ≫
       (T.perfection p hT).iterateFrobenius p hP n, by
-        rw [Category.assoc, iterateFrobenius_fromPerfectionStage, homPerfectionEquiv_symm_comp]⟩
+        rw [Category.assoc, iterateFrobenius_comp_fromPerfectionStage,
+          homPerfectionEquiv_symm_comp]⟩
   have hle : l ≫ e = s := hq (by rw [Category.assoc, he, reassoc_of% hl, hπ])
   have hers : e ≫ r ≫ s = e := perfection_hom_ext (by
     rw [Category.assoc, Category.assoc, ← hψ, reassoc_of% he, equalizer.condition,
@@ -106,7 +108,8 @@ theorem exists_model_of_retract (f : X ⟶ Y) (g : T ⟶ Y) [IsPerfect X p] [Com
     (r ≫ s ≫ T.fromPerfection p hT) (by simp [← cancel_mono i, hsf, hr])
   let F := T.iterateFrobenius p hT n
   let q := T.fromPerfectionStage p hT n
-  have hqF : q ≫ F = T.fromPerfection p hT := T.fromPerfectionStage_iterateFrobenius p hT n
+  have hqF : q ≫ F = T.fromPerfection p hT :=
+    T.fromPerfectionStage_comp_iterateFrobenius_self p hT n
   have hFg : ψ ≫ g' = F ≫ g' := by rw [hψg, iterateFrobenius_naturality hT hY']
   -- The model is the locus `E` where `ψ` agrees with the iterated Frobenius `F`.
   let ι := equalizer.ι ψ F

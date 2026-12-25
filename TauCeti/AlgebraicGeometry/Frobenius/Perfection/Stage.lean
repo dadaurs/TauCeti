@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalHomeomorphism
 
@@ -54,17 +54,22 @@ namespace AlgebraicGeometry.Scheme
 variable {p : ℕ} [Fact p.Prime] {X Y T : Scheme.{u}} (f : X ⟶ Y) (g : T ⟶ Y)
   (hX : (p : Γ(X, ⊤)) = 0) (hY : (p : Γ(Y, ⊤)) = 0)
 
+include hX in
+/-- The `(m - n)`-fold absolute Frobenius of `X` is a morphism over `Y` from `X` with structure
+morphism `f` followed by `F^m` to `X` with structure morphism `f` followed by `F^n`. -/
+private theorem iterateFrobenius_sub_comp {m n : ℕ} (h : n ≤ m) :
+    X.iterateFrobenius p hX (m - n) ≫ f ≫ Y.iterateFrobenius p hY n =
+      f ≫ Y.iterateFrobenius p hY m := by
+  rw [iterateFrobenius_naturality_assoc hX hY, ← iterateFrobenius_add, Nat.sub_add_cancel h]
+
 /-- The stages of the Frobenius tower of `X` as schemes over `Y`: the `n`-th stage lies over `Y`
 by `f` followed by the `n`-fold absolute Frobenius of `Y`. -/
 private noncomputable def frobeniusTowerToBase :
-    X.frobeniusTower p hX ⟶ (Functor.const _).obj Y where
-  app i := f ≫ Y.iterateFrobenius p hY i.unop.down
-  naturality i j h := by
-    have hle : j.unop.down ≤ i.unop.down := (leOfHom h.unop :)
-    refine Eq.trans ?_ (Category.comp_id _).symm
-    rw [frobeniusTower_map, iterateFrobenius_naturality_assoc hX hY, ← iterateFrobenius_add]
-    congr 2
-    omega
+    frobeniusTowerIndexEquiv.{u}.functor ⋙ X.frobeniusTower p hX ⟶ (Functor.const _).obj Y where
+  app i := f ≫ Y.iterateFrobenius p hY (frobeniusTowerIndexEquiv.functor.obj i).unop
+  naturality _ _ h :=
+    (iterateFrobenius_sub_comp f hX hY
+      (leOfHom (frobeniusTowerIndexEquiv.functor.map h).unop)).trans (Category.comp_id _).symm
 
 /-- **A morphism from a perfection descends to a stage of the Frobenius tower.** Let `X` be a
 quasi-compact quasi-separated scheme over `Y` and `T` a scheme locally of finite presentation over
@@ -76,21 +81,28 @@ theorem exists_fromPerfectionStage_comp_eq [CompactSpace X] [QuasiSeparatedSpace
     (ha : a ≫ g = X.fromPerfection p hX ≫ f) :
     ∃ (n : ℕ) (b : X ⟶ T), X.fromPerfectionStage p hX n ≫ b = a ∧
       b ≫ g = f ≫ Y.iterateFrobenius p hY n := by
+  have h (n : ℕ) :
+      X.fromPerfectionStage p hX n ≫ f ≫ Y.iterateFrobenius p hY n = a ≫ g := by
+    rw [← iterateFrobenius_naturality hX hY, fromPerfectionStage_comp_iterateFrobenius_self_assoc,
+      ha]
   obtain ⟨i, b, h₁, h₂⟩ := Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation
-    (X.frobeniusTower p hX) (frobeniusTowerToBase f hX hY) g _ (X.isLimitPerfectionCone p hX) a
-    (NatTrans.ext (funext fun i ↦ by
-      simp [frobeniusTowerToBase, ha, ← iterateFrobenius_naturality hX hY]))
-  exact ⟨i.unop.down, b, h₁, h₂⟩
+    (frobeniusTowerIndexEquiv.functor ⋙ X.frobeniusTower p hX) (frobeniusTowerToBase f hX hY) g _
+    (X.isLimitPerfectionConeWhisker p hX) a (NatTrans.ext (funext fun _ ↦ h _))
+  exact ⟨(frobeniusTowerIndexEquiv.functor.obj i).unop, b, h₁, h₂⟩
 
 /-- The case of `exists_iterateFrobenius_comp_eq` in which `p` vanishes on the base. -/
 private theorem exists_iterateFrobenius_comp_eq_of_natCast_eq_zero [CompactSpace X]
     [LocallyOfFiniteType g] (hY : (p : Γ(Y, ⊤)) = 0) {a b : X ⟶ T}
     (hab : X.fromPerfection p hX ≫ a = X.fromPerfection p hX ≫ b) (h : a ≫ g = b ≫ g) :
     ∃ n : ℕ, X.iterateFrobenius p hX n ≫ a = X.iterateFrobenius p hX n ≫ b := by
+  have h₀ : (a ≫ g) ≫ Y.iterateFrobenius p hY 0 = a ≫ g := by simp
+  have hab₀ : X.fromPerfectionStage p hX 0 ≫ a = X.fromPerfectionStage p hX 0 ≫ b := by
+    simpa using hab
   obtain ⟨_, _, e⟩ := Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType
-    (X.frobeniusTower p hX) (frobeniusTowerToBase (a ≫ g) hX hY) g _ (X.isLimitPerfectionCone p hX)
-    (i := op ⟨0⟩) a b (by simp [frobeniusTowerToBase]) (by simp [frobeniusTowerToBase, h])
-    (by simpa using hab)
+    (frobeniusTowerIndexEquiv.functor ⋙ X.frobeniusTower p hX)
+    (frobeniusTowerToBase (a ≫ g) hX hY) g _
+    (X.isLimitPerfectionConeWhisker p hX) (i := op (AsSmall.up.obj 0)) a b
+    h₀ (h₀.trans h) hab₀
   exact ⟨_, e⟩
 
 /-- **Morphisms that agree on the perfection agree after a power of Frobenius.** Let `X` be a
@@ -124,7 +136,8 @@ theorem IsPerfect.exists_model_hom {X₀ : Scheme.{u}} [IsPerfect X p] [CompactS
   obtain ⟨n, b, h, h'⟩ := exists_fromPerfectionStage_comp_eq f₀ g hX₀ hY (inv l ≫ a)
     (by rw [Category.assoc, ha, ← hl, Category.assoc, IsIso.inv_hom_id_assoc])
   refine ⟨n, b, ?_, h'⟩
-  rw [← hl, ← X₀.fromPerfectionStage_iterateFrobenius p hX₀ n, Category.assoc, Category.assoc,
+  rw [← hl, ← X₀.fromPerfectionStage_comp_iterateFrobenius_self p hX₀ n, Category.assoc,
+    Category.assoc,
     iterateFrobenius_naturality hX₀ hT, reassoc_of% h, IsIso.hom_inv_id_assoc]
 
 /-- **Two models of a perfect scheme differ by a finite universal homeomorphism.** If `X` and `Y`

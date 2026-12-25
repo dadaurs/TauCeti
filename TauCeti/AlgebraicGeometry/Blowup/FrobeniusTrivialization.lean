@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.AmpleUniform
 public import TauCeti.AlgebraicGeometry.Frobenius.IdealPower
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Power
 public import TauCeti.AlgebraicGeometry.VectorBundle.Free.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.IsoLocus
@@ -184,6 +184,22 @@ section Perfection
 
 variable {D : Scheme.{u}} (i : D ⟶ X) (hD : (p : Γ(D, ⊤)) = 0) (hX : (p : Γ(X, ⊤)) = 0)
 
+/-- Let `π : P ⟶ S` be a surjective morphism, `φ : S ⟶ T` a morphism with `π ≫ φ = q`, and `β` a
+morphism from a free sheaf to `φ^* E` for a finite locally free sheaf `E`. If the pullback of `β`
+to `P`, regarded as a morphism to `q^* E`, is an isomorphism, then so is `β`. -/
+private lemma isIso_of_pullbackFreeHom_comp_eq {P S T : Scheme.{u}} (π : P ⟶ S) [Surjective π]
+    (φ : S ⟶ T) {q : P ⟶ T} (w : π ≫ φ = q) (E : FiniteLocallyFreeSheaf T)
+    (β : (free S I).obj ⟶ (Scheme.Modules.pullback φ).obj E.obj)
+    {a : (free P I).obj ⟶ (Scheme.Modules.pullback q).obj E.obj} (ha : IsIso a)
+    (h : pullbackFreeHom π β ≫ (Scheme.Modules.pullbackComp π φ).hom.app E.obj ≫
+      (pullbackCongr w).hom.app E.obj = a) : IsIso β := by
+  have : IsIso (pullbackFreeHom π β) := by
+    rw [← h] at ha
+    exact (isIso_comp_right_iff _ _).1 ha
+  have : IsIso ((Scheme.Modules.pullback π).map β) := (isIso_pullbackFreeHom_iff _ β).mp this
+  exact isIso_of_isIso_pullback_map_of_surjective (E := free S I)
+    (F := ⟨(Scheme.Modules.pullback φ).obj E.obj, isFiniteLocallyFree_pullback _ E.property⟩) β π
+
 /-- Let `i : D ⟶ X` be a morphism of quasi-compact quasi-separated schemes over `𝔽_p`. An
 isomorphism `a` from a free sheaf to the pullback along `i^perf` of a finite locally free sheaf
 `E'` on the perfection of `X` comes from a stage of the Frobenius towers: up to an isomorphism
@@ -207,7 +223,7 @@ private lemma exists_isIso_fromPerfectionStage_eq [CompactSpace X] [QuasiSeparat
         a ≫ (Scheme.Modules.pullback (i.perfection p hD hX)).map θ.inv ≫
           (Modules.pullbackCompIsoOfCommSq
             (commSq_perfection_fromPerfectionStage i hD hX l)).hom.app E₀.obj := by
-  obtain ⟨l, E₀, ⟨θ⟩⟩ := exists_pullback_fromPerfectionStage_iso E'
+  obtain ⟨l, E₀, ⟨θ⟩⟩ := exists_pullback_fromPerfectionStage_iso_of_finiteLocallyFree E'
   let E₀D : FiniteLocallyFreeSheaf D :=
     ⟨(Scheme.Modules.pullback i).obj E₀.obj, isFiniteLocallyFree_pullback i E₀.property⟩
   let a' : (free (D.perfection p hD) I).obj ⟶
@@ -215,20 +231,13 @@ private lemma exists_isIso_fromPerfectionStage_eq [CompactSpace X] [QuasiSeparat
     a ≫ (Scheme.Modules.pullback (i.perfection p hD hX)).map θ.inv ≫
       (Modules.pullbackCompIsoOfCommSq
         (commSq_perfection_fromPerfectionStage i hD hX l)).hom.app E₀.obj
-  obtain ⟨k, g, β, hβ⟩ := (D.isLimitPerfectionCone p hD)
-    |>.exists_pullbackFreeHom_eq_of_finiteLocallyFree (i := .op ⟨l⟩) E₀D a'
-  refine ⟨l, k.unop.down, _, (D.perfectionCone p hD).w g, (X.perfectionCone p hX).w g, E₀, θ, β,
-    ?_, hβ⟩
-  -- The morphism `β` is an isomorphism, as its pullback to the perfection of `D` is one.
-  have : IsIso (pullbackFreeHom ((D.perfectionCone p hD).π.app k) β) := by
-    have : IsIso a' := by dsimp only [a']; infer_instance
-    rw [← hβ] at this
-    exact (isIso_comp_right_iff _ _).1 this
-  have : IsIso ((Scheme.Modules.pullback (D.fromPerfectionStage p hD k.unop.down)).map β) :=
-    (isIso_pullbackFreeHom_iff _ β).mp this
-  exact isIso_of_isIso_pullback_map_of_surjective (E := free D I)
-    (F := ⟨(Scheme.Modules.pullback ((D.frobeniusTower p hD).map g)).obj E₀D.obj,
-      isFiniteLocallyFree_pullback _ E₀D.property⟩) β (D.fromPerfectionStage p hD k.unop.down)
+  obtain ⟨k, g, β, hβ⟩ := (D.isLimitPerfectionConeWhisker p hD)
+    |>.exists_pullbackFreeHom_eq_of_finiteLocallyFree (i := .op (AsSmall.up.obj l)) E₀D a'
+  have ha : IsIso a' := by dsimp only [a']; infer_instance
+  exact ⟨l, (frobeniusTowerIndexEquiv.functor.obj k).unop, _,
+    ((D.perfectionCone p hD).whisker frobeniusTowerIndexEquiv.functor).w g,
+    ((X.perfectionCone p hX).whisker frobeniusTowerIndexEquiv.functor).w g, E₀, θ, β,
+    isIso_of_pullbackFreeHom_comp_eq (D.fromPerfectionStage p hD _) _ _ E₀D β ha hβ, hβ⟩
 
 /-- Let `i : D ⟶ X` be a morphism of schemes over `𝔽_p`, and let the restriction to `D` of a
 morphism `σ` from a free sheaf to the `n`-fold Frobenius twist of `M` be the Frobenius pullback of
@@ -244,15 +253,15 @@ private lemma pullbackFreeHom_perfection_of_pullbackFreeHom_iterateFrobenius (m 
     pullbackFreeHom (i.perfection p hD hX)
           (pullbackFreeHom (X.fromPerfectionStage p hX (m + n)) σ ≫
             (Scheme.Modules.pullbackComp _ _).hom.app M ≫
-              (pullbackCongr (X.fromPerfectionStage_add_iterateFrobenius p hX m n)).hom.app M) ≫
+              (pullbackCongr (X.fromPerfectionStage_comp_iterateFrobenius p hX m n)).hom.app M) ≫
         (Modules.pullbackCompIsoOfCommSq
           (commSq_perfection_fromPerfectionStage i hD hX m)).hom.app M =
       pullbackFreeHom (D.fromPerfectionStage p hD m) ψ := by
-  have hDm := D.fromPerfectionStage_add_iterateFrobenius p hD m n
+  have hDm := D.fromPerfectionStage_comp_iterateFrobenius p hD m n
   have h' := pullbackFreeHom_comp_pullbackCompIsoOfCommSq_of_commSq
     (commSq_perfection_fromPerfectionStage i hD hX (m + n)) (commSq_iterateFrobenius i hD hX n)
     (commSq_perfection_fromPerfectionStage i hD hX m) hDm
-    (X.fromPerfectionStage_add_iterateFrobenius p hX m n) _ (pullbackFreeHom i σ)
+    (X.fromPerfectionStage_comp_iterateFrobenius p hX m n) _ (pullbackFreeHom i σ)
     (pullbackFreeHom_pullbackFreeHom_of_commSq
       (commSq_perfection_fromPerfectionStage i hD hX (m + n)) σ)
   rwa [h, pullbackFreeHom_pullbackFreeHom _ _ hDm] at h'

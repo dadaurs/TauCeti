@@ -6,9 +6,10 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Away
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Basic
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.LineBundle
 import TauCeti.AlgebraicGeometry.LineBundle.Limit.Basic
 
 /-!
@@ -75,21 +76,9 @@ stage of the Frobenius tower is a `p ^ n`-th root of its pullback along the stru
 theorem pullback_fromPerfectionStage_pow (n : ℕ) (a : LineBundleClass X) :
     pullback (X.fromPerfectionStage p hX n) a ^ p ^ n = pullback (X.fromPerfection p hX) a := by
   rw [← pullback_pow, ← pullback_iterateFrobenius hX, pullback_comp,
-    Scheme.fromPerfectionStage_iterateFrobenius]
+    Scheme.fromPerfectionStage_comp_iterateFrobenius_self]
 
 variable {hX}
-
-/-- Every line-bundle class on the perfection of a quasi-compact quasi-separated scheme `X` over
-`𝔽_p` is the pullback of a class on `X` along one of the projections `X^perf ⟶ X` to the stages of
-the Frobenius tower. -/
-theorem exists_pullback_fromPerfectionStage_eq [CompactSpace X] [QuasiSeparatedSpace X]
-    (b : LineBundleClass (X.perfection p hX)) :
-    ∃ (n : ℕ) (a : LineBundleClass X), pullback (X.fromPerfectionStage p hX n) a = b := by
-  obtain ⟨L, rfl⟩ := mk_surjective b
-  obtain ⟨i, M, ⟨e⟩⟩ :=
-    (X.isLimitPerfectionCone p hX).exists_pullback_obj_iso_of_invertibleSheaf L
-  exact ⟨i.unop.down, mk M, (pullback_mk _ M).trans
-    (mk_eq_mk_iff.mpr ⟨(SheafOfModules.isInvertible _).ι.mapIso e⟩)⟩
 
 /-- **Line bundles on the perfection descend after a `p`-power.** For a quasi-compact
 quasi-separated scheme `X` over `𝔽_p`, every line-bundle class on `X^perf` has a `p ^ n`-th power
@@ -97,7 +86,7 @@ that is the pullback of a class on `X`. -/
 theorem exists_pullback_fromPerfection_eq_pow [CompactSpace X] [QuasiSeparatedSpace X]
     (b : LineBundleClass (X.perfection p hX)) :
     ∃ (n : ℕ) (a : LineBundleClass X), pullback (X.fromPerfection p hX) a = b ^ p ^ n := by
-  obtain ⟨n, a, rfl⟩ := exists_pullback_fromPerfectionStage_eq b
+  obtain ⟨n, a, rfl⟩ := Scheme.exists_lineBundleClass_pullback_fromPerfectionStage_eq b
   exact ⟨n, a, (pullback_fromPerfectionStage_pow hX n a).symm⟩
 
 /-- **The kernel of pullback to the perfection.** Two line-bundle classes on a quasi-compact
@@ -108,9 +97,9 @@ theorem pullback_fromPerfection_eq_iff [CompactSpace X] [QuasiSeparatedSpace X]
     pullback (X.fromPerfection p hX) a = pullback (X.fromPerfection p hX) b ↔
       ∃ n : ℕ, a ^ p ^ n = b ^ p ^ n := by
   refine ⟨fun h ↦ ?_, fun ⟨n, h⟩ ↦ ?_⟩
-  · rw [← X.perfectionCone_π_app_zero p hX] at h
+  · rw [← X.perfectionCone_whisker_π_app_zero p hX] at h
     obtain ⟨j, _, hf⟩ :=
-      (X.isLimitPerfectionCone p hX).exists_lineBundleClass_pullback_eq_pullback h
+      (X.isLimitPerfectionConeWhisker p hX).exists_lineBundleClass_pullback_eq_pullback h
     exact ⟨_, (pullback_iterateFrobenius hX _ a).symm.trans
       (hf.trans (pullback_iterateFrobenius hX _ b))⟩
   · exact (bijective_pow_of_isPerfect (X.perfection p hX) p n).injective <| by
@@ -156,8 +145,8 @@ theorem isAmple_pullback_fromPerfection_iff {a : LineBundleClass X} :
   have : CompactSpace X := e.compactSpace
   have : QuasiSeparatedSpace X := (quasiSeparatedSpace_congr e).mp inferInstance
   -- The pullback of `a` to a stage of the Frobenius tower is ample, and it is a power of `a`.
-  rw [← X.perfectionCone_π_app_zero p hX] at h
-  obtain ⟨j, _, hf⟩ := (X.isLimitPerfectionCone p hX).exists_isAmple_pullback h
+  rw [← X.perfectionCone_whisker_π_app_zero p hX] at h
+  obtain ⟨j, _, hf⟩ := (X.isLimitPerfectionConeWhisker p hX).exists_isAmple_pullback h
   exact .of_pow (pow_pos (Fact.out : p.Prime).pos _) (pullback_iterateFrobenius hX _ a ▸ hf)
 
 /-- A line-bundle class on a scheme `X` over `𝔽_p` is ample exactly when its pullback to the

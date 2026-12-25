@@ -5,14 +5,14 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
 public import TauCeti.Topology.Sheaves.Cech.AlgComplex
 
 import TauCeti.AlgebraicGeometry.Cohomology.Cech.AlgComplex
 import TauCeti.AlgebraicGeometry.Cohomology.Excision.CechFrobenius
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect
-import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Sections
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.AffineSections
 import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.BaseChange
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant.Nilpotent
 import TauCeti.AlgebraicGeometry.Morphisms.Separated.AffineIntersection

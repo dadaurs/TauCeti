@@ -207,7 +207,7 @@ theorem wittTypeSubfunctor_le_of_forall_exists_majorizes (h : ∀ μ ∈ S, ∃ 
   intro A Λ hΛ K _ _ _ φ
   obtain ⟨μ, hμ, hμΛ⟩ := hΛ φ
   obtain ⟨ν, hν, hμν⟩ := h μ hμ
-  exact ⟨ν, hν, hμΛ.mono hμν.sum (majorizes_iff_forall_sum_min_le.mp hμν).2⟩
+  exact ⟨ν, hν, hμΛ.mono hμν.sum (majorizes_iff_sum_eq_and_forall_sum_min_le.mp hμν).2⟩
 
 /-- `Gr_S` increases with `S`. -/
 @[gcongr]

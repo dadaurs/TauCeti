@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Basic
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.VectorBundle.Limit.Object
 import TauCeti.CategoryTheory.Sites.Descent.DescentData
 import TauCeti.CategoryTheory.Sites.Descent.IsPrestack
@@ -30,7 +30,7 @@ They follow from the corresponding statements for cofiltered limits of quasi-com
 quasi-separated schemes with affine transition morphisms
 (`TauCeti.AlgebraicGeometry.VectorBundle.Limit` and
 `TauCeti.AlgebraicGeometry.VectorBundle.Limit.Object`), because `X^perf` is the limit of the
-Frobenius tower `⋯ ⟶ X ⟶ X ⟶ X` (`AlgebraicGeometry.Scheme.isLimitPerfectionCone`).
+Frobenius tower `⋯ ⟶ X ⟶ X ⟶ X` (`AlgebraicGeometry.Scheme.isLimitPerfectionConeWhisker`).
 
 A morphism `b : f^* M ⟶ f^* N` at a stage is pulled back along `g` to a later stage or to the
 limit as a morphism `h^* M ⟶ h^* N` between pullbacks along the composite `h = g ≫ f`, by
@@ -65,8 +65,8 @@ the limit, hence are identities at a later stage.
   between pullbacks to a cofiltered limit descend to isomorphisms at a stage.
 * `CategoryTheory.Limits.IsLimit.exists_isIso_pullback_map_of_finiteLocallyFree`: a morphism at a
   stage that is an isomorphism over the limit is an isomorphism at a later stage.
-* `AlgebraicGeometry.Scheme.exists_pullback_fromPerfectionStage_iso`: every finite locally free
-  sheaf on `X^perf` is the pullback of one on `X` along a projection to a Frobenius stage.
+* `AlgebraicGeometry.Scheme.exists_pullback_fromPerfectionStage_iso_of_finiteLocallyFree`: every
+  finite locally free sheaf on `X^perf` is the pullback of one on `X` along a projection to a Frobenius stage.
 * `AlgebraicGeometry.Scheme.exists_modulesPullHom_fromPerfectionStage_eq`: morphisms between
   pullbacks to `X^perf` come from morphisms between iterated Frobenius pullbacks.
 * `AlgebraicGeometry.Scheme.exists_modulesPullIso_fromPerfectionStage_eq`: the same for
@@ -457,17 +457,19 @@ the `m`-fold absolute Frobenius, for some `m`. -/
 private lemma exists_nat_of_frobeniusTower_hom {n : ℕ}
     (Q : ∀ (π : X.perfection p hX ⟶ X) (φ : X ⟶ X),
       π ≫ φ = X.fromPerfectionStage p hX n → Prop)
-    {j : (ULift.{u} ℕ)ᵒᵖ} (f : j ⟶ op ⟨n⟩)
-    (h : Q ((X.perfectionCone p hX).π.app j) ((X.frobeniusTower p hX).map f)
-      ((X.perfectionCone p hX).w f)) :
+    {j : (AsSmall.{u} ℕ)ᵒᵖ} (f : j ⟶ op (AsSmall.up.obj n))
+    (h : Q (((X.perfectionCone p hX).whisker frobeniusTowerIndexEquiv.functor).π.app j)
+      ((frobeniusTowerIndexEquiv.functor ⋙ X.frobeniusTower p hX).map f)
+      (((X.perfectionCone p hX).whisker frobeniusTowerIndexEquiv.functor).w f)) :
     ∃ m : ℕ, Q (X.fromPerfectionStage p hX (n + m)) (X.iterateFrobenius p hX m)
-      (X.fromPerfectionStage_add_iterateFrobenius p hX n m) := by
+      (X.fromPerfectionStage_comp_iterateFrobenius p hX n m) := by
   obtain ⟨⟨k⟩⟩ := j
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (leOfHom f.unop :)
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le
+    (show n ≤ k from leOfHom (frobeniusTowerIndexEquiv.functor.map f).unop)
   have key : ∀ (d : ℕ) (_ : d = m) (w : X.fromPerfectionStage p hX (n + m) ≫
       X.iterateFrobenius p hX d = X.fromPerfectionStage p hX n),
       Q _ (X.iterateFrobenius p hX d) w → Q _ (X.iterateFrobenius p hX m)
-        (X.fromPerfectionStage_add_iterateFrobenius p hX n m) := by
+        (X.fromPerfectionStage_comp_iterateFrobenius p hX n m) := by
     rintro d rfl w hw
     exact hw
   exact ⟨m, key _ (Nat.add_sub_cancel_left n m) _ h⟩
@@ -485,14 +487,14 @@ theorem modulesPullHom_fromPerfectionStage_modulesPullHom_iterateFrobenius (n m 
           (X.iterateFrobenius p hX (k + m)) (iterateFrobenius_add hX k m).symm
           (iterateFrobenius_add hX k m).symm)
         (X.fromPerfectionStage p hX (n + (k + m))) (X.fromPerfectionStage p hX n)
-        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_add_iterateFrobenius p hX n (k + m))
-        (X.fromPerfectionStage_add_iterateFrobenius p hX n (k + m)) =
+        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_comp_iterateFrobenius p hX n (k + m))
+        (X.fromPerfectionStage_comp_iterateFrobenius p hX n (k + m)) =
       modulesPullHom b (X.fromPerfectionStage p hX (n + m)) (X.fromPerfectionStage p hX n)
-        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_add_iterateFrobenius p hX n m)
-        (X.fromPerfectionStage_add_iterateFrobenius p hX n m) := by
+        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_comp_iterateFrobenius p hX n m)
+        (X.fromPerfectionStage_comp_iterateFrobenius p hX n m) := by
   have h : X.fromPerfectionStage p hX (n + (k + m)) ≫ X.iterateFrobenius p hX k =
       X.fromPerfectionStage p hX (n + m) := by
-    rw [show n + (k + m) = n + m + k by omega, fromPerfectionStage_add_iterateFrobenius]
+    rw [show n + (k + m) = n + m + k by omega, fromPerfectionStage_comp_iterateFrobenius]
   exact (modulesPullHom_modulesPullHom b _ _ _ _ _ _ _ _ _ _).trans
     (modulesPullHom_congr b h _ _ _ _ _ _)
 
@@ -502,13 +504,13 @@ variable [CompactSpace X]
 locally free sheaf on the perfection `X^perf` of a quasi-compact quasi-separated scheme `X` over
 `𝔽_p` is isomorphic to the pullback of a finite locally free sheaf on `X` along one of the
 projections `X^perf ⟶ X` to the stages of the Frobenius tower. -/
-theorem exists_pullback_fromPerfectionStage_iso [QuasiSeparatedSpace X]
+theorem exists_pullback_fromPerfectionStage_iso_of_finiteLocallyFree [QuasiSeparatedSpace X]
     (E : FiniteLocallyFreeSheaf (X.perfection p hX)) :
     ∃ (n : ℕ) (M : FiniteLocallyFreeSheaf X),
       Nonempty ((PB (X.fromPerfectionStage p hX n)).obj M.obj ≅ E.obj) := by
   obtain ⟨i, M, ⟨e⟩⟩ :=
-    (X.isLimitPerfectionCone p hX).exists_pullback_obj_iso_of_finiteLocallyFree E
-  exact ⟨i.unop.down, M, ⟨e⟩⟩
+    (X.isLimitPerfectionConeWhisker p hX).exists_pullback_obj_iso_of_finiteLocallyFree E
+  exact ⟨(frobeniusTowerIndexEquiv.functor.obj i).unop, M, ⟨e⟩⟩
 
 /-- **Maps between pullbacks to the perfection come from a Frobenius stage.** For finite locally
 free sheaves `E` and `F` on a quasi-compact quasi-separated scheme `X` over `𝔽_p`, every morphism
@@ -522,11 +524,11 @@ theorem exists_modulesPullHom_fromPerfectionStage_eq [QuasiSeparatedSpace X] (n 
     ∃ (m : ℕ) (b : (PB (X.iterateFrobenius p hX m)).obj E.obj ⟶
         (PB (X.iterateFrobenius p hX m)).obj F.obj),
       modulesPullHom b (X.fromPerfectionStage p hX (n + m)) (X.fromPerfectionStage p hX n)
-        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_add_iterateFrobenius p hX n m)
-        (X.fromPerfectionStage_add_iterateFrobenius p hX n m) = a := by
+        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_comp_iterateFrobenius p hX n m)
+        (X.fromPerfectionStage_comp_iterateFrobenius p hX n m) = a := by
   obtain ⟨j, f, b, hb⟩ :=
-    (X.isLimitPerfectionCone p hX).exists_modulesPullHom_eq_of_finiteLocallyFree
-      (i := op ⟨n⟩) E F a
+    (X.isLimitPerfectionConeWhisker p hX).exists_modulesPullHom_eq_of_finiteLocallyFree
+      (i := op (AsSmall.up.obj n)) E F a
   exact exists_nat_of_frobeniusTower_hom X p hX
     (fun π φ w ↦ ∃ b : (PB φ).obj E.obj ⟶ (PB φ).obj F.obj, modulesPullHom b π _ _ w w = a) f
     ⟨b, hb⟩
@@ -543,11 +545,11 @@ theorem exists_modulesPullIso_fromPerfectionStage_eq [QuasiSeparatedSpace X] (n 
     ∃ (m : ℕ) (b : (PB (X.iterateFrobenius p hX m)).obj E.obj ≅
         (PB (X.iterateFrobenius p hX m)).obj F.obj),
       modulesPullIso b (X.fromPerfectionStage p hX (n + m)) (X.fromPerfectionStage p hX n)
-        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_add_iterateFrobenius p hX n m)
-        (X.fromPerfectionStage_add_iterateFrobenius p hX n m) = a := by
+        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_comp_iterateFrobenius p hX n m)
+        (X.fromPerfectionStage_comp_iterateFrobenius p hX n m) = a := by
   obtain ⟨j, f, b, hb⟩ :=
-    (X.isLimitPerfectionCone p hX).exists_modulesPullIso_eq_of_finiteLocallyFree
-      (i := op ⟨n⟩) E F a
+    (X.isLimitPerfectionConeWhisker p hX).exists_modulesPullIso_eq_of_finiteLocallyFree
+      (i := op (AsSmall.up.obj n)) E F a
   exact exists_nat_of_frobeniusTower_hom X p hX
     (fun π φ w ↦ ∃ b : (PB φ).obj E.obj ≅ (PB φ).obj F.obj, modulesPullIso b π _ _ w w = a) f
     ⟨b, hb⟩
@@ -560,9 +562,9 @@ theorem exists_pullback_iterateFrobenius_map_eq (n : ℕ) {E F : FiniteLocallyFr
     {a b : E.obj ⟶ F.obj} (h : (PB (X.fromPerfectionStage p hX n)).map a =
       (PB (X.fromPerfectionStage p hX n)).map b) :
     ∃ m : ℕ, (PB (X.iterateFrobenius p hX m)).map a = (PB (X.iterateFrobenius p hX m)).map b := by
-  obtain ⟨j, _, hf⟩ := (X.isLimitPerfectionCone p hX)
-    |>.exists_pullback_map_eq_of_finiteLocallyFree_of_pullback_map_eq (i := op ⟨n⟩) h
-  exact ⟨j.unop.down - n, hf⟩
+  obtain ⟨j, _, hf⟩ := (X.isLimitPerfectionConeWhisker p hX)
+    |>.exists_pullback_map_eq_of_finiteLocallyFree_of_pullback_map_eq (i := op (AsSmall.up.obj n)) h
+  exact ⟨(frobeniusTowerIndexEquiv.functor.obj j).unop - n, hf⟩
 
 /-- Two morphisms between the `k`-fold Frobenius pullbacks of finite locally free sheaves on a
 quasi-compact scheme `X` over `𝔽_p` whose restrictions to the perfection agree have equal
@@ -571,11 +573,11 @@ theorem exists_modulesPullHom_iterateFrobenius_eq (n k : ℕ) {E F : FiniteLocal
     {b b' : (PB (X.iterateFrobenius p hX k)).obj E.obj ⟶
       (PB (X.iterateFrobenius p hX k)).obj F.obj}
     (h : modulesPullHom b (X.fromPerfectionStage p hX (n + k)) (X.fromPerfectionStage p hX n)
-        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_add_iterateFrobenius p hX n k)
-        (X.fromPerfectionStage_add_iterateFrobenius p hX n k) =
+        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_comp_iterateFrobenius p hX n k)
+        (X.fromPerfectionStage_comp_iterateFrobenius p hX n k) =
       modulesPullHom b' (X.fromPerfectionStage p hX (n + k)) (X.fromPerfectionStage p hX n)
-        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_add_iterateFrobenius p hX n k)
-        (X.fromPerfectionStage_add_iterateFrobenius p hX n k)) :
+        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_comp_iterateFrobenius p hX n k)
+        (X.fromPerfectionStage_comp_iterateFrobenius p hX n k)) :
     ∃ m : ℕ,
       modulesPullHom b (X.iterateFrobenius p hX m) (X.iterateFrobenius p hX (m + k))
           (X.iterateFrobenius p hX (m + k)) (iterateFrobenius_add hX m k).symm
@@ -614,7 +616,7 @@ commutative square: `f^perf ≫ (Y^perf ⟶ Y) = (X^perf ⟶ X) ≫ f`. -/
 theorem commSq_perfection_fromPerfectionStage (n : ℕ) :
     CommSq (f.perfection p hX hY) (X.fromPerfectionStage p hX n)
       (Y.fromPerfectionStage p hY n) f :=
-  ⟨Hom.perfection_fromPerfectionStage f p hX hY n⟩
+  ⟨Hom.perfection_fromPerfectionStage p f hX hY n⟩
 
 /-- **Descent to a Frobenius stage is compatible with pullback.** Let `f : X ⟶ Y` be a morphism
 of schemes over `𝔽_p` and `b` a morphism between `m`-fold Frobenius pullbacks of modules on `Y`.
@@ -625,12 +627,12 @@ theorem modulesPullHom_fromPerfectionStage_pullbackMapOfCommSq (n m : ℕ) {M N 
     (b : (PB (Y.iterateFrobenius p hY m)).obj M ⟶ (PB (Y.iterateFrobenius p hY m)).obj N) :
     modulesPullHom (pullbackMapOfCommSq (commSq_iterateFrobenius f hX hY m) b)
         (X.fromPerfectionStage p hX (n + m)) (X.fromPerfectionStage p hX n)
-        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_add_iterateFrobenius p hX n m)
-        (X.fromPerfectionStage_add_iterateFrobenius p hX n m) =
+        (X.fromPerfectionStage p hX n) (X.fromPerfectionStage_comp_iterateFrobenius p hX n m)
+        (X.fromPerfectionStage_comp_iterateFrobenius p hX n m) =
       pullbackMapOfCommSq (commSq_perfection_fromPerfectionStage f hX hY n)
         (modulesPullHom b (Y.fromPerfectionStage p hY (n + m)) (Y.fromPerfectionStage p hY n)
-          (Y.fromPerfectionStage p hY n) (Y.fromPerfectionStage_add_iterateFrobenius p hY n m)
-          (Y.fromPerfectionStage_add_iterateFrobenius p hY n m)) :=
+          (Y.fromPerfectionStage p hY n) (Y.fromPerfectionStage_comp_iterateFrobenius p hY n m)
+          (Y.fromPerfectionStage_comp_iterateFrobenius p hY n m)) :=
   modulesPullHom_pullbackMapOfCommSq _ _
     (commSq_perfection_fromPerfectionStage f hX hY (n + m)).flip _ _ b
 

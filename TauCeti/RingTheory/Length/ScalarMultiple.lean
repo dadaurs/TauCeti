@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import Mathlib.RingTheory.Length
+import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.RingTheory.Length
 import TauCeti.RingTheory.Length.SMulTop
 
@@ -47,7 +48,7 @@ theorem length_quotient_smul_top_add_length_quotient {R M : Type*} [CommRing R] 
   have hP := length_quotient_smul_eq_length_quotient_smul_top_add (Ideal.span {a}) P
   rw [Submodule.ideal_span_singleton_smul, Submodule.ideal_span_singleton_smul] at hP
   have hK : K ≤ P ⊓ (a • K).comap (a • LinearMap.id) :=
-    le_inf h (Submodule.map_le_iff_le_comap.1 (map_lsmul_eq_smul K a).le)
+    le_inf h (Submodule.map_le_iff_le_comap.1 (Submodule.map_lsmul_eq_smul K a).le)
   have hker : Module.length R (↥(a • P) ⧸ (a • K).comap (a • P).subtype) =
       Module.length R (↥P ⧸ ((a • K).comap (a • LinearMap.id)).comap P.subtype) :=
     (((a • LinearMap.id).submoduleMap P).length_quotient_comap_of_surjective

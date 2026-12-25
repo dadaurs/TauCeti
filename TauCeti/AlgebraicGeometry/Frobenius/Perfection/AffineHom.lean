@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.UniversalHomeomorphism
 import TauCeti.AlgebraicGeometry.Limits.Affine.Transition
 import TauCeti.AlgebraicGeometry.Morphisms.QuasiCompact
@@ -59,8 +59,9 @@ theorem isAffine_of_isUniversalHomeomorphism {X Y : Scheme.{u}} (f : X ⟶ Y)
   have : CompactSpace Y := f.surjective.compactSpace f.continuous
   have : QuasiSeparatedSpace Y := quasiSeparatedSpace_of_surjective f
   have : IsAffine (X.perfection p hX) := isAffine_of_isAffineHom (X.fromPerfection p hX)
-  have : IsAffine (Y.perfectionCone p hY).pt := .of_isIso (inv (f.perfection p hX hY))
-  obtain ⟨_, hi⟩ := exists_isAffine_of_isLimit _ _ (Y.isLimitPerfectionCone p hY)
+  have hP : IsAffine (Y.perfection p hY) := .of_isIso (inv (f.perfection p hX hY))
+  have : IsAffine ((Y.perfectionCone p hY).whisker frobeniusTowerIndexEquiv.functor).pt := hP
+  obtain ⟨_, hi⟩ := exists_isAffine_of_isLimit _ _ (Y.isLimitPerfectionConeWhisker p hY)
   exact hi
 
 /-- A scheme over `𝔽_p` is affine exactly when its perfection is. -/

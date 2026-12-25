@@ -244,10 +244,4 @@ theorem pullback_iterateFrobenius (hX : (p : Γ(X, ⊤)) = 0) (n : ℕ) (a : Lin
   rw [pullback_mk, ← mk_objTensorPow, mk_eq_mk_iff, InvertibleSheaf.pullback_obj_obj]
   exact ⟨Scheme.Modules.pullbackIterateFrobeniusIso hX L.obj n⟩
 
-/-- Pullback along the absolute Frobenius sends the class of a line bundle to its `p`-th power. -/
-@[simp]
-theorem pullback_frobenius (hX : (p : Γ(X, ⊤)) = 0) (a : LineBundleClass X) :
-    pullback (X.frobenius p hX) a = a ^ p := by
-  rw [← Scheme.iterateFrobenius_one, pullback_iterateFrobenius, pow_one]
-
 end TauCeti.AlgebraicGeometry.LineBundleClass

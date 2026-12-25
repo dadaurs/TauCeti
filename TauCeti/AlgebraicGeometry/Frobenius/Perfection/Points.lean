@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.Points
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 
 /-!
 # The points of the perfection on perfect rings
@@ -57,7 +57,7 @@ instance isIso_perfectPointsMap_fromPerfectionStage (n : ℕ) :
   let F := (X.perfection p hX).iterateFrobenius p (X.natCast_perfection_eq_zero p hX) n
   have h : perfectPointsMap p F ≫ perfectPointsMap p (X.fromPerfectionStage p hX n) =
       perfectPointsMap p (X.fromPerfection p hX) := by
-    rw [← perfectPointsMap_comp, Scheme.iterateFrobenius_fromPerfectionStage]
+    rw [← perfectPointsMap_comp, Scheme.iterateFrobenius_comp_fromPerfectionStage]
   have : IsIso (perfectPointsMap p F ≫ perfectPointsMap p (X.fromPerfectionStage p hX n)) :=
     h ▸ inferInstance
   exact .of_isIso_comp_left (perfectPointsMap p F) _

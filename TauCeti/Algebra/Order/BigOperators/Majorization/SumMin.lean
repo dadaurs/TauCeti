@@ -23,7 +23,7 @@ given one.
 
 ## Main results
 
-* `TauCeti.majorizes_iff_forall_sum_min_le`: majorization in terms of truncated sums.
+* `TauCeti.majorizes_iff_sum_eq_and_forall_sum_min_le`: majorization in terms of truncated sums.
 * `TauCeti.Majorizes.eq_of_antitone`: majorization is antisymmetric on antitone tuples.
 * `TauCeti.finite_setOf_majorizes`: a family of natural numbers majorizes finitely many families.
 
@@ -73,7 +73,7 @@ end Truncation
 
 /-- **Majorization in terms of truncated sums.** A finite family `a` is majorized by `b` exactly
 when they have the same total and `∑ i, min c (b i) ≤ ∑ i, min c (a i)` for every `c`. -/
-theorem majorizes_iff_forall_sum_min_le [IsOrderedCancelAddMonoid M] {a b : ι → M} :
+theorem majorizes_iff_sum_eq_and_forall_sum_min_le [IsOrderedCancelAddMonoid M] {a b : ι → M} :
     Majorizes a b ↔ ∑ i, a i = ∑ i, b i ∧ ∀ c, ∑ i, min c (b i) ≤ ∑ i, min c (a i) := by
   classical
   refine ⟨fun h ↦ ⟨h.sum, fun c ↦ ?_⟩, fun ⟨hsum, h⟩ ↦ ⟨hsum, fun k ↦ ?_⟩⟩

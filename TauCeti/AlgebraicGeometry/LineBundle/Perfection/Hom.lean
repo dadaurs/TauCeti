@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Root
 import TauCeti.AlgebraicGeometry.VectorBundle.IsoLocus
 import TauCeti.AlgebraicGeometry.VectorBundle.Limit
@@ -99,12 +99,13 @@ theorem exists_pullback_fromPerfection_map_comp_eq [CompactSpace X] [QuasiSepara
   rw [← X.fromPerfectionStage_zero p hX]
   intro a
   -- The morphism comes from a morphism `b` of pullbacks along an iterate of the Frobenius.
-  obtain ⟨j, f, b, rfl⟩ := (X.isLimitPerfectionCone p hX)
-    |>.exists_pullback_map_eq_of_finiteLocallyFree (i := op ⟨0⟩)
+  obtain ⟨j, f, b, rfl⟩ := (X.isLimitPerfectionConeWhisker p hX)
+    |>.exists_pullback_map_eq_of_finiteLocallyFree (i := op (AsSmall.up.obj 0))
     ((InvertibleSheaf.toFiniteLocallyFree X).obj ⟨L, inferInstance⟩)
     ((InvertibleSheaf.toFiniteLocallyFree X).obj ⟨M, inferInstance⟩) a
-  exact ⟨j.unop.down, exists_pullback_map_comp_mapTensorPowIso_hom_eq (hX := hX) (L := L) (M := M)
-    ((X.perfectionCone p hX).w f) b⟩
+  exact ⟨(frobeniusTowerIndexEquiv.functor.obj j).unop,
+    exists_pullback_map_comp_mapTensorPowIso_hom_eq (hX := hX) (L := L) (M := M)
+    (((X.perfectionCone p hX).whisker frobeniusTowerIndexEquiv.functor).w f) b⟩
 
 /-- **Isomorphisms of line bundles on the perfection descend after a `p`-power.** Let `L` and `M` be
 line bundles on a quasi-compact quasi-separated scheme `X` over `𝔽_p`. For every isomorphism `a`
@@ -135,13 +136,14 @@ theorem pullback_fromPerfection_map_eq_iff [CompactSpace X] {φ ψ : L ⟶ M} :
       ∃ n : ℕ, TauCeti.tensorPowMap φ (p ^ n) = TauCeti.tensorPowMap ψ (p ^ n) := by
   refine ⟨fun h ↦ ?_, fun ⟨n, h⟩ ↦ ?_⟩
   · rw [← X.fromPerfectionStage_zero p hX] at h
-    obtain ⟨j, _, hf⟩ := (X.isLimitPerfectionCone p hX)
-      |>.exists_pullback_map_eq_of_finiteLocallyFree_of_pullback_map_eq (i := op ⟨0⟩)
+    obtain ⟨j, _, hf⟩ := (X.isLimitPerfectionConeWhisker p hX)
+      |>.exists_pullback_map_eq_of_finiteLocallyFree_of_pullback_map_eq (i := op (AsSmall.up.obj 0))
         (E := (InvertibleSheaf.toFiniteLocallyFree X).obj ⟨L, inferInstance⟩)
         (F := (InvertibleSheaf.toFiniteLocallyFree X).obj ⟨M, inferInstance⟩) h
     -- The transition map from `j` to the bottom stage is an iterate of the absolute Frobenius.
-    have hf' : (pullback (X.iterateFrobenius p hX j.unop.down)).map φ =
-      (pullback (X.iterateFrobenius p hX j.unop.down)).map ψ := hf
+    let r := (frobeniusTowerIndexEquiv.functor.obj j).unop
+    have hf' : (pullback (X.iterateFrobenius p hX r)).map φ =
+      (pullback (X.iterateFrobenius p hX r)).map ψ := hf
     exact ⟨_, (tensorPowMap_eq_tensorPowMap_iff hX).mpr hf'⟩
   · have hP := X.natCast_perfection_eq_zero p hX
     apply (pullback ((X.perfection p hX).iterateFrobenius p hP n)).map_injective

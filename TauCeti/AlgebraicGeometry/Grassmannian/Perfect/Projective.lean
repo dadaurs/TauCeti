@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Algebra.Category.ModuleCat.Presheaf.ExteriorPower.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Basic
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import TauCeti.RingTheory.Perfect.PointModule.UniversalQuotient
@@ -16,6 +16,7 @@ import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.ExteriorPower
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Gluing
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Pullback
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.VectorBundle
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.LineBundle
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Points
 import TauCeti.AlgebraicGeometry.Grassmannian.Perfect.Functor
 import TauCeti.AlgebraicGeometry.Grassmannian.Relative.Ample
@@ -76,7 +77,7 @@ private theorem exists_isAmple_pullback_pow_mul {X X' : Scheme.{u}} [CompactSpac
     (hb : b.IsRelativelyAmple f) :
     ∃ j : ℕ, 0 < j ∧ (LineBundleClass.pullback g a ^ j *
       LineBundleClass.pullback (X'.fromPerfection p hX') b).IsAmple := by
-  obtain ⟨l, a₁, rfl⟩ := LineBundleClass.exists_pullback_fromPerfectionStage_eq a
+  obtain ⟨l, a₁, rfl⟩ := Scheme.exists_lineBundleClass_pullback_fromPerfectionStage_eq a
   have ha₁ : a₁.IsAmple := LineBundleClass.isAmple_pullback_fromPerfectionStage_iff.mp ha
   obtain ⟨n, hn, hn₀⟩ := ((hb.eventually_isAmple_mul_pullback_pow
     (ha₁.pow (pow_pos (Fact.out : p.Prime).pos m))).and (Filter.eventually_gt_atTop 0)).exists
@@ -102,7 +103,7 @@ private theorem exists_pullback_pointModuleFunctor_iso {F : PerfAlg.{u} p ⥤ Ty
       (e ≪≫ asIso (perfectPointsMap p (X.fromPerfectionStage p hX m))).hom).obj
         ((pointModuleFunctor p X).obj V.obj) ≅ M) := by
   obtain ⟨E, -, ⟨α⟩⟩ := exists_pointModuleFunctor_iso _ (hM.pullback e.inv)
-  obtain ⟨m, V, ⟨β⟩⟩ := exists_pullback_fromPerfectionStage_iso E
+  obtain ⟨m, V, ⟨β⟩⟩ := exists_pullback_fromPerfectionStage_iso_of_finiteLocallyFree E
   let q := X.fromPerfectionStage p hX m
   -- The last isomorphism identifies `M` with its pullback along the identity, which has the same
   -- values and transition maps.
