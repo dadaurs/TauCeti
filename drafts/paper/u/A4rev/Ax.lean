@@ -1,0 +1,7 @@
+import TauCeti.RingTheory.Filtration.Demazure.Incidence
+#print axioms Ideal.DemazureFiltration.nonempty_sub_one_iff_of_linearEquiv
+#print axioms Ideal.DemazureFiltration.nonempty_sub_one_iff_of_length_eq
+#print axioms Ideal.DemazureFiltration.nonempty_iff_sum_min_le_length
+#print axioms TauCeti.length_quotient_smul_top_add_length_quotient
+#check @Ideal.DemazureFiltration.nonempty_sub_one_iff_of_linearEquiv
+#check @Ideal.DemazureFiltration.nonempty_sub_one_iff_of_length_eq

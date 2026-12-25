@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# usage: commit-desc <message-file> <path>...  commits these new files of the shared tree on the local branch
+# descendable-algebras (based on Tau Ceti main), then merges that branch into bs17/vdescent-sync and pushes the latter.
+set -euo pipefail
+S=/tmp/claude-0/s/646376591868/scratchpad; M=/home/user/TauCeti; W=$S/desc
+msg=$1; shift
+exec 8>$S/.gitlock; flock 8
+[ "$(git -C $M branch --show-current)" = bs17/vdescent-sync ]; [ "$(git -C $W branch --show-current)" = descendable-algebras ]
+for f in "$@"; do
+  case "$f" in TauCeti/*.lean) ;; *) echo "bad path $f"; exit 1;; esac
+  if git -C $M ls-files --error-unmatch "$f" >/dev/null 2>&1; then echo "refused: $f is already tracked on the sync branch"; exit 1; fi
+  mkdir -p "$W/$(dirname "$f")"; cp "$M/$f" "$W/$f"
+done
+for f in "$@"; do
+  { grep -oE 'import (all )?TauCeti\.[A-Za-z0-9_.]+' "$M/$f" || true; } | sed -E 's/import (all )?//' | while read -r m; do
+    [ -f "$W/${m//.//}.lean" ] || { echo "refused: $f imports $m, which is not on Tau Ceti main or this branch"; exit 1; }
+  done
+done
+printf '\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01XccUppVfvNWxJgccTtT1CG\n' >> "$msg"
+git -C $W add -- "$@"; git -C $W commit -q -F "$msg" -- "$@"
+cd $M
+for f in "$@"; do cmp "$f" "$W/$f"; rm "$f"; done
+git merge -q --no-edit descendable-algebras
+exec /tmp/claude-0/s/646376591868/scratchpad/push-guard bs17/vdescent-sync descendable-algebras

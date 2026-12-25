@@ -1,0 +1,14 @@
+import TauCeti.RingTheory.WittVector.DemazureFiltration.ValuationRing
+import TauCeti.RingTheory.Filtration.Demazure.ValuationRing
+import TauCeti.RingTheory.Filtration.BaseChange.Detection
+import TauCeti.RingTheory.Grassmannian.ProductRing
+import TauCeti.Algebra.Module.PseudoCoherent.IsogenyCokernel.Detection
+#print axioms TauCeti.WittVector.existsUnique_demazureFiltration_pi_valuationRing
+#print axioms TauCeti.WittVector.mem_demazureFiltration_N_iff_forall_fractionRing
+#print axioms TauCeti.WittVector.mem_demazureFiltration_N_iff_of_injective
+#print axioms TauCeti.WittVector.mem_span_p_of_forall_mem_map
+#print axioms Ideal.DemazureFiltration.existsUnique_forall_baseChange_eq
+#print axioms Ideal.Filtration.mem_N_iff_forall_one_tmul_mem_baseChange
+#print axioms Module.Grassmannian.existsUnique_forall_baseChange_eq
+#print axioms Module.Grassmannian.existsUnique_forall_baseChange_eq_of_valuationRing
+#print axioms TauCeti.Module.IsFPD.eq_zero_of_forall_one_tmul_eq_zero

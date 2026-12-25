@@ -1,0 +1,365 @@
+{
+ "summary": "I wrote the plan to /tmp/claude-0/s/646376591868/scratchpad/paper/PLAN.md and kept notes in /tmp/claude-0/s/646376591868/scratchpad/paper/NOTES.md. Nothing was added to the tree and nothing was compiled. The proofs below are written out in PLAN.md \u00a72 but are not checked in Lean.\n\n**How far away.** Theorem 8.3 (Gr_{<=lambda} for GL_n is the perfection of a projective F_p-scheme, with the determinant line ample) needs about 25 units and 14 000\u201320 000 lines. The estimate is based on the branch's 20 000 lines and 60 units for Theorem 4.1(ii) at length one. The only unfinished work it depends on is route C, unit C5 (Amitsur exactness at length one in all degrees), and only in degree 1. Outside the parts that need infinity-categories, K_2 or Bruhat\u2013Tits theory, the rest of the paper is another 45 000\u201355 000 lines and 110\u2013130 units, which includes the route to 8.3.\n\n**What the library has.** Finite projective lattices with base change along W(R) -> W(R'). Witt vector algebra, including Pic W(R) = Pic R. Grassmannians of modules with Pl\u00fccker embedding and projectivity. A relative Grassmannian, but without its universal property. Ampleness, relative ampleness and semiampleness. Coherent cohomology of projective space, Serre vanishing, finiteness for proper schemes. Perfection, Tor independence for perfect rings, and the length-one v-stack results.\n\n**What it does not have.** No Witt affine Grassmannian, torsion types or Demazure filtrations (the existing affine Grassmannian is equal characteristic only). No Witt descent beyond length one. No proof that the v-topology on perfect schemes is subcanonical. No Keel, Fujita, Kleiman, Snapper polynomials or Stein factorization. No Picard groupoids, K-theory spectra or E_infinity objects.\n\n**Decisions:**\n- **Statement.** A functor grLE on perfect F_p-algebras is isomorphic to the functor of points of a projective F_p-scheme X0, and the determinant line corresponds to an ample class on the perfection of X0. Zhu's algebraic space (8.2) is not used; it follows from 8.3.\n- **Line bundle, without \u00a75 and without Theorems 6.8, 6.9, 6.11.** The line is built from complete flags of the torsion module.\n  - At a point, the Zassenhaus lemma gives a canonical isomorphism with the p-adic gradeds.\n  - In families, two flags differing in one step are compared by a swap lemma. It is made global by a two-piece closed cover: the locus where the two flags agree, and the closure of its complement, where the module is killed by p.\n  - Jordan\u2013H\u00f6lder with swaps covers all pairs of flags. v-descent of sections and line bundles, already on the branch, glues everything, and since perfect schemes are reduced, every compatibility is checked at residue fields.\n  - Fibres of the Demazure resolution are connected by an elementary topological induction; this replaces the R\u0393 = k statements of 7.13\u20137.14.\n- **Positivity, without Keel's Theorem 1.9 / Lemma 1.8, Artin's contraction, Nakai, Kleiman or nefness.** I read Keel's paper (local copy in /tmp/claude-0/s/646376591868/scratchpad/paper/keel/); his proof goes through Artin's contraction theorem, so I replaced it by four pieces:\n  - A Keel step: if L^N = A(D) with A ample and L semiample on D, then L is semiample in characteristic p. It is proved with Frobenius thickening and a chain of exact sequences, so it only needs Serre vanishing and Fujita's vanishing for semiample twists. The latter follows from bigraded Serre vanishing on P^M x P^M'.\n  - A Keel-lite induction over closed subvarieties of the resolution, using the explicit product sections of Lemma 8.9. Sections coming from the boundary extend inward.\n  - Boundary sections are built by successive extension using Serre vanishing on each projective lower stratum, so the boundary never has to be constructed as a scheme.\n  - The identification of Gr_{<=lambda} with the image of the resolution in projective space is done by separating points with sections.\n- **Witt descent (affine only).** Effective descent of finite projective W_m(R)-modules by deformation from length one: the obstruction is an Amitsur 1-cocycle, killed by C5. Then pass to the limit for W, and deduce that Gr_{<=lambda} is a v-sheaf.\n\n**Corrected statements.**\n- Keel's theorem is replaced by the weaker Keel step and Keel-lite statements above.\n- The stronger R\u0393 = k fibre statements (BS 7.13\u20137.14) are replaced by connectedness.\n- BS 5.7 is replaced by a determinant on torsion modules of projective dimension one only. It does not cover all supported perfect complexes: W(R)/(p,[x]) has projective dimension 2 and no flag by vector bundles. It still gives the paper's uses: 6.11, 8.8, 10.1.\n\n**Parts needing infinity-categories, K-theory spectra, E_infinity rings or other missing theory:**\n- **\u00a75.3\u20135.7.** Smallest foundation: 1-truncated K-theory of exact categories (Deligne's virtual category), d\u00e9vissage in low degrees, and de Jong's alterations; de Jong alone exceeds 15 000 lines. Footnote 10 of the paper confirms that 1-truncated objects suffice.\n- **\u00a710.4.** Needs K_2 of fields (Matsumoto's theorem) and the tame symbol.\n- **\u00a711.** Theorem 11.2 and the main descendability results (11.15, 11.26) are genuinely infinity-categorical. Theorem 11.2 needs stable infinity-categories; 11.26 needs E_infinity rings. A homotopy-category form of descendability (11.17\u201311.25) and the classical facts 11.29\u201311.35 are 1-categorical.\n- **\u00a712.** Only 12.1\u201312.3 and the \u03c00/\u03c01 statement 12.18 are 1-categorical; Segal's machine (12.9) is the smallest missing foundation.\n- **\u00a79.6\u20139.7.** Blocked by Bruhat\u2013Tits theory and the Kottwitz map.\n\n**Deferred edits of existing files:**\n- The universal property of the relative Grassmannian, in Grassmannian/Relative/Basic.lean.\n- A lemma that base change along W(R) -> W(R') preserves isogenies, in ProjectiveLattice.lean.",
+ "coverage": [
+  {
+   "part": "\u00a72.1-2.6 v-covers, valuation tests, h-covers, inductive level",
+   "state": "mostly done",
+   "missing": "inductive level of proper maps (2.6) as stated",
+   "size": "800 lines, 2 units (branch analogues)"
+  },
+  {
+   "part": "\u00a72.7-2.15 h-topology, Theorem 2.9, Corollaries 2.11/2.14/2.15",
+   "state": "partly done",
+   "missing": "Theorem 2.9 for 1-truncated sheaves (version for spaces needs infinity-categories); 2.11/2.15 cohomological = route C S1-S4,E1-E6",
+   "size": "2500 lines, 6 units for the 1-truncated part; cohomological part in coho/PLAN.md"
+  },
+  {
+   "part": "\u00a73.1-3.9 perfect schemes, Pic and ampleness on perfections (3.5, 3.6), \u00e9tale sites (3.7), 3.8",
+   "state": "mostly done",
+   "missing": "3.5-3.6 (unit P1), 3.7",
+   "size": "1200 lines, 3 units"
+  },
+  {
+   "part": "\u00a73.10-3.18 pfp maps, models, Tor independence",
+   "state": "mostly done",
+   "missing": "3.13 for non-affine targets",
+   "size": "400 lines, 1 unit"
+  },
+  {
+   "part": "Theorem 4.1(ii) length one, Cor 4.4 length one, Prop 4.5, Lemma 4.6",
+   "state": "done",
+   "missing": "nothing",
+   "size": "0 (committed, about 20000 lines, 60 units)"
+  },
+  {
+   "part": "Theorem 4.1(i) length one (v-cohomology)",
+   "state": "partly done",
+   "missing": "route C units C3-C5, S1-S4, E1-E6",
+   "size": "2500-3500 lines, 13 units (coho/PLAN.md per-unit estimates)"
+  },
+  {
+   "part": "Theorem 4.1 / Cor 4.4 for W_m and W, affine",
+   "state": "not started",
+   "missing": "W1-W3 (deformation from length one), v-cohomology for W_m",
+   "size": "2200 lines, 4 units (per-unit estimates of PLAN.md \u00a74)"
+  },
+  {
+   "part": "Theorem 4.1 for W_m non-affine (roadmap 2.6)",
+   "state": "not started",
+   "missing": "Zariski gluing with Witt localization (not needed for 8.3)",
+   "size": "800 lines, 2 units"
+  },
+  {
+   "part": "\u00a75.1-5.2 graded lines Pic^Z and their stack property",
+   "state": "not started",
+   "missing": "Picard groupoid with Koszul sign, stack from 4.1(ii)",
+   "size": "700 lines, 2 units"
+  },
+  {
+   "part": "\u00a75.3-5.7 determinant on supported K-theory",
+   "state": "blocked by missing theory",
+   "missing": "K-theory spectra, or 1-truncated virtual categories plus d\u00e9vissage plus de Jong alterations; replaced for the paper's uses by units D1-D5",
+   "size": "over 20000 lines (de Jong alone over 15000); not needed for 8.3"
+  },
+  {
+   "part": "\u00a76.1 full faithfulness along maps with connected fibres",
+   "state": "not started",
+   "missing": "Zariski connectedness / Stein factorization over non-Noetherian bases (bypassed for 8.3 by connectedness of fibres + H^0)",
+   "size": "1500 lines, 3 units"
+  },
+  {
+   "part": "\u00a76.2-6.4, 6.6, 6.8 fibral descent criterion",
+   "state": "not started",
+   "missing": "w-local products of valuation rings, rank reduction, derived base change over valuation rings (not needed for 8.3)",
+   "size": "4000-6000 lines, 10 units (proof length in the paper times branch ratio)"
+  },
+  {
+   "part": "\u00a76.9-6.10 cohomological fibre criterion, points imply isomorphism",
+   "state": "not started",
+   "missing": "6.9 Frobenius argument over rank one valuation rings; 6.10 via the referee's route",
+   "size": "1900 lines, 4 units"
+  },
+  {
+   "part": "\u00a76.11 triviality of the determinant on filtered constant modules",
+   "state": "not started",
+   "missing": "corollary of D4",
+   "size": "200 lines, inside D4"
+  },
+  {
+   "part": "\u00a76.12-6.14 connected-fibre criterion",
+   "state": "not started",
+   "missing": "spherically complete fields, finite presentation of normalizations (BGR), Raynaud-Gruson",
+   "size": "over 4000 lines, 8 units"
+  },
+  {
+   "part": "\u00a77.1-7.11 types, dominance, isogenies, Demazure scheme",
+   "state": "not started",
+   "missing": "A1, A2, A4, G1, G2",
+   "size": "3000 lines, 6 units"
+  },
+  {
+   "part": "\u00a77.13-7.14 image and fibres of the Demazure scheme",
+   "state": "not started",
+   "missing": "image and connectedness via A4, A5, G2; R\u0393 = k needs 6.9",
+   "size": "450 lines, 1 unit (plus 1500 for R\u0393)"
+  },
+  {
+   "part": "\u00a78.1, 8.4-8.6, 8.9 functor, Demazure resolution, weighted ampleness, sections",
+   "state": "not started",
+   "missing": "S0, G3",
+   "size": "1000 lines, 2 units"
+  },
+  {
+   "part": "\u00a78.8 line bundle L on Gr_{<=lambda}",
+   "state": "not started",
+   "missing": "D1-D5 (geometric, flags + swaps + v-descent; no K-theory)",
+   "size": "2600 lines, 5 units"
+  },
+  {
+   "part": "Theorem 8.3 (with 8.10-8.11 bypassed, 8.2 as corollary)",
+   "state": "not started",
+   "missing": "V1, W4, P1-P7 (Keel-lite positivity, identification)",
+   "size": "4800 lines, 9 units; route total 14000-20000 lines, 25 units"
+  },
+  {
+   "part": "\u00a79.1-9.5 loop groups, Greenberg realization, Gr_G as quotient, GL_n lattices",
+   "state": "not started",
+   "missing": "Greenberg functor over perfect k, W_{O_K}, strict ind-schemes, torsors, Kreidl",
+   "size": "4500 lines, 9 units"
+  },
+  {
+   "part": "\u00a79.6-9.7 general groups, parahorics, components via the Kottwitz map",
+   "state": "blocked by missing theory",
+   "missing": "quasi-affine faithful representations over a DVR (PR08), Zhu 1.20, Bruhat-Tits ind-properness, Iwahori-Weyl group, Kottwitz map",
+   "size": "over 15000 lines (supplier roadmap ReductiveGroupsPartII)"
+  },
+  {
+   "part": "\u00a710.1-10.3, 10.5 Gr_SLn, ample L, central extension, sections",
+   "state": "not started",
+   "missing": "restriction of scalars to GL_ne, connectedness of bounded pieces, H^0 = R by flat base change, Serre on Frobenius stages",
+   "size": "2300 lines, 5 units"
+  },
+  {
+   "part": "\u00a710.4 comparison with Steinberg extension and tame symbol",
+   "state": "blocked by missing theory",
+   "missing": "K_2 of fields (Matsumoto), Steinberg group, tame symbol",
+   "size": "over 5000 lines (supplier roadmaps AlgebraicKTheory, K2SymbolsBrauer)"
+  },
+  {
+   "part": "\u00a711.1 and 11.9-11.11 perfect simplicial rings",
+   "state": "blocked by missing theory",
+   "missing": "animated (simplicial commutative) rings; underived content = BS 3.18 (done)",
+   "size": "over 5000 lines"
+  },
+  {
+   "part": "\u00a711.2 descendable maps",
+   "state": "blocked by missing theory",
+   "missing": "11.15 and 11.26 need stable infinity-categories / E_infinity; homotopy-category part (11.17-11.25) is 1-categorical",
+   "size": "3000 lines, 7 units for the 1-categorical part"
+  },
+  {
+   "part": "\u00a711.3-11.4 h-descent of D_qc and Perf, 11.29-11.35",
+   "state": "blocked by missing theory",
+   "missing": "Theorem 11.2 needs infinity-categories; classical 11.29-11.31, 11.35 partly done (Perfect/Projective/Dimension)",
+   "size": "1500 lines, 4 units for the classical part"
+  },
+  {
+   "part": "\u00a711.5 Witt vector cohomology with F or p inverted",
+   "state": "blocked by missing theory",
+   "missing": "spectra or derived limits; derived fibre products (11.45); classical cohomology-group version possible",
+   "size": "over 3000 lines, 7 units"
+  },
+  {
+   "part": "\u00a712 determinants, E_infinity-monoids, Segal machine, K-theory spectra",
+   "state": "blocked by missing theory",
+   "missing": "Segal's theorem 12.9, group completion; 12.1-12.3 and 12.18 at pi_0/pi_1 are 1-categorical",
+   "size": "1000 lines, 3 units for the 1-categorical part; foundations over 10000"
+  }
+ ],
+ "units": [
+  {
+   "id": "S0",
+   "spec": "WittGrassmannian/Basic.lean: category PerfRing p; functor grLE p n lambda : PerfRing p \u2964 Type u of ProjectiveLattice E \u2286 W(R)^n with p^N W^n \u2286 E and pointwise type \u2264 lambda (dominance, equal length); base change via ProjectiveLattice.baseChange; Q E := W(R)^n \u29f8 E; maps grLE mu \u27f6 grLE lambda for mu \u2264 lambda. About 400 lines.",
+   "deps": []
+  },
+  {
+   "id": "A1",
+   "spec": "RingTheory/WittVector/TorsionType.lean: over a perfect field k, unique type lambda(Q) of f.g. p-power torsion W(k)-modules (Smith form over the DVR W(k)); lg(p^m Q) = sum_{i>=m} n_lambda(i); BS 7.5 equivalences; type of an extension by a p-killed module of rank r is \u2264 lambda(Q') + (1^r). About 450 lines.",
+   "deps": []
+  },
+  {
+   "id": "A2",
+   "spec": "RingTheory/WittVector/TorsionModule.lean: BS 7.3 (constant type => p^iQ/p^{i+1}Q finite projective of rank n_lambda(i)), BS 7.7 (pd \u2264 1 iff isogeny cokernel), BS 7.8 (R-module projective iff pd \u2264 1 over W(R)), kernel of E \u21a0 G (E f.p. over W(R), G f.p. over R) finite projective, exactness of base change W(R) -> W(R') for such sequences (Tor_1(R, W(R')) = 0). About 500 lines.",
+   "deps": [
+    "A1"
+   ]
+  },
+  {
+   "id": "A4",
+   "spec": "RingTheory/WittVector/TorsionFiltration.lean: over a perfect field, Q has a filtration with gr^i \u2245 k^{n_lambda(i)} iff lambda(Q) \u2264 lambda, and it is the p-adic filtration iff lambda(Q) = lambda; description of Quot(Q/p, n_lambda(0))_{\u2264 lambda-1} by the incidence inequalities dim(F \u2229 F^m) \u2265 a_m (BS 7.13). About 450 lines.",
+   "deps": [
+    "A1",
+    "A2"
+   ]
+  },
+  {
+   "id": "A5",
+   "spec": "AlgebraicGeometry/Grassmannian/Incidence.lean: incidence varieties {F \u2286 V : dim F = n, dim(F \u2229 F^m V) \u2265 a_m} are nonempty and connected over any field (induction via Grassmannian fibrations); proper surjection with connected fibres onto connected space has connected source; Demazure fibres Dem_lambda(Q) over a field are nonempty and connected for type \u2264 lambda. About 450 lines.",
+   "deps": [
+    "A4"
+   ]
+  },
+  {
+   "id": "G1",
+   "spec": "Grassmannian/Relative/UniversalProperty.lean: for finitely presented quasi-coherent E on X, the relative Grassmannian represents rank-r locally free quotients of E_T for X-schemes T; universal quotient; perfected version on perfect schemes. Fallback: affine module Grassmannian plus Zariski gluing. About 700 lines.",
+   "deps": []
+  },
+  {
+   "id": "G2",
+   "spec": "WittGrassmannian/Demazure.lean (2 files): for a Witt torsion module Q on perfect S, Dem_lambda(Q) -> S and Fl(Q) -> S (complete flags) representable, proper, pfp (BS 7.11); image of Dem = type \u2264 lambda locus, closed (BS 7.9, 7.13); isomorphism over the exact-type locus (pointwise uniqueness + separatedness); geometric fibres connected. About 900 lines.",
+   "deps": [
+    "G1",
+    "A2",
+    "A4",
+    "A5"
+   ]
+  },
+  {
+   "id": "G3",
+   "spec": "WittGrassmannian/Resolution.lean: BS 8.6 (Gr~_lambda = perfection of a smooth projective tower of Grassmannian bundles), BS 8.9(i) (\u2297 det Q_i^{a_i} ample for a_0 \u226b ... > 0 via IsRelativelyAmple.eventually_isAmple_mul_pullback_pow), BS 8.9(ii) Pl\u00fccker sections and B = \u22c2 V(sigma) = psi^{-1}(type < lambda). About 600 lines.",
+   "deps": [
+    "G1",
+    "G2",
+    "A2"
+   ]
+  },
+  {
+   "id": "V1",
+   "spec": "Sites/VTopology/Subcanonical.lean: every qcqs perfect scheme represents a v-sheaf on affine perfect schemes (BS 4.2): ring equalizer from branch degree-0 Amitsur, gluing along opens (v-covers are submersive). About 400 lines.",
+   "deps": []
+  },
+  {
+   "id": "W1",
+   "spec": "RingTheory/WittVector/VCoverEqualizer.lean: W_m(R) -> W_m(R') \u21c9 W_m(R' \u2297_R R') and the W version are equalizers for v-covers of perfect rings (induction on m via V^{m-1}); W_m(R' \u2297_R R') = W_m(R') \u2297_{W_m(R)} W_m(R') for perfect rings; ker(W_m -> W_{m-1}) \u2245 Frobenius-twisted R, square zero for m \u2265 2. About 400 lines.",
+   "deps": []
+  },
+  {
+   "id": "W2",
+   "spec": "RingTheory/WittVector/VDescent.lean: effective descent of finite projective W_m(R)-modules along v-covers of perfect rings, with Hom (deformation: lift P_{m-1}, transported datum 1 + epsilon, epsilon an Amitsur 1-cocycle with flat coefficient End_R(P/p) (Frobenius twisted), epsilon = d delta by route C unit C5). About 700 lines.",
+   "deps": [
+    "W1",
+    "C5"
+   ]
+  },
+  {
+   "id": "W3",
+   "spec": "RingTheory/WittVector/VDescentLimit.lean: effective descent of finite projective W(R)-modules (descend reductions, inverse limit is finite projective over p-complete W(R)); Hom sheaves (BS 4.4 for affine tests). About 500 lines.",
+   "deps": [
+    "W2"
+   ]
+  },
+  {
+   "id": "W4",
+   "spec": "WittGrassmannian/VSheaf.lean: grLE p n lambda is a v-sheaf on perfect rings (separation by W1, effectivity by W3 + descent of the inclusion and of p^N W^n \u2286 E, type pointwise); grLE mu \u2286 grLE lambda closed sub-v-sheaves; open stratum Gr_lambda. About 450 lines.",
+   "deps": [
+    "S0",
+    "W1",
+    "W3",
+    "G2"
+   ]
+  },
+  {
+   "id": "D1",
+   "spec": "LinearAlgebra/ExteriorPower/Filtered.lean: determinants of finite projective modules with finite filtrations with projective gradeds, compatibility with refinements and base change; global theta for a rank-2 module with two sublines (fixed sign convention, sub first). About 400 lines.",
+   "deps": []
+  },
+  {
+   "id": "D2",
+   "spec": "RingTheory/WittVector/DeterminantPointwise.lean: for a finite length W(k)-module Q and a complete flag F, iota_F : \u2297_i F_i/F_{i+1} \u2245 \u2297_m det_k(p^mQ/p^{m+1}Q) via Zassenhaus; swap compatibility (B.1); Jordan\u2013H\u00f6lder with at most d(d-1)/2 swaps (B.2). About 500 lines.",
+   "deps": [
+    "D1",
+    "A1"
+   ]
+  },
+  {
+   "id": "D3",
+   "spec": "WittGrassmannian/Swap.lean: for P a Witt torsion module on perfect S with two filtrations L1, L1' (invertible pieces), a unique theta : L1 \u2297 P/L1 \u2245 L1' \u2297 P/L1' with the pointwise values of B.1, built on the closed cover {V(gamma), closure of complement} (on the closure p kills P) and glued by branch v-sheaf of isomorphisms. About 400 lines.",
+   "deps": [
+    "D1",
+    "D2",
+    "A2"
+   ]
+  },
+  {
+   "id": "D4",
+   "spec": "WittGrassmannian/Determinant.lean (2 files): det(Q) invertible module for every Witt torsion module over perfect S with \u03c0^* det(Q) \u2245 \u2297 F_i/F_{i+1} on Fl(Q), descent datum from swap chains C_w -> Fl \u00d7_S Fl (v-cover), natural in S, additive, independent of choices; BS 8.8 comparison with any filtration with projective gradeds; BS 6.11 corollary. About 900 lines.",
+   "deps": [
+    "D3",
+    "G2"
+   ]
+  },
+  {
+   "id": "D5",
+   "spec": "WittGrassmannian/DetLine.lean: detLine E for E \u2208 grLE lambda R natural in R; compatibility with mu \u2264 lambda; psi^* L \u2245 L~ = \u2297 det Q_i; sections of L~^m on Gr~ \u00d7_Gr S descend to S (fibres connected, H^0 = k); L~ trivial on psi-fibres. About 400 lines.",
+   "deps": [
+    "D4",
+    "S0",
+    "A5",
+    "G2"
+   ]
+  },
+  {
+   "id": "P1",
+   "spec": "Frobenius/Perfection/LineBundle.lean: for X0 of finite type over a perfect field, Pic(X0^perf) = colim over Frobenius of Pic(X0) (BS 3.5), sections as colimit over Frobenius stages, ample on X0^perf iff ample on a stage (BS 3.6), Serre vanishing/surjectivity of restriction to closed subschemes on perfections. About 600 lines.",
+   "deps": []
+  },
+  {
+   "id": "P2",
+   "spec": "Cohomology/ProjectiveSpace/Bigraded.lean: for coherent G on P^M \u00d7 P^M' over a field there are a0, s0 with H^i(G(a,s)) = 0 for i > 0, a \u2265 a0, s \u2265 s0 (H^i(O(a,s)) = 0 for a,s \u2265 0 via Leray/K\u00fcnneth; O(1,1) ample; descending induction). About 700 lines.",
+   "deps": []
+  },
+  {
+   "id": "P3",
+   "spec": "LineBundle/Semiample/FujitaVanishing.lean: Y projective over a field, A ample, L semiample => there is k1 with H^i(Y, A^k \u2297 L^c) = 0 for all i > 0, k \u2265 k1, c \u2265 0 (closed immersion (phi, iota_A) into P^M \u00d7 P^M', bigraded Serre, Serre for finitely many small c). About 400 lines.",
+   "deps": [
+    "P2"
+   ]
+  },
+  {
+   "id": "P4",
+   "spec": "LineBundle/Semiample/Lifting.lean (Keel step): char p, Y projective, A ample, D effective Cartier, L^N \u2245 A \u2297 O(D), L|D_red semiample => every section s of L^m on D_red has some s^{p^e} extending to Y, and L is semiample (Frobenius thickening (sqrt I)^c \u2286 I, chain vanishing H^1(A^{k+1}L^{c-N}) \u21a0 H^1(A^k L^c) via P3 on D, lifting, generation off D by A-sections). About 600 lines.",
+   "deps": [
+    "P3"
+   ]
+  },
+  {
+   "id": "P5",
+   "spec": "LineBundle/Semiample/Induction.lean (Keel-lite): k infinite, X projective, A ample, V \u2286 H^0(L^N \u2297 A^{-1}) finite-dimensional with zero locus B, graded subring R \u2286 \u2295 H^0(B_red, L^m) closed under p-th powers and generating L|B_red => for every reduced closed Y \u2286 X and t \u2208 R_m some t^{p^e}|_{Y\u2229B} extends to Y, and L is semiample (induction on dim Y, Y = Y' \u222a Y_B, generic v, P4 on Y', gluing). About 600 lines.",
+   "deps": [
+    "P4"
+   ]
+  },
+  {
+   "id": "P6",
+   "spec": "WittGrassmannian/Boundary.lean: assuming Gr_{\u2264mu} projective with L ample for all mu < lambda, compatible sections of L^m on the boundary (union of maximal Gr_{\u2264mu}) extend successively (Serre on each projective stratum, prescribed vanishing at finitely many points), so they generate L^m on the boundary and separate its points. About 500 lines.",
+   "deps": [
+    "P1",
+    "W4",
+    "D5"
+   ]
+  },
+  {
+   "id": "P7",
+   "spec": "WittGrassmannian/Projective.lean (2 files): over F_pbar apply P5 to X = Gr~_lambda, L = L~, A = \u2297 det Q_i^{a_i}, V = span of products of Pl\u00fccker sections, R = psi^* of boundary sections; descend semiampleness to F_p; Phi : Gr~ -> P^M by sections of L~^m separates exactly the psi-classes; Gr_{\u2264lambda} \u2245 image^perf as v-sheaf quotients; L^m \u2245 O(1) ample; induction on dominance; Theorem 8.3: exists projective X0 over F_p, grLE \u2245 points of X0 on perfect rings, detLine corresponds to an ample class on X0^perf. About 800 lines.",
+   "deps": [
+    "P5",
+    "P6",
+    "G3",
+    "D5",
+    "W4",
+    "V1",
+    "P1"
+   ]
+  }
+ ]
+}

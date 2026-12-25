@@ -1,0 +1,40 @@
+module
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Gluing
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.VectorBundle
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.AffineOpens
+public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.AffineOpens
+public import TauCeti.RingTheory.Perfect.PointModule.HomGluing
+public import Mathlib.Tactic.Linter
+open TauCeti
+#check @exists_pointModuleFunctor_iso
+#check @isVectorBundle_pointModuleFunctor
+#check @exists_isQuasicoherent_pointModuleFunctor_iso
+#check @PointModule.IsCartesian.existsUnique_hom_of_affineOpens
+#check @PointModule.IsCartesian.existsUnique_hom_of_isVCovering
+#print PointModule.IsVectorBundle
+#print PointModule.IsCartesian
+#print axioms exists_pointModuleFunctor_iso
+#print axioms exists_isQuasicoherent_pointModuleFunctor_iso
+#print axioms isVectorBundle_pointModuleFunctor
+#print axioms isCartesian_pointModuleFunctor
+#print axioms perfectSectionsMap
+#print axioms map_perfectSectionsMap_fromSpec
+#print axioms PointModule.IsCartesian.exists_isQuasicoherent_linearEquiv
+#print axioms PointModule.IsCartesian.isDescentFamily_of_iSup_eq_top
+#print axioms PointModule.IsCartesian.existsUnique_hom_of_affineOpens
+#print axioms PointModule.IsCartesian.hom_ext_of_affineOpens
+#print axioms PointModule.IsDescentFamily
+#print axioms PointModule.IsCartesian.existsUnique_hom_of_isDescentFamily
+#print axioms PointModule.IsCartesian.isDescentFamily_of_isVCover
+#print axioms PointModule.IsVCovering
+#print axioms PointModule.isVCovering_iff
+#print axioms PointModule.IsCartesian.hom_ext_of_isVCovering
+#print axioms PointModule.IsCartesian.existsUnique_hom_of_isVCovering
+#print axioms PointModule.IsCartesian.existsUnique_linearMap
+#print axioms PointModule.IsCartesian.existsUnique_linearMap_restrict
+#print axioms PointModule.IsCartesian.exists_linearMap_restrict_comp
+#print axioms PointModule.restrict_restrict_of_comp_eq
+#print axioms PointModule.restrict_restrict_eq_of_comp_eq
+#print axioms AlgebraicGeometry.Scheme.affineOpensInclusion
+#print axioms AlgebraicGeometry.Scheme.Modules.restrictAffineOpens
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_isQuasicoherent_restrictAffineOpens_iso

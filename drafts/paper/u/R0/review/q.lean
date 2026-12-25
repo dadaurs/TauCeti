@@ -1,0 +1,12 @@
+import TauCeti.RingTheory.Perfect.PointModule.Pow
+import TauCeti.RingTheory.Perfect.PointModule.VCover
+open TauCeti
+#check @PointModule.pow_ne_zero
+#check @PointModule.IsCartesian.eq_of_forall_isField
+#check @PointModule.IsCartesian.existsUnique_restrict_eq
+#check @PerfAlg.eq_of_forall_isField
+#check @PointModule.isIso_homEquiv_symm_restrict_iff
+#check @PointModule.IsVectorBundle.tensorPow
+#check @RingHom.IsVCover.existsUnique_forall_tmul_one_eq
+#check @PointModule.restrict_smul
+#check @PointModule.nonempty_pullback_comp_iso

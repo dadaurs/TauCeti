@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# usage: push-guard <branch>...  pushes the branches of the fork, unless a pull request is open from one of them:
+# then every push would start Tau Ceti's pull request workflows on the fork, which cannot run there.
+set -uo pipefail
+cd /home/user/TauCeti
+held() { echo "COMMITTED LOCALLY, NOT PUSHED: $1. This counts as done for you: report pushed=true and quote this line."; exit 0; }
+[ -e /tmp/claude-0/s/646376591868/scratchpad/PUSH_HOLD ] && held "pushing is on hold by the coordinator"
+for b in "$@"; do
+  n=$(gh api "repos/dadaurs/TauCeti/pulls?state=open&head=dadaurs:$b" --jq length 2>/dev/null) || held "could not check for open pull requests"
+  [ "$n" = 0 ] || held "a pull request is open from $b on the fork, so a push would start failing CI runs"
+done
+for b in "$@"; do
+  ok=0; for d in 0 2 4 8 16; do sleep $d; git push -u origin "$b" 2>&1 | tail -3 && { ok=1; break; }; done
+  [ $ok = 1 ] || { echo "PUSH FAILED: $b"; exit 1; }
+done

@@ -1,0 +1,33 @@
+import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Gluing
+import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.AffineOpens
+import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.VectorBundle
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.AffineOpens
+open TauCeti AlgebraicGeometry
+#print axioms exists_pointModuleFunctor_iso
+#print axioms isVectorBundle_pointModuleFunctor
+#print axioms isCartesian_pointModuleFunctor
+#print axioms perfectSectionsMap
+#print axioms map_perfectSectionsMap_fromSpec
+#print axioms isVCovering_fromSpec
+#print axioms PointModule.IsCartesian.existsUnique_hom_of_affineOpens
+#print axioms PointModule.IsVCovering
+#print axioms PointModule.isVCovering_iff
+#print axioms PointModule.IsCartesian.existsUnique_linearMap
+#print axioms PointModule.IsCartesian.existsUnique_linearMap_restrict
+#print axioms PointModule.IsCartesian.hom_ext_of_isVCovering
+#print axioms PointModule.IsCartesian.existsUnique_hom_of_isVCovering
+#print axioms Scheme.affineOpensInclusion
+#print axioms Scheme.Modules.restrictAffineOpens
+#print axioms Scheme.Modules.exists_isQuasicoherent_restrictAffineOpens_iso
+set_option pp.funBinderTypes true
+#check @exists_pointModuleFunctor_iso
+#check @isVectorBundle_pointModuleFunctor
+#check @isCartesian_pointModuleFunctor
+#check @isVCovering_fromSpec
+#check @map_perfectSectionsMap_fromSpec
+#check @PointModule.IsCartesian.existsUnique_hom_of_affineOpens
+#check @PointModule.IsCartesian.existsUnique_linearMap
+#check @PointModule.IsCartesian.existsUnique_linearMap_restrict
+#check @PointModule.IsCartesian.hom_ext_of_isVCovering
+#check @PointModule.IsCartesian.existsUnique_hom_of_isVCovering
+#check @PointModule.isVCovering_iff

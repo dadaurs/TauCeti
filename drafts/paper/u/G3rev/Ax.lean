@@ -1,0 +1,24 @@
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Projective
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Truncation
+import TauCeti.Algebra.Module.LinearMap.Semilinear.Surjective
+import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.Snoc
+open TauCeti AffineGrassmannian
+#print axioms exists_isProjectiveOver_iso_demazureResolution
+#print axioms demazureResolutionTruncation
+#print axioms demazureResolutionTruncation_app_apply_coe
+#print axioms nonempty_pullback_demazureGraded_iso
+#print axioms nonempty_pullback_demazureGradedDet_iso
+#print axioms exists_isUniversalQuotient_demazureGraded
+#print axioms ProjectiveLattice.IsDemazureChain.truncate
+#print axioms ProjectiveLattice.IsDemazureChain.snoc
+#print axioms LinearMap.exists_apply_apply_eq_of_ker_le
+#print axioms LinearMap.exists_linearEquiv_apply_eq_of_ker_eq
+#check @exists_isProjectiveOver_iso_demazureResolution
+#check @exists_isUniversalQuotient_demazureGraded
+#check @LinearMap.exists_apply_apply_eq_of_ker_le
+#check @LinearMap.exists_linearEquiv_apply_eq_of_ker_eq
+#check @ProjectiveLattice.IsDemazureChain.truncate
+#check @ProjectiveLattice.IsDemazureChain.snoc
+#check @demazureResolutionTruncation
+#check @nonempty_pullback_demazureGraded_iso
+#check @nonempty_pullback_demazureGradedDet_iso

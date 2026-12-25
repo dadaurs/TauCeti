@@ -1,0 +1,35 @@
+import TauCeti.RingTheory.WittVector.DeterminantLine.Canonical
+import TauCeti.RingTheory.RingHom.VCover.PerfectField
+open Finset Function TensorProduct
+universe u
+#print axioms TauCeti.WittVector.IsCanonicalDetLineEquiv
+#print axioms TauCeti.WittVector.isCanonicalDetLineEquiv_iff
+#print axioms TauCeti.WittVector.IsCanonicalDetLineEquiv.refl
+#print axioms TauCeti.WittVector.IsCanonicalDetLineEquiv.symm
+#print axioms TauCeti.WittVector.IsCanonicalDetLineEquiv.trans
+#print axioms TauCeti.WittVector.IsCanonicalDetLineEquiv.eq
+#print axioms TauCeti.WittVector.IsCanonicalDetLineEquiv.baseChange
+#print axioms TauCeti.WittVector.IsCanonicalDetLineEquiv.of_forall_detLineBaseChangeEquiv
+#print axioms TauCeti.WittVector.exists_isCanonicalDetLineEquiv_of_refines
+#print axioms TauCeti.WittVector.exists_isCanonicalDetLineEquiv_of_isVCover
+#print axioms TauCeti.WittVector.lTensor_subtype_injective_of_eq_span_p
+#print axioms TauCeti.WittVector.isMaximal_map_of_eq_span_p
+#print axioms Ideal.Filtration.baseChange
+#print axioms Ideal.Filtration.HasFiniteProjectiveGradedPieces.lTensor_subtype_N_injective
+#print axioms Ideal.Filtration.hasFiniteProjectiveGradedPieces_baseChange
+#print axioms Ideal.Filtration.detLineBaseChangeAdicEquiv
+#print axioms Ideal.Filtration.detLineBaseChangeAdicEquiv_one_tmul_smul
+#print axioms Ideal.Filtration.detLineAdicEquiv_detLineBaseChangeEquiv
+#print axioms Ideal.Filtration.detLineBaseChangeAdicEquiv_detLineRefineOfEqZero
+#print axioms Ideal.Filtration.exists_adicDet_semilinearMap
+#print axioms Ideal.DemazureFiltration.detLineBaseChangeAdicEquiv
+#print axioms Ideal.DemazureFiltration.detLineAdicEquiv_detLineBaseChangeEquiv
+#print axioms Module.Flat.eq_of_forall_perfectField_one_tmul_eq
+#print axioms RingHom.IsVCover.exists_perfectField_comp_eq
+#print axioms RingHom.IsVCover.existsUnique_forall_tmul_one_eq_of_perfectField
+#check @TauCeti.WittVector.isCanonicalDetLineEquiv_iff
+#check @TauCeti.WittVector.IsCanonicalDetLineEquiv.of_forall_detLineBaseChangeEquiv
+#check @Ideal.Filtration.exists_adicDet_semilinearMap
+#check @Ideal.Filtration.hasFiniteProjectiveGradedPieces_baseChange
+#check @Ideal.Filtration.detLineBaseChangeAdicEquiv_one_tmul_smul
+

@@ -1,0 +1,23 @@
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.NaturalFunction
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.FirstStep
+import TauCeti.RingTheory.Perfect.PointModule.BaseChange
+import TauCeti.RingTheory.Length.BaseChange
+import TauCeti.LinearAlgebra.Span.Exchange
+import TauCeti.LinearAlgebra.Dimension.Quotient
+import TauCeti.RingTheory.Grassmannian.Pencil
+#print axioms TauCeti.AffineGrassmannian.apply_eq_of_isDemazureChain
+#print axioms TauCeti.AffineGrassmannian.apply_eq_of_exists_isDemazureChain_sub_one
+#print axioms Module.Grassmannian.apply_baseChange_eq_of_le_finrank_inf
+#print axioms Ideal.DemazureFiltration.le_comap_and_nonempty_sub_one_iff
+#print axioms TauCeti.ProjectiveLattice.isDemazureChain_casesOn_iff
+#print axioms TauCeti.ProjectiveLattice.IsDemazureChain.tail
+#print axioms TauCeti.ProjectiveLattice.IsDemazureChain.apply_sup_sub_one_add_one
+#print axioms IsLocalRing.length_baseChange_quotient_pow_smul_top
+#print axioms LinearMap.length_quotient_comap_ker
+#print axioms LinearMap.length_map_eq_length_quotient_add
+#print axioms LinearMap.length_comap_quotient_comap
+#print axioms TauCeti.PointModule.IsCartesian.baseChangeEquiv
+#print axioms TauCeti.PointModule.IsCartesian.baseChangeEquiv_tmul
+#print axioms TauCeti.PointModule.IsCartesian.restrict_baseChangeEquiv
+#print axioms Submodule.mem_sup_span_singleton_exchange
+#print axioms Submodule.finrank_quotient_lt_finrank_quotient_of_lt

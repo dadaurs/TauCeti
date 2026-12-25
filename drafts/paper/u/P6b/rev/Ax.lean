@@ -1,0 +1,7 @@
+import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Ample
+import Mathlib.Tactic.Linter
+#print axioms TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple.exists_pointModule_eval_ne_zero
+#print axioms TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple.exists_pointModule_eval_tmul_ne
+#check @TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple.exists_pointModule_eval_ne_zero
+#check @TauCeti.AlgebraicGeometry.LineBundleClass.IsAmple.exists_pointModule_eval_tmul_ne
+#lint in TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Ample

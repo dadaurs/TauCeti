@@ -1,0 +1,251 @@
+[
+ {
+  "id": "D1a",
+  "deps": [],
+  "spec": "For I maximal and ANY I-filtration F of M with finite projective graded pieces, F.N 0 = top, F.N h = bot: AdicGraded, AdicDet, Filtration.AdaptedFamily and its existence, Filtration.detLineAdicEquiv (kappa) and its value on adapted families in the exterior algebra (bottom step first), detLineAdicEquiv_refine through detLineRefineOfEqZero, adicDetCongr and detLineAdicEquiv_congr; DemazureFiltration.detLineAdicEquiv as the special case h = sup mu. RingTheory/Filtration/DeterminantLine/Adic/{Adapted,Basic}.lean. 500 lines."
+ },
+ {
+  "id": "R0",
+  "deps": [],
+  "spec": "Section R0 of paper/Stmts83.lean (every unit's Lean statements are in the section of the same name there; proofs in PLAN.md section 2). PerfAlg, PointModule (modules on functors of perfect rings), restrict, IsVectorBundle, pullback and pullbackComp, eval; eq_of_forall_perfectField, existsUnique_restrict_eq (descent of elements along finite v-covers); pow, restrict_pow, sectionPow, mapSection, pullbackSection, pullbackTensorPowIso, appAt_tensorPowMulIso_hom_pow, and the lemmas on lines over a field. Files RingTheory/Perfect/PointModule/{Basic,Pow,VCover}.lean. 400 lines. REFEREE CORRECTION: PerfAlg and Fp (from section G2) belong to this unit, PerfAlg in a small file of its own that others import. Also state the value lemma of pullbackComp, restrict on pullbacks and restrict_eval (all rfl, needed in step (E) of P7a)."
+ },
+ {
+  "id": "D1b",
+  "deps": [
+   "D1a"
+  ],
+  "spec": "adicDetBaseChange (injective) and detLineAdicEquiv_baseChange for flat A -> A' with J = I A' maximal; Filtration.quotient, hasFiniteProjectiveGradedPieces_quotient, detLineQuotientEquiv with its value on pure tensors; detLineAdicEquiv_detLineSuccEquiv_eq (common bottom step). RingTheory/Filtration/Quotient.lean and RingTheory/Filtration/DeterminantLine/Adic/{BaseChange,Quotient}.lean. 350 lines. REFEREE CORRECTION: adicDetBaseChange may take [I.IsMaximal] [J.IsMaximal]; without them the ranks need not agree."
+ },
+ {
+  "id": "L0",
+  "deps": [
+   "R0"
+  ],
+  "spec": "wittTypeSubfunctor p n S (finite unions of Schubert bounds), TypeLE, lowerTypes and its finiteness, antisymmetry on antitone types, invariance of types under field extension, descent of membership along finite v-covers. WG/TypeUnion.lean, WG = AlgebraicGeometry/AffineGrassmannian/Witt. 250 lines. REFEREE CORRECTION: the abbreviation WittLattice belongs to this unit; import PerfAlg from R0."
+ },
+ {
+  "id": "N1a",
+  "deps": [
+   "R0"
+  ],
+  "spec": "perfectPoints, perfectPointsMap, pointModuleFunctor, pointModuleValue; pointModuleSectionsEquiv with eval_pointModuleSectionsEquiv_symm (the value at x is x^*s); pointModuleFunctorPullbackIso (natural in the module), its value by pullbackComp and its effect on sections; full faithfulness on quasi-coherent modules; bijective_perfectPointsMap. AlgebraicGeometry/Frobenius/Perfect/PointModule/{Basic,Pullback}.lean. 450 lines."
+ },
+ {
+  "id": "A3",
+  "deps": [],
+  "spec": "existsUnique_demazureFiltration_pi_valuationRing: Demazure filtrations over the fraction fields K_i extend uniquely to the product of the valuation rings V_i. mem_demazureFiltration_N_iff_forall_fractionRing: steps are determined over the K_i, for filtrations of any types (the form D2b uses). RingTheory/WittVector/DemazureFiltration/ValuationRing.lean. 450 lines. REFEREE CORRECTION: do not add injective_lTensor_span_natCast_wittVector: it is TauCeti.WittVector.lTensor_subtype_span_p_injective_of_isReduced in RingTheory/WittVector/Tensor/Product.lean."
+ },
+ {
+  "id": "D2a",
+  "deps": [
+   "D1b"
+  ],
+  "spec": "IsCanonicalDetLineEquiv for a variable ideal I with hI : I = Ideal.span {p} (needed because base change gives I.map); uniqueness, stability under base change, exists_isCanonicalDetLineEquiv_of_refines (common coarsening H of no Demazure type; proof against the D1 statements in paper/t4/CheckD2.lean), exists_isCanonicalDetLineEquiv_of_isVCover (local for finite v-covers). RingTheory/WittVector/DeterminantLine/Canonical.lean. 300 lines. REFEREE CORRECTION: use TauCeti.WittVector.lTensor_subtype_span_p_injective_of_isReduced (RingTheory/WittVector/Tensor/Product.lean) instead of injective_lTensor_span_natCast_wittVector."
+ },
+ {
+  "id": "L1",
+  "deps": [
+   "L0"
+  ],
+  "spec": "IsModification and its base change, IsDemazureChain, demazureResolution, demazureResolutionEnd, demazureChainEquiv (chains = Demazure filtrations of RelQuotient), IsRelQuotientBaseChange, exists_isRelQuotientBaseChange, map_baseChange_demazureChainEquiv_N, demazureResolutionEnd_mem (this last lemma uses L0). WG/Resolution/{Basic,Filtration}.lean. 400 lines."
+ },
+ {
+  "id": "N1b",
+  "deps": [
+   "N1a"
+  ],
+  "spec": "exists_pointModuleFunctor_iso (vector bundles on perfectPoints Y come from Y, by gluing over affine opens) and isVectorBundle_pointModuleFunctor. AlgebraicGeometry/Frobenius/Perfect/PointModule/Gluing.lean. 250 lines."
+ },
+ {
+  "id": "R1",
+  "deps": [],
+  "spec": "exists_isVCover_pi_valuationRing: a perfect ring has a v-cover by a product of perfect valuation rings (valuation subrings of the residue fields containing the image). RingTheory/RingHom/VCover/ValuationRing.lean. 200 lines."
+ },
+ {
+  "id": "A4",
+  "deps": [],
+  "spec": "nonempty_demazureFiltration_sub_one_iff: incidence description of the first step over a DVR. RingTheory/Filtration/Demazure/Incidence.lean. 250 lines."
+ },
+ {
+  "id": "A5",
+  "deps": [],
+  "spec": "exists_pencil: pencils inside an incidence locus, over all field extensions. LinearAlgebra/FiniteDimensional/Pencil.lean. 250 lines."
+ },
+ {
+  "id": "D2b",
+  "deps": [
+   "D2a",
+   "A3",
+   "R1"
+  ],
+  "spec": "existsUnique_isCanonicalDetLineEquiv: reduce by R1 to products of valuation rings, refine to complete flags by A3, induct on the length. Equal bottom lines: common bottom step. Different: saturate the flags (c,P,l) and (c,P,l') by A3 and define H by omitting the step d-1. The splitting of the index set is D2a's descent for A -> A_1, A_2. RingTheory/WittVector/DeterminantLine/Existence.lean. 350 lines."
+ },
+ {
+  "id": "E1a",
+  "deps": [
+   "L1",
+   "A3",
+   "R1"
+  ],
+  "spec": "exists_isVCover_and_isDemazureChain: chains with types in a finite set exist on a finite family that is jointly a v-cover. WG/Resolution/Local.lean. 250 lines."
+ },
+ {
+  "id": "G1",
+  "deps": [],
+  "spec": "isRelativelyAmple_grassmannianDetClass, through grassmannianPlucker and grassmannianOneIso. AlgebraicGeometry/Grassmannian/Relative/Ample.lean. 250 lines."
+ },
+ {
+  "id": "L2",
+  "deps": [
+   "R0",
+   "L1"
+  ],
+  "spec": "latticeReduction with latticeReductionMk (surjective, kernel) and restrict_latticeReductionMk (transition maps are the coordinatewise maps); isVectorBundle_latticeReduction; modificationEquiv, its membership formula and toSubmodule_modificationEquiv_map (base change); demazureGraded, demazureGradedMk, demazureGradedDet. nonempty_wittDemazureFunctor_equiv is optional. WG/Resolution/{Reduction,Graded}.lean. 400 lines."
+ },
+ {
+  "id": "N1c",
+  "deps": [
+   "N1a"
+  ],
+  "spec": "pointModuleTensorIso and pointModuleTensorPowIso as data for quasi-coherent modules: naturality, value on powers of elements and sections (tensorPowSection to pow), compatibility with pullback and with tensorPowMulIso; exterior powers as Nonempty. AlgebraicGeometry/Frobenius/Perfect/PointModule/{Tensor,TensorPow}.lean. 300 lines."
+ },
+ {
+  "id": "R2",
+  "deps": [
+   "R0",
+   "N1b"
+  ],
+  "spec": "IsVLocallySurjective and PointModule.exists_descent: a vector bundle on F with a natural cocycle along a v-locally surjective map F -> G descends to G, through isStack_ι_comp_vectPseudofunctor. AlgebraicGeometry/Descent/Perfection/PointModule.lean. 350 lines."
+ },
+ {
+  "id": "D3",
+  "deps": [
+   "D2b",
+   "R2",
+   "L2",
+   "E1a"
+  ],
+  "spec": "effectiveWittLatticeSubfunctor, wittDetLine, isVectorBundle_wittDetLine, wittDetLineMap (bijective, compatible with canonical isomorphisms), wittDetLineMap_restrict (transition maps are base changes of the determinant line of any filtration), nonempty_pullback_wittDetLine_iso (BS 8.8). WG/DeterminantLine/{Basic,Resolution}.lean. 550 lines. REFEREE CORRECTION: wittTypeι and schubertDetPow (section P5 of Stmts83.lean) belong to this unit, beside wittTypeSubfunctor_le_effective, because P5 and P8a both use them."
+ },
+ {
+  "id": "E1b",
+  "deps": [
+   "E1a",
+   "R0",
+   "L2",
+   "A4",
+   "A5"
+  ],
+  "spec": "natural_function_on_chains_eq: a natural function on chains of type mu between two lattices over a perfect field is constant (BS 7.13-7.14 in degree 0), by induction on sup mu and pencils over K[t^(1/p^inf)]. WG/Resolution/NaturalFunction.lean. 400 lines."
+ },
+ {
+  "id": "G2",
+  "deps": [
+   "N1b",
+   "N1c",
+   "G1"
+  ],
+  "spec": "exists_projective_model_of_quotients: one step of the tower; the functor of rank-r quotients of a bundle on a functor with a projective model has a projective model with an ample twist. AlgebraicGeometry/Grassmannian/Perfect/{Functor,Projective}.lean. 550 lines."
+ },
+ {
+  "id": "P6a",
+  "deps": [],
+  "spec": "first file of unit P6 (section P6 of Stmts83.lean): isSemiample_pullback_perfection_iff, eventually_exists_pullbackSections_perfection_eq. LineBundle/Perfection/AugmentedBaseLocus.lean. About 150 lines."
+ },
+ {
+  "id": "G3",
+  "deps": [
+   "G2",
+   "L2"
+  ],
+  "spec": "exists_projective_model_demazureResolution, by induction on sup mu (BS 8.4-8.6, 8.9(i)). WG/Resolution/Projective.lean. 450 lines."
+ },
+ {
+  "id": "G4",
+  "deps": [
+   "L2"
+  ],
+  "spec": "HasExactType, exists_section_demazureGradedDet (Pluecker sections from the vectors p^i e_j), eq_of_hasExactType. WG/Resolution/PluckerSections.lean. 250 lines."
+ },
+ {
+  "id": "P5",
+  "deps": [
+   "D3",
+   "E1a",
+   "E1b",
+   "L0"
+  ],
+  "spec": "wittTypeι, schubertDetPow, resolutionDetPow, existsUnique_section_insert: a section over Gr of S with mu added is a pair of agreeing sections over the resolution and over Gr_S. WG/Sections/Gluing.lean. 400 lines. REFEREE CORRECTION: wittTypeι and schubertDetPow come from D3."
+ },
+ {
+  "id": "P6b",
+  "deps": [
+   "P6a",
+   "N1a"
+  ],
+  "spec": "second file of unit P6 (section P6 of Stmts83.lean): exists_section_ne_zero_of_isAmple, exists_sections_separating_of_isAmple. LineBundle/Perfection/Separation.lean. About 200 lines."
+ },
+ {
+  "id": "P7a",
+  "deps": [
+   "P5",
+   "P6b",
+   "G3",
+   "G4",
+   "N1b",
+   "N1c"
+  ],
+  "spec": "HasAmpleModel; semiampleness of the determinant line on the resolution; (E) eventually_exists_section_eq_pow; (V) exists_section_ne_zero_of_hasExactType, exists_sections_separating_of_hasExactType. WG/Sections/{Model,Extension,Vanishing}.lean. 450 lines."
+ },
+ {
+  "id": "P7b",
+  "deps": [
+   "P7a",
+   "L0"
+  ],
+  "spec": "mem_or_hasExactType (to prove); exists_section_ne_zero and exists_sections_separating, whose proofs from the other statements already compile in Stmts83.lean. WG/Sections/Separation.lean. 250 lines."
+ },
+ {
+  "id": "P7c",
+  "deps": [
+   "P7b"
+  ],
+  "spec": "exists_finite_family_separating: one degree and finitely many sections suffice, by the Noetherian property. WG/Sections/Finite.lean. 350 lines."
+ },
+ {
+  "id": "P8a",
+  "deps": [
+   "N1a",
+   "D3",
+   "L0"
+  ],
+  "spec": "exists_hom_perfectPoints_projectiveSpace: generating sections give a natural map to projective space with O(1) pulling back to the power of the determinant line. WG/Projective/Map.lean. 400 lines. REFEREE CORRECTION: wittTypeι and schubertDetPow come from D3, Fp from R0."
+ },
+ {
+  "id": "W3",
+  "deps": [
+   "R2",
+   "L2"
+  ],
+  "spec": "existsUnique_perfectWittLatticeFunctor_map_eq_of_isVCover: lattices descend along finite v-covers. Through W2 if it lands first, otherwise through R2 and Amitsur exactness (+150 lines). WG/VDescent.lean. 250 lines."
+ },
+ {
+  "id": "P8b",
+  "deps": [
+   "P7c",
+   "P8a",
+   "W3",
+   "N1b",
+   "N1c",
+   "L0"
+  ],
+  "spec": "HasAmpleModel.insert: the image in projective space represents the functor for S with mu added; surjectivity by W3, line bundle by N1b, ampleness by N1c. WG/Projective/Step.lean. 400 lines."
+ },
+ {
+  "id": "P8c",
+  "deps": [
+   "P8b"
+  ],
+  "spec": "hasAmpleModel_empty, HasAmpleModel.congr, hasAmpleModel_of_finite, perfectSchubertIso and Theorem 8.3 exists_isProjectiveOver_perfection_iso_schubert; the induction and the final deduction are already proved in Stmts83.lean. WG/Projective/Basic.lean. 250 lines."
+ }
+]

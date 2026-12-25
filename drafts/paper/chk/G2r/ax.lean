@@ -1,0 +1,28 @@
+import TauCeti.AlgebraicGeometry.Grassmannian.Perfect.Projective
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Points
+import TauCeti.AlgebraicGeometry.Grassmannian.Relative.AffinePoints
+import TauCeti.AlgebraicGeometry.Grassmannian.Perfect.Functor
+import TauCeti.RingTheory.Perfect.PointModule.PullbackExteriorPower
+import Batteries.Tactic.Lint
+import Mathlib.Tactic.Linter
+#print axioms TauCeti.PointModule.IsUniversalQuotient.exists_isProjectiveOver_iso_perfectPoints
+#print axioms TauCeti.PointModule.IsUniversalQuotient
+#print axioms TauCeti.PointModule.IsUniversalQuotient.exists_iso
+#print axioms TauCeti.PointModule.IsCartesian.ker_appAt_eq_span_image
+#print axioms TauCeti.PointModule.pullbackExteriorPowerIso
+#print axioms TauCeti.PointModule.appAt_pullbackExteriorPowerIso_hom_mk
+#print axioms TauCeti.PointModule.appAt_pullbackExteriorPowerIso_inv_mk
+#print axioms AlgebraicGeometry.Scheme.Modules.existsUnique_grassmannianSectionPoint_top_eq
+#print axioms AlgebraicGeometry.Scheme.Hom.existsUnique_ker_appₗ_grassmannianClassifiedQuotientπ_eq
+#print axioms TauCeti.perfectPointsMap_comp
+#print axioms TauCeti.isIso_perfectPointsMap_fromPerfection
+#print axioms TauCeti.isIso_perfectPointsMap_fromPerfectionStage
+#print axioms TauCeti.pointModuleGrassmannianQuotientπ
+#print axioms TauCeti.appAt_pointModuleGrassmannianQuotientπ
+#print axioms TauCeti.isUniversalQuotient_pointModuleGrassmannianQuotientπ
+set_option pp.explicit false
+#check @TauCeti.PointModule.IsUniversalQuotient.exists_isProjectiveOver_iso_perfectPoints
+#check @TauCeti.PointModule.IsCartesian.ker_appAt_eq_span_image
+#check @TauCeti.PointModule.IsUniversalQuotient.exists_iso
+#check @TauCeti.isIso_perfectPointsMap_fromPerfectionStage
+#check @AlgebraicGeometry.Scheme.Hom.existsUnique_ker_appₗ_grassmannianClassifiedQuotientπ_eq

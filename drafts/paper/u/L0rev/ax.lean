@@ -1,0 +1,33 @@
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.TypeUnion
+import TauCeti.Algebra.Order.BigOperators.Majorization.SumMin
+open TauCeti TauCeti.AffineGrassmannian
+#print axioms majorizes_iff_forall_sum_min_le
+#print axioms Majorizes.eq_of_antitone
+#print axioms finite_setOf_majorizes
+#print axioms hasQuotientTypeLE_awayNatCastBaseChange_iff_of_ker_eq
+#print axioms hasQuotientTypeLE_awayNatCastBaseChange_map_iff
+#print axioms WittLattice
+#print axioms perfectSchubertFunctor
+#print axioms wittTypeSubfunctor
+#print axioms mem_wittTypeSubfunctor
+#print axioms mem_wittTypeSubfunctor_singleton_iff
+#print axioms mem_wittTypeSubfunctor_iff_exists_hasQuotientTypeLE
+#print axioms wittTypeSubfunctor_le_of_forall_exists_majorizes
+#print axioms wittTypeSubfunctor_mono
+#print axioms lowerTypes
+#print axioms mem_lowerTypes
+#print axioms finite_lowerTypes
+#print axioms lowerTypes_lowerTypes
+#print axioms wittTypeSubfunctor_lowerTypes
+#print axioms mem_wittTypeSubfunctor_of_forall_mem_range_comap
+#print axioms mem_wittTypeSubfunctor_of_isVCover
+set_option pp.universes false
+#check @hasQuotientTypeLE_awayNatCastBaseChange_iff_of_ker_eq
+#check @hasQuotientTypeLE_awayNatCastBaseChange_map_iff
+#check @mem_wittTypeSubfunctor_singleton_iff
+#check @mem_wittTypeSubfunctor_iff_exists_hasQuotientTypeLE
+#check @mem_wittTypeSubfunctor_of_forall_mem_range_comap
+#check @mem_wittTypeSubfunctor_of_isVCover
+#check @finite_lowerTypes
+#check @wittTypeSubfunctor
+#check @majorizes_iff_forall_sum_min_le

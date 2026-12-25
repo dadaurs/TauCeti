@@ -1,0 +1,4 @@
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Local
+#print axioms TauCeti.AffineGrassmannian.exists_isVCover_and_isDemazureChain
+#print axioms TauCeti.AffineGrassmannian.mem_wittTypeSubfunctor_iff_exists_demazureResolutionEnd_eq
+#print axioms TauCeti.AffineGrassmannian.exists_isVCover_and_demazureResolutionEnd_eq

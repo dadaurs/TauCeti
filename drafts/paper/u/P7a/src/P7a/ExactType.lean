@@ -1,0 +1,90 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.PluckerSections
+
+import TauCeti.Algebra.Order.BigOperators.Majorization.SumMin
+
+/-!
+# Lattices of exact type in unions of Schubert bounds
+
+Let `K` be a perfect field of characteristic `p`. Every lattice `Λ ⊆ W(K)ⁿ` has an exact type
+`ν : Fin n → ℕ`, unique up to order, and `Λ` lies in the union `Gr_S` of the Schubert bounds of the
+types in `S` exactly when `ν` is majorized by a member of `S`
+(`TauCeti.AffineGrassmannian.HasExactType.mem_wittTypeSubfunctor_iff`).
+
+Let `μ` be a type such that each antitone type majorized by `μ` lies below a member of `S` or
+majorizes `μ`. For antitone `μ` this says that `S` bounds all types strictly below `μ`. Then every
+point of `Gr_{S ∪ {μ}}` over `K` lies in `Gr_S` or has exact type `μ`
+(`TauCeti.AffineGrassmannian.mem_or_hasExactType`): adding `μ` to `S` adds one Schubert cell. This
+is the case distinction in the proof of Bhatt and Scholze that Witt vector Schubert varieties are
+projective, by induction on the type.
+
+## References
+
+* B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*, Invent. Math.
+  209 (2017), Definition 8.1 and proof of Theorem 8.3.
+-/
+
+public section
+
+open CategoryTheory
+
+namespace TauCeti.AffineGrassmannian
+
+open ProjectiveLattice
+
+universe u
+
+variable {p : ℕ} [Fact p.Prime] {n : ℕ} {S : Set (Fin n → ℕ)} {μ : Fin n → ℕ} {K : PerfAlg.{u} p}
+
+local notation "𝕎" => WittVector p
+
+/-- A lattice of exact type `μ` over a perfect field lies in `Gr_S` exactly when `μ` is majorized by
+a member of `S`. -/
+theorem HasExactType.mem_wittTypeSubfunctor_iff (hK : IsField K.obj) {Λ : WittLattice n K}
+    (h : HasExactType μ Λ) :
+    Λ ∈ (wittTypeSubfunctor p n S).obj K ↔ ∃ ν ∈ S, Majorizes μ ν := by
+  let := hK.toField
+  have : CharP K.obj p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr K.natCast_eq_zero
+  obtain ⟨hle, ⟨f⟩⟩ := hasExactType_iff.mp h
+  rw [← (WittVector.irreducible p).maximalIdeal_eq] at f
+  refine (mem_wittTypeSubfunctor_iff_exists_hasQuotientTypeLE K.property).trans
+    (exists_congr fun ν ↦ and_congr_right fun _ ↦ ?_)
+  rw [hasQuotientTypeLE_iff_sum_min_le hle f, majorizes_iff_forall_sum_min_le, eq_comm]
+
+/-- **Adding a type adds one cell.** Suppose that every antitone type majorized by `μ` is majorized
+by a member of `S` or majorizes `μ`. Then a lattice in `Gr_{S ∪ {μ}}` over a perfect field lies in
+`Gr_S` or has exact type `μ`. -/
+theorem mem_or_hasExactType (hμ : ∀ ν ∈ lowerTypes {μ}, ν ∈ lowerTypes S ∨ Majorizes μ ν)
+    (hK : IsField K.obj) {Λ : WittLattice n K}
+    (hΛ : Λ ∈ (wittTypeSubfunctor p n (insert μ S)).obj K) :
+    Λ ∈ (wittTypeSubfunctor p n S).obj K ∨ HasExactType μ Λ := by
+  let := hK.toField
+  have : CharP K.obj p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr K.natCast_eq_zero
+  have hle : Λ ≤ standard _ _ _ :=
+    have ⟨_, _, h⟩ := (mem_wittTypeSubfunctor_iff_exists_hasQuotientTypeLE K.property).mp hΛ
+    h.le_standard
+  -- Let `ν` be an exact type of `Λ`.
+  obtain ⟨ν, ⟨f⟩⟩ := exists_linearEquiv_relQuotient_standard (Submonoid.powers (p : 𝕎 K.obj)) Λ
+  rw [(WittVector.irreducible p).maximalIdeal_eq] at f
+  have h : HasExactType ν Λ := hasExactType_iff.mpr ⟨hle, ⟨f⟩⟩
+  rw [h.mem_wittTypeSubfunctor_iff hK] at hΛ ⊢
+  obtain ⟨ν', rfl | hν', hν⟩ := hΛ
+  swap
+  · exact .inl ⟨ν', hν', hν⟩
+  -- Apply the hypothesis to the decreasing rearrangement of `ν`.
+  refine (hμ (ν ∘ Tuple.sortDesc ν) (mem_lowerTypes.mpr ⟨Tuple.antitone_sortDesc ν, ν', rfl,
+    (majorizes_comp_perm_left_iff _).mpr hν⟩)).imp (fun h' ↦ ?_) fun h' ↦ ?_
+  · simpa only [majorizes_comp_perm_left_iff] using (mem_lowerTypes.mp h').2
+  · -- The types `μ` and `ν` majorize each other, so they agree up to order.
+    obtain ⟨σ, rfl⟩ := majorizes_both_iff_exists_perm.mp
+      ⟨hν, (majorizes_comp_perm_right_iff _).mp h'⟩
+    exact hasExactType_iff.mpr ⟨hle, ⟨f.trans (LinearEquiv.piCongrLeft _
+      (fun j ↦ 𝕎 K.obj ⧸ Ideal.span {(p : 𝕎 K.obj)} ^ ν' j) σ)⟩⟩
+
+end TauCeti.AffineGrassmannian

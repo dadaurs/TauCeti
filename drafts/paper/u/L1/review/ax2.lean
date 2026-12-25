@@ -1,0 +1,35 @@
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Basic
+import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.BaseChange
+import TauCeti.Algebra.Module.PseudoCoherent.RegularElement
+open TauCeti
+#print axioms TauCeti.Module.IsFPD.quotient_span_singleton_tensor
+namespace TauCeti.ProjectiveLattice
+#print axioms IsModification
+#print axioms isModification_zero_iff
+#print axioms exists_isModification_toSubmodule_eq
+#print axioms IsModification.awayNatCastBaseChange
+#print axioms IsDemazureChain
+#print axioms IsDemazureChain.antitone
+#print axioms IsDemazureChain.eq_of_sup_le
+#print axioms IsDemazureChain.apply_sup_le
+#print axioms IsDemazureChain.awayNatCastBaseChange
+#print axioms demazureChainEquiv
+#print axioms mk_mem_demazureChainEquiv_N_iff
+#print axioms coe_mem_demazureChainEquiv_symm_apply_iff
+#print axioms IsRelQuotientBaseChange
+#print axioms isRelQuotientBaseChange_iff
+#print axioms exists_isRelQuotientBaseChange
+#print axioms IsRelQuotientBaseChange.eq
+#print axioms map_baseChange_demazureChainEquiv_N
+end TauCeti.ProjectiveLattice
+namespace TauCeti.AffineGrassmannian
+#print axioms demazureResolution
+#print axioms demazureResolution_map_apply_coe
+#print axioms demazureResolutionStep
+#print axioms demazureResolutionStep_app_apply
+#print axioms demazureResolutionEnd
+#print axioms demazureResolutionEnd_mem
+end TauCeti.AffineGrassmannian
+#check @TauCeti.ProjectiveLattice.map_baseChange_demazureChainEquiv_N
+#check @TauCeti.ProjectiveLattice.exists_isRelQuotientBaseChange
+#check @TauCeti.AffineGrassmannian.demazureResolutionEnd_mem

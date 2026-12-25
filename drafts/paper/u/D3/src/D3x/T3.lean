@@ -1,0 +1,275 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
+public import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.BaseChange
+public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Graded
+public import TauCeti.CategoryTheory.Monoidal.TensorPow.Basic
+public import TauCeti.RingTheory.Filtration.Demazure.DeterminantLine
+public import TauCeti.RingTheory.WittVector.Quotient
+import D3x.OfKerEq
+import TauCeti.LinearAlgebra.ExteriorPower.Semilinear
+import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
+import TauCeti.LinearAlgebra.TensorProduct.Quotient
+import TauCeti.LinearAlgebra.TensorProduct.Subquotient
+import TauCeti.RingTheory.Perfect.PointModule.Pow
+import TauCeti.LinearAlgebra.ExteriorAlgebra.BaseChange.IotaMulti
+
+/-!
+# TODO
+-/
+
+public section
+
+open CategoryTheory Finset MonoidalCategory TensorProduct
+
+universe u
+
+namespace TauCeti
+
+variable {p : ℕ} [Fact p.Prime]
+
+local notation "𝕎" => WittVector p
+
+/-- For a perfect ring `A` with `p = 0`, the isomorphism `A → W(A) ⧸ p`, inverse to the zeroth Witt
+coordinate `WittVector.quotientPEquivOfNatCastEqZero`. -/
+noncomputable def PerfAlg.toQuotientSpan (A : PerfAlg.{u} p) :
+    A.obj →+* 𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)} :=
+  (WittVector.quotientPEquivOfNatCastEqZero A.natCast_eq_zero).symm
+
+/-- The zeroth coordinate of a Witt vector goes to its class. -/
+@[simp]
+theorem PerfAlg.toQuotientSpan_coeff_zero (A : PerfAlg.{u} p) (x : 𝕎 A.obj) :
+    A.toQuotientSpan (x.coeff 0) = Ideal.Quotient.mk _ x := by
+  rw [toQuotientSpan, RingHom.coe_coe, RingEquiv.symm_apply_eq,
+    WittVector.quotientPEquivOfNatCastEqZero_mk]
+
+instance (A : PerfAlg.{u} p) : RingHomInvPair A.toQuotientSpan
+    (RingHomClass.toRingHom (WittVector.quotientPEquivOfNatCastEqZero A.natCast_eq_zero)) :=
+  .of_ringEquiv_symm _
+
+instance (A : PerfAlg.{u} p) : RingHomInvPair
+    (RingHomClass.toRingHom (WittVector.quotientPEquivOfNatCastEqZero A.natCast_eq_zero))
+    A.toQuotientSpan :=
+  .of_ringEquiv _
+
+instance (A : PerfAlg.{u} p) : RingHomCompTriple (WittVector.constantCoeff : 𝕎 A.obj →+* A.obj)
+    A.toQuotientSpan (algebraMap (𝕎 A.obj) (𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)})) :=
+  ⟨RingHom.ext A.toQuotientSpan_coeff_zero⟩
+
+namespace AffineGrassmannian
+
+open ProjectiveLattice
+
+variable {n : ℕ} {μ : Fin n → ℕ} {A B : PerfAlg.{u} p}
+
+/-! ### The filtration given by a chain -/
+
+section Filtration
+
+variable (c : (demazureResolution p n μ).obj A) {Λ : WittLattice n A}
+  (h : c.val (univ.sup μ) = Λ)
+
+/-- The Demazure filtration of `W(A)ⁿ ⧸ Λ` given by a point `c` of the Demazure resolution with last
+lattice `Λ`. -/
+noncomputable def chainFiltration : (Ideal.span {(p : 𝕎 A.obj)}).DemazureFiltration μ
+    (RelQuotient (standard _ _ _) Λ) :=
+  demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ
+    (h ▸ (c.property.2.antitone (Nat.zero_le _)).trans c.property.1.le)
+    ⟨c.val, c.property.1, c.property.2, h⟩
+
+/-- The class of `x ∈ W(A)ⁿ` lies in the `i`-th step exactly when `x` lies in the `i`-th lattice. -/
+@[simp]
+theorem mk_mem_chainFiltration_N_iff (i : ℕ)
+    (x : (standard (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj)) (Fin n)).toSubmodule) :
+    (Submodule.Quotient.mk x : RelQuotient (standard _ _ _) Λ) ∈ (chainFiltration c h).N i ↔
+      (x : Fin n → _) ∈ c.val i :=
+  mk_mem_demazureChainEquiv_N_iff _ _ _ i x
+
+/-- The lattices of a point of the Demazure resolution are contained in the standard lattice. -/
+private theorem toSubmodule_le_standard (i : ℕ) : (c.val i).toSubmodule ≤
+    (standard (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj)) (Fin n)).toSubmodule :=
+  toSubmodule_le_toSubmodule.mpr ((c.property.2.antitone (Nat.zero_le i)).trans c.property.1.le)
+
+/-- The projection from the lattice `c i` to the `i`-th step of the filtration. -/
+private noncomputable def toStep (i : ℕ) :
+    (c.val i).toSubmodule →ₗ[𝕎 A.obj] (chainFiltration c h).N i :=
+  ((Submodule.mkQ _) ∘ₗ Submodule.inclusion (toSubmodule_le_standard c i)).codRestrict _ fun x ↦
+    (mk_mem_chainFiltration_N_iff c h i _).mpr x.property
+
+/-- The projection from the lattice `c i` to the `i`-th reduced subquotient of the filtration. -/
+private noncomputable def toReducedSubquotient (i : ℕ) : (c.val i).toSubmodule
+    →ₛₗ[algebraMap (𝕎 A.obj) (𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)})]
+      (chainFiltration c h).toFiltration.ReducedSubquotient i (i + 1) :=
+  TensorProduct.mkSemilinear (𝕎 A.obj) (𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)}) ∘ₛₗ
+    (Submodule.mkQ _ ∘ₗ toStep c h i)
+
+private theorem toReducedSubquotient_apply (i : ℕ) (x : (c.val i).toSubmodule) :
+    toReducedSubquotient c h i x = 1 ⊗ₜ Submodule.Quotient.mk (toStep c h i x) :=
+  TensorProduct.mkSemilinear_apply ..
+
+private theorem toReducedSubquotient_surjective (i : ℕ) :
+    Function.Surjective (toReducedSubquotient c h i) := by
+  intro y
+  obtain ⟨⟨y, hy⟩, rfl⟩ : ∃ z : (chainFiltration c h).N i, y = 1 ⊗ₜ Submodule.Quotient.mk z := by
+    obtain ⟨y, rfl⟩ := TensorProduct.exists_one_tmul_eq _ y
+    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+    exact ⟨y, rfl⟩
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+  exact ⟨⟨x, (mk_mem_chainFiltration_N_iff c h i x).mp hy⟩, toReducedSubquotient_apply ..⟩
+
+private theorem toReducedSubquotient_eq_zero_iff (i : ℕ) (x : (c.val i).toSubmodule) :
+    toReducedSubquotient c h i x = 0 ↔ (x : Fin n → _) ∈ c.val (i + 1) := by
+  have hinj := (Submodule.mk_one_subquotient_bijective
+    ((chainFiltration c h).smul_le i)).injective
+  rw [toReducedSubquotient_apply, ← mk_mem_chainFiltration_N_iff c h (i + 1)
+    ⟨x, toSubmodule_le_standard c i x.property⟩]
+  exact (map_eq_zero_iff _ hinj).trans (Submodule.Quotient.mk_eq_zero _)
+
+/-- The `i`-th graded piece of the Demazure resolution at `c` is that of the filtration. -/
+private theorem exists_gradedEquiv (i : ℕ) :
+    ∃ e : (demazureGraded p μ i).value c ≃ₛₗ[A.toQuotientSpan]
+        (chainFiltration c h).toFiltration.ReducedSubquotient i (i + 1),
+      ∀ x, e (demazureGradedLatticeMk i c x) = 1 ⊗ₜ Submodule.Quotient.mk (toStep c h i x) := by
+  have : RingHomSurjective (WittVector.constantCoeff : 𝕎 A.obj →+* A.obj) :=
+    ⟨WittVector.constantCoeff_surjective p⟩
+  obtain ⟨e, he⟩ := LinearMap.exists_linearEquiv_of_ker_eq (σ := A.toQuotientSpan)
+    (demazureGradedLatticeMk_surjective i c) (toReducedSubquotient_surjective c h i)
+    (Submodule.ext fun x ↦ (demazureGradedLatticeMk_eq_zero_iff i c x).trans
+      (toReducedSubquotient_eq_zero_iff c h i x).symm)
+  exact ⟨e, fun x ↦ (he x).trans (toReducedSubquotient_apply c h i x)⟩
+
+/-- The `i`-th graded piece of the Demazure resolution at `c` is that of the filtration. -/
+private noncomputable def gradedEquiv (i : ℕ) :
+    (demazureGraded p μ i).value c ≃ₛₗ[A.toQuotientSpan]
+      (chainFiltration c h).toFiltration.ReducedSubquotient i (i + 1) :=
+  (exists_gradedEquiv c h i).choose
+
+private theorem gradedEquiv_demazureGradedLatticeMk (i : ℕ) (x : (c.val i).toSubmodule) :
+    gradedEquiv c h i (demazureGradedLatticeMk i c x) =
+      1 ⊗ₜ Submodule.Quotient.mk (toStep c h i x) :=
+  (exists_gradedEquiv c h i).choose_spec x
+
+/-- The determinant of the `i`-th graded piece of the Demazure resolution at `c` is that of the
+filtration. -/
+private noncomputable def gradedDetEquiv (i : ℕ) :
+    (demazureGradedDet p μ i).value c ≃ₛₗ[A.toQuotientSpan]
+      (chainFiltration c h).toFiltration.detSubquotient ((chainFiltration c h).smul_le i) :=
+  let e := gradedEquiv c h i
+  let e' : ⋀[A.obj]^#{j | i < μ j} ((demazureGraded p μ i).value c) ≃ₛₗ[A.toQuotientSpan]
+      ⋀[𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)}]^#{j | i < μ j}
+        ((chainFiltration c h).toFiltration.ReducedSubquotient i (i + 1)) :=
+    .ofLinearMap (exteriorPower.semilinearMap _ e.toLinearMap)
+      (exteriorPower.semilinearMap _ e.symm.toLinearMap)
+      (by rw [← exteriorPower.semilinearMap_comp]; simp)
+      (by rw [← exteriorPower.semilinearMap_comp]; simp)
+  e'.trans (LinearEquiv.ofEq _ _ (projectiveDeterminant_constantRank
+    ((chainFiltration c h).rankAtStalk_gr i)).symm)
+
+private theorem coe_gradedDetEquiv_mk (i : ℕ)
+    (x : Fin #{j | i < μ j} → (demazureGraded p μ i).value c) :
+    (gradedDetEquiv c h i (ModuleCat.exteriorPower.mk x)).val =
+      ExteriorAlgebra.ιMulti _ _ fun k ↦ gradedEquiv c h i (x k) :=
+  congrArg Subtype.val (exteriorPower.semilinearMap_ιMulti _ (gradedEquiv c h i).toLinearMap x)
+
+end Filtration
+
+/-! ### The determinant line of a chain -/
+
+/-- The module `c ↦ ⨂ i < h, det (c i ⧸ c (i + 1)) ^ a i` on the Demazure resolution, for natural
+numbers `a i`. For `a i = 1` and `h = sup μ` it is the pullback of the determinant line of
+`W(A)ⁿ ⧸ c h`. -/
+noncomputable def demazureDetPow (p : ℕ) [Fact p.Prime] {n : ℕ} (μ : Fin n → ℕ) (a : ℕ → ℕ) :
+    ℕ → PointModule (demazureResolution.{u} p n μ)
+  | 0 => 𝟙_ (PointModule (demazureResolution.{u} p n μ))
+  | h + 1 => demazureDetPow p μ a h ⊗ tensorPow (demazureGradedDet p μ h) (a h)
+
+/-- For `h = 0`, the product of determinants is the unit. -/
+theorem demazureDetPow_zero (μ : Fin n → ℕ) (a : ℕ → ℕ) :
+    demazureDetPow.{u} p μ a 0 = 𝟙_ (PointModule (demazureResolution.{u} p n μ)) :=
+  (rfl)
+
+/-- The recursion for `TauCeti.AffineGrassmannian.demazureDetPow`. -/
+theorem demazureDetPow_succ (μ : Fin n → ℕ) (a : ℕ → ℕ) (h : ℕ) :
+    demazureDetPow.{u} p μ a (h + 1) =
+      demazureDetPow p μ a h ⊗ tensorPow (demazureGradedDet p μ h) (a h) :=
+  (rfl)
+
+/-- A semilinear isomorphism out of a tensor product, given on the two factors. -/
+private noncomputable def tensorEquiv {R R' M N P Q T : Type*} [CommRing R] [CommRing R']
+    {σ : R →+* R'} {σ' : R' →+* R} [RingHomInvPair σ σ'] [RingHomInvPair σ' σ] [AddCommMonoid M]
+    [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R' P] [AddCommMonoid Q]
+    [Module R' Q] [AddCommMonoid T] [Module R' T] (e : M ≃ₛₗ[σ] P) (e' : N ≃ₛₗ[σ] Q)
+    (f : P ⊗[R'] Q ≃ₗ[R'] T) : M ⊗[R] N ≃ₛₗ[σ] T :=
+  (TensorProduct.congr e e').trans f
+
+private theorem tensorEquiv_tmul {R R' M N P Q T : Type*} [CommRing R] [CommRing R']
+    {σ : R →+* R'} {σ' : R' →+* R} [RingHomInvPair σ σ'] [RingHomInvPair σ' σ] [AddCommMonoid M]
+    [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R' P] [AddCommMonoid Q]
+    [Module R' Q] [AddCommMonoid T] [Module R' T] (e : M ≃ₛₗ[σ] P) (e' : N ≃ₛₗ[σ] Q)
+    (f : P ⊗[R'] Q ≃ₗ[R'] T) (x : M) (y : N) :
+    tensorEquiv e e' f (x ⊗ₜ y) = f (e x ⊗ₜ e' y) := by
+  simp [tensorEquiv]
+
+/-- `A → W(A) ⧸ p` as a semilinear isomorphism. -/
+private noncomputable def toQuotientSpanEquiv (A : PerfAlg.{u} p) :
+    A.obj ≃ₛₗ[A.toQuotientSpan] 𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)} :=
+  .ofBijective { toFun := A.toQuotientSpan, map_add' := map_add _, map_smul' := map_mul _ }
+    (WittVector.quotientPEquivOfNatCastEqZero A.natCast_eq_zero).symm.bijective
+
+section Line
+
+variable (c : (demazureResolution p n μ).obj A) {Λ : WittLattice n A}
+  (h : c.val (univ.sup μ) = Λ)
+
+/-- The determinant of the `i`-th graded piece, as a first tensor power. -/
+private noncomputable def gradedDetPowEquiv (i : ℕ) :
+    (tensorPow (demazureGradedDet p μ i) 1).value c ≃ₛₗ[A.toQuotientSpan]
+      (chainFiltration c h).toFiltration.detSubquotient ((chainFiltration c h).smul_le i) :=
+  let e : (tensorPow (demazureGradedDet p μ i) 1).value c ≃ₗ[A.obj]
+      (demazureGradedDet p μ i).value c := TensorProduct.rid A.obj _
+  e.trans (gradedDetEquiv c h i)
+
+private theorem gradedDetPowEquiv_pow (i : ℕ) (y : (demazureGradedDet p μ i).value c) :
+    gradedDetPowEquiv c h i (PointModule.pow y 1) = gradedDetEquiv c h i y := by
+  refine congrArg (gradedDetEquiv c h i) ?_
+  rw [PointModule.pow_succ, PointModule.pow_zero]
+  exact one_smul A.obj y
+
+private theorem exists_pow_one_eq (i : ℕ) (z : (tensorPow (demazureGradedDet p μ i) 1).value c) :
+    ∃ y : (demazureGradedDet p μ i).value c, z = PointModule.pow y 1 := by
+  obtain ⟨y, rfl⟩ := (TensorProduct.rid A.obj ((demazureGradedDet p μ i).value c)).symm.surjective z
+  refine ⟨y, ?_⟩
+  rw [PointModule.pow_succ, PointModule.pow_zero]
+  rfl
+#check 1
+
+private noncomputable def detPowSuccEquiv (m : ℕ) :
+   (demazureDetPow p μ (fun _ ↦ 1) (m + 1)).value c ≃ₗ[A.obj]
+     (demazureDetPow p μ (fun _ ↦ 1) m).value c ⊗[A.obj]
+      (tensorPow (demazureGradedDet p μ m) 1).value c := .refl _ _
+#check 1
+
+private noncomputable def succEquiv (m : ℕ)
+    (e : (demazureDetPow p μ (fun _ ↦ 1) m).value c ≃ₛₗ[A.toQuotientSpan]
+      (chainFiltration c h).toFiltration.detLine m) :
+    (demazureDetPow p μ (fun _ ↦ 1) (m + 1)).value c ≃ₛₗ[A.toQuotientSpan]
+        (chainFiltration c h).toFiltration.detLine (m + 1) :=
+  (detPowSuccEquiv c m).trans
+  (tensorEquiv e (gradedDetPowEquiv c h m) ((chainFiltration c h).toFiltration.detLineSuccEquiv m))
+#check 1
+
+noncomputable def chainDetLineEquiv (m : ℕ) : (demazureDetPow p μ (fun _ ↦ 1) m).value c
+    ≃ₛₗ[A.toQuotientSpan] (chainFiltration c h).toFiltration.detLine m :=
+  Nat.rec (motive := fun m ↦ (demazureDetPow p μ (fun _ ↦ 1) m).value c
+    ≃ₛₗ[A.toQuotientSpan] (chainFiltration c h).toFiltration.detLine m)
+    ((toQuotientSpanEquiv A).trans (PiTensorProduct.isEmptyEquiv (Fin 0)).symm)
+    (fun m e ↦ succEquiv c h m e) m
+#check 1
+end Line
+end AffineGrassmannian
+end TauCeti

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# run a command holding one of 3 Lean slots (4 when 8 GB of memory are free); at most 900s of run time
+export PATH=$HOME/.elan/bin:$PATH
+# Whole-library commands unpack over 20 GB of cached archives and fill the disk: refuse them.
+refuse() { echo "leanslot: refused: $1 (fills the disk; name single modules instead)" >&2; exit 2; }
+echo "NOTE from the coordinator (24 Dec, 13:00 UTC): the branch now contains Tau Ceti main f55e3bd6b47 and uses Lean v4.38.0-rc2 and a newer Mathlib. Old oleans in scratch folders must be rebuilt; imports may have moved (X.lean to X/Basic.lean); Pseudofunctor.core on LocallyDiscrete needs import Mathlib.CategoryTheory.Groupoid.Discrete. Search the tree itself for what main has." >&2
+args=" $* "
+case "$args" in *" shake "*) refuse "lake shake";; *leanchecker*" --help "*) refuse "leanchecker --help";; esac
+if [ "${1##*/}" = lake ] && [ "$2" = build ]; then
+  n=0; for a in "${@:3}"; do case "$a" in -*) ;; TauCeti|TauCeti:*|Mathlib|Mathlib:*) refuse "whole-library build";; *) n=$((n+1));; esac; done
+  [ $n -gt 0 ] || refuse "lake build without modules"
+fi
+if [ "$(df --output=avail -BG /tmp/claude-0 | tail -1 | tr -dc 0-9)" -lt 3 ]; then echo "leanslot: less than 3 GB free on disk; stop and report" >&2; exit 3; fi
+while :; do
+  slots='1 2 3'; [ "$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)" -ge 8 ] && slots='1 2 3 4'
+  for i in $slots; do
+    exec 9>/tmp/claude-0/s/646376591868/scratchpad/.slot$i
+    if flock -n 9; then timeout 900 "$@" 9>&-; exit $?; fi
+  done
+  sleep 1
+done

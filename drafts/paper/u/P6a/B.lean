@@ -1,0 +1,2 @@
+module
+public import TauCeti.AlgebraicGeometry.LineBundle.Perfection.AugmentedBaseLocus

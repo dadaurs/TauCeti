@@ -1,0 +1,34 @@
+import Mathlib.Tactic.Linter
+import Batteries.Tactic.Lint
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Filtration
+import TauCeti.Algebra.Module.PseudoCoherent.RegularElement
+#lint in TauCeti.Algebra.Module.PseudoCoherent.RegularElement
+#lint in TauCeti.Algebra.Module.ProjectiveLattice.Modification
+#lint in TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain
+#lint in TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Basic
+#lint in TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Filtration
+open TauCeti
+#print axioms Module.IsFPD.quotient_span_singleton_tensor
+#print axioms ProjectiveLattice.IsModification
+#print axioms ProjectiveLattice.isModification_zero_iff
+#print axioms ProjectiveLattice.exists_isModification_toSubmodule_eq
+#print axioms ProjectiveLattice.IsModification.awayNatCastBaseChange
+#print axioms ProjectiveLattice.IsDemazureChain
+#print axioms ProjectiveLattice.IsDemazureChain.antitone
+#print axioms ProjectiveLattice.IsDemazureChain.eq_of_sup_le
+#print axioms ProjectiveLattice.IsDemazureChain.apply_sup_le
+#print axioms ProjectiveLattice.IsDemazureChain.awayNatCastBaseChange
+#print axioms ProjectiveLattice.demazureChainEquiv
+#print axioms ProjectiveLattice.mk_mem_demazureChainEquiv_N_iff
+#print axioms ProjectiveLattice.coe_mem_demazureChainEquiv_symm_apply_iff
+#print axioms AffineGrassmannian.demazureResolution
+#print axioms AffineGrassmannian.demazureResolution_map_apply_coe
+#print axioms AffineGrassmannian.demazureResolutionStep
+#print axioms AffineGrassmannian.demazureResolutionStep_app_apply
+#print axioms AffineGrassmannian.demazureResolutionEnd
+#print axioms AffineGrassmannian.IsRelQuotientBaseChange
+#print axioms AffineGrassmannian.isRelQuotientBaseChange_iff
+#print axioms AffineGrassmannian.exists_isRelQuotientBaseChange
+#print axioms AffineGrassmannian.IsRelQuotientBaseChange.eq
+#print axioms AffineGrassmannian.map_baseChange_demazureChainEquiv_N
+#print axioms AffineGrassmannian.demazureResolutionEnd_mem

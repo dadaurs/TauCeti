@@ -1,0 +1,399 @@
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.SchubertBound
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Perfect
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Descent
+import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Demazure
+import TauCeti.CategoryTheory.Monoidal.TensorPow.Basic
+import TauCeti.AlgebraicGeometry.Sites.Big.Module
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Limit
+import TauCeti.AlgebraicGeometry.VectorBundle.Perfection
+import TauCeti.AlgebraicGeometry.LineBundle.Perfection.Sections
+import TauCeti.AlgebraicGeometry.LineBundle.Perfection.Picard
+import TauCeti.AlgebraicGeometry.LineBundle.Semiample.AugmentedBaseLocus
+import TauCeti.AlgebraicGeometry.LineBundle.RelativelyAmple
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
+import TauCeti.AlgebraicGeometry.Grassmannian.Relative.Functor
+import TauCeti.AlgebraicGeometry.Grassmannian.Relative.Plucker
+import TauCeti.AlgebraicGeometry.Grassmannian.Relative.RankOne
+import TauCeti.AlgebraicGeometry.Grassmannian.Relative.Properties
+import TauCeti.AlgebraicGeometry.Morphisms.VSurjective
+import TauCeti.RingTheory.Filtration.Demazure.DeterminantLine
+import TauCeti.RingTheory.Filtration.AssociatedGraded
+import TauCeti.RingTheory.RingHom.VCover.Pi
+import TauCeti.RingTheory.WittVector.IsogenyCokernel
+import TauCeti.RingTheory.WittVector.ExactType
+import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
+import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
+
+/-!
+# Statements of the units of `paper/PLAN.md`, revision 3 (Theorem 8.3 of Bhatt–Scholze)
+
+Scratch file: every proof is `sorry`. Definitions without `sorry` are meant literally.
+-/
+
+open CategoryTheory Opposite AlgebraicGeometry TensorProduct Finset
+open TauCeti.AlgebraicGeometry
+
+universe u
+
+namespace TauCeti
+
+variable {p : ℕ} [Fact p.Prime]
+
+local notation "𝕎" => WittVector p
+
+/-! ## R0. Modules on functors of perfect rings -/
+
+/-- Perfect rings in which `p = 0`. -/
+abbrev PerfAlg (p : ℕ) := (isPerfectFpAlgebra.{u} p).FullSubcategory
+
+instance (A : PerfAlg.{u} p) : PerfectRing A.obj p := (isPerfectFpAlgebra_iff.mp A.property).1
+
+/-- The coefficient ring `(A, x) ↦ A` on the category of points of `F`. -/
+abbrev pointRing (F : PerfAlg.{u} p ⥤ Type u) : (F.Elementsᵒᵖ)ᵒᵖ ⥤ CommRingCat.{u} :=
+  unopUnop _ ⋙ Functor.Elements.π F ⋙ ObjectProperty.ι _
+
+/-- Modules on a functor: an `A`-module for each point over `A`, and semilinear maps. -/
+abbrev PointModule (F : PerfAlg.{u} p ⥤ Type u) :=
+  PresheafOfModules.{u} (pointRing F ⋙ forget₂ CommRingCat RingCat)
+
+namespace PointModule
+
+variable {F G : PerfAlg.{u} p ⥤ Type u}
+
+/-- The value at a point. -/
+abbrev value (M : PointModule F) {A : PerfAlg.{u} p} (x : F.obj A) : ModuleCat.{u} A.obj :=
+  M.obj (op (op (F.elementsMk A x)))
+
+/-- The transition map along `f : A ⟶ B` with `F(f) x = y`. -/
+noncomputable def restrict (M : PointModule F) {A B : PerfAlg.{u} p} (f : A ⟶ B) {x : F.obj A}
+    {y : F.obj B} (h : F.map f x = y) :
+    M.value x ⟶ (ModuleCat.restrictScalars f.hom.hom).obj (M.value y) :=
+  M.map (X := op (op (F.elementsMk A x))) (Y := op (op (F.elementsMk B y)))
+    (Functor.Elements.homMk (x := F.elementsMk A x) (y := F.elementsMk B y) f h).op.op
+
+/-- The transition maps are base changes. -/
+def IsCartesian (M : PointModule F) : Prop :=
+  ∀ ⦃A B : PerfAlg.{u} p⦄ (f : A ⟶ B) (x : F.obj A) (y : F.obj B) (h : F.map f x = y),
+    IsIso (((ModuleCat.extendRestrictScalarsAdj f.hom.hom).homEquiv _ _).symm (M.restrict f h))
+
+/-- Finite projective values of rank `r`, compatible with base change. -/
+structure IsVectorBundle (M : PointModule F) (r : ℕ) : Prop where
+  isCartesian : M.IsCartesian
+  finite {A : PerfAlg.{u} p} (x : F.obj A) : Module.Finite A.obj (M.value x)
+  projective {A : PerfAlg.{u} p} (x : F.obj A) : Module.Projective A.obj (M.value x)
+  rank {A : PerfAlg.{u} p} (x : F.obj A) (q : PrimeSpectrum A.obj) :
+    Module.rankAtStalk (R := A.obj) (M.value x) q = r
+
+/-- Pullback along a map of functors. -/
+noncomputable abbrev pullback (η : F ⟶ G) : PointModule G ⥤ PointModule F :=
+  PresheafOfModules.pushforward (F := (NatTrans.mapElements η).op) (𝟙 _)
+
+/-- The value of a global section at a point. -/
+def eval {M : PointModule F} (s : M.sections) {A : PerfAlg.{u} p} (x : F.obj A) : M.value x :=
+  s.eval (op (op (F.elementsMk A x)))
+
+end PointModule
+
+/-- Local determination: a section of a vector bundle over `A` that vanishes at all maps to perfect
+fields is zero. -/
+theorem PointModule.IsVectorBundle.eq_of_forall_perfectField {F : PerfAlg.{u} p ⥤ Type u}
+    {M : PointModule F} {r : ℕ} (hM : M.IsVectorBundle r) {A : PerfAlg.{u} p} (x : F.obj A)
+    (s t : M.value x)
+    (h : ∀ (K : PerfAlg.{u} p) (_ : IsField K.obj) (φ : A ⟶ K),
+      M.restrict φ (rfl : F.map φ x = _) s = M.restrict φ rfl t) : s = t := sorry
+
+/-- Descent of elements along a finite family which is jointly a v-cover. -/
+theorem PointModule.IsVectorBundle.existsUnique_restrict_eq {F : PerfAlg.{u} p ⥤ Type u}
+    {M : PointModule F} {r : ℕ} (hM : M.IsVectorBundle r) {A : PerfAlg.{u} p} (x : F.obj A)
+    {κ : Type} [_root_.Finite κ] {B : κ → PerfAlg.{u} p} (f : ∀ k, A ⟶ B k)
+    (hf : (RingHom.pi fun k ↦ (f k).hom.hom).IsVCover)
+    (s : ∀ k, M.value (F.map (f k) x))
+    (hs : ∀ k l (C : PerfAlg.{u} p) (g₁ : B k ⟶ C) (g₂ : B l ⟶ C) (h : f k ≫ g₁ = f l ≫ g₂),
+      M.restrict (y := F.map (f k ≫ g₁) x) g₁ (by simp) (s k) =
+        M.restrict (y := F.map (f k ≫ g₁) x) g₂ (by rw [h]; simp) (s l)) :
+    ∃! t : M.value x, ∀ k, M.restrict (f k) rfl t = s k := sorry
+
+/-! ## R1. A v-cover by a product of perfect valuation rings -/
+
+theorem exists_isVCover_pi_valuationRing (A : Type u) [CommRing A] [PerfectRing A p]
+    (hA : (p : A) = 0) :
+    ∃ (ι : Type u) (V : ι → Type u) (_ : ∀ i, CommRing (V i)) (_ : ∀ i, IsDomain (V i))
+      (_ : ∀ i, ValuationRing (V i)) (_ : ∀ i, CharP (V i) p) (_ : ∀ i, PerfectRing (V i) p)
+      (f : A →+* ∀ i, V i), f.IsVCover := sorry
+
+/-! ## L0. Finite unions of Schubert bounds -/
+
+namespace AffineGrassmannian
+
+open ProjectiveLattice
+
+variable {n : ℕ}
+
+/-- The lattices over `A`: the values of `perfectWittLatticeFunctor p n`, in a form in which the
+order and the membership are found by instance search. -/
+abbrev WittLattice (n : ℕ) (A : PerfAlg.{u} p) : Type u :=
+  ProjectiveLattice (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj))
+    (Fin n → Localization.Away (p : 𝕎 A.obj))
+
+/-- The lattices whose type at every perfect field is at most a member of `S`. -/
+def wittTypeSubfunctor (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Set (Fin n → ℕ)) :
+    Subfunctor (perfectWittLatticeFunctor.{u} p n) where
+  obj A := {Λ | ∀ ⦃K : Type u⦄ [Field K] [CharP K p] [PerfectRing K p] (φ : A.obj →+* K),
+    ∃ μ ∈ S, (Λ.awayNatCastBaseChange (WittVector.map φ)).HasQuotientTypeLE μ}
+  map := sorry
+
+/-- The Schubert bound on perfect rings, the functor of Theorem 8.3. -/
+noncomputable abbrev perfectSchubertFunctor (p : ℕ) [Fact p.Prime] (n : ℕ) (μ : Fin n → ℕ) :
+    PerfAlg.{u} p ⥤ Type u :=
+  ObjectProperty.ιOfLE isPerfectFpAlgebra_le_isReducedFpAlgebra ⋙
+    (schubertWittLatticeSubfunctor p n μ).toFunctor
+
+theorem mem_wittTypeSubfunctor_singleton_iff {μ : Fin n → ℕ} {A : PerfAlg.{u} p}
+    {Λ : WittLattice n A} :
+    Λ ∈ (wittTypeSubfunctor p n {μ}).obj A ↔
+      Λ ∈ (schubertWittLatticeSubfunctor p n μ).obj
+        ((ObjectProperty.ιOfLE isPerfectFpAlgebra_le_isReducedFpAlgebra).obj A) := sorry
+
+/-- The order on types used throughout: equal totals and `∑ min k μ ≤ ∑ min k ν`. -/
+def TypeLE (ν μ : Fin n → ℕ) : Prop :=
+  ∑ i, ν i = ∑ i, μ i ∧ ∀ k, ∑ i, min k (μ i) ≤ ∑ i, min k (ν i)
+
+/-- The antitone types below a member of `S`; a finite set if `S` is finite. -/
+def lowerTypes (S : Set (Fin n → ℕ)) : Set (Fin n → ℕ) := {ν | Antitone ν ∧ ∃ μ ∈ S, TypeLE ν μ}
+
+theorem finite_lowerTypes {S : Set (Fin n → ℕ)} (hS : S.Finite) : (lowerTypes S).Finite := sorry
+
+theorem wittTypeSubfunctor_lowerTypes (S : Set (Fin n → ℕ)) :
+    wittTypeSubfunctor.{u} p n (lowerTypes S) = wittTypeSubfunctor p n S := sorry
+
+/-- Membership can be tested on a family that is jointly surjective on spectra (descent). -/
+theorem mem_wittTypeSubfunctor_of_isVCover {S : Set (Fin n → ℕ)} {A : PerfAlg.{u} p}
+    {κ : Type} [_root_.Finite κ] {B : κ → PerfAlg.{u} p} (f : ∀ k, A ⟶ B k)
+    (hf : (RingHom.pi fun k ↦ (f k).hom.hom).IsVCover) {Λ : WittLattice n A}
+    (h : ∀ k, (perfectWittLatticeFunctor p n).map (f k) Λ ∈ (wittTypeSubfunctor p n S).obj (B k)) :
+    Λ ∈ (wittTypeSubfunctor p n S).obj A := sorry
+
+/-- The type does not change under extension of perfect fields. -/
+theorem hasQuotientTypeLE_awayNatCastBaseChange_map_iff {K K' : Type u} [Field K] [CharP K p]
+    [PerfectRing K p] [Field K'] [CharP K' p] [PerfectRing K' p] (φ : K →+* K') (μ : Fin n → ℕ)
+    (Λ : ProjectiveLattice (𝕎 K) (Localization.Away (p : 𝕎 K))
+      (Fin n → Localization.Away (p : 𝕎 K))) :
+    (Λ.awayNatCastBaseChange (WittVector.map φ)).HasQuotientTypeLE μ ↔
+      Λ.HasQuotientTypeLE μ := sorry
+
+/-! ## L1. Chains of lattices and the resolution as a functor -/
+
+/-- `Λ' ⊆ Λ` with `p Λ ⊆ Λ'` and `Λ ⧸ Λ'` finite projective of rank `r` over `W(A) ⧸ p = A`. -/
+structure IsModification {A : PerfAlg.{u} p} (r : ℕ)
+    (Λ Λ' : WittLattice n A) : Prop where
+  le : Λ' ≤ Λ
+  smul_mem : ∀ v ∈ Λ, (p : 𝕎 A.obj) • v ∈ Λ'
+  projective : Module.Projective (𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)})
+    ((𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)}) ⊗[𝕎 A.obj] RelQuotient Λ Λ')
+  rank : ∀ q, Module.rankAtStalk (R := 𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)})
+    ((𝕎 A.obj ⧸ Ideal.span {(p : 𝕎 A.obj)}) ⊗[𝕎 A.obj] RelQuotient Λ Λ') q = r
+
+theorem IsModification.map {A B : PerfAlg.{u} p} (f : A ⟶ B) {r : ℕ}
+    {Λ Λ' : WittLattice n A} (h : IsModification r Λ Λ') :
+    IsModification r ((perfectWittLatticeFunctor p n).map f Λ)
+      ((perfectWittLatticeFunctor p n).map f Λ') := sorry
+
+/-- A chain of type `μ`: the `i`-th step has rank `#{j | i < μ j}`. -/
+def IsDemazureChain (μ : Fin n → ℕ) {A : PerfAlg.{u} p}
+    (c : ℕ → WittLattice n A) : Prop :=
+  ∀ i, IsModification #{j | i < μ j} (c i) (c (i + 1))
+
+/-- The resolution: chains of type `μ` which start at the standard lattice. -/
+noncomputable def demazureResolution (p : ℕ) [Fact p.Prime] (n : ℕ) (μ : Fin n → ℕ) : PerfAlg.{u} p ⥤ Type u where
+  obj A := {c : ℕ → WittLattice n A //
+    c 0 = standard _ _ _ ∧ IsDemazureChain μ c}
+  map f := ↾fun c ↦ ⟨fun i ↦ (perfectWittLatticeFunctor p n).map f (c.val i), sorry⟩
+  map_id := sorry
+  map_comp := sorry
+
+/-- The last lattice of a chain. -/
+noncomputable def demazureResolutionEnd (μ : Fin n → ℕ) :
+    demazureResolution.{u} p n μ ⟶ perfectWittLatticeFunctor p n where
+  app A := ↾fun c ↦ c.val (univ.sup μ)
+  naturality := sorry
+
+/-- Chains from `Λ₀` to `Λ` are the Demazure filtrations of `Λ₀ ⧸ Λ`. -/
+noncomputable def demazureChainEquiv (μ : Fin n → ℕ) {A : PerfAlg.{u} p}
+    {Λ₀ Λ : WittLattice n A} (h : Λ ≤ Λ₀) :
+    {c : ℕ → WittLattice n A //
+      c 0 = Λ₀ ∧ IsDemazureChain μ c ∧ c (univ.sup μ) = Λ} ≃
+        (Ideal.span {(p : 𝕎 A.obj)}).DemazureFiltration μ (RelQuotient Λ₀ Λ) := sorry
+
+theorem mk_mem_demazureChainEquiv_N_iff (μ : Fin n → ℕ) {A : PerfAlg.{u} p}
+    {Λ₀ Λ : WittLattice n A} (h : Λ ≤ Λ₀)
+    (c : {c : ℕ → WittLattice n A //
+      c 0 = Λ₀ ∧ IsDemazureChain μ c ∧ c (univ.sup μ) = Λ}) (i : ℕ) (x : Λ₀.toSubmodule) :
+    (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ (demazureChainEquiv μ h c).N i ↔
+      (x : Fin n → _) ∈ c.val i := sorry
+
+/-- The end of a chain of type `μ` lies in `Gr_{≤μ}`. -/
+theorem demazureResolutionEnd_mem (μ : Fin n → ℕ) {A : PerfAlg.{u} p}
+    (c : (demazureResolution p n μ).obj A) :
+    (demazureResolutionEnd μ).app A c ∈ (wittTypeSubfunctor p n {μ}).obj A := sorry
+
+/-- The reduction `Λ ⧸ p Λ`, as a module on the functor of lattices. -/
+noncomputable def latticeReduction (p : ℕ) [Fact p.Prime] (n : ℕ) :
+    PointModule (perfectWittLatticeFunctor.{u} p n) := sorry
+
+/-- The projection `Λ → Λ ⧸ p Λ`. -/
+noncomputable def latticeReductionMk {A : PerfAlg.{u} p}
+    (Λ : WittLattice n A) :
+    Λ.toSubmodule →ₛₗ[(WittVector.constantCoeff : 𝕎 A.obj →+* A.obj)]
+      (latticeReduction p n).value Λ := sorry
+
+theorem latticeReductionMk_surjective {A : PerfAlg.{u} p}
+    (Λ : WittLattice n A) :
+    Function.Surjective (latticeReductionMk Λ) := sorry
+
+theorem latticeReductionMk_eq_zero_iff {A : PerfAlg.{u} p}
+    (Λ : WittLattice n A) (x : Λ.toSubmodule) :
+    latticeReductionMk Λ x = 0 ↔ ∃ y ∈ Λ, (x : Fin n → _) = (p : 𝕎 A.obj) • y := sorry
+
+theorem isVectorBundle_latticeReduction :
+    (latticeReduction.{u} p n).IsVectorBundle n := sorry
+
+/-- Modifications of rank `r` are the quotients of rank `r` of the reduction. -/
+noncomputable def modificationEquiv {A : PerfAlg.{u} p} (r : ℕ)
+    (Λ : WittLattice n A) :
+    {Λ' // IsModification r Λ Λ'} ≃
+      Module.Grassmannian A.obj ((latticeReduction p n).value Λ) r := sorry
+
+theorem latticeReductionMk_mem_modificationEquiv_iff {A : PerfAlg.{u} p} (r : ℕ)
+    (Λ : WittLattice n A) (Λ' : {Λ' // IsModification r Λ Λ'})
+    (x : Λ.toSubmodule) :
+    latticeReductionMk Λ x ∈ (modificationEquiv r Λ Λ').toSubmodule ↔
+      (x : Fin n → _) ∈ Λ'.val := sorry
+
+end AffineGrassmannian
+
+/-! ## A3. Saturated filtrations over a product of valuation rings -/
+
+/-- `W(A) → W(S)` keeps `(p)` injective, because `p` is regular on `W(S)`. -/
+theorem injective_lTensor_span_natCast_wittVector {A S : Type*} [CommRing A] [CommRing S]
+    [IsReduced S] (hS : (p : S) = 0) [Algebra (𝕎 A) (𝕎 S)] :
+    Function.Injective ((Ideal.span {(p : 𝕎 A)}).subtype.lTensor (𝕎 S)) := sorry
+
+/-- Demazure filtrations over the fraction fields `K i` of perfect valuation rings `V i` extend to
+the product `∏ V i`. -/
+theorem exists_demazureFiltration_pi_valuationRing {ι : Type u} (V K : ι → Type u)
+    [∀ i, CommRing (V i)] [∀ i, IsDomain (V i)] [∀ i, ValuationRing (V i)] [∀ i, CharP (V i) p]
+    [∀ i, PerfectRing (V i) p] [∀ i, Field (K i)] [∀ i, Algebra (V i) (K i)]
+    [∀ i, IsFractionRing (V i) (K i)] [∀ i, CharP (K i) p] [∀ i, PerfectRing (K i) p]
+    [∀ i, Algebra (𝕎 (∀ i, V i)) (𝕎 (K i))]
+    (halg : ∀ i, algebraMap (𝕎 (∀ i, V i)) (𝕎 (K i)) =
+      WittVector.map ((algebraMap (V i) (K i)).comp (Pi.evalRingHom V i)))
+    {Q : Type u} [AddCommGroup Q] [Module (𝕎 (∀ i, V i)) Q]
+    (hQ : Module.IsFPD (𝕎 (∀ i, V i)) Q 1)
+    (htors : Module.IsTorsion' Q (Submonoid.powers (p : 𝕎 (∀ i, V i))))
+    {κ : Type*} [Fintype κ] {μ : κ → ℕ}
+    (F : ∀ i, ((Ideal.span {(p : 𝕎 (∀ i, V i))}).map
+      (algebraMap (𝕎 (∀ i, V i)) (𝕎 (K i)))).DemazureFiltration μ
+        (𝕎 (K i) ⊗[𝕎 (∀ i, V i)] Q)) :
+    ∃ G : (Ideal.span {(p : 𝕎 (∀ i, V i))}).DemazureFiltration μ Q,
+      ∀ i, G.baseChange (𝕎 (K i))
+        (injective_lTensor_span_natCast_wittVector (CharP.cast_eq_zero (K i) p)) = F i := sorry
+
+/-! ## A4. The first step of a filtration over a discrete valuation ring -/
+
+/-- For `M` of type `ν` and `𝔪 M ⊆ P`, with `M ⧸ P` of length `#{j | 0 < μ j}`, there is a Demazure
+filtration of type `μ - 1` on `P` iff the subspace `P ⧸ 𝔪 M` of `M ⧸ 𝔪 M` meets the kernels of
+`ϖ ^ k : M ⧸ 𝔪 M → 𝔪 ^ k M ⧸ 𝔪 ^ (k + 1) M` in large enough subspaces. -/
+theorem nonempty_demazureFiltration_sub_one_iff {R : Type*} [CommRing R] [IsDomain R]
+    [IsDiscreteValuationRing R] {M : Type*} [AddCommGroup M] [Module R M] {κ κ' : Type*}
+    [Fintype κ] [Fintype κ'] {μ : κ → ℕ} {ν : κ' → ℕ}
+    (f : M ≃ₗ[R] ∀ l, R ⧸ IsLocalRing.maximalIdeal R ^ ν l) (hsum : ∑ j, μ j = ∑ l, ν l)
+    {ϖ : R} (hϖ : Irreducible ϖ) (P : Submodule R M)
+    (hP : IsLocalRing.maximalIdeal R • (⊤ : Submodule R M) ≤ P)
+    (hlen : Module.length R (M ⧸ P) = #{j | 0 < μ j}) :
+    Nonempty ((IsLocalRing.maximalIdeal R).DemazureFiltration (μ - 1) P) ↔
+      ∀ k, ((∑ j, min k (μ j - 1) + ∑ l, (ν l - k) + #{l | 0 < ν l} : ℕ) : ℕ∞) ≤
+        (∑ j, μ j + #{l | k < ν l} : ℕ) +
+          Module.length R (↥(P ⊓ (IsLocalRing.maximalIdeal R ^ (k + 1) • (⊤ : Submodule R M)).comap
+            (ϖ ^ k • LinearMap.id)) ⧸
+              (IsLocalRing.maximalIdeal R • (⊤ : Submodule R M)).comap (Submodule.subtype _)) :=
+  sorry
+
+/-! ## A5. Pencils in an incidence locus -/
+
+/-- Two distinct points of the locus `dim (F ∩ C m) ≥ a m` are joined through a pencil that stays in
+the locus and whose other end is closer to the second point. -/
+theorem exists_pencil {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {C : ℕ → Submodule K V} (hC : Monotone C) (hCtop : ∃ m, C m = ⊤) (a : ℕ → ℕ)
+    {F F' : Submodule K V}
+    (hdim : Module.finrank K F = Module.finrank K F') (hne : F ≠ F')
+    (hF : ∀ m, a m ≤ Module.finrank K ↥(F ⊓ C m)) (hF' : ∀ m, a m ≤ Module.finrank K ↥(F' ⊓ C m)) :
+    ∃ (H : Submodule K V) (x y : V), F = H ⊔ K ∙ x ∧ x ∉ H ∧ y ∉ F ∧
+      Module.finrank K ↥(F ⊓ F') < Module.finrank K ↥((H ⊔ K ∙ y) ⊓ F') ∧
+      ∀ (L : Type*) [Field L] [Algebra K L] (s t : L), (s, t) ≠ 0 → ∀ m,
+        a m ≤ Module.finrank L ↥((H.baseChange L ⊔ L ∙ (s ⊗ₜ[K] x + t ⊗ₜ[K] y)) ⊓
+          (C m).baseChange L) := sorry
+
+/-! ## D1. The determinant line over a field -/
+
+/-- The determinant of the `I`-adic graded module of `M`, for `I` maximal. -/
+abbrev AdicDet {A : Type*} [CommRing A] (I : Ideal A) (M : Type*) [AddCommGroup M] [Module A M] :
+    Type _ :=
+  ⋀[A ⧸ I]^(Module.finrank (A ⧸ I) ((A ⧸ I) ⊗[A] (I.stableFiltration (⊤ : Submodule A M)).AssociatedGraded))
+    ((A ⧸ I) ⊗[A] (I.stableFiltration (⊤ : Submodule A M)).AssociatedGraded)
+
+namespace DemazureFiltration
+
+variable {A : Type*} [CommRing A] {I : Ideal A} {M : Type*} [AddCommGroup M] [Module A M]
+  {κ κ' : Type*} [Fintype κ] [Fintype κ'] {μ : κ → ℕ} {ν : κ' → ℕ}
+
+/-- For `I` maximal, the determinant line of a filtration is the determinant of the `I`-adic graded
+module, by wedging symbols, bottom step first. -/
+noncomputable def detLineAdicEquiv [I.IsMaximal] (F : I.DemazureFiltration μ M) :
+    F.detLine ≃ₗ[A ⧸ I] AdicDet I M := sorry
+
+/-- The comparison with the adic determinant does not change under refinement. -/
+theorem detLineAdicEquiv_refine [I.IsMaximal] (F : I.DemazureFiltration μ M)
+    (G : I.DemazureFiltration ν M) {s : ℕ → ℕ} (hs : Monotone s) (h₀ : s 0 = 0)
+    (hs' : ∀ j, ν j ≤ s (univ.sup μ)) (hFG : ∀ i ≤ univ.sup μ, F.N i = G.N (s i))
+    (x : F.detLine) :
+    detLineAdicEquiv G ((G.detLineEquivOfForallLe hs').symm
+      (Ideal.Filtration.detLineRefineOfEqZero (F := F.toFiltration)
+        (G := G.toFiltration) (fun i _ ↦ hs i.le_succ) hFG h₀ x)) = detLineAdicEquiv F x := sorry
+
+end DemazureFiltration
+
+/-! ## D2. Canonical isomorphisms of determinant lines over a perfect ring -/
+
+section Canonical
+
+variable {A : Type u} [CommRing A] {Q : Type u} [AddCommGroup Q] [Module (WittVector p A) Q]
+  {κ κ' : Type} [Fintype κ] [Fintype κ'] {μ : κ → ℕ} {ν : κ' → ℕ}
+
+instance isMaximal_map_span_natCast {K : Type*} [Field K] [CharP K p] [PerfectRing K p]
+    [Algebra (𝕎 A) (𝕎 K)] :
+    ((Ideal.span {(p : 𝕎 A)}).map (algebraMap (𝕎 A) (𝕎 K))).IsMaximal := sorry
+
+/-- An isomorphism of determinant lines is canonical if at every perfect field it is the comparison
+through the determinant of the `p`-adic graded module. -/
+def IsCanonicalDetLineEquiv (F : (Ideal.span {(p : 𝕎 A)}).DemazureFiltration μ Q)
+    (G : (Ideal.span {(p : 𝕎 A)}).DemazureFiltration ν Q)
+    (e : F.detLine ≃ₗ[𝕎 A ⧸ Ideal.span {(p : 𝕎 A)}] G.detLine) : Prop :=
+  ∀ (K : Type u) [Field K] [CharP K p] [PerfectRing K p] (φ : A →+* K),
+    letI := (WittVector.map (p := p) φ).toAlgebra
+    have hK : Function.Injective ((Ideal.span {(p : 𝕎 A)}).subtype.lTensor (𝕎 K)) :=
+      injective_lTensor_span_natCast_wittVector (CharP.cast_eq_zero K p)
+    ∀ x : F.detLine,
+      DemazureFiltration.detLineAdicEquiv (G.baseChange (𝕎 K) hK)
+          (G.detLineBaseChangeEquiv (𝕎 K) hK (1 ⊗ₜ e x)) =
+        DemazureFiltration.detLineAdicEquiv (F.baseChange (𝕎 K) hK)
+          (F.detLineBaseChangeEquiv (𝕎 K) hK (1 ⊗ₜ x))
+
+theorem existsUnique_isCanonicalDetLineEquiv [PerfectRing A p] (hA : (p : A) = 0)
+    (F : (Ideal.span {(p : 𝕎 A)}).DemazureFiltration μ Q)
+    (G : (Ideal.span {(p : 𝕎 A)}).DemazureFiltration ν Q) :
+    ∃! e : F.detLine ≃ₗ[𝕎 A ⧸ Ideal.span {(p : 𝕎 A)}] G.detLine,
+      IsCanonicalDetLineEquiv F G e := sorry
+
+end Canonical
+
+end TauCeti

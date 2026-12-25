@@ -1,0 +1,10 @@
+import TauCeti.AlgebraicGeometry.Grassmannian.Relative.Ample
+import TauCeti.AlgebraicGeometry.Modules.ExteriorPower.FiniteType
+open AlgebraicGeometry Scheme.Modules
+set_option pp.universes false
+#check @isRelativelyVeryAmple_det_grassmannianUniversalQuotient
+#check @isRelativelyAmple_det_grassmannianUniversalQuotient
+#check @isFiniteType_exteriorPower
+#print axioms isRelativelyVeryAmple_det_grassmannianUniversalQuotient
+#print axioms isRelativelyAmple_det_grassmannianUniversalQuotient
+#print axioms isFiniteType_exteriorPower
