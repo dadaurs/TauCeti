@@ -47,8 +47,8 @@ Breuil–Kisin–Fargues modules are a symmetric monoidal category, by the insta
 The period `μ = [ε] - 1` satisfies `φ(μ) = ξ̃ μ`, so `1 ↦ μ` is a morphism from the unit object to
 `A_inf{1}` (`TauCeti.Perfectoid.BKFModule.unitToTwistOne`). This is the inclusion of
 `A_inf ⊗ ℤ_p(1)`, on the basis given by `ε`, into `A_inf{1} = μ⁻¹ A_inf ⊗ ℤ_p(1)`. The two objects
-are not isomorphic when `ε♯ = 1` and `ε ≠ 1`
-(`TauCeti.Perfectoid.BKFModule.nonempty_twist_iso_iff`).
+are not isomorphic when `ε♯ = 1`
+(`PreTilt.nonempty_bkfModule_twist_iso_iff`).
 
 ## References
 
@@ -235,11 +235,11 @@ theorem unitToTwistOne_hom_hom :
   TauCeti.BKFModule.rankOneHomEquiv_symm_hom_hom _ _ _ _
 
 variable {p ε} in
-/-- Over a perfect domain with `ε ≠ 1` and `ξ̃` not a unit, the twists `A_inf{n}` are pairwise
+/-- If `ξ̃` is not a unit, the twists `A_inf{n}` are pairwise
 non-isomorphic. In particular `A_inf{1}` is not the unit object. -/
-theorem nonempty_twist_iso_iff [IsDomain S] (hε : ε ≠ 1) (hξ : ¬ IsUnit (xiTilde p ε)) {m n : ℤ} :
+theorem nonempty_twist_iso_iff (hξ : ¬ IsUnit (xiTilde p ε)) {m n : ℤ} :
     Nonempty (twist p ε m ≅ twist p ε n) ↔ m = n :=
-  TauCeti.BKFModule.nonempty_twist_iso_iff _ _ (xiTilde_mem_nonZeroDivisors p hε) hξ
+  TauCeti.BKFModule.nonempty_twist_iso_iff _ _ (xiTilde_mem_nonZeroDivisors p ε) hξ
 
 end BKFModule
 
@@ -257,13 +257,10 @@ variable {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R] [hp : Fact ¬IsUnit 
 theorem not_isUnit_xiTilde (hε : ε.untilt = 1) : ¬ IsUnit (xiTilde p ε) := fun h ↦
   hp.out (fontaineTheta_xiTilde ε hε ▸ h.map (fontaineTheta R p))
 
-/-- For a domain `R` such as `O_C`, and `ε` in its tilt such that the sharp of `ε ^ (1 / p)` is a
-primitive `p`-th root of unity, the twists `A_inf{n}` are pairwise non-isomorphic
-Breuil–Kisin–Fargues modules. -/
-theorem nonempty_bkfModule_twist_iso_iff [IsDomain R]
-    (hε : IsPrimitiveRoot (untilt ((_root_.frobeniusEquiv (PreTilt R p) p).symm ε)) p) {m n : ℤ} :
+/-- For a `p`-adically complete ring `R` such as `O_C`, and `ε` in its tilt with `ε♯ = 1`, the
+twists `A_inf{n}` are pairwise non-isomorphic Breuil–Kisin–Fargues modules. -/
+theorem nonempty_bkfModule_twist_iso_iff (hε : ε.untilt = 1) {m n : ℤ} :
     Nonempty (BKFModule.twist p ε m ≅ BKFModule.twist p ε n) ↔ m = n :=
-  BKFModule.nonempty_twist_iso_iff (ε.ne_one_of_isPrimitiveRoot hε)
-    (not_isUnit_xiTilde (ε.untilt_eq_one_of_isPrimitiveRoot hε))
+  BKFModule.nonempty_twist_iso_iff (not_isUnit_xiTilde hε)
 
 end PreTilt

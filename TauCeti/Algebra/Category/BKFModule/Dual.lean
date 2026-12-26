@@ -11,13 +11,14 @@ public import TauCeti.CategoryTheory.Inserter.Rigid
 public import TauCeti.CategoryTheory.Monoidal.Rigid.Subcategory
 
 /-!
-# Duals of finite free Breuil–Kisin–Fargues modules
+# Duals of finite projective Breuil–Kisin–Fargues modules
 
-Let `M` be a Breuil–Kisin–Fargues module whose underlying `A`-module is free. The linear forms
-`M^∨ = Hom_A(M, A)`, with the mate of `φ_M⁻¹` as linearized Frobenius, are again a finite free
-Breuil–Kisin–Fargues module (`TauCeti.BKFModule.dual`), and it is a right dual of `M` for the
-tensor product, with evaluation `f ⊗ m ↦ f m` (`TauCeti.BKFModule.exactPairingDual`). So the
-linearized Frobenius of `M^∨` is characterised by `⟨F f, F m⟩ = 1 ⊗ φ(f m)` in `L ⊗_A A`
+Let `M` be a Breuil–Kisin–Fargues module whose underlying `A`-module is projective, for instance
+free. The linear forms `M^∨ = Hom_A(M, A)`, with the mate of `φ_M⁻¹` as linearized Frobenius, are
+again a projective Breuil–Kisin–Fargues module (`TauCeti.BKFModule.dual`), and it is a right dual of
+`M` for the tensor product, with evaluation `f ⊗ m ↦ f m`
+(`TauCeti.BKFModule.exactPairingDual`). So the linearized Frobenius of
+`M^∨` is characterised by `⟨F f, F m⟩ = 1 ⊗ φ(f m)` in `L ⊗_A A`
 (`TauCeti.BKFModule.map_evaluation_dual_frobenius`). No inverse of `φ` is used.
 
 The finite free Breuil–Kisin–Fargues modules form a symmetric monoidal subcategory, and it is rigid
@@ -25,7 +26,7 @@ The finite free Breuil–Kisin–Fargues modules form a symmetric monoidal subca
 
 ## Main definitions
 
-* `TauCeti.BKFModule.dual M`: the dual of a finite free Breuil–Kisin–Fargues module.
+* `TauCeti.BKFModule.dual M`: the dual of a projective Breuil–Kisin–Fargues module.
 * `TauCeti.BKFModule.exactPairingDual M`: the exact pairing of `M` with its dual.
 * `TauCeti.BKFModule.freeRigidCategory`: finite free Breuil–Kisin–Fargues modules form a rigid
   category.
@@ -63,33 +64,42 @@ instance : (isFree φ L ϖ).IsMonoidal where
     haveI : Module.Free A N.carrier := hN
     inferInstanceAs (Module.Free A (M.carrier ⊗[A] N.carrier))
 
-variable (M : BKFModule φ L ϖ) [Module.Free A M.carrier]
+variable (M : BKFModule φ L ϖ) [Module.Projective A M.carrier]
 
-/-- The localization of the dual of a finite free module is free. -/
-private theorem free_localizedModule_dual {A : Type u} [CommRing A] (S : Submonoid A)
-    (M : ModuleCat.{u} A) [Module.Finite A M] [Module.Free A M] :
-    Module.Free (Localization S) (LocalizedModule S (ModuleCat.of A (Module.Dual A M))) :=
-  haveI : Module.Free A (ModuleCat.of A (Module.Dual A M)) :=
-    inferInstanceAs (Module.Free A (Module.Dual A M))
-  Module.free_of_isLocalizedModule S (LocalizedModule.mkLinearMap S _)
+/-- If `M` is finitely presented and `S⁻¹M` is free over `S⁻¹A`, then so is `S⁻¹(M^∨)`, which is the
+dual of `S⁻¹M`. -/
+private theorem free_localizedModule_dual {A M : Type*} [CommRing A] (S : Submonoid A)
+    [AddCommGroup M] [Module A M] [Module.FinitePresentation A M]
+    [Module.Free (Localization S) (LocalizedModule S M)] :
+    Module.Free (Localization S) (LocalizedModule S (Module.Dual A M)) :=
+  haveI : Module.Free (Localization S)
+      (LocalizedModule S M →ₗ[Localization S] LocalizedModule S A) :=
+    .of_equiv ((IsLocalizedModule.linearEquiv S (Algebra.linearMap A (Localization S))
+      (LocalizedModule.mkLinearMap S A)).extendScalarsOfIsLocalization S
+        (Localization S)).congrRight
+  .of_equiv ((IsLocalizedModule.linearEquiv S (LocalizedModule.mkLinearMap S (Module.Dual A M))
+    (LocalizedModule.map S (M := M) (N := A))).extendScalarsOfIsLocalization S
+      (Localization S)).symm
 
-/-- The linear forms on a finite free Breuil–Kisin–Fargues module satisfy the finiteness conditions
+/-- The linear forms on a projective Breuil–Kisin–Fargues module satisfy the finiteness conditions
 of a Breuil–Kisin–Fargues module, and their linearized Frobenius is invertible. -/
 theorem isBKFModule_rightDual : IsBKFModule φ L ϖ
     (Inserter.rightDual M.obj (ModuleCat.of A (Module.Dual A M.carrier))) :=
   ⟨Module.finitePresentation_of_projective A (Module.Dual A M.carrier),
-    free_localizedModule_dual (.powers ϖ) M.carrier, inferInstance⟩
+    free_localizedModule_dual (M := M.carrier) (.powers ϖ), inferInstance⟩
 
-/-- The **dual** of a finite free Breuil–Kisin–Fargues module `M`: the linear forms on `M`, with the
+/-- The **dual** of a projective Breuil–Kisin–Fargues module `M`: the linear forms on `M`, with the
 mate of the inverse of `φ_M` as linearized Frobenius. -/
 @[expose] def dual : BKFModule φ L ϖ :=
   ⟨Inserter.rightDual M.obj (ModuleCat.of A (Module.Dual A M.carrier)), isBKFModule_rightDual M⟩
 
 @[simp] theorem dual_carrier : (dual M).carrier = ModuleCat.of A (Module.Dual A M.carrier) := (rfl)
 
-theorem isFree_dual : isFree φ L ϖ (dual M) := inferInstanceAs (Module.Free A (Module.Dual A _))
+/-- The dual of a finite free Breuil–Kisin–Fargues module is finite free. -/
+theorem isFree_dual (M : BKFModule φ L ϖ) [Module.Free A M.carrier] : isFree φ L ϖ (dual M) :=
+  inferInstanceAs (Module.Free A (Module.Dual A M.carrier))
 
-/-- A finite free Breuil–Kisin–Fargues module and its dual form an exact pairing, on the exact
+/-- A projective Breuil–Kisin–Fargues module and its dual form an exact pairing, on the exact
 pairing of the underlying modules. -/
 instance exactPairingDual : ExactPairing M (dual M) :=
   letI : ExactPairing M.obj (dual M).obj :=
