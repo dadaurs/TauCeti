@@ -6,6 +6,8 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.FieldTheory.Perfect
+public import Mathlib.RingTheory.KrullDimension.Basic
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 public import Mathlib.RingTheory.Valuation.ValuationRing
 public import Mathlib.RingTheory.WittVector.Teichmuller
 public import TauCeti.RingTheory.Patching.TwoCharts
@@ -17,6 +19,7 @@ import Mathlib.RingTheory.WittVector.DiscreteValuationRing
 import TauCeti.RingTheory.Perfectoid.PuncturedSpectrum.Lattice
 import TauCeti.RingTheory.Regular.PrimePair
 import TauCeti.RingTheory.WittVector.Teichmuller.Coeff
+import TauCeti.RingTheory.WittVector.Units
 
 /-!
 # Vector bundles on the punctured spectrum of `A_inf`
@@ -30,13 +33,15 @@ projective module over `A[1/p]`, one over `A[1/x]`, and an isomorphism between t
 modules over the overlap, and global sections are in fact finite free.
 
 If `V` has rank one and `x` is not a unit, then `D(p) ∪ D(x)` is the complement of the closed point
-of `Spec A`. In general the closed complement `V(p, x)` may contain other points, and the results
+of `Spec A`, because the maximal ideal is the radical of `(p, x)`. In general the closed complement `V(p, x)` may contain other points, and the results
 hold all the same.
 
 ## Main results
 
 * `TauCeti.WittVector.isWeaklyRegular_natCast_cons_singleton`: the sequence `p, x` is weakly
   regular on `W(V)`.
+* `TauCeti.WittVector.radical_span_pair_eq_maximalIdeal`: if `V` has dimension at most one and `x` is
+  not a unit, the maximal ideal of `W(V)` is the radical of `(p, x)`.
 * `TauCeti.WittVector.nonempty_basis_of_isWeaklyRegular`: a `W(V)`-module on which `p, x` is weakly
   regular, and which is finite projective after inverting `p` and after inverting `x`, is finite
   free. The module is not assumed to be finitely generated.
@@ -74,6 +79,42 @@ theorem isWeaklyRegular_natCast_cons_singleton [IsDomain V] [PerfectRing V p] {x
       rw [← Ideal.mem_span_singleton, _root_.WittVector.mem_span_p_iff_coeff_zero_eq_zero] at hy ⊢
       rw [_root_.WittVector.mul_coeff_zero] at hy
       exact (mul_eq_zero.mp hy).resolve_left hx
+
+/-- In characteristic `p`, the Witt vectors of a local ring form a local ring. -/
+instance isLocalRing [IsLocalRing V] : IsLocalRing (𝕎 V) :=
+  have : IsLocalHom (_root_.WittVector.constantCoeff (p := p) (R := V)) :=
+    ⟨fun _ ha ↦ _root_.WittVector.isUnit_iff_isUnit_coeff_zero.mpr ha⟩
+  RingHom.domain_isLocalRing (_root_.WittVector.constantCoeff (p := p) (R := V))
+
+/-- Let `V` be a perfect local domain of characteristic `p` and dimension at most one, for instance
+a perfect valuation ring of rank one. If `x` is a nonunit of `W(V)` with nonzero zeroth coordinate,
+then the maximal ideal of `W(V)` is the radical of `(p, x)`. -/
+theorem radical_span_pair_eq_maximalIdeal [IsDomain V] [IsLocalRing V] [Ring.KrullDimLE 1 V]
+    [PerfectRing V p] {x : 𝕎 V} (hx : x.coeff 0 ≠ 0) (hx' : ¬IsUnit x) :
+    (Ideal.span {(p : 𝕎 V), x}).radical = maximalIdeal (𝕎 V) := by
+  let φ : 𝕎 V →+* V := _root_.WittVector.constantCoeff
+  refine le_antisymm ((Ideal.IsPrime.radical_le_iff inferInstance).mpr ?_) fun a ha ↦ ?_
+  · rw [Ideal.span_le, Set.pair_subset_iff]
+    refine ⟨fun h ↦ ?_, hx'⟩
+    simpa using _root_.WittVector.isUnit_iff_isUnit_coeff_zero.mp h
+  -- The maximal ideal of `V` is the only prime containing `x₀`, so `a₀ ^ n = x₀ u`.
+  have ha₀ : φ a ∈ (Ideal.span {φ x}).radical := by
+    rw [Ideal.radical_eq_sInf, Ideal.mem_sInf]
+    rintro P ⟨hP, hP'⟩
+    have : P.IsMaximal := hP'.isMaximal_of_ne_bot fun h ↦
+      hx <| (Ideal.mem_bot (R := V)).mp (h ▸ hP (Ideal.mem_span_singleton_self (φ x)))
+    rw [IsLocalRing.eq_maximalIdeal this]
+    exact fun h ↦ ha (_root_.WittVector.isUnit_iff_isUnit_coeff_zero.mpr h)
+  obtain ⟨n, hn⟩ := ha₀
+  obtain ⟨u, hu⟩ := Ideal.mem_span_singleton.mp hn
+  refine ⟨n, ?_⟩
+  have h : a ^ n - x * _root_.WittVector.teichmuller p u ∈ Ideal.span {(p : 𝕎 V)} := by
+    rw [_root_.WittVector.mem_span_p_iff_coeff_zero_eq_zero]
+    change φ (a ^ n - x * _root_.WittVector.teichmuller p u) = 0
+    rw [map_sub, map_pow, map_mul, hu, sub_eq_zero]
+    exact congrArg _ (_root_.WittVector.teichmuller_coeff_zero p u).symm
+  obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp h
+  exact Ideal.mem_span_pair.mpr ⟨c, _root_.WittVector.teichmuller p u, by linear_combination -hc⟩
 
 variable [IsDomain V] [ValuationRing V] [PerfectRing V p]
 
