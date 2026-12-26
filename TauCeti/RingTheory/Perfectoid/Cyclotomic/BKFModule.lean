@@ -10,6 +10,8 @@ public import TauCeti.Algebra.Category.BKFModule.RankOne
 public import TauCeti.Algebra.Category.BKFModule.Semilinear
 public import TauCeti.RingTheory.Perfectoid.Cyclotomic.Period.Basic
 import TauCeti.RingTheory.Perfectoid.Cyclotomic.Regular
+import TauCeti.RingTheory.WittVector.Teichmuller.Coeff
+import TauCeti.RingTheory.WittVector.Units
 
 /-!
 # Breuil–Kisin–Fargues modules over `A_inf`
@@ -86,10 +88,11 @@ theorem frobeniusAway_algebraMap (x : WittVector p S) :
     frobeniusAway p ε (algebraMap _ _ x) = algebraMap _ _ (frobeniusEquiv p S x) :=
   TauCeti.BKFModule.awayEquiv_algebraMap _ _ _ _ x
 
-private theorem comp_eq_frobeniusAway_comp :
+/-- `W(S)[1/ξ] ≅ W(S)[1/ξ̃]` lies over the Frobenius of `W(S)`. -/
+theorem comp_eq_frobeniusAway_comp :
     (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε))).comp
         (frobeniusEquiv p S : WittVector p S →+* WittVector p S) =
-      (frobeniusAway p ε : _ →+* Localization.Away (xiTilde p ε)).comp
+      (frobeniusAway p ε : Localization.Away (xi p ε) →+* Localization.Away (xiTilde p ε)).comp
         (algebraMap (WittVector p S) (Localization.Away (xi p ε))) :=
   TauCeti.BKFModule.comp_algebraMap_eq_awayEquiv_comp _ _ _ _
 
@@ -98,7 +101,7 @@ variable {p ε}
 /-- The `φ`-semilinear isomorphism `M[1/ξ] ≅ M[1/ξ̃]` of a Breuil–Kisin–Fargues module. -/
 def localizedFrobenius (M : BKFModule p ε) :
     LocalizedModule (.powers (xi p ε)) M.carrier
-        ≃ₛₗ[(frobeniusAway p ε : _ →+* Localization.Away (xiTilde p ε))]
+        ≃ₛₗ[(frobeniusAway p ε : Localization.Away (xi p ε) →+* Localization.Away (xiTilde p ε))]
       LocalizedModule (.powers (xiTilde p ε)) M.carrier :=
   TauCeti.BKFModule.localizedFrobenius _ (comp_eq_frobeniusAway_comp p ε) M
 
@@ -115,18 +118,140 @@ variable (M : ModuleCat.{u} (WittVector p S)) [Module.FinitePresentation (WittVe
   (hM : Module.Free (Localization.Away (p : WittVector p S))
     (LocalizedModule (.powers (p : WittVector p S)) M))
   (g : LocalizedModule (.powers (xi p ε)) M
-      ≃ₛₗ[(frobeniusAway p ε : _ →+* Localization.Away (xiTilde p ε))]
+      ≃ₛₗ[(frobeniusAway p ε : Localization.Away (xi p ε) →+* Localization.Away (xiTilde p ε))]
     LocalizedModule (.powers (xiTilde p ε)) M)
 
 /-- The Breuil–Kisin–Fargues module of a finitely presented module `M` with `M[1/p]` free and a
 `φ`-semilinear isomorphism `M[1/ξ] ≅ M[1/ξ̃]`. -/
-def ofLocalizedFrobenius : BKFModule p ε :=
+@[expose] def ofLocalizedFrobenius : BKFModule p ε :=
   TauCeti.BKFModule.ofLocalizedFrobenius _ (comp_eq_frobeniusAway_comp p ε) M hM g
+
+@[simp] theorem ofLocalizedFrobenius_carrier : (ofLocalizedFrobenius M hM g).carrier = M := (rfl)
+
+/-- The semilinear isomorphism of the module defined by `g : M[1/ξ] ≅ M[1/ξ̃]` is `g`. -/
+@[simp]
+theorem localizedFrobenius_ofLocalizedFrobenius :
+    localizedFrobenius (ofLocalizedFrobenius M hM g) = g :=
+  TauCeti.BKFModule.localizedFrobenius_ofLocalizedFrobenius _ _ M hM g
 
 end OfLocalizedFrobenius
 
+/-- A Breuil–Kisin–Fargues module is the one defined by its isomorphism `M[1/ξ] ≅ M[1/ξ̃]`. -/
+@[simp]
+theorem ofLocalizedFrobenius_localizedFrobenius (M : BKFModule p ε) :
+    ofLocalizedFrobenius M.carrier M.property.2.1 (localizedFrobenius M) = M :=
+  TauCeti.BKFModule.ofLocalizedFrobenius_localizedFrobenius _ _ M
+
 end Semilinear
+
+/-! ### The unit and torsion objects -/
+
+/-- The unit Breuil–Kisin–Fargues module: `W(S)` with its Witt vector Frobenius. -/
+abbrev unit : BKFModule p ε :=
+  TauCeti.BKFModule.unit _ _ _
+
+/-- The Frobenius of the unit is the Witt vector Frobenius. -/
+theorem unit_frobenius_apply (x : WittVector p S) :
+    (unit p ε).frobenius x =
+      ModuleCat.ExtendScalars.oneTmul (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε)))
+        (ModuleCat.of _ (WittVector p S)) (WittVector.frobenius x) :=
+  TauCeti.BKFModule.unit_frobenius_apply _ x
+
+/-- The torsion Breuil–Kisin–Fargues module `W(S)/p ^ n`, with the Frobenius induced by the Witt
+vector Frobenius. For `n = 1` it is `A_inf/p`. -/
+@[expose] def modPow (n : ℕ) : BKFModule p ε :=
+  TauCeti.BKFModule.quotient (I := Ideal.span {(p : WittVector p S) ^ n})
+    (Submodule.fg_span_singleton _)
+    (by simp only [Ideal.map_span, Set.image_singleton, map_pow, map_natCast])
+    ⟨n, Ideal.mem_span_singleton_self _⟩
+
+@[simp] theorem modPow_carrier (n : ℕ) :
+    (modPow p ε n).carrier =
+      ModuleCat.of _ (WittVector p S ⧸ Ideal.span {(p : WittVector p S) ^ n}) := (rfl)
+
+/-- The Frobenius of `W(S)/p ^ n` is induced by the Witt vector Frobenius. -/
+@[simp]
+theorem modPow_frobenius_mk (n : ℕ) (x : WittVector p S) :
+    (modPow p ε n).frobenius (Ideal.Quotient.mk (Ideal.span {(p : WittVector p S) ^ n}) x) =
+      ModuleCat.ExtendScalars.oneTmul (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε)))
+        (ModuleCat.of _ (WittVector p S ⧸ Ideal.span {(p : WittVector p S) ^ n}))
+        (Ideal.Quotient.mk _ (WittVector.frobenius x)) :=
+  TauCeti.BKFModule.quotient_frobenius_mk _ _ _ x
+
+/-- For `n ≠ 0`, the Breuil–Kisin–Fargues module `W(S)/p ^ n` is not finite free. -/
+theorem not_isFree_modPow [Nontrivial S] {n : ℕ} (hn : n ≠ 0) :
+    ¬ TauCeti.BKFModule.isFree _ _ _ (modPow p ε n) := by
+  refine TauCeti.BKFModule.not_isFree_quotient _ _ _ ?_ ?_
+  · rw [Ne, Ideal.span_singleton_eq_bot]
+    exact ((WittVector.isRegular_natCast (p := p) (R := S)).pow n).ne_zero
+  · rw [Ne, Ideal.span_singleton_eq_top, isUnit_pow_iff hn, WittVector.isUnit_natCast_iff]
+    exact not_not.mpr dvd_rfl
+
+/-! ### The twists -/
+
+/-- The **Breuil–Kisin–Fargues twist** `A_inf{n}`, on its chosen basis: `W(S)` with Frobenius
+`x ↦ ξ̃ ^ (-n) • (1 ⊗ φ(x))`. -/
+abbrev twist (n : ℤ) : BKFModule p ε :=
+  TauCeti.BKFModule.twist _ _ _ (xiTilde p ε) n
+
+/-- On the basis `1 / 1`, the semilinear Frobenius `A_inf{n}[1/ξ] ≅ A_inf{n}[1/ξ̃]` is
+multiplication by `ξ̃ ^ (-n)`. -/
+theorem localizedFrobenius_twist_mk_one (n : ℤ) :
+    localizedFrobenius (twist p ε n) (LocalizedModule.mk (1 : WittVector p S) 1) =
+      (((IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (xiTilde p ε))
+        (xiTilde p ε)).unit ^ (-n) : (Localization.Away (xiTilde p ε))ˣ) :
+          Localization.Away (xiTilde p ε)) • LocalizedModule.mk (1 : WittVector p S) 1 := by
+  refine (localizedFrobenius_mk_one (twist p ε n) (1 : WittVector p S)).trans ?_
+  refine (congrArg _ (TauCeti.BKFModule.rankOne_frobenius_apply _ _ _)).trans ?_
+  refine (map_smul _ _ _).trans (congrArg (_ • ·) ?_)
+  rw [map_one, ModuleCat.ExtendScalars.oneTmul_apply]
+  exact (ModuleCat.of _ (WittVector p S)).extendScalarsLocalizationIso_hom_one_tmul
+    (.powers (xiTilde p ε)) (1 : WittVector p S)
+
+/-- The morphism from the unit object to `A_inf{1}` with `1 ↦ μ`. It commutes with the Frobenii as
+`φ(μ) = ξ̃ μ`. -/
+def unitToTwistOne : unit p ε ⟶ twist p ε 1 :=
+  (TauCeti.BKFModule.rankOneHomEquiv _ _ _).symm ⟨mu p ε, by
+    rw [Units.val_one, mul_one, zpow_neg_one, Units.eq_inv_mul_iff_mul_eq, IsUnit.unit_spec,
+      ← map_mul, ← frobeniusEquiv_mu_eq_xiTilde_mul]
+    rfl⟩
+
+/-- The morphism from the unit object to `A_inf{1}` is multiplication by `μ`. -/
+@[simp]
+theorem unitToTwistOne_hom_hom :
+    (unitToTwistOne p ε).hom.hom = ModuleCat.ofHom (LinearMap.toSpanSingleton _ _ (mu p ε)) :=
+  TauCeti.BKFModule.rankOneHomEquiv_symm_hom_hom _ _ _ _
+
+variable {p ε} in
+/-- Over a perfect domain with `ε ≠ 1` and `ξ̃` not a unit, the twists `A_inf{n}` are pairwise
+non-isomorphic. In particular `A_inf{1}` is not the unit object. -/
+theorem nonempty_twist_iso_iff [IsDomain S] (hε : ε ≠ 1) (hξ : ¬ IsUnit (xiTilde p ε)) {m n : ℤ} :
+    Nonempty (twist p ε m ≅ twist p ε n) ↔ m = n :=
+  TauCeti.BKFModule.nonempty_twist_iso_iff _ _ (xiTilde_mem_nonZeroDivisors p hε) hξ
 
 end BKFModule
 
 end TauCeti.Perfectoid
+
+namespace PreTilt
+
+open TauCeti.Perfectoid
+
+variable {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R] [hp : Fact ¬IsUnit (p : R)]
+  [IsAdicComplete (Ideal.span {(p : R)}) R] {ε : PreTilt R p}
+
+/-- On the tilt of a `p`-adically complete ring in which `p` is not a unit, `ξ̃` is not a unit when
+`ε♯ = 1`, because Fontaine's map sends it to `p`. -/
+theorem not_isUnit_xiTilde (hε : ε.untilt = 1) : ¬ IsUnit (xiTilde p ε) := fun h ↦
+  hp.out (fontaineTheta_xiTilde ε hε ▸ h.map (fontaineTheta R p))
+
+/-- For a domain `R` such as `O_C`, and `ε` in its tilt such that the sharp of `ε ^ (1 / p)` is a
+primitive `p`-th root of unity, the twists `A_inf{n}` are pairwise non-isomorphic
+Breuil–Kisin–Fargues modules. -/
+theorem nonempty_bkfModule_twist_iso_iff [IsDomain R]
+    (hε : IsPrimitiveRoot (untilt ((_root_.frobeniusEquiv (PreTilt R p) p).symm ε)) p) {m n : ℤ} :
+    Nonempty (BKFModule.twist p ε m ≅ BKFModule.twist p ε n) ↔ m = n :=
+  BKFModule.nonempty_twist_iso_iff (ε.ne_one_of_isPrimitiveRoot hε)
+    (not_isUnit_xiTilde (ε.untilt_eq_one_of_isPrimitiveRoot hε))
+
+end PreTilt
