@@ -76,6 +76,7 @@ since `𝕎 R ⧸ (p) ≅ R` (`WittVector.prime_p_iff_isDomain`).
   ring, then `p` is a nonzerodivisor of `𝕎 R`.
 * `WittVector.isSMulRegular_p_of_isReduced`: if `R` is reduced and `𝕎 R` is an algebra over
   `S`, then the element `p` of `S` is `𝕎 R`-regular.
+* `WittVector.isLocalRing`: in characteristic `p`, `𝕎 R` is local if `R` is.
 * `WittVector.faithfulSMul_away_p`, `WittVector.faithfulSMul_away_p_of_perfectRing`: `𝕎 R` embeds
   in `𝕎 R[1/p]` if `R` is reduced, in particular if `R` is perfect for `p`.
 * `WittVector.associated_p_pow_iff`: over a perfect ring, `x` is `p ^ n` times a unit iff
@@ -226,6 +227,11 @@ Witt vector is a unit exactly when its zeroth Witt coordinate is a unit of `R`. 
 theorem isUnit_iff_isUnit_coeff_zero {x : 𝕎 R} : IsUnit x ↔ IsUnit (x.coeff 0) :=
   ⟨fun h ↦ by simpa using h.map (constantCoeff (p := p) (R := R)),
     fun ⟨_, ha⟩ ↦ (mkUnit ha.symm).isUnit⟩
+
+/-- The Witt vectors of a local ring of characteristic `p` form a local ring. -/
+instance isLocalRing [IsLocalRing R] : IsLocalRing (𝕎 R) :=
+  have : IsLocalHom (constantCoeff : 𝕎 R →+* R) := ⟨fun _ ↦ isUnit_iff_isUnit_coeff_zero.mpr⟩
+  RingHom.domain_isLocalRing (constantCoeff : 𝕎 R →+* R)
 
 /-- Over a ring `R` of characteristic `p`, an ideal of `𝕎 R` is the unit ideal exactly when the
 zeroth Witt coordinates of its elements form the unit ideal of `R`. -/
