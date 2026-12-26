@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Graded
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
@@ -22,28 +23,28 @@ import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.LocallyConstantRank
 import TauCeti.RingTheory.Perfect.PointModule.PullbackExteriorPower
 
 /-!
-# The Demazure resolution is the perfection of a projective scheme
+# The Demazure resolution is the perfection of a smooth projective scheme
 
 Let `p` be a prime and `μ : Fin n → ℕ`. The Demazure resolution of the Schubert bound `Gr_{≤μ}` of
 the Witt vector affine Grassmannian of `GL_n` is a functor on perfect rings with `p = 0`, whose
 points are chains `c 0 ⊇ c 1 ⊇ ⋯ ⊇ c h`, `h = sup μ`, of lattices with graded pieces
 `c i ⧸ c (i + 1)` of rank `#{j | i < μ j}` (`TauCeti.AffineGrassmannian.demazureResolution`). This
-file proves that it is represented by the perfection of a projective scheme over `𝔽_p`, and that a
-product of positive powers of the line bundles `det(c i ⧸ c (i + 1))`, `i < h`, is ample.
+file proves that it is represented by the perfection of a smooth projective scheme over `𝔽_p`, and
+that a product of positive powers of the line bundles `det(c i ⧸ c (i + 1))`, `i < h`, is ample.
 
 The proof is by induction on `h`. If `h = 0`, there is one chain over every ring, and the resolution
 is represented by `Spec 𝔽_p`. The resolution of type `μ` with `sup μ ≤ h + 1` is a Grassmannian
 bundle over the resolution whose type has the parts `min (μ j) h`, with universal quotient
 `c h ⧸ c (h + 1)` (`TauCeti.AffineGrassmannian.exists_isUniversalQuotient_demazureGraded`). By
 `TauCeti.PointModule.IsUniversalQuotient.exists_isProjectiveOver_iso_perfectPoints` it is again
-represented by the perfection of a projective scheme, and the determinant of the universal quotient
-is ample after a twist by a power of the pullback of an ample line bundle.
+represented by the perfection of a smooth projective scheme, and the determinant of the universal
+quotient is ample after a twist by a power of the pullback of an ample line bundle.
 
 ## Main result
 
 * `TauCeti.AffineGrassmannian.exists_isProjectiveOver_iso_demazureResolution`: the Demazure
-  resolution is the perfection of a projective scheme, and a product of positive powers of the
-  determinants of the graded pieces is ample.
+  resolution is the perfection of a smooth projective scheme, and a product of positive powers of
+  the determinants of the graded pieces is ample.
 
 ## References
 
@@ -109,11 +110,12 @@ namespace AffineGrassmannian
 
 variable {n : ℕ} {μ : Fin n → ℕ}
 
-/-- The resolution of type `μ` is represented by the perfection of a projective scheme over `𝔽_p`,
-on which a product of positive powers of the determinants of the first `k` graded pieces is
+/-- The resolution of type `μ` is represented by the perfection of a smooth projective scheme over
+`𝔽_p`, on which a product of positive powers of the determinants of the first `k` graded pieces is
 ample. -/
 private def HasProjectiveModel (p : ℕ) [Fact p.Prime] (μ : Fin n → ℕ) (k : ℕ) : Prop :=
   ∃ (X : Scheme.{u}) (_ : X.Over (Spec (.of (Fp.{u} p)))) (_ : X.IsProjectiveOver (Fp.{u} p))
+    (_ : Smooth (X ↘ Spec (.of (Fp.{u} p))))
     (hX : (p : Γ(X, ⊤)) = 0) (e : demazureResolution p n μ ≅ perfectPoints p (X.perfection p hX))
     (P : ℕ → InvertibleSheaf (X.perfection p hX)) (a : ℕ → ℕ),
     (∀ i, 0 < a i) ∧
@@ -153,7 +155,8 @@ private theorem hasProjectiveModel_zero (hμ : univ.sup μ ≤ 0) :
     NatIso.ofComponents (fun A ↦ (@Equiv.ofUnique _ _ (h₁ A) (h₂ A)).toIso) fun {A B} f ↦ by
       ext c
       exact (h₂ B).instSubsingleton.elim _ _
-  exact ⟨X, _, .of_isAmple _ (LineBundleClass.isAmple_of_isAffine 1), hX, e,
+  exact ⟨X, _, .of_isAmple _ (LineBundleClass.isAmple_of_isAffine 1),
+    inferInstanceAs (Smooth (𝟙 X)), hX, e,
     fun _ ↦ InvertibleSheaf.trivial _, fun _ ↦ 1, fun _ ↦ Nat.one_pos,
     fun i hi ↦ (Nat.not_lt_zero i hi).elim, LineBundleClass.isAmple_of_isAffine _⟩
 
@@ -162,13 +165,14 @@ over the resolution of the type with parts `min (μ j) k`. -/
 private theorem HasProjectiveModel.succ {k : ℕ} (hμ : univ.sup μ ≤ k + 1)
     (h : HasProjectiveModel.{u} p (fun j ↦ min (μ j) k) k) :
     HasProjectiveModel.{u} p μ (k + 1) := by
-  obtain ⟨X, _, _, hX, e, P, a, ha, hP, hample⟩ := h
+  obtain ⟨X, _, _, hs, hX, e, P, a, ha, hP, hample⟩ := h
   obtain ⟨q, hq⟩ := exists_isUniversalQuotient_demazureGraded.{u} (p := p) μ k hμ
-  obtain ⟨X', _, _, hX', e', g, Q, he', hQ, hj⟩ :=
+  obtain ⟨X', _, _, hX', e', g, Q, hs', he', hQ, hj⟩ :=
     hq.exists_isProjectiveOver_iso_perfectPoints (Fp.{u} p)
       (isVectorBundle_latticeReduction.pullback _) e
   obtain ⟨j, hj, hQj⟩ := hj _ hample
-  refine ⟨X', _, ‹_›, hX', e', fun i ↦ if i < k then (InvertibleSheaf.pullback g).obj (P i) else Q,
+  refine ⟨X', _, ‹_›, hs' hs, hX', e',
+    fun i ↦ if i < k then (InvertibleSheaf.pullback g).obj (P i) else Q,
     fun i ↦ if i < k then j * a i else 1, fun i ↦ ?_, fun i hi ↦ ?_, ?_⟩
   · dsimp only
     split_ifs
@@ -185,16 +189,17 @@ private theorem HasProjectiveModel.succ {k : ℕ} (hμ : univ.sup μ ≤ k + 1)
     refine congrArg (· * _) (prod_congr rfl fun i hi ↦ ?_)
     simp [mem_range.mp hi, mul_comm]
 
-/-- **The Demazure resolution is the perfection of a projective scheme.** The functor of Demazure
-chains `c 0 ⊇ c 1 ⊇ ⋯` of type `μ` which start at the standard lattice is represented by the
-perfection of a projective scheme `X` over `𝔽_p`. Let `P i` be the line bundle on `X^perf` which
-corresponds to the determinant of the `i`-th graded piece `c i ⧸ c (i + 1)`. Then a product of
-positive powers of the `P i`, `i < sup μ`, is ample. For `i ≥ sup μ` the graded piece is zero. -/
+/-- **The Demazure resolution is the perfection of a smooth projective scheme.** The functor of
+Demazure chains `c 0 ⊇ c 1 ⊇ ⋯` of type `μ` which start at the standard lattice is represented by
+the perfection of a smooth projective scheme `X` over `𝔽_p`. Let `P i` be the line bundle on
+`X^perf` which corresponds to the determinant of the `i`-th graded piece `c i ⧸ c (i + 1)`. Then a
+product of positive powers of the `P i`, `i < sup μ`, is ample. For `i ≥ sup μ` the graded piece is
+zero. -/
 theorem exists_isProjectiveOver_iso_demazureResolution (p : ℕ) [Fact p.Prime] (μ : Fin n → ℕ) :
     ∃ (X : Scheme.{u}) (_ : X.Over (Spec (.of (Fp.{u} p)))) (_ : X.IsProjectiveOver (Fp.{u} p))
       (hX : (p : Γ(X, ⊤)) = 0) (e : demazureResolution p n μ ≅ perfectPoints p (X.perfection p hX))
       (P : ℕ → InvertibleSheaf (X.perfection p hX)) (a : ℕ → ℕ),
-      (∀ i, 0 < a i) ∧
+      (Smooth (X ↘ Spec (.of (Fp.{u} p))) ∧ ∀ i, 0 < a i) ∧
       (∀ i, Nonempty ((PointModule.pullback e.hom).obj ((pointModuleFunctor p _).obj (P i).obj) ≅
         demazureGradedDet p μ i)) ∧
       (∏ i ∈ range (univ.sup μ), LineBundleClass.mk (P i) ^ a i).IsAmple := by
@@ -202,10 +207,11 @@ theorem exists_isProjectiveOver_iso_demazureResolution (p : ℕ) [Fact p.Prime] 
     induction k with
     | zero => exact fun _ ↦ hasProjectiveModel_zero
     | succ k ih => exact fun μ hμ ↦ .succ hμ (ih _ (Finset.sup_le fun _ _ ↦ min_le_right _ _))
-  obtain ⟨X, _, _, hX, e, P, a, ha, hP, hample⟩ := key _ μ le_rfl
+  obtain ⟨X, _, _, hs, hX, e, P, a, ha, hP, hample⟩ := key _ μ le_rfl
   choose Q hQ using fun i ↦
     exists_invertibleSheaf_iso_exteriorPower e (isVectorBundle_demazureGraded (p := p) μ i)
-  refine ⟨X, _, ‹_›, hX, e, fun i ↦ if i < univ.sup μ then P i else Q i, a, ha, fun i ↦ ?_, ?_⟩
+  refine ⟨X, _, ‹_›, hX, e, fun i ↦ if i < univ.sup μ then P i else Q i, a, ⟨hs, ha⟩,
+    fun i ↦ ?_, ?_⟩
   · dsimp only
     split_ifs with hi
     exacts [hP i hi, hQ i]

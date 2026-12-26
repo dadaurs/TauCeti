@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import TauCeti.Algebra.Category.ModuleCat.Presheaf.ExteriorPower.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
@@ -20,6 +21,7 @@ import TauCeti.AlgebraicGeometry.Frobenius.Perfection.LineBundle
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Points
 import TauCeti.AlgebraicGeometry.Grassmannian.Perfect.Functor
 import TauCeti.AlgebraicGeometry.Grassmannian.Relative.Ample
+import TauCeti.AlgebraicGeometry.Grassmannian.Relative.Smooth
 import TauCeti.AlgebraicGeometry.LineBundle.Perfection.Picard
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
 import TauCeti.AlgebraicGeometry.VectorBundle.Perfection
@@ -31,18 +33,23 @@ import TauCeti.RingTheory.Perfect.PointModule.PullbackExteriorPower
 Let `F` be a functor on perfect rings which is represented by the perfection `X^perf` of a
 projective scheme `X`, and `M` a vector bundle on `F` (`TauCeti.PointModule.IsVectorBundle`). Then
 the functor `F'` of quotients of `M` of rank `r` is again represented by the perfection of a
-projective scheme `X'`. If `P` is the line bundle on `X'^perf` which corresponds to the determinant
-of the universal quotient, `g : X'^perf ⟶ X^perf` the projection and `a` an ample class on `X^perf`,
-then the class of `P` becomes ample after multiplication by a positive power of `g^* a`.
+projective scheme `X'`, which can be taken smooth if `X` is smooth. If `P` is the line bundle on
+`X'^perf` which corresponds to the determinant of the universal quotient, `g : X'^perf ⟶ X^perf` the
+projection and `a` an ample class on `X^perf`, then the class of `P` becomes ample after
+multiplication by a positive power of `g^* a`.
 
-Iterating this, one obtains the projectivity of the Demazure resolutions of the Schubert varieties
-in the Witt vector affine Grassmannian: their points are chains of lattices `Λ₀ ⊇ Λ₁ ⊇ ⋯ ⊇ Λ_h`, and
-`Λ_{i + 1}` is given by a quotient of the vector bundle `Λ_i / p`.
+Iterating this, one obtains smooth projective models of the Demazure resolutions of the Schubert
+varieties in the Witt vector affine Grassmannian: their points are chains of lattices
+`Λ₀ ⊇ Λ₁ ⊇ ⋯ ⊇ Λ_h`, and `Λ_{i + 1}` is given by a quotient of the vector bundle `Λ_i / p`.
 
 For the proof, the vector bundle `M` comes from a vector bundle `V` on `X` through one of the
 projections `X^perf ⟶ X` to the stages of the Frobenius tower. As `X^perf` and `X` have the same
 points on perfect rings, `F'` is the functor of points of the relative Grassmannian of `V` over `X`,
-which is projective, and the determinant of its universal quotient is relatively ample.
+which is projective and smooth over `X`, and the determinant of its universal quotient is relatively
+ample. The bundle `M` itself need not come from `X` through the projection `X^perf ⟶ X` to the
+zeroth stage: `V` is a model of a Frobenius twist of `M`. So the projection `X'^perf ⟶ X^perf` need
+not be the perfection of the structure map `X' ⟶ X`, but smoothness of `X'` only involves the
+latter.
 
 ## Main declarations
 
@@ -183,10 +190,11 @@ private theorem exists_model_of_iso_perfectPoints {X X' : Scheme.{u}} [CompactSp
 /-- **Quotients of a vector bundle on the perfection of a projective scheme.** Let the functor `F`
 be represented by the perfection of a projective scheme `X` over `R` in which `p = 0`, let `M` be a
 vector bundle on `F`, and let `q : π^* M ⟶ N` be the universal quotient of `M` of rank `r`, on
-`π : F' ⟶ F`. Then `F'` is represented by the perfection of a projective scheme `X'` over `R`. Let
-`g : X'^perf ⟶ X^perf` be the morphism given by `π`. There is a line bundle `P` on `X'^perf` which
-corresponds to the determinant `⋀ʳ N` of the universal quotient, and for every ample class `a` on
-`X^perf` the class of `P` becomes ample after multiplication by a positive power of `g^* a`. -/
+`π : F' ⟶ F`. Then `F'` is represented by the perfection of a projective scheme `X'` over `R`, and
+`X'` is smooth over `R` if `X` is. Let `g : X'^perf ⟶ X^perf` be the morphism given by `π`. There is
+a line bundle `P` on `X'^perf` which corresponds to the determinant `⋀ʳ N` of the universal
+quotient, and for every ample class `a` on `X^perf` the class of `P` becomes ample after
+multiplication by a positive power of `g^* a`. -/
 theorem PointModule.IsUniversalQuotient.exists_isProjectiveOver_iso_perfectPoints (R : Type u)
     [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))] [X.IsProjectiveOver R]
     {hX : (p : Γ(X, ⊤)) = 0} {F F' : PerfAlg.{u} p ⥤ Type u} {M : PointModule F} {π : F' ⟶ F}
@@ -196,6 +204,7 @@ theorem PointModule.IsUniversalQuotient.exists_isProjectiveOver_iso_perfectPoint
     ∃ (X' : Scheme.{u}) (_ : X'.Over (Spec (.of R))) (_ : X'.IsProjectiveOver R)
       (hX' : (p : Γ(X', ⊤)) = 0) (e' : F' ≅ perfectPoints p (X'.perfection p hX'))
       (g : X'.perfection p hX' ⟶ X.perfection p hX) (P : InvertibleSheaf (X'.perfection p hX')),
+        (Smooth (X ↘ Spec (.of R)) → Smooth (X' ↘ Spec (.of R))) ∧
         π ≫ e.hom = e'.hom ≫ perfectPointsMap p g ∧
         Nonempty ((PointModule.pullback e'.hom).obj ((pointModuleFunctor p _).obj P.obj) ≅
           (PresheafOfModulesOfCommRing.exteriorPower r).obj N) ∧
@@ -213,8 +222,9 @@ theorem PointModule.IsUniversalQuotient.exists_isProjectiveOver_iso_perfectPoint
     (isCartesian_pointModuleFunctor V.obj) _ hV
   let : (Modules.grassmannian V.obj r).Over (Spec (.of R)) := ⟨f ≫ X ↘ _⟩
   have : f.IsOver (Spec (.of R)) := ⟨rfl⟩
-  exact ⟨_, inferInstance, .of_isRelativelyAmple _ f hf, hX',
-    exists_model_of_iso_perfectPoints hX' (π ≫ e.hom) ε (hε.trans (Category.assoc _ _ _).symm)
-      (Modules.rank_grassmannianUniversalQuotient V.obj r) hf ν⟩
+  obtain ⟨e', g, P, h⟩ := exists_model_of_iso_perfectPoints hX' (π ≫ e.hom) ε
+    (hε.trans (Category.assoc _ _ _).symm) (Modules.rank_grassmannianUniversalQuotient V.obj r) hf ν
+  exact ⟨_, inferInstance, .of_isRelativelyAmple _ f hf, hX', e', g, P,
+    fun _ ↦ inferInstanceAs (Smooth (f ≫ X ↘ _)), h⟩
 
 end TauCeti

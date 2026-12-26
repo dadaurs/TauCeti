@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import TauCeti.Algebra.Module.ProjectiveLattice.Demazure.DeterminantLine
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Demazure.Resolution
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Perfect
@@ -54,10 +55,8 @@ The proof combines two results.
   Remark 8.5); that is not part of the statement here. That the bundles `L` for different `μ` are
   compatible is visible in the first of the two results above, where they are all restrictions of
   one line bundle.
-* Proposition 8.6 says that `D_μ` is the perfection of a smooth projective scheme. Here it is shown
-  to be the perfection of a projective scheme
-  (`TauCeti.AffineGrassmannian.exists_isProjectiveOver_wittDemazureResolution`); smoothness is not
-  part of the statement.
+* Proposition 8.6 says that `D_μ` is the perfection of a smooth projective scheme over `𝔽_p`. This
+  is `TauCeti.AffineGrassmannian.exists_isProjectiveOver_wittDemazureResolution`.
 
 ## Main definitions
 
@@ -67,8 +66,8 @@ The proof combines two results.
 
 * `TauCeti.AffineGrassmannian.exists_isProjectiveOver_schubertWittLatticeSubfunctor`: the
   projectivity of `Gr_{≤μ}`, with the description of the ample line bundle.
-* `TauCeti.AffineGrassmannian.exists_isProjectiveOver_wittDemazureResolution`: the projectivity of
-  the Demazure resolution.
+* `TauCeti.AffineGrassmannian.exists_isProjectiveOver_wittDemazureResolution`: the Demazure
+  resolution is the perfection of a smooth projective scheme.
 
 ## References
 
@@ -261,18 +260,18 @@ theorem exists_isProjectiveOver_schubertWittLatticeSubfunctor (p : ℕ) [Fact p.
   obtain ⟨X, hO, hP, hX, e, L, hL, ⟨θ⟩⟩ := exists_isProjectiveOver_perfection_iso_schubert p μ
   exact ⟨X, hO, hP, hX, e, L, hL, fun _ ↦ detLineEquiv θ, detLineEquiv_restrict θ⟩
 
-/-- **The Demazure resolution is the perfection of a projective scheme** (Bhatt and Scholze,
-Proposition 8.6, without the smoothness of the scheme). For every `μ : Fin n → ℕ`, the functor `D_μ`
-of the lattices `Λ ⊆ W(A)ⁿ` with a Demazure filtration of type `μ` of `W(A)ⁿ ⧸ Λ`, on perfect rings
-`A` with `p = 0`, is represented by the perfection of a projective scheme over `𝔽_p`. -/
+/-- **The Demazure resolution is the perfection of a smooth projective scheme** (Bhatt and Scholze,
+Proposition 8.6). For every `μ : Fin n → ℕ`, the functor `D_μ` of the lattices `Λ ⊆ W(A)ⁿ` with a
+Demazure filtration of type `μ` of `W(A)ⁿ ⧸ Λ`, on perfect rings `A` with `p = 0`, is represented by
+the perfection of a smooth projective scheme over `𝔽_p`. -/
 theorem exists_isProjectiveOver_wittDemazureResolution (p : ℕ) [Fact p.Prime] {n : ℕ}
     (μ : Fin n → ℕ) :
     ∃ (X : Scheme.{u}) (_ : X.Over (Spec (.of (Fp.{u} p)))) (_ : X.IsProjectiveOver (Fp.{u} p))
-      (hX : (p : Γ(X, ⊤)) = 0),
+      (_ : Smooth (X ↘ Spec (.of (Fp.{u} p)))) (hX : (p : Γ(X, ⊤)) = 0),
       Nonempty (ObjectProperty.ιOfLE isPerfectFpAlgebra_le_isReducedFpAlgebra ⋙
         wittDemazureResolution p n μ ≅ perfectPoints p (X.perfection p hX)) := by
-  obtain ⟨X, hO, hP, hX, e, -⟩ := exists_isProjectiveOver_iso_demazureResolution p μ
-  exact ⟨X, hO, hP, hX, ⟨(demazureResolutionIso p n μ).symm ≪≫ e⟩⟩
+  obtain ⟨X, hO, hP, hX, e, _, _, ⟨hs, -⟩, -⟩ := exists_isProjectiveOver_iso_demazureResolution p μ
+  exact ⟨X, hO, hP, hs, hX, ⟨(demazureResolutionIso p n μ).symm ≪≫ e⟩⟩
 
 end
 
