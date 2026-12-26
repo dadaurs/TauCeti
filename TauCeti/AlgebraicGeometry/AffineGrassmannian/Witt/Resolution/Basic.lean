@@ -22,6 +22,13 @@ the resolution maps to the affine Grassmannian by the last lattice `c h`.
 A map `A → A'` acts by base change of lattices. This is strictly functorial, so no comparison of
 iterated base changes enters.
 
+The functor `TauCeti.AffineGrassmannian.wittDemazureResolution` describes the same resolution on
+reduced rings by the lattices `Λ ⊆ W(A)ⁿ` with a Demazure filtration of `W(A)ⁿ ⧸ Λ`. Its restriction
+to perfect rings is isomorphic to the functor of chains, by
+`TauCeti.AffineGrassmannian.demazureResolutionIso` in
+`TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Comparison`. Chains are convenient
+for constructions that change a single lattice or truncate the sequence.
+
 ## Main definitions
 
 * `TauCeti.AffineGrassmannian.demazureResolution p n μ`: the functor of Demazure chains of type `μ`
