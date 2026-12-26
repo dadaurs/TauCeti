@@ -11,7 +11,7 @@ import TauCeti.Algebra.Module.LinearMap.Semilinear.Surjective
 import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.Snoc
 import TauCeti.RingTheory.Perfect.PointModule.Elementwise
 import TauCeti.RingTheory.Perfect.PointModule.Hom
-import TauCeti.RingTheory.Perfect.PointModule.PullbackExteriorPower
+import TauCeti.RingTheory.Perfect.PointModule.ExteriorPower
 
 /-!
 # The Demazure resolution as an iterated Grassmannian bundle

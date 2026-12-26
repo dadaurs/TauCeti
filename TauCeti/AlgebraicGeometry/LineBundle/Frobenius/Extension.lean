@@ -37,6 +37,8 @@ projective line, the function with the values `0` and `1` has no power that exte
 
 ## Main results
 
+* `AlgebraicGeometry.Scheme.Hom.mapTensorPowIso_hom_app_pullbackSections`: the pullback of the
+  `n`-th power of a section is the `n`-th power of its pullback.
 * `AlgebraicGeometry.Scheme.Hom.ExtendsSectionsUpToPowers.comp`: transitivity.
 * `AlgebraicGeometry.Scheme.Hom.ExtendsSectionsUpToPowers.eventually`: `s ^ (p ^ e)` extends for all
   large `e`.
@@ -65,7 +67,7 @@ variable {W X Y Z : Scheme.{u}}
 /-! ### Comparison isomorphisms for tensor powers -/
 
 /-- The comparison `f^* (M^{⊗ n}) ≅ (f^* M)^{⊗ n}` sends `f^* (sⁿ)` to `(f^* s)ⁿ`. -/
-private theorem mapTensorPowIso_hom_app_pullbackSections (f : Y ⟶ X) (M : X.Modules) {U : X.Opens}
+theorem mapTensorPowIso_hom_app_pullbackSections (f : Y ⟶ X) (M : X.Modules) {U : X.Opens}
     (s : Γ(M, U)) (n : ℕ) :
     ((pullback f).mapTensorPowIso M n).hom.app (f ⁻¹ᵁ U)
         (f.pullbackSections _ U (tensorPowSection s n)) =

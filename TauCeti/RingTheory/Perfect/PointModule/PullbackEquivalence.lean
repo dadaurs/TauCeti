@@ -12,10 +12,18 @@ public import TauCeti.RingTheory.Perfect.PointModule.Basic
 
 Let `F` and `G` be functors from perfect rings in which `p = 0` to types. If `η : F ⟶ G` is an
 isomorphism, then the pullback of modules along `η` is an equivalence from the modules on `G` to
-those on `F` (`TauCeti.PointModule.isEquivalence_pullback`), whose inverse is the pullback along the
+those on `F` (`TauCeti.PointModule.pullbackEquivalence`), whose inverse is the pullback along the
 inverse of `η`. An example is the isomorphism of a functor with the functor of points of a perfect
 scheme which represents it. So a statement on categories of modules can be proved for one of
 several descriptions of a functor.
+
+## Main declarations
+
+* `TauCeti.PointModule.pullbackEquivalence`: the equivalence.
+* `TauCeti.PointModule.nonempty_iso_pullback_inv`: `e^* N ≅ M` gives `N ≅ (e⁻¹)^* M` for an
+  isomorphism `e` of functors.
+* `TauCeti.PointModule.bijective_pullback_map_of_comp_eq`: full faithfulness of pullback along a
+  map of functors only depends on the map up to isomorphisms.
 -/
 
 public section
@@ -28,14 +36,24 @@ namespace TauCeti.PointModule
 
 variable {p : ℕ} {F G F' G' : PerfAlg.{u} p ⥤ Type u}
 
-/-- Pullback of modules along an isomorphism of functors is an equivalence of categories. -/
-instance isEquivalence_pullback (η : F ⟶ G) [IsIso η] :
-    (pullback η).IsEquivalence :=
+/-- Pullback of modules along an isomorphism `e : F ≅ G` of functors, as an equivalence of
+categories with inverse the pullback along `e.inv`. -/
+@[expose]
+noncomputable def pullbackEquivalence (e : F ≅ G) : PointModule G ≌ PointModule F :=
   -- Pullback along the identity is the identity functor, by definition.
-  (CategoryTheory.Equivalence.mk (pullback η) (pullback (inv η))
-    (eqToIso (congrArg pullback (IsIso.inv_hom_id η).symm) ≪≫ pullbackComp (inv η) η)
-    ((pullbackComp η (inv η)).symm ≪≫
-      eqToIso (congrArg pullback (IsIso.hom_inv_id η)))).isEquivalence_functor
+  .mk (pullback e.hom) (pullback e.inv)
+    (eqToIso (congrArg pullback e.inv_hom_id.symm) ≪≫ pullbackComp e.inv e.hom)
+    ((pullbackComp e.hom e.inv).symm ≪≫ eqToIso (congrArg pullback e.hom_inv_id))
+
+/-- Pullback of modules along an isomorphism of functors is an equivalence of categories. -/
+instance isEquivalence_pullback (η : F ⟶ G) [IsIso η] : (pullback η).IsEquivalence :=
+  (pullbackEquivalence (asIso η)).isEquivalence_functor
+
+/-- Let `e : F ≅ G`. If the pullback of `N` along `e` is isomorphic to `M`, then `N` is isomorphic
+to the pullback of `M` along the inverse of `e`. -/
+theorem nonempty_iso_pullback_inv (e : F ≅ G) {M : PointModule F} {N : PointModule G}
+    (h : Nonempty ((pullback e.hom).obj N ≅ M)) : Nonempty (N ≅ (pullback e.inv).obj M) :=
+  h.map fun α ↦ (pullbackEquivalence e).unitIso.app N ≪≫ (pullback e.inv).mapIso α
 
 /-- Let `η' : F' ⟶ G'` be a map of functors which agrees with `η : F ⟶ G` up to isomorphisms
 `σ : F' ⟶ F` and `τ : G ⟶ G'`. If every morphism between the pullbacks of `τ^* N` and `τ^* M` along

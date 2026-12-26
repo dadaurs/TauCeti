@@ -85,21 +85,6 @@ private theorem iSup_preimage_affineOpens_eq_top {x : Spec A.obj ⟶ Y} {U : Y.O
     Y.isBasis_affineOpens.exists_subset_of_mem_open (hx (Set.mem_univ z)) U.isOpen
   exact Opens.mem_iSup.mpr ⟨⟨V, hV, hVU⟩, hzV⟩
 
-variable (E) in
-/-- The section of the module of points of `E` whose value at `x` is `x^* s`. -/
-private noncomputable def toPointModuleSections (s : Γ(E, ⊤)) :
-    ((pointModuleFunctor p Y).obj E).sections :=
-  PointModule.mkSection
-    (fun _ (x : Spec _ ⟶ Y) ↦ E.pointModuleValue x (x.pullbackSectionsLE E ⊤ ⊤ le_top s))
-    fun _ _ f _ _ h ↦ E.restrict_pointModuleValue_pullbackSectionsLE f h _ _ s
-
-variable (E) in
-private theorem eval_toPointModuleSections (s : Γ(E, ⊤)) (x : Spec A.obj ⟶ Y) :
-    PointModule.eval (toPointModuleSections (p := p) E s) x =
-      E.pointModuleValue x (x.pullbackSectionsLE E ⊤ ⊤ le_top s) := by
-  rw [toPointModuleSections]
-  exact PointModule.eval_mkSection (F := perfectPoints p Y) _ _ x
-
 variable [Fact p.Prime]
 
 /-- **The values of the module of points are separated for the Zariski topology.** Two elements of
@@ -203,12 +188,15 @@ theorem eq_of_forall_pointModuleValue_pullbackSectionsLE_eq [Y.IsPerfect p] {U :
 
 variable (E) in
 private theorem bijective_toPointModuleSections [Y.IsPerfect p] :
-    Function.Bijective (toPointModuleSections (p := p) E) :=
-  Function.bijective_iff_existsUnique _ |>.mpr fun σ ↦
+    Function.Bijective (E.toPointModuleSections (p := p)) := by
+  have h (s : Γ(E, ⊤)) {A : PerfAlg.{u} p} (x : Spec A.obj ⟶ Y) :
+      PointModule.eval (E.toPointModuleSections s) x =
+        E.pointModuleValue x (x.pullbackSectionsLE E ⊤ ⊤ le_top s) :=
+    (E.eval_toPointModuleSections s x).trans (congrArg _ (x.pullbackSectionsLE_top E s).symm)
+  exact Function.bijective_iff_existsUnique _ |>.mpr fun σ ↦
     (existsUnique_congr fun s ↦
-      ⟨fun h ↦ PointModule.sections_ext fun A x ↦
-        (eval_toPointModuleSections E s x).trans (h A x le_top),
-      fun h _ x _ ↦ (eval_toPointModuleSections E s x).symm.trans (h ▸ rfl)⟩).mp
+      ⟨fun hs ↦ PointModule.sections_ext fun A x ↦ (h s x).trans (hs A x le_top),
+      fun hs _ x _ ↦ (h s x).symm.trans (hs ▸ rfl)⟩).mp
     (existsUnique_pointModuleValue_pullbackSectionsLE_eq (U := ⊤)
       (a := fun _ x _ ↦ PointModule.eval σ x)
       fun _ _ f _ _ _ _ h ↦ PointModule.restrict_eval σ f h)
@@ -235,7 +223,7 @@ pullback `x^* s`. -/
 theorem eval_pointModuleSectionsEquiv_symm (s : Γ(E, ⊤)) (x : Spec A.obj ⟶ Y) :
     PointModule.eval ((E.pointModuleSectionsEquiv (p := p)).symm s) x =
       E.pointModuleValue x (x.pullbackSections E ⊤ s) :=
-  (eval_toPointModuleSections E s x).trans (congrArg _ (x.pullbackSectionsLE_top E s))
+  E.eval_toPointModuleSections s x
 
 /-- The pullback along `x` of the global section given by a section `σ` of the module of points is
 the value of `σ` at `x`. -/

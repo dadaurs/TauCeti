@@ -8,8 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.VectorBundle.Limit.Object
+import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.ModulesPullHom
 import TauCeti.CategoryTheory.Sites.Descent.DescentData
-import TauCeti.CategoryTheory.Sites.Descent.IsPrestack
 
 /-!
 # Finite locally free sheaves on the perfection
@@ -97,60 +97,14 @@ open Pseudofunctor.LocallyDiscreteOpToCat
 /-! ### Restriction of isomorphisms between pullbacks
 
 The restriction `modulesPullHom` of morphisms between pullbacks of modules is Mathlib's `pullHom`
-for the pullback pseudofunctor of modules. The lemmas below are the general properties of
-`pullHom` (transitivity, compatibility with composition and identities, independence of the
-morphism restricted along), read for `modulesPullHom`. -/
+for the pullback pseudofunctor of modules. -/
 
 section
 
-variable {X₁ X₂ X₃ Y Y' : Scheme.{u}} {M₁ : X₁.Modules} {M₂ : X₂.Modules} {M₃ : X₃.Modules}
-  {f₁ : Y ⟶ X₁} {f₂ : Y ⟶ X₂} {f₃ : Y ⟶ X₃}
+variable {X₁ X₂ Y Y' : Scheme.{u}} {M₁ : X₁.Modules} {M₂ : X₂.Modules} {f₁ : Y ⟶ X₁} {f₂ : Y ⟶ X₂}
 
-private lemma modulesPullHom_comp
-    (φ : (Scheme.Modules.pullback f₁).obj M₁ ⟶ (Scheme.Modules.pullback f₂).obj M₂)
-    (ψ : (Scheme.Modules.pullback f₂).obj M₂ ⟶ (Scheme.Modules.pullback f₃).obj M₃)
-    (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (gf₃ : Y' ⟶ X₃) (hgf₁ : g ≫ f₁ = gf₁)
-    (hgf₂ : g ≫ f₂ = gf₂) (hgf₃ : g ≫ f₃ = gf₃) :
-    modulesPullHom (φ ≫ ψ) g gf₁ gf₃ hgf₁ hgf₃ =
-      modulesPullHom φ g gf₁ gf₂ hgf₁ hgf₂ ≫ modulesPullHom ψ g gf₂ gf₃ hgf₂ hgf₃ := by
-  simp only [modulesPullHom_eq_pullHom]
-  exact Pseudofunctor.pullHom_comp (F := modulesPseudofunctor) (M₁ := M₁) (M₂ := M₂) (M₃ := M₃)
-    (f₁ := f₁) (f₂ := f₂) (f₃ := f₃) φ ψ g gf₁ gf₂ gf₃ hgf₁ hgf₂ hgf₃
-
-private lemma modulesPullHom_id (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (hgf₁ : g ≫ f₁ = gf₁) :
-    modulesPullHom (𝟙 ((Scheme.Modules.pullback f₁).obj M₁)) g gf₁ gf₁ hgf₁ hgf₁ = 𝟙 _ := by
-  rw [modulesPullHom_eq_pullHom]
-  exact Pseudofunctor.pullHom_id_self (F := modulesPseudofunctor) (M := M₁) f₁ g gf₁ hgf₁
-
-private lemma modulesPullHom_map {N₁ : X₁.Modules} (a : M₁ ⟶ N₁) (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁)
-    (hgf₁ : g ≫ f₁ = gf₁) :
-    modulesPullHom ((Scheme.Modules.pullback f₁).map a) g gf₁ gf₁ hgf₁ hgf₁ =
-      (Scheme.Modules.pullback gf₁).map a := by
-  rw [modulesPullHom_eq_pullHom]
-  exact Pseudofunctor.pullHom_map (F := modulesPseudofunctor) a f₁ g gf₁ hgf₁
-
-private lemma modulesPullHom_modulesPullHom {Y'' : Scheme.{u}}
-    (φ : (Scheme.Modules.pullback f₁).obj M₁ ⟶ (Scheme.Modules.pullback f₂).obj M₂)
-    (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (g' : Y'' ⟶ Y') (g'f₁ : Y'' ⟶ X₁)
-    (g'f₂ : Y'' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁) (hgf₂ : g ≫ f₂ = gf₂) (hg'f₁ : g' ≫ gf₁ = g'f₁)
-    (hg'f₂ : g' ≫ gf₂ = g'f₂) :
-    modulesPullHom (modulesPullHom φ g gf₁ gf₂ hgf₁ hgf₂) g' g'f₁ g'f₂ hg'f₁ hg'f₂ =
-      modulesPullHom φ (g' ≫ g) g'f₁ g'f₂ (by rw [Category.assoc, hgf₁, hg'f₁])
-        (by rw [Category.assoc, hgf₂, hg'f₂]) := by
-  rw [modulesPullHom_eq_pullHom, modulesPullHom_eq_pullHom, modulesPullHom_eq_pullHom]
-  exact pullHom_pullHom (F := modulesPseudofunctor) (M₁ := M₁) (M₂ := M₂) (f₁ := f₁) (f₂ := f₂)
-    φ g gf₁ gf₂ g' g'f₁ g'f₂ hgf₁ hgf₂ hg'f₁ hg'f₂
-
-private lemma modulesPullHom_congr
-    (φ : (Scheme.Modules.pullback f₁).obj M₁ ⟶ (Scheme.Modules.pullback f₂).obj M₂)
-    {g g' : Y' ⟶ Y} (h : g = g') (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁)
-    (hgf₂ : g ≫ f₂ = gf₂) (hgf₁' : g' ≫ f₁ = gf₁) (hgf₂' : g' ≫ f₂ = gf₂) :
-    modulesPullHom φ g gf₁ gf₂ hgf₁ hgf₂ = modulesPullHom φ g' gf₁ gf₂ hgf₁' hgf₂' := by
-  simp only [modulesPullHom_eq_pullHom]
-  exact pullHom_congr (F := modulesPseudofunctor) (M₁ := M₁) (M₂ := M₂) (f₁ := f₁) (f₂ := f₂)
-    φ h gf₁ gf₂ hgf₁ hgf₂
-
-private lemma modulesPullHom_eq_iff
+/-- Restrictions of two morphisms along `g` agree exactly when their pullbacks along `g` do. -/
+private lemma modulesPullHom_eq_modulesPullHom_iff
     (φ ψ : (Scheme.Modules.pullback f₁).obj M₁ ⟶ (Scheme.Modules.pullback f₂).obj M₂)
     (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁) (hgf₂ : g ≫ f₂ = gf₂) :
     modulesPullHom φ g gf₁ gf₂ hgf₁ hgf₂ = modulesPullHom ψ g gf₁ gf₂ hgf₁ hgf₂ ↔
@@ -166,9 +120,9 @@ private lemma modulesPullHom_eq_of_comp_eq {Y'' : Scheme.{u}}
     (kf₂ : Y'' ⟶ X₂) (hkf₁ : k ≫ f₁ = kf₁) (hkf₂ : k ≫ f₂ = kf₂)
     (h : modulesPullHom φ g gf₁ gf₂ hgf₁ hgf₂ = modulesPullHom ψ g gf₁ gf₂ hgf₁ hgf₂) :
     modulesPullHom φ k kf₁ kf₂ hkf₁ hkf₂ = modulesPullHom ψ k kf₁ kf₂ hkf₁ hkf₂ :=
-  (modulesPullHom_eq_iff φ ψ k kf₁ kf₂ hkf₁ hkf₂).2
+  (modulesPullHom_eq_modulesPullHom_iff φ ψ k kf₁ kf₂ hkf₁ hkf₂).2
     (map_eq_map_of_comp (F := modulesPseudofunctor) φ ψ g g' k hk
-      ((modulesPullHom_eq_iff φ ψ g gf₁ gf₂ hgf₁ hgf₂).1 h))
+      ((modulesPullHom_eq_modulesPullHom_iff φ ψ g gf₁ gf₂ hgf₁ hgf₂).1 h))
 
 /-- For morphisms between two pullbacks along the same morphism `f₁`, the restriction
 `modulesPullHom φ g gf₁ gf₁` is `g^* φ` conjugated by the composite of the composition isomorphism
@@ -192,8 +146,8 @@ noncomputable def modulesPullIso
     (Scheme.Modules.pullback gf₁).obj M₁ ≅ (Scheme.Modules.pullback gf₂).obj M₂ where
   hom := modulesPullHom φ.hom g gf₁ gf₂ hgf₁ hgf₂
   inv := modulesPullHom φ.inv g gf₂ gf₁ hgf₂ hgf₁
-  hom_inv_id := by rw [← modulesPullHom_comp, φ.hom_inv_id, modulesPullHom_id]
-  inv_hom_id := by rw [← modulesPullHom_comp, φ.inv_hom_id, modulesPullHom_id]
+  hom_inv_id := by rw [← modulesPullHom_comp, φ.hom_inv_id, modulesPullHom_id_self]
+  inv_hom_id := by rw [← modulesPullHom_comp, φ.inv_hom_id, modulesPullHom_id_self]
 
 /-- The morphism underlying the restriction of an isomorphism is the restriction of its
 morphism. -/
@@ -367,8 +321,8 @@ theorem exists_modulesPullHom_eq_of_modulesPullHom_eq {i j : I} (f : j ⟶ i)
   obtain ⟨k, g, hg⟩ := hc.exists_pullback_map_eq_of_finiteLocallyFree_of_pullback_map_eq
     (E := ⟨(PB (D.map f)).obj E.obj, isFiniteLocallyFree_pullback (D.map f) E.property⟩)
     (F := ⟨(PB (D.map f)).obj F.obj, isFiniteLocallyFree_pullback (D.map f) F.property⟩)
-    (a := b) (b := b') ((modulesPullHom_eq_iff _ _ _ _ _ _ _).1 h)
-  exact ⟨k, g, (modulesPullHom_eq_iff _ _ _ _ _ _ _).2 hg⟩
+    (a := b) (b := b') ((modulesPullHom_eq_modulesPullHom_iff _ _ _ _ _ _ _).1 h)
+  exact ⟨k, g, (modulesPullHom_eq_modulesPullHom_iff _ _ _ _ _ _ _).2 hg⟩
 
 include hc in
 /-- **Isomorphisms over a limit descend to a stage.** An isomorphism between the pullbacks to a
@@ -392,21 +346,21 @@ theorem exists_modulesPullIso_eq_of_finiteLocallyFree [∀ i, QuasiSeparatedSpac
     modulesPullHom b₂ (D.map u₂) _ _ w₂ w₂
   have hB₁ : modulesPullHom B₁ (c.π.app j) (c.π.app i) (c.π.app i) (c.w (u₁ ≫ f₁))
       (c.w (u₁ ≫ f₁)) = a.hom :=
-    (modulesPullHom_modulesPullHom b₁ _ _ _ _ _ _ _ _ _ _).trans
-      ((modulesPullHom_congr b₁ (c.w u₁) _ _ _ _ (c.w f₁) (c.w f₁)).trans h₁)
+    (modulesPullHom_modulesPullHom b₁ _ _ _ _ _ _).trans
+      ((modulesPullHom_congr b₁ (c.w u₁) _ _).trans h₁)
   have hB₂ : modulesPullHom B₂ (c.π.app j) (c.π.app i) (c.π.app i) (c.w (u₁ ≫ f₁))
       (c.w (u₁ ≫ f₁)) = a.inv :=
-    (modulesPullHom_modulesPullHom b₂ _ _ _ _ _ _ _ _ _ _).trans
-      ((modulesPullHom_congr b₂ (c.w u₂) _ _ _ _ (c.w f₂) (c.w f₂)).trans h₂)
+    (modulesPullHom_modulesPullHom b₂ _ _ _ _ _ _).trans
+      ((modulesPullHom_congr b₂ (c.w u₂) _ _).trans h₂)
   -- The two composites are the identity over the limit, hence at later stages.
   obtain ⟨k₁, g₁, hk₁⟩ := hc.exists_modulesPullHom_eq_of_modulesPullHom_eq (u₁ ≫ f₁)
     (b := B₁ ≫ B₂) (b' := 𝟙 _) (by
-      rw [modulesPullHom_comp _ _ _ _ (c.π.app i) _ _ (c.w (u₁ ≫ f₁)), hB₁, hB₂,
-        modulesPullHom_id, a.hom_inv_id])
+      rw [modulesPullHom_comp _ _ _ _ (c.w (u₁ ≫ f₁)), hB₁, hB₂,
+        modulesPullHom_id_self, a.hom_inv_id])
   obtain ⟨k₂, g₂, hk₂⟩ := hc.exists_modulesPullHom_eq_of_modulesPullHom_eq (u₁ ≫ f₁)
     (b := B₂ ≫ B₁) (b' := 𝟙 _) (by
-      rw [modulesPullHom_comp _ _ _ _ (c.π.app i) _ _ (c.w (u₁ ≫ f₁)), hB₁, hB₂,
-        modulesPullHom_id, a.inv_hom_id])
+      rw [modulesPullHom_comp _ _ _ _ (c.w (u₁ ≫ f₁)), hB₁, hB₂,
+        modulesPullHom_id_self, a.inv_hom_id])
   obtain ⟨k, v₁, v₂, hv⟩ := IsCofiltered.cospan g₁ g₂
   have w : D.map (v₁ ≫ g₁) ≫ D.map (u₁ ≫ f₁) = D.map ((v₁ ≫ g₁) ≫ u₁ ≫ f₁) :=
     (D.map_comp _ _).symm
@@ -414,11 +368,11 @@ theorem exists_modulesPullIso_eq_of_finiteLocallyFree [∀ i, QuasiSeparatedSpac
     ⟨modulesPullHom B₁ (D.map (v₁ ≫ g₁)) _ _ w w, modulesPullHom B₂ (D.map (v₁ ≫ g₁)) _ _ w w,
       ?_, ?_⟩, Iso.ext ?_⟩
   · rw [← modulesPullHom_comp, modulesPullHom_eq_of_comp_eq _ _ (D.map g₁) (D.map v₁)
-      (D.map (v₁ ≫ g₁)) (D.map_comp v₁ g₁).symm _ _ w w hk₁, modulesPullHom_id]
+      (D.map (v₁ ≫ g₁)) (D.map_comp v₁ g₁).symm _ _ w w hk₁, modulesPullHom_id_self]
   · rw [← modulesPullHom_comp, modulesPullHom_eq_of_comp_eq _ _ (D.map g₂) (D.map v₂)
-      (D.map (v₁ ≫ g₁)) (by rw [hv, D.map_comp]) _ _ w w hk₂, modulesPullHom_id]
-  · exact (modulesPullHom_modulesPullHom B₁ _ _ _ _ _ _ _ _ _ _).trans
-      ((modulesPullHom_congr B₁ (c.w (v₁ ≫ g₁)) _ _ _ _ (c.w (u₁ ≫ f₁)) (c.w (u₁ ≫ f₁))).trans
+      (D.map (v₁ ≫ g₁)) (by rw [hv, D.map_comp]) _ _ w w hk₂, modulesPullHom_id_self]
+  · exact (modulesPullHom_modulesPullHom B₁ _ _ _ _ _ _).trans
+      ((modulesPullHom_congr B₁ (c.w (v₁ ≫ g₁)) _ _).trans
         hB₁)
 
 include hc in
@@ -433,10 +387,10 @@ theorem exists_isIso_pullback_map_of_finiteLocallyFree [∀ i, QuasiSeparatedSpa
   have h : modulesPullHom b.hom (c.π.app j) (c.π.app i) (c.π.app i) (c.w f) (c.w f) =
       modulesPullHom ((PB (D.map f)).map a) (c.π.app j) (c.π.app i) (c.π.app i) (c.w f)
         (c.w f) :=
-    (congrArg Iso.hom hb).trans (modulesPullHom_map a _ _ (c.w f)).symm
+    (congrArg Iso.hom hb).trans (modulesPullHom_map a _ (c.w f)).symm
   obtain ⟨k, g, hk⟩ := hc.exists_modulesPullHom_eq_of_modulesPullHom_eq f h
   refine ⟨k, g ≫ f, ?_⟩
-  rw [← modulesPullHom_map a (D.map g) (D.map (g ≫ f)) (D.map_comp g f).symm, ← hk]
+  rw [← modulesPullHom_map a (D.map g) (D.map_comp g f).symm, ← hk]
   exact (modulesPullIso b (D.map g) _ _ (D.map_comp g f).symm (D.map_comp g f).symm).isIso_hom
 
 end CategoryTheory.Limits.IsLimit
@@ -496,8 +450,8 @@ theorem modulesPullHom_fromPerfectionStage_modulesPullHom_iterateFrobenius (n m 
   have h : X.fromPerfectionStage p hX (n + (k + m)) ≫ X.iterateFrobenius p hX k =
       X.fromPerfectionStage p hX (n + m) := by
     rw [show n + (k + m) = n + m + k by omega, fromPerfectionStage_comp_iterateFrobenius]
-  exact (modulesPullHom_modulesPullHom b _ _ _ _ _ _ _ _ _ _).trans
-    (modulesPullHom_congr b h _ _ _ _ _ _)
+  exact (modulesPullHom_modulesPullHom b _ _ _ _ _ _).trans
+    (modulesPullHom_congr b h _ _)
 
 variable [CompactSpace X]
 
@@ -590,8 +544,9 @@ theorem exists_modulesPullHom_iterateFrobenius_eq (n k : ℕ) {E F : FiniteLocal
     (E := ⟨(PB (X.iterateFrobenius p hX k)).obj E.obj,
       isFiniteLocallyFree_pullback _ E.property⟩)
     (F := ⟨(PB (X.iterateFrobenius p hX k)).obj F.obj,
-      isFiniteLocallyFree_pullback _ F.property⟩) ((modulesPullHom_eq_iff _ _ _ _ _ _ _).1 h)
-  exact ⟨m, (modulesPullHom_eq_iff _ _ _ _ _ _ _).2 hm⟩
+      isFiniteLocallyFree_pullback _ F.property⟩)
+    ((modulesPullHom_eq_modulesPullHom_iff _ _ _ _ _ _ _).1 h)
+  exact ⟨m, (modulesPullHom_eq_modulesPullHom_iff _ _ _ _ _ _ _).2 hm⟩
 
 end AlgebraicGeometry.Scheme
 

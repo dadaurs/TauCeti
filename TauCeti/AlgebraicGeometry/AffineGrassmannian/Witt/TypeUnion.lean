@@ -45,6 +45,8 @@ are jointly injective, for instance on v-covering families.
 * `TauCeti.AffineGrassmannian.WittLattice n A`: the lattices in `W(A)[1/p]ⁿ`.
 * `TauCeti.AffineGrassmannian.perfectSchubertFunctor p n μ`: the bound `Gr_{≤μ}` on perfect rings.
 * `TauCeti.AffineGrassmannian.wittTypeSubfunctor p n S`: the union `Gr_S`.
+* `TauCeti.AffineGrassmannian.perfectSchubertIso p μ`: the identification of `Gr_{≤μ}` with the
+  union `Gr_{{μ}}`.
 * `TauCeti.AffineGrassmannian.lowerTypes S`: the antitone families majorized by a member of `S`.
 
 ## Main results
@@ -57,9 +59,15 @@ are jointly injective, for instance on v-covering families.
   `Gr_S` is the Schubert bound `Gr_{≤μ}`.
 * `TauCeti.AffineGrassmannian.mem_wittTypeSubfunctor_iff_exists_hasQuotientTypeLE`: the points of
   `Gr_S` over a perfect field.
+* `TauCeti.AffineGrassmannian.eq_iff_forall_isField`,
+  `TauCeti.AffineGrassmannian.mem_wittTypeSubfunctor_iff_forall_isField`: equality of lattices and
+  membership in `Gr_S` are tested at perfect fields. Here a perfect field is an object `K` of
+  `TauCeti.PerfAlg p` with `IsField K.obj`.
 * `TauCeti.AffineGrassmannian.finite_lowerTypes`,
   `TauCeti.AffineGrassmannian.wittTypeSubfunctor_lowerTypes`: `lowerTypes S` is finite if `S` is,
   and defines the same functor.
+* `TauCeti.AffineGrassmannian.exists_finite_forall_mem_of_hasQuotientTypeLE`: the types which bound
+  a given lattice at the perfect fields over `A` lie in a finite set.
 * `TauCeti.AffineGrassmannian.exists_ideal_map_mem_wittTypeSubfunctor_iff`: `Gr_S` is closed.
 * `TauCeti.AffineGrassmannian.mem_wittTypeSubfunctor_of_injective`,
   `TauCeti.AffineGrassmannian.mem_wittTypeSubfunctor_of_isVCover`: descent of membership in `Gr_S`.
@@ -149,6 +157,24 @@ abbrev WittLattice (n : ℕ) (A : PerfAlg.{u} p) : Type u :=
   ProjectiveLattice (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj))
     (Fin n → Localization.Away (p : 𝕎 A.obj))
 
+/-- Base change of lattices along a map of perfect rings preserves the standard lattice. -/
+theorem perfectWittLatticeFunctor_map_standard {A B : PerfAlg.{u} p} (f : A ⟶ B) :
+    (perfectWittLatticeFunctor p n).map f
+      (standard (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj)) (Fin n)) = standard _ _ _ :=
+  (perfectWittLatticeFunctor_map_apply f _).trans (awayNatCastBaseChange_standard _)
+
+/-- Two lattices are equal exactly when their base changes to every perfect field are. -/
+theorem eq_iff_forall_isField {A : PerfAlg.{u} p} {Λ Λ' : WittLattice n A} :
+    Λ = Λ' ↔ ∀ (K : PerfAlg.{u} p) (_ : IsField K.obj) (f : A ⟶ K),
+      (perfectWittLatticeFunctor p n).map f Λ = (perfectWittLatticeFunctor p n).map f Λ' := by
+  refine ⟨fun h _ _ _ ↦ h ▸ rfl, fun h ↦ ?_⟩
+  have key ⦃K : Type u⦄ [Field K] [CharP K p] [PerfectRing K p] (φ : A.obj →+* K) :
+      Λ.awayNatCastBaseChange (WittVector.map φ) = Λ'.awayNatCastBaseChange (WittVector.map φ) :=
+    h (.ofField p K) (Field.toIsField K) (ObjectProperty.homMk (CommRingCat.ofHom φ))
+  exact le_antisymm
+    ((le_iff_forall_perfectField A.natCast_eq_zero).mpr fun _ _ _ _ φ ↦ (key φ).le)
+    ((le_iff_forall_perfectField A.natCast_eq_zero).mpr fun _ _ _ _ φ ↦ (key φ).ge)
+
 variable (p n) in
 /-- The Schubert bound `Gr_{≤μ}` as a functor on perfect rings, the restriction of
 `TauCeti.AffineGrassmannian.schubertWittLatticeSubfunctor`. -/
@@ -198,6 +224,42 @@ theorem mem_wittTypeSubfunctor_iff_exists_hasQuotientTypeLE {K : Type u} [Field 
     ⟨μ, hμ, (hasQuotientTypeLE_awayNatCastBaseChange_map_iff φ μ Λ).mpr h⟩⟩
   obtain ⟨μ, hμ, h⟩ := h (RingHom.id K)
   exact ⟨μ, hμ, (hasQuotientTypeLE_awayNatCastBaseChange_map_iff (RingHom.id K) μ Λ).mp h⟩
+
+/-- The Schubert bound `Gr_{≤μ}` on perfect rings is the union `Gr_S` for `S = {μ}`. -/
+noncomputable def perfectSchubertIso (p : ℕ) [Fact p.Prime] {n : ℕ} (μ : Fin n → ℕ) :
+    perfectSchubertFunctor.{u} p n μ ≅ (wittTypeSubfunctor p n {μ}).toFunctor :=
+  NatIso.ofComponents fun _ ↦
+    (Equiv.subtypeEquivRight fun _ ↦ mem_wittTypeSubfunctor_singleton_iff.symm).toIso
+
+/-- `TauCeti.AffineGrassmannian.perfectSchubertIso` does not change the lattice. -/
+@[simp]
+theorem coe_perfectSchubertIso_hom_app (μ : Fin n → ℕ) (Λ : (perfectSchubertFunctor p n μ).obj A) :
+    dsimp% ((perfectSchubertIso p μ).hom.app A Λ).val = Λ.val :=
+  (rfl)
+
+/-- The inverse of `TauCeti.AffineGrassmannian.perfectSchubertIso` does not change the lattice. -/
+@[simp]
+theorem coe_perfectSchubertIso_inv_app (μ : Fin n → ℕ)
+    (Λ : (wittTypeSubfunctor p n {μ}).toFunctor.obj A) :
+    dsimp% ((perfectSchubertIso p μ).inv.app A Λ).val = Λ.val :=
+  (rfl)
+
+/-- Two different points of `Gr_S` have different images over some perfect field. -/
+theorem exists_isField_map_ne {Λ Λ' : (wittTypeSubfunctor p n S).toFunctor.obj A} (h : Λ ≠ Λ') :
+    ∃ (K : PerfAlg.{u} p) (_ : IsField K.obj) (f : A ⟶ K),
+      (wittTypeSubfunctor p n S).toFunctor.map f Λ ≠
+        (wittTypeSubfunctor p n S).toFunctor.map f Λ' := by
+  by_contra! H
+  exact h (Subtype.ext (eq_iff_forall_isField.mpr fun K hK f ↦ congrArg Subtype.val (H K hK f)))
+
+/-- A lattice lies in `Gr_S` exactly when its base change to every perfect field does. -/
+theorem mem_wittTypeSubfunctor_iff_forall_isField :
+    Λ ∈ (wittTypeSubfunctor p n S).obj A ↔ ∀ (K : PerfAlg.{u} p) (_ : IsField K.obj) (f : A ⟶ K),
+      (perfectWittLatticeFunctor p n).map f Λ ∈ (wittTypeSubfunctor p n S).obj K := by
+  refine ⟨fun h _ _ f ↦ (wittTypeSubfunctor p n S).map f h, fun h ↦
+    mem_wittTypeSubfunctor.mpr fun K _ _ _ φ ↦ ?_⟩
+  exact (mem_wittTypeSubfunctor_iff_exists_hasQuotientTypeLE (PerfAlg.ofField p K).property).mp
+    (h (.ofField p K) (Field.toIsField K) (ObjectProperty.homMk (CommRingCat.ofHom φ)))
 
 /-! ### Comparison of the unions -/
 
@@ -262,15 +324,18 @@ private theorem exists_ideal_hasQuotientTypeLE_iff
     (ObjectProperty.homMk (CommRingCat.ofHom φ))
   rwa [mem_schubertWittLatticeSubfunctor_iff_hasQuotientTypeLE] at this
 
-/-- The totals of the types which bound a given lattice at some perfect field over `A` are bounded:
-if `p ^ m W(A)ⁿ ⊆ Λ`, they are at most `n m`. -/
-private theorem exists_forall_sum_le_of_hasQuotientTypeLE (Λ : WittLattice n A) :
-    ∃ N : ℕ, ∀ ⦃K : Type u⦄ [Field K] [CharP K p] [PerfectRing K p] (φ : A.obj →+* K)
-      (μ : Fin n → ℕ), (Λ.awayNatCastBaseChange (WittVector.map φ)).HasQuotientTypeLE μ →
-        ∑ i, μ i ≤ N := by
+/-- **A lattice has finitely many types.** The families which bound the type of a given lattice at
+some perfect field over `A` lie in a finite set: if `p ^ m W(A)ⁿ ⊆ Λ`, their totals are at most
+`n m`. -/
+theorem exists_finite_forall_mem_of_hasQuotientTypeLE (Λ : WittLattice n A) :
+    ∃ T : Set (Fin n → ℕ), T.Finite ∧ ∀ ⦃K : Type u⦄ [Field K] [CharP K p] [PerfectRing K p]
+      (φ : A.obj →+* K) (μ : Fin n → ℕ),
+        (Λ.awayNatCastBaseChange (WittVector.map φ)).HasQuotientTypeLE μ → μ ∈ T := by
   obtain ⟨_, ⟨m, rfl⟩, hm⟩ := exists_smul_mem (Submonoid.powers (p : 𝕎 A.obj))
     (standard (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj)) (Fin n)) Λ
-  refine ⟨∑ _ : Fin n, m, fun K _ _ _ φ μ h ↦ ?_⟩
+  refine ⟨{μ | ∑ i, μ i ≤ ∑ _ : Fin n, m}, (Set.Finite.pi' fun _ ↦ Set.finite_Iic _).subset
+    fun μ h i ↦ (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)).trans h,
+      fun K _ _ _ φ μ h ↦ ?_⟩
   have hmK := awayNatCastBaseChange_mono (WittVector.map φ)
     ((diagonal_const_natCast_le_iff m
       (IsLocalization.Away.algebraMap_isUnit (p : 𝕎 A.obj))).mpr hm)
@@ -289,14 +354,12 @@ theorem exists_ideal_map_mem_wittTypeSubfunctor_iff (S : Set (Fin n → ℕ)) (�
     ∃ I : Ideal A.obj, ∀ {B : PerfAlg.{u} p} (f : A ⟶ B),
       (perfectWittLatticeFunctor p n).map f Λ ∈ (wittTypeSubfunctor p n S).obj B ↔
         I ≤ RingHom.ker f.hom.hom := by
-  -- Only the finitely many members of `S` with total at most `N` matter for `Λ`. Take the product
-  -- of the ideals `J μ` cutting out their loci.
-  obtain ⟨N, hN⟩ := exists_forall_sum_le_of_hasQuotientTypeLE Λ
+  -- Only the members of `S` in a finite set `T` matter for `Λ`. Take the product of the ideals
+  -- `J μ` cutting out their loci.
+  obtain ⟨T, hT, hTΛ⟩ := exists_finite_forall_mem_of_hasQuotientTypeLE Λ
   choose J hJ using fun μ ↦ exists_ideal_hasQuotientTypeLE_iff
     (A := ⟨A.obj, isPerfectFpAlgebra_le_isReducedFpAlgebra _ A.property⟩) μ Λ
-  have hT : {μ ∈ S | ∑ i, μ i ≤ N}.Finite :=
-    (Set.Finite.pi' fun _ ↦ Set.finite_Iic N).subset fun μ h i ↦
-      (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)).trans h.2
+  replace hT : (S ∩ T).Finite := hT.subset Set.inter_subset_right
   refine ⟨∏ μ ∈ hT.toFinset, J μ, fun {B} f ↦ ?_⟩
   -- The criterion at a perfect field, whose kernel is a prime ideal.
   have key {K : Type u} [Field K] [CharP K p] [PerfectRing K p] (φ : B.obj →+* K) :
@@ -305,8 +368,8 @@ theorem exists_ideal_map_mem_wittTypeSubfunctor_iff (S : Set (Fin n → ℕ)) (�
           ∏ μ ∈ hT.toFinset, J μ ≤ RingHom.ker (φ.comp f.hom.hom) := by
     rw [perfectWittLatticeFunctor_map_apply, ← awayNatCastBaseChange_comp, ← WittVector.map_comp,
       (RingHom.ker_isPrime _).prod_le]
-    simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
-    exact ⟨fun ⟨μ, hμ, h⟩ ↦ ⟨μ, ⟨hμ, hN _ μ h⟩, (hJ μ _).mp h⟩,
+    simp only [Set.Finite.mem_toFinset, Set.mem_inter_iff]
+    exact ⟨fun ⟨μ, hμ, h⟩ ↦ ⟨μ, ⟨hμ, hTΛ _ μ h⟩, (hJ μ _).mp h⟩,
       fun ⟨μ, hμ, h⟩ ↦ ⟨μ, hμ.1, (hJ μ _).mpr h⟩⟩
   refine ⟨fun h a ha ↦ eq_zero_of_forall_map_perfectField_eq_zero p B.natCast_eq_zero
     fun K _ _ _ φ ↦ (key φ).mp (mem_wittTypeSubfunctor.mp h φ) ha,

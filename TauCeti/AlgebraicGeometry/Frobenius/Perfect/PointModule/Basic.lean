@@ -5,9 +5,12 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.Points
 public import TauCeti.AlgebraicGeometry.Sites.Big.Module
 public import TauCeti.RingTheory.Perfect.PointModule.Basic
+
+import TauCeti.CategoryTheory.Thin
 
 /-!
 # The module on the functor of points of a scheme given by a sheaf of modules
@@ -31,12 +34,15 @@ descriptions are all that is needed to compute with `TauCeti.pointModuleFunctor`
 * `TauCeti.pointModuleFunctor p Y`: the functor from `𝒪_Y`-modules to modules on
   `TauCeti.perfectPoints p Y`.
 * `AlgebraicGeometry.Scheme.Modules.pointModuleValue E x`: the identification of
-  `Γ(Spec A, x^* E)` with the value at `x`.
+  `Γ(Spec A, x^* E)` with the value at `x`. It is `A`-linear
+  (`AlgebraicGeometry.Scheme.Modules.pointModuleValueLinearEquiv`).
 * `AlgebraicGeometry.Scheme.Modules.restrict_pointModuleValue`,
   `AlgebraicGeometry.Scheme.Modules.Hom.appAt_pointModuleFunctor_map`: the transition maps are the
   restriction maps of the big site, and `φ : E ⟶ E'` acts through `x^* φ`.
 * `AlgebraicGeometry.Scheme.Modules.restrict_pointModuleValue_pullbackSectionsLE`: the transition
   maps carry pullbacks of local sections of `E` to pullbacks.
+* `AlgebraicGeometry.Scheme.Modules.toPointModuleSections`: the section of the module of points
+  given by a global section of `E`.
 
 ## References
 
@@ -101,6 +107,22 @@ theorem pointModuleValue_smul (x : Spec A.obj ⟶ Y) (r : Γ(Spec A.obj, ⊤))
   exact congrArg (fun r ↦ E.pointModuleValue x (r • a))
     (Iso.hom_inv_id_apply (Scheme.ΓSpecIso A.obj) r).symm
 
+/-- The identification of `Γ(Spec A, x^* E)` with the value at `x` as a linear equivalence, for the
+structure of an `A`-module on the sections of a sheaf of modules on `Spec A`. -/
+@[expose]
+noncomputable def pointModuleValueLinearEquiv (x : Spec A.obj ⟶ Y) :
+    Γ((Scheme.Modules.pullback x).obj E, ⊤) ≃ₗ[A.obj] ((pointModuleFunctor p Y).obj E).value x :=
+  (E.pointModuleValue x).toLinearEquiv fun r a ↦ by
+    rw [smul_pointModuleValue, smul_Spec_def, Functor.map_apply_eq_self]
+
+/-- `AlgebraicGeometry.Scheme.Modules.pointModuleValueLinearEquiv` is the additive identification
+`AlgebraicGeometry.Scheme.Modules.pointModuleValue`. -/
+@[simp]
+theorem pointModuleValueLinearEquiv_apply (x : Spec A.obj ⟶ Y)
+    (a : Γ((Scheme.Modules.pullback x).obj E, ⊤)) :
+    E.pointModuleValueLinearEquiv (p := p) x a = E.pointModuleValue x a :=
+  (rfl)
+
 /-- The transition maps of the module of points are the restriction maps
 `Γ(Spec A, x^* E) ⟶ Γ(Spec B, y^* E)` of the big site. -/
 theorem restrict_pointModuleValue (f : A ⟶ B) {x : Spec A.obj ⟶ Y} {y : Spec B.obj ⟶ Y}
@@ -120,6 +142,22 @@ theorem restrict_pointModuleValue_pullbackSectionsLE (f : A ⟶ B) {x : Spec A.o
         (E.pointModuleValue x (x.pullbackSectionsLE E U ⊤ hx s)) =
       E.pointModuleValue y (y.pullbackSectionsLE E U ⊤ hy s) := by
   rw [restrict_pointModuleValue, E.bigSectionsRestrictLE_pullbackSectionsLE _ _ U ⊤ ⊤ hx _ hy]
+
+/-- A global section `s` of `E` gives a section of the module of points of `E`, with value `x^* s`
+at `x`. -/
+noncomputable def toPointModuleSections (s : Γ(E, ⊤)) :
+    ((pointModuleFunctor p Y).obj E).sections :=
+  PointModule.mkSection
+    (fun _ (x : Spec _ ⟶ Y) ↦ E.pointModuleValue x (x.pullbackSectionsLE E ⊤ ⊤ le_top s))
+    fun _ _ f _ _ h ↦ E.restrict_pointModuleValue_pullbackSectionsLE f h _ _ s
+
+/-- The value at `x` of the section of the module of points given by `s` is the pullback `x^* s`. -/
+@[simp]
+theorem eval_toPointModuleSections (s : Γ(E, ⊤)) (x : Spec A.obj ⟶ Y) :
+    PointModule.eval (E.toPointModuleSections (p := p) s) x =
+      E.pointModuleValue x (x.pullbackSections E ⊤ s) :=
+  (PointModule.eval_mkSection (F := perfectPoints p Y) _ _ x).trans
+    (congrArg _ (x.pullbackSectionsLE_top E s))
 
 variable {E} in
 /-- A morphism `φ : E ⟶ E'` acts on the module of points through its pullbacks `x^* φ`. -/

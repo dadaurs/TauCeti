@@ -192,17 +192,14 @@ theorem exists_isVCover_and_demazureResolutionEnd_eq {Λ : WittLattice n A}
         ∀ μ : S, ∃ c : (demazureResolution p n μ.val).obj (B μ),
           (demazureResolutionEnd μ.val).app (B μ) c =
             (perfectWittLatticeFunctor p n).map (f μ) Λ := by
-  -- Base change preserves the standard lattice, from which the points of the resolutions start.
-  have hstd {B : PerfAlg.{u} p} (f : A ⟶ B) : (perfectWittLatticeFunctor p n).map f
-      (standard (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj)) (Fin n)) = standard _ _ _ :=
-    (perfectWittLatticeFunctor_map_apply f _).trans (awayNatCastBaseChange_standard _)
   obtain ⟨B, f, hf, hc⟩ := exists_isVCover_and_isDemazureChain (S := S) fun K hK φ ↦
     have ⟨μ, hμ, c, hc⟩ := (mem_wittTypeSubfunctor_iff_exists_demazureResolutionEnd_eq hK).mp
       ((wittTypeSubfunctor p n S).map φ h)
-    ⟨μ, hμ, c.val, c.property.1.trans (hstd φ).symm, c.property.2,
+    ⟨μ, hμ, c.val, c.property.1.trans (perfectWittLatticeFunctor_map_standard φ).symm, c.property.2,
       (demazureResolutionStep_app_apply _ _ _).symm.trans hc⟩
   refine ⟨B, f, hf, fun μ ↦ ?_⟩
   obtain ⟨c, h₀, hc, h₁⟩ := hc μ
-  exact ⟨⟨c, h₀.trans (hstd _), hc⟩, (demazureResolutionStep_app_apply _ _ _).trans h₁⟩
+  exact ⟨⟨c, h₀.trans (perfectWittLatticeFunctor_map_standard _), hc⟩,
+    (demazureResolutionStep_app_apply _ _ _).trans h₁⟩
 
 end TauCeti.AffineGrassmannian

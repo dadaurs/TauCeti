@@ -34,8 +34,6 @@ glue along covers of `Spec B` by affine opens
 
 ## Main declarations
 
-* `TauCeti.perfectSectionsMap`: the restriction maps between the rings of sections of a perfect
-  scheme, as maps of perfect rings.
 * `TauCeti.PointModule.IsCartesian.exists_isQuasicoherent_linearEquiv`: the quasi-coherent sheaf
   whose sections over the affine opens are the values of a Cartesian module.
 * `TauCeti.PointModule.IsCartesian.isDescentFamily_of_iSup_eq_top`: elements of Cartesian modules
@@ -61,18 +59,6 @@ namespace TauCeti
 variable {p : ℕ} [Fact p.Prime] {Y : Scheme.{u}} [Y.IsPerfect p] {A B : PerfAlg.{u} p}
 
 /-! ### The points given by the affine opens -/
-
-/-- The restriction of sections of a perfect scheme from an open to a smaller one, as a map of
-perfect rings. -/
-noncomputable abbrev perfectSectionsMap (p : ℕ) [Fact p.Prime] {Y : Scheme.{u}} [Y.IsPerfect p]
-    {U V : Y.Opens} (h : V ≤ U) : perfectSections p Y U ⟶ perfectSections p Y V :=
-  ObjectProperty.homMk (Y.presheaf.map (homOfLE h).op)
-
-/-- For affine opens `W ≤ V`, the point `Spec Γ(Y, W) ⟶ Y` is the pullback of the point
-`Spec Γ(Y, V) ⟶ Y` along the restriction of sections. -/
-theorem map_perfectSectionsMap_fromSpec {V W : Y.affineOpens} (h : W ≤ V) :
-    (perfectPoints p Y).map (perfectSectionsMap p h) V.property.fromSpec = W.property.fromSpec :=
-  V.property.map_fromSpec W.property (homOfLE h).op
 
 /-- For a point `y : Spec B ⟶ Y`, and an affine open `W` of `Spec B` which `y` maps into an affine
 open `V` of `Y`, the restriction of `y` to `W` is a pullback of the point `Spec Γ(Y, V) ⟶ Y`. -/

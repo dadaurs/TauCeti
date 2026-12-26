@@ -33,7 +33,7 @@ given by the affine opens of `Spec A` (`AlgebraicGeometry.IsAffineOpen.exists_sp
 * `TauCeti.perfectPoints p Y`: the functor of points of `Y` on perfect rings with `p = 0`.
 * `TauCeti.perfectPointsMap p g`: the map of functors of points given by a morphism `g`.
 * `TauCeti.perfectSections p Y V`: the ring `Γ(Y, V)` for a perfect scheme `Y`, as an object of
-  `TauCeti.PerfAlg p`.
+  `TauCeti.PerfAlg p`, with the restriction maps `TauCeti.perfectSectionsMap p h`.
 * `TauCeti.bijective_perfectPointsMap`: morphisms from a perfect scheme to a scheme are the maps of
   their functors of points.
 
@@ -64,6 +64,11 @@ noncomputable abbrev perfectPointsMap (p : ℕ) {Y Z : Scheme.{u}} (g : Y ⟶ Z)
     perfectPoints p Y ⟶ perfectPoints p Z :=
   Functor.whiskerLeft _ (Functor.whiskerLeft _ (yoneda.map g))
 
+/-- The maps of functors of points on perfect rings are compatible with composition. -/
+theorem perfectPointsMap_comp (p : ℕ) {X Y Z : Scheme.{u}} (g : X ⟶ Y) (h : Y ⟶ Z) :
+    perfectPointsMap p (g ≫ h) = perfectPointsMap p g ≫ perfectPointsMap p h := by
+  rw [← Functor.whiskerLeft_comp, ← Functor.whiskerLeft_comp, ← Functor.map_comp]
+
 variable [Fact p.Prime]
 
 /-- The spectrum of an object of `TauCeti.PerfAlg p` is a perfect scheme. -/
@@ -75,6 +80,19 @@ abbrev perfectSections (p : ℕ) [Fact p.Prime] (Y : Scheme.{u}) [Y.IsPerfect p]
     PerfAlg.{u} p :=
   ⟨Γ(Y, U), isPerfectFpAlgebra_iff.mpr ⟨inferInstance,
     Scheme.natCast_app_eq_zero Scheme.IsPerfect.natCast_eq_zero U⟩⟩
+
+/-- The restriction of sections of a perfect scheme from an open to a smaller one, as a map of
+perfect rings. -/
+noncomputable abbrev perfectSectionsMap (p : ℕ) [Fact p.Prime] {Y : Scheme.{u}} [Y.IsPerfect p]
+    {U V : Y.Opens} (h : V ≤ U) : perfectSections p Y U ⟶ perfectSections p Y V :=
+  ObjectProperty.homMk (Y.presheaf.map (homOfLE h).op)
+
+/-- For affine opens `W ≤ V`, the point `Spec Γ(Y, W) ⟶ Y` is the pullback of the point
+`Spec Γ(Y, V) ⟶ Y` along the restriction of sections. -/
+theorem map_perfectSectionsMap_fromSpec {Y : Scheme.{u}} [Y.IsPerfect p] {V W : Y.affineOpens}
+    (h : W ≤ V) :
+    (perfectPoints p Y).map (perfectSectionsMap p h) V.property.fromSpec = W.property.fromSpec :=
+  V.property.map_fromSpec W.property (homOfLE h).op
 
 variable {Y Z : Scheme.{u}} {A : PerfAlg.{u} p}
 

@@ -26,8 +26,9 @@ module is a vector bundle of rank `r` in the sense of `TauCeti.PointModule.IsVec
 
 * `TauCeti.isCartesian_pointModuleFunctor`: the module of points of a quasi-coherent sheaf is
   Cartesian.
-* `TauCeti.isVectorBundle_pointModuleFunctor`: the module of points of a vector bundle of rank `r`
-  is a vector bundle of rank `r`.
+* `TauCeti.isVectorBundle_pointModuleFunctor`,
+  `TauCeti.isVectorBundle_pointModuleFunctor_invertibleSheaf`: the module of points of a vector
+  bundle of rank `r` is a vector bundle of rank `r`, and that of a line bundle is a line bundle.
 
 ## References
 
@@ -46,15 +47,12 @@ namespace TauCeti
 
 variable {p : ℕ} {Y : Scheme.{u}} {A B : PerfAlg.{u} p}
 
-/-- The value at `x` of the module of points of `E` as the `A`-module of global sections of the
-sheaf `x^* E` on `Spec A`. -/
+/-- The equivalence `AlgebraicGeometry.Scheme.Modules.pointModuleValueLinearEquiv`, where the
+sections of `x^* E` are given by the functor to the category of `A`-modules. -/
 private noncomputable def valueEquiv (E : Y.Modules) (x : Spec A.obj ⟶ Y) :
     moduleSpecΓFunctor.obj ((Scheme.Modules.pullback x).obj E) ≃ₗ[A.obj]
       ((pointModuleFunctor p Y).obj E).value x :=
-  let N := (Scheme.Modules.pullback x).obj E
-  (N.moduleSpecΓAddEquiv.trans (E.pointModuleValue x)).toLinearEquiv fun r a ↦
-    (congrArg (E.pointModuleValue x) (N.moduleSpecΓAddEquiv_smul r a)).trans
-      (E.smul_pointModuleValue x r _).symm
+  E.pointModuleValueLinearEquiv x
 
 /-- **The module of points of a quasi-coherent sheaf is Cartesian**: along a map of perfect rings
 `A ⟶ B`, the sections of the pullback of a quasi-coherent sheaf on `Y` to `Spec A` base change to
@@ -73,14 +71,11 @@ theorem isCartesian_pointModuleFunctor (E : Y.Modules) [E.IsQuasicoherent] :
         (ModuleCat.restrictScalars f.hom.hom).map (valueEquiv E y).toModuleIso.hom := by
     refine (Iso.eq_inv_comp _).mpr (ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_))
     -- `β` sends `1 ⊗ s` to the image of `s` under the restriction map.
-    have hs : (Scheme.Modules.moduleSpecΓAddEquiv _ (β ((1 : B.obj) ⊗ₜ[A.obj, f.hom.hom] s))) =
-        E.bigSectionsRestrictLE (Spec.map f.hom) h ⊤ ⊤ (by simp) (M.moduleSpecΓAddEquiv s) := by
-      refine (α.moduleSpecΓAddEquiv_naturality _).trans (Eq.trans (congrArg (α.app ⊤) ?_)
-        (E.bigSectionsRestrictLE_apply _ h ⊤ ⊤ _ _).symm)
-      exact (Scheme.Modules.moduleSpecΓAddEquiv_apply _ _).trans
-        ((f.hom.moduleSpecΓPullbackIso_hom_one_tmul M s).trans
-          (((Spec.map f.hom).pullbackSectionsLE_top M s).symm.trans
-            (congrArg _ (M.moduleSpecΓAddEquiv_apply s).symm)))
+    have hs : β ((1 : B.obj) ⊗ₜ[A.obj, f.hom.hom] s) =
+        E.bigSectionsRestrictLE (Spec.map f.hom) h ⊤ ⊤ (by simp) s :=
+      (congrArg (α.app ⊤) ((f.hom.moduleSpecΓPullbackIso_hom_one_tmul M s).trans
+        ((Spec.map f.hom).pullbackSectionsLE_top M s).symm)).trans
+          (E.bigSectionsRestrictLE_apply _ h ⊤ ⊤ _ _).symm
     exact (E.restrict_pointModuleValue f h _).trans (congrArg (E.pointModuleValue y) hs.symm)
   rw [hβ, Adjunction.homEquiv_naturality_left_symm, Adjunction.homEquiv_naturality_right_symm,
     Equiv.symm_apply_apply]
@@ -100,5 +95,11 @@ theorem isVectorBundle_pointModuleFunctor {r : ℕ} (E : FiniteLocallyFreeSheaf 
   · rw [← Module.rankAtStalk_eq_of_equiv (valueEquiv E.obj x)]
     exact (FiniteLocallyFreeSheaf.rank_apply_eq_rankAtStalk ⟨_, hx x⟩ q).symm.trans
       ((E.rank_mk_pullback_obj_apply x (hx x) q).trans (hE _))
+
+/-- The module of points of a line bundle on a scheme is a line bundle. -/
+theorem isVectorBundle_pointModuleFunctor_invertibleSheaf (L : InvertibleSheaf Y) :
+    ((pointModuleFunctor p Y).obj L.obj).IsVectorBundle 1 :=
+  isVectorBundle_pointModuleFunctor ((InvertibleSheaf.toFiniteLocallyFree Y).obj L)
+    L.rank_toFiniteLocallyFree_apply
 
 end TauCeti

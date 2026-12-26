@@ -6,12 +6,12 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.LineBundle.AugmentedBaseLocus
+public import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Extension
 public import TauCeti.AlgebraicGeometry.LineBundle.Semiample.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
 import TauCeti.AlgebraicGeometry.IdealSheaf.MayerVietoris
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Extension
 import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Thickening
 import TauCeti.AlgebraicGeometry.LineBundle.Semiample.EffectiveCartierDivisor
 import TauCeti.AlgebraicGeometry.LineBundle.Semiample.Pointwise
@@ -37,6 +37,8 @@ particular it holds if `B` is the set of common zeros of some sections of one su
 
 ## Main results
 
+* `TauCeti.AlgebraicGeometry.LineBundleClass.isSemiample_of_extendsSectionsUpToPowers`: `L` is
+  semiample if `L|_B` is and its sections extend up to powers of `p`.
 * `TauCeti.AlgebraicGeometry.LineBundleClass.isSemiample_pullback_iff_of_augmentedBaseLocus_subset`:
   `L` is semiample exactly when `L|_B` is.
 * `TauCeti.AlgebraicGeometry.LineBundleClass.IsSemiample.
@@ -80,9 +82,10 @@ variable {B X : Scheme.{u}} {p : ℕ} [Fact p.Prime] {l : LineBundleClass X}
 
 /-! ### Semiampleness from the extension of sections -/
 
-/-- If `l` is semiample on a closed subscheme `B` containing its augmented base locus, and sections
-of its positive powers extend from `B` up to powers of `p`, then `l` is semiample. -/
-private theorem isSemiample_of_extendsSectionsUpToPowers [CompactSpace X] {i : B ⟶ X}
+/-- **Semiampleness from the extension of sections.** Let `i : B ⟶ X` be a morphism whose image
+contains the augmented base locus of `l`, for instance a surjection. If `i^* l` is semiample, and
+sections of its positive powers extend along `i` up to powers of `p`, then `l` is semiample. -/
+theorem isSemiample_of_extendsSectionsUpToPowers [CompactSpace X] {i : B ⟶ X}
     (hB : l.augmentedBaseLocus ⊆ Set.range i) (hl : (pullback i l).IsSemiample)
     (h : i.ExtendsSectionsUpToPowers p l) : l.IsSemiample := by
   refine isSemiample_iff_forall_exists_mem_nonvanishingLocus.mpr fun x ↦ ?_

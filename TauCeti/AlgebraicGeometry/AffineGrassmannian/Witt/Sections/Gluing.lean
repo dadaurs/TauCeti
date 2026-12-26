@@ -98,18 +98,17 @@ private theorem apply_eq_of_demazureResolutionEnd_eq {Λ : WittLattice n A}
   have hs {T : PerfAlg.{u} p} (φ : A ⟶ T) (c : (demazureResolution p n μ).obj T)
       (h : (demazureResolutionEnd μ).app T c = (perfectWittLatticeFunctor p n).map φ Λ) :
       s T φ c.val = f T φ c h := dite_eq_left ⟨c.property, h⟩
-  have hstd {T : PerfAlg.{u} p} (φ : A ⟶ T) : (perfectWittLatticeFunctor p n).map φ
-      (standard (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj)) (Fin n)) = standard _ _ _ :=
-    (perfectWittLatticeFunctor_map_apply φ _).trans (awayNatCastBaseChange_standard _)
   have hend {T : PerfAlg.{u} p} (c : (demazureResolution p n μ).obj T) :
       (demazureResolutionEnd μ).app T c = c.val (univ.sup μ) :=
     demazureResolutionStep_app_apply _ _ _
   rw [← hs φ c h, ← hs φ c' h']
   refine apply_eq_of_isDemazureChain (Λ₀ := standard _ _ _) (Λ := Λ)
     (fun T T' φ g d h₀ hd h₁ ↦ ?_) φ
-    (c.property.1.trans (hstd φ).symm) c.property.2 ((hend c).symm.trans h)
-    (c'.property.1.trans (hstd φ).symm) c'.property.2 ((hend c').symm.trans h')
-  let d' : (demazureResolution p n μ).obj T := ⟨d, h₀.trans (hstd φ), hd⟩
+    (c.property.1.trans (perfectWittLatticeFunctor_map_standard φ).symm) c.property.2
+    ((hend c).symm.trans h) (c'.property.1.trans (perfectWittLatticeFunctor_map_standard φ).symm)
+    c'.property.2 ((hend c').symm.trans h')
+  let d' : (demazureResolution p n μ).obj T :=
+    ⟨d, h₀.trans (perfectWittLatticeFunctor_map_standard φ), hd⟩
   have h : (demazureResolutionEnd μ).app T d' = (perfectWittLatticeFunctor p n).map φ Λ :=
     (hend d').trans h₁
   have h' : (demazureResolutionEnd μ).app T' ((demazureResolution p n μ).map g d') =

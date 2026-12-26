@@ -136,9 +136,8 @@ theorem exists_pointModuleFunctor_iso {r : ℕ} (M : PointModule (perfectPoints 
   -- The sections of `E` over an affine open are the value of `M`.
   let e (V : Y.affineOpens) : Γ(E, V) ≃ₗ[Γ(Y, V)]
       M.value (A := perfectSections p Y V) V.property.fromSpec :=
-    (sectionsEquivValue (p := p) E V).trans <| .ofBijective
-      (PointModule.appAt (A := perfectSections p Y V) i.hom V.property.fromSpec).hom
-      (PointModule.bijective_appAt_hom i _)
+    (sectionsEquivValue (p := p) E V).trans <|
+      PointModule.appEquiv (A := perfectSections p Y V) i V.property.fromSpec
   have hE : Scheme.Modules.isFiniteLocallyFree Y E :=
     E.isFiniteLocallyFree_iff_forall_isAffineOpen.mpr fun U hU ↦ by
       have := hM.finite (A := perfectSections p Y U) hU.fromSpec

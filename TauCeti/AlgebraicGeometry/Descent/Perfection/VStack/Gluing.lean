@@ -60,12 +60,9 @@ private theorem vectPseudofunctor_pullHom_hom_hom {X₁ X₂ Y Y' : Scheme.{u}}
     (g : Y' ⟶ Y) (a : Y' ⟶ X₁) (b : Y' ⟶ X₂) (ha : g ≫ f₁ = a) (hb : g ≫ f₂ = b) :
     (pullHom φ g a b ha hb).hom.hom =
       modulesPullHom (M₁ := M₁.obj.obj) (M₂ := M₂.obj.obj) φ.hom.hom g a b ha hb := by
-  have h : (pullHom φ g a b ha hb).hom = pullHom (F := qcohPseudofunctor) (M₁ := M₁.obj)
-      (M₂ := M₂.obj) φ.hom g a b ha hb := by
-    subst ha hb
-    rfl
-  exact ((congrArg InducedCategory.Hom.hom h).trans (qcohPseudofunctor_pullHom_hom ..)).trans
-    (modulesPullHom_eq_pullHom (M₁ := M₁.obj.obj) (M₂ := M₂.obj.obj) φ.hom.hom g a b ha hb).symm
+  exact ((congrArg InducedCategory.Hom.hom (vectPseudofunctor_pullHom_hom ..)).trans
+    (qcohPseudofunctor_pullHom_hom ..)).trans
+      (modulesPullHom_eq_pullHom (M₁ := M₁.obj.obj) (M₂ := M₂.obj.obj) φ.hom.hom g a b ha hb).symm
 
 namespace IsVSurjective
 

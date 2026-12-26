@@ -132,9 +132,8 @@ public theorem existsUnique_iso_of_isDemazureDetLineEquiv {Y : Scheme.{u}} [Y.Is
       PointModule.pullback (perfectDemazureResolutionToSchubert p μ ≫ e.hom)
   obtain ⟨hK⟩ : Nonempty K.FullyFaithful := by
     refine (Functor.FullyFaithful.nonempty_iff_map_bijective _).mpr fun L M ↦ ?_
-    have h (L : InvertibleSheaf Y) := (isVectorBundle_pointModuleFunctor (p := p)
-      ((InvertibleSheaf.toFiniteLocallyFree Y).obj L)
-        L.rank_toFiniteLocallyFree_apply).pullback e.hom
+    have h (L : InvertibleSheaf Y) :=
+      (isVectorBundle_pointModuleFunctor_invertibleSheaf (p := p) L).pullback e.hom
     have (A : PerfAlg.{u} p) := (h L).finite (A := A)
     have (A : PerfAlg.{u} p) := (h L).projective (A := A)
     have (A : PerfAlg.{u} p) := (h M).projective (A := A)

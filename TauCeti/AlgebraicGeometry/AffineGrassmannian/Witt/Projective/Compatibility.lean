@@ -12,7 +12,7 @@ import TauCeti.AlgebraicGeometry.Frobenius.Perfect.ClosedImmersion
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.LineBundle
 import TauCeti.AlgebraicGeometry.Scheme.ToSpecZMod
 import TauCeti.Algebra.Order.BigOperators.Majorization.SumMin
-import TauCeti.RingTheory.Perfect.PointModule.Transport
+import TauCeti.RingTheory.Perfect.PointModule.PullbackEquivalence
 
 /-!
 # Compatibility and uniqueness of the schemes representing the Witt vector Schubert varieties

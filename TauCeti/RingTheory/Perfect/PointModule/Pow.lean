@@ -36,14 +36,19 @@ projective space, without a scheme that represents it.
 * `TauCeti.PointModule.restrict_pow`, `TauCeti.PointModule.appAt_tensorPowMap_pow`,
   `TauCeti.PointModule.appAt_tensorPowMulIso_hom_pow`: compatibility of powers with transition maps,
   morphisms and iterated powers.
+* `TauCeti.PointModule.tensorSection`: the tensor product of two sections.
 * `TauCeti.PointModule.pullbackMonoidal`, `TauCeti.PointModule.pullbackTensorPowIso`: pullback is
   monoidal, and commutes with tensor powers.
   `TauCeti.PointModule.appAt_pullbackTensorPowIso_hom_pow` is the compatibility with powers of
-  elements.
+  elements, and `TauCeti.PointModule.pullbackTensorPowMulIso` describes the tensor powers of the
+  pullback of `M^{⊗m}`.
 * `TauCeti.PointModule.IsVectorBundle.tensorObj`, `TauCeti.PointModule.IsVectorBundle.tensorPow`:
   tensor products and powers of vector bundles.
 * `TauCeti.PointModule.IsVectorBundle.exists_generator`, `TauCeti.PointModule.pow_ne_zero`,
   `TauCeti.PointModule.smul_tmul_injective`: values over a field.
+* `TauCeti.PointModule.eval_mapSection_sectionPow_ne_zero`,
+  `TauCeti.PointModule.eval_mapSection_sectionPow_eq_zero_iff`: a section and its positive powers
+  have the same zeros over fields.
 
 ## References
 
@@ -149,6 +154,19 @@ noncomputable def sectionPow (s : M.sections) (m : ℕ) : (tensorPow M m : Point
 @[simp]
 theorem eval_sectionPow (s : M.sections) (m : ℕ) (x : F.obj A) :
     eval (sectionPow s m) x = pow (eval s x) m :=
+  eval_mkSection _ _ x
+
+/-- The tensor product `s ⊗ t` of two sections, with value `s(x) ⊗ t(x)` at `x`. -/
+noncomputable def tensorSection (s : M.sections) (t : N.sections) :
+    (M ⊗ N : PointModule F).sections :=
+  mkSection (fun A x ↦ (eval s x ⊗ₜ[A.obj] eval t x : M.value x ⊗[A.obj] N.value x))
+    fun _ _ f _ _ h ↦ by rw [restrict_tmul, restrict_eval, restrict_eval]
+
+/-- The value of a tensor product of sections is the tensor product of the values. -/
+@[simp]
+theorem eval_tensorSection (s : M.sections) (t : N.sections) (x : F.obj A) :
+    eval (tensorSection s t) x =
+      (eval s x ⊗ₜ[A.obj] eval t x : M.value x ⊗[A.obj] N.value x) :=
   eval_mkSection _ _ x
 
 /-! ### Iterated powers -/
@@ -268,6 +286,11 @@ theorem appAt_pullbackTensorPowIso_hom_pow (η : F ⟶ G) (M : PointModule G) (m
     exact congrArg (fun b ↦ (a ⊗ₜ[A.obj] b : ((pullback η).obj M).value x ⊗[A.obj]
       (tensorPow ((pullback η).obj M) m : PointModule F).value x)) ih
 
+/-- The `k`-th tensor power of the pullback of `M^{⊗m}` is the pullback of `M^{⊗(m * k)}`. -/
+noncomputable abbrev pullbackTensorPowMulIso (η : F ⟶ G) (M : PointModule G) (m k : ℕ) :
+    tensorPow ((pullback η).obj (tensorPow M m)) k ≅ (pullback η).obj (tensorPow M (m * k)) :=
+  (pullbackTensorPowIso η (tensorPow M m) k).symm ≪≫ (pullback η).mapIso (tensorPowMulIso M m k)
+
 /-! ### Tensor products of vector bundles -/
 
 /-- The unit module is Cartesian. -/
@@ -381,6 +404,22 @@ protected theorem pow_ne_zero (hA : IsField A.obj) {a : M.value x} (ha : a ≠ 0
   | succ m ih =>
     let := hA.toField
     exact tmul_ne_zero ha ih
+
+/-- If a section does not vanish at a point over a field, then neither do its powers. The tensor
+power `N` of `M` is given up to isomorphism. -/
+theorem eval_mapSection_sectionPow_ne_zero {m : ℕ} (hA : IsField A.obj) (e : tensorPow M m ≅ N)
+    {s : M.sections} (hs : eval s x ≠ 0) :
+    eval (mapSection e.hom (sectionPow s m)) x ≠ 0 := by
+  rw [eval_mapSection, eval_sectionPow]
+  exact (map_ne_zero_iff _ (appEquiv e x).injective).mpr (PointModule.pow_ne_zero hA hs m)
+
+/-- At points over fields, the `m`-th power of a section, `m > 0`, vanishes exactly where the
+section does. The tensor power `N` of `M` is given up to isomorphism. -/
+theorem eval_mapSection_sectionPow_eq_zero_iff {m : ℕ} (hA : IsField A.obj) (hm : m ≠ 0)
+    (e : tensorPow M m ≅ N) {s : M.sections} :
+    eval (mapSection e.hom (sectionPow s m)) x = 0 ↔ eval s x = 0 := by
+  refine ⟨not_imp_not.mp (eval_mapSection_sectionPow_ne_zero hA e), fun h ↦ ?_⟩
+  rw [eval_mapSection, eval_sectionPow, h, PointModule.zero_pow hm, map_zero]
 
 end PointModule
 

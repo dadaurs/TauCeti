@@ -9,7 +9,6 @@ public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Pluck
 
 import TauCeti.Algebra.Order.BigOperators.Majorization.SumMin
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Effective
-import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.FieldPoints
 
 /-!
 # Lattices of exact type in unions of Schubert bounds

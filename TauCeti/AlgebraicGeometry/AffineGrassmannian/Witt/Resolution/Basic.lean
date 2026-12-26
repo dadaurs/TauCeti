@@ -39,6 +39,8 @@ for constructions that change a single lattice or truncate the sequence.
 
 ## Main results
 
+* `TauCeti.AffineGrassmannian.demazureResolution_apply_le_standard`: the lattices of a chain are
+  contained in the standard lattice.
 * `TauCeti.AffineGrassmannian.demazureResolutionEnd_mem`: the last lattice of a Demazure chain of
   type `μ` lies in the Schubert bound `Gr_{≤μ}`.
 
@@ -70,9 +72,8 @@ that its points can be used as chains. -/
 noncomputable abbrev demazureResolution (μ : Fin n → ℕ) : PerfAlg.{u} p ⥤ Type u where
   obj A := {c : ℕ → WittLattice n A //
     c 0 = standard _ _ _ ∧ IsDemazureChain (p : 𝕎 A.obj) μ c}
-  map f := ↾fun c ↦ ⟨fun i ↦ (perfectWittLatticeFunctor p n).map f (c.val i), by
-    dsimp only
-    rw [c.property.1, perfectWittLatticeFunctor_map_apply, awayNatCastBaseChange_standard],
+  map f := ↾fun c ↦ ⟨fun i ↦ (perfectWittLatticeFunctor p n).map f (c.val i),
+    (congrArg _ c.property.1).trans (perfectWittLatticeFunctor_map_standard f),
     c.property.2.awayNatCastBaseChange _ (map_natCast _ p)⟩
   map_id A := by
     refine ConcreteCategory.hom_ext _ _ fun c ↦ Subtype.ext (funext fun i ↦ ?_)
@@ -87,6 +88,11 @@ theorem demazureResolution_map_apply_coe (μ : Fin n → ℕ) {A B : PerfAlg.{u}
     (c : (demazureResolution p n μ).obj A) (i : ℕ) :
     ((demazureResolution p n μ).map f c).val i = (perfectWittLatticeFunctor p n).map f (c.val i) :=
   rfl
+
+/-- The lattices of a point of the Demazure resolution are contained in the standard lattice. -/
+theorem demazureResolution_apply_le_standard {μ : Fin n → ℕ} {A : PerfAlg.{u} p}
+    (c : (demazureResolution p n μ).obj A) (i : ℕ) : c.val i ≤ standard _ _ _ :=
+  (c.property.2.antitone (Nat.zero_le i)).trans c.property.1.le
 
 /-- The `i`-th lattice of a Demazure chain, as a map from the Demazure resolution to the Witt vector
 affine Grassmannian. -/
@@ -114,7 +120,7 @@ that this need not be required of the points of the resolution. This is the step
 theorem demazureResolutionEnd_mem {μ : Fin n → ℕ} {A : PerfAlg.{u} p}
     (c : (demazureResolution p n μ).obj A) :
     (demazureResolutionEnd μ).app A c ∈ (wittTypeSubfunctor p n {μ}).obj A := by
-  have hle := (c.property.2.antitone (Nat.zero_le (univ.sup μ))).trans c.property.1.le
+  have hle := demazureResolution_apply_le_standard c (univ.sup μ)
   rw [demazureResolutionStep_app_apply]
   refine mem_wittTypeSubfunctor.2 fun K _ _ _ φ ↦ ⟨μ, rfl, ?_⟩
   exact hasQuotientTypeLE_awayNatCastBaseChange_of_demazureFiltration hle

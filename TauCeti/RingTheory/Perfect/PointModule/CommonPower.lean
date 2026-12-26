@@ -24,12 +24,8 @@ over a field and not at the other, and a section of `L m'` does not vanish at th
 two sections of `L (m * m')` separate the two points
 (`TauCeti.PointModule.exists_sections_separating_of_eval_eq_zero`).
 
-## Main declarations
+## Main result
 
-* `TauCeti.PointModule.pullbackTensorPowMulIso`: tensor powers of `η^* M^{⊗m}`.
-* `TauCeti.PointModule.eval_mapSection_sectionPow_ne_zero`,
-  `TauCeti.PointModule.eval_mapSection_sectionPow_eq_zero_iff`: a section and its positive powers
-  have the same zeros over fields.
 * `TauCeti.PointModule.exists_sections_separating_of_eval_eq_zero`: two sections of one degree which
   separate two points.
 
@@ -41,38 +37,13 @@ two sections of `L (m * m')` separate the two points
 
 public section
 
-open CategoryTheory MonoidalCategory
-open scoped TensorProduct
+open CategoryTheory TensorProduct
 
 universe u
 
 namespace TauCeti.PointModule
 
-variable {p : ℕ} {F G : PerfAlg.{u} p ⥤ Type u}
-
-/-- The `k`-th tensor power of the pullback of `M^{⊗m}` is the pullback of `M^{⊗(m * k)}`. -/
-noncomputable abbrev pullbackTensorPowMulIso (η : F ⟶ G) (M : PointModule G) (m k : ℕ) :
-    tensorPow ((pullback η).obj (tensorPow M m)) k ≅ (pullback η).obj (tensorPow M (m * k)) :=
-  (pullbackTensorPowIso η (tensorPow M m) k).symm ≪≫ (pullback η).mapIso (tensorPowMulIso M m k)
-
-variable {A : PerfAlg.{u} p} {x y : F.obj A}
-
-/-- If a section does not vanish at a point over a field, then neither do its powers. The tensor
-power `N` of `M` is given up to isomorphism. -/
-theorem eval_mapSection_sectionPow_ne_zero {M N : PointModule F} {m : ℕ} (hA : IsField A.obj)
-    (e : tensorPow M m ≅ N) {s : M.sections} (hs : eval s x ≠ 0) :
-    eval (mapSection e.hom (sectionPow s m)) x ≠ 0 := by
-  rw [eval_mapSection, eval_sectionPow]
-  exact (map_ne_zero_iff _ (bijective_appAt_hom e x).injective).mpr
-    (PointModule.pow_ne_zero hA hs m)
-
-/-- At points over fields, the `m`-th power of a section, `m > 0`, vanishes exactly where the
-section does. The tensor power `N` of `M` is given up to isomorphism. -/
-theorem eval_mapSection_sectionPow_eq_zero_iff {M N : PointModule F} {m : ℕ} (hA : IsField A.obj)
-    (hm : m ≠ 0) (e : tensorPow M m ≅ N) {s : M.sections} :
-    eval (mapSection e.hom (sectionPow s m)) x = 0 ↔ eval s x = 0 := by
-  refine ⟨not_imp_not.mp (eval_mapSection_sectionPow_ne_zero hA e), fun h ↦ ?_⟩
-  rw [eval_mapSection, eval_sectionPow, h, PointModule.zero_pow hm, map_zero]
+variable {p : ℕ} {F : PerfAlg.{u} p ⥤ Type u} {A : PerfAlg.{u} p} {x y : F.obj A}
 
 /-- **Separation by a section which vanishes at one point.** Let `L m` be modules on `F` with
 `(L m)^{⊗k} ≅ L (m * k)`. Let `s` be a section of `L m` which vanishes at the point `y` over a field

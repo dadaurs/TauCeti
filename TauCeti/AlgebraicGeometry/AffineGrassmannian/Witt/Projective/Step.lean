@@ -8,7 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Model
 
 import Mathlib.Algebra.Field.ULift
-import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.FieldPoints
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Cover
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Finite
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.VDescent
@@ -34,7 +33,7 @@ functor of points of a projective space, which is injective because perfect fiel
 equality of lattices over perfect rings. In particular `Gr_T` has finitely many points over `𝔽_p`,
 so `T` is finite. Lattices descend along v-covers, and the Demazure resolutions cover `Gr_T`. So
 `Gr_T` is the perfection of a closed subscheme of the projective space, by the criterion
-`TauCeti.PointModule.IsVectorBundle.exists_isProjectiveOver_iso_perfectPoints`.
+`TauCeti.PointModule.exists_isProjectiveOver_iso_perfectPoints`.
 
 ## Main results
 
@@ -106,11 +105,9 @@ theorem hasAmpleModel_of_separating {m N : ℕ} (hm : 0 < m)
           _ ⊗[K.obj] (schubertDetPow p n T m).value Λ') =
             PointModule.eval (s j) Λ ⊗ₜ[K.obj] PointModule.eval (s i) Λ') → Λ = Λ') :
     HasAmpleModel.{u} p n T := by
-  have hD := (isVectorBundle_wittDetLine.{u} (p := p) (n := n)).pullback (wittTypeι p n T)
   have hDm := (isVectorBundle_wittDetLine.tensorPow_of_rank_one m).pullback (wittTypeι p n T)
   -- There are finitely many points over `𝔽_p`, so `T` is finite.
-  let K₀ : PerfAlg.{u} p := ⟨.of (Fp.{u} p),
-    isPerfectFpAlgebra_iff.mpr ⟨inferInstance, CharP.cast_eq_zero _ p⟩⟩
+  let K₀ : PerfAlg.{u} p := .ofField p (Fp.{u} p)
   have hK₀ : IsField K₀.obj := Field.toIsField (Fp.{u} p)
   have : Finite K₀.obj := inferInstanceAs (Finite (Fp.{u} p))
   have := finite_obj_of_separating hDm hK₀ s (hs K₀ hK₀).2
@@ -127,7 +124,7 @@ theorem hasAmpleModel_of_separating {m N : ℕ} (hm : 0 < m)
           (hΦ K _ _).mp (by rw [Φ.naturality_apply, Φ.naturality_apply, h]) ⟨i⟩ ⟨j⟩)
   -- The resolutions cover `Gr_T`.
   obtain ⟨X, _, _, hX, η, hη⟩ := exists_isProjectiveOver_cover_wittTypeSubfunctor.{u} p T
-  exact hasAmpleModel_iff.mpr <| hD.exists_isProjectiveOver_iso_perfectPoints hm hO
+  exact hasAmpleModel_iff.mpr <| PointModule.exists_isProjectiveOver_iso_perfectPoints hm hO
     (θ ≪≫ PointModule.pullbackTensorPowIso _ _ m) hinj
     (fun κ _ A B f hf Λ h ↦ (existsUnique_wittTypeSubfunctor_map_eq_of_isVCover f hf Λ h).exists)
     (fun ν ↦ (X ν).fromPerfection p (hX ν) ≫ X ν ↘ Spec (.of (Fp.{u} p))) hη

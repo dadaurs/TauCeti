@@ -19,8 +19,8 @@ import TauCeti.AlgebraicGeometry.Frobenius.Perfection.AffineHom
 import TauCeti.AlgebraicGeometry.Grassmannian.Perfect.Projective
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
 import TauCeti.AlgebraicGeometry.Scheme.ToSpecZMod
-import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.LocallyConstantRank
-import TauCeti.RingTheory.Perfect.PointModule.PullbackExteriorPower
+import TauCeti.RingTheory.Perfect.PointModule.ExteriorPower
+import TauCeti.RingTheory.Perfect.PointModule.PullbackEquivalence
 
 /-!
 # The Demazure resolution is the perfection of a smooth projective scheme
@@ -73,17 +73,14 @@ private theorem nonempty_pullback_invertibleSheaf_pullback_iso {Y Y' : Scheme.{u
       ((InvertibleSheaf.pullback g).obj P).obj) ≅
         (PointModule.pullback π).obj ((PointModule.pullback η).obj
           ((pointModuleFunctor p Y).obj P.obj))) := by
-  let i : (pointModuleFunctor p Y').obj ((InvertibleSheaf.pullback g).obj P).obj ≅
-      (PointModule.pullback (perfectPointsMap p g)).obj ((pointModuleFunctor p Y).obj P.obj) :=
-    (pointModuleFunctor p Y').mapIso (eqToIso (InvertibleSheaf.pullback_obj_obj g P)) ≪≫
-      ((pointModuleFunctorPullbackIso p g).app P.obj).symm
   let N := (pointModuleFunctor p Y).obj P.obj
-  let i₁ : (PointModule.pullback (η' ≫ perfectPointsMap p g)).obj N ≅ (PointModule.pullback η').obj
-      ((PointModule.pullback (perfectPointsMap p g)).obj N) := (PointModule.pullbackComp _ _).app N
-  let i₂ : (PointModule.pullback (π ≫ η)).obj N ≅
-      (PointModule.pullback (η' ≫ perfectPointsMap p g)).obj N := eqToIso (by rw [h])
-  exact ⟨(PointModule.pullback η').mapIso i ≪≫ i₁.symm ≪≫ i₂.symm ≪≫
-    (PointModule.pullbackComp π η).app N⟩
+  let i : (pointModuleFunctor p Y').obj ((InvertibleSheaf.pullback g).obj P).obj ≅
+      (PointModule.pullback (perfectPointsMap p g)).obj N :=
+    ((pointModuleFunctorPullbackIso p g).app P.obj).symm
+  let i' : (PointModule.pullback (η' ≫ perfectPointsMap p g)).obj N ≅
+      (PointModule.pullback (π ≫ η)).obj N := eqToIso (by rw [h])
+  exact ⟨(PointModule.pullback η').mapIso i ≪≫ ((PointModule.pullbackComp η' _).app N).symm ≪≫
+    i' ≪≫ (PointModule.pullbackComp π η).app N⟩
 
 /-- If `F` is represented by a perfect scheme `Y`, then the determinant of a vector bundle on `F`
 corresponds to a line bundle on `Y`. -/
@@ -94,17 +91,11 @@ private theorem exists_invertibleSheaf_iso_exteriorPower {Y : Scheme.{u}} [Y.IsP
       ((pointModuleFunctor p Y).obj P.obj) ≅
         (PresheafOfModulesOfCommRing.exteriorPower r).obj M) := by
   obtain ⟨E, hE, ⟨α⟩⟩ := exists_pointModuleFunctor_iso _ (hM.pullback e.inv)
-  let d : E.det.obj ≅ (Modules.exteriorPower r).obj E.obj :=
-    eqToIso (FiniteLocallyFreeSheaf.det_obj E) ≪≫ (locallyConstantExteriorPowerIso E.rank hE).app _
-  -- The pullback of `M` along `e.inv` and then `e.hom` is its pullback along the identity, which
-  -- has the same values and transition maps as `M`.
-  let β : (PointModule.pullback e.hom).obj ((PointModule.pullback e.inv).obj M) ≅ M :=
-    ((PointModule.pullbackComp e.hom e.inv).app M).symm ≪≫
-      eqToIso (congrArg (fun η ↦ (PointModule.pullback η).obj M) e.hom_inv_id) ≪≫ Iso.refl _
-  exact ⟨E.det, ⟨(PointModule.pullback e.hom).mapIso ((pointModuleFunctor p Y).mapIso d ≪≫
-    pointModuleExteriorPowerIso p E.obj r) ≪≫ PointModule.pullbackExteriorPowerIso _ _ r ≪≫
+  exact ⟨E.det, ⟨(PointModule.pullback e.hom).mapIso (pointModuleDetIso p E hE) ≪≫
+    PointModule.pullbackExteriorPowerIso _ _ r ≪≫
       (PresheafOfModulesOfCommRing.exteriorPower r).mapIso
-        ((PointModule.pullback e.hom).mapIso α ≪≫ β)⟩⟩
+        ((PointModule.pullback e.hom).mapIso α ≪≫
+          (PointModule.pullbackEquivalence e).counitIso.app M)⟩⟩
 
 namespace AffineGrassmannian
 

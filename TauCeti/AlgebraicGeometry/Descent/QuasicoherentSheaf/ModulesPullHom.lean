@@ -27,6 +27,8 @@ of sheaves of modules rather than in the fibres of the pseudofunctor.
 * `TauCeti.AlgebraicGeometry.Descent.modulesPullHom_id_self` and
   `TauCeti.AlgebraicGeometry.Descent.modulesPullHom_comp`: restriction of an identity and of a
   composite.
+* `TauCeti.AlgebraicGeometry.Descent.modulesPullHom_map`: restriction of the pullback of a morphism.
+* `TauCeti.AlgebraicGeometry.Descent.modulesPullHom_congr`: restriction along equal morphisms.
 -/
 
 public section
@@ -79,5 +81,21 @@ theorem modulesPullHom_comp
   rw [modulesPullHom_eq_pullHom, modulesPullHom_eq_pullHom, modulesPullHom_eq_pullHom]
   exact Pseudofunctor.pullHom_comp (F := modulesPseudofunctor) (M₁ := M₁) (M₂ := M₂) (M₃ := M₃)
     (f₁ := f₁) (f₂ := f₂) (f₃ := f₃) φ ψ g a b c ha hb hc
+
+/-- The restriction of the pullback of a morphism `a` is the pullback of `a`. -/
+theorem modulesPullHom_map {N₁ : X₁.Modules} (a : M₁ ⟶ N₁) (g : Y' ⟶ Y) {a₁ : Y' ⟶ X₁}
+    (ha : g ≫ f₁ = a₁) :
+    modulesPullHom ((Scheme.Modules.pullback f₁).map a) g a₁ a₁ ha ha =
+      (Scheme.Modules.pullback a₁).map a := by
+  rw [modulesPullHom_eq_pullHom]
+  exact Pseudofunctor.pullHom_map (F := modulesPseudofunctor) a f₁ g a₁ ha
+
+/-- Restrictions along equal morphisms agree. -/
+theorem modulesPullHom_congr
+    (φ : (Scheme.Modules.pullback f₁).obj M₁ ⟶ (Scheme.Modules.pullback f₂).obj M₂)
+    {g g' : Y' ⟶ Y} (h : g = g') {a : Y' ⟶ X₁} {b : Y' ⟶ X₂} (ha : g ≫ f₁ = a) (hb : g ≫ f₂ = b) :
+    modulesPullHom φ g a b ha hb = modulesPullHom φ g' a b (h ▸ ha) (h ▸ hb) := by
+  subst h
+  rfl
 
 end TauCeti.AlgebraicGeometry.Descent

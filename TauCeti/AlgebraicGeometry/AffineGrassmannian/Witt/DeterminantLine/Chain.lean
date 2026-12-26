@@ -17,7 +17,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.Semilinear
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import TauCeti.RingTheory.Filtration.DeterminantLine.Wedge
-import TauCeti.RingTheory.Perfect.PointModule.Determinant
+import TauCeti.RingTheory.Perfect.PointModule.ExteriorPower
 import TauCeti.RingTheory.Perfect.PointModule.Pow
 
 /-!

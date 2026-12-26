@@ -7,9 +7,6 @@ module
 
 public import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.Basic
 
--- The filtration of `c 0 ⧸ c h` given by a chain `c` is private there. The public bijection between
--- chains and filtrations needs `π` to be invertible in `K`, which plays no role here.
-import all TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.Basic
 import TauCeti.RingTheory.Filtration.Demazure.Principal
 import TauCeti.RingTheory.Ideal.Operations
 

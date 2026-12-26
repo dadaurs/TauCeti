@@ -34,11 +34,6 @@ universe u
 
 namespace TauCeti
 
-/-- The maps of functors of points on perfect rings are compatible with composition. -/
-theorem perfectPointsMap_comp (p : ℕ) {X Y Z : Scheme.{u}} (g : X ⟶ Y) (h : Y ⟶ Z) :
-    perfectPointsMap p (g ≫ h) = perfectPointsMap p g ≫ perfectPointsMap p h := by
-  rw [← Functor.whiskerLeft_comp, ← Functor.whiskerLeft_comp, ← Functor.map_comp]
-
 variable (p : ℕ) [Fact p.Prime] {X : Scheme.{u}} (hX : (p : Γ(X, ⊤)) = 0)
 
 /-- The structure morphism `X^perf ⟶ X` of the perfection is an isomorphism on points on perfect

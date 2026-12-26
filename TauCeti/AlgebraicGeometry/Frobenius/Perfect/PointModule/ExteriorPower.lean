@@ -9,6 +9,7 @@ public import TauCeti.Algebra.Category.ModuleCat.Presheaf.ExteriorPower.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Basic
 public import TauCeti.AlgebraicGeometry.Modules.ExteriorPower.Pullback.Basic
 public import TauCeti.AlgebraicGeometry.Modules.ExteriorPower.Sections
+public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.LocallyConstantRank
 
 import all TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Basic
 import TauCeti.AlgebraicGeometry.Sites.Big.ExteriorPower
@@ -21,12 +22,14 @@ Let `Y` be a scheme and `E` a quasi-coherent `𝒪_Y`-module. The module of poin
 rings is the `n`-th exterior power of the module of points of `E`
 (`TauCeti.pointModuleExteriorPowerIso`): pullback commutes with exterior powers, and over an affine
 scheme the sections of an exterior power of a quasi-coherent module are the exterior power of the
-sections. In particular the determinant of a vector bundle can be computed on its module of points.
+sections. In particular the determinant of a vector bundle can be computed on its module of points
+(`TauCeti.pointModuleDetIso`).
 
 ## Main declarations
 
 * `TauCeti.pointModuleExteriorPowerIso p E n`: the isomorphism, with values given by
   `AlgebraicGeometry.Scheme.Modules.appAt_pointModuleExteriorPowerIso_hom`.
+* `TauCeti.pointModuleDetIso p E hE`: the case of the determinant of a vector bundle.
 
 ## References
 
@@ -37,7 +40,7 @@ sections. In particular the determinant of a vector bundle can be computed on it
 
 public section
 
-open CategoryTheory AlgebraicGeometry
+open CategoryTheory AlgebraicGeometry TauCeti.AlgebraicGeometry
 
 universe u
 
@@ -132,5 +135,13 @@ theorem _root_.AlgebraicGeometry.Scheme.Modules.appAt_pointModuleExteriorPowerIs
         fun k ↦ E.pointModuleValue x (a k) := by
   rw [← pointExteriorPower_mk]
   exact congr($((asIso (pointExteriorPower E n x)).hom_inv_id) _)
+
+/-- **Determinants.** For a vector bundle `E` of rank `r`, the module of points of `det E` is the
+`r`-th exterior power of the module of points of `E`. -/
+noncomputable def pointModuleDetIso (p : ℕ) (E : FiniteLocallyFreeSheaf Y) {r : ℕ}
+    (hE : ∀ y, E.rank y = r) : (pointModuleFunctor p Y).obj E.det.obj ≅
+      (PresheafOfModulesOfCommRing.exteriorPower r).obj ((pointModuleFunctor p Y).obj E.obj) :=
+  (pointModuleFunctor p Y).mapIso (eqToIso (FiniteLocallyFreeSheaf.det_obj E) ≪≫
+    (locallyConstantExteriorPowerIso E.rank hE).app _) ≪≫ pointModuleExteriorPowerIso p E.obj r
 
 end TauCeti

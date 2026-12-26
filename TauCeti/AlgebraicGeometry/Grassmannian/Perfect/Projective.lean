@@ -25,7 +25,8 @@ import TauCeti.AlgebraicGeometry.Grassmannian.Relative.Smooth
 import TauCeti.AlgebraicGeometry.LineBundle.Perfection.Picard
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
 import TauCeti.AlgebraicGeometry.VectorBundle.Perfection
-import TauCeti.RingTheory.Perfect.PointModule.PullbackExteriorPower
+import TauCeti.RingTheory.Perfect.PointModule.ExteriorPower
+import TauCeti.RingTheory.Perfect.PointModule.PullbackEquivalence
 
 /-!
 # Quotients of a vector bundle on the perfection of a projective scheme
@@ -112,14 +113,10 @@ private theorem exists_pullback_pointModuleFunctor_iso {F : PerfAlg.{u} p ⥤ Ty
   obtain ⟨E, -, ⟨α⟩⟩ := exists_pointModuleFunctor_iso _ (hM.pullback e.inv)
   obtain ⟨m, V, ⟨β⟩⟩ := exists_pullback_fromPerfectionStage_iso_of_finiteLocallyFree E
   let q := X.fromPerfectionStage p hX m
-  -- The last isomorphism identifies `M` with its pullback along the identity, which has the same
-  -- values and transition maps.
   refine ⟨m, V, ⟨(PointModule.pullbackComp e.hom (perfectPointsMap p q)).app _ ≪≫
     (PointModule.pullback e.hom).mapIso ((pointModuleFunctorPullbackIso p q).app V.obj ≪≫
       (pointModuleFunctor p _).mapIso β ≪≫ α) ≪≫
-        ((PointModule.pullbackComp e.hom e.inv).app M).symm ≪≫
-          eqToIso (congrArg (fun η ↦ (PointModule.pullback η).obj M) e.hom_inv_id) ≪≫
-            Iso.refl _⟩⟩
+        (PointModule.pullbackEquivalence e).counitIso.app M⟩⟩
 
 omit [Fact p.Prime] in
 /-- If the module of points of a vector bundle `E` of rank `r` corresponds to `N`, then that of the
@@ -132,25 +129,12 @@ private theorem nonempty_pullback_det_iso {X X' : Scheme.{u}} (c : X' ⟶ X)
     Nonempty ((PointModule.pullback η).obj ((pointModuleFunctor p X').obj
       ((InvertibleSheaf.pullback c).obj E.det).obj) ≅
         (PresheafOfModulesOfCommRing.exteriorPower r).obj N) := by
-  let d : E.det.obj ≅ (Modules.exteriorPower r).obj E.obj :=
-    eqToIso (FiniteLocallyFreeSheaf.det_obj E) ≪≫ (locallyConstantExteriorPowerIso E.rank hE).app _
-  let i : (pointModuleFunctor p X').obj ((InvertibleSheaf.pullback c).obj E.det).obj ≅
-      (PointModule.pullback (perfectPointsMap p c)).obj ((pointModuleFunctor p X).obj E.det.obj) :=
-    (pointModuleFunctor p X').mapIso (eqToIso (InvertibleSheaf.pullback_obj_obj c E.det)) ≪≫
-      ((pointModuleFunctorPullbackIso p c).app E.det.obj).symm
   let θ := η ≫ perfectPointsMap p c
-  let i₁ : (PointModule.pullback θ).obj ((pointModuleFunctor p X).obj E.det.obj) ≅
-      (PointModule.pullback η).obj ((PointModule.pullback (perfectPointsMap p c)).obj
-        ((pointModuleFunctor p X).obj E.det.obj)) :=
-    (PointModule.pullbackComp η (perfectPointsMap p c)).app _
-  let i₂ : (PointModule.pullback θ).obj ((pointModuleFunctor p X).obj E.det.obj) ≅
-      (PointModule.pullback θ).obj ((PresheafOfModulesOfCommRing.exteriorPower r).obj
-        ((pointModuleFunctor p X).obj E.obj)) :=
-    (PointModule.pullback θ).mapIso
-      ((pointModuleFunctor p X).mapIso d ≪≫ pointModuleExteriorPowerIso p E.obj r)
-  exact ⟨(PointModule.pullback η).mapIso i ≪≫ i₁.symm ≪≫ i₂ ≪≫
-    PointModule.pullbackExteriorPowerIso θ _ r ≪≫
-      (PresheafOfModulesOfCommRing.exteriorPower r).mapIso ν⟩
+  exact ⟨(PointModule.pullback η).mapIso ((pointModuleFunctorPullbackIso p c).app E.det.obj).symm ≪≫
+    ((PointModule.pullbackComp η (perfectPointsMap p c)).app _).symm ≪≫
+      (PointModule.pullback θ).mapIso (pointModuleDetIso p E hE) ≪≫
+        PointModule.pullbackExteriorPowerIso θ _ r ≪≫
+          (PresheafOfModulesOfCommRing.exteriorPower r).mapIso ν⟩
 
 /-- Let `f : X' ⟶ X` be a morphism of schemes over `𝔽_p` and `F'` a functor whose points are those
 of `X'`, with a map `τ` to the functor of points of `X^perf` which corresponds to `f` through the

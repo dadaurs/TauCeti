@@ -12,6 +12,7 @@ import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Reduction
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Local
 import TauCeti.Data.Fintype.Card.Reindex
 import TauCeti.RingTheory.Grassmannian.Basic
+import TauCeti.RingTheory.WittVector.Defs
 
 /-!
 # Lattices contained in the standard lattice
@@ -32,6 +33,7 @@ v-topology, and constructions which are local for the v-topology can be made on 
 * `TauCeti.AffineGrassmannian.effectiveWittLatticeSubfunctor p n`: the functor of effective
   lattices.
 * `TauCeti.AffineGrassmannian.wittTypeι p n S`: the inclusion of `Gr_S`.
+* `TauCeti.AffineGrassmannian.perfectSchubertι p μ`: the inclusion of the Schubert bound `Gr_{≤μ}`.
 * `TauCeti.AffineGrassmannian.demazureResolutionToEffective μ`: the last lattice of a point of the
   Demazure resolution, as an effective lattice.
 
@@ -96,42 +98,43 @@ theorem wittTypeSubfunctor_le_effective (S : Set (Fin n → ℕ)) :
     wittTypeSubfunctor.{u} p n S ≤ effectiveWittLatticeSubfunctor p n :=
   fun _ _ h ↦ le_standard_of_mem_wittTypeSubfunctor h
 
-/-- **Every effective lattice lies in a finite union of Schubert bounds.** If `p ^ m W(A)ⁿ ⊆ Λ`, no
-part of the type of `Λ` at a perfect field over `A` exceeds `m`. -/
+/-- **Every effective lattice lies in a finite union of Schubert bounds.** -/
 theorem exists_finite_mem_wittTypeSubfunctor {Λ : WittLattice n A} (hΛ : Λ ≤ standard _ _ _) :
     ∃ S : Set (Fin n → ℕ), S.Finite ∧ Λ ∈ (wittTypeSubfunctor p n S).obj A := by
-  obtain ⟨_, ⟨m, rfl⟩, hm⟩ := exists_smul_mem (Submonoid.powers (p : 𝕎 A.obj))
-    (standard (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj)) (Fin n)) Λ
-  refine ⟨{μ | ∀ i, μ i ≤ m}, Set.Finite.pi' fun _ ↦ Set.finite_Iic m,
-    mem_wittTypeSubfunctor.mpr fun K _ _ _ φ ↦ ?_⟩
-  have hmK := awayNatCastBaseChange_mono (WittVector.map φ)
-    ((diagonal_const_natCast_le_iff m
-      (IsLocalization.Away.algebraMap_isUnit (p : 𝕎 A.obj))).mpr hm)
-  rw [awayNatCastBaseChange_diagonal _ _ _
-    (IsLocalization.Away.algebraMap_isUnit (p : 𝕎 K)), diagonal_const_natCast_le_iff] at hmK
+  obtain ⟨T, hT, hTΛ⟩ := exists_finite_forall_mem_of_hasQuotientTypeLE Λ
+  refine ⟨T, hT, mem_wittTypeSubfunctor.mpr fun K _ _ _ φ ↦ ?_⟩
   obtain ⟨μ, ⟨e⟩⟩ := exists_linearEquiv_relQuotient_standard (Submonoid.powers (p : 𝕎 K))
     (Λ.awayNatCastBaseChange (WittVector.map φ))
   have hle := awayNatCastBaseChange_mono (WittVector.map φ) hΛ
   rw [awayNatCastBaseChange_standard] at hle
-  refine ⟨μ, fun i ↦ ?_, (hasQuotientTypeLE_iff_sum_min_le hle e).mpr ⟨rfl, fun _ ↦ le_rfl⟩⟩
-  -- As `p ^ m` kills the quotient, it kills its factor `W(K) ⧸ p ^ μ i`.
-  have h (q) : (p : 𝕎 K) ^ m • e q = 0 := by
-    obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    rw [← map_smul, ← Submodule.Quotient.mk_smul, (Submodule.Quotient.mk_eq_zero _).mpr, map_zero]
-    exact hmK v v.property
-  have hi := congrFun (h (e.symm (Pi.single i 1))) i
-  rw [LinearEquiv.apply_symm_apply, Pi.smul_apply, Pi.single_eq_same, Pi.zero_apply,
-    Algebra.smul_def, mul_one, Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq_zero_iff_mem,
-    (WittVector.irreducible p).maximalIdeal_eq, Ideal.span_singleton_pow,
-    Ideal.mem_span_singleton] at hi
-  exact (pow_dvd_pow_iff (WittVector.irreducible p).ne_zero
-    (WittVector.irreducible p).not_isUnit).mp hi
+  have h := (hasQuotientTypeLE_iff_sum_min_le hle e).mpr ⟨rfl, fun _ ↦ le_rfl⟩
+  exact ⟨μ, hTΛ φ μ h, h⟩
 
 /-- The inclusion of the union `Gr_S` of the Schubert bounds `Gr_{≤μ}`, `μ ∈ S`, in the functor of
 effective lattices. -/
 noncomputable abbrev wittTypeι (p : ℕ) [Fact p.Prime] (n : ℕ) (S : Set (Fin n → ℕ)) :
     (wittTypeSubfunctor.{u} p n S).toFunctor ⟶ (effectiveWittLatticeSubfunctor p n).toFunctor :=
   Subfunctor.homOfLe (wittTypeSubfunctor_le_effective S)
+
+/-- The inclusion of the Schubert bound `Gr_{≤μ}` in the functor of effective lattices, those
+contained in the standard lattice. -/
+noncomputable def perfectSchubertι (p : ℕ) [Fact p.Prime] {n : ℕ} (μ : Fin n → ℕ) :
+    perfectSchubertFunctor.{u} p n μ ⟶ (effectiveWittLatticeSubfunctor p n).toFunctor :=
+  (perfectSchubertIso p μ).hom ≫ wittTypeι p n {μ}
+
+/-- `TauCeti.AffineGrassmannian.perfectSchubertι` does not change the lattice. -/
+@[simp]
+theorem coe_perfectSchubertι_app (μ : Fin n → ℕ) {A : PerfAlg.{u} p}
+    (Λ : (perfectSchubertFunctor p n μ).obj A) :
+    dsimp% ((perfectSchubertι p μ).app A Λ).val = Λ.val :=
+  coe_perfectSchubertIso_hom_app μ Λ
+
+/-- The inclusion of `Gr_{≤μ}` in the effective lattices is that of the union `Gr_S` for
+`S = {μ}`. -/
+@[reassoc (attr := simp)]
+theorem perfectSchubertIso_hom_comp_wittTypeι (μ : Fin n → ℕ) :
+    (perfectSchubertIso.{u} p μ).hom ≫ wittTypeι p n {μ} = perfectSchubertι p μ :=
+  (rfl)
 
 /-- The last lattice of a point of the Demazure resolution of type `μ`, as an effective lattice. -/
 noncomputable def demazureResolutionToEffective (μ : Fin n → ℕ) :
@@ -155,6 +158,17 @@ theorem coe_demazureResolutionToEffective_app (μ : Fin n → ℕ)
     dsimp% ((demazureResolutionToEffective μ).app A c).val = c.val (univ.sup μ) :=
   congr(($(demazureResolutionToEffective_ι μ)).app A c).trans
     (demazureResolutionStep_app_apply μ _ c)
+
+/-- If a chain and a point `Λ` of `Gr_S` have the same image in the effective lattices, then `Λ` is
+the last lattice of the chain. -/
+theorem demazureResolutionEnd_eq_of_map_eq {μ : Fin n → ℕ} {S : Set (Fin n → ℕ)}
+    {c : (demazureResolution p n μ).obj A} {Λ : (wittTypeSubfunctor p n S).toFunctor.obj A}
+    (h : (effectiveWittLatticeSubfunctor p n).toFunctor.map (𝟙 A)
+      ((demazureResolutionToEffective μ).app A c) = (wittTypeι p n S).app A Λ) :
+    (demazureResolutionEnd μ).app A c = Λ.val := by
+  rw [← demazureResolutionToEffective_ι]
+  exact congr((effectiveWittLatticeSubfunctor p n).ι.app A
+    $((Functor.map_id_apply (effectiveWittLatticeSubfunctor p n).toFunctor _ _).symm.trans h))
 
 /-- **The Demazure resolutions cover the effective lattices for the v-topology.** For an effective
 lattice `Λ` over a perfect ring `A` with `p = 0` there is a finite family of perfect rings `B k`
@@ -195,7 +209,6 @@ theorem exists_apply_sup_eq_of_demazureFiltration {κ : Type*} [Fintype κ] {μ 
     ∃ (ν : Fin n → ℕ) (c : (demazureResolution p n ν).obj A), c.val (univ.sup ν) = Λ := by
   cases subsingleton_or_nontrivial A.obj
   · -- Over the zero ring all lattices are equal.
-    have : Subsingleton (𝕎 A.obj) := ⟨fun _ _ ↦ WittVector.ext fun _ ↦ Subsingleton.elim _ _⟩
     have := (algebraMap (𝕎 A.obj) (Localization.Away (p : 𝕎 A.obj))).codomain_trivial
     have : Subsingleton (WittLattice n A) := toSubmodule_injective.subsingleton
     exact ⟨0, ⟨fun _ ↦ standard _ _ _, rfl, fun i ↦ by simp⟩, Subsingleton.elim _ _⟩

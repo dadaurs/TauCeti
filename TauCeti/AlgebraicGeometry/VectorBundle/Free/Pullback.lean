@@ -83,7 +83,7 @@ private lemma freeι_pullbackObjFreeIso_inv (g : Y ⟶ X) (i : I) :
 
 /-- The identifications `g^* 𝒪^I ≅ 𝒪^I` are compatible with composition. -/
 @[reassoc]
-lemma pullbackObjFreeIso_inv_comp (g : Z ⟶ Y) (h : Y ⟶ X) {k : Z ⟶ X} (w : g ≫ h = k) :
+lemma pullbackObjFreeIso_inv_comp_congr (g : Z ⟶ Y) (h : Y ⟶ X) {k : Z ⟶ X} (w : g ≫ h = k) :
     (pullbackObjFreeIso g I).inv ≫ (pullback g).map (pullbackObjFreeIso h I).inv ≫
         (pullbackComp g h).hom.app (free X I).obj ≫ (pullbackCongr w).hom.app (free X I).obj =
       (pullbackObjFreeIso k I).inv := by
@@ -140,7 +140,8 @@ lemma pullbackFreeHom_pullbackFreeHom (g : Z ⟶ Y) (h : Y ⟶ X) {k : Z ⟶ X} 
   have h₂ := (pullbackCongr w).hom.naturality σ
   dsimp only [Functor.comp_obj, Functor.comp_map] at h₁ h₂
   rw [pullbackFreeHom_def, pullbackFreeHom_def, pullbackFreeHom_def, Functor.map_comp,
-    Category.assoc, Category.assoc, reassoc_of% h₁, h₂, pullbackObjFreeIso_inv_comp_assoc g h w]
+    Category.assoc, Category.assoc, reassoc_of% h₁, h₂,
+    pullbackObjFreeIso_inv_comp_congr_assoc g h w]
 
 /-- Pulling back a morphism out of a free sheaf along the two sides of a commutative square of
 schemes gives the same morphism, through the comparison of the composite pullbacks. -/

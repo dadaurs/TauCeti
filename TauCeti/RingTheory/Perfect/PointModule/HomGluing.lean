@@ -8,10 +8,9 @@ module
 public import TauCeti.RingTheory.Perfect.PointModule.Basic
 public import TauCeti.RingTheory.RingHom.VCover
 
+import TauCeti.Algebra.Category.Ring.Pushout.Perfect
 import TauCeti.RingTheory.Perfect.PointModule.Hom
 import TauCeti.RingTheory.Perfect.PointModule.VCover
-import TauCeti.RingTheory.RingHom.VCover.Pi
-import TauCeti.RingTheory.RingHom.VCover.ValuativeLift
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
@@ -45,6 +44,8 @@ element of the `B`-module `N_y`.
 
 * `TauCeti.PointModule.IsCartesian.existsUnique_linearMap`: the universal property of the transition
   maps of a Cartesian module.
+* `TauCeti.PointModule.IsCartesian.span_range_restrict`: the images of the transition maps of a
+  Cartesian module span its values.
 * `TauCeti.PointModule.IsDescentFamily`: families of maps of perfect rings along which the elements
   of a module descend.
 * `TauCeti.PointModule.IsCartesian.existsUnique_hom_of_isDescentFamily`: morphisms from a Cartesian
@@ -62,30 +63,13 @@ element of the `B`-module `N_y`.
 
 public section
 
-open CategoryTheory TensorProduct
+open CategoryTheory
 
 universe w u
 
 namespace TauCeti.PointModule
 
 variable {p : ℕ} {F : PerfAlg.{u} p ⥤ Type u} {N M : PointModule F} {A B C : PerfAlg.{u} p}
-
-/-- The transition map along a composite `f' = f ≫ g` is the composite of the transition maps. -/
-theorem restrict_restrict_of_comp_eq (M : PointModule F) {f : A ⟶ B} {g : B ⟶ C}
-    {f' : A ⟶ C} (e : f ≫ g = f') {x : F.obj A} {y : F.obj B} {z : F.obj C} (h : F.map f x = y)
-    (h' : F.map g y = z) (h'' : F.map f' x = z) (a : M.value x) :
-    (M.restrict g h' (M.restrict f h a) : M.value z) = M.restrict f' h'' a := by
-  subst e
-  exact M.restrict_restrict f g h h' a
-
-/-- The composites of the transition maps along the two sides of a commutative square agree. -/
-theorem restrict_restrict_eq_of_comp_eq (M : PointModule F) {B' : PerfAlg.{u} p} {f : A ⟶ B}
-    {g : B ⟶ C} {f' : A ⟶ B'} {g' : B' ⟶ C} (e : f ≫ g = f' ≫ g') {x : F.obj A} {y : F.obj B}
-    {y' : F.obj B'} {z : F.obj C} (h : F.map f x = y) (h' : F.map g y = z) (h₁ : F.map f' x = y')
-    (h₂ : F.map g' y' = z) (a : M.value x) :
-    (M.restrict g h' (M.restrict f h a) : M.value z) = M.restrict g' h₂ (M.restrict f' h₁ a) :=
-  (M.restrict_restrict_of_comp_eq e h h' (by simp [h₁, h₂]) a).trans
-    (M.restrict_restrict f' g' h₁ h₂ a).symm
 
 /-- The transition map along `f` as a map to `M_y` which is semilinear over `f`. -/
 private noncomputable def restrictSemilinear (M : PointModule F) (f : A ⟶ B) {x : F.obj A}
@@ -113,7 +97,7 @@ theorem IsCartesian.existsUnique_linearMap (hN : N.IsCartesian) (f : A ⟶ B) {x
     (hφ n).trans (hj.lift_eq l' n).symm⟩
 
 /-- The values of a Cartesian module are spanned by the images of the transition maps. -/
-private theorem IsCartesian.span_range_restrict (hN : N.IsCartesian) (f : A ⟶ B) {x : F.obj A}
+theorem IsCartesian.span_range_restrict (hN : N.IsCartesian) (f : A ⟶ B) {x : F.obj A}
     {y : F.obj B} (h : F.map f x = y) :
     Submodule.span B.obj (Set.range fun n ↦ (show N.value y from N.restrict f h n)) = ⊤ := by
   let := f.hom.hom.toAlgebra
@@ -357,27 +341,10 @@ theorem IsCartesian.isDescentFamily_of_isVCover (hM : M.IsCartesian) (y : F.obj 
     exact (hM.existsUnique_restrict_eq y f hf s fun k l E g₁ g₂ h ↦
       hs k l E g₁ g₂ _ _ _ h).exists
   eq_of_restrict_eq {K} g z _ m m' H := by
-    let := g.hom.hom.toAlgebra
-    let (k : κ) : Algebra B.obj (C k).obj := (f k).hom.hom.toAlgebra
-    -- The rings `K ⊗[B] C k` form a v-covering family of `K`.
-    let D (k : κ) : PerfAlg.{u} p := ⟨.of (K.obj ⊗[B.obj] (C k).obj),
-      B.property.tensorProduct K.property (C k).property⟩
-    let d (k : κ) : K ⟶ D k := ObjectProperty.homMk (CommRingCat.ofHom
-      (algebraMap K.obj (K.obj ⊗[B.obj] (C k).obj)))
-    let c (k : κ) : C k ⟶ D k := ObjectProperty.homMk (CommRingCat.ofHom
-      (Algebra.TensorProduct.includeRight : (C k).obj →ₐ[B.obj] K.obj ⊗[B.obj] _).toRingHom)
-    have hc (k : κ) : g ≫ d k = f k ≫ c k := by
-      ext b
-      exact ((Algebra.TensorProduct.includeRight : (C k).obj →ₐ[B.obj]
-        K.obj ⊗[B.obj] (C k).obj).commutes b).symm
-    have hd : (RingHom.pi fun k ↦ (d k).hom.hom).IsVCover := by
-      refine (RingHom.isVCover_iff_forall_hasValuativeLift _).mpr fun V _ _ _ φ ↦ ?_
-      obtain ⟨k, hk⟩ := RingHom.hasValuativeLift_pi_iff.mp
-        ((RingHom.isVCover_iff_forall_hasValuativeLift _).mp hf V (φ.comp g.hom.hom))
-      exact RingHom.hasValuativeLift_pi_iff.mpr ⟨k, hk.tensorProduct⟩
+    obtain ⟨D, d, c, hd, hc⟩ := PerfAlg.exists_isPushout_isVCover f hf g
     exact (hM.existsUnique_restrict_eq z d hd (fun k ↦ M.restrict (d k) rfl m')
       fun k l E g₁ g₂ h ↦ M.restrict_restrict_eq_of_comp_eq h _ _ _ _ m').unique
-        (fun k ↦ H k (D k) (d k) (c k) _ rfl (hc k)) fun k ↦ rfl
+        (fun k ↦ H k (D k) (d k) (c k) _ rfl (hc k).w.symm) fun k ↦ rfl
 
 /-- **Morphisms of Cartesian modules glue along v-covering families of points.** Let `N` and `M` be
 Cartesian modules on `F`, such that the values of `M` are flat, and let `x i` be a v-covering family

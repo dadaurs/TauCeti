@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Free
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Trivialization
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 
 /-!

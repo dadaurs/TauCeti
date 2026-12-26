@@ -5,12 +5,9 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import Mathlib.RingTheory.PicardGroup
 public import TauCeti.RingTheory.Perfect.PointModule.Basic
 
-import TauCeti.RingTheory.Perfect.PerfectClosure
 import TauCeti.RingTheory.Perfect.PointModule.HomGluing
-import TauCeti.RingTheory.PicardGroup.RankOne
 import TauCeti.RingTheory.Support.BaseChange
 
 /-!
@@ -26,8 +23,6 @@ zero.
 
 * `TauCeti.PointModule.IsCartesian.span_range_eq_top_of_forall_isField`: generation of a value is
   detected at perfect fields.
-* `TauCeti.PointModule.IsVectorBundle.invertible`: the values of a line bundle are invertible
-  modules.
 * `TauCeti.PointModule.IsVectorBundle.span_range_eval_eq_top`: sections of a line bundle without
   common zero over perfect fields generate its values.
 
@@ -63,20 +58,19 @@ theorem IsCartesian.span_range_eq_top_of_forall_isField (hM : M.IsCartesian) {x 
   have hQ : Module.annihilator A.obj (M.value x ⧸ N) ≠ ⊤ := by
     rwa [Ne, Module.annihilator_eq_top_iff, Submodule.Quotient.subsingleton_iff]
   obtain ⟨𝔪, h𝔪, hle⟩ := Ideal.exists_le_maximal _ hQ
-  obtain ⟨K, _, _, _, φ, rfl⟩ := 𝔪.exists_ringHom_perfectField_ker_eq A.natCast_eq_zero
-  let K' : PerfAlg.{u} p := ⟨.of K, isPerfectFpAlgebra_iff.mpr ⟨‹_›, CharP.cast_eq_zero K p⟩⟩
-  let f : A ⟶ K' := ObjectProperty.homMk (CommRingCat.ofHom φ)
-  let : Algebra A.obj K := φ.toAlgebra
+  obtain ⟨K, hK, f, rfl⟩ := A.exists_isField_ker_eq 𝔪
+  let := hK.toField
+  let : Algebra A.obj K.obj := f.hom.hom.toAlgebra
   -- The base change of the quotient to `K` vanishes, since the `m i` generate over `K`.
-  have hK : Subsingleton (K ⊗[A.obj] (M.value x ⧸ N)) := by
-    let l : M.value x →ₛₗ[f.hom.hom] K ⊗[A.obj] (M.value x ⧸ N) :=
+  have hQK : Subsingleton (K.obj ⊗[A.obj] (M.value x ⧸ N)) := by
+    let l : M.value x →ₛₗ[f.hom.hom] K.obj ⊗[A.obj] (M.value x ⧸ N) :=
       { toFun a := 1 ⊗ₜ N.mkQ a
         map_add' a b := by rw [map_add, tmul_add]
         map_smul' r a := by
-          rw [map_smul, tmul_smul, ← algebraMap_smul K]
+          rw [map_smul, tmul_smul, ← algebraMap_smul K.obj]
           rfl }
     obtain ⟨ψ, hψ, -⟩ := hM.existsUnique_linearMap f (rfl : F.map f x = _) l
-    have hψ0 : ψ = 0 := LinearMap.ext_on_range (h K' (Field.toIsField K) f) fun i ↦
+    have hψ0 : ψ = 0 := LinearMap.ext_on_range (h K hK f) fun i ↦
       (hψ (m i)).trans <| (congrArg (_ ⊗ₜ[A.obj] ·)
         ((Submodule.Quotient.mk_eq_zero N).mpr (Submodule.subset_span ⟨i, rfl⟩))).trans
           (tmul_zero _ _)
@@ -84,21 +78,13 @@ theorem IsCartesian.span_range_eq_top_of_forall_isField (hM : M.IsCartesian) {x 
     induction t using TensorProduct.inductionOn with
     | tmul c q =>
       obtain ⟨a, rfl⟩ := N.mkQ_surjective q
-      have h1 : (1 : K) ⊗ₜ[A.obj] N.mkQ a = 0 := (hψ a).symm.trans (by rw [hψ0]; rfl)
+      have h1 : (1 : K.obj) ⊗ₜ[A.obj] N.mkQ a = 0 := (hψ a).symm.trans (by rw [hψ0]; rfl)
       rw [← mul_one c, ← smul_eq_mul, ← smul_tmul', h1, smul_zero]
     | add s t hs ht => rw [hs, ht, add_zero]
   rw [← TauCeti.Module.annihilator_map_eq_top_iff_subsingleton_tensorProduct,
     RingHom.algebraMap_toAlgebra,
-    (Ideal.map_eq_bot_iff_le_ker _).mpr hle] at hK
-  exact bot_ne_top hK
-
-omit [Fact p.Prime] in
-/-- The values of a line bundle are invertible modules. -/
-theorem IsVectorBundle.invertible (hM : M.IsVectorBundle 1) (x : F.obj A) :
-    Module.Invertible A.obj (M.value x) :=
-  have := hM.finite x
-  have := hM.projective x
-  .of_rankAtStalk_eq_one (hM.rank x)
+    (Ideal.map_eq_bot_iff_le_ker _).mpr hle] at hQK
+  exact bot_ne_top hQK
 
 omit [Fact p.Prime] in
 /-- Over a field, a nonzero element of the value of a line bundle generates it. -/

@@ -197,8 +197,7 @@ private theorem exists_hasValue (hs : IsNatural μ Λ₀ Λ s) (hconst : IsConst
   have : CharP L.obj p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr L.natCast_eq_zero
   obtain ⟨k, L', _, _, _, i, χ, hχ⟩ := RingHom.exists_perfectField_comp_eq p hf.comap_surjective
     ((φ ≫ ψ).hom.hom)
-  let M : PerfAlg.{u} p :=
-    ⟨.of L', isPerfectFpAlgebra_iff.mpr ⟨inferInstance, CharP.cast_eq_zero L' p⟩⟩
+  let M : PerfAlg.{u} p := .ofField p L'
   let i' : L ⟶ M := ObjectProperty.homMk (CommRingCat.ofHom i)
   let χ' : B k ⟶ M := ObjectProperty.homMk (CommRingCat.ofHom χ)
   have hi : f k ≫ χ' = φ ≫ ψ ≫ i' := by

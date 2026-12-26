@@ -5,18 +5,24 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.RingTheory.AdicCompletion.Basic
 public import TauCeti.Algebra.Category.Ring.PerfAlg
 public import TauCeti.RingTheory.WittVector.Quotient
 
+import Mathlib.RingTheory.WittVector.Complete
+import TauCeti.RingTheory.WittVector.Defs
+
 /-!
-# Reduction of Witt vectors of perfect rings modulo `p`
+# Witt vectors of perfect rings and their reduction modulo `p`
 
 For a perfect ring `A` with `p = 0`, the zeroth coordinate induces an isomorphism `W(A) ⧸ p ≃ A`
 (`WittVector.quotientPEquivOfNatCastEqZero`). For objects `A` of the category `TauCeti.PerfAlg p` of
 these rings, this file gives a name to the inverse isomorphism
 `TauCeti.PerfAlg.toQuotientSpan A : A → W(A) ⧸ p`, with the instances that allow semilinear maps and
 isomorphisms over it, and shows that it is natural in `A`. It is used to compare `A`-modules with
-modules over `W(A) ⧸ p`, such as the determinant lines of filtrations of `W(A)`-modules.
+modules over `W(A) ⧸ p`, such as the determinant lines of filtrations of `W(A)`-modules. The ring
+`W(A)` is `p`-adically complete, also if `A` is the zero ring
+(`TauCeti.PerfAlg.isAdicComplete_wittVector`).
 
 ## Main declarations
 
@@ -36,6 +42,15 @@ namespace TauCeti.PerfAlg
 variable {p : ℕ} [Fact p.Prime]
 
 local notation "𝕎" => WittVector p
+
+/-- The Witt vectors of a perfect ring in which `p = 0`, possibly zero, are `p`-adically
+complete. -/
+instance isAdicComplete_wittVector (A : PerfAlg.{u} p) :
+    IsAdicComplete (Ideal.span {(p : 𝕎 A.obj)}) (𝕎 A.obj) := by
+  cases subsingleton_or_nontrivial A.obj
+  · infer_instance
+  · have : CharP A.obj p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr A.natCast_eq_zero
+    infer_instance
 
 /-- For a perfect ring `A` with `p = 0`, the isomorphism `A → W(A) ⧸ p` inverse to the zeroth Witt
 coordinate `WittVector.quotientPEquivOfNatCastEqZero`, as a ring homomorphism. -/

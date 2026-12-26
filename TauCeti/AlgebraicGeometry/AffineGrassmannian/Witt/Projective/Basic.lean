@@ -18,20 +18,16 @@ perfect rings `A` with `p = 0` whose points are the finite projective `W(A)`-lat
 over `A`. This file proves Theorem 8.3 of Bhatt and Scholze: `Gr_{≤μ}` is represented by the
 perfection of a projective scheme over `𝔽_p`, and the determinant line of `W(A)ⁿ ⧸ Λ` corresponds to
 an ample line bundle on it
-(`TauCeti.AffineGrassmannian.exists_isProjectiveOver_perfection_iso_schubert`).
+(`TauCeti.AffineGrassmannian.exists_isProjectiveOver_perfection_iso_schubert`). In terms of the
+functors on reduced rings, and with a description of the line bundle on the Demazure resolution,
+this is `TauCeti.AffineGrassmannian.exists_isProjectiveOver_schubertWittLatticeSubfunctor`, in
+`TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Projective.Schubert`.
 
 More generally this holds for the union `Gr_S` of the `Gr_{≤μ}` with `μ` in a finite set `S`
 (`TauCeti.AffineGrassmannian.hasAmpleModel_of_finite`). The proof adds one type at a time, starting
 with the empty union, which has no points over fields. The type `μ` added is a maximal one, so that
 all types below `μ` which are not equivalent to `μ` are present already, as
 `TauCeti.AffineGrassmannian.HasAmpleModel.insert` requires.
-
-## Main definitions
-
-* `TauCeti.AffineGrassmannian.perfectSchubertIso p μ`: the identification of `Gr_{≤μ}` with the
-  union `Gr_{{μ}}`.
-* `TauCeti.AffineGrassmannian.perfectSchubertι p μ`: the inclusion of `Gr_{≤μ}` in the functor of
-  effective lattices, on which the determinant line is defined.
 
 ## Main results
 
@@ -130,46 +126,6 @@ theorem hasAmpleModel_of_finite (hS : S.Finite) : HasAmpleModel.{u} p n S := by
 
 /-! ### The Schubert variety of one type -/
 
-/-- The Schubert bound `Gr_{≤μ}` on perfect rings is the union `Gr_S` for `S = {μ}`. -/
-noncomputable def perfectSchubertIso (p : ℕ) [Fact p.Prime] {n : ℕ} (μ : Fin n → ℕ) :
-    perfectSchubertFunctor.{u} p n μ ≅ (wittTypeSubfunctor p n {μ}).toFunctor :=
-  NatIso.ofComponents fun _ ↦
-    (Equiv.subtypeEquivRight fun _ ↦ mem_wittTypeSubfunctor_singleton_iff.symm).toIso
-
-/-- `TauCeti.AffineGrassmannian.perfectSchubertIso` does not change the lattice. -/
-@[simp]
-theorem coe_perfectSchubertIso_hom_app (μ : Fin n → ℕ) {A : PerfAlg.{u} p}
-    (Λ : (perfectSchubertFunctor p n μ).obj A) :
-    dsimp% ((perfectSchubertIso p μ).hom.app A Λ).val = Λ.val :=
-  (rfl)
-
-/-- The inverse of `TauCeti.AffineGrassmannian.perfectSchubertIso` does not change the lattice. -/
-@[simp]
-theorem coe_perfectSchubertIso_inv_app (μ : Fin n → ℕ) {A : PerfAlg.{u} p}
-    (Λ : (wittTypeSubfunctor p n {μ}).toFunctor.obj A) :
-    dsimp% ((perfectSchubertIso p μ).inv.app A Λ).val = Λ.val :=
-  (rfl)
-
-/-- The inclusion of the Schubert bound `Gr_{≤μ}` in the functor of effective lattices, those
-contained in the standard lattice. -/
-noncomputable def perfectSchubertι (p : ℕ) [Fact p.Prime] {n : ℕ} (μ : Fin n → ℕ) :
-    perfectSchubertFunctor.{u} p n μ ⟶ (effectiveWittLatticeSubfunctor p n).toFunctor :=
-  (perfectSchubertIso p μ).hom ≫ wittTypeι p n {μ}
-
-/-- `TauCeti.AffineGrassmannian.perfectSchubertι` does not change the lattice. -/
-@[simp]
-theorem coe_perfectSchubertι_app (μ : Fin n → ℕ) {A : PerfAlg.{u} p}
-    (Λ : (perfectSchubertFunctor p n μ).obj A) :
-    dsimp% ((perfectSchubertι p μ).app A Λ).val = Λ.val :=
-  (rfl)
-
-/-- The inclusion of `Gr_{≤μ}` in the effective lattices is that of the union `Gr_S` for
-`S = {μ}`. -/
-@[reassoc (attr := simp)]
-theorem perfectSchubertIso_hom_comp_wittTypeι (μ : Fin n → ℕ) :
-    (perfectSchubertIso.{u} p μ).hom ≫ wittTypeι p n {μ} = perfectSchubertι p μ :=
-  (rfl)
-
 /-- **The Witt vector Schubert varieties are perfections of projective schemes** (Theorem 8.3 of
 Bhatt and Scholze). For every family `μ : Fin n → ℕ`, the functor `Gr_{≤μ}` on perfect rings `A`
 with `p = 0` is represented by the perfection of a projective `𝔽_p`-scheme `X`. The determinant line
@@ -183,6 +139,7 @@ theorem exists_isProjectiveOver_perfection_iso_schubert (p : ℕ) [Fact p.Prime]
       (LineBundleClass.mk L).IsAmple ∧
         Nonempty ((PointModule.pullback e.hom).obj ((pointModuleFunctor p _).obj L.obj) ≅
           (PointModule.pullback (perfectSchubertι p μ)).obj (wittDetLine p n)) :=
-  (hasAmpleModel_of_finite (Set.finite_singleton μ)).exists_iso (perfectSchubertIso p μ)
+  perfectSchubertIso_hom_comp_wittTypeι (p := p) μ ▸
+    (hasAmpleModel_of_finite (Set.finite_singleton μ)).exists_iso (perfectSchubertIso p μ)
 
 end TauCeti.AffineGrassmannian

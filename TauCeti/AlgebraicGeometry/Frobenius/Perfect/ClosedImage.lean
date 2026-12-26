@@ -11,7 +11,6 @@ public import TauCeti.RingTheory.RingHom.VCover
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.VCover
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import TauCeti.AlgebraicGeometry.Morphisms.VSurjective.Pi
-import TauCeti.RingTheory.Perfect.PerfectClosure
 
 /-!
 # Functors on perfect rings represented by a closed image
@@ -63,17 +62,15 @@ private theorem range_app_subset (hη : ∀ i, η i ≫ Φ = perfectPointsMap p 
     {z : Spec A.obj ⟶ Z} (hz : Φ.app A y = z) : Set.range z ⊆ ⋃ i, Set.range (g i) := by
   rintro _ ⟨(𝔭 : PrimeSpectrum A.obj), rfl⟩
   -- The point `𝔭` of `Spec A` is the image of a perfect field `K`.
-  obtain ⟨K, _, _, _, φ, hφ⟩ :=
-    𝔭.asIdeal.exists_ringHom_perfectField_ker_eq A.natCast_eq_zero
-  let K' : PerfAlg.{u} p := ⟨.of K, isPerfectFpAlgebra_iff.mpr ⟨‹_›, CharP.cast_eq_zero K p⟩⟩
-  let f : A ⟶ K' := ObjectProperty.homMk (CommRingCat.ofHom φ)
-  obtain ⟨i, x, hx⟩ := hF K' (Field.toIsField K) (F.map f y)
-  let w : Spec K'.obj := (⊥ : PrimeSpectrum K)
-  have hw : Spec.map f.hom w = 𝔭 := PrimeSpectrum.ext hφ
+  obtain ⟨K, hK, f, hf⟩ := A.exists_isField_ker_eq 𝔭.asIdeal
+  obtain ⟨i, x, hx⟩ := hF K hK (F.map f y)
+  have := hK.isDomain
+  let w : Spec K.obj := (⊥ : PrimeSpectrum K.obj)
+  have hw : Spec.map f.hom w = 𝔭 := PrimeSpectrum.ext hf
   have h : x ≫ g i = Spec.map f.hom ≫ z := by
     rw [← hz]
-    exact congr(($(hη i)).app K' x).symm.trans
-      ((congrArg (Φ.app K') hx).trans (Φ.naturality_apply f y))
+    exact congr(($(hη i)).app K x).symm.trans
+      ((congrArg (Φ.app K) hx).trans (Φ.naturality_apply f y))
   refine Set.mem_iUnion.mpr ⟨i, x w, ?_⟩
   rw [← hw, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, h]
 

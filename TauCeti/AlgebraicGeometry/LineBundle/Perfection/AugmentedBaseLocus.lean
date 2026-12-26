@@ -13,7 +13,6 @@ import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Thickening
 import TauCeti.AlgebraicGeometry.LineBundle.Perfection.Picard
 import TauCeti.AlgebraicGeometry.LineBundle.Perfection.Sections
 import TauCeti.AlgebraicGeometry.LineBundle.Semiample.AugmentedBaseLocus
-import TauCeti.AlgebraicGeometry.LineBundle.Semiample.Pointwise
 
 /-!
 # The augmented base locus and semiampleness on the perfection
@@ -101,17 +100,10 @@ quasi-separated scheme `X` over `𝔽_p` is semiample exactly when its pullback 
 @[simp]
 theorem isSemiample_pullback_fromPerfection_iff [CompactSpace X] [QuasiSeparatedSpace X]
     {a : LineBundleClass X} :
-    (pullback (X.fromPerfection p hX) a).IsSemiample ↔ a.IsSemiample := by
-  refine ⟨fun h ↦ isSemiample_iff_forall_exists_mem_nonvanishingLocus.mpr fun x ↦ ?_,
-    fun h ↦ h.pullback _⟩
-  obtain ⟨y, rfl⟩ := (X.fromPerfection p hX).surjective x
-  obtain ⟨n, hn, hgen⟩ := isSemiample_iff.mp h
-  obtain ⟨M, hM⟩ := mk_surjective (a ^ n)
-  rw [← pullback_pow, ← hM, pullback_mk, isGloballyGenerated_mk_iff] at hgen
-  obtain ⟨s, hs⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hgen y
-  obtain ⟨k, t, ht⟩ := exists_preimage_nonvanishingLocus_eq (hX := hX) M s
-  exact ⟨n * p ^ k, Nat.mul_pos hn (Nat.pow_pos (Fact.out : p.Prime).pos), M.objTensorPow (p ^ k),
-    by rw [mk_objTensorPow, hM, pow_mul], t, ht.ge hs⟩
+    (pullback (X.fromPerfection p hX) a).IsSemiample ↔ a.IsSemiample :=
+  ⟨fun h ↦ isSemiample_of_extendsSectionsUpToPowers
+    (by rw [(X.fromPerfection p hX).surjective.range_eq]; exact Set.subset_univ _) h
+      (extendsSectionsUpToPowers_fromPerfection a), fun h ↦ h.pullback _⟩
 
 /-- **The augmented base locus on the perfection.** Let `l` be a line-bundle class on the perfection
 `π : X^perf ⟶ X`, and let `a` be a class on `X` whose pullback is a `p ^ n`-th power of `l`. Then
@@ -179,9 +171,8 @@ private theorem exists_pullbackSections_eq_of_isPerfect {Y Z : Scheme.{u}} [Sche
       (g.pullbackSections _ ⊤ t) = tensorPowSection s (p ^ n)) :
     ∃ r, g.pullbackSections M.obj ⊤ r = s := by
   obtain ⟨r, rfl⟩ := (bijective_tensorPowSection_of_isPerfect M.obj (p := p) n ⊤).surjective t
-  have h' := g.mapTensorPowIso_hom_app_pullbackSectionsLE M.obj _ le_rfl r (p ^ n)
-  rw [Scheme.Hom.pullbackSectionsLE_self, Scheme.Hom.pullbackSectionsLE_self] at h'
-  exact ⟨r, (bijective_tensorPowSection_of_isPerfect _ (p := p) n ⊤).injective (h'.symm.trans h)⟩
+  exact ⟨r, (bijective_tensorPowSection_of_isPerfect _ (p := p) n ⊤).injective
+    ((g.mapTensorPowIso_hom_app_pullbackSections M.obj (U := ⊤) r (p ^ n)).symm.trans h)⟩
 
 /-- Let `N` be a line bundle on `X`, with pullback `π^* N` to the perfection. If sections extend
 along `B ⟶ X` up to powers of `p`, then every section of `π^* N` on `B^perf` extends to `X^perf`. -/

@@ -80,7 +80,7 @@ theorem surjective_pullbackSection_of_surjective_pullbackSections {B Y : Scheme.
       (congrArg _ (PointModule.eval_mapSection _ _ y))
   refine (PointModule.eval_pullbackSection (perfectPointsMap p g) _ y).trans
     ((PointModule.eval_mapSection φ.hom _ _).trans
-      ((congrArg _ ((PointModule.bijective_appAt_hom P y).injective ha)).trans ?_))
+      ((congrArg _ ((PointModule.appEquiv P y).injective ha)).trans ?_))
   exact congr(PointModule.appAt $(φ.inv_hom_id) (y ≫ g) (PointModule.eval u y))
 
 variable {G G' : PerfAlg.{u} p ⥤ Type u} {ι : G' ⟶ G} {D : PointModule G}

@@ -42,7 +42,9 @@ namespace TauCeti.PointModule
 variable {p : ℕ} {ι : Type} (F : ι → PerfAlg.{u} p ⥤ Type u) {A B : PerfAlg.{u} p}
 
 /-- The disjoint union of a family of functors: a point over `A` is an index `i` and a point of
-`F i` over `A`. An abbreviation, so that its points can be used as pairs. -/
+`F i` over `A`. An abbreviation, so that its points can be used as pairs. In
+`CategoryTheory.FunctorToTypes.sigma` the index type lies in the universe of the values, and the
+points are not pairs by reducible unfolding. -/
 abbrev sigmaFunctor : PerfAlg.{u} p ⥤ Type u where
   obj A := Σ i, (F i).obj A
   map f := ↾fun x ↦ ⟨x.1, (F x.1).map f x.2⟩

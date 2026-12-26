@@ -8,13 +8,13 @@ module
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Model
 
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.ExactType
-import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.FieldPoints
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Extension
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Vanishing
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Ample
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.LineBundle
 import TauCeti.RingTheory.Perfect.PointModule.CommonPower
-import TauCeti.RingTheory.Perfect.PointModule.Transport
+import TauCeti.RingTheory.Perfect.PointModule.PullbackEquivalence
+import TauCeti.RingTheory.Perfect.PointModule.Separation
 
 /-!
 # Sections of powers of the determinant line separate lattices
@@ -24,17 +24,18 @@ Grassmannian, and let `μ` be a further type such that `S` bounds the types stri
 `Gr_S` is the perfection of a projective scheme on which the determinant line is ample, then the
 sections over `Gr_{S ∪ {μ}}` of the positive powers of the determinant line have no common zero
 among the points over nonzero perfect rings (`TauCeti.AffineGrassmannian.exists_section_ne_zero`),
-and they separate any two different points over a perfect field
+and they separate any two different points over a perfect ring
 (`TauCeti.AffineGrassmannian.exists_sections_separating`). The power depends on the points. For
 finite `S` these are the two properties which are needed to map `Gr_{S ∪ {μ}}` injectively to a
 projective space, and so to show that it is the perfection of a projective scheme.
 
-The first statement reduces to points over perfect fields, since a nonzero perfect ring has a map to
-such a field. A point of `Gr_{S ∪ {μ}}` over a perfect field lies in `Gr_S` or has exact type `μ`.
-On `Gr_S` there are enough sections since the determinant line is ample, and they extend to
-`Gr_{S ∪ {μ}}`. For points of exact type `μ` there are enough sections which come from the Demazure
-resolution of `Gr_{≤μ}`. Among them is a section which vanishes on `Gr_S` but not at a given point
-of exact type `μ`. It separates this point from the points of `Gr_S`.
+Both statements reduce to points over perfect fields, since a nonzero perfect ring has a map to such
+a field, and since such maps detect the equality of lattices. A point of `Gr_{S ∪ {μ}}` over a
+perfect field lies in `Gr_S` or has exact type `μ`. On `Gr_S` there are enough sections since the
+determinant line is ample, and they extend to `Gr_{S ∪ {μ}}`. For points of exact type `μ` there are
+enough sections which come from the Demazure resolution of `Gr_{≤μ}`. Among them is a section which
+vanishes on `Gr_S` but not at a given point of exact type `μ`. It separates this point from the
+points of `Gr_S`.
 
 ## References
 
@@ -80,7 +81,7 @@ private theorem HasAmpleModel.exists_section_ne_zero (hmod : HasAmpleModel.{u} p
   obtain ⟨φ⟩ := h m
   refine ⟨m, hm, PointModule.mapSection φ.hom (PointModule.pullbackSection e.hom s), ?_⟩
   rw [PointModule.eval_mapSection, PointModule.eval_pullbackSection]
-  exact (map_ne_zero_iff _ (PointModule.bijective_appAt_hom φ Λ).injective).mpr hs
+  exact (map_ne_zero_iff _ (PointModule.appEquiv φ Λ).injective).mpr hs
 
 /-- If `Gr_S` has an ample model, then two different points of `Gr_S` are separated by sections of a
 positive power of the determinant line. -/
@@ -97,11 +98,7 @@ private theorem HasAmpleModel.exists_sections_separating (hmod : HasAmpleModel.{
   refine ⟨m, hm, PointModule.mapSection φ.hom (PointModule.pullbackSection e.hom s),
     PointModule.mapSection φ.hom (PointModule.pullbackSection e.hom t), fun H ↦ hst ?_⟩
   simp only [PointModule.eval_mapSection, PointModule.eval_pullbackSection] at H
-  let E (x) := LinearEquiv.ofBijective (PointModule.appAt φ.hom x).hom
-    (PointModule.bijective_appAt_hom (A := K) φ x)
-  have hE (a b) : TensorProduct.congr (E Λ) (E Λ') (a ⊗ₜ b) =
-      PointModule.appAt φ.hom Λ a ⊗ₜ PointModule.appAt φ.hom Λ' b := TensorProduct.congr_tmul ..
-  exact (TensorProduct.congr (E Λ) (E Λ')).injective ((hE _ _).trans (H.trans (hE _ _).symm))
+  exact (TensorProduct.congr (PointModule.appEquiv φ Λ) (PointModule.appEquiv φ Λ')).injective H
 
 /-! ### Points of `Gr_{S ∪ {μ}}` -/
 
@@ -163,12 +160,8 @@ private theorem exists_sections_separating_of_notMem_of_mem (hmod : HasAmpleMode
   exact ⟨m * m', Nat.mul_pos hm hm', PointModule.exists_sections_separating_of_eval_eq_zero
     (fun m k ↦ ⟨PointModule.pullbackTensorPowMulIso _ _ m k⟩) hm'.ne' hK hw (hw' K Λ' h') hv⟩
 
-/-- **Sections of powers of the determinant line separate points over fields.** Suppose that `Gr_S`
-is the perfection of a projective scheme with ample determinant line, and that every antitone type
-majorized by `μ` is majorized by a member of `S` or majorizes `μ`. For two different points `Λ`,
-`Λ'` of `Gr_{S ∪ {μ}}` over a perfect field there are sections `s`, `t` over `Gr_{S ∪ {μ}}` of a
-positive power of the determinant line with `s(Λ) ⊗ t(Λ') ≠ t(Λ) ⊗ s(Λ')`. -/
-theorem exists_sections_separating (hmod : HasAmpleModel.{u} p n S)
+/-- The case of a field in `TauCeti.AffineGrassmannian.exists_sections_separating`. -/
+private theorem exists_sections_separating_of_isField (hmod : HasAmpleModel.{u} p n S)
     (hμ : ∀ ν ∈ lowerTypes {μ}, ν ∈ lowerTypes S ∨ Majorizes μ ν) (hK : IsField K.obj)
     {Λ Λ' : (wittTypeSubfunctor p n (insert μ S)).toFunctor.obj K} (hne : Λ ≠ Λ') :
     ∃ m > 0, ∃ s t : (schubertDetPow.{u} p n (insert μ S) m).sections,
@@ -192,5 +185,21 @@ theorem exists_sections_separating (hmod : HasAmpleModel.{u} p n S)
   · obtain ⟨hΛ, hμS⟩ := hasExactType_and_forall_not_majorizes hμ hK Λ h
     exact exists_sections_separating_of_hasExactType hμS hΛ
       (hasExactType_and_forall_not_majorizes hμ hK Λ' h').1 hne
+
+/-- **Sections of powers of the determinant line separate points.** Suppose that `Gr_S` is the
+perfection of a projective scheme with ample determinant line, and that every antitone type
+majorized by `μ` is majorized by a member of `S` or majorizes `μ`. For two different points `Λ`,
+`Λ'` of `Gr_{S ∪ {μ}}` over a perfect ring there are sections `s`, `t` over `Gr_{S ∪ {μ}}` of a
+positive power of the determinant line with `s(Λ) ⊗ t(Λ') ≠ t(Λ) ⊗ s(Λ')`. -/
+theorem exists_sections_separating (hmod : HasAmpleModel.{u} p n S)
+    (hμ : ∀ ν ∈ lowerTypes {μ}, ν ∈ lowerTypes S ∨ Majorizes μ ν) {A : PerfAlg.{u} p}
+    {Λ Λ' : (wittTypeSubfunctor p n (insert μ S)).toFunctor.obj A} (hne : Λ ≠ Λ') :
+    ∃ m > 0, ∃ s t : (schubertDetPow.{u} p n (insert μ S) m).sections,
+      (PointModule.eval s Λ ⊗ₜ[A.obj] PointModule.eval t Λ' :
+        _ ⊗[A.obj] (schubertDetPow p n (insert μ S) m).value Λ') ≠
+        PointModule.eval t Λ ⊗ₜ[A.obj] PointModule.eval s Λ' := by
+  obtain ⟨K, hK, f, hf⟩ := exists_isField_map_ne hne
+  obtain ⟨m, hm, s, t, h⟩ := exists_sections_separating_of_isField hmod hμ hK hf
+  exact ⟨m, hm, s, t, fun H ↦ h (PointModule.eval_tmul_eval_comm_of_map_eq f rfl rfl H)⟩
 
 end TauCeti.AffineGrassmannian

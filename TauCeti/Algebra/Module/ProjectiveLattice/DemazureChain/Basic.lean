@@ -34,6 +34,7 @@ base change of lattices is strictly functorial, so that the chains form a functo
 
 * `TauCeti.ProjectiveLattice.IsDemazureChain π μ c`: the sequence `c` of lattices is a Demazure
   chain of type `μ`.
+* `TauCeti.ProjectiveLattice.toDemazureFiltration`: the filtration of `Λ₀ ⧸ Λ` given by a chain.
 * `TauCeti.ProjectiveLattice.demazureChainEquiv`: the chains from `Λ₀` to `Λ` are the Demazure
   filtrations of `Λ₀ ⧸ Λ`.
 
@@ -42,7 +43,8 @@ base change of lattices is strictly functorial, so that the chains form a functo
 * `TauCeti.ProjectiveLattice.IsDemazureChain.eq_of_sup_le`: a chain is constant from the largest
   part of its type on.
 * `TauCeti.ProjectiveLattice.IsDemazureChain.awayNatCastBaseChange`: base change of chains.
-* `TauCeti.ProjectiveLattice.mk_mem_demazureChainEquiv_N_iff`: the class of `x ∈ Λ₀` lies in the
+* `TauCeti.ProjectiveLattice.mk_mem_toDemazureFiltration_N_iff`,
+  `TauCeti.ProjectiveLattice.mk_mem_demazureChainEquiv_N_iff`: the class of `x ∈ Λ₀` lies in the
   `i`-th step of the filtration of `c` exactly when `x ∈ c i`.
 
 ## References
@@ -94,7 +96,8 @@ theorem apply_sup_le (hc : IsDemazureChain π μ c) (i : ℕ) : c (univ.sup μ) 
   · exact hc.antitone hi
   · exact (hc.eq_of_sup_le hi).ge
 
-/-- **Demazure chains are stable under base change** along any ring map `f : B →+* B'`. -/
+/-- **Demazure chains are stable under base change** along a ring map `f : B →+* B'`, if `n` is
+not a zero divisor in `B'`, so that `B'` is a subring of `B'[1/n]`. -/
 theorem awayNatCastBaseChange {B' : Type*} [CommRing B'] {n : ℕ} {ι : Type*} [Finite ι]
     [FaithfulSMul B' (Localization.Away (n : B'))]
     {c : ℕ → ProjectiveLattice B (Localization.Away (n : B)) (ι → Localization.Away (n : B))}
@@ -141,8 +144,10 @@ private theorem mk_mem_chainStep_iff {i : ℕ} (h : Λ ≤ c i) (x : Λ₀.toSub
   rw [← mkQ_apply, ← mem_comap, chainStep, comap_map_mkQ, sup_eq_right.2 (comap_mono h), mem_comap,
     subtype_apply, mem_toSubmodule]
 
-/-- The filtration of `Λ₀ ⧸ Λ` given by a Demazure chain from `Λ₀` to `Λ`. -/
-private noncomputable def toDemazureFiltration (hc : IsDemazureChain π μ c) (h₀ : c 0 = Λ₀)
+/-- The filtration of `Λ₀ ⧸ Λ` given by a Demazure chain from `Λ₀` to `Λ`. The element `π` need not
+be invertible in `K`. If it is, this is one direction of
+`TauCeti.ProjectiveLattice.demazureChainEquiv`. -/
+noncomputable def toDemazureFiltration (hc : IsDemazureChain π μ c) (h₀ : c 0 = Λ₀)
     (h : c (univ.sup μ) = Λ) :
     (Ideal.span {π}).DemazureFiltration μ (RelQuotient Λ₀ Λ) :=
   have hΛ (i) : Λ ≤ c i := h.ge.trans (hc.apply_sup_le i)
@@ -164,7 +169,7 @@ private noncomputable def toDemazureFiltration (hc : IsDemazureChain π μ c) (h
     rankAtStalk_gr i q := by rw [← rankAtStalk_eq_of_equiv (e i), (hc i).rank] }
 
 /-- The class of `x` lies in the `i`-th step exactly when `x` lies in the `i`-th lattice. -/
-private theorem mk_mem_toDemazureFiltration_N_iff (hc : IsDemazureChain π μ c) (h₀ : c 0 = Λ₀)
+theorem mk_mem_toDemazureFiltration_N_iff (hc : IsDemazureChain π μ c) (h₀ : c 0 = Λ₀)
     (h : c (univ.sup μ) = Λ) (i : ℕ) (x : Λ₀.toSubmodule) :
     (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ (toDemazureFiltration hc h₀ h).N i ↔
       (x : V) ∈ c i :=

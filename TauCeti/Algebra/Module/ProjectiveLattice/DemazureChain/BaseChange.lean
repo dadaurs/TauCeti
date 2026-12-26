@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.Algebra.Module.ProjectiveLattice.Demazure
 public import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.Basic
 
 /-!
@@ -31,6 +32,8 @@ composites `B → B' → B''` without transport along equalities.
 ## Main results
 
 * `TauCeti.ProjectiveLattice.exists_isRelQuotientBaseChange`: the base change isomorphism exists.
+  For lattices with a Demazure filtration it is
+  `TauCeti.ProjectiveLattice.DemazureSublattice.quotientAwayNatCastBaseChangeEquiv`.
 * `TauCeti.ProjectiveLattice.IsRelQuotientBaseChange.eq`: it is unique.
 * `TauCeti.ProjectiveLattice.map_baseChange_demazureChainEquiv_N`: the filtration of the base
   change of a chain is the base change of its filtration.
@@ -84,6 +87,21 @@ theorem exists_isRelQuotientBaseChange (halg : algebraMap B B' = f) (h : Λ ≤ 
   refine ⟨relQuotientAwayNatCastBaseChangeEquiv f h, fun x y hxy ↦ ?_⟩
   rw [relQuotientAwayNatCastBaseChangeEquiv_tmul_mk]
   exact congrArg _ (Subtype.ext ((one_smul _ _).trans hxy.symm))
+
+omit [Algebra B B'] in
+/-- The base change isomorphism of the quotient by a lattice with a Demazure filtration is given by
+the coordinatewise map. -/
+theorem DemazureSublattice.isRelQuotientBaseChange_quotientAwayNatCastBaseChangeEquiv {κ : Type*}
+    [Fintype κ] {μ : κ → ℕ} (f : B →+* B') (h : Λ₀.awayNatCastBaseChange f = Λ₀')
+    (x : DemazureSublattice (Ideal.span {(n : B)}) μ Λ₀)
+    {x' : DemazureSublattice (Ideal.span {(n : B')}) μ Λ₀'}
+    (hx : x.awayNatCastBaseChange f h = x') :
+    letI := f.toAlgebra
+    IsRelQuotientBaseChange f (x.quotientAwayNatCastBaseChangeEquiv f h hx) :=
+  letI := f.toAlgebra
+  isRelQuotientBaseChange_iff.mpr fun v _ hw ↦
+    (x.quotientAwayNatCastBaseChangeEquiv_tmul_mk f h hx 1 v).trans
+      (congrArg _ (Subtype.ext ((one_smul _ _).trans hw.symm)))
 
 /-- The base change isomorphism is unique, if the images of the elements of `Λ₀` lie in `Λ₀'`. -/
 theorem IsRelQuotientBaseChange.eq

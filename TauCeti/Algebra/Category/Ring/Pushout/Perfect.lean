@@ -6,13 +6,17 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.Algebra.Category.Ring.PerfAlg
+public import TauCeti.RingTheory.RingHom.VCover
+
+import TauCeti.RingTheory.RingHom.VCover.BaseChange
 
 /-!
 # Pushouts of perfect rings
 
 For a prime `p`, the pushout of maps `A ⟶ B` and `A ⟶ C` in the category `TauCeti.PerfAlg p` of
 perfect rings in which `p = 0` is the tensor product `B ⊗[A] C`, which is again perfect. This file
-gives names to this pushout and its two maps, for algebras `B` and `C` over `A`.
+gives names to this pushout and its two maps, for algebras `B` and `C` over `A`, and shows that
+finite v-covering families of perfect rings are stable under pushout.
 
 ## Main declarations
 
@@ -21,6 +25,13 @@ gives names to this pushout and its two maps, for algebras `B` and `C` over `A`.
 * `TauCeti.PerfAlg.isPushout_tensorObj`: it is a pushout.
 * `TauCeti.PerfAlg.desc_tmul`: the values on pure tensors of the maps given by the universal
   property.
+* `TauCeti.PerfAlg.exists_isPushout_isVCover`: the pushout of a finite v-covering family of perfect
+  rings is a v-covering family.
+
+## References
+
+* B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*, Invent. Math.
+  209 (2017), Definition 2.1.
 -/
 
 public section
@@ -67,5 +78,17 @@ theorem desc_tmul {f : A ⟶ B} {g : A ⟶ C}
   have hc : (h.desc u v w).hom.hom (1 ⊗ₜ c) = v.hom.hom c :=
     congr(($(h.inr_desc u v w)).hom.hom c)
   rw [← hb, ← hc, ← map_mul, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+
+omit [Algebra A.obj B.obj] in
+/-- **Base change of finite v-covering families of perfect rings.** Let `f k : A ⟶ R k` be a finite
+family which is jointly a v-cover. Its pushout along `g : A ⟶ B` is again jointly a v-cover. -/
+theorem exists_isPushout_isVCover {ι : Type} [Finite ι] {R : ι → PerfAlg.{u} p} (f : ∀ k, A ⟶ R k)
+    (hf : (RingHom.pi fun k ↦ (f k).hom.hom).IsVCover) (g : A ⟶ B) :
+    ∃ (S : ι → PerfAlg.{u} p) (d : ∀ k, B ⟶ S k) (c : ∀ k, R k ⟶ S k),
+      (RingHom.pi fun k ↦ (d k).hom.hom).IsVCover ∧ ∀ k, IsPushout (f k) g (c k) (d k) := by
+  let := g.hom.hom.toAlgebra
+  let (k : ι) : Algebra A.obj (R k).obj := (f k).hom.hom.toAlgebra
+  exact ⟨fun k ↦ tensorObj A B (R k), fun k ↦ tensorInl A B (R k), fun k ↦ tensorInr A B (R k),
+    RingHom.IsVCover.pi_algebraMap_tensorProduct hf, fun k ↦ (isPushout_tensorObj rfl rfl).flip⟩
 
 end TauCeti.PerfAlg

@@ -78,17 +78,15 @@ variable (R) in
 of points of `𝒪(1)`: its value at `g : Spec A ⟶ Proj R[Xᵢ]` is `g^* Xᵢ`. -/
 noncomputable def pointModuleCoordinate (p : ℕ) (i : I) :
     ((pointModuleFunctor p ℙ).obj 𝒯).sections :=
-  PointModule.mkSection
-    (fun _ (g : Spec _ ⟶ ℙ) ↦
-      Scheme.Modules.pointModuleValue 𝒯 g (g.pullbackSectionsLE 𝒯 ⊤ ⊤ le_top (coord ⊤ i)))
-    fun _ _ f _ _ h ↦ Scheme.Modules.restrict_pointModuleValue_pullbackSectionsLE 𝒯 f h _ _ _
+  Scheme.Modules.toPointModuleSections 𝒯 (coord ⊤ i)
 
 /-- The value of the coordinate `Xᵢ` at a point `g` is `g^* Xᵢ`. -/
 @[simp]
 theorem eval_pointModuleCoordinate {A : PerfAlg.{u} p} (g : Spec A.obj ⟶ ℙ) (i : I) :
     PointModule.eval (pointModuleCoordinate R p i) g =
       Scheme.Modules.pointModuleValue 𝒯 g (g.pullbackSectionsLE 𝒯 ⊤ ⊤ le_top (coord ⊤ i)) :=
-  PointModule.eval_mkSection _ _ _
+  (Scheme.Modules.eval_toPointModuleSections _ _ g).trans
+    (congrArg _ (g.pullbackSectionsLE_top _ _).symm)
 
 namespace PointModule
 
@@ -101,18 +99,7 @@ local notation "X[" i "]" => pointModuleCoordinate R p i
 
 /-- The module of points of `𝒪(1)` on projective space is a line bundle. -/
 private theorem isVectorBundle_twistingSheaf : (𝒪₁).IsVectorBundle 1 :=
-  isVectorBundle_pointModuleFunctor
-    ((InvertibleSheaf.toFiniteLocallyFree ℙ).obj ⟨𝒯, inferInstance⟩)
-      (InvertibleSheaf.rank_toFiniteLocallyFree_apply _)
-
-/-- The value at `g` of the module of points of `𝒪(1)` is the `A`-module `Γ(Spec A, g^* 𝒪(1))`. -/
-private noncomputable def twistingSheafValueEquiv (g : Spec A.obj ⟶ ℙ) :
-    Γ((Scheme.Modules.pullback g).obj 𝒯, ⊤) ≃ₗ[A.obj] (𝒪₁).value g :=
-  (Scheme.Modules.pointModuleValue 𝒯 g).toLinearEquiv fun r a ↦ by
-    have h : (Spec A.obj).presheaf.map (TopologicalSpace.Opens.leTop ⊤).op = 𝟙 _ :=
-      (Spec A.obj).presheaf.map_id _
-    rw [Scheme.Modules.smul_pointModuleValue, Scheme.Modules.smul_Spec_def, h,
-      ConcreteCategory.id_apply]
+  isVectorBundle_pointModuleFunctor_invertibleSheaf ⟨𝒯, inferInstance⟩
 
 variable {c : F ⟶ perfectPoints p (Spec (.of R))} {s : I → M.sections}
 
@@ -130,11 +117,12 @@ private theorem existsUnique_isProjectivePoint {x : F.obj A} [Module.Invertible 
     ∃! g : Spec A.obj ⟶ ℙ, IsProjectivePoint c s x g := by
   refine (existsUnique_congr fun g ↦ and_congr_right fun _ ↦ ?_).mp
     (existsUnique_specHom_proj_of_span_eq_top (A := A.obj) (c.app A x) hx)
+  let v := Scheme.Modules.pointModuleValueLinearEquiv (p := p) 𝒯 g
   refine ⟨fun ⟨e, he⟩ ↦ ?_, fun ⟨e, he⟩ ↦ ?_⟩
-  · refine ⟨(twistingSheafValueEquiv g).symm ≪≫ₗ e, fun i ↦ ?_⟩
+  · refine ⟨v.symm ≪≫ₗ e, fun i ↦ ?_⟩
     rw [eval_pointModuleCoordinate]
-    exact (congrArg e ((twistingSheafValueEquiv g).symm_apply_apply _)).trans (he i)
-  · exact ⟨twistingSheafValueEquiv g ≪≫ₗ e, fun i ↦
+    exact (congrArg e (v.symm_apply_apply _)).trans (he i)
+  · exact ⟨v ≪≫ₗ e, fun i ↦
       (congrArg e (eval_pointModuleCoordinate g i).symm).trans (he i)⟩
 
 /-- The morphisms defined by the values of the sections are natural in the point. -/
@@ -173,7 +161,7 @@ private theorem isProjectivePoint_app {Φ : F ⟶ perfectPoints p ℙ}
     (hΦ : Φ ≫ perfectPointsMap p (Proj.toSpecCoeff 𝒜) = c) (θ : (pullback Φ).obj 𝒪₁ ≅ M)
     (hθ : ∀ i, mapSection θ.hom (pullbackSection Φ X[i]) = s i) (x : F.obj A) :
     IsProjectivePoint c s x (Φ.app A x) := by
-  refine ⟨congr(($hΦ).app A x), .ofBijective (appAt θ.hom x).hom (bijective_appAt_hom θ x),
+  refine ⟨congr(($hΦ).app A x), appEquiv θ x,
     fun i ↦ ?_⟩
   rw [← hθ, eval_mapSection, eval_pullbackSection]
   rfl

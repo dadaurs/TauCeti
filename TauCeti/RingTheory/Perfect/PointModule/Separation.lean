@@ -10,7 +10,6 @@ public import TauCeti.RingTheory.Perfect.PointModule.Pow
 
 import TauCeti.LinearAlgebra.TensorProduct.Cancel
 import TauCeti.LinearAlgebra.TensorProduct.Separation
-import TauCeti.RingTheory.Perfect.PointModule.CommonPower
 
 /-!
 # Separating points by finitely many sections of one degree
@@ -36,7 +35,8 @@ Schubert varieties before they are known to be schemes.
 
 ## Main declarations
 
-* `TauCeti.PointModule.tensorSection`: the tensor product of two sections.
+* `TauCeti.PointModule.eval_tmul_eval_comm_of_map_eq`: proportionality of values of sections is
+  preserved by maps of perfect rings.
 * `TauCeti.PointModule.eval_tmul_eval_comm_of_tensorPow_iso`: if the sections of a positive tensor
   power of `M` have proportional values at two points, then so do the sections of `M`.
 * `TauCeti.PointModule.exists_finite_family_separating`: one degree and finitely many sections
@@ -58,20 +58,21 @@ namespace TauCeti.PointModule
 
 variable {p : ℕ} {F : PerfAlg.{u} p ⥤ Type u} {A : PerfAlg.{u} p} {M N : PointModule F}
 
-/-! ### Tensor products of sections -/
+/-! ### Proportional values -/
 
-/-- The tensor product `s ⊗ t` of two sections, with value `s(x) ⊗ t(x)` at `x`. -/
-noncomputable def tensorSection (s : M.sections) (t : N.sections) :
-    (M ⊗ N : PointModule F).sections :=
-  mkSection (fun A x ↦ (eval s x ⊗ₜ[A.obj] eval t x : M.value x ⊗[A.obj] N.value x))
-    fun _ _ f _ _ h ↦ by rw [restrict_tmul, restrict_eval, restrict_eval]
-
-/-- The value of a tensor product of sections is the tensor product of the values. -/
-@[simp]
-theorem eval_tensorSection (s : M.sections) (t : N.sections) (x : F.obj A) :
-    eval (tensorSection s t) x =
-      (eval s x ⊗ₜ[A.obj] eval t x : M.value x ⊗[A.obj] N.value x) :=
-  eval_mkSection _ _ x
+/-- An identity `s(x) ⊗ t(y) = t(x) ⊗ s(y)` between values of sections is preserved by the
+transition maps. -/
+theorem eval_tmul_eval_comm_of_map_eq {s t : M.sections} {A B : PerfAlg.{u} p} (f : A ⟶ B)
+    {x y : F.obj A} {x' y' : F.obj B} (hx : F.map f x = x') (hy : F.map f y = y')
+    (H : (eval s x ⊗ₜ[A.obj] eval t y : M.value x ⊗[A.obj] M.value y) =
+      eval t x ⊗ₜ[A.obj] eval s y) :
+    (eval s x' ⊗ₜ[B.obj] eval t y' : M.value x' ⊗[B.obj] M.value y') =
+      eval t x' ⊗ₜ[B.obj] eval s y' := by
+  have h := congrArg (TensorProduct.map
+    ((ModuleCat.semilinearMapAddEquiv f.hom.hom _ _).symm (M.restrict f hx))
+    ((ModuleCat.semilinearMapAddEquiv f.hom.hom _ _).symm (M.restrict f hy))) H
+  simpa only [TensorProduct.map_tmul, ModuleCat.semilinearMapAddEquiv_symm_apply_apply,
+    restrict_eval] using h
 
 /-! ### Sections of powers -/
 
@@ -98,10 +99,9 @@ private theorem eval_tmul_eval_comm_of_ne_zero (hA : IsField A.obj) (hm : m ≠ 
   rw [eval_mapSection, eval_mapSection, eval_mapSection, eval_mapSection, eval_tensorSection,
     eval_tensorSection, eval_tensorSection, eval_tensorSection, eval_sectionPow,
     eval_sectionPow] at h'
-  let E (z : F.obj A) := LinearEquiv.ofBijective (appAt e.hom z).hom (bijective_appAt_hom e z)
   have h'' : (eval s x ⊗ₜ[A.obj] pow (eval s x) m) ⊗ₜ[A.obj] (eval t y ⊗ₜ[A.obj] pow (eval s y) m) =
       (eval t x ⊗ₜ[A.obj] pow (eval s x) m) ⊗ₜ[A.obj] (eval s y ⊗ₜ[A.obj] pow (eval s y) m) :=
-    (TensorProduct.congr (E x) (E y)).injective h'
+    (TensorProduct.congr (appEquiv e x) (appEquiv e y)).injective h'
   have hne : pow (eval s x) m ⊗ₜ[A.obj] pow (eval s y) m ≠ 0 :=
     tmul_ne_zero (PointModule.pow_ne_zero hA hs m) (PointModule.pow_ne_zero hA hs' m)
   refine tmul_left_injective_of_ne_zero (R := A.obj) hne _ ?_

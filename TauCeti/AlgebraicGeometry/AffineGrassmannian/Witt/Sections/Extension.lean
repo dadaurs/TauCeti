@@ -8,7 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Model
 
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.ExactType
-import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.FieldPoints
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.ClosedSubscheme
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Extension
 import TauCeti.RingTheory.Perfect.PointModule.Transport

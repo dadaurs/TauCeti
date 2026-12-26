@@ -47,7 +47,7 @@ theorem appAt_comp (φ : M ⟶ N) (ψ : N ⟶ P) (x : F.obj A) (a : M.value x) :
 components are bijective. -/
 theorem isIso_iff_bijective_appAt {φ : M ⟶ N} :
     IsIso φ ↔ ∀ (A : PerfAlg.{u} p) (x : F.obj A), Function.Bijective (appAt φ x) := by
-  refine ⟨fun _ _ x ↦ bijective_appAt_hom (asIso φ) x, fun h ↦ ?_⟩
+  refine ⟨fun _ _ x ↦ (appEquiv (asIso φ) x).bijective, fun h ↦ ?_⟩
   have (X : (F.Elementsᵒᵖ)ᵒᵖ) : IsIso (φ.app X) :=
     (ConcreteCategory.isIso_iff_bijective _).mpr (h X.unop.unop.obj X.unop.unop.val)
   exact (PresheafOfModules.isoMk (fun X ↦ asIso (φ.app X)) fun _ _ f ↦ φ.naturality f).isIso_hom

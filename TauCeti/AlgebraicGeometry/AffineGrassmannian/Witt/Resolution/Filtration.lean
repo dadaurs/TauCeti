@@ -20,8 +20,6 @@ chains with the same last lattice give filtrations of the same module.
 
 ## Main declarations
 
-* `TauCeti.AffineGrassmannian.demazureResolution_apply_le_standard`: the lattices of a chain are
-  contained in the standard lattice.
 * `TauCeti.AffineGrassmannian.chainFiltration`: the filtration of `W(A)ⁿ ⧸ Λ` given by a chain.
 * `TauCeti.AffineGrassmannian.mk_mem_chainFiltration_N_iff`: its steps.
 * `TauCeti.AffineGrassmannian.map_baseChange_chainFiltration_N`: its base change.
@@ -50,10 +48,6 @@ section Filtration
 
 variable (c : (demazureResolution p n μ).obj A) {Λ : WittLattice n A}
   (h : c.val (univ.sup μ) = Λ)
-
-/-- The lattices of a point of the Demazure resolution are contained in the standard lattice. -/
-theorem demazureResolution_apply_le_standard (i : ℕ) : c.val i ≤ standard _ _ _ :=
-  (c.property.2.antitone (Nat.zero_le i)).trans c.property.1.le
 
 /-- The Demazure filtration of `W(A)ⁿ ⧸ Λ` given by a point `c` of the Demazure resolution with last
 lattice `Λ`. -/

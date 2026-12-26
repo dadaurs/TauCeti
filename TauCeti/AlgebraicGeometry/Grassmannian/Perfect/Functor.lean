@@ -101,7 +101,7 @@ private theorem appAt_pointModuleGrassmannianQuotientπ_surjective :
   have : (Modules.pullback y).IsLeftAdjoint :=
     (Modules.pullbackPushforwardAdjunction y).isLeftAdjoint
   refine Function.Surjective.comp (g := PointModule.appAt ((pointModuleFunctor p _).map
-    (E.grassmannianUniversalQuotientπ k)) y) (fun b ↦ ?_) (PointModule.bijective_appAt_hom
+    (E.grassmannianUniversalQuotientπ k)) y) (fun b ↦ ?_) (PointModule.appEquiv
       ((pointModuleFunctorPullbackIso p (E.grassmannianToBase k)).app E) y).surjective
   obtain ⟨b, rfl⟩ := (Modules.pointModuleValue _ y).surjective b
   obtain ⟨a, ha⟩ := ((Modules.pullback y).map

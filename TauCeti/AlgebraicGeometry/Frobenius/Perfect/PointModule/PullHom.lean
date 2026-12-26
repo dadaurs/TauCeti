@@ -74,7 +74,7 @@ theorem appAt_pullbackHomEquivPointModule
         (E.pointModuleValue (p := p) (A := A) (z ≫ u) s) =
       E'.pointModuleValue (p := p) (A := A) (z ≫ v)
         ((modulesPullHom φ z (z ≫ u) (z ≫ v) rfl rfl).app ⊤ s) := by
-  apply (PointModule.bijective_appAt_hom ((pointModuleFunctorPullbackIso p v).app E') z).injective
+  apply (PointModule.appEquiv ((pointModuleFunctorPullbackIso p v).app E') z).injective
   have h : pullbackHomEquivPointModule p u v E E' φ ≫
       (pointModuleFunctorPullbackIso p v).hom.app E' =
         (pointModuleFunctorPullbackIso p u).hom.app E ≫ (pointModuleFunctor p T).map φ := by

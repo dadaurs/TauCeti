@@ -159,7 +159,7 @@ private theorem hom_ext_of_pullbackSectionsLE
       ← x.appAt_pointModuleFunctorPullbackIso_hom_pullbackSectionsLE E w le_rfl hw hw,
       appAt_pullbackHom, appAt_pullbackHom]
     exact congrArg _ (h B (w ≫ x) U hw s)
-  apply (PointModule.bijective_appAt_hom ((pointModuleFunctorPullbackIso p x).app E') _).injective
+  apply (PointModule.appEquiv ((pointModuleFunctorPullbackIso p x).app E') _).injective
   refine (appAt_pullbackHom ψ x _ a).symm.trans (Eq.trans ?_ (appAt_pullbackHom ψ' x _ a))
   -- Every element of the value of `x^* E` at `𝟙` is the pullback along `𝟙` of a global section.
   obtain ⟨b, hb⟩ := (((Scheme.Modules.pullback x).obj E).pointModuleValue (𝟙 _)).surjective

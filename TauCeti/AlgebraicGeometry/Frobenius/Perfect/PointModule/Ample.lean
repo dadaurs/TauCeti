@@ -12,6 +12,7 @@ import TauCeti.AlgebraicGeometry.Morphisms.Separated
 import TauCeti.AlgebraicGeometry.Scheme.SectionValue
 import TauCeti.LinearAlgebra.TensorProduct.Separation
 import TauCeti.RingTheory.Perfect.PointModule.Pow
+import TauCeti.RingTheory.Perfect.PointModule.Separation
 
 /-!
 # Ample line bundles separate the points with values in a perfect ring
@@ -122,31 +123,6 @@ section PointModule
 
 variable {p : ℕ}
 
-/-- An identity `s(x) ⊗ t(y) = t(x) ⊗ s(y)` between values of sections is preserved by the
-transition maps. -/
-private theorem eval_tmul_eval_eq_of_map_eq {F : PerfAlg.{u} p ⥤ Type u} {M : PointModule F}
-    {s t : M.sections} {A B : PerfAlg.{u} p} (f : A ⟶ B) {x y : F.obj A} {x' y' : F.obj B}
-    (hx : F.map f x = x') (hy : F.map f y = y')
-    (H : (PointModule.eval s x ⊗ₜ[A.obj] PointModule.eval t y : M.value x ⊗[A.obj] M.value y) =
-      PointModule.eval t x ⊗ₜ[A.obj] PointModule.eval s y) :
-    (PointModule.eval s x' ⊗ₜ[B.obj] PointModule.eval t y' : M.value x' ⊗[B.obj] M.value y') =
-      PointModule.eval t x' ⊗ₜ[B.obj] PointModule.eval s y' := by
-  have h := congrArg (TensorProduct.map
-    ((ModuleCat.semilinearMapAddEquiv f.hom.hom _ _).symm (M.restrict f hx))
-    ((ModuleCat.semilinearMapAddEquiv f.hom.hom _ _).symm (M.restrict f hy))) H
-  simpa only [TensorProduct.map_tmul, ModuleCat.semilinearMapAddEquiv_symm_apply_apply,
-    PointModule.restrict_eval] using h
-
-/-- A global section `s` of `E` gives a section of the module of points of `E`, with value `x^* s`
-at `x`. -/
-private theorem exists_section_eval_eq (E : Y.Modules) (s : Γ(E, ⊤)) :
-    ∃ σ : ((pointModuleFunctor p Y).obj E).sections, ∀ (A : PerfAlg.{u} p) (x : Spec A.obj ⟶ Y),
-      PointModule.eval σ x = E.pointModuleValue x (x.pullbackSections E ⊤ s) :=
-  ⟨PointModule.mkSection (fun _ x ↦ E.pointModuleValue x (x.pullbackSectionsLE E ⊤ ⊤ le_top s))
-      fun _ _ f _ _ h ↦ E.restrict_pointModuleValue_pullbackSectionsLE f h _ _ s,
-    fun _ x ↦ (PointModule.eval_mkSection (F := perfectPoints p Y) _ _ x).trans
-      (congrArg _ (x.pullbackSectionsLE_top E s))⟩
-
 /-- If `t = r • s` on an open `V`, then `x^* t = r(x) • x^* s` for every point `x` landing in
 `V`. -/
 private theorem pointModuleValue_pullbackSections_eq_smul {E : Y.Modules} {V : Y.Opens}
@@ -248,9 +224,8 @@ theorem IsAmple.exists_pointModule_eval_ne_zero (hL : (LineBundleClass.mk L).IsA
   obtain ⟨m, hm, h⟩ := L.exists_common_power_nonvanishing_cover hL
   obtain ⟨q⟩ : Nonempty (Spec A.obj) := inferInstance
   obtain ⟨s, hs, -⟩ := h (x q)
-  obtain ⟨σ, hσ⟩ := exists_section_eval_eq (p := p) _ s
-  exact ⟨m, hm, σ, fun h0 ↦ pointModuleValue_pullbackSections_ne_zero (M := L.objTensorPow m) hs
-    ((hσ A x).symm.trans h0)⟩
+  exact ⟨m, hm, toPointModuleSections _ s, fun h0 ↦ pointModuleValue_pullbackSections_ne_zero
+    (M := L.objTensorPow m) hs ((eval_toPointModuleSections _ s x).symm.trans h0)⟩
 
 /-- **Sections of powers of an ample line bundle separate the points with values in a perfect
 ring.** If `L` is ample on `Y` and `x ≠ y` are points of `Y` with values in a perfect ring `A`,
@@ -265,10 +240,8 @@ theorem IsAmple.exists_pointModule_eval_tmul_ne [Fact p.Prime]
   have := hL.isSeparated
   obtain ⟨K, hK, φ, hφ⟩ := exists_isField_specMap_comp_ne hxy
   obtain ⟨m, hm, s, t, h⟩ := exists_pointModuleValue_tmul_ne hL hK hφ
-  obtain ⟨σ, hσ⟩ := exists_section_eval_eq (p := p) _ s
-  obtain ⟨τ, hτ⟩ := exists_section_eval_eq (p := p) _ t
-  rw [← hσ, ← hσ, ← hτ, ← hτ] at h
-  exact ⟨m, hm, σ, τ, fun H ↦ h (eval_tmul_eval_eq_of_map_eq φ rfl rfl H)⟩
+  simp only [← eval_toPointModuleSections] at h
+  exact ⟨m, hm, _, _, fun H ↦ h (PointModule.eval_tmul_eval_comm_of_map_eq φ rfl rfl H)⟩
 
 end LineBundleClass
 

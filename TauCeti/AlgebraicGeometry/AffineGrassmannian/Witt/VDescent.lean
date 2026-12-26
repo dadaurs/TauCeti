@@ -120,7 +120,7 @@ private theorem nonempty_reductionDescent {f : A ⟶ B} (hf : f.hom.hom.IsVCover
       (h : (perfectWittLatticeFunctor p n).map y Λ = Λ') :
       N.value (A := C) q ≃ₗ[C.obj] (latticeReduction p n).value Λ' := by
     subst hq h
-    exact .ofBijective (PointModule.appAt φ.hom y).hom (PointModule.bijective_appAt_hom φ y)
+    exact PointModule.appEquiv φ y
   refine ⟨N, hN, σ, fun {C C' y y' q q' Λ' Λ''} hq hΛ' hq' hΛ'' c hc h m ↦ ?_⟩
   subst hq hΛ' hq' hΛ''
   exact hφ c y y' hc h m
@@ -177,15 +177,6 @@ private theorem ReductionDescent.equiv_restrict_eq_mk {f : A ⟶ B} {Λ : WittLa
       latticeReductionMk Λ'' ⟨vecMap n c x, vecMap_mem h x.property⟩ :=
   (R.equiv_restrict hq hΛ' hq' hΛ'' c hc h m).trans
     ((congrArg _ hm).trans (restrict_latticeReductionMk c h x))
-
-/-- The Witt vectors of a perfect ring in which `p = 0`, possibly zero, are `p`-adically
-complete. -/
-private instance (A : PerfAlg.{u} p) :
-    IsAdicComplete (Ideal.span {(p : WittVector p A.obj)}) (WittVector p A.obj) := by
-  cases subsingleton_or_nontrivial A.obj
-  · infer_instance
-  · have : CharP A.obj p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr A.natCast_eq_zero
-    infer_instance
 
 /-- Lattices are `p`-adically complete. -/
 private instance (Λ : WittLattice n A) :
