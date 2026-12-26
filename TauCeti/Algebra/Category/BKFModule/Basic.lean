@@ -289,7 +289,8 @@ instance : (IsBKFModule φ L ϖ).IsClosedUnderIsomorphisms where
 
 variable (φ L ϖ) in
 /-- The finite free Breuil–Kisin–Fargues modules: those whose underlying `A`-module is free. -/
-def isFree : ObjectProperty (BKFModule φ L ϖ) :=
+-- Exposed so that a proof of freeness can be used as an object of the full subcategory.
+@[expose] def isFree : ObjectProperty (BKFModule φ L ϖ) :=
   fun M ↦ Module.Free A M.carrier
 
 @[simp] theorem isFree_iff (M : BKFModule φ L ϖ) :
