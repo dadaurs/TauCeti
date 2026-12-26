@@ -43,6 +43,8 @@ dimension at most `1` over `V` and so at most `2` over `R`.
 * `TauCeti.Module.finitePresentation_torsion_of_projective_away`,
   `TauCeti.Module.isFPD_torsion_of_projective_away`: the torsion submodule of `M` is finitely
   presented, with a resolution of length at most `2`.
+* `TauCeti.Module.isFPD_one_of_projective_away`: if the `π`-torsion of `M` is torsion free over
+  `R ⧸ (π)`, then `M` has a resolution of length at most `1`.
 
 ## References
 
@@ -92,8 +94,18 @@ theorem IsCoherent.of_isTorsionBy_pow [IsCoherentRing (R ⧸ Ideal.span {π})]
 
 variable [IsDomain (R ⧸ Ideal.span {π})] [ValuationRing (R ⧸ Ideal.span {π})]
 
-/-- A finitely presented `R`-module killed by `π` has projective dimension at most `2` over `R`,
-one more than over the valuation ring `R ⧸ (π)`. -/
+/-- The quotient `R ⧸ (π)` by a nonzerodivisor has the resolution `0 → R → R → R ⧸ (π) → 0`. -/
+private theorem isFPD_quotient_span_singleton {R : Type*} [CommRing R] {π : R}
+    (hπ : π ∈ nonZeroDivisors R) : IsFPD R (R ⧸ Ideal.span {π}) 1 :=
+  .cokernel (f := LinearMap.lsmul R R π) (g := (Ideal.span {π}).mkQ)
+    (fun _ _ h ↦ (isRegular_iff_mem_nonZeroDivisors.mpr hπ).left h)
+    (LinearMap.exact_iff.mpr <| by
+      ext x
+      simp [Ideal.mem_span_singleton', mul_comm, eq_comm])
+    (mkQ_surjective _) .of_projective (IsFPD.of_projective.mono zero_le_one)
+
+/-- A coherent `R`-module killed by `π` has projective dimension at most `2` over `R`, one more
+than over the valuation ring `R ⧸ (π)`. -/
 private theorem IsFPD.of_isTorsionBy (hπ : π ∈ nonZeroDivisors R) {N : Type*} [AddCommGroup N]
     [Module R N] [Module.IsCoherent R N] (hN : Module.IsTorsionBy R N π) : IsFPD R N 2 := by
   have hN' := (Module.isTorsionBySet_span_singleton_iff π).mpr hN
@@ -101,14 +113,23 @@ private theorem IsFPD.of_isTorsionBy (hπ : π ∈ nonZeroDivisors R) {N : Type*
   have : IsScalarTower R (R ⧸ Ideal.span {π}) N := hN'.isScalarTower
   have : Module.IsCoherent (R ⧸ Ideal.span {π}) N :=
     (Ideal.Quotient.isCoherent_iff (fg_span_singleton π)).mpr ‹_›
-  have hV : IsFPD R (R ⧸ Ideal.span {π}) 1 :=
-    .cokernel (f := LinearMap.lsmul R R π) (g := (Ideal.span {π}).mkQ)
-      (fun _ _ h ↦ (isRegular_iff_mem_nonZeroDivisors.mpr hπ).left h)
-      (LinearMap.exact_iff.mpr <| by
-        ext x
-        simp [Ideal.mem_span_singleton', mul_comm, eq_comm])
-      (mkQ_surjective _) .of_projective (IsFPD.of_projective.mono zero_le_one)
-  exact IsFPD.of_finitePresentation_of_valuationRing.trans hV
+  exact IsFPD.of_finitePresentation_of_valuationRing.trans (isFPD_quotient_span_singleton hπ)
+
+/-- A finitely generated `R`-module killed by `π` and torsion free over the valuation ring
+`R ⧸ (π)` is free over the latter, so it has projective dimension at most `1` over `R`. -/
+private theorem IsFPD.of_isTorsionBy_of_forall_smul_eq_zero (hπ : π ∈ nonZeroDivisors R)
+    {N : Type*} [AddCommGroup N] [Module R N] [Module.Finite R N]
+    (hN : Module.IsTorsionBy R N π)
+    (h : ∀ r ∉ Ideal.span {π}, ∀ x : N, r • x = 0 → x = 0) : IsFPD R N 1 := by
+  have hN' := (Module.isTorsionBySet_span_singleton_iff π).mpr hN
+  let _ : Module (R ⧸ Ideal.span {π}) N := hN'.module
+  have : IsScalarTower R (R ⧸ Ideal.span {π}) N := hN'.isScalarTower
+  have : Module.Finite (R ⧸ Ideal.span {π}) N := .of_restrictScalars_finite R _ N
+  have : Module.IsTorsionFree (R ⧸ Ideal.span {π}) N :=
+    .of_smul_eq_zero fun r x hrx ↦ or_iff_not_imp_left.mpr fun hr ↦ by
+      obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r
+      exact h r (fun hmem ↦ hr (Ideal.Quotient.eq_zero_iff_mem.mpr hmem)) x hrx
+  exact (IsFPD.of_projective (R := R ⧸ Ideal.span {π})).trans (isFPD_quotient_span_singleton hπ)
 
 /-- **Bounded torsion modules are perfect.** Let `π` be a nonzerodivisor of `R` such that
 `R ⧸ (π)` is a valuation ring. Then every finitely presented `R`-module killed by a power of `π`
@@ -132,6 +153,36 @@ theorem IsFPD.of_isTorsionBy_pow (hπ : π ∈ nonZeroDivisors R) {N : Type*} [A
       exact (Quotient.mk_eq_zero K).mpr ⟨y, rfl⟩
     exact .extension K.injective_subtype (LinearMap.exact_subtype_mkQ K) K.mkQ_surjective
       (ih hK inferInstance) (.of_isTorsionBy hπ hQ)
+
+/-- **Bounded torsion modules with torsion free `π`-torsion.** Let `π` be a nonzerodivisor of `R`
+such that `R ⧸ (π)` is a valuation ring, and `N` a finitely presented `R`-module killed by a power
+of `π` whose `π`-torsion is torsion free over `R ⧸ (π)`. Then `N` is a successive extension of
+finite free `R ⧸ (π)`-modules, and it has a resolution of length at most `1` by finitely generated
+projective modules. -/
+theorem IsFPD.of_isTorsionBy_pow_of_forall_smul_eq_zero (hπ : π ∈ nonZeroDivisors R)
+    {N : Type*} [AddCommGroup N] [Module R N] [Module.FinitePresentation R N] {n : ℕ}
+    (hN : Module.IsTorsionBy R N (π ^ n))
+    (h : ∀ r ∉ Ideal.span {π}, ∀ x : N, π • x = 0 → r • x = 0 → x = 0) : IsFPD R N 1 := by
+  have := IsCoherent.of_isTorsionBy_pow hπ hN
+  induction n generalizing N with
+  | zero =>
+    have : Subsingleton N := ⟨fun x y ↦ by simpa using (@hN x).trans (@hN y).symm⟩
+    exact IsFPD.of_projective.mono zero_le_one
+  | succ n ih =>
+    -- Devissage along `0 → N[π] → N → π N → 0`.
+    let K := LinearMap.range (LinearMap.lsmul R N π)
+    have hK : Module.IsTorsionBy R K (π ^ n) := by
+      rintro ⟨_, y, rfl⟩
+      exact Subtype.ext (by simpa [pow_succ, mul_smul] using @hN y)
+    refine .extension (torsionBy R N π).injective_subtype
+      (g := (LinearMap.lsmul R N π).rangeRestrict) (LinearMap.exact_iff.mpr ?_)
+      (LinearMap.surjective_rangeRestrict _)
+      (.of_isTorsionBy_of_forall_smul_eq_zero hπ (torsionBy_isTorsionBy π)
+        fun r hr x hx ↦ Subtype.ext (h r hr x x.property congr(($hx : N))))
+      (ih hK (fun r hr x hx hrx ↦ Subtype.ext (h r hr x congr(($hx : N)) congr(($hrx : N))))
+        inferInstance)
+    ext x
+    simp
 
 section ProjectiveAway
 
@@ -234,6 +285,21 @@ theorem isFPD_of_projective_away (hπ : π ∈ nonZeroDivisors R) : IsFPD R M 2 
   .extension (torsion R M).injective_subtype (LinearMap.exact_subtype_mkQ _) (mkQ_surjective _)
     (isFPD_torsion_of_projective_away Rₚ g hπ)
     ((isFPD_quotient_torsion_of_projective_away Rₚ g hπ).mono one_le_two)
+
+/-- **Perfectness, torsion free case.** Let `π` be a nonzerodivisor of `R` such that `R ⧸ (π)` is a
+valuation ring, and `M` a finitely presented `R`-module such that `M[1/π]` is projective over
+`R[1/π]`. If the `π`-torsion of `M` is torsion free over `R ⧸ (π)`, then `M` has a resolution of
+length at most `1` by finitely generated projective modules. -/
+theorem isFPD_one_of_projective_away (hπ : π ∈ nonZeroDivisors R)
+    (h : ∀ r ∉ Ideal.span {π}, ∀ x : M, π • x = 0 → r • x = 0 → x = 0) : IsFPD R M 1 := by
+  obtain ⟨n, hn⟩ := exists_torsion_eq_torsionBy_pow hπ Rₚ g
+  have := finitePresentation_torsion_of_projective_away Rₚ g hπ
+  have hT : IsFPD R (torsion R M) 1 :=
+    .of_isTorsionBy_pow_of_forall_smul_eq_zero hπ (n := n)
+      (fun x ↦ Subtype.ext (hn.le x.property))
+      fun r hr x hx hrx ↦ Subtype.ext (h r hr x congr(($hx : M)) congr(($hrx : M)))
+  exact .extension (torsion R M).injective_subtype (LinearMap.exact_subtype_mkQ _)
+    (mkQ_surjective _) hT (isFPD_quotient_torsion_of_projective_away Rₚ g hπ)
 
 end ProjectiveAway
 
