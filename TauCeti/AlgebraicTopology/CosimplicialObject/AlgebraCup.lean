@@ -100,16 +100,20 @@ theorem cupProduct_comm {i j n : ℕ} (h : i + j = n) (x : B.algebraComplex.homo
       exact B.mulPairing.cupBilin_sub_zsmul_cupBilin_mem_range B.mulPairing
         B.mulPairing_comm h a b ha hb) x y
 
-/-- A degree-zero element whose two images agree is a cocycle. -/
-theorem algebraComplex_d_zero {x : B.obj ⦋0⦌} (hx : (B.δ 0).hom x = (B.δ 1).hom x) :
-    (B.algebraComplex.d 0 1).hom x = 0 := by
+/-- A degree-zero element is a cocycle exactly when its two images agree. -/
+theorem algebraComplex_d_zero_iff (x : B.obj ⦋0⦌) :
+    (B.algebraComplex.d 0 1).hom x = 0 ↔ (B.δ 0).hom x = (B.δ 1).hom x := by
   have he : B.algebraComplex.d 0 1 = B.modules.δ 0 - B.modules.δ 1 := by
     erw [alternatingCofaceMapComplex_obj_d, AlternatingCofaceMapComplex.objD,
       Fin.sum_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_zsmul,
       neg_one_zsmul, sub_eq_add_neg]
-  have h := congrArg (fun f ↦ f.hom (show B.algebraComplex.X 0 from x)) he
-  refine h.trans ?_
-  exact sub_eq_zero.mpr hx
+  rw [he]
+  exact (show (B.δ 0).hom x - (B.δ 1).hom x = 0 ↔ _ from sub_eq_zero)
+
+/-- A degree-zero element whose two images agree is a cocycle. -/
+theorem algebraComplex_d_zero {x : B.obj ⦋0⦌} (hx : (B.δ 0).hom x = (B.δ 1).hom x) :
+    (B.algebraComplex.d 0 1).hom x = 0 := by
+  exact (B.algebraComplex_d_zero_iff x).mpr hx
 
 /-- The degree-zero class of a compatible element. -/
 @[expose] def classZero (x : B.obj ⦋0⦌) (hx : (B.δ 0).hom x = (B.δ 1).hom x) :
