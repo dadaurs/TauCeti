@@ -7,8 +7,7 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialCategory.Basic
 public import Mathlib.CategoryTheory.Widesubcategory
-public import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory
-import TauCeti.AlgebraicTopology.Quasicategory.OuterHorn.Basic
+public import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Core
 
 /-!
 # Wide subcategories of simplicial categories
@@ -26,17 +25,6 @@ public section
 open CategoryTheory SimplicialCategory EnrichedCategory MonoidalCategory Simplicial SSet
 
 universe v u
-
-namespace SSet
-
-/-- The full subcomplex of a Kan complex on any collection of vertices is Kan. -/
-instance fullEnhancedSubcategory.kanComplex {X : SSet.{v}} [KanComplex X]
-    (P : X _⦋0⦌ → Prop) : KanComplex (X.fullEnhancedSubcategory P : SSet) :=
-  Quasicategory.kanComplex_of_forall_isEquivalence fun s ↦
-    (Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff P (.mk' s)).1
-      (Edge.isEquivalence_of_kanComplex _)
-
-end SSet
 
 namespace CategoryTheory.SimplicialCategory
 
