@@ -175,6 +175,12 @@ theorem linearization_hom_tmul (M : BKFModule φ L ϖ) (s : L) (m : M.carrier) :
   rw [linearization_hom_eq]
   exact ModuleCat.extendScalarsHomEquivSemilinearMap_symm_apply_tmul _ M.frobenius s m
 
+/-- The linearized Frobenius sends `1 ⊗ m` to `F m`. -/
+@[simp]
+theorem linearization_hom_oneTmul (M : BKFModule φ L ϖ) (m : M.carrier) :
+    M.linearization.hom (ModuleCat.ExtendScalars.oneTmul _ _ m) = M.frobenius m :=
+  (congrArg _ (ModuleCat.ExtendScalars.oneTmul_apply _ _ m)).trans (M.frobenius_apply m).symm
+
 /-- The image of the Frobenius spans `L ⊗_A M`: the linearized Frobenius is surjective. -/
 theorem span_range_frobenius (M : BKFModule φ L ϖ) :
     Submodule.span L (Set.range M.frobenius) = ⊤ := by
