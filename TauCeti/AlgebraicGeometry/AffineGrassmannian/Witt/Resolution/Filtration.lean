@@ -53,7 +53,7 @@ variable (c : (demazureResolution p n μ).obj A) {Λ : WittLattice n A}
 lattice `Λ`. -/
 noncomputable def chainFiltration : (Ideal.span {(p : 𝕎 A.obj)}).DemazureFiltration μ
     (RelQuotient (standard _ _ _) Λ) :=
-  demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ
+  demazureChainEquiv WittVector.p_mem_nonZeroDivisors_of_isReduced μ
     (h ▸ demazureResolution_apply_le_standard c _)
     ⟨c.val, c.property.1, c.property.2, h⟩
 

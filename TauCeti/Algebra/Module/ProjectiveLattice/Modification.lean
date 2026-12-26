@@ -7,7 +7,6 @@ module
 
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import TauCeti.Algebra.Module.ProjectiveLattice.Quotient
-import TauCeti.Algebra.Module.PseudoCoherent.RegularElement
 import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 
 /-!
@@ -18,9 +17,10 @@ be a finite projective lattice in a `K`-module `V` (`TauCeti.ProjectiveLattice`)
 modification* of `Λ` of rank `r` is a lattice `Λ'` with `π Λ ⊆ Λ' ⊆ Λ` for which `Λ ⧸ Λ'` is finite
 projective of rank `r` over `B ⧸ (π)` (`TauCeti.ProjectiveLattice.IsModification`).
 
-If `π` is invertible in `K`, the elementary modifications of `Λ` correspond to the quotients of
-`Λ ⧸ π Λ` that are projective of rank `r` over `B ⧸ (π)`: every submodule `P` with `π Λ ⊆ P ⊆ Λ` for
-which `Λ ⧸ P` is projective over `B ⧸ (π)` is a lattice.
+If `π` is a nonzerodivisor of `B` and invertible in `K`, the elementary modifications of `Λ`
+correspond to the quotients of `Λ ⧸ π Λ` that are projective of rank `r` over `B ⧸ (π)`: every
+submodule `P` with `π Λ ⊆ P ⊆ Λ` for which `Λ ⧸ P` is projective over `B ⧸ (π)` is a lattice
+(`TauCeti.ProjectiveLattice.ofGrassmannian`).
 
 For the Witt vectors `B = W(A)` of a perfect ring `A` of characteristic `p`, `π = p` and
 `K = W(A)[1/p]`, chains of elementary modifications are the points of the Demazure resolutions of
@@ -36,8 +36,6 @@ the Witt vector affine Grassmannian. Elementary modifications are stable under b
 
 * `TauCeti.ProjectiveLattice.isModification_zero_iff`: the only modification of rank `0` of `Λ` is
   `Λ` itself.
-* `TauCeti.ProjectiveLattice.exists_isModification_toSubmodule_eq`: submodules between `π Λ` and `Λ`
-  with projective quotient of rank `r` are modifications of `Λ`.
 * `TauCeti.ProjectiveLattice.IsModification.awayNatCastBaseChange`: base change of modifications of
   lattices in `B[1/n]^ι`.
 
@@ -49,7 +47,7 @@ the Witt vector affine Grassmannian. Elementary modifications are stable under b
 
 public section
 
-open Module TauCeti.Module
+open Module
 open scoped TensorProduct
 
 namespace TauCeti.ProjectiveLattice
@@ -94,34 +92,6 @@ theorem isModification_zero_iff : IsModification π 0 Λ Λ' ↔ Λ' = Λ := by
   · rintro rfl
     have : Subsingleton (RelQuotient Λ' Λ') := subsingleton_relQuotient_iff.mpr le_rfl
     exact ⟨le_rfl, fun v hv ↦ SMulMemClass.smul_mem π hv, inferInstance, fun q ↦ by simp⟩
-
-/-- **Submodules between `π Λ` and `Λ` are modifications.** Let `π` be invertible in `K`, let `Λ` be
-a lattice in `V` and `P` a submodule with `π Λ ⊆ P ⊆ Λ`. If `Λ ⧸ P` is projective of rank `r` over
-`B ⧸ (π)`, then `P` is a lattice, and a modification of `Λ` of rank `r`. For Witt vectors this is
-the step in the proof of [BS17, Proposition 8.6] that uses Lemma 7.8 there: the kernel of a
-projective quotient of `Λ ⧸ p Λ` is again a finite projective lattice. -/
-theorem exists_isModification_toSubmodule_eq (hπ : IsUnit (algebraMap B K π)) {P : Submodule B V}
-    (hP : P ≤ Λ.toSubmodule) (h : ∀ v ∈ Λ, π • v ∈ P)
-    [hproj : Module.Projective (B ⧸ Ideal.span {π})
-      ((B ⧸ Ideal.span {π}) ⊗[B] (Λ.toSubmodule ⧸ P.comap Λ.toSubmodule.subtype))]
-    (hrank : ∀ q, rankAtStalk (R := B ⧸ Ideal.span {π})
-      ((B ⧸ Ideal.span {π}) ⊗[B] (Λ.toSubmodule ⧸ P.comap Λ.toSubmodule.subtype)) q = r) :
-    ∃ Λ' : ProjectiveLattice B K V, IsModification π r Λ Λ' ∧ Λ'.toSubmodule = P := by
-  -- Multiplication by `π` is injective on `V`, so `Λ ⧸ P` has a resolution of length one.
-  have hreg : IsSMulRegular Λ.toSubmodule π := fun x y hxy ↦ Subtype.ext <|
-    hπ.smul_left_cancel.mp <| by simpa using congrArg Subtype.val hxy
-  have hfpd := (IsFPD.of_projective (R := B) (M := Λ.toSubmodule)).quotient_span_singleton_tensor
-    hreg (Submodule.mkQ_surjective (P.comap Λ.toSubmodule.subtype))
-  replace hfpd := hfpd.of_equiv (.symm (.ofBijective _ (mk_one_bijective h)))
-  rw [IsFPD.succ_iff_ker (Submodule.mkQ_surjective _), IsFPD.zero_iff, Submodule.ker_mkQ] at hfpd
-  obtain ⟨_, _⟩ := hfpd
-  let e := Submodule.comapSubtypeEquivOfLe hP
-  refine ⟨⟨P, Module.Finite.iff_fg.mp (.equiv e), .of_equiv e, ?_⟩, ⟨hP, h, hproj, hrank⟩, rfl⟩
-  -- The span of `P` contains `π Λ`, hence `Λ`.
-  rw [eq_top_iff, ← Λ.span_eq_top, Submodule.span_le]
-  intro v hv
-  rw [SetLike.mem_coe, ← Submodule.smul_mem_iff_of_isUnit _ hπ, algebraMap_smul]
-  exact Submodule.subset_span (h v hv)
 
 section BaseChange
 

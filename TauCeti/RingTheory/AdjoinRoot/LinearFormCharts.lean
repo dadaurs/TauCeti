@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.Spectrum.Prime.RingHom
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import Mathlib.RingTheory.Valuation.ValuationRing
 
-import TauCeti.Algebra.Polynomial.Laurent.Splitting
+import TauCeti.Algebra.Polynomial.Laurent.Symmetric
 import TauCeti.LinearAlgebra.TensorProduct.RightExactness
 import TauCeti.RingTheory.AdjoinRoot.Basic
 import TauCeti.RingTheory.TensorProduct.NilKernel
@@ -136,7 +136,7 @@ variable {f g} in
 theorem exists_sub_eq (w : Overlap f g) :
     ∃ s t, leftToOverlap f g s - rightToOverlap f g t = w := by
   obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective w
-  obtain ⟨P, Q, rfl⟩ := LaurentPolynomial.exists_eq_toLaurent_add_T_mul_invert_toLaurent w
+  obtain ⟨⟨P, Q⟩, rfl⟩ := LaurentPolynomial.surjective_toLaurent_add_invert w
   exact ⟨AdjoinRoot.mk _ P, AdjoinRoot.mk _ (-(X * Q)), by
     rw [leftToOverlap_mk, rightToOverlap_mk, ← map_sub]; simp⟩
 
@@ -152,7 +152,7 @@ theorem leftToOverlap_eq_rightToOverlap_iff {s : AdjoinRoot (C g * X - C f)}
   obtain ⟨Q, rfl⟩ := AdjoinRoot.mk_surjective t
   rw [leftToOverlap_mk, rightToOverlap_mk, Ideal.Quotient.eq, Ideal.mem_span_singleton'] at h
   obtain ⟨w, hw⟩ := h
-  obtain ⟨U, V, rfl⟩ := LaurentPolynomial.exists_eq_toLaurent_add_T_mul_invert_toLaurent w
+  obtain ⟨⟨U, V⟩, rfl⟩ := LaurentPolynomial.surjective_toLaurent_add_invert w
   have hT : (.T (-1) * .T 1 : R[T;T⁻¹]) = 1 := by
     rw [← LaurentPolynomial.T_add, neg_add_cancel, LaurentPolynomial.T_zero]
   -- Move the multiple of the relation in `T` to the left, that in `T⁻¹` to the right.
@@ -161,7 +161,7 @@ theorem leftToOverlap_eq_rightToOverlap_iff {s : AdjoinRoot (C g * X - C f)}
     simp only [map_sub, map_mul, toLaurent_C, toLaurent_X, LaurentPolynomial.invert_C,
       LaurentPolynomial.invert_T] at hw ⊢
     linear_combination -hw + LaurentPolynomial.C g * LaurentPolynomial.invert (toLaurent V) * hT
-  obtain ⟨r, hr, hr'⟩ := LaurentPolynomial.toLaurent_eq_invert_toLaurent_iff.mp h
+  obtain ⟨r, hr, hr'⟩ := LaurentPolynomial.exists_eq_C_of_toLaurent_eq_invert _ _ h
   refine ⟨r, ?_, ?_⟩
   · rw [AdjoinRoot.algebraMap_eq, ← AdjoinRoot.mk_C, ← hr]; simp
   · rw [AdjoinRoot.algebraMap_eq, ← AdjoinRoot.mk_C, ← hr']; simp

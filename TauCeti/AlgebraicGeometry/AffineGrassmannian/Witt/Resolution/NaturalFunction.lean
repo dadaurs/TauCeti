@@ -167,12 +167,6 @@ private theorem exists_apply_quotientEquiv (g : S ⟶ T) :
   exact (congrArg (fun z ↦ d (1 ⊗ₜ z)) hS).trans
     ((isRelQuotientBaseChange_iff.mp hd v' v'' rfl).trans hT.symm)
 
-private theorem span_natCast_eq_map (S : PerfectFpAlgCat.{u} p K.obj) :
-    letI := WittVector.mapAlgebra p K.obj S.obj
-    Ideal.span {(p : 𝕎 S.obj)} =
-      (Ideal.span {(p : 𝕎 K.obj)}).map (algebraMap (𝕎 K.obj) (𝕎 S.obj)) := by
-  rw [Ideal.map_span, Set.image_singleton, map_natCast]
-
 variable (μ) in
 /-- The points over `S` of the fibre of the Demazure resolution over `Λ` are the Demazure
 filtrations of `W(S) ⊗ (W(K)ⁿ ⧸ Λ)`. -/
@@ -180,19 +174,19 @@ private noncomputable def fiberEquiv (S : PerfectFpAlgCat.{u} p K.obj) :
     FiberPoint μ Λ (structureMap S) ≃
       (wittDemazureFunctor p μ (RelQuotient (standard _ _ _) Λ)).obj S :=
   letI := WittVector.mapAlgebra p K.obj S.obj
-  let E := Ideal.DemazureFiltration.congr (μ := μ) (span_natCast_eq_map S)
+  let E := Ideal.DemazureFiltration.congr (μ := μ) (Ideal.map_span_natCast _ p).symm
     (quotientEquiv hΛ S).symm
-  let F := demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ
+  let F := demazureChainEquiv WittVector.p_mem_nonZeroDivisors_of_isReduced μ
     (map_le_standard hΛ (structureMap S))
   F.trans E
 
 private theorem fiberEquiv_apply_N (c : FiberPoint μ Λ (structureMap S)) (i : ℕ) :
     letI := WittVector.mapAlgebra p K.obj S.obj
     Ideal.Filtration.N (Ideal.DemazureFiltration.toFiltration (fiberEquiv μ hΛ S c)) i =
-      ((demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ
+      ((demazureChainEquiv WittVector.p_mem_nonZeroDivisors_of_isReduced μ
         (map_le_standard hΛ (structureMap S)) c).N i).map (quotientEquiv hΛ S).symm.toLinearMap :=
   letI := WittVector.mapAlgebra p K.obj S.obj
-  Ideal.DemazureFiltration.congr_N (span_natCast_eq_map S) (quotientEquiv hΛ S).symm _ i
+  Ideal.DemazureFiltration.congr_N (Ideal.map_span_natCast _ p).symm (quotientEquiv hΛ S).symm _ i
 
 /-- The identification `fiberEquiv` is natural. -/
 private theorem map_fiberEquiv (g : S ⟶ T) {c : FiberPoint μ Λ (structureMap S)}
@@ -211,8 +205,8 @@ private theorem map_fiberEquiv (g : S ⟶ T) {c : FiberPoint μ Λ (structureMap
   have h := span_rTensor_image_map_symm (φ := φ)
     (fun _ ↦ (CommAlgCat.wittVector_map_hom_apply ..).symm)
     (quotientEquiv hΛ S) (quotientEquiv hΛ T) d key ((demazureChainEquiv
-      (IsLocalization.Away.algebraMap_isUnit _) μ (map_le_standard hΛ (structureMap S)) c).N i)
-  rw [map_baseChange_demazureChainEquiv_N _ (IsLocalization.Away.algebraMap_isUnit _) _
+      WittVector.p_mem_nonZeroDivisors_of_isReduced μ (map_le_standard hΛ (structureMap S)) c).N i)
+  rw [map_baseChange_demazureChainEquiv_N _ WittVector.p_mem_nonZeroDivisors_of_isReduced _
     (map_le_standard hΛ (structureMap T)) hd c c' hc i, ← fiberEquiv_apply_N,
     ← fiberEquiv_apply_N] at h
   exact h

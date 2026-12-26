@@ -5,25 +5,26 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.Algebra.Module.ProjectiveLattice.Demazure
 public import TauCeti.Algebra.Module.ProjectiveLattice.Modification
-public import TauCeti.RingTheory.Filtration.Demazure
-import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
 # Demazure chains of lattices
 
-Let `B` be a commutative ring with an element `π`, let `K` be a commutative `B`-algebra in which `π`
-is invertible, and `V` a `K`-module. Let `μ` be a finite family of natural numbers. A *Demazure
-chain of type `μ`* is a sequence `c 0 ⊇ c 1 ⊇ ⋯` of finite projective lattices in `V`
-(`TauCeti.ProjectiveLattice`) in which `c (i + 1)` is an elementary modification of `c i` of rank
-`#{j | i < μ j}`: it contains `π c i`, and `c i ⧸ c (i + 1)` is finite projective of that rank over
-`B ⧸ (π)`. The chain is constant from the largest part `h = sup μ` on.
+Let `B` be a commutative ring with an element `π`, let `K` be a commutative `B`-algebra and `V` a
+`K`-module. Let `μ` be a finite family of natural numbers. A *Demazure chain of type `μ`* is a
+sequence `c 0 ⊇ c 1 ⊇ ⋯` of finite projective lattices in `V` (`TauCeti.ProjectiveLattice`) in which
+`c (i + 1)` is an elementary modification of `c i` of rank `#{j | i < μ j}`: it contains `π c i`,
+and `c i ⧸ c (i + 1)` is finite projective of that rank over `B ⧸ (π)`. The chain is constant from
+the largest part `h = sup μ` on.
 
-For lattices `Λ ⊆ Λ₀`, the Demazure chains of type `μ` with `c 0 = Λ₀` and `c h = Λ` are the
-Demazure filtrations of type `μ` of the `B`-module `Λ₀ ⧸ Λ` for the ideal `(π)`
-(`Ideal.DemazureFiltration`): the chain `c` corresponds to the filtration by the `c i ⧸ Λ`. In
-particular, the preimage in `Λ₀` of each step of such a filtration is again a finite projective
-lattice.
+If `π` is a nonzerodivisor of `B`, the Demazure chains with `c 0 = Λ₀` are the same as the lattices
+`Λ ⊆ Λ₀` with a Demazure filtration of type `μ` of `Λ₀ ⧸ Λ` for the ideal `(π)`
+(`TauCeti.ProjectiveLattice.DemazureSublattice`): the lattice is the last one of the chain, and
+`c i` is the preimage in `Λ₀` of the `i`-th step of the filtration. For a fixed lattice `Λ`, the
+chains from `Λ₀` to `Λ` are the Demazure filtrations of `Λ₀ ⧸ Λ`. For `π = n` a natural number and
+lattices in `B[1/n]^ι`, this is compatible with base change along ring maps `B → B'` such that `n`
+is a nonzerodivisor of `B'`.
 
 For the Witt vectors `B = W(A)` of a perfect ring `A` of characteristic `p`, `π = p` and
 `K = W(A)[1/p]`, chains that start at the standard lattice `W(A)ⁿ` are the points of the Demazure
@@ -34,6 +35,10 @@ base change of lattices is strictly functorial, so that the chains form a functo
 
 * `TauCeti.ProjectiveLattice.IsDemazureChain π μ c`: the sequence `c` of lattices is a Demazure
   chain of type `μ`.
+* `TauCeti.ProjectiveLattice.IsDemazureChain.toSublattice`: the last lattice of a chain, with the
+  filtration given by the chain.
+* `TauCeti.ProjectiveLattice.demazureChainEquivSublattice`: the Demazure chains that start at `Λ₀`
+  are the lattices in `Λ₀` with a Demazure filtration of the quotient.
 * `TauCeti.ProjectiveLattice.toDemazureFiltration`: the filtration of `Λ₀ ⧸ Λ` given by a chain.
 * `TauCeti.ProjectiveLattice.demazureChainEquiv`: the chains from `Λ₀` to `Λ` are the Demazure
   filtrations of `Λ₀ ⧸ Λ`.
@@ -46,6 +51,8 @@ base change of lattices is strictly functorial, so that the chains form a functo
 * `TauCeti.ProjectiveLattice.mk_mem_toDemazureFiltration_N_iff`,
   `TauCeti.ProjectiveLattice.mk_mem_demazureChainEquiv_N_iff`: the class of `x ∈ Λ₀` lies in the
   `i`-th step of the filtration of `c` exactly when `x ∈ c i`.
+* `TauCeti.ProjectiveLattice.IsDemazureChain.toSublattice_awayNatCastBaseChange`: compatibility of
+  the filtration of a chain with base change.
 
 ## References
 
@@ -55,7 +62,8 @@ base change of lattices is strictly functorial, so that the chains form a functo
 
 public section
 
-open Finset Module Submodule
+open Finset
+open scoped TensorProduct
 
 namespace TauCeti.ProjectiveLattice
 
@@ -111,133 +119,113 @@ end IsDemazureChain
 
 variable {Λ₀ Λ : ProjectiveLattice B K V}
 
-section Subquotient
+namespace IsDemazureChain
 
-variable {N N' : Submodule B (RelQuotient Λ₀ Λ)} {P P' : Submodule B V}
+variable (hc : IsDemazureChain π μ c) (h₀ : c 0 = Λ₀)
 
-/-- Let `N` and `N'` be submodules of `Λ₀ ⧸ Λ` with preimages `P` and `P'` in `Λ₀`. Then `P ⧸ P'` is
-isomorphic to `N ⧸ N'`. -/
-private noncomputable def subquotientEquiv (hP : (N.comap (mkQ _)).map Λ₀.toSubmodule.subtype = P)
-    (hP' : (N'.comap (mkQ _)).map Λ₀.toSubmodule.subtype = P') :
-    P.Subquotient P' ≃ₗ[B] N.Subquotient N' :=
-  subquotientEquivOfEq _ _ _ _ hP'.symm hP.symm ≪≫ₗ
-    LinearMap.mapSubquotientEquivOfInjective _ (injective_subtype _) _ _ ≪≫ₗ
-      LinearMap.comapSubquotientEquivOfSurjective _ (mkQ_surjective _) _ _
+/-- The last lattice of a Demazure chain that starts at `Λ₀`, with the filtration of the quotient of
+`Λ₀` by it that is given by the chain. The element `π` can be a zero divisor of `B`. If it is not,
+this is one direction of `TauCeti.ProjectiveLattice.demazureChainEquivSublattice`. -/
+noncomputable def toSublattice : DemazureSublattice (Ideal.span {π}) μ Λ₀ :=
+  .ofSteps (fun i ↦ (c i).toSubmodule) (c (univ.sup μ)) (congrArg _ h₀) (fun i ↦ (hc i).le)
+    (fun i ↦ by
+      rw [Submodule.ideal_span_singleton_smul]
+      rintro _ ⟨v, hv, rfl⟩
+      exact (hc i).smul_mem v hv)
+    (fun _ hi ↦ congrArg _ (hc.eq_of_sup_le (Finset.sup_le fun j _ ↦ hi j)))
+    (fun i ↦ inferInstanceAs (Module.Finite _ (_ ⊗[B] RelQuotient (c i) (c (i + 1)))))
+    (fun i ↦ (hc i).projective) fun i ↦ (hc i).rank
 
-/-- A submodule `P` of `Λ₀` is the preimage of `N ⊆ Λ₀ ⧸ Λ` if it has the same elements. -/
-private theorem map_comap_eq (hP : P ≤ Λ₀.toSubmodule)
-    (h : ∀ x : Λ₀.toSubmodule, (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ N ↔ (x : V) ∈ P) :
-    (N.comap (mkQ _)).map Λ₀.toSubmodule.subtype = P := by
-  ext x
-  simpa [h] using fun hx ↦ hP hx
+/-- The lattice given by a Demazure chain is the last lattice of the chain. -/
+@[simp]
+theorem lattice_toSublattice : (hc.toSublattice h₀).lattice = c (univ.sup μ) :=
+  DemazureSublattice.lattice_ofSteps ..
 
-end Subquotient
+/-- The preimage in `Λ₀` of the `i`-th step of the filtration given by a Demazure chain is the
+`i`-th lattice of the chain. -/
+@[simp]
+theorem step_toSublattice (i : ℕ) : (hc.toSublattice h₀).step i = (c i).toSubmodule :=
+  DemazureSublattice.step_ofSteps ..
 
-/-- The submodule of `Λ₀ ⧸ Λ` given by a lattice of a chain. -/
-private def chainStep (Λ₀ Λ : ProjectiveLattice B K V) (c : ℕ → ProjectiveLattice B K V) (i : ℕ) :
-    Submodule B (RelQuotient Λ₀ Λ) :=
-  ((c i).toSubmodule.comap Λ₀.toSubmodule.subtype).map (mkQ _)
+end IsDemazureChain
 
-/-- If `Λ ⊆ c i`, the class of `x` lies in `chainStep Λ₀ Λ c i` exactly when `x` lies in `c i`. -/
-private theorem mk_mem_chainStep_iff {i : ℕ} (h : Λ ≤ c i) (x : Λ₀.toSubmodule) :
-    (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ chainStep Λ₀ Λ c i ↔ (x : V) ∈ c i := by
-  rw [← mkQ_apply, ← mem_comap, chainStep, comap_map_mkQ, sup_eq_right.2 (comap_mono h), mem_comap,
-    subtype_apply, mem_toSubmodule]
-
-/-- The filtration of `Λ₀ ⧸ Λ` given by a Demazure chain from `Λ₀` to `Λ`. The element `π` need not
-be invertible in `K`. If it is, this is one direction of
+/-- The filtration of `Λ₀ ⧸ Λ` given by a Demazure chain from `Λ₀` to `Λ`. The element `π` can be a
+zero divisor of `B`. If it is not, this is one direction of
 `TauCeti.ProjectiveLattice.demazureChainEquiv`. -/
 noncomputable def toDemazureFiltration (hc : IsDemazureChain π μ c) (h₀ : c 0 = Λ₀)
-    (h : c (univ.sup μ) = Λ) :
-    (Ideal.span {π}).DemazureFiltration μ (RelQuotient Λ₀ Λ) :=
-  have hΛ (i) : Λ ≤ c i := h.ge.trans (hc.apply_sup_le i)
-  have hstep (i) := map_comap_eq
-    (toSubmodule_le_toSubmodule.2 ((hc.antitone i.zero_le).trans h₀.le))
-    (mk_mem_chainStep_iff (hΛ i))
-  have e (i) := (subquotientEquiv (hstep i) (hstep (i + 1))).baseChange B (B ⧸ Ideal.span {π}) _ _
-  { N := chainStep Λ₀ Λ c
-    mono i := Submodule.map_mono (comap_mono (hc i).le)
-    smul_le i := by
-      rw [ideal_span_singleton_smul]
-      rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      exact ⟨π • x, (hc i).smul_mem x hx, rfl⟩
-    N_zero := by simp [chainStep, h₀]
-    N_eq_bot_of_forall_le i hi := by
-      rw [chainStep, hc.eq_of_sup_le (Finset.sup_le fun j _ ↦ hi j), h, mkQ_map_self]
-    hasFiniteProjectiveGradedPieces :=
-      ⟨fun i ↦ .equiv (e i), fun i ↦ have := (hc i).projective; .of_equiv' (e i)⟩
-    rankAtStalk_gr i q := by rw [← rankAtStalk_eq_of_equiv (e i), (hc i).rank] }
+    (h : c (univ.sup μ) = Λ) : (Ideal.span {π}).DemazureFiltration μ (RelQuotient Λ₀ Λ) :=
+  DemazureSublattice.fiberEquiv (h.ge.trans ((hc.apply_sup_le 0).trans h₀.le))
+    ⟨hc.toSublattice h₀, (hc.lattice_toSublattice h₀).trans h⟩
 
 /-- The class of `x` lies in the `i`-th step exactly when `x` lies in the `i`-th lattice. -/
 theorem mk_mem_toDemazureFiltration_N_iff (hc : IsDemazureChain π μ c) (h₀ : c 0 = Λ₀)
     (h : c (univ.sup μ) = Λ) (i : ℕ) (x : Λ₀.toSubmodule) :
     (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ (toDemazureFiltration hc h₀ h).N i ↔
-      (x : V) ∈ c i :=
-  mk_mem_chainStep_iff (h.ge.trans (hc.apply_sup_le i)) x
+      (x : V) ∈ c i := by
+  have hle : Λ.toSubmodule ≤ (c i).toSubmodule := h.ge.trans (hc.apply_sup_le i)
+  rw [toDemazureFiltration, DemazureSublattice.fiberEquiv_apply_N, hc.step_toSublattice,
+    ← Submodule.mkQ_apply, ← Submodule.mem_comap, Submodule.comap_map_mkQ,
+    sup_eq_right.2 (Submodule.comap_mono hle), Submodule.mem_comap, Submodule.subtype_apply,
+    mem_toSubmodule]
 
-/-- Every Demazure filtration of `Λ₀ ⧸ Λ` comes from a chain: the preimages of its steps are
-lattices, since each is an elementary modification of the one before. -/
-private theorem exists_isDemazureChain (hπ : IsUnit (algebraMap B K π)) (h : Λ ≤ Λ₀)
-    (F : (Ideal.span {π}).DemazureFiltration μ (RelQuotient Λ₀ Λ)) :
-    ∃ c : ℕ → ProjectiveLattice B K V, (c 0 = Λ₀ ∧ IsDemazureChain π μ c ∧ c (univ.sup μ) = Λ) ∧
-      ∀ i (x : Λ₀.toSubmodule),
-        (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ F.N i ↔ (x : V) ∈ c i := by
-  let P (i : ℕ) : Submodule B V := ((F.N i).comap (mkQ _)).map Λ₀.toSubmodule.subtype
-  have hP (i) (x : Λ₀.toSubmodule) :
-      (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ F.N i ↔ (x : V) ∈ P i := by
-    simp [P]
-  have hstep (i) (L : ProjectiveLattice B K V) (hL : L.toSubmodule = P i) :
-      ∃ L', IsModification π #{j | i < μ j} L L' ∧ L'.toSubmodule = P (i + 1) := by
-    have e := (subquotientEquiv hL.symm (rfl : P (i + 1) = _)).baseChange B (B ⧸ Ideal.span {π}) _ _
-    have := Module.Projective.of_equiv' e.symm
-    refine exists_isModification_toSubmodule_eq hπ
-      (hL ▸ Submodule.map_mono (comap_mono (F.mono i))) (fun v hv ↦ ?_)
-      fun q ↦ (congrFun (rankAtStalk_eq_of_equiv e) q).trans (F.rankAtStalk_gr i q)
-    rw [← mem_toSubmodule, hL] at hv
-    obtain ⟨x, hx, rfl⟩ := hv
-    exact ⟨π • x, F.smul_le i (Submodule.smul_mem_smul (Ideal.mem_span_singleton_self π)
-      (mem_comap.1 hx)), rfl⟩
-  have hP₀ : Λ₀.toSubmodule = P 0 := by simp [P]
-  have hex (i) : ∃ L : ProjectiveLattice B K V, L.toSubmodule = P i := by
-    induction i with
-    | zero => exact ⟨Λ₀, hP₀⟩
-    | succ i ih =>
-      obtain ⟨L, hL⟩ := ih
-      exact (hstep i L hL).imp fun _ ↦ And.right
-  choose c hc using hex
-  refine ⟨c, ⟨toSubmodule_injective ((hc 0).trans hP₀.symm), fun i ↦ ?_,
-    toSubmodule_injective ?_⟩, fun i x ↦ by rw [hP, ← hc, mem_toSubmodule]⟩
-  · obtain ⟨L, hL, h⟩ := hstep i (c i) (hc i)
-    rwa [← toSubmodule_injective (h.trans (hc (i + 1)).symm)]
-  · simpa [hc, P, F.N_sup_eq_bot] using h
+section Equiv
 
-/-- **Demazure chains are Demazure filtrations.** Let `π` be invertible in `K` and `Λ ⊆ Λ₀` lattices
-in `V`. The Demazure chains `c` of type `μ` from `c 0 = Λ₀` to `c h = Λ`, where `h = sup μ`,
-correspond to the Demazure filtrations of type `μ` of `Λ₀ ⧸ Λ` for the ideal `(π)`. The steps of the
-filtration of `c` are the `c i ⧸ Λ` (`TauCeti.ProjectiveLattice.mk_mem_demazureChainEquiv_N_iff`).
--/
-noncomputable def demazureChainEquiv (hπ : IsUnit (algebraMap B K π)) (μ : κ → ℕ) (h : Λ ≤ Λ₀) :
+variable (hπ : π ∈ nonZeroDivisors B)
+
+variable (μ Λ₀) in
+/-- **Demazure chains are lattices with a Demazure filtration of the quotient.** Let `π` be a
+nonzerodivisor of `B` and `Λ₀` a lattice. A Demazure chain `c` of type `μ` with `c 0 = Λ₀`
+corresponds to its last lattice `c h`, `h = sup μ`, with the Demazure filtration of `Λ₀ ⧸ c h` by
+the `c i ⧸ c h`. The chain of a filtration consists of the preimages of its steps in `Λ₀`. -/
+noncomputable def demazureChainEquivSublattice :
+    {c : ℕ → ProjectiveLattice B K V // c 0 = Λ₀ ∧ IsDemazureChain π μ c} ≃
+      DemazureSublattice (Ideal.span {π}) μ Λ₀ where
+  toFun c := c.property.2.toSublattice c.property.1
+  invFun x := ⟨x.stepLattice hπ, toSubmodule_injective (by simp), fun i ↦ by
+    have h := x.finite_projective_rankAtStalk_stepQuotient i
+    have hle := x.step_antitone i.le_succ
+    have hsmul := x.smul_step_le i
+    rw [← x.toSubmodule_stepLattice hπ i, ← x.toSubmodule_stepLattice hπ (i + 1)] at h hle hsmul
+    exact ⟨hle, fun _ hv ↦ hsmul (Submodule.smul_mem_smul (Ideal.mem_span_singleton_self π) hv),
+      h.2.1, h.2.2⟩⟩
+  left_inv c := Subtype.ext <| funext fun i ↦ toSubmodule_injective (by simp)
+  right_inv x := DemazureSublattice.ext fun i ↦ by simp
+
+/-- The lattice with a filtration given by a Demazure chain. -/
+@[simp]
+theorem demazureChainEquivSublattice_apply
+    (c : {c : ℕ → ProjectiveLattice B K V // c 0 = Λ₀ ∧ IsDemazureChain π μ c}) :
+    demazureChainEquivSublattice μ Λ₀ hπ c = c.property.2.toSublattice c.property.1 :=
+  (rfl)
+
+/-- The `i`-th lattice of the Demazure chain given by a filtration of `Λ₀ ⧸ Λ` is the preimage in
+`Λ₀` of the `i`-th step. -/
+@[simp]
+theorem toSubmodule_demazureChainEquivSublattice_symm_apply
+    (x : DemazureSublattice (Ideal.span {π}) μ Λ₀) (i : ℕ) :
+    (((demazureChainEquivSublattice μ Λ₀ hπ).symm x).val i).toSubmodule = x.step i :=
+  x.toSubmodule_stepLattice hπ i
+
+/-- **Demazure chains are Demazure filtrations.** Let `π` be a nonzerodivisor of `B` and `Λ ⊆ Λ₀`
+lattices in `V`. The Demazure chains `c` of type `μ` from `c 0 = Λ₀` to `c h = Λ`, where
+`h = sup μ`, correspond to the Demazure filtrations of type `μ` of `Λ₀ ⧸ Λ` for the ideal `(π)`. The
+steps of the filtration of `c` are the `c i ⧸ Λ`
+(`TauCeti.ProjectiveLattice.mk_mem_demazureChainEquiv_N_iff`). -/
+noncomputable def demazureChainEquiv (μ : κ → ℕ) (h : Λ ≤ Λ₀) :
     {c : ℕ → ProjectiveLattice B K V //
       c 0 = Λ₀ ∧ IsDemazureChain π μ c ∧ c (univ.sup μ) = Λ} ≃
         (Ideal.span {π}).DemazureFiltration μ (RelQuotient Λ₀ Λ) :=
-  .ofBijective (fun c ↦ toDemazureFiltration c.property.2.1 c.property.1 c.property.2.2) <| by
-    refine ⟨fun c c' hcc' ↦ Subtype.ext <| funext fun i ↦ ext fun v ↦ ?_, fun F ↦ ?_⟩
-    · -- All lattices of a chain are contained in `Λ₀`.
-      by_cases hv : v ∈ Λ₀
-      · exact (mk_mem_toDemazureFiltration_N_iff c.property.2.1 c.property.1 c.property.2.2 i
-          ⟨v, hv⟩).symm.trans <| (iff_of_eq congr(_ ∈ ($hcc').N i)).trans <|
-            mk_mem_toDemazureFiltration_N_iff c'.property.2.1 c'.property.1 c'.property.2.2 i _
-      · exact iff_of_false (fun h ↦ hv (c.property.1.le (c.property.2.1.antitone i.zero_le h)))
-          fun h ↦ hv (c'.property.1.le (c'.property.2.1.antitone i.zero_le h))
-    · obtain ⟨c, hc, hN⟩ := exists_isDemazureChain hπ h F
-      refine ⟨⟨c, hc⟩, Ideal.DemazureFiltration.ext fun i ↦ Submodule.ext fun y ↦ ?_⟩
-      obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-      rw [hN, mk_mem_toDemazureFiltration_N_iff]
+  ((Equiv.subtypeEquivRight fun _ ↦ and_assoc.symm).trans
+    (Equiv.subtypeSubtypeEquivSubtypeInter (fun c : ℕ → ProjectiveLattice B K V ↦
+      c 0 = Λ₀ ∧ IsDemazureChain π μ c) fun c ↦ c (univ.sup μ) = Λ).symm).trans <|
+  ((demazureChainEquivSublattice μ Λ₀ hπ).subtypeEquiv fun _ ↦ by
+    rw [demazureChainEquivSublattice_apply, IsDemazureChain.lattice_toSublattice]).trans
+      (DemazureSublattice.fiberEquiv h)
 
 /-- The class of `x ∈ Λ₀` lies in the `i`-th step of the filtration of `Λ₀ ⧸ Λ` given by a chain `c`
 exactly when `x` lies in `c i`. -/
 @[simp]
-theorem mk_mem_demazureChainEquiv_N_iff (hπ : IsUnit (algebraMap B K π)) (h : Λ ≤ Λ₀)
+theorem mk_mem_demazureChainEquiv_N_iff (h : Λ ≤ Λ₀)
     (c : {c : ℕ → ProjectiveLattice B K V //
       c 0 = Λ₀ ∧ IsDemazureChain π μ c ∧ c (univ.sup μ) = Λ}) (i : ℕ) (x : Λ₀.toSubmodule) :
     (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ (demazureChainEquiv hπ μ h c).N i ↔
@@ -247,10 +235,29 @@ theorem mk_mem_demazureChainEquiv_N_iff (hπ : IsUnit (algebraMap B K π)) (h : 
 /-- A vector `x ∈ Λ₀` lies in the `i`-th lattice of the chain given by a filtration of `Λ₀ ⧸ Λ`
 exactly when its class lies in the `i`-th step. -/
 @[simp]
-theorem coe_mem_demazureChainEquiv_symm_apply_iff (hπ : IsUnit (algebraMap B K π)) (h : Λ ≤ Λ₀)
+theorem coe_mem_demazureChainEquiv_symm_apply_iff (h : Λ ≤ Λ₀)
     (F : (Ideal.span {π}).DemazureFiltration μ (RelQuotient Λ₀ Λ)) (i : ℕ) (x : Λ₀.toSubmodule) :
     (x : V) ∈ ((demazureChainEquiv hπ μ h).symm F).val i ↔
       (Submodule.Quotient.mk x : RelQuotient Λ₀ Λ) ∈ F.N i := by
   rw [← mk_mem_demazureChainEquiv_N_iff hπ h, Equiv.apply_symm_apply]
+
+end Equiv
+
+/-- **Compatibility with base change.** Let `f : B →+* B'` be a ring map and `n` a natural number
+that is a nonzerodivisor of `B'`, stated as faithfulness of `B'[1/n]`. If the chain `c'` consists of
+the base changes of the lattices of `c` along `f`, then the lattice with filtration given by `c'` is
+the base change of the one given by `c`. -/
+theorem IsDemazureChain.toSublattice_awayNatCastBaseChange {B' ι : Type*} [CommRing B'] [Finite ι]
+    {n : ℕ} [FaithfulSMul B' (Localization.Away (n : B'))]
+    {Λ₀ : ProjectiveLattice B (Localization.Away (n : B)) (ι → Localization.Away (n : B))}
+    {Λ₀' : ProjectiveLattice B' (Localization.Away (n : B')) (ι → Localization.Away (n : B'))}
+    (f : B →+* B') (h : Λ₀.awayNatCastBaseChange f = Λ₀') {c : ℕ → ProjectiveLattice B _ _}
+    {c' : ℕ → ProjectiveLattice B' _ _} (hc : IsDemazureChain (n : B) μ c) (h₀ : c 0 = Λ₀)
+    (hc' : IsDemazureChain (n : B') μ c') (h₀' : c' 0 = Λ₀')
+    (hcc' : ∀ i, c' i = (c i).awayNatCastBaseChange f) :
+    hc'.toSublattice h₀' = (hc.toSublattice h₀).awayNatCastBaseChange f h := by
+  ext1 i
+  rw [step_toSublattice, hcc', toSubmodule_awayNatCastBaseChange,
+    DemazureSublattice.step_awayNatCastBaseChange, step_toSublattice, coe_toSubmodule]
 
 end TauCeti.ProjectiveLattice

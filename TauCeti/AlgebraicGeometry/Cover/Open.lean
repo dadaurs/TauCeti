@@ -49,6 +49,8 @@ a cover by affine opens.
 * `AlgebraicGeometry.Scheme.openCoverOfIsOpenCover_fst_comp_eq_snd_comp`: morphisms out of the
   members `U i` of a cover by opens satisfy the gluing condition of `Scheme.Cover.glueMorphisms`
   once they agree on the intersections `U i ⊓ U j`.
+* `AlgebraicGeometry.Scheme.existsUnique_ι_comp_eq_of_isOpenCover` and
+  `AlgebraicGeometry.Scheme.hom_ext_of_isOpenCover`: such morphisms glue to a unique morphism.
 * `AlgebraicGeometry.Scheme.hom_ext_of_isOpenCover_fromSpec`: morphisms out of a scheme `Y` agree
   once they agree on `Spec Γ(Y, U i)` for a family of affine opens `U i` covering `Y`.
 * `AlgebraicGeometry.Scheme.hom_ext_of_fromSpec`: morphisms out of a scheme `Y` agree once they
@@ -204,6 +206,24 @@ theorem openCoverOfIsOpenCover_fst_comp_eq_snd_comp {X Z : Scheme.{u}} {ι : Typ
   rw [← cancel_epi (isPullback_opens_inf (U i) (U j)).isoPullback.hom,
     IsPullback.isoPullback_hom_fst_assoc, IsPullback.isoPullback_hom_snd_assoc]
   exact h i j
+
+/-- **Morphisms glue along an open cover by opens.** Morphisms from the members of an open cover of
+`X` to `Z` that agree on the intersections come from a unique morphism `X ⟶ Z`. -/
+theorem existsUnique_ι_comp_eq_of_isOpenCover {X Z : Scheme.{u}} {ι : Type*} {U : ι → X.Opens}
+    (hU : TopologicalSpace.IsOpenCover U) (f : ∀ i, (U i).toScheme ⟶ Z)
+    (h : ∀ i j, X.homOfLE (inf_le_left : U i ⊓ U j ≤ U i) ≫ f i =
+      X.homOfLE (inf_le_right : U i ⊓ U j ≤ U j) ≫ f j) :
+    ∃! g : X ⟶ Z, ∀ i, (U i).ι ≫ g = f i := by
+  let 𝒰 := X.openCoverOfIsOpenCover U hU
+  have hf := openCoverOfIsOpenCover_fst_comp_eq_snd_comp hU f h
+  exact ⟨𝒰.glueMorphisms f hf, fun i ↦ 𝒰.ι_glueMorphisms f hf i,
+    fun g hg ↦ 𝒰.hom_ext _ _ fun i ↦ (hg i).trans (𝒰.ι_glueMorphisms f hf i).symm⟩
+
+/-- Morphisms of schemes that agree on the members of an open cover by opens are equal. -/
+theorem hom_ext_of_isOpenCover {X Z : Scheme.{u}} {ι : Type*} {U : ι → X.Opens}
+    (hU : TopologicalSpace.IsOpenCover U) {f g : X ⟶ Z} (h : ∀ i, (U i).ι ≫ f = (U i).ι ≫ g) :
+    f = g :=
+  (X.openCoverOfIsOpenCover U hU).hom_ext _ _ h
 
 /-- Morphisms out of a scheme `Y` agree when they agree on `Spec Γ(Y, U i)` for a family of affine
 opens `U i` covering `Y`. -/

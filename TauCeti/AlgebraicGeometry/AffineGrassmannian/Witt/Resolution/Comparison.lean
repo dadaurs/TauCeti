@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Demazure.Resolution.Basic
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Basic
-import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.Sublattice
 
 /-!
 # The two descriptions of the Demazure resolution agree on perfect rings
@@ -64,10 +63,13 @@ noncomputable def demazureResolutionIso :
       ObjectProperty.ιOfLE isPerfectFpAlgebra_le_isReducedFpAlgebra ⋙
         wittDemazureResolution p n μ :=
   NatIso.ofComponents
-    (fun _ ↦ (demazureChainEquivSublattice μ _ (IsLocalization.Away.algebraMap_isUnit _)).toIso)
+    (fun _ ↦
+      (demazureChainEquivSublattice μ _ WittVector.p_mem_nonZeroDivisors_of_isReduced).toIso)
     fun f ↦ ConcreteCategory.hom_ext _ _ fun c ↦
-      demazureChainEquivSublattice_awayNatCastBaseChange (WittVector.map f.hom.hom)
-        (awayNatCastBaseChange_standard _) c _ fun _ ↦ rfl
+      (demazureChainEquivSublattice_apply _ _).trans <|
+        (IsDemazureChain.toSublattice_awayNatCastBaseChange (WittVector.map f.hom.hom)
+          (awayNatCastBaseChange_standard _) c.property.2 c.property.1 _ _ fun _ ↦ rfl).trans
+            (congrArg _ (demazureChainEquivSublattice_apply _ c).symm)
 
 variable {p n μ} {A : PerfAlg.{u} p}
 
@@ -75,14 +77,16 @@ variable {p n μ} {A : PerfAlg.{u} p}
 @[simp]
 theorem lattice_demazureResolutionIso_hom_app_apply (c : (demazureResolution p n μ).obj A) :
     dsimp% ((demazureResolutionIso p n μ).hom.app A c).lattice = c.val (univ.sup μ) :=
-  lattice_demazureChainEquivSublattice _ c
+  congr($(demazureChainEquivSublattice_apply _ c).lattice).trans
+    (c.property.2.lattice_toSublattice c.property.1)
 
 /-- The preimage in `W(A)ⁿ` of the `i`-th step of the filtration given by a Demazure chain is the
 `i`-th lattice of the chain. -/
 @[simp]
 theorem step_demazureResolutionIso_hom_app_apply (c : (demazureResolution p n μ).obj A) (i : ℕ) :
     dsimp% ((demazureResolutionIso p n μ).hom.app A c).step i = (c.val i).toSubmodule :=
-  step_demazureChainEquivSublattice _ c i
+  congr($(demazureChainEquivSublattice_apply _ c).step i).trans
+    (c.property.2.step_toSublattice c.property.1 i)
 
 /-- The `i`-th lattice of the Demazure chain given by a filtration of `W(A)ⁿ ⧸ Λ` is the preimage in
 `W(A)ⁿ` of the `i`-th step. -/
@@ -91,7 +95,8 @@ theorem toSubmodule_demazureResolutionIso_inv_app_apply
     (x : (wittDemazureResolution p n μ).obj
       ((ObjectProperty.ιOfLE isPerfectFpAlgebra_le_isReducedFpAlgebra).obj A)) (i : ℕ) :
     dsimp% (((demazureResolutionIso p n μ).inv.app A x).val i).toSubmodule = x.step i :=
-  toSubmodule_demazureChainEquivSublattice_symm_apply _ x i
+  toSubmodule_demazureChainEquivSublattice_symm_apply
+    WittVector.p_mem_nonZeroDivisors_of_isReduced x i
 
 variable (p n μ) in
 /-- **Compatibility with the maps to the affine Grassmannian.** The isomorphism between the two

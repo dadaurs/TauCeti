@@ -63,16 +63,6 @@ variable [∀ i, Algebra (A ⧸ I) (V i)]
   [∀ i, IsScalarTower (A ⧸ I) (V i) (B i ⧸ I.map (algebraMap A (B i)))]
   [∀ i, IsFractionRing (V i) (B i ⧸ I.map (algebraMap A (B i)))]
 
-/-- The kernel of a point of the Grassmannian of `M ⧸ I • M` is finitely generated, if `I` is. -/
-private theorem fg_comapMkQ {k : ℕ} (hfg : I.FG)
-    (x : G(k, M ⧸ I • (⊤ : Submodule A M); A ⧸ I)) : x.comapMkQ.FG := by
-  have : Module.Finite (A ⧸ I) (M ⧸ I • (⊤ : Submodule A M)) := .of_restrictScalars_finite A _ _
-  refine Submodule.fg_of_fg_map_of_fg_inf_ker (I • (⊤ : Submodule A M)).mkQ ?_ ?_
-  · rw [x.map_mkQ_comapMkQ]
-    exact x.fg_toSubmodule.restrictScalars_of_surjective Ideal.Quotient.mk_surjective
-  · rw [Submodule.ker_mkQ, inf_eq_right.2 x.smul_top_le_comapMkQ]
-    exact Submodule.FG.smul hfg Module.Finite.fg_top
-
 /-- The first steps of Demazure filtrations over the `B i` extend to a point of the Grassmannian of
 `M ⧸ I • M` over `A ⧸ I`. -/
 private theorem exists_forall_reductionEquiv_eq
@@ -113,7 +103,7 @@ private theorem exists_forall_baseChange_eq (hfg : I.FG)
     exact ⟨G, fun i ↦ ext fun j ↦ Subsingleton.elim _ _⟩
   | succ n ih =>
     obtain ⟨x, hx⟩ := exists_forall_reductionEquiv_eq hV F
-    have : Module.Finite A x.comapMkQ := .of_fg (fg_comapMkQ hfg x)
+    have : Module.Finite A x.comapMkQ := .of_fg (x.fg_comapMkQ hfg)
     -- The steps after the first one extend by induction.
     obtain ⟨G, hG⟩ := ih (M := x.comapMkQ) (μ := μ - 1) (fun y hy ↦ Subtype.ext <|
         hM y fun i ↦ by simpa using congrArg (x.comapMkQ.subtype.lTensor (B i)) (hy i))

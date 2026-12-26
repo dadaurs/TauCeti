@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Graded
 
 import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.ExactType
-import TauCeti.LinearAlgebra.ExteriorPower.Spanning
+import TauCeti.LinearAlgebra.ExteriorPower.Basic
 import TauCeti.RingTheory.Perfect.PointModule.ExteriorPower
 import TauCeti.RingTheory.WittVector.Units
 

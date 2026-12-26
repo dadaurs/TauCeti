@@ -8,9 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Sections
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect
 public import TauCeti.AlgebraicGeometry.Sites.Big.FaithfullyFlat
-public import TauCeti.RingTheory.Flat.Amitsur.Basic
 public import TauCeti.RingTheory.RingHom.VCover
-import TauCeti.AlgebraicGeometry.AffineScheme.Basic
 import TauCeti.AlgebraicGeometry.Modules.Sheaf
 import TauCeti.RingTheory.Perfect.VCoverDescent
 
@@ -29,10 +27,8 @@ For a quasi-coherent module `F` on a scheme `S`, write `F^a` for the presheaf
   and `P = Γ(T, h^* F)`, so that the sections of `F^a` over `T'` are `R' ⊗[R] P`. If
   `P → R' ⊗[R] P` is injective and the Amitsur sequence `P → R' ⊗[R] P → R' ⊗[R] (R' ⊗[R] P)` is
   exact, then `F^a` satisfies the sheaf condition for `f`
-  (`AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_of_injective_of_exact`). The
-  sheaf condition is compared with the sequence through an affine scheme `Z` with global functions
-  `R' ⊗[R] R'`; neither `f` nor `P` is assumed flat. This criterion contains the faithfully flat
-  case `AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_of_flat_of_surjective`.
+  (`AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_of_injective_of_exact`).
+  Neither `f` nor `P` is assumed flat.
 * If `f` induces a v-cover on global functions, `T` is perfect, `T'` is reduced and `P` is flat,
   the Amitsur sequence is exact (`RingHom.IsVCover.exact_mk_one_amitsur_d₀_of_perfectRing`), so
   `F^a` satisfies the sheaf condition for `f`
@@ -49,9 +45,6 @@ satisfy descent of morphisms along v-covers of perfect rings.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_of_injective_of_exact`:
-  descent of sections along a morphism of affine schemes from the exactness of the Amitsur
-  sequence.
 * `AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_of_isVCover`: descent of
   sections along a v-cover of a perfect affine scheme by a reduced affine scheme.
 * `AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_specMap_of_isVCover`: the
@@ -71,131 +64,12 @@ public section
 
 universe u
 
-open CategoryTheory Limits Opposite TensorProduct
-open scoped ChangeOfRings
+open CategoryTheory Limits Opposite
 
 namespace AlgebraicGeometry.Scheme.Modules
 
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
   Pseudofunctor.LocallyDiscreteOpToCat
-
-/-! ### Descent of sections from exactness of the Amitsur sequence -/
-
-/-- Let `q : R →+* C` be a ring homomorphism, `D` an `R`-algebra and `κ : C →+* D` a ring
-homomorphism with `κ ∘ q` the structure map of `D`. Then `c ⊗ m ↦ κ c ⊗ m` is a well defined
-additive map from the extension of scalars of an `R`-module `M` along `q` to `D ⊗[R] M`. -/
-private theorem exists_addMonoidHom_extendScalars_tmul {R C D M : Type u} [CommRing R]
-    [CommRing C] [CommRing D] [Algebra R D] [AddCommGroup M] [Module R M] (q : R →+* C)
-    (κ : C →+* D) (hκ : ∀ r, κ (q r) = algebraMap R D r) :
-    ∃ J : (ModuleCat.extendScalars q).obj (.of R M) →+ D ⊗[R] M,
-      ∀ (c : C) (m : M), J (c ⊗ₜ[R, q] m) = κ c ⊗ₜ[R] m := by
-  algebraize [q]
-  let κ' : C →ₐ[R] D := { κ with commutes' := hκ }
-  -- The carrier of `(ModuleCat.extendScalars q).obj (.of R M)` is by definition `C ⊗[R] M`, where
-  -- `R` acts on `C` through `q` (`ModuleCat.restrictScalars q`). This is the `R`-module structure
-  -- that `algebraize [q]` installs on `C`, so `κ' ⊗ M` is a map out of this carrier.
-  exact ⟨(κ'.toLinearMap.rTensor M).toAddMonoidHom, fun c m ↦
-    LinearMap.rTensor_tmul M κ'.toLinearMap m c⟩
-
-section Amitsur
-
-variable {S : Scheme.{u}} (F : S.Modules) [F.IsQuasicoherent]
-
-/-- If two maps `g₁`, `g₂ : Z ⟶ T'` of affine `S`-schemes agree after composing with
-`f : T' ⟶ T`, and the global sections of `Z` are identified by `κ` with
-`Γ(T', 𝒪) ⊗[Γ(T, 𝒪)] Γ(T', 𝒪)` so that `g₁`, `g₂` induce the two inclusions, then sections `y`
-of `Γ(T', 𝒪) ⊗[Γ(T, 𝒪)] Γ(T, h^* F)` with equal restrictions along `g₁` and `g₂` lie in the
-kernel of the Amitsur differential. No flatness is assumed. -/
-private theorem amitsur_d₀_eq_zero_of_bigSectionsRestrict_eq {T T' Z : Over S}
-    (f : T' ⟶ T) [IsAffine T.left] [IsAffine T'.left] [IsAffine Z.left] (g₁ g₂ : Z ⟶ T')
-    (hg : g₁ ≫ f = g₂ ≫ f) :
-    letI := f.left.appTop.hom.toAlgebra
-    ∀ (κ : Γ(Z.left, ⊤) →+* Γ(T'.left, ⊤) ⊗[Γ(T.left, ⊤)] Γ(T'.left, ⊤)),
-      (∀ a, κ (g₁.left.appTop a) = a ⊗ₜ 1) → (∀ a, κ (g₂.left.appTop a) = 1 ⊗ₜ a) →
-      ∀ y : (ModuleCat.extendScalars f.left.appTop.hom).obj
-          (.of Γ(T.left, ⊤) Γ((pullback T.hom).obj F, ⊤)),
-        bigSectionsRestrict F g₁ (bigSectionsBaseChange F f y) =
-          bigSectionsRestrict F g₂ (bigSectionsBaseChange F f y) →
-        (TauCeti.Amitsur.d₀ Γ(T'.left, ⊤) Γ((pullback T.hom).obj F, ⊤))
-          (y : Γ(T'.left, ⊤) ⊗[Γ(T.left, ⊤)] Γ((pullback T.hom).obj F, ⊤)) = 0 := by
-  algebraize [f.left.appTop.hom]
-  intro κ hκ₁ hκ₂ y₀ hy₀
-  let A := Γ(T.left, ⊤)
-  let A' := Γ(T'.left, ⊤)
-  let M := Γ((pullback T.hom).obj F, ⊤)
-  -- Sections over `T'` and over `Z` are scalar extensions of `M`. The map `J` reads sections over
-  -- `Z`, that is `Γ(Z, 𝒪) ⊗_A M`, in `(A' ⊗_A A') ⊗_A M`, and `α` reads those in the last term
-  -- `A' ⊗_A (A' ⊗_A M)` of the Amitsur sequence.
-  let e := bigSectionsBaseChange F f
-  let eZ := bigSectionsBaseChange F (g₁ ≫ f)
-  let α := TensorProduct.assoc A A' A' M
-  obtain ⟨J, hJ⟩ := exists_addMonoidHom_extendScalars_tmul (M := M) (g₁ ≫ f).left.appTop.hom κ
-    fun r ↦ (hκ₁ (f.left.appTop r)).trans
-      (Algebra.TensorProduct.algebraMap_apply (R := A) (A := A') (B := A') r).symm
-  -- Restriction along `g ∈ {g₁, g₂}`, read through `e`, `eZ`, `J` and `α`, is the corresponding
-  -- map `L` of the Amitsur sequence.
-  have key (g : Z ⟶ T') (hgf : g ≫ f = g₁ ≫ f) (L : A' ⊗[A] M →ₗ[A] A' ⊗[A] (A' ⊗[A] M))
-      (hL : ∀ (a : A') (m : M), α (κ (g.left.appTop a) ⊗ₜ m) = L (a ⊗ₜ m))
-      (y : (ModuleCat.extendScalars f.left.appTop.hom).obj (.of A M)) :
-      α (J (eZ.symm (bigSectionsRestrict F g (e y)))) = L y := by
-    induction y using TensorProduct.inductionOn with
-    | tmul a m =>
-      have h := (bigSectionsRestrict_bigSectionsBaseChange_tmul F g f a m).trans
-        ((congrArg (_ • bigSectionsRestrict F · m) hgf).trans
-          (bigSectionsBaseChange_tmul F (g₁ ≫ f) _ m).symm)
-      exact ((congrArg (fun x ↦ α (J (eZ.symm x))) h).trans
-        ((congrArg (fun x ↦ α (J x)) (eZ.symm_apply_apply _)).trans
-          (congrArg α (hJ _ m)))).trans (hL a m)
-    | add y y' hy hy' =>
-      refine ((congrArg (fun x ↦ α (J (eZ.symm (bigSectionsRestrict F g x))))
-        (e.map_add y y')).trans ?_).trans (L.map_add y y').symm
-      rw [map_add, map_add, map_add, map_add, hy, hy']
-  have key₁ := key g₁ rfl ((TensorProduct.mk A A' M 1).lTensor A') fun a m ↦
-    (congrArg (fun c ↦ α (c ⊗ₜ m)) (hκ₁ a)).trans (TensorProduct.assoc_tmul a 1 m)
-  have key₂ := key g₂ hg.symm (TensorProduct.mk A A' (A' ⊗[A] M) 1) fun a m ↦
-    (congrArg (fun c ↦ α (c ⊗ₜ m)) (hκ₂ a)).trans (TensorProduct.assoc_tmul 1 a m)
-  let y' : A' ⊗[A] M := y₀
-  rw [TauCeti.Amitsur.d₀_def]
-  exact (LinearMap.sub_apply _ _ y').trans (sub_eq_zero.mpr ((key₁ y₀).symm.trans
-    ((congrArg (fun x ↦ α (J (eZ.symm x))) hy₀).trans (key₂ y₀))))
-
-/-- **Descent of sections from exactness of the Amitsur sequence.** Let `F` be a quasi-coherent
-`𝒪_S`-module and `f : T' ⟶ T` a morphism of affine `S`-schemes. Write `A = Γ(T, 𝒪)`,
-`A' = Γ(T', 𝒪)` and `M = Γ(T, h^* F)`. If `m ↦ 1 ⊗ m : M → A' ⊗[A] M` is injective and the
-Amitsur sequence `M → A' ⊗[A] M → A' ⊗[A] (A' ⊗[A] M)` is exact, then the presheaf
-`(T, h) ↦ Γ(T, h^* F)` underlying `bigPresheaf F` satisfies the sheaf condition for the single
-morphism `f`. No flatness of `f` is assumed. -/
-theorem isSheafFor_bigPresheaf_singleton_of_injective_of_exact {T T' : Over S} (f : T' ⟶ T)
-    [IsAffine T.left] [IsAffine T'.left] :
-    letI := f.left.appTop.hom.toAlgebra
-    Function.Injective
-        (TensorProduct.mk Γ(T.left, ⊤) Γ(T'.left, ⊤) Γ((pullback T.hom).obj F, ⊤) 1) →
-      Function.Exact
-        (TensorProduct.mk Γ(T.left, ⊤) Γ(T'.left, ⊤) Γ((pullback T.hom).obj F, ⊤) 1)
-        (TauCeti.Amitsur.d₀ Γ(T'.left, ⊤) Γ((pullback T.hom).obj F, ⊤)) →
-      Presieve.IsSheafFor (F.bigPresheaf.presheaf ⋙ CategoryTheory.forget AddCommGrpCat)
-        (.singleton f) := by
-  algebraize [f.left.appTop.hom]
-  intro hinj hex
-  let A := Γ(T.left, ⊤)
-  let A' := Γ(T'.left, ⊤)
-  let M := Γ((pullback T.hom).obj F, ⊤)
-  obtain ⟨Z, _, g₁, g₂, κ, hg, hκ₁, hκ₂⟩ := exists_affine_pair_comp_eq f
-  have hamitsur := amitsur_d₀_eq_zero_of_bigSectionsRestrict_eq F f g₁ g₂ hg κ hκ₁ hκ₂
-  let e := bigSectionsBaseChange F f
-  have he (m : M) : e ((1 : A') ⊗ₜ[A] m) = bigSectionsRestrict F f m :=
-    bigSectionsBaseChange_one_tmul F f m
-  rw [Presieve.isSheafFor_singleton]
-  intro x hx
-  obtain ⟨y, rfl⟩ := e.surjective x
-  -- Compatibility on `Z` places `y` in the kernel of the Amitsur differential, so `y = 1 ⊗ m`.
-  let y' : A' ⊗[A] M := y
-  obtain ⟨m, hm⟩ := (hex y').mp (hamitsur y (hx g₁ g₂ hg))
-  have hxm : bigSectionsRestrict F f m = e y := (he m).symm.trans (congrArg e hm)
-  exact ⟨m, hxm, fun (m' : M) hm' ↦
-    hinj (e.injective ((he m').trans ((hm'.trans hxm.symm).trans (he m).symm)))⟩
-
-end Amitsur
 
 /-! ### V-covers of perfect affine schemes -/
 

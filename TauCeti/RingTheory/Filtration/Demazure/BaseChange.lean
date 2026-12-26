@@ -11,6 +11,7 @@ import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
 import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.RingTheory.Filtration.BaseChange
+import TauCeti.RingTheory.Filtration.BaseChange.Defs
 import TauCeti.RingTheory.Ideal.TensorProduct
 
 /-!
@@ -129,24 +130,17 @@ variable (A') in
 `A'`-spans `N i A' ⊆ A' ⊗[A] M` of the steps of a Demazure filtration `N` of type `μ` on `M` form
 a Demazure filtration of type `μ` on `A' ⊗[A] M` for the ideal `I A'`. -/
 noncomputable def baseChange : (I.map (algebraMap A A')).DemazureFiltration μ (A' ⊗[A] M) :=
-  let G : (I.map (algebraMap A A')).Filtration (A' ⊗[A] M) :=
-    { N i := (F.N i).baseChange A'
-      mono i := Submodule.baseChange_mono A' (F.mono i)
-      smul_le i := by
-        rw [← Submodule.baseChange_smul]
-        exact Submodule.baseChange_mono A' (F.smul_le i) }
-  have hinj := F.lTensor_subtype_N_injective hI
-  have hG : G.HasFiniteProjectiveGradedPieces :=
-    .baseChange (F := F.toFiltration) (.refl A' _) hinj fun _ ↦ by simp [G]
-  { toFiltration := G
-    N_zero := by simp [G]
-    N_eq_bot_of_forall_le i hi := by simp [G, F.N_eq_bot_of_forall_le i hi]
-    hasFiniteProjectiveGradedPieces := hG
+  { toFiltration := F.toFiltration.baseChange A'
+    N_zero := by simp
+    N_eq_bot_of_forall_le i hi := by simp [F.N_eq_bot_of_forall_le i hi]
+    hasFiniteProjectiveGradedPieces :=
+      Filtration.hasFiniteProjectiveGradedPieces_baseChange hI F.N_zero
     -- The graded pieces are the base changed ones, so they have the same rank.
     rankAtStalk_gr i 𝔭 := by
       rw [← rankAtStalk_eq_of_equiv (Filtration.reducedSubquotientBaseChangeEquiv
-        (F := F.toFiltration) (G := G) (.refl A' _) (hinj i) (by simp [G])
-        (by simp [G])), rankAtStalk_baseChange, F.rankAtStalk_gr] }
+        (F := F.toFiltration) (G := F.toFiltration.baseChange A') (.refl A' _)
+        (F.lTensor_subtype_N_injective hI i) (by simp) (by simp)), rankAtStalk_baseChange,
+        F.rankAtStalk_gr] }
 
 /-- The `i`-th step of the base change is the `A'`-span of the image of the `i`-th step. -/
 @[simp]

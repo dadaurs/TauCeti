@@ -48,11 +48,11 @@ theorem hasValuativeLift_pi_iff {ι A : Type*} [_root_.Finite ι] [CommRing A] {
   refine ⟨fun h ↦ ?_, fun ⟨i, h⟩ ↦ ?_⟩
   · obtain ⟨W, _, _, _, e, ψ, he, he', hψ⟩ := (hasValuativeLift_iff _ _).mp h
     -- `ψ` factors through one of the factors, since `W` is a domain.
-    obtain ⟨i, ψ', h⟩ := AlgHom.exists_eq_comp_piEvalAlgHom ψ.toNatAlgHom
+    obtain ⟨i, ψ', h⟩ := ψ.exists_comp_evalRingHom_eq
     refine ⟨i, (hasValuativeLift_iff _ _).mpr ⟨W, _, ‹_›, ‹_›, e, ψ', he, he', ?_⟩⟩
     rw [← hψ]
     ext a
-    exact (congr($h fun i ↦ f i a)).symm
+    exact congr($h fun i ↦ f i a)
   · exact h.of_comp_eq (g := RingHom.id A) (Pi.evalRingHom B i) rfl
 
 end RingHom

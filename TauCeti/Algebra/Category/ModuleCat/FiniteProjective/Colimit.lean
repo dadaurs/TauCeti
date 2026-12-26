@@ -10,6 +10,7 @@ public import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 public import TauCeti.Algebra.Category.Ring.FilteredColimits
 import TauCeti.Algebra.Module.Projective.Complement
 import TauCeti.LinearAlgebra.Matrix.Idempotent.Basic
+import TauCeti.LinearAlgebra.Matrix.Idempotent.FilteredColimits
 
 /-!
 # Finite projective modules over filtered colimits of rings
@@ -19,10 +20,8 @@ projective module over one stage.
 
 A finite projective module `M` is isomorphic to the range of an idempotent endomorphism `e` of a
 finite free module (`Module.Finite.exists_linearEquiv_range_vecMulLinear`), so it is the cokernel
-of the idempotent endomorphism `r = id - e`. The matrix of `r` lifts to a stage
-(`CategoryTheory.Limits.IsColimit.exists_matrix_lift_family`). Its idempotency is a matrix
-equation that holds in the colimit, so it holds after one more transition map
-(`CategoryTheory.Limits.IsColimit.exists_matrix_map_family_eq`). The range of an idempotent
+of the idempotent endomorphism `r = id - e`. The matrix of `r` lifts to an idempotent matrix over a
+stage (`CategoryTheory.Limits.IsColimit.exists_isIdempotentElem_lift`). The range of an idempotent
 endomorphism is complemented by its kernel, so its cokernel is projective
 (`Module.Projective.quotient_of_isCompl`), and taking cokernels of finite matrices commutes with
 extension of scalars (`RingHom.nonempty_extendScalars_cokernel_pi_iso`).
@@ -73,21 +72,10 @@ private lemma exists_isIdempotentElem_matrix_map_eq (hc : IsColimit c) {n : Type
     {E : Matrix n n c.pt} (hE : IsIdempotentElem E) :
     ∃ (k : J) (Eₖ : Matrix n n (D.obj k)), IsIdempotentElem Eₖ ∧
       Eₖ.map (c.ι.app k).hom = E := by
-  -- The underlying cocone of semirings is again a colimit.
-  let F := forget₂ CommRingCat.{max v u} RingCat ⋙ forget₂ RingCat SemiRingCat
-  let : PreservesFilteredColimitsOfSize.{v, v} (forget₂ CommRingCat.{max v u} RingCat) :=
+  have : PreservesFilteredColimitsOfSize.{v, v} (forget₂ CommRingCat.{max v u} RingCat) :=
     preservesFilteredColimitsOfSize_shrink _
-  let : PreservesFilteredColimitsOfSize.{v, v} (forget₂ RingCat.{max v u} SemiRingCat) :=
-    preservesFilteredColimitsOfSize_shrink _
-  have hF : IsColimit (F.mapCocone c) := isColimitOfPreserves F hc
-  -- Lift `E` to a stage `i`, then pass to a stage `k` where the lift is idempotent.
-  obtain ⟨i, N, hN⟩ := exists_matrix_lift_family hF fun _ : Unit ↦ E
-  have hNE : (N ()).map (c.ι.app i).hom = E := hN ()
-  obtain ⟨k, f, hf⟩ := exists_matrix_map_family_eq hF (M := fun _ : Unit ↦ N () * N ()) (N := N)
-    fun _ ↦ (Matrix.map_mul (f := (c.ι.app i).hom)).trans (by rw [hNE, hE.eq, hN])
-  refine ⟨k, (N ()).map (D.map f).hom,
-    (Matrix.map_mul (f := (D.map f).hom)).symm.trans (hf ()), ?_⟩
-  rw [← hNE, ← c.w f, CommRingCat.hom_comp, RingHom.coe_comp, Matrix.map_map]
+  exact (isColimitOfPreserves (forget₂ CommRingCat RingCat)
+    hc).mapCoconeSemiRing.exists_isIdempotentElem_lift hE
 
 /-- A finite projective module over a filtered colimit of commutative rings is extended from a
 finite projective module over one stage. -/

@@ -7,10 +7,10 @@ module
 
 public import TauCeti.AlgebraicGeometry.Sites.Big.Module
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import TauCeti.RingTheory.Flat.Amitsur.Basic
 import TauCeti.AlgebraicGeometry.AffineScheme.Basic
 import TauCeti.AlgebraicGeometry.Modules.Pullback.BaseChange
 import TauCeti.AlgebraicGeometry.Modules.Sheaf
-import TauCeti.RingTheory.Flat.Amitsur.Basic
 
 /-!
 # Faithfully flat descent of sections of the big presheaf of a quasi-coherent module
@@ -34,13 +34,17 @@ by the affine base change of quasi-coherent sections
 faithfully flat and `M = Γ(T, h^* F)`, the sheaf condition along `f` is then compared, through
 the test scheme `Spec (A' ⊗_A A')` and its two projections to `T'`, with the exactness of the
 Amitsur sequence `M → A' ⊗_A M ⇉ A' ⊗_A (A' ⊗_A M)`
-(`Module.FaithfullyFlat.exact_mk_one_lTensor_sub_mk_one`).
+(`Module.FaithfullyFlat.exact_mk_one_lTensor_sub_mk_one`). Flatness of `f` is used only for this
+exactness: for any morphism of affine `S`-schemes, the sheaf condition follows from it
+(`AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_of_injective_of_exact`).
 
 ## Main declarations
 
 * `AlgebraicGeometry.Scheme.Modules.bigSectionsBaseChange`: for a morphism `f : T ⟶ T'` of
   affine `S`-schemes, `Γ(T, 𝒪) ⊗_{Γ(T', 𝒪)} Γ(T', h'^* F) ≃ Γ(T, h^* F)`, sending `1 ⊗ s` to the
   restriction of `s` along `f`.
+* `AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_of_injective_of_exact`: the
+  sheaf condition for a single morphism of affine `S`-schemes whose Amitsur sequence is exact.
 * `AlgebraicGeometry.Scheme.Modules.isSheafFor_bigPresheaf_singleton_of_flat_of_surjective`: the
   sheaf condition for a single flat surjective morphism of affine `S`-schemes.
 
@@ -112,7 +116,7 @@ lemma bigSectionsRestrict_bigSectionsBaseChange_tmul {T₀ T T' : Over S} (g : T
     (((bigSectionsRestrict F g).map_smulₛₗ a _).trans
       (congrArg (_ • ·) (bigSectionsRestrict_comp F g f s).symm))
 
-/-- Faithfully flat descent of sections: if two maps `g₁`, `g₂ : Z ⟶ T'` of affine `S`-schemes
+/-- If two maps `g₁`, `g₂ : Z ⟶ T'` of affine `S`-schemes
 agree after composing with `f : T' ⟶ T`, and the global sections of `Z` are identified by `κ`
 with `Γ(T', 𝒪) ⊗[Γ(T, 𝒪)] Γ(T', 𝒪)` so that `g₁`, `g₂` induce the two inclusions, then sections
 `y` of `Γ(T', 𝒪) ⊗[Γ(T, 𝒪)] Γ(T, h^* F)` with equal restrictions along `g₁` and `g₂` lie in
@@ -186,6 +190,43 @@ private theorem lTensor_mk_one_sub_mk_one_eq_zero_of_bigSectionsRestrict_eq {T T
   exact (LinearMap.sub_apply _ _ y').trans (sub_eq_zero.mpr ((key₁ y₀).symm.trans
       ((congrArg (fun x ↦ J (eZ.symm x)) hy₀).trans (key₂ y₀))))
 
+/-- **Descent of sections from exactness of the Amitsur sequence.** Let `F` be a quasi-coherent
+`𝒪_S`-module and `f : T' ⟶ T` a morphism of affine `S`-schemes. Write `A = Γ(T, 𝒪)`,
+`A' = Γ(T', 𝒪)` and `M = Γ(T, h^* F)`. If `m ↦ 1 ⊗ m : M → A' ⊗[A] M` is injective and the
+Amitsur sequence `M → A' ⊗[A] M → A' ⊗[A] (A' ⊗[A] M)` is exact, then the presheaf
+`(T, h) ↦ Γ(T, h^* F)` underlying `bigPresheaf F` satisfies the sheaf condition for the single
+morphism `f`. No flatness of `f` is assumed. -/
+theorem isSheafFor_bigPresheaf_singleton_of_injective_of_exact {T T' : Over S} (f : T' ⟶ T)
+    [IsAffine T.left] [IsAffine T'.left] :
+    letI := f.left.appTop.hom.toAlgebra
+    Function.Injective
+        (TensorProduct.mk Γ(T.left, ⊤) Γ(T'.left, ⊤) Γ((pullback T.hom).obj F, ⊤) 1) →
+      Function.Exact
+        (TensorProduct.mk Γ(T.left, ⊤) Γ(T'.left, ⊤) Γ((pullback T.hom).obj F, ⊤) 1)
+        (TauCeti.Amitsur.d₀ Γ(T'.left, ⊤) Γ((pullback T.hom).obj F, ⊤)) →
+      Presieve.IsSheafFor (F.bigPresheaf.presheaf ⋙ CategoryTheory.forget AddCommGrpCat)
+        (.singleton f) := by
+  algebraize [f.left.appTop.hom]
+  intro hinj hex
+  let A := Γ(T.left, ⊤)
+  let A' := Γ(T'.left, ⊤)
+  let M := Γ((pullback T.hom).obj F, ⊤)
+  obtain ⟨Z, _, g₁, g₂, κ, hg, hκ₁, hκ₂⟩ := TauCeti.AlgebraicGeometry.exists_affine_pair_comp_eq f
+  have hamitsur := lTensor_mk_one_sub_mk_one_eq_zero_of_bigSectionsRestrict_eq F f g₁ g₂ hg κ
+    hκ₁ hκ₂
+  let e := bigSectionsBaseChange F f
+  have he (m : M) : e ((1 : A') ⊗ₜ[A] m) = bigSectionsRestrict F f m :=
+    bigSectionsBaseChange_one_tmul F f m
+  rw [Presieve.isSheafFor_singleton]
+  intro x hx
+  obtain ⟨y, rfl⟩ := e.surjective x
+  -- Compatibility on `Z` places `y` in the kernel of the Amitsur differential, so `y = 1 ⊗ m`.
+  let y' : A' ⊗[A] M := y
+  obtain ⟨m, hm⟩ := (hex y').mp (hamitsur y (hx g₁ g₂ hg))
+  have hxm : bigSectionsRestrict F f m = e y := (he m).symm.trans (congrArg e hm)
+  exact ⟨m, hxm, fun (m' : M) hm' ↦
+    hinj (e.injective ((he m').trans ((hm'.trans hxm.symm).trans (he m).symm)))⟩
+
 /-- **Faithfully flat descent of sections along a map of affine schemes.** For a quasi-coherent
 `𝒪_S`-module `F` and a flat surjective morphism `f : T' ⟶ T` of `S`-schemes with `T` and `T'`
 affine, the presheaf `(T, h) ↦ Γ(T, h^* F)` underlying `bigPresheaf F` satisfies the sheaf
@@ -197,30 +238,8 @@ theorem isSheafFor_bigPresheaf_singleton_of_flat_of_surjective {T T' : Over S} (
   have hφ : f.left.appTop.hom.FaithfullyFlat :=
     (Flat.flat_and_surjective_iff_faithfullyFlat_of_isAffine f.left).mp ⟨‹_›, ‹_›⟩
   algebraize [f.left.appTop.hom]
-  let A := Γ(T.left, ⊤)
-  let A' := Γ(T'.left, ⊤)
-  let M := Γ((pullback T.hom).obj F, ⊤)
-  obtain ⟨Z, _, g₁, g₂, κ, hg, hκ₁, hκ₂⟩ := TauCeti.AlgebraicGeometry.exists_affine_pair_comp_eq f
-  have hamitsur := lTensor_mk_one_sub_mk_one_eq_zero_of_bigSectionsRestrict_eq F f g₁ g₂ hg κ
-    hκ₁ hκ₂
-  let e := bigSectionsBaseChange F f
-  rw [Presieve.isSheafFor_singleton]
-  intro x hx
-  obtain ⟨y, rfl⟩ := e.surjective x
-  -- Compatibility on `Z` places `y` in the kernel of the Amitsur differential, so `y = 1 ⊗ m`.
-  let y' : A' ⊗[A] M := y
-  have hy := hamitsur y (hx g₁ g₂ hg)
-  obtain ⟨m, hm⟩ := (Module.FaithfullyFlat.exact_mk_one_lTensor_sub_mk_one A' M y').mp hy
-  have hxm : bigSectionsRestrict F f m = e y :=
-    (bigSectionsBaseChange_one_tmul F f m).symm.trans (congrArg e hm)
-  refine ⟨m, hxm, fun (m' : M) hm' ↦ ?_⟩
-  apply f.left.pullbackSections_injective ((pullback T.hom).obj F)
-    (isAffineOpen_top _) (isAffineOpen_top _) hφ
-  have heq : bigSectionsRestrict F f m' = bigSectionsRestrict F f m := hm'.trans hxm.symm
-  rw [bigSectionsRestrict_apply, bigSectionsRestrict_apply] at heq
-  exact (ConcreteCategory.bijective_of_isIso
-    (((pullbackComp f.left T.hom).hom.app F ≫
-      (pullbackCongr (Over.w f)).hom.app F).app ⊤)).injective heq
-
+  exact isSheafFor_bigPresheaf_singleton_of_injective_of_exact F f
+    (Module.FaithfullyFlat.tensorProduct_mk_injective _)
+    (Module.FaithfullyFlat.exact_mk_one_lTensor_sub_mk_one _ _)
 
 end AlgebraicGeometry.Scheme.Modules

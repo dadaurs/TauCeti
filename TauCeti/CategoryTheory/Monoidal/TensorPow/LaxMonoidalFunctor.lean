@@ -6,7 +6,6 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.CategoryTheory.Monoidal.TensorPow.MonoidalFunctor
-public import TauCeti.CategoryTheory.Monoidal.TensorPow.Mul
 
 /-!
 # Lax monoidal functors and tensor powers

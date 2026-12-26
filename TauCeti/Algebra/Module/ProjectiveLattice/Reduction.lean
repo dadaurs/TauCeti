@@ -7,13 +7,14 @@ module
 
 public import TauCeti.Algebra.Module.ProjectiveLattice.Modification
 public import Mathlib.RingTheory.Grassmannian
+import TauCeti.Algebra.Module.ProjectiveLattice.Grassmannian
 import TauCeti.LinearAlgebra.TensorProduct.Quotient
 
 /-!
 # Modifications of a lattice are quotients of its reduction
 
-Let `B` be a commutative ring with an element `π`, let `K` be a commutative `B`-algebra in which `π`
-is invertible, and let `Λ` be a finite projective lattice in a `K`-module `V`
+Let `B` be a commutative ring with a nonzerodivisor `π`, let `K` be a commutative `B`-algebra in
+which `π` is invertible, and let `Λ` be a finite projective lattice in a `K`-module `V`
 (`TauCeti.ProjectiveLattice`). An elementary modification of `Λ` of rank `r` is a lattice `Λ'` with
 `π Λ ⊆ Λ' ⊆ Λ` for which `Λ ⧸ Λ'` is finite projective of rank `r` over `B ⧸ (π)`
 (`TauCeti.ProjectiveLattice.IsModification`). This file identifies the modifications of rank `r` of
@@ -129,8 +130,8 @@ private theorem IsModification.one_tmul_mem_toGrassmannian_iff (h : IsModificati
 
 /-- Every point of the Grassmannian of `C ⊗[B] Λ` comes from a modification: the preimage in `Λ` of
 the submodule. -/
-private theorem exists_isModification_toGrassmannian_eq (hπ : IsUnit (algebraMap B K π))
-    (N : Grassmannian C (C ⊗[B] Λ.toSubmodule) r) :
+private theorem exists_isModification_toGrassmannian_eq (hπB : π ∈ nonZeroDivisors B)
+    (hπ : IsUnit (algebraMap B K π)) (N : Grassmannian C (C ⊗[B] Λ.toSubmodule) r) :
     ∃ (Λ' : ProjectiveLattice B K V) (h : IsModification π r Λ Λ'),
       h.toGrassmannian hC hπC = N := by
   let P : Submodule B Λ.toSubmodule :=
@@ -147,25 +148,32 @@ private theorem exists_isModification_toGrassmannian_eq (hπ : IsUnit (algebraMa
       rw [← RingHom.mem_ker, hπC]
       exact Ideal.mem_span_singleton_self π
     simp [P, ← algebraMap_smul C π, h]
-  have hcomap : (P.map Λ.toSubmodule.subtype).comap Λ.toSubmodule.subtype = P :=
-    Submodule.comap_map_eq_of_injective Λ.toSubmodule.injective_subtype P
+  have hle : Ideal.span {π} • (⊤ : Submodule B Λ.toSubmodule) ≤ P := by
+    rw [Submodule.ideal_span_singleton_smul]
+    rintro _ ⟨x, -, rfl⟩
+    exact hπP x
   have e := Submodule.quotEquivOfEq _ _ hP.symm ≪≫ₗ quotientBaseChangeEquiv C P
   have h := (projective_and_rankAtStalk_iff (Q := Λ.toSubmodule ⧸ P) hC hπC).mp
     ⟨.of_equiv e, fun q ↦ by rw [← rankAtStalk_eq_of_equiv e, N.rankAtStalk_eq]⟩
+  obtain ⟨Λ', hΛ', hcomap⟩ : ∃ Λ' : ProjectiveLattice B K V, Λ' ≤ Λ ∧
+      Λ'.toSubmodule.comap Λ.toSubmodule.subtype = P := by
+    refine ⟨ofGrassmannian hπB hπ Λ (.ofSMulTopLE P hle inferInstance h.1 h.2),
+      (toSubmodule_ofGrassmannian ..).trans_le (Submodule.map_subtype_le _ _), ?_⟩
+    rw [toSubmodule_ofGrassmannian, Grassmannian.comapMkQ_ofSMulTopLE,
+      Submodule.comap_map_eq_of_injective Λ.toSubmodule.injective_subtype]
   rw [← hcomap] at h
-  have := h.1
-  obtain ⟨Λ', hΛ', hΛ'P⟩ := exists_isModification_toSubmodule_eq hπ
-    (Submodule.map_subtype_le Λ.toSubmodule P) (fun v hv ↦ ⟨π • ⟨v, hv⟩, hπP _, rfl⟩) h.2
-  refine ⟨Λ', hΛ', Grassmannian.ext ?_⟩
-  rw [← hP, ← hcomap, ← hΛ'P, IsModification.toGrassmannian]
+  refine ⟨Λ', ⟨hΛ', fun v hv ↦ ?_, h.1, h.2⟩, Grassmannian.ext ?_⟩
+  · exact hcomap.ge (hπP ⟨v, hv⟩)
+  · rw [IsModification.toGrassmannian]
+    exact (congrArg (·.baseChange C) hcomap).trans hP
 
-/-- **Modifications are quotients of the reduction.** Let `π` be invertible in `K`, and let `C` be a
-`B`-algebra with `B → C` surjective and kernel `(π)`. The elementary modifications `Λ'` of `Λ` of
-rank `r` correspond to the submodules of `C ⊗[B] Λ` whose quotient is projective of rank `r` over
-`C`: to `Λ'` belongs the span of the elements `1 ⊗ x` with `x ∈ Λ'`, with quotient
-`C ⊗[B] (Λ ⧸ Λ')`. -/
-noncomputable def modificationEquiv (hπ : IsUnit (algebraMap B K π)) (r : ℕ)
-    (Λ : ProjectiveLattice B K V) :
+/-- **Modifications are quotients of the reduction.** Let `π` be a nonzerodivisor of `B` that is
+invertible in `K`, and let `C` be a `B`-algebra with `B → C` surjective and kernel `(π)`. The
+elementary modifications `Λ'` of `Λ` of rank `r` correspond to the submodules of `C ⊗[B] Λ` whose
+quotient is projective of rank `r` over `C`: to `Λ'` belongs the span of the elements `1 ⊗ x` with
+`x ∈ Λ'`, with quotient `C ⊗[B] (Λ ⧸ Λ')`. -/
+noncomputable def modificationEquiv (hπB : π ∈ nonZeroDivisors B)
+    (hπ : IsUnit (algebraMap B K π)) (r : ℕ) (Λ : ProjectiveLattice B K V) :
     {Λ' // IsModification π r Λ Λ'} ≃ Grassmannian C (C ⊗[B] Λ.toSubmodule) r :=
   .ofBijective (fun Λ' ↦ Λ'.property.toGrassmannian hC hπC) <| by
     refine ⟨fun Λ₁ Λ₂ h ↦ Subtype.ext (ext fun v ↦ ?_), fun N ↦ ?_⟩
@@ -174,23 +182,25 @@ noncomputable def modificationEquiv (hπ : IsUnit (algebraMap B K π)) (r : ℕ)
         rw [← Λ₁.property.one_tmul_mem_toGrassmannian_iff hC hπC ⟨v, hv⟩, h,
           Λ₂.property.one_tmul_mem_toGrassmannian_iff hC hπC]
       · exact iff_of_false (fun h ↦ hv (Λ₁.property.le h)) fun h ↦ hv (Λ₂.property.le h)
-    · obtain ⟨Λ', h, hN⟩ := exists_isModification_toGrassmannian_eq hC hπC hπ N
+    · obtain ⟨Λ', h, hN⟩ := exists_isModification_toGrassmannian_eq hC hπC hπB hπ N
       exact ⟨⟨Λ', h⟩, hN⟩
 
 /-- The class of `x ∈ Λ` lies in the submodule of `C ⊗[B] Λ` given by a modification `Λ'` exactly
 when `x ∈ Λ'`. -/
 @[simp]
-theorem one_tmul_mem_modificationEquiv_iff (hπ : IsUnit (algebraMap B K π))
+theorem one_tmul_mem_modificationEquiv_iff (hπB : π ∈ nonZeroDivisors B)
+    (hπ : IsUnit (algebraMap B K π))
     (Λ' : {Λ' // IsModification π r Λ Λ'}) (x : Λ.toSubmodule) :
-    (1 : C) ⊗ₜ[B] x ∈ (modificationEquiv hC hπC hπ r Λ Λ').toSubmodule ↔ (x : V) ∈ Λ'.val :=
+    (1 : C) ⊗ₜ[B] x ∈ (modificationEquiv hC hπC hπB hπ r Λ Λ').toSubmodule ↔ (x : V) ∈ Λ'.val :=
   Λ'.property.one_tmul_mem_toGrassmannian_iff hC hπC x
 
 /-- A vector `x ∈ Λ` lies in the modification of `Λ` given by a submodule `N` of `C ⊗[B] Λ` exactly
 when its class lies in `N`. -/
 @[simp]
-theorem coe_mem_modificationEquiv_symm_apply_iff (hπ : IsUnit (algebraMap B K π))
-    (N : Grassmannian C (C ⊗[B] Λ.toSubmodule) r) (x : Λ.toSubmodule) :
-    (x : V) ∈ ((modificationEquiv hC hπC hπ r Λ).symm N).val ↔ (1 : C) ⊗ₜ[B] x ∈ N.toSubmodule := by
-  rw [← one_tmul_mem_modificationEquiv_iff hC hπC hπ, Equiv.apply_symm_apply]
+theorem coe_mem_modificationEquiv_symm_apply_iff (hπB : π ∈ nonZeroDivisors B)
+    (hπ : IsUnit (algebraMap B K π)) (N : Grassmannian C (C ⊗[B] Λ.toSubmodule) r)
+    (x : Λ.toSubmodule) : (x : V) ∈ ((modificationEquiv hC hπC hπB hπ r Λ).symm N).val ↔
+      (1 : C) ⊗ₜ[B] x ∈ N.toSubmodule := by
+  rw [← one_tmul_mem_modificationEquiv_iff hC hπC hπB hπ, Equiv.apply_symm_apply]
 
 end TauCeti.ProjectiveLattice

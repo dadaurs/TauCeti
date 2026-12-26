@@ -7,7 +7,7 @@ module
 
 public import TauCeti.RingTheory.Filtration.DeterminantLine.Adic.Basic
 import TauCeti.LinearAlgebra.Determinant.BaseChange
-import TauCeti.LinearAlgebra.ExteriorAlgebra.BaseChange.IotaMulti
+import TauCeti.LinearAlgebra.ExteriorAlgebra.BaseChange
 import TauCeti.LinearAlgebra.PiTensorProduct.Dual
 
 /-!

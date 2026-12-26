@@ -7,9 +7,10 @@ module
 
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import TauCeti.AlgebraicGeometry.Morphisms.PerfectlyFinitelyPresented.Basic
-import TauCeti.AlgebraicGeometry.Cover.GlueMorphisms
+import TauCeti.AlgebraicGeometry.Cover.Open
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.Limit
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalProperty
+import TauCeti.AlgebraicGeometry.Limits.Affine.OpensDiagram
 
 /-!
 # Perfectly finitely presented morphisms and cofiltered limits
@@ -88,13 +89,6 @@ omit [∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f)] [∀ i, CompactSpace (D.ob
 private theorem isPerfect_opensDiagram_obj (i : I) (W : (D.obj i).Opens) (j : Over i) :
     Scheme.IsPerfect ((opensDiagram D i W).obj j) p :=
   inferInstanceAs (Scheme.IsPerfect (D.map j.hom ⁻¹ᵁ W).toScheme p)
-
-omit [∀ i, CompactSpace (D.obj i)] hD [IsCofiltered I] in
-/-- The inverse images of a quasi-compact open of a member are quasi-compact. -/
-private theorem compactSpace_opensDiagram_obj {i : I} {W : (D.obj i).Opens}
-    (hW : IsCompact (W : Set (D.obj i))) (j : Over i) :
-    CompactSpace ((opensDiagram D i W).obj j) :=
-  isCompact_iff_compactSpace.1 ((D.map j.hom).isCompact_preimage hW)
 
 include hc in
 omit [∀ i, CompactSpace (D.obj i)] in

@@ -20,7 +20,8 @@ Mathlib's `ExteriorAlgebra.baseChangeEquiv` identifies `A ⊗[R] ⋀ M` with `�
 arbitrary commutative rings, including in characteristic two, and records its values on
 `a ⊗ ι m` and on `ι (a ⊗ m)`. This file extends that API: on the inverse comparison, its value on
 an arbitrary generator, on wedges of pure tensors, and its naturality in the module; on the
-forward comparison, its value on scalars (`ExteriorAlgebra.baseChangeEquiv_one_tmul_algebraMap`),
+forward comparison, its value on scalars (`ExteriorAlgebra.baseChangeEquiv_one_tmul_algebraMap`)
+and on wedges of vectors (`ExteriorAlgebra.baseChangeEquiv_tmul_ιMulti`),
 its naturality in the module (`ExteriorAlgebra.map_baseChange_baseChangeEquiv`),
 its intertwining of scalar-extended interior contraction with contraction by
 the scalar-extended functional (`ExteriorAlgebra.baseChangeEquiv_baseChange_contractLeft`) and its
@@ -66,6 +67,14 @@ theorem baseChangeEquiv_symm_map {N : Type*} [AddCommGroup N] [Module R N]
     intro a m
     simp
   exact AlgHom.congr_fun h x
+
+/-- The base-change comparison sends `a ⊗ (v₁ ∧ ⋯ ∧ vₙ)` to `a • (1 ⊗ v₁) ∧ ⋯ ∧ (1 ⊗ vₙ)`. In a
+fixed degree this is Mathlib's `exteriorPower.baseChangeEquiv_tmul_ιMulti`. -/
+@[simp]
+theorem baseChangeEquiv_tmul_ιMulti (a : A) {n : ℕ} (v : Fin n → M) :
+    baseChangeEquiv R M A (a ⊗ₜ ιMulti R n v) = a • ιMulti A n fun i ↦ 1 ⊗ₜ v i := by
+  rw [← AlgEquiv.eq_symm_apply, map_smul, baseChangeEquiv_symm_ιMulti_tmul R M A (fun _ ↦ 1),
+    Finset.prod_const_one, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
 
 /-- The base-change comparison is natural in the module: it intertwines the scalar extension of
 `map f` with the exterior-algebra map of the scalar-extended linear map. -/

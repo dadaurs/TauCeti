@@ -9,6 +9,7 @@ public import Mathlib.FieldTheory.Perfect
 public import TauCeti.RingTheory.RingHom.VCover
 
 import TauCeti.Algebra.Algebra.Pi
+import TauCeti.Algebra.CharP.Lemmas
 import TauCeti.RingTheory.Flat.Reduced.PerfectField
 import TauCeti.RingTheory.LocalRing.ResidueField.CommonOverfield
 import TauCeti.RingTheory.Perfect.PerfectClosure
@@ -70,11 +71,11 @@ theorem RingHom.exists_perfectField_comp_eq {A : Type u} [CommRing A] {ι : Type
     (⊥ : Ideal Ω).exists_ringHom_perfectField_ker_eq (CharP.cast_eq_zero Ω p)
   -- A map from the finite product to a field factors through one of the factors.
   let χ : (∀ k, B k) →+* L := (l.comp j).comp (algebraMap _ 𝔮.asIdeal.ResidueField)
-  obtain ⟨k, ψ, hψ⟩ := AlgHom.exists_eq_comp_piEvalAlgHom χ.toNatAlgHom
+  obtain ⟨k, ψ, hψ⟩ := χ.exists_comp_evalRingHom_eq
   refine ⟨k, L, ‹_›, ‹_›, ‹_›, l.comp i, ψ, ?_⟩
   rw [RingHom.comp_assoc, hij]
   ext a
-  exact congr($hψ fun k ↦ f k a).symm
+  exact congr($hψ fun k ↦ f k a)
 
 namespace RingHom.IsVCover
 
@@ -89,8 +90,8 @@ private theorem existsUnique_forall_tmul_one_eq_of_perfectRing {A : Type u}
       (g : B k →ₐ[A] K) (g' : B l →ₐ[A] K),
       g.toLinearMap.lTensor P (t k) = g'.toLinearMap.lTensor P (t l)) :
     ∃! x : P, ∀ k, x ⊗ₜ[A] (1 : B k) = t k := by
-  have h₀ {S : Type u} [CommRing S] [Algebra A S] : (p : S) = 0 := by
-    rw [← map_natCast (algebraMap A S), hA, map_zero]
+  have h₀ {S : Type u} [CommRing S] [Algebra A S] : (p : S) = 0 :=
+    TauCeti.natCast_eq_zero_of_algebra hA S
   have (k : ι) : IsReduced (B k) := TauCeti.isReduced_of_perfectRing_of_natCast_eq_zero h₀
   refine hB.existsUnique_forall_tmul_one_eq p t fun k l ↦ ?_
   have : IsReduced (B k ⊗[A] B l) := by
@@ -130,8 +131,8 @@ theorem existsUnique_forall_tmul_one_eq_of_perfectField {A : Type u}
       g.toLinearMap.lTensor P (t k) = g'.toLinearMap.lTensor P (t l)) :
     ∃! x : P, ∀ k, x ⊗ₜ[A] (1 : B k) = t k := by
   -- Pass to the perfections `C k` of the `B k`.
-  obtain ⟨C, _, _, j, _, hC⟩ := hB.exists_perfectRing_isPRadical p fun k ↦ by
-    rw [← map_natCast (algebraMap A (B k)), hA, map_zero]
+  obtain ⟨C, _, _, j, _, hC⟩ :=
+    hB.exists_perfectRing_isPRadical p fun k ↦ TauCeti.natCast_eq_zero_of_algebra hA (B k)
   let (k : ι) : Algebra A (C k) := ((j k).comp (algebraMap A (B k))).toAlgebra
   let j' (k : ι) : B k →ₐ[A] C k := { j k with commutes' := fun _ ↦ rfl }
   -- As `B k` is reduced and `P` is flat, `P ⊗[A] B k` embeds into `P ⊗[A] C k`.

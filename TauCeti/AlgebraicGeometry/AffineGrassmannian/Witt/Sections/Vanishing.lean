@@ -13,7 +13,7 @@ import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Local
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Model
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Ample
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.LineBundle
-import TauCeti.LinearAlgebra.TensorProduct.Cancel
+import TauCeti.LinearAlgebra.TensorProduct.Separation
 import TauCeti.RingTheory.Perfect.PointModule.CommonPower
 import TauCeti.RingTheory.Perfect.PointModule.Separation
 

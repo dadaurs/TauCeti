@@ -28,7 +28,7 @@ general modules: on the affine line with coordinate `x`, the quotient map `𝒪 
 isomorphism locus, although its pullback to the origin is an isomorphism.
 
 The proof is by coordinates. Locally on `X` both sheaves are free, so `σ` is given by a matrix `A`
-of functions (`FiniteLocallyFreeSheaf.freeMatrixHom_bijective`). If some pullback of `σ` to a
+of functions (`FiniteLocallyFreeSheaf.freeMatrixHomEquiv`). If some pullback of `σ` to a
 nonempty scheme is an isomorphism, the matrix is square
 (`FiniteLocallyFreeSheaf.nonempty_equiv_of_isIso_freeMatrixHom`), and then the pullback of `σ`
 along `g` is an isomorphism exactly when `g` lands in the nonvanishing locus of the determinant
@@ -47,8 +47,6 @@ of that point (`FiniteLocallyFreeSheaf.exists_opens_isIso_pullback_ι_map`).
   form an open subset, and pullbacks along morphisms lying over it are isomorphisms;
 * `AlgebraicGeometry.Scheme.Modules.Hom.isoLocus_eq_top_iff`: the isomorphism locus of `σ` is `X`
   if and only if `σ` is an isomorphism;
-* `FiniteLocallyFreeSheaf.freeMatrixHom_bijective`: every morphism of finite free sheaves is the
-  morphism of a unique matrix;
 * `FiniteLocallyFreeSheaf.isIso_freeMatrixHom_iff_isUnit_det`: the morphism of a square matrix is
   an isomorphism if and only if the determinant of the matrix is a unit;
 * `FiniteLocallyFreeSheaf.isIso_pullback_map_iff_range_subset_isoLocus`: a pullback of a morphism
@@ -159,26 +157,13 @@ section Matrix
 
 variable {I J : Type u} [Fintype I] [Fintype J]
 
-/-- Every morphism of finite free sheaves `𝒪_X^I ⟶ 𝒪_X^J` is the morphism of a unique matrix. -/
-theorem freeMatrixHom_bijective :
-    Function.Bijective (freeMatrixHom : Matrix J I Γ(X, ⊤) → (free X I ⟶ free X J)) := by
-  refine ⟨fun A B h ↦ ?_, fun f ↦ ?_⟩
-  · ext j i
-    exact congrFun ((unitHomFreeEquiv X J).symm.injective ((ιFree_freeMatrixHom A i).symm.trans
-      ((congrArg (fun f ↦ SheafOfModules.ιFree i ≫ f.hom) h).trans (ιFree_freeMatrixHom B i)))) j
-  · exact ⟨fun j i ↦ unitHomFreeEquiv X J (SheafOfModules.ιFree i ≫ f.hom) j,
-      free_hom_ext fun i ↦ (ιFree_freeMatrixHom _ i).trans
-        ((unitHomFreeEquiv X J).symm_apply_apply _)⟩
-
 /-- The morphism of free sheaves with matrix `A` is an isomorphism if and only if `A` has a
 two-sided inverse. -/
 theorem isIso_freeMatrixHom_iff [DecidableEq I] [DecidableEq J] (A : Matrix J I Γ(X, ⊤)) :
     IsIso (freeMatrixHom A) ↔ ∃ B : Matrix I J Γ(X, ⊤), A * B = 1 ∧ B * A = 1 := by
   refine ⟨fun _ ↦ ?_, fun ⟨B, hAB, hBA⟩ ↦ ⟨freeMatrixHom B, ?_, ?_⟩⟩
-  · obtain ⟨B, hB⟩ := freeMatrixHom_bijective.2 (inv (freeMatrixHom A))
-    refine ⟨B, freeMatrixHom_bijective.1 ?_, freeMatrixHom_bijective.1 ?_⟩
-    · rw [freeMatrixHom_mul, hB, IsIso.inv_hom_id, freeMatrixHom_one]
-    · rw [freeMatrixHom_mul, hB, IsIso.hom_inv_id, freeMatrixHom_one]
+  · refine ⟨freeMatrixHomEquiv.symm (inv (freeMatrixHom A)), freeMatrixHomEquiv.injective ?_,
+      freeMatrixHomEquiv.injective ?_⟩ <;> simp [freeMatrixHom_mul]
   · rw [← freeMatrixHom_mul, hBA, freeMatrixHom_one]
   · rw [← freeMatrixHom_mul, hAB, freeMatrixHom_one]
 
@@ -262,8 +247,7 @@ private theorem exists_opens_isIso_pullback_ι_map_free {I J : Type u} [Finite I
   have := Fintype.ofFinite I
   have := Fintype.ofFinite J
   obtain ⟨A, rfl⟩ : ∃ A : Matrix J I Γ(X, ⊤), (freeMatrixHom A).hom = σ :=
-    let ⟨A, hA⟩ := freeMatrixHom_bijective.2 (ObjectProperty.homMk σ)
-    ⟨A, congrArg (·.hom) hA⟩
+    ⟨_, congrArg (·.hom) (freeMatrixHom_freeMatrixHomEquiv_symm (ObjectProperty.homMk σ))⟩
   have : Nonempty T := ⟨t⟩
   have := (isIso_pullback_map_freeMatrixHom_hom_iff g A).mp inferInstance
   obtain ⟨e⟩ := nonempty_equiv_of_isIso_freeMatrixHom (A.map g.appTop)

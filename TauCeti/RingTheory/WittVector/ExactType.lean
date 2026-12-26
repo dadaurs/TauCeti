@@ -89,11 +89,6 @@ variable {p : ℕ} [hp : Fact p.Prime] {R : Type*} [CommRing R]
 
 local notation "𝕎" => WittVector p
 
-/-- Every algebra map `W(R) → W(S)` sends the ideal `(p)` to `(p)`. -/
-private theorem map_span_p {S : Type*} [CommRing S] [Algebra (𝕎 R) (𝕎 S)] :
-    (Ideal.span {(p : 𝕎 R)}).map (algebraMap (𝕎 R) (𝕎 S)) = Ideal.span {(p : 𝕎 S)} := by
-  rw [Ideal.map_span, Set.image_singleton, map_natCast]
-
 variable {Q : Type*} [AddCommGroup Q] [Module (WittVector p R) Q] {ι : Type*} [Fintype ι]
   {μ : ι → ℕ}
 
@@ -111,7 +106,7 @@ theorem exists_forall_N_eq_pow_smul_top_baseChange :
     ∃ F : (Ideal.span {(p : 𝕎 S)}).DemazureFiltration μ (𝕎 S ⊗[𝕎 R] Q),
       ∀ i, F.N i = Ideal.span {(p : 𝕎 S)} ^ i • ⊤ := by
   obtain ⟨F, hF⟩ := h
-  rw [← map_span_p (R := R)]
+  rw [← Ideal.map_span_natCast (algebraMap (𝕎 R) (𝕎 S))]
   exact ⟨_, F.baseChange_N_eq_pow_smul_top lTensor_subtype_span_p_injective_of_isReduced hF⟩
 
 /-- **Uniqueness over the exact type.** If the `p`-adic filtration of the `W(R)`-module `Q` is a
@@ -157,10 +152,11 @@ theorem N_eq_pow_smul_top_of_forall_baseChange
   -- Over `T x` the base change of `F` and the `p`-adic filtration have the same type.
   obtain ⟨G, hG⟩ := exists_forall_N_eq_pow_smul_top_baseChange (h x) (T x)
   let e := TensorProduct.AlgebraTensorModule.cancelBaseChange (𝕎 R) (𝕎 (S x)) (𝕎 (T x)) (𝕎 (T x)) Q
-  have hG' (i : ℕ) : (Ideal.DemazureFiltration.congr (map_span_p (R := R)).symm e G).N i =
+  have hG' (i : ℕ) : (Ideal.DemazureFiltration.congr
+      (Ideal.map_span_natCast (algebraMap (𝕎 R) (𝕎 (T x))) p).symm e G).N i =
       (Ideal.span {(p : 𝕎 R)}).map (algebraMap (𝕎 R) (𝕎 (T x))) ^ i • ⊤ := by
     rw [Ideal.DemazureFiltration.congr_N, hG, Submodule.map_smul'', Submodule.map_top,
-      LinearEquiv.range, map_span_p]
+      LinearEquiv.range, Ideal.map_span_natCast]
   rw [← F.baseChange_N lTensor_subtype_span_p_injective_of_isReduced,
     (F.baseChange _ _).eq_of_forall_N_eq_pow_smul_top _ hG', hG']
 
@@ -184,7 +180,7 @@ theorem exists_forall_N_eq_pow_smul_top_iff_forall_baseChange {X : Type*} {S : X
   rw [Ideal.DemazureFiltration.exists_forall_N_eq_pow_smul_top_iff_forall_baseChange
     ⟨{(p : 𝕎 R)}, by simp⟩ ((Ideal.span_singleton_le_iff_mem _).2 p_mem_jacobson)
     (fun x ↦ 𝕎 (S x)) (fun _ ↦ lTensor_subtype_span_p_injective_of_isReduced) ?_]
-  · exact forall_congr' fun x ↦ by rw [map_span_p]
+  · exact forall_congr' fun x ↦ by rw [Ideal.map_span_natCast]
   · simpa only [PrimeSpectrum.zeroLocus_span, halg] using
       zeroLocus_p_subset_iUnion_range_comap_map φ hφ
 

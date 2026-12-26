@@ -213,7 +213,7 @@ theorem exists_apply_sup_eq_of_demazureFiltration {κ : Type*} [Fintype κ] {μ 
     have : Subsingleton (WittLattice n A) := toSubmodule_injective.subsingleton
     exact ⟨0, ⟨fun _ ↦ standard _ _ _, rfl, fun i ↦ by simp⟩, Subsingleton.elim _ _⟩
   · obtain ⟨c, h₀, hc, h₁⟩ :=
-      (demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ hΛ).symm F
+      (demazureChainEquiv WittVector.p_mem_nonZeroDivisors_of_isReduced μ hΛ).symm F
     -- The number of nonzero parts of `μ` is the rank of the first modification in the chain `c`, so
     -- it is at most `n`, and the type can be re-indexed by `Fin n`.
     obtain ⟨ν, hν⟩ := exists_card_filter_lt_eq_card_filter_lt (κ' := Fin n) (μ := μ)

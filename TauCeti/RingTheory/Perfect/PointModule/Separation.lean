@@ -8,7 +8,6 @@ module
 public import TauCeti.RingTheory.Perfect.PointModule.NoetherianCover
 public import TauCeti.RingTheory.Perfect.PointModule.Pow
 
-import TauCeti.LinearAlgebra.TensorProduct.Cancel
 import TauCeti.LinearAlgebra.TensorProduct.Separation
 
 /-!

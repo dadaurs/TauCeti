@@ -29,8 +29,11 @@ projectivity is required of the right factor, so the family may be much smaller 
 These lemmas supply the shared separation step for rational-point separation and reducedness
 of tensor products of algebras. Over a field, every module is projective. In particular, over a
 commutative semiring without zero divisors, the tensor product of nonzero vectors of projective
-modules is nonzero (`TauCeti.tmul_ne_zero`). Over a field, the line through such a tensor product
-determines the lines through the two vectors (`TauCeti.span_singleton_tmul_eq_iff`).
+modules is nonzero (`TauCeti.tmul_ne_zero`). Over a domain, a nonzero vector `w` of a projective
+module can be cancelled in `v ⊗ w = v' ⊗ w` for vectors `v` and `v'` of a torsion-free module
+(`TauCeti.tmul_left_injective_of_ne_zero`). Over a field, the line through a tensor product of
+nonzero vectors determines the lines through the two vectors
+(`TauCeti.span_singleton_tmul_eq_iff`).
 
 The Prüfer-domain version adapts `New.tensor_eq_zero_of_separating` in
 `src/Lib/General/LinearAlgebra/TensorChains.lean` of the community Riemann Hypothesis repository
@@ -131,6 +134,16 @@ theorem tmul_ne_zero {R M N : Type*} [CommSemiring R] [NoZeroDivisors R] [AddCom
   intro h
   apply mul_ne_zero hf hg
   simpa using congrArg (TensorProduct.lid R R ∘ TensorProduct.map f g) h
+
+/-- Over a domain, for instance a field, tensoring with a nonzero vector `w` of a projective module
+is injective on every torsion-free module. -/
+theorem tmul_left_injective_of_ne_zero {R W : Type*} [CommSemiring R] [IsCancelMulZero R]
+    [AddCommMonoid W] [Module R W] [Module.Projective R W] {w : W} (hw : w ≠ 0) (V : Type*)
+    [AddCommMonoid V] [Module R V] [Module.IsTorsionFree R V] :
+    Function.Injective fun v : V ↦ v ⊗ₜ[R] w := by
+  obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_ne_zero R hw
+  intro v v' h
+  exact smul_right_injective V hφ (by simpa using congr(TensorProduct.rid R V (φ.lTensor V $h)))
 
 /-- **A nonzero pure tensor determines the lines through its factors.** Over a field, if `v` and `w`
 are nonzero, then `v' ⊗ w'` and `v ⊗ w` span the same line exactly when `v'` and `v` do and `w'`

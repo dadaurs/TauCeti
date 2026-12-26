@@ -289,7 +289,8 @@ noncomputable def modificationEquiv (r : ℕ) (Λ : WittLattice n A) :
     {Λ' // IsModification (p : 𝕎 A.obj) r Λ Λ'} ≃
       Module.Grassmannian A.obj ((latticeReduction p n).value Λ) r :=
   ProjectiveLattice.modificationEquiv (C := A.obj) (WittVector.constantCoeff_surjective p)
-    (ker_algebraMap A) (IsLocalization.Away.algebraMap_isUnit _) r Λ
+    (ker_algebraMap A) WittVector.p_mem_nonZeroDivisors_of_isReduced
+    (IsLocalization.Away.algebraMap_isUnit _) r Λ
 
 /-- The class of `x ∈ Λ` lies in the submodule of `Λ ⧸ p Λ` given by a modification `Λ'` exactly
 when `x ∈ Λ'`. -/

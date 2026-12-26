@@ -96,45 +96,30 @@ local notation "𝕎" => WittVector p
 
 section Field
 
-variable {ι : Type*} [Fintype ι] {K K' : Type*} [Field K] [CharP K p] [PerfectRing K p] [Field K']
-  [CharP K' p] [PerfectRing K' p]
+variable {K K' : Type u} [Field K] [CharP K p] [PerfectRing K p] [Field K'] [CharP K' p]
+  [PerfectRing K' p]
 
 /-- **The bound on the type is invariant under extensions of perfect fields.** For an extension
 `φ : K → K'` of perfect fields, a lattice over `W(K)` has quotient type at most `μ` exactly when its
 base change to `W(K')` does. -/
-theorem hasQuotientTypeLE_awayNatCastBaseChange_map_iff (φ : K →+* K') (μ : ι → ℕ)
+theorem hasQuotientTypeLE_awayNatCastBaseChange_map_iff (φ : K →+* K') (μ : Fin n → ℕ)
     (Λ : ProjectiveLattice (𝕎 K) (Localization.Away (p : 𝕎 K))
-      (ι → Localization.Away (p : 𝕎 K))) :
+      (Fin n → Localization.Away (p : 𝕎 K))) :
     (Λ.awayNatCastBaseChange (WittVector.map φ)).HasQuotientTypeLE μ ↔
       Λ.HasQuotientTypeLE μ := by
-  classical
-  have hφ : RingHom.ker φ = ⊥ := (RingHom.injective_iff_ker_eq_bot φ).mp φ.injective
-  have hid : RingHom.ker (RingHom.id K) = ⊥ :=
-    (RingHom.injective_iff_ker_eq_bot _).mp Function.injective_id
-  -- Being contained in the standard lattice is invariant.
-  have hle : Λ.awayNatCastBaseChange (WittVector.map φ) ≤ standard _ _ ι ↔
-      Λ ≤ standard (𝕎 K) (Localization.Away (p : 𝕎 K)) ι := by
-    rw [← wittIncidenceIdeal_eq_bot_iff (CharP.cast_eq_zero K p), ← le_bot_iff, ← hφ,
-      wittIncidenceIdeal_le_ker_iff (CharP.cast_eq_zero K' p), awayNatCastBaseChange_standard]
-  by_cases hΛ : Λ ≤ standard (𝕎 K) (Localization.Away (p : 𝕎 K)) ι
-  · -- The type is at most `μ` where an ideal of `K` vanishes, and both maps out of `K` have
-    -- kernel zero.
-    obtain ⟨_, ⟨m, rfl⟩, hm⟩ := exists_smul_mem (Submonoid.powers (p : 𝕎 K))
-      (standard (𝕎 K) (Localization.Away (p : 𝕎 K)) ι) Λ
-    have hm' := (diagonal_const_natCast_le_iff m
-      (IsLocalization.Away.algebraMap_isUnit (p : 𝕎 K))).mpr hm
-    have h := hasQuotientTypeLE_awayNatCastBaseChange_iff (μ := μ) hΛ hm' (RingHom.id K)
-    rw [WittVector.map_id, awayNatCastBaseChange_id, hid] at h
-    rw [h, hasQuotientTypeLE_awayNatCastBaseChange_iff hΛ hm' φ, hφ]
-  · exact iff_of_false (fun h ↦ hΛ (hle.mp h.le_standard)) fun h ↦ hΛ h.le_standard
+  have h := map_mem_schubertWittLatticeSubfunctor_iff (μ := μ)
+    (A := ⟨.of K, isReducedFpAlgebra_of_charP⟩) (A' := ⟨.of K', isReducedFpAlgebra_of_charP⟩)
+    (ObjectProperty.homMk (CommRingCat.ofHom φ)) φ.injective (Λ := Λ)
+  rwa [mem_schubertWittLatticeSubfunctor_iff_hasQuotientTypeLE,
+    mem_schubertWittLatticeSubfunctor_iff_hasQuotientTypeLE] at h
 
 /-- **The bound on the type depends only on the point of `Spec A`.** For a `W(A)`-lattice `Λ`, the
 base changes of `Λ` along two maps from `A` to perfect fields with the same kernel have quotient
 type at most `μ` at the same time. -/
 theorem hasQuotientTypeLE_awayNatCastBaseChange_iff_of_ker_eq {A : Type*} [CommRing A]
-    {φ : A →+* K} {φ' : A →+* K'} (h : RingHom.ker φ = RingHom.ker φ') (μ : ι → ℕ)
+    {φ : A →+* K} {φ' : A →+* K'} (h : RingHom.ker φ = RingHom.ker φ') (μ : Fin n → ℕ)
     (Λ : ProjectiveLattice (𝕎 A) (Localization.Away (p : 𝕎 A))
-      (ι → Localization.Away (p : 𝕎 A))) :
+      (Fin n → Localization.Away (p : 𝕎 A))) :
     (Λ.awayNatCastBaseChange (WittVector.map φ)).HasQuotientTypeLE μ ↔
       (Λ.awayNatCastBaseChange (WittVector.map φ')).HasQuotientTypeLE μ := by
   -- The two maps agree in a common extension of the fields, which may be taken perfect.

@@ -12,6 +12,7 @@ import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 import Mathlib.RingTheory.TensorProduct.DirectLimitFG
 import TauCeti.Algebra.Algebra.Subalgebra.Compact
 import TauCeti.Algebra.CharP.Frobenius.PowRingHom
+import TauCeti.Algebra.CharP.Lemmas
 import TauCeti.LinearAlgebra.TensorProduct.Basic
 import TauCeti.RingTheory.AdjoinRoot.LinearFormCharts
 import TauCeti.RingTheory.TensorProduct.Maps
@@ -122,11 +123,6 @@ theorem ValExact.baseChange (h : L.ValExact p) (R : Type u) [CommRing R] [Algebr
   exact (h V).of_ringEquiv (fun n ↦ (e n).symm.toRingEquiv) fun n x ↦
     (LinearMap.congr_fun (he n) x).symm
 
-/-- If a natural number vanishes in `A`, then it vanishes in every `A`-algebra. -/
-private theorem natCast_eq_zero (hp : (p : A) = 0) (B : Type*) [CommRing B] [Algebra A B] :
-    (p : B) = 0 := by
-  simpa using congrArg (algebraMap A B) hp
-
 /-- If `z` is the coboundary of `y` up to a nilpotent element, then a `p ^ e`-th power of `z` is the
 coboundary of the same power of `y`. -/
 theorem exists_d_pow_eq_pow_of_isNilpotent [Fact p.Prime] (hp : (p : A) = 0) {n : ℕ} {y : L.K n}
@@ -134,7 +130,8 @@ theorem exists_d_pow_eq_pow_of_isNilpotent [Fact p.Prime] (hp : (p : A) = 0) {n 
     ∃ e : ℕ, L.d n (y ^ p ^ e) = z ^ p ^ e := by
   obtain ⟨e, he⟩ := h
   refine ⟨e, ?_⟩
-  have := iterate_map_sub (powRingHom _ p (natCast_eq_zero hp (L.K (n + 1)))) e z (L.d n y)
+  have := iterate_map_sub (powRingHom _ p (natCast_eq_zero_of_algebra hp (L.K (n + 1)))) e z
+    (L.d n y)
   rw [iterate_powRingHom, pow_eq_zero_of_le (Nat.lt_pow_self (Fact.out : p.Prime).one_lt).le he,
     iterate_powRingHom, iterate_powRingHom, ← L.d_pow hp] at this
   exact (sub_eq_zero.mp this.symm).symm
@@ -151,9 +148,8 @@ private noncomputable abbrev map (f : R →ₐ[A] S) (n : ℕ) : R ⊗[A] L.K n 
 
 /-- The homomorphism from `R ⊗[A] L` to `S ⊗[A] L` commutes with the differentials. -/
 private theorem map_d (f : R →ₐ[A] S) (n : ℕ) (x : R ⊗[A] L.K n) :
-    L.map f (n + 1) ((L.d n).baseChange R x) = (L.d n).baseChange S (L.map f n x) := by
-  simp only [← AlgHom.rTensor_toLinearMap_apply, LinearMap.baseChange_eq_lTensor,
-    LinearMap.lTensor_rTensor_comm]
+    L.map f (n + 1) ((L.d n).baseChange R x) = (L.d n).baseChange S (L.map f n x) :=
+  Algebra.TensorProduct.map_baseChange_apply f (L.d n) x
 
 variable {L} in
 /-- If `d x = (1 ⊗ z) ^ p ^ e`, then `d (x ^ p ^ k) = (1 ⊗ z) ^ p ^ (e + k)`. -/
@@ -161,7 +157,7 @@ private theorem baseChange_d_pow [Fact p.Prime] (hp : (p : A) = 0) {n e : ℕ} {
     {z : L.K (n + 1)} (h : (L.d n).baseChange R x = (1 ⊗ₜ z) ^ p ^ e) (k : ℕ) :
     (L.d n).baseChange R (x ^ p ^ k) = (1 ⊗ₜ z) ^ p ^ (e + k) := by
   rw [pow_add, pow_mul, ← h]
-  exact (L.baseChange R).d_pow (natCast_eq_zero hp R) n k x
+  exact (L.baseChange R).d_pow (natCast_eq_zero_of_algebra hp R) n k x
 
 end Map
 
@@ -205,7 +201,7 @@ over `R` up to Frobenius. -/
 private theorem of_isNilpotent [Fact p.Prime] (hp : (p : A) = 0) {e : ℕ} {y : R ⊗[A] L.K n}
     (h : IsNilpotent ((1 ⊗ₜ z) ^ p ^ e - (L.d n).baseChange R y)) : L.IsBoundaryOver p z R := by
   obtain ⟨k, hy⟩ := exists_d_pow_eq_pow_of_isNilpotent (L := L.baseChange R)
-    (natCast_eq_zero hp R) h
+    (natCast_eq_zero_of_algebra hp R) h
   exact ⟨e + k, _, by rw [hy, pow_add, pow_mul]⟩
 
 /-- Being a coboundary up to Frobenius can be checked modulo an ideal of nilpotent elements. -/
@@ -298,8 +294,9 @@ private theorem exists_map_eq_map [Fact p.Prime] (hp : (p : A) = 0) {n : ℕ} (h
       y₂ ^ p ^ k - (L.d m).baseChange S₂ w₂, ?_, ?_, ?_⟩
     · rw [map_sub, baseChange_d_pow hp h₁, (L.baseChange S₁).d_d, sub_zero]
     · rw [map_sub, baseChange_d_pow hp h₂, (L.baseChange S₂).d_d, sub_zero]
-    · have := iterate_map_sub (powRingHom _ p (natCast_eq_zero hp (T ⊗[A] L.K (m + 1)))) k
-        (L.map j₁ _ y₁) (L.map j₂ _ y₂)
+    · have := iterate_map_sub
+        (powRingHom _ p (natCast_eq_zero_of_algebra hp (T ⊗[A] L.K (m + 1)))) k (L.map j₁ _ y₁)
+        (L.map j₂ _ y₂)
       simp only [iterate_powRingHom, ← hw, map_sub, ← map_pow, ← map_d] at this
       rw [map_sub, map_sub]
       exact sub_eq_sub_iff_sub_eq_sub.mp this.symm
@@ -348,7 +345,7 @@ base changes of `L`. -/
 private theorem lowExact_succ [Fact p.Prime] (hp : (p : A) = 0) (h : L.ValExact p) {n : ℕ}
     (hL : ∀ (R : Type u) [CommRing R] [Algebra A R], (L.baseChange R).LowExact p n) :
     L.LowExact p (n + 1) :=
-  fun R _ _ ↦ (h.baseChange R).exists_d_eq_pow (natCast_eq_zero hp R) (hL R)
+  fun R _ _ ↦ (h.baseChange R).exists_d_eq_pow (natCast_eq_zero_of_algebra hp R) (hL R)
 
 /-- The induction on the degree. It runs over all rings `A`, and over complexes in a universe which
 is stable under base change. -/
@@ -359,7 +356,7 @@ private theorem lowExact [Fact p.Prime] (n : ℕ) : ∀ {A : Type u} [CommRing A
   | zero => exact fun _ h₀ _ ↦ h₀
   | succ n ih =>
     exact fun hp h₀ h ↦ lowExact_succ hp h fun R _ _ ↦
-      ih (natCast_eq_zero hp R) inferInstance (h.baseChange R)
+      ih (natCast_eq_zero_of_algebra hp R) inferInstance (h.baseChange R)
 
 /-- **Exactness up to Frobenius can be checked on valuation rings.** Let `p` be a prime which
 vanishes in `A`, and let `K 0 → K 1 → ⋯` be a complex of `A`-algebras with `K 0 = 0`. If it is exact
@@ -373,6 +370,6 @@ theorem ValExact.frobExact [Fact p.Prime] (h : L.ValExact p) (hp : (p : A) = 0)
     (h₀ : Subsingleton (L.K 0)) : L.FrobExact p
   | 0 => h.exists_d_eq_pow hp h₀
   | n + 1 => h.exists_d_eq_pow hp <| lowExact_succ hp h fun R _ _ ↦
-      lowExact.{u, max u v} n (natCast_eq_zero hp R) inferInstance (h.baseChange R)
+      lowExact.{u, max u v} n (natCast_eq_zero_of_algebra hp R) inferInstance (h.baseChange R)
 
 end TauCeti.AlgComplex

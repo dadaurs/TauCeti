@@ -35,9 +35,9 @@ is pullback along `q` followed by the identification `q^* i^* P ≅ e^* f^* P`. 
 *excisive* for `P` (`AlgebraicGeometry.Scheme.Modules.IsExcisive`) if the square of sheaves is
 cartesian and the kernel of `f^* P ⟶ e_* e^* f^* P` has no higher direct images on `Y`. When `e` and
 `i` are closed immersions, so that restriction to `E` and to `Z` is surjective
-(`AlgebraicGeometry.Scheme.Modules.epi_res_of_isClosedImmersion`), these conditions produce the long
-exact sequence relating the cohomology of `P`, `f^* P`, `i^* P` and `e^* f^* P`, which is
-constructed in `TauCeti.AlgebraicGeometry.Cohomology.Excision.LongExactSequence`.
+(`AlgebraicGeometry.Scheme.Modules.epi_pullbackPushforwardAdjunction_unit_app`), these conditions
+produce the long exact sequence relating the cohomology of `P`, `f^* P`, `i^* P` and `e^* f^* P`,
+which is constructed in `TauCeti.AlgebraicGeometry.Cohomology.Excision.LongExactSequence`.
 
 The motivating example is the perfection of an abstract blowup square in characteristic `p`, with
 `P` a vector bundle, for which the fibre sequence is [BS17, Lemma 4.6 (i)].

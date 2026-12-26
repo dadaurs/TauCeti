@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 public import TauCeti.AlgebraicGeometry.LineBundle.Frobenius.Basic
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.LineBundle
-import TauCeti.AlgebraicGeometry.LineBundle.Limit.Basic
 
 /-!
 # The Picard group of the perfection
@@ -96,14 +95,9 @@ theorem pullback_fromPerfection_eq_iff [CompactSpace X] [QuasiSeparatedSpace X]
     {a b : LineBundleClass X} :
     pullback (X.fromPerfection p hX) a = pullback (X.fromPerfection p hX) b ↔
       ∃ n : ℕ, a ^ p ^ n = b ^ p ^ n := by
-  refine ⟨fun h ↦ ?_, fun ⟨n, h⟩ ↦ ?_⟩
-  · rw [← X.perfectionCone_whisker_π_app_zero p hX] at h
-    obtain ⟨j, _, hf⟩ :=
-      (X.isLimitPerfectionConeWhisker p hX).exists_lineBundleClass_pullback_eq_pullback h
-    exact ⟨_, (pullback_iterateFrobenius hX _ a).symm.trans
-      (hf.trans (pullback_iterateFrobenius hX _ b))⟩
-  · exact (bijective_pow_of_isPerfect (X.perfection p hX) p n).injective <| by
-      simp only [← pullback_pow, h]
+  rw [← X.fromPerfectionStage_zero p hX,
+    Scheme.lineBundleClass_pullback_fromPerfectionStage_eq_iff]
+  simp only [pullback_iterateFrobenius]
 
 variable (X p hX) in
 /-- **The Picard group of the perfection is `Pic(X)[1/p]`.** For a quasi-compact quasi-separated
@@ -131,31 +125,20 @@ theorem isLocalizedModule_away_pullback_fromPerfection [CompactSpace X]
     obtain ⟨n, hn⟩ := pullback_fromPerfection_eq_iff.mp h'
     exact ⟨n, by rw [hsmul, hsmul, hn]⟩
 
-/-- **Ampleness is insensitive to perfection.** A line-bundle class on a scheme `X` over `𝔽_p` is
-ample exactly when its pullback to the perfection `X^perf` is ample. -/
-@[simp]
-theorem isAmple_pullback_fromPerfection_iff {a : LineBundleClass X} :
-    (pullback (X.fromPerfection p hX) a).IsAmple ↔ a.IsAmple := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h.pullback _⟩
-  -- An ample class lives on a quasi-compact quasi-separated scheme, and `X^perf ⟶ X` is a
-  -- homeomorphism.
-  have := h.compactSpace
-  have := h.quasiSeparatedSpace
-  let e := (IsUniversalHomeomorphism.isHomeomorph (X.fromPerfection p hX)).homeomorph
-  have : CompactSpace X := e.compactSpace
-  have : QuasiSeparatedSpace X := (quasiSeparatedSpace_congr e).mp inferInstance
-  -- The pullback of `a` to a stage of the Frobenius tower is ample, and it is a power of `a`.
-  rw [← X.perfectionCone_whisker_π_app_zero p hX] at h
-  obtain ⟨j, _, hf⟩ := (X.isLimitPerfectionConeWhisker p hX).exists_isAmple_pullback h
-  exact .of_pow (pow_pos (Fact.out : p.Prime).pos _) (pullback_iterateFrobenius hX _ a ▸ hf)
-
 /-- A line-bundle class on a scheme `X` over `𝔽_p` is ample exactly when its pullback to the
 perfection along the projection `X^perf ⟶ X` to a stage of the Frobenius tower is ample. -/
 @[simp]
 theorem isAmple_pullback_fromPerfectionStage_iff {n : ℕ} {a : LineBundleClass X} :
     (pullback (X.fromPerfectionStage p hX n) a).IsAmple ↔ a.IsAmple := by
-  rw [← isAmple_pow_iff (pow_pos (Fact.out : p.Prime).pos n), pullback_fromPerfectionStage_pow,
-    isAmple_pullback_fromPerfection_iff]
+  simp [Scheme.isAmple_pullback_fromPerfectionStage_iff, pullback_iterateFrobenius,
+    isAmple_pow_iff, pow_pos (Fact.out : p.Prime).pos]
+
+/-- **Ampleness is insensitive to perfection.** A line-bundle class on a scheme `X` over `𝔽_p` is
+ample exactly when its pullback to the perfection `X^perf` is ample. -/
+@[simp]
+theorem isAmple_pullback_fromPerfection_iff {a : LineBundleClass X} :
+    (pullback (X.fromPerfection p hX) a).IsAmple ↔ a.IsAmple := by
+  rw [← X.fromPerfectionStage_zero p hX, isAmple_pullback_fromPerfectionStage_iff]
 
 end Perfection
 

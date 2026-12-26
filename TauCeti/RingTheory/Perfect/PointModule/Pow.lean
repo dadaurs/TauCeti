@@ -10,7 +10,6 @@ public import TauCeti.Algebra.Category.ModuleCat.Presheaf.ChangeOfRings
 public import TauCeti.CategoryTheory.Monoidal.TensorPow.MonoidalFunctor
 public import TauCeti.RingTheory.Perfect.PointModule.Basic
 
-import TauCeti.CategoryTheory.Monoidal.TensorPow.Mul
 import TauCeti.LinearAlgebra.TensorProduct.Separation
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 

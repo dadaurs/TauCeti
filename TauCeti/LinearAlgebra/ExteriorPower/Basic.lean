@@ -66,6 +66,9 @@ by vectors of that submodule does not change the product.
   the only `n`-element subset of `Fin n` is the exterior product of `v`.
 * `exteriorPower.ιMulti_ne_zero_iff`: over a field, an exterior product of vectors is nonzero
   exactly when the vectors are linearly independent.
+* `exteriorPower.exists_ιMulti_comp_ne_zero_iff`: a family of vectors spans a vector space of
+  dimension `n` exactly when a wedge product of `n` of its members is nonzero. For the image of a
+  basis under a linear map `f`, these wedge products are the Plücker coordinates of `f`.
 * `exteriorPower.ιMulti_comp_ne_zero_of_eq_basis`: lifts along a linear map `g` of a basis of its
   target have a nonzero exterior product.
 * `exteriorPower.ιMulti_append_subtype_ne_zero`: linearly independent families in two disjoint
@@ -384,6 +387,21 @@ theorem ιMulti_ne_zero_iff {n : ℕ} (v : Fin n → V) :
   have hs : (Finset.univ : Finset (Fin n)).card = n := by simp
   rw [← ιMulti_family_eq_ιMulti v (Set.powersetCard.ofCard hs)]
   exact (ιMulti_family_linearIndependent_field (n := n) hv).ne_zero _
+
+/-- **Spanning families and wedge products.** A family of vectors spans a vector space of dimension
+`n` exactly when the wedge product of some `n` of its members is nonzero. -/
+theorem exists_ιMulti_comp_ne_zero_iff [Module.Finite K V] {n : ℕ}
+    (hV : Module.finrank K V = n) {ι : Type*} (v : ι → V) :
+    (∃ j : Fin n → ι, ιMulti K n (v ∘ j) ≠ 0) ↔ Submodule.span K (Set.range v) = ⊤ := by
+  refine ⟨fun ⟨j, hj⟩ ↦ top_unique ?_, fun h ↦ ?_⟩
+  · rw [← ((ιMulti_ne_zero_iff _).mp hj).span_eq_top_of_card_eq_finrank'
+      ((Fintype.card_fin n).trans hV.symm)]
+    exact Submodule.span_mono (Set.range_comp_subset_range j v)
+  · -- A subfamily of `v` is a basis, so it has `n` members.
+    obtain ⟨κ, a, -, hspan, hli⟩ := exists_linearIndependent' K v
+    let b := Module.Basis.mk hli (hspan.trans h).ge
+    let e := b.indexEquiv (Module.finBasisOfFinrankEq K V hV)
+    exact ⟨a ∘ e.symm, (ιMulti_ne_zero_iff _).mpr (hli.comp _ e.symm.injective)⟩
 
 /-- The exterior product of lifts `v₁, …, vₙ` along `g` of the vectors of a basis of `W` is
 nonzero. -/

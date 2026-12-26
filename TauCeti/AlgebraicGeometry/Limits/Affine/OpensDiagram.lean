@@ -104,6 +104,12 @@ lemma appTop_opensConeResLE_appTop_opensDiagramResLE {j j' : Over i₀} (g : j' 
   -- The composite is a composite in the cone `opensCone F c i₀ A`.
   exact congrArg (fun φ ↦ φ.appTop x) ((opensCone F c i₀ A).w g)
 
+/-- The preimages of a quasi-compact open of a stage in the later stages are quasi-compact. -/
+theorem compactSpace_opensDiagram_obj [∀ {i j} (f : i ⟶ j), QuasiCompact (F.map f)]
+    {A : (F.obj i₀).Opens} (hA : IsCompact (A : Set (F.obj i₀))) (j : Over i₀) :
+    CompactSpace ((opensDiagram F i₀ A).obj j) :=
+  isCompact_iff_compactSpace.mp ((F.map j.hom).isCompact_preimage hA)
+
 end TauCeti.AlgebraicGeometry
 
 namespace CategoryTheory.Limits.IsLimit
@@ -112,13 +118,6 @@ open TauCeti.AlgebraicGeometry
 
 variable {I : Type u} [Category.{u} I] [IsCofiltered I] {F : I ⥤ Scheme.{u}}
   [∀ {i j} (f : i ⟶ j), IsAffineHom (F.map f)] {c : Cone F} {i₀ : I}
-
-omit [IsCofiltered I] in
-/-- The preimages of a quasi-compact open of a stage in the later stages are quasi-compact. -/
-private lemma compactSpace_opensDiagram_obj {A : (F.obj i₀).Opens}
-    (hA : IsCompact (A : Set (F.obj i₀))) (j : Over i₀) :
-    CompactSpace ((opensDiagram F i₀ A).obj j) :=
-  isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ A.isOpen hA)
 
 omit [IsCofiltered I] [∀ {i j} (f : i ⟶ j), IsAffineHom (F.map f)] in
 /-- The preimages of an open in quasi-separated stages are quasi-separated. -/

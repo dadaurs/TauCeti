@@ -114,13 +114,12 @@ theorem IsRelQuotientBaseChange.eq
     (he' x _ rfl).symm
 
 /-- **The correspondence of chains and filtrations commutes with base change.** Let `c` be a
-Demazure chain from `Λ₀` to `Λ` for an element `π` invertible in `B[1/n]`, and let its base change
-`c'` along `f : B →+* B'` be a Demazure chain for an element `π'` invertible in `B'[1/n]`. The steps
-of the filtration of `Λ₀' ⧸ Λ'` given by `c'` are the base changes of those of the filtration of
-`Λ₀ ⧸ Λ` given by `c`. -/
+Demazure chain from `Λ₀` to `Λ` for a nonzerodivisor `π` of `B`, and let its base change `c'` along
+`f : B →+* B'` be a Demazure chain for a nonzerodivisor `π'` of `B'`. The steps of the filtration of
+`Λ₀' ⧸ Λ'` given by `c'` are the base changes of those of the filtration of `Λ₀ ⧸ Λ` given by
+`c`. -/
 theorem map_baseChange_demazureChainEquiv_N {κ : Type*} [Fintype κ] {μ : κ → ℕ} {π : B} {π' : B'}
-    (hπ : IsUnit (algebraMap B (Localization.Away (n : B)) π))
-    (hπ' : IsUnit (algebraMap B' (Localization.Away (n : B')) π')) (h : Λ ≤ Λ₀) (h' : Λ' ≤ Λ₀')
+    (hπ : π ∈ nonZeroDivisors B) (hπ' : π' ∈ nonZeroDivisors B') (h : Λ ≤ Λ₀) (h' : Λ' ≤ Λ₀')
     {e : B' ⊗[B] RelQuotient Λ₀ Λ ≃ₗ[B'] RelQuotient Λ₀' Λ'}
     (he : IsRelQuotientBaseChange f e)
     (c : {c : ℕ → ProjectiveLattice B _ _ //

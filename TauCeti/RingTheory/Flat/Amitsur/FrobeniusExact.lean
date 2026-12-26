@@ -13,7 +13,8 @@ import TauCeti.Data.Fin.Tuple.Basic
 import TauCeti.RingTheory.AlgComplex.Exact
 import TauCeti.RingTheory.Flat.Amitsur.TensorPower
 import TauCeti.RingTheory.Perfect.PiTensorProduct
-import TauCeti.RingTheory.PiTensorProduct.Equiv
+import TauCeti.RingTheory.Perfect.VCover
+import TauCeti.RingTheory.TensorProduct.Maps
 import TauCeti.RingTheory.Valuation.Extension
 
 /-!
@@ -288,25 +289,11 @@ the line `y = 0` is `n x`. -/
 theorem _root_.RingHom.IsVCover.exists_algebraMap_eq_pow_of_tmul_one_eq_one_tmul
     (p : ℕ) [Fact p.Prime] (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) {b : B}
     (hb : b ⊗ₜ[A] (1 : B) = 1 ⊗ₜ b) : ∃ (e : ℕ) (a : A), algebraMap A B a = b ^ p ^ e := by
-  -- `ι n i` is the inclusion of the factor `i` into the tensor power with `n` factors.
-  let ι (n : ℕ) (i : Fin n) : B →ₐ[A] ⨂[A] _ : Fin n, B :=
-    PiTensorProduct.singleAlgHom (A := fun _ ↦ B) i
-  have hι : ι 2 1 b = ι 2 0 b := by
-    simpa using congrArg (Algebra.TensorProduct.productMap (ι 2 0) (ι 2 1)) hb.symm
-  have hz : insertDifferential A B 1 (ι 1 0 b) = 0 := by
-    have h (j : Fin 2) : PiTensorProduct.fiberwiseMul (R := A) (A := fun _ ↦ B) j.succAbove
-        (ι 1 0 b) = ι 2 (j.succAbove 0) b :=
-      PiTensorProduct.fiberwiseMul_singleAlgHom (A := fun _ ↦ B) _ _ _
-    simp [insertDifferential_apply, Fin.sum_univ_two, h, hι]
-  obtain ⟨e, y, hy⟩ := exists_insertDifferential_eq_pow p h hA hz
-  -- The cochains of degree `-1` are the elements of `A`.
-  obtain ⟨a, rfl⟩ : ∃ a, algebraMap A (⨂[A] _ : Fin 0, B) a = y :=
-    ⟨PiTensorProduct.isEmptyAlgEquiv (Fin 0) (fun _ ↦ B) y, by
-      rw [Algebra.algebraMap_eq_smul_one, ← PiTensorProduct.isEmptyAlgEquiv_symm_apply,
-        AlgEquiv.symm_apply_apply]⟩
-  refine ⟨e, a, ?_⟩
-  rw [insertDifferential_apply] at hy
-  simpa [ι, -PiTensorProduct.singleAlgHom_apply] using
-    congrArg (PiTensorProduct.subsingletonAlgEquiv 0 fun _ : Fin 1 ↦ B) hy
+  have hb' : b ∈ RingHom.fieldEqualizer (algebraMap A B) :=
+    RingHom.mem_fieldEqualizer_iff.mpr fun K _ g₁ g₂ h ↦ by
+      simpa using congrArg (Algebra.TensorProduct.liftRingHom g₁ g₂ h) hb
+  have := h.isPRadical_toFieldEqualizer p hA
+  obtain ⟨e, a, ha⟩ := IsPRadical.pow_mem (algebraMap A B).toFieldEqualizer p ⟨b, hb'⟩
+  exact ⟨e, a, (RingHom.coe_toFieldEqualizer_apply _ a).symm.trans (congrArg Subtype.val ha)⟩
 
 end TauCeti.Amitsur

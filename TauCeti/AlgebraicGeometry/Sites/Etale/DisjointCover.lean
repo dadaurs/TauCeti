@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.Sites.Etale
 import Mathlib.AlgebraicGeometry.LimitsOver
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 import TauCeti.AlgebraicGeometry.Sites.Small
+import TauCeti.CategoryTheory.Sites.DisjointCover
 
 /-!
 # Sections on a disjoint open cover of an étale scheme
@@ -46,23 +47,6 @@ universe u
 
 variable {X : Scheme.{u}} {A : Type*} [Category* A]
 
-private theorem disjointCover_compatible {ι : Type*} {U : X.Etale} {V : ι → X.Etale}
-    (f : ∀ i, V i ⟶ U) [∀ i, Mono (f i).left]
-    (h : Pairwise fun i j ↦ Disjoint (Set.range (f i).left) (Set.range (f j).left))
-    (F : Sheaf (smallEtaleTopology X) A) {B : A} (s : ∀ i, B ⟶ F.obj.obj (op (V i)))
-    {W : X.Etale} {i j : ι} (a : W ⟶ V i) (b : W ⟶ V j) (e : a ≫ f i = b ≫ f j) :
-    s i ≫ F.obj.map a.op = s j ≫ F.obj.map b.op := by
-  have e' : a.left ≫ (f i).left = b.left ≫ (f j).left :=
-    congrArg (fun k : W ⟶ U ↦ k.left) e
-  by_cases he : i = j
-  · subst j
-    have : a = b := MorphismProperty.Over.Hom.ext ((cancel_mono _).mp e')
-    rw [this]
-  · have : IsEmpty W.left := ⟨fun w ↦
-      (Set.disjoint_left.mp (h he)) ⟨a.left w, rfl⟩
-        ⟨b.left w, (congrArg (fun k : W.left ⟶ U.left ↦ k w) e').symm⟩⟩
-    exact (F.isTerminalOfBotCover W (Scheme.bot_mem_smallGrothendieckTopology W)).hom_ext _ _
-
 /-- Restriction to the pieces of a disjoint open cover in the small étale site
 is a product cone for any sheaf of objects of `A`. -/
 def isLimitSectionsDisjointCover {ι : Type*} {U : X.Etale} {V : ι → X.Etale}
@@ -70,15 +54,14 @@ def isLimitSectionsDisjointCover {ι : Type*} {U : X.Etale} {V : ι → X.Etale}
     (hcover : ⋃ i, Set.range (f i).left = Set.univ)
     (hdisjoint : Pairwise fun i j ↦ Disjoint (Set.range (f i).left) (Set.range (f j).left))
     (F : Sheaf (smallEtaleTopology X) A) :
-    IsLimit (Fan.mk (F.obj.obj (op U)) fun i ↦ F.obj.map (f i).op) := by
-  have hf := (ofArrows_mem_smallEtaleTopology_iff f).2 hcover
-  let glue (s : Fan (fun i ↦ F.obj.obj (op (V i)))) :=
-    F.property.amalgamateOfArrows f hf s.proj
-      (fun {_ _ _} a b e ↦ disjointCover_compatible f hdisjoint F s.proj a b e)
-  refine Fan.IsLimit.mk _ glue (fun s i ↦ ?_) (fun s m hm ↦ ?_)
-  · exact F.property.amalgamateOfArrows_map f hf s.proj _ i
-  · exact F.property.hom_ext_ofArrows f hf fun i ↦
-      (hm i).trans (F.property.amalgamateOfArrows_map f hf s.proj _ i).symm
+    IsLimit (Fan.mk (F.obj.obj (op U)) fun i ↦ F.obj.map (f i).op) :=
+  have (i : ι) : Mono (f i) :=
+    (Etale.forget X ⋙ Over.forget X).mono_of_mono_map (inferInstanceAs (Mono (f i).left))
+  F.isLimitSectionsOfDisjoint f ((ofArrows_mem_smallEtaleTopology_iff f).2 hcover)
+    fun _ _ hij W a b e ↦
+      have : IsEmpty W.left := ⟨fun w ↦ Set.disjoint_left.mp (hdisjoint hij) ⟨a.left w, rfl⟩
+        ⟨b.left w, congr($(congrArg (fun k : W ⟶ U ↦ k.left) e) w).symm⟩⟩
+      Scheme.bot_mem_smallGrothendieckTopology W
 
 /-- The restriction maps of a disjoint open cover exhibit evaluation at the covered
 object as the product of the evaluation functors at the pieces. -/

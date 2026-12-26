@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Edge
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.ClosedImmersion
 public import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
@@ -13,9 +14,9 @@ public import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
 Let `g : T ⟶ S` be a closed immersion, `M` a sheaf of modules on `S` and `K` the kernel of the
 restriction `M ⟶ g_* g^* M` (`AlgebraicGeometry.Scheme.Modules.res`), which is an epimorphism
-(`AlgebraicGeometry.Scheme.Modules.epi_res_of_isClosedImmersion`). The long exact cohomology
-sequence of `0 ⟶ K ⟶ M ⟶ g_* g^* M ⟶ 0`, with `Hⁿ(S, g_* g^* M)` identified with `Hⁿ(T, g^* M)` by
-the edge map (`AlgebraicGeometry.Scheme.Hom.cohomologyEdge`), is
+(`AlgebraicGeometry.Scheme.Modules.epi_pullbackPushforwardAdjunction_unit_app`). The long exact
+cohomology sequence of `0 ⟶ K ⟶ M ⟶ g_* g^* M ⟶ 0`, with `Hⁿ(S, g_* g^* M)` identified with
+`Hⁿ(T, g^* M)` by the edge map (`AlgebraicGeometry.Scheme.Hom.cohomologyEdge`), is
 
 `⋯ ⟶ Hⁿ(S, K) ⟶ Hⁿ(S, M) --g^*--> Hⁿ(T, g^* M) --δ--> Hⁿ⁺¹(S, K) ⟶ ⋯`,
 

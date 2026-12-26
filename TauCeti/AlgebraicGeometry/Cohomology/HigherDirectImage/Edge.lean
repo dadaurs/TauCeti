@@ -10,8 +10,8 @@ public import TauCeti.AlgebraicGeometry.Cohomology.Pullback
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Unit
 import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.AbelianSheaf
 import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.ClosedImmersion
+import TauCeti.AlgebraicGeometry.Cohomology.Pullback.Leray
 import TauCeti.AlgebraicGeometry.Cohomology.Pullback.Square
-import TauCeti.CategoryTheory.Sites.SheafCohomology.Leray.Edge.Basic
 
 /-!
 # The edge map from the cohomology of a direct image
@@ -101,28 +101,6 @@ theorem cohomologyEdge_cohomologyMap_res (M : S.Modules) (n : ℕ) (x : Cohomolo
   rw [cohomologyEdge_cohomologyMap, h]
   exact DFunLike.congr_fun (cohomologyMap_id ((pullback g).obj M) n) _
 
-/-- The comparison `g⁻¹ g_* N ⟶ g^* g_* N` followed by the counit of `g^* ⊣ g_*` for sheaves of
-modules is the counit `g⁻¹ g_* N ⟶ N` for abelian sheaves. -/
-theorem toSheafPullbackComparison_comp_counit (N : T.Modules) :
-    g.toSheafPullbackComparison.app ((pushforward g).obj N) ≫
-      (toSheaf T).map ((pullbackPushforwardAdjunction g).counit.app N) =
-      ((Opens.map g.base).sheafAdjunctionContinuous AddCommGrpCat.{u}
-        (Opens.grothendieckTopology S) (Opens.grothendieckTopology T)).counit.app
-          ((toSheaf T).obj N) := by
-  let adj := (Opens.map g.base).sheafAdjunctionContinuous AddCommGrpCat.{u}
-    (Opens.grothendieckTopology S) (Opens.grothendieckTopology T)
-  refine (adj.homEquiv _ _).injective ?_
-  refine (adj.homEquiv_unit _ _ _).trans (Eq.trans ?_ ((adj.homEquiv_unit _ _ _).trans
-    (adj.right_triangle_components ((toSheaf T).obj N))).symm)
-  rw [Functor.map_comp]
-  -- The abelian pushforward of the sheaf underlying `N` is the sheaf underlying `g_* N` only by
-  -- unfolding, so the triangle identity for `g^* ⊣ g_*` is applied by `Eq.trans`.
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    (g.toSheafPullbackComparison_unit ((pushforward g).obj N)).symm).trans ?_)
-  exact ((toSheaf S).map_comp _ _).symm.trans ((congrArg (toSheaf S).map
-    ((pullbackPushforwardAdjunction g).right_triangle_components N)).trans
-      ((toSheaf S).map_id _))
-
 /-- **Leray acyclicity for sheaves of modules.** If the higher direct images of `N` along `g`
 vanish, then the edge map `Hⁿ(S, g_* N) →+ Hⁿ(T, N)` is bijective in every degree. -/
 theorem cohomologyEdge_bijective (N : T.Modules)
@@ -132,11 +110,9 @@ theorem cohomologyEdge_bijective (N : T.Modules)
     (Opens.map g.base) (J := Opens.grothendieckTopology S) (K := Opens.grothendieckTopology T)
     (fun m ↦ (g.isZero_sheafHigherDirectImage_toSheaf_iff N (m + 1)).2 (hN m)) n
   refine (congrArg Function.Bijective (funext fun x ↦ ?_)).mpr h
-  rw [cohomologyEdge_apply, cohomologyPullback_apply, cohomologyMap_eq]
-  refine ((CategoryTheory.Sheaf.H.map_comp_apply _ _ _).symm.trans ?_).trans
-    (CategoryTheory.Sheaf.H.lerayEdge_apply _ _ _).symm
-  exact congrArg (fun φ ↦ CategoryTheory.Sheaf.H.map φ n _)
-    (g.toSheafPullbackComparison_comp_counit N)
+  rw [cohomologyEdge_apply, ← Adjunction.homEquiv_symm_id]
+  exact (g.cohomologyMap_homEquiv_symm_cohomologyPullback (𝟙 _) n x).trans
+    (congrArg _ (DFunLike.congr_fun (cohomologyMap_id _ n) x))
 
 /-- For a closed immersion the edge map `Hⁿ(S, g_* N) →+ Hⁿ(T, N)` is bijective. -/
 theorem cohomologyEdge_bijective_of_isClosedImmersion [IsClosedImmersion g] (N : T.Modules)

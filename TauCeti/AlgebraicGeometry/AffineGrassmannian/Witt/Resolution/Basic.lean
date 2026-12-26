@@ -124,7 +124,7 @@ theorem demazureResolutionEnd_mem {μ : Fin n → ℕ} {A : PerfAlg.{u} p}
   rw [demazureResolutionStep_app_apply]
   refine mem_wittTypeSubfunctor.2 fun K _ _ _ φ ↦ ⟨μ, rfl, ?_⟩
   exact hasQuotientTypeLE_awayNatCastBaseChange_of_demazureFiltration hle
-    (demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ hle
+    (demazureChainEquiv WittVector.p_mem_nonZeroDivisors_of_isReduced μ hle
       ⟨c.val, c.property.1, c.property.2, rfl⟩) φ
 
 end TauCeti.AffineGrassmannian

@@ -112,9 +112,9 @@ private theorem exists_isDemazureChain_pi_valuationRing {ι : Type*} {V : ι →
     rw [Ideal.map_span, Set.image_singleton, map_natCast]
   obtain ⟨G, -⟩ := WittVector.existsUnique_demazureFiltration_pi_valuationRing (fun _ ↦ rfl) hfpd
     htors fun i ↦ .congr (hp i) (e i).symm <|
-      demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ
+      demazureChainEquiv WittVector.p_mem_nonZeroDivisors_of_isReduced μ
         (awayNatCastBaseChange_mono _ hle) ⟨c i, hc i⟩
-  let C := (demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ hle).symm G
+  let C := (demazureChainEquiv WittVector.p_mem_nonZeroDivisors_of_isReduced μ hle).symm G
   exact ⟨C.val, C.property⟩
 
 variable {S : Set (Fin n → ℕ)} {A : PerfAlg.{u} p}
@@ -175,7 +175,7 @@ theorem mem_wittTypeSubfunctor_iff_exists_demazureResolutionEnd_eq {K : PerfAlg.
     obtain ⟨μ, hμ, hΛ⟩ := (mem_wittTypeSubfunctor_iff_exists_hasQuotientTypeLE K.property).mp h
     obtain ⟨hle, ⟨F⟩⟩ := hasQuotientTypeLE_iff_nonempty_demazureFiltration.mp hΛ
     rw [(WittVector.irreducible p).maximalIdeal_eq] at F
-    let c := (demazureChainEquiv (IsLocalization.Away.algebraMap_isUnit _) μ hle).symm F
+    let c := (demazureChainEquiv WittVector.p_mem_nonZeroDivisors_of_isReduced μ hle).symm F
     exact ⟨μ, hμ, ⟨c.val, c.property.1, c.property.2.1⟩,
       (demazureResolutionStep_app_apply _ _ _).trans c.property.2.2⟩
   · rintro ⟨μ, hμ, c, rfl⟩
