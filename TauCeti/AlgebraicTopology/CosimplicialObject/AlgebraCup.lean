@@ -143,4 +143,24 @@ theorem cupUnit_right (i : ℕ) (x : B.algebraComplex.homology i) :
   let α : ⦋0⦌ ⟶ ⦋n⦌ := SimplexCategory.subinterval n 0 (by omega)
   exact (B.mulPairing_tmul _ a ((B.map α).hom 1)).trans (by rw [map_one, mul_one])
 
+/-- In coordinates, the Alexander–Whitney product uses the front and back faces. -/
+theorem mulPairing_cupBilin_apply {i j n : ℕ} (h : i + j = n) (a : B.obj ⦋i⦌)
+    (b : B.obj ⦋j⦌) :
+    B.mulPairing.cupBilin i j n h a b =
+      (B.map (SimplexCategory.subinterval 0 i (by omega : 0 + i ≤ n))).hom a *
+        (B.map (SimplexCategory.subinterval i j h.le)).hom b :=
+  (B.mulPairing.cupBilin_apply i j n h a b).trans (B.mulPairing_tmul _ _ _)
+
+variable {B} {D : CosimplicialObject (CommAlgCat.{u} A)}
+
+/-- A morphism of cosimplicial algebras preserves the cup product of cochains. -/
+theorem map_mulPairing_cupBilin (φ : B ⟶ D) (i j n : ℕ) (h : i + j = n)
+    (a : B.obj ⦋i⦌) (b : B.obj ⦋j⦌) :
+    (φ.app ⦋n⦌).hom (B.mulPairing.cupBilin i j n h a b) =
+      D.mulPairing.cupBilin i j n h ((φ.app ⦋i⦌).hom a) ((φ.app ⦋j⦌).hom b) := by
+  have e {m : SimplexCategory} (α : m ⟶ ⦋n⦌) (x : B.obj m) :
+      (φ.app ⦋n⦌).hom ((B.map α).hom x) = (D.map α).hom ((φ.app m).hom x) :=
+    DFunLike.congr_fun (congrArg CommAlgCat.Hom.hom (φ.naturality α)) x
+  erw [mulPairing_cupBilin_apply, mulPairing_cupBilin_apply, map_mul, e, e]
+
 end CategoryTheory.CosimplicialObject
