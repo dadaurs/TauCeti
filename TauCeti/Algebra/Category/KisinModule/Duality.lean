@@ -23,7 +23,8 @@ the **twisted dual** of `φ` (`LinearMap.HasHeightLE.twistedDual`), and `φ'` ag
 most `h`. In terms of the linearized Frobenius `F : φ^*M → M` the identity reads
 `F^∨ ∘ φ' = E ^ h • φ^*(-)`, so that after inverting `E` the linearization of `φ'` is
 `E ^ h • (F^∨)⁻¹` (`TauCeti.KisinModule.dualMap_linearization_twistedDual`). The endomorphism is
-integral because `E ^ h • F⁻¹` is.
+integral because `E ^ h • F⁻¹` is. For `h = 0` the linearization is an isomorphism, and the same
+characterisation defines the untwisted dual Frobenius `TauCeti.FrobeniusModuleCat.dualFrobenius`.
 
 The construction is a contravariant functor on the Kisin modules of `E`-height at most `h`
 (`TauCeti.KisinModule.twistedDualFunctor`). Evaluation `M → M^∨∨` commutes with the Frobenii, so

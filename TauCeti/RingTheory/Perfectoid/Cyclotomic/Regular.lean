@@ -46,6 +46,7 @@ it is not a unit.
 * `PreTilt.isRegular_natCast_mu`, `PreTilt.isRegular_natCast_xi`,
   `PreTilt.isRegular_natCast_xiTilde`, `PreTilt.isRegular_natCast_xiLevel`,
   `PreTilt.isRegular_natCast_xiTildeLevel`: the regular pairs.
+* `PreTilt.not_isUnit_xiTilde`: `xiTilde` is not a unit.
 * `PreTilt.prime_xi`: for a complete perfectoid nonarchimedean field `C`, `ξ` is a prime element
   of `A_inf = W(O_C♭)`, since it generates the kernel of Fontaine's map onto the domain `O_C`.
 
@@ -87,9 +88,9 @@ theorem xi_mem_nonZeroDivisors (hε : ε ≠ 1) : xi p ε ∈ (WittVector p S)�
 theorem xiLevel_mem_nonZeroDivisors (hε : ε ≠ 1) (r : ℕ) : xiLevel p ε r ∈ (WittVector p S)⁰ :=
   mem_nonZeroDivisors_of_ne_zero (xiLevel_ne_zero p hε r)
 
-/-- Over a perfect domain, `xiTilde` is a nonzerodivisor of `W(S)` for `ε ≠ 1`. -/
-theorem xiTilde_mem_nonZeroDivisors (hε : ε ≠ 1) : xiTilde p ε ∈ (WittVector p S)⁰ :=
-  mem_nonZeroDivisors_of_ne_zero (xiTilde_ne_zero p hε)
+/-- Over a perfect domain, `xiTilde` is a nonzerodivisor of `W(S)`, for every `ε`. -/
+theorem xiTilde_mem_nonZeroDivisors (ε : S) : xiTilde p ε ∈ (WittVector p S)⁰ :=
+  mem_nonZeroDivisors_of_ne_zero (xiTilde_ne_zero p ε)
 
 /-- Over a perfect domain, every twisted product `xiTilde_r` is a nonzerodivisor of `W(S)` for
 `ε ≠ 1`. -/
@@ -208,6 +209,15 @@ theorem isRegular_natCast_xiTilde (ε : PreTilt A p)
     (TauCeti.WittVector.fontaineThetaShifted A p 1) (fontaineThetaShifted_one_xiTilde_eq_zero ε hε)
   rw [xiTilde_eq, WittVector.frobeniusEquiv_apply, coeff_frobenius_charP]
   exact pow_ne_zero p (coeff_zero_xi_ne_zero p (ε.ne_one_of_isPrimitiveRoot hε))
+
+/-- When the sharp of `ε ^ (1 / p)` is a primitive `p`-th root of unity, `xiTilde` is not a unit:
+it is killed by the shifted map `θ_1`. -/
+theorem not_isUnit_xiTilde (ε : PreTilt A p)
+    (hε : IsPrimitiveRoot
+      (PreTilt.untilt ((_root_.frobeniusEquiv (PreTilt A p) p).symm ε)) p) :
+    ¬ IsUnit (xiTilde p ε) := fun h ↦
+  not_isUnit_zero (fontaineThetaShifted_one_xiTilde_eq_zero ε hε ▸
+    h.map (TauCeti.WittVector.fontaineThetaShifted A p 1))
 
 /-- **The regular pairs `(p, xiTilde_r)`**, for `r ≥ 1`. -/
 theorem isRegular_natCast_xiTildeLevel (ε : PreTilt A p)

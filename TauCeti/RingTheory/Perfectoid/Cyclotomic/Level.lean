@@ -46,7 +46,7 @@ kernel of the finite specialization map `θ_r`.
 * `TauCeti.Perfectoid.xi_dvd_iterate_frobeniusEquiv_xiLevel`: `ξ ∣ φ^j(ξ_r)` for `j < r`.
 * `TauCeti.Perfectoid.xi_ne_zero`, `TauCeti.Perfectoid.xiLevel_ne_zero`,
   `TauCeti.Perfectoid.xiTilde_ne_zero`, `TauCeti.Perfectoid.xiTildeLevel_ne_zero`: for `ε ≠ 1`
-  the periods are nonzero.
+  the periods are nonzero; for `xiTilde` this holds for every `ε`.
 * `PreTilt.fontaineTheta_iterate_frobeniusEquiv_xiLevel_eq_zero`: `θ` kills `φ^j(ξ_r)` for
   `j < r`.
 
@@ -235,9 +235,11 @@ theorem xiTildeLevel_ne_zero (hε : ε ≠ 1) (r : ℕ) : xiTildeLevel p ε r �
   rw [h, zero_mul, ← iterate_map_zero (frobeniusEquiv p S) r] at h0
   exact mu_ne_zero p hε ((frobeniusEquiv p S).injective.iterate r h0)
 
-/-- For `ε ≠ 1`, `xiTilde` is nonzero. -/
-theorem xiTilde_ne_zero (hε : ε ≠ 1) : xiTilde p ε ≠ 0 := by
-  simpa using xiTildeLevel_ne_zero p hε 1
+/-- `xiTilde` is nonzero, for every `ε`. For `ε = 1` it is `p`. -/
+theorem xiTilde_ne_zero [Nontrivial S] (ε : S) : xiTilde p ε ≠ 0 := by
+  by_cases hε : ε = 1
+  · simpa [hε, xiTilde_eq_sum] using WittVector.p_ne_zero p S
+  · simpa using xiTildeLevel_ne_zero p hε 1
 
 end Nonzero
 
