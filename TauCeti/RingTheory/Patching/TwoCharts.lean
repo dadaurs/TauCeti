@@ -119,8 +119,9 @@ theorem bijective_compareLeft_of_away : Function.Bijective D.compareLeft := by
 
 variable (f g) in
 include f g in
-/-- For the two charts `R[1/f]` and `R[1/g]`, a gluing datum is recovered from its module of sections:
-the comparison morphism from the canonical datum of `D.sections` to `D` is an isomorphism. -/
+/-- For the two charts `R[1/f]` and `R[1/g]`, a gluing datum is recovered from its module of
+sections: the comparison morphism from the canonical datum of `D.sections` to `D` is an isomorphism.
+-/
 theorem isIso_compareHom_of_away : IsIso D.compareHom :=
   isIso_of_bijective _ (D.compareHom_left ▸ D.bijective_compareLeft_of_away f)
     (D.compareHom_right ▸ D.bijective_compareRight g)
@@ -140,8 +141,8 @@ private theorem exists_pow_smul_eq_of_mem_sections {N : Type u} [AddCommGroup N]
 
 omit [IsLocalization.Away (algebraMap R R₁ g) L] in
 variable (R₁ R₂ L) in
-/-- If `f, g` is weakly regular on `N`, then `N` is the module of global sections over `D(f) ∪ D(g)` of
-the quasi-coherent sheaf that it defines. -/
+/-- If `f, g` is weakly regular on `N`, then `N` is the module of global sections over `D(f) ∪ D(g)`
+of the quasi-coherent sheaf that it defines. -/
 theorem bijective_canUnit_of_isWeaklyRegular {N : Type u} [AddCommGroup N] [Module R N]
     (h : IsWeaklyRegular N [f, g]) : Function.Bijective (canUnit R R₁ R₂ L N) := by
   have hreg := ((isWeaklyRegular_cons_iff N f [g]).mp h).1

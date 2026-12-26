@@ -67,9 +67,9 @@ theorem isIso_presheaf_map_leTop_of_isWeaklyRegular {R : CommRingCat.{u}} (F : (
       (tilde.toOpen_res M ⊤ W W.leTop)
   exact (NatIso.isIso_map_iff e _).1 hr
 
-/-- Let `F` be a quasi-coherent sheaf on `Spec R`, let `f, g` be a weakly regular sequence on `Γ(F)`,
-and let `j : Y ⟶ Spec R` be a quasi-compact open immersion whose image contains `D(f)` and `D(g)`.
-Then `F ⟶ j_* (F|_Y)` is an isomorphism. -/
+/-- Let `F` be a quasi-coherent sheaf on `Spec R`, let `f, g` be a weakly regular sequence on
+`Γ(F)`, and let `j : Y ⟶ Spec R` be a quasi-compact open immersion whose image contains `D(f)` and
+`D(g)`. Then `F ⟶ j_* (F|_Y)` is an isomorphism. -/
 theorem isIso_restrictAdjunction_unit_app_of_isWeaklyRegular {R : CommRingCat.{u}}
     (F : (Spec R).Modules) [F.IsQuasicoherent] {Y : Scheme.{u}} (j : Y ⟶ Spec R)
     [IsOpenImmersion j] [QuasiCompact j] {f g : R}
@@ -150,8 +150,8 @@ theorem isWeaklyRegular_sections_of_sup_eq_top {X : Scheme.{u}} (M : X.Modules) 
   rw [mayerVietorisSectionsRestrictionLinear_apply, mayerVietorisSectionsRestrictionLinear_apply,
     M.map_smul, M.map_smul, hn.1, hn.2, ha, hb']
 
-/-- Let `U = D(f) ∪ D(g) ⊆ Spec R` with `f` a non-zero-divisor in `R`. Then `f, g` is weakly regular on
-the global sections of every vector bundle on `U`. -/
+/-- Let `U = D(f) ∪ D(g) ⊆ Spec R` with `f` a non-zero-divisor in `R`. Then `f, g` is weakly regular
+on the global sections of every vector bundle on `U`. -/
 theorem isWeaklyRegular_moduleSpecΓ_pushforward {R : CommRingCat.{u}} {U : (Spec R).Opens}
     (E : FiniteLocallyFreeSheaf U) {f g : R}
     (hU : PrimeSpectrum.basicOpen f ⊔ PrimeSpectrum.basicOpen g = U) (hf : IsRegular f) :
@@ -194,7 +194,8 @@ theorem isWeaklyRegular_moduleSpecΓ_pushforward {R : CommRingCat.{u}} {U : (Spe
         exact hxy
       exact ⟨hl, hl.right_of_commute (Commute.all _)⟩
     exact Module.Flat.isSMulRegular_of_isRegular hreg
-  exact (AddEquiv.isWeaklyRegular_congr (S := Γ(U, ⊤)) (e := e) (.cons (hσ f) (.cons (hσ g) .nil))).mpr key
+  exact (AddEquiv.isWeaklyRegular_congr (S := Γ(U, ⊤)) (e := e)
+    (.cons (hσ f) (.cons (hσ g) .nil))).mpr key
 
 /-- Let `E` be a vector bundle on a quasi-compact open `U` of `Spec R` that contains `D(f)`. The
 global sections of `E` become a finite projective module after inverting `f`. -/

@@ -164,8 +164,10 @@ theorem nonempty_basis_of_isWeaklyRegular {x : 𝕎 V} (hx : x.coeff 0 ≠ 0)
 
 section Gluing
 
-variable {x : _root_.WittVector p V} (hx : x.coeff 0 ≠ 0) {Ap Ax L : Type u} [CommRing Ap] [CommRing Ax] [CommRing L]
-  [Algebra (_root_.WittVector p V) Ap] [Algebra (_root_.WittVector p V) Ax] [Algebra (_root_.WittVector p V) L] [Algebra Ap L] [Algebra Ax L]
+variable {x : _root_.WittVector p V} (hx : x.coeff 0 ≠ 0) {Ap Ax L : Type u}
+  [CommRing Ap] [CommRing Ax] [CommRing L]
+  [Algebra (_root_.WittVector p V) Ap] [Algebra (_root_.WittVector p V) Ax]
+  [Algebra (_root_.WittVector p V) L] [Algebra Ap L] [Algebra Ax L]
   [IsScalarTower (_root_.WittVector p V) Ap L] [IsScalarTower (_root_.WittVector p V) Ax L]
   [IsLocalization.Away (p : _root_.WittVector p V) Ap] [IsLocalization.Away x Ax]
   [IsLocalization.Away (algebraMap (_root_.WittVector p V) Ap x) L]
