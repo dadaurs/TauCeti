@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.PuncturedSpectrum
 public import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenImmersion
+public import TauCeti.RingTheory.Perfectoid.Integral.Basic
+public import TauCeti.RingTheory.Perfectoid.PreTilt.ValuationRing
 public import TauCeti.RingTheory.Perfectoid.PuncturedSpectrum.WittVector
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.TwoCharts
 import TauCeti.RingTheory.WittVector.Teichmuller.Coeff
@@ -22,11 +24,12 @@ restriction of vector bundles from `Spec A` to `U` is an equivalence, whose inve
 pushforward `j_*` along the inclusion; in particular the bundle on `Spec A` extending a bundle `E`
 on `U` has global sections `H⁰(U, E)`, which are finite free over `A`.
 
-If `V` has dimension one, `U` is the punctured spectrum of `A` for every nonunit `x`. For
-`V = 𝒪_C^♭`, with `C` a complete algebraically closed nonarchimedean extension of `ℚ_p`, this is the
-theorem of Kedlaya stated as Lemma 4.6 of Bhatt–Morrow–Scholze: finite free `A_inf`-modules are
-equivalent to vector bundles on `Spec A_inf` minus its closed point. If `V` is a field, `A` is a
-discrete valuation ring with punctured spectrum `D(p)`, and restriction is not full.
+If the maximal ideal of `V` is the radical of `(x₀)`, then `U` is the punctured spectrum of `A`.
+When `V` has rank one, any nonunit `x₀ ≠ 0` has this property. For `V = 𝒪_C^♭`, with `C` a complete
+algebraically closed nonarchimedean extension of `ℚ_p`, this is the theorem of Kedlaya stated as
+Lemma 4.6 of Bhatt–Morrow–Scholze: finite free `A_inf`-modules are equivalent to vector bundles on
+`Spec A_inf` minus its closed point. If `V` is a field, `A` is a discrete valuation ring with
+punctured spectrum `D(p)`, and restriction is not full; no `x` as above exists.
 
 The corresponding statement for gluing data on the two charts is in
 `TauCeti.RingTheory.Perfectoid.PuncturedSpectrum.WittVector`.
@@ -38,11 +41,14 @@ The corresponding statement for gluing data on the two charts is in
 * `TauCeti.WittVector.restrictEquiv`: restriction from `Spec W(V)` to `D(p) ∪ D(x)` is an
   equivalence on vector bundles.
 * `TauCeti.WittVector.nonempty_basis_moduleSpecΓ_pushforward_puncturedSpectrum`: global sections of
-  vector bundles on the punctured spectrum are finite free, for `V` of dimension one.
+  vector bundles on the punctured spectrum are finite free, under the same hypothesis on `V`.
 * `TauCeti.WittVector.restrictPuncturedSpectrumEquiv`: restriction from `Spec W(V)` to the punctured
-  spectrum is an equivalence on vector bundles, for `V` of dimension one.
+  spectrum is an equivalence on vector bundles, if the maximal ideal of `V` is the radical of a nonzero principal
+  ideal.
 * `TauCeti.WittVector.finiteProjectiveEquivPuncturedSpectrum`: finite projective `W(V)`-modules
-  are equivalent to vector bundles on the punctured spectrum, for `V` of dimension one.
+  are equivalent to vector bundles on the punctured spectrum, under the same hypothesis.
+* `PreTilt.finiteProjectiveEquivPuncturedSpectrum`: the case of `A_inf = W(O♭)` for an integral
+  perfectoid valuation ring `O` of rank one with `p ≠ 0`.
 
 ## References
 
@@ -113,31 +119,24 @@ end TwoCharts
 
 section PuncturedSpectrum
 
-variable [Ring.KrullDimLE 1 V]
-
-/-- If `V` has dimension at most one and `x` is a nonunit of `W(V)` with nonzero zeroth coordinate,
-the punctured spectrum of `W(V)` is `D(p) ∪ D(x)`. -/
-theorem basicOpen_natCast_sup_basicOpen_eq_puncturedSpectrum {x : 𝕎 V} (hx : x.coeff 0 ≠ 0)
-    (hx' : ¬IsUnit x) :
-    PrimeSpectrum.basicOpen (p : 𝕎 V) ⊔ PrimeSpectrum.basicOpen x = puncturedSpectrum (𝕎 V) := by
-  rw [puncturedSpectrum_eq_iSup_basicOpen _ (radical_span_pair_eq_maximalIdeal hx hx')]
-  exact (iSup_subtype.trans iSup_pair).symm
-
-/-- If `V` has dimension one, some `x ∈ W(V)` with nonzero zeroth coordinate satisfies
-`D(p) ∪ D(x) = Spec W(V) ∖ {𝔪}`: take `x = [ϖ]` for a nonzero nonunit `ϖ` of `V`. -/
-theorem exists_basicOpen_sup_eq_puncturedSpectrum (hV : ¬IsField V) :
+/-- If the maximal ideal of `V` is the radical of a nonzero principal ideal `(ϖ)`, then the
+punctured spectrum of `W(V)` is `D(p) ∪ D([ϖ])`. -/
+theorem exists_basicOpen_sup_eq_puncturedSpectrum
+    (hV : ∃ ϖ : V, ϖ ≠ 0 ∧ (Ideal.span {ϖ}).radical = maximalIdeal V) :
     ∃ x : 𝕎 V, x.coeff 0 ≠ 0 ∧
       PrimeSpectrum.basicOpen (p : 𝕎 V) ⊔ PrimeSpectrum.basicOpen x = puncturedSpectrum (𝕎 V) := by
-  obtain ⟨ϖ, h0, hu⟩ := Ring.exists_not_isUnit_of_not_isField hV
-  have h0' : (_root_.WittVector.teichmuller p ϖ).coeff 0 = ϖ :=
+  obtain ⟨ϖ, h0, hϖ⟩ := hV
+  have h : (_root_.WittVector.teichmuller p ϖ).coeff 0 = ϖ :=
     _root_.WittVector.teichmuller_coeff_zero p ϖ
-  refine ⟨_root_.WittVector.teichmuller p ϖ, h0'.symm ▸ h0,
-    basicOpen_natCast_sup_basicOpen_eq_puncturedSpectrum (h0'.symm ▸ h0) fun h ↦ hu ?_⟩
-  exact h0' ▸ _root_.WittVector.isUnit_iff_isUnit_coeff_zero.mp h
+  refine ⟨_root_.WittVector.teichmuller p ϖ, h.symm ▸ h0, ?_⟩
+  rw [puncturedSpectrum_eq_iSup_basicOpen _ (radical_span_pair_eq_maximalIdeal (h.symm ▸ hϖ))]
+  exact (iSup_subtype.trans iSup_pair).symm
 
 /-- The global sections of a vector bundle on the punctured spectrum of `W(V)` form a finite free
-`W(V)`-module, for a perfect valuation ring `V` of characteristic `p` and dimension one. -/
-theorem nonempty_basis_moduleSpecΓ_pushforward_puncturedSpectrum (hV : ¬IsField V)
+`W(V)`-module, for a perfect valuation ring `V` of characteristic `p` whose maximal ideal is the
+radical of a nonzero principal ideal. -/
+theorem nonempty_basis_moduleSpecΓ_pushforward_puncturedSpectrum
+    (hV : ∃ ϖ : V, ϖ ≠ 0 ∧ (Ideal.span {ϖ}).radical = maximalIdeal V)
     (E : FiniteLocallyFreeSheaf (puncturedSpectrum (𝕎 V))) :
     Nonempty (Basis
       (Fin (finrank (𝕎 V) (moduleSpecΓFunctor.obj
@@ -147,12 +146,13 @@ theorem nonempty_basis_moduleSpecΓ_pushforward_puncturedSpectrum (hV : ¬IsFiel
   nonempty_basis_moduleSpecΓ_pushforward hx hU E
 
 /-- **Triviality of vector bundles on the punctured spectrum of `A_inf`** (Kedlaya;
-Bhatt–Morrow–Scholze, Lemma 4.6). Let `V` be a perfect valuation ring of characteristic `p` and
-dimension one, such as `𝒪_C^♭`. Restriction to the complement of the closed point is an equivalence
+Bhatt–Morrow–Scholze, Lemma 4.6). Let `V` be a perfect valuation ring of characteristic `p`
+whose maximal ideal is the radical of a nonzero principal ideal, such as `𝒪_C^♭`. Restriction to the complement of the closed point is an equivalence
 from vector bundles on `Spec W(V)` to vector bundles on the punctured spectrum, with inverse the
 pushforward. -/
 @[expose, simps! functor_obj_obj functor_map_hom inverse_obj_obj inverse_map_hom]
-noncomputable def restrictPuncturedSpectrumEquiv (hV : ¬IsField V) :
+noncomputable def restrictPuncturedSpectrumEquiv
+    (hV : ∃ ϖ : V, ϖ ≠ 0 ∧ (Ideal.span {ϖ}).radical = maximalIdeal V) :
     FiniteLocallyFreeSheaf (Spec (.of (𝕎 V))) ≌ FiniteLocallyFreeSheaf (puncturedSpectrum (𝕎 V)) :=
   restrictEquiv (x := (exists_basicOpen_sup_eq_puncturedSpectrum (p := p) hV).choose)
     (exists_basicOpen_sup_eq_puncturedSpectrum hV).choose_spec.1
@@ -160,11 +160,12 @@ noncomputable def restrictPuncturedSpectrumEquiv (hV : ¬IsField V) :
 
 /-- **Triviality of vector bundles on the punctured spectrum of `A_inf`**, in terms of modules
 (Kedlaya; Bhatt–Morrow–Scholze, Lemma 4.6). Let `V` be a perfect valuation ring of characteristic
-`p` and dimension one. Finite projective, equivalently finite free, `W(V)`-modules `M` are
+`p` whose maximal ideal is the radical of a nonzero principal ideal. Finite projective, equivalently finite free, `W(V)`-modules `M` are
 equivalent to vector bundles on the punctured spectrum by `M ↦ M~|_U`, with inverse the module of
 global sections `E ↦ H⁰(U, E)`. -/
 @[expose, simps! functor_obj_obj functor_map_hom inverse_obj_obj inverse_map_hom]
-noncomputable def finiteProjectiveEquivPuncturedSpectrum (hV : ¬IsField V) :
+noncomputable def finiteProjectiveEquivPuncturedSpectrum
+    (hV : ∃ ϖ : V, ϖ ≠ 0 ∧ (Ideal.span {ϖ}).radical = maximalIdeal V) :
     (finiteProjectiveModules (𝕎 V)).FullSubcategory ≌
       FiniteLocallyFreeSheaf (puncturedSpectrum (𝕎 V)) :=
   (FiniteLocallyFreeSheaf.finiteProjectiveEquiv (.of (𝕎 V))).trans
@@ -173,3 +174,26 @@ noncomputable def finiteProjectiveEquivPuncturedSpectrum (hV : ¬IsField V) :
 end PuncturedSpectrum
 
 end TauCeti.WittVector
+
+namespace PreTilt
+
+variable {p : ℕ} [Fact p.Prime] {O : Type u} [CommRing O] [IsDomain O] [ValuationRing O]
+  [Fact ¬IsUnit (p : O)] [IsAdicComplete (Ideal.span {(p : O)}) O]
+  [TauCeti.Perfectoid.IsIntegralPerfectoid p O]
+
+/-- **Triviality of vector bundles on the punctured spectrum of `A_inf`** (Kedlaya;
+Bhatt–Morrow–Scholze, Lemma 4.6). Let `O` be an integral perfectoid valuation ring of rank one with
+`p ≠ 0`, such as the ring of integers of a perfectoid field of characteristic zero, and let
+`A_inf = W(O♭)`. Finite projective, equivalently finite free, `A_inf`-modules are equivalent to
+vector bundles on `Spec A_inf` minus its closed point, with inverse the module of global sections.
+The rank one condition is stated as: every nonzero element of `O` divides a power of every
+nonunit. -/
+@[expose, simps! functor_obj_obj functor_map_hom inverse_obj_obj inverse_map_hom]
+noncomputable def finiteProjectiveEquivPuncturedSpectrum
+    (hO : ∀ ⦃x d : O⦄, ¬IsUnit x → d ≠ 0 → ∃ n, d ∣ x ^ n) (hp : (p : O) ≠ 0) :
+    (TauCeti.finiteProjectiveModules (WittVector p (PreTilt O p))).FullSubcategory ≌
+      FiniteLocallyFreeSheaf (puncturedSpectrum (WittVector p (PreTilt O p))) :=
+  TauCeti.WittVector.finiteProjectiveEquivPuncturedSpectrum
+    (exists_radical_span_singleton_eq_maximalIdeal hO hp)
+
+end PreTilt

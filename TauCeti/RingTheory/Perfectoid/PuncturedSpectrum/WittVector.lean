@@ -6,16 +6,18 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.FieldTheory.Perfect
-public import Mathlib.RingTheory.KrullDimension.Basic
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 public import Mathlib.RingTheory.Valuation.ValuationRing
 public import Mathlib.RingTheory.WittVector.Teichmuller
 public import TauCeti.RingTheory.Patching.TwoCharts
+public import TauCeti.RingTheory.Perfectoid.Integral.Basic
+public import TauCeti.RingTheory.Perfectoid.PreTilt.ValuationRing
 import Mathlib.RingTheory.Flat.Localization
 import Mathlib.RingTheory.Flat.Stability
 import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.WittVector.Complete
 import Mathlib.RingTheory.WittVector.DiscreteValuationRing
+import TauCeti.RingTheory.Perfectoid.Integral.Tilt
 import TauCeti.RingTheory.Perfectoid.PuncturedSpectrum.Lattice
 import TauCeti.RingTheory.Regular.PrimePair
 import TauCeti.RingTheory.WittVector.Teichmuller.Coeff
@@ -32,22 +34,30 @@ projective module over `A[1/p]`, one over `A[1/x]`, and an isomorphism between t
 `A[1/(p x)]`. The inverse functor takes global sections, that is, the fibre product of the two
 modules over the overlap, and global sections are in fact finite free.
 
-If `V` has rank one and `x` is not a unit, then `D(p) ∪ D(x)` is the complement of the closed point
-of `Spec A`, because the maximal ideal is the radical of `(p, x)`. In general the closed complement `V(p, x)` may contain other points, and the results
-hold all the same.
+If the zeroth coordinate `x₀` generates an ideal of `V` with radical the maximal ideal, then the
+maximal ideal of `A` is the radical of `(p, x)`, so `D(p) ∪ D(x)` is the complement of the closed
+point of `Spec A`. This holds for every nonunit `x₀ ≠ 0` when `V` has rank one
+(`TauCeti.radical_span_singleton_eq_maximalIdeal_of_ringKrullDim_le_one`). For other `x` the closed
+set complementary to `D(p) ∪ D(x)` may contain further points, and the results hold all the same.
 
 ## Main results
 
 * `TauCeti.WittVector.isWeaklyRegular_natCast_cons_singleton`: the sequence `p, x` is weakly
   regular on `W(V)`.
-* `TauCeti.WittVector.radical_span_pair_eq_maximalIdeal`: if `V` has dimension at most one and `x` is
-  not a unit, the maximal ideal of `W(V)` is the radical of `(p, x)`.
+* `TauCeti.WittVector.isLocalRing`: the Witt vectors of a local ring of characteristic `p` form a
+  local ring.
+* `TauCeti.WittVector.radical_span_pair_eq_maximalIdeal`: if the maximal ideal of `V` is the radical
+  of `(x₀)`, the maximal ideal of `W(V)` is the radical of `(p, x)`.
 * `TauCeti.WittVector.nonempty_basis_of_isWeaklyRegular`: a `W(V)`-module on which `p, x` is weakly
   regular, and which is finite projective after inverting `p` and after inverting `x`, is finite
   free. The module is not assumed to be finitely generated.
 * `TauCeti.WittVector.nonempty_basis_sections`: the global sections of a vector bundle on
   `D(p) ∪ D(x)` are finite free over `W(V)`.
 * `TauCeti.WittVector.puncturedSpectrumEquiv`: the equivalence of categories.
+
+* `PreTilt.exists_radical_span_singleton_eq_maximalIdeal`: for an integral perfectoid valuation ring
+  `O` of rank one with `p ≠ 0`, the maximal ideal of `O♭` is the radical of a nonzero principal
+  ideal.
 
 The equivalence for bundles on the open subscheme itself is in
 `TauCeti.AlgebraicGeometry.PuncturedSpectrum.WittVector`.
@@ -86,26 +96,23 @@ instance isLocalRing [IsLocalRing V] : IsLocalRing (𝕎 V) :=
     ⟨fun _ ha ↦ _root_.WittVector.isUnit_iff_isUnit_coeff_zero.mpr ha⟩
   RingHom.domain_isLocalRing (_root_.WittVector.constantCoeff (p := p) (R := V))
 
-/-- Let `V` be a perfect local domain of characteristic `p` and dimension at most one, for instance
-a perfect valuation ring of rank one. If `x` is a nonunit of `W(V)` with nonzero zeroth coordinate,
-then the maximal ideal of `W(V)` is the radical of `(p, x)`. -/
-theorem radical_span_pair_eq_maximalIdeal [IsDomain V] [IsLocalRing V] [Ring.KrullDimLE 1 V]
-    [PerfectRing V p] {x : 𝕎 V} (hx : x.coeff 0 ≠ 0) (hx' : ¬IsUnit x) :
+/-- Let `V` be a perfect local ring of characteristic `p`, and let `x ∈ W(V)`. If the zeroth
+coordinate `x₀` generates an ideal of `V` with radical the maximal ideal, then the maximal ideal of
+`W(V)` is the radical of `(p, x)`. -/
+theorem radical_span_pair_eq_maximalIdeal [IsLocalRing V] [PerfectRing V p] {x : 𝕎 V}
+    (hx : (Ideal.span {x.coeff 0}).radical = maximalIdeal V) :
     (Ideal.span {(p : 𝕎 V), x}).radical = maximalIdeal (𝕎 V) := by
   let φ : 𝕎 V →+* V := _root_.WittVector.constantCoeff
+  have hφ (a : 𝕎 V) : a ∈ maximalIdeal (𝕎 V) ↔ φ a ∈ (Ideal.span {x.coeff 0}).radical := by
+    rw [hx]
+    exact _root_.WittVector.isUnit_iff_isUnit_coeff_zero.not
   refine le_antisymm ((Ideal.IsPrime.radical_le_iff inferInstance).mpr ?_) fun a ha ↦ ?_
   · rw [Ideal.span_le, Set.pair_subset_iff]
-    refine ⟨fun h ↦ ?_, hx'⟩
-    simpa using _root_.WittVector.isUnit_iff_isUnit_coeff_zero.mp h
-  -- The maximal ideal of `V` is the only prime containing `x₀`, so `a₀ ^ n = x₀ u`.
-  have ha₀ : φ a ∈ (Ideal.span {φ x}).radical := by
-    rw [Ideal.radical_eq_sInf, Ideal.mem_sInf]
-    rintro P ⟨hP, hP'⟩
-    have : P.IsMaximal := hP'.isMaximal_of_ne_bot fun h ↦
-      hx <| (Ideal.mem_bot (R := V)).mp (h ▸ hP (Ideal.mem_span_singleton_self (φ x)))
-    rw [IsLocalRing.eq_maximalIdeal this]
-    exact fun h ↦ ha (_root_.WittVector.isUnit_iff_isUnit_coeff_zero.mpr h)
-  obtain ⟨n, hn⟩ := ha₀
+    refine ⟨(hφ _).mpr ?_, (hφ _).mpr (Ideal.le_radical (Ideal.mem_span_singleton_self _))⟩
+    rw [map_natCast, CharP.cast_eq_zero]
+    exact zero_mem _
+  -- Write `a₀ ^ n = x₀ u`; then `a ^ n - x [u]` has zeroth coordinate zero, so it lies in `(p)`.
+  obtain ⟨n, hn⟩ := (hφ a).mp ha
   obtain ⟨u, hu⟩ := Ideal.mem_span_singleton.mp hn
   refine ⟨n, ?_⟩
   have h : a ^ n - x * _root_.WittVector.teichmuller p u ∈ Ideal.span {(p : 𝕎 V)} := by
@@ -203,3 +210,21 @@ noncomputable def puncturedSpectrumEquiv :
 end Gluing
 
 end TauCeti.WittVector
+
+/-- Let `O` be an integral perfectoid valuation ring with `p ≠ 0`, of rank one in the sense that
+every nonzero element divides a power of every nonunit. Then the maximal ideal of the tilt `O♭` is
+the radical of a nonzero principal ideal, generated by an element whose sharp is a unit multiple
+of `p`. -/
+theorem PreTilt.exists_radical_span_singleton_eq_maximalIdeal {p : ℕ} [Fact p.Prime] {O : Type*}
+    [CommRing O] [IsDomain O] [ValuationRing O] [Fact ¬IsUnit (p : O)]
+    [IsAdicComplete (Ideal.span {(p : O)}) O] [TauCeti.Perfectoid.IsIntegralPerfectoid p O]
+    (hO : ∀ ⦃x d : O⦄, ¬IsUnit x → d ≠ 0 → ∃ n, d ∣ x ^ n) (hp : (p : O) ≠ 0) :
+    ∃ ϖ : PreTilt O p, ϖ ≠ 0 ∧ (Ideal.span {ϖ}).radical = maximalIdeal (PreTilt O p) := by
+  obtain ⟨t, ht⟩ :=
+    TauCeti.Perfectoid.IsIntegralPerfectoid.exists_associated_untilt_natCast (p := p) (A := O)
+  have ht0 : t ≠ 0 := untilt_ne_zero_iff.mp fun h0 ↦ hp (ht.eq_zero_iff.mp h0)
+  refine ⟨t, ht0, le_antisymm ((Ideal.IsPrime.radical_le_iff inferInstance).mpr ?_) fun a ha ↦ ?_⟩
+  · rw [Ideal.span_singleton_le_iff_mem]
+    exact fun htu ↦ (Fact.out : ¬IsUnit (p : O)) (ht.isUnit (htu.map untilt))
+  · obtain ⟨n, hn⟩ := exists_dvd_pow_of_not_isUnit hO ha ht0
+    exact ⟨n, Ideal.mem_span_singleton.mpr hn⟩
