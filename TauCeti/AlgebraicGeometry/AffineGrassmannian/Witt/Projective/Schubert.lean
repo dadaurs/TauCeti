@@ -50,11 +50,11 @@ The proof combines two results.
   bundle `L`, and in particular is the perfection of a projective scheme. The projective scheme `X`
   is not unique, but its perfection is, since it represents `Gr_{≤μ}`.
 * Theorem 8.8 gives an isomorphism of `ψ^* L` with `⨂ i, det (E i ⧸ E (i + 1))`, where
-  `W(A)ⁿ = E 0 ⊇ E 1 ⊇ ⋯` is the universal chain. This is the isomorphism `φ` below. In the paper
-  it determines `L`, because `ψ^*` is fully faithful on line bundles (Proposition 6.1 and
-  Remark 8.5); that is not part of the statement here. That the bundles `L` for different `μ` are
-  compatible is visible in the first of the two results above, where they are all restrictions of
-  one line bundle.
+  `W(A)ⁿ = E 0 ⊇ E 1 ⊇ ⋯` is the universal chain. This is the isomorphism `φ` below. It determines
+  `L` up to unique isomorphism, because `ψ^*` is fully faithful on line bundles (Proposition 6.1 and
+  Remark 8.5). This is `TauCeti.AffineGrassmannian.existsUnique_iso_of_isDemazureDetLineEquiv`.
+  That the bundles `L` for different `μ` are compatible is visible in the first of the two results
+  above, where they are all restrictions of one line bundle.
 * Proposition 8.6 says that `D_μ` is the perfection of a smooth projective scheme over `𝔽_p`. This
   is `TauCeti.AffineGrassmannian.exists_isProjectiveOver_wittDemazureResolution`.
 
@@ -236,7 +236,9 @@ pieces, over `A ≃ W(A) ⧸ p`. These isomorphisms `φ` commute with base chang
 `TauCeti.AffineGrassmannian.wittDemazureResolutionToSchubert` and of `e`.
 
 For the determinant line as a line bundle on `Gr_{≤μ}` itself see
-`TauCeti.AffineGrassmannian.exists_isProjectiveOver_perfection_iso_schubert`. -/
+`TauCeti.AffineGrassmannian.exists_isProjectiveOver_perfection_iso_schubert`. The pair `(L, φ)` is
+unique up to unique isomorphism, by
+`TauCeti.AffineGrassmannian.existsUnique_iso_of_isDemazureDetLineEquiv`. -/
 theorem exists_isProjectiveOver_schubertWittLatticeSubfunctor (p : ℕ) [Fact p.Prime] {n : ℕ}
     (μ : Fin n → ℕ) :
     ∃ (X : Scheme.{u}) (_ : X.Over (Spec (.of (Fp.{u} p)))) (_ : X.IsProjectiveOver (Fp.{u} p))
