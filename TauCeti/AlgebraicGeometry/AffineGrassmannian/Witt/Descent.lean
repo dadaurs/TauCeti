@@ -5,11 +5,14 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.Algebra.Category.Ring.PerfAlg
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Perfect
 public import TauCeti.AlgebraicGeometry.Sites.Perfect
+public import TauCeti.RingTheory.Perfect.Pi
 public import TauCeti.RingTheory.Perfect.TensorProduct
 public import TauCeti.RingTheory.WittVector.Units
 import Mathlib.Algebra.CharP.Algebra
+import TauCeti.Algebra.Category.Ring.Pushout.Perfect
 import TauCeti.Algebra.Module.ProjectiveLattice.Descent
 import TauCeti.Algebra.Module.ProjectiveLattice.Pi
 import TauCeti.RingTheory.RingHom.FaithfullyFlat
@@ -49,6 +52,9 @@ perfect affine schemes for which the ring map is injective.
   `W(Bₖ ⊗[R] Bₗ)` agree come from a unique lattice over `W(R)`.
 * `TauCeti.AffineGrassmannian.existsUnique_perfectWittLatticeFunctor_map_eq`: the same descent, for
   the values of the functor `TauCeti.AffineGrassmannian.perfectWittLatticeFunctor`.
+* `TauCeti.AffineGrassmannian.existsUnique_perfectWittLatticeFunctor_map_eq_of_pi`: for this functor
+  and any finite family `A → Bₖ`, flat or not, descent of lattices along `A → ∏ Bₖ` implies descent
+  along the family.
 * `TauCeti.AffineGrassmannian.isSheaf_perfectWittLatticeFunctor`: the functor is an fpqc sheaf.
 
 ## References
@@ -159,6 +165,45 @@ private theorem awayNatCastBaseChange_includeLeft_eq_includeRight
   rw [awayNatCastBaseChange_map_comp, awayNatCastBaseChange_map_comp] at hkl
   rw [awayNatCastBaseChange_map_comp, awayNatCastBaseChange_map_comp, e₁, e₂, hkl]
 
+/-- **Reduction of descent from a finite family to one algebra.** Let `R → Bₖ` be finitely many maps
+of perfect rings, where `R` has characteristic `p`, such that every lattice over `W(∏ Bₖ)` whose two
+pullbacks to `W((∏ Bₖ) ⊗[R] ∏ Bₖ)` agree comes from a unique lattice over `W(R)`. Then a family of
+lattices over the `W(Bₖ)` whose pullbacks to the `W(Bₖ ⊗[R] Bₗ)` agree comes from a unique lattice
+over `W(R)`. -/
+private theorem existsUnique_forall_awayNatCastBaseChange_map_eq_of_pi [CharP R p]
+    [PerfectRing R p] [∀ k, PerfectRing (B k) p]
+    (H : ∀ Λ : ProjectiveLattice (WittVector p (∀ k, B k))
+        (Localization.Away (p : WittVector p (∀ k, B k)))
+        (ι → Localization.Away (p : WittVector p (∀ k, B k))),
+      Λ.awayNatCastBaseChange
+          (WittVector.map (algebraMap (∀ k, B k) ((∀ k, B k) ⊗[R] ∀ k, B k))) =
+        Λ.awayNatCastBaseChange (WittVector.map
+          (Algebra.TensorProduct.includeRight (R := R) (A := ∀ k, B k)).toRingHom) →
+      ∃! Λ₀ : ProjectiveLattice (WittVector p R) (Localization.Away (p : WittVector p R))
+        (ι → Localization.Away (p : WittVector p R)),
+        Λ₀.awayNatCastBaseChange (WittVector.map (algebraMap R (∀ k, B k))) = Λ)
+    (Λ : ∀ k, ProjectiveLattice (WittVector p (B k)) (Localization.Away (p : WittVector p (B k)))
+      (ι → Localization.Away (p : WittVector p (B k))))
+    (h : ∀ k l, (Λ k).awayNatCastBaseChange (WittVector.map (algebraMap (B k) (B k ⊗[R] B l))) =
+      (Λ l).awayNatCastBaseChange (WittVector.map
+        (Algebra.TensorProduct.includeRight (R := R) (A := B k)).toRingHom)) :
+    ∃! Λ₀ : ProjectiveLattice (WittVector p R) (Localization.Away (p : WittVector p R))
+      (ι → Localization.Away (p : WittVector p R)),
+      ∀ k, Λ₀.awayNatCastBaseChange (WittVector.map (algebraMap R (B k))) = Λ k := by
+  obtain ⟨Λ', hΛ', hunique⟩ := ProjectiveLattice.existsUnique_forall_awayNatCastBaseChange_eq
+    (WittVector.bijective_pi_map (p := p) (f := Pi.evalRingHom B) Function.bijective_id) Λ
+  obtain ⟨Λ₀, hΛ₀, hunique₀⟩ := H Λ'
+    (awayNatCastBaseChange_includeLeft_eq_includeRight fun k l ↦ by rw [hΛ', hΛ', h])
+  have hcomp (M : ProjectiveLattice (WittVector p R) (Localization.Away (p : WittVector p R))
+      (ι → Localization.Away (p : WittVector p R))) (k : κ) :
+      M.awayNatCastBaseChange (WittVector.map (algebraMap R (B k))) =
+        (M.awayNatCastBaseChange (WittVector.map (algebraMap R (∀ k, B k)))).awayNatCastBaseChange
+          (WittVector.map (Pi.evalRingHom B k)) := by
+    rw [awayNatCastBaseChange_map_comp]
+    exact congrArg (fun f ↦ M.awayNatCastBaseChange (WittVector.map f)) (RingHom.ext fun _ ↦ rfl)
+  exact ⟨Λ₀, fun k ↦ by rw [hcomp, hΛ₀, hΛ'],
+    fun M hM ↦ hunique₀ _ (hunique _ fun k ↦ by rw [← hcomp, hM])⟩
+
 /-- **Descent of Witt vector lattices along a finite family.** Let `R → Bₖ` be finitely many maps of
 perfect rings with `R → ∏ Bₖ` faithfully flat, where `R` has characteristic `p`. A family of
 lattices over the `W(Bₖ)` whose base changes to the `W(Bₖ ⊗[R] Bₗ)` agree comes from a unique
@@ -172,24 +217,11 @@ theorem existsUnique_forall_awayNatCastBaseChange_map_eq [CharP R p] [PerfectRin
         (Algebra.TensorProduct.includeRight (R := R) (A := B k)).toRingHom)) :
     ∃! Λ₀ : ProjectiveLattice (WittVector p R) (Localization.Away (p : WittVector p R))
       (ι → Localization.Away (p : WittVector p R)),
-      ∀ k, Λ₀.awayNatCastBaseChange (WittVector.map (algebraMap R (B k))) = Λ k := by
+      ∀ k, Λ₀.awayNatCastBaseChange (WittVector.map (algebraMap R (B k))) = Λ k :=
   have : CharP (∀ k, B k) p :=
     charP_of_injective_algebraMap (FaithfulSMul.algebraMap_injective R (∀ k, B k)) p
-  have : PerfectRing (∀ k, B k) p :=
-    ⟨Function.Bijective.piMap fun k ↦ PerfectRing.bijective_frobenius⟩
-  obtain ⟨Λ', hΛ', hunique⟩ := ProjectiveLattice.existsUnique_forall_awayNatCastBaseChange_eq
-    (WittVector.bijective_pi_map (p := p) (f := Pi.evalRingHom B) Function.bijective_id) Λ
-  obtain ⟨Λ₀, hΛ₀, hunique₀⟩ := existsUnique_awayNatCastBaseChange_map_eq (R := R) Λ'
-    (awayNatCastBaseChange_includeLeft_eq_includeRight fun k l ↦ by rw [hΛ', hΛ', h])
-  have hcomp (M : ProjectiveLattice (WittVector p R) (Localization.Away (p : WittVector p R))
-      (ι → Localization.Away (p : WittVector p R))) (k : κ) :
-      M.awayNatCastBaseChange (WittVector.map (algebraMap R (B k))) =
-        (M.awayNatCastBaseChange (WittVector.map (algebraMap R (∀ k, B k)))).awayNatCastBaseChange
-          (WittVector.map (Pi.evalRingHom B k)) := by
-    rw [awayNatCastBaseChange_map_comp]
-    exact congrArg (fun f ↦ M.awayNatCastBaseChange (WittVector.map f)) (RingHom.ext fun _ ↦ rfl)
-  exact ⟨Λ₀, fun k ↦ by rw [hcomp, hΛ₀, hΛ'],
-    fun M hM ↦ hunique₀ _ (hunique _ fun k ↦ by rw [← hcomp, hM])⟩
+  existsUnique_forall_awayNatCastBaseChange_map_eq_of_pi
+    existsUnique_awayNatCastBaseChange_map_eq Λ h
 
 end Family
 
@@ -204,6 +236,41 @@ theorem perfectWittLatticeFunctor_map_injective {A B : (isPerfectFpAlgebra.{u} p
   exact ProjectiveLattice.awayNatCastBaseChange_injective (WittVector.map f.hom.hom)
     (fun _ ↦ (WittVector.natCast_dvd_map_iff hA0 hf).mp) h
 
+/-- **Reduction of descent for the functor of lattices to one algebra.** Let `f k : A ⟶ B k` be
+finitely many maps of perfect rings with `p = 0`, such that every lattice over `W(∏ B k)` whose two
+pullbacks to `W((∏ B k) ⊗[A] ∏ B k)` agree comes from a unique lattice over `W(A)`. Then a family of
+lattices `Λ k` over the `W(B k)` which agree after base change along any `g₁ : B k ⟶ C` and
+`g₂ : B l ⟶ C` with `f k ≫ g₁ = f l ≫ g₂` comes from a unique lattice over `W(A)`. The zero ring is
+excluded in the hypothesis. The algebra structures are those given by the maps `f k`. -/
+theorem existsUnique_perfectWittLatticeFunctor_map_eq_of_pi {κ : Type*} [_root_.Finite κ]
+    {A : PerfAlg.{u} p} {B : κ → PerfAlg.{u} p} (f : ∀ k, A ⟶ B k)
+    [∀ k, Algebra A.obj (B k).obj] (hf : ∀ k, algebraMap A.obj (B k).obj = (f k).hom.hom)
+    (H : ∀ [CharP A.obj p] (Λ : ProjectiveLattice (WittVector p (∀ k, (B k).obj))
+        (Localization.Away (p : WittVector p (∀ k, (B k).obj)))
+        (Fin n → Localization.Away (p : WittVector p (∀ k, (B k).obj)))),
+      Λ.awayNatCastBaseChange (WittVector.map
+          (algebraMap (∀ k, (B k).obj) ((∀ k, (B k).obj) ⊗[A.obj] ∀ k, (B k).obj))) =
+        Λ.awayNatCastBaseChange (WittVector.map
+          (Algebra.TensorProduct.includeRight (R := A.obj) (A := ∀ k, (B k).obj)).toRingHom) →
+      ∃! Λ₀ : ProjectiveLattice (WittVector p A.obj) (Localization.Away (p : WittVector p A.obj))
+        (Fin n → Localization.Away (p : WittVector p A.obj)),
+        Λ₀.awayNatCastBaseChange (WittVector.map (algebraMap A.obj (∀ k, (B k).obj))) = Λ)
+    (Λ : ∀ k, (perfectWittLatticeFunctor p n).obj (B k))
+    (h : ∀ k l (C : PerfAlg.{u} p) (g₁ : B k ⟶ C) (g₂ : B l ⟶ C),
+      f k ≫ g₁ = f l ≫ g₂ → (perfectWittLatticeFunctor p n).map g₁ (Λ k) =
+        (perfectWittLatticeFunctor p n).map g₂ (Λ l)) :
+    ∃! Λ₀, ∀ k, (perfectWittLatticeFunctor p n).map (f k) Λ₀ = Λ k := by
+  rcases subsingleton_or_nontrivial A.obj with hA | hA
+  · -- Over the zero ring there is exactly one lattice.
+    have (k : κ) : Subsingleton (B k).obj := (algebraMap A.obj (B k).obj).codomain_trivial
+    exact ⟨default, fun k ↦ Subsingleton.elim _ _, fun _ _ ↦ Subsingleton.elim _ _⟩
+  have : CharP A.obj p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr A.natCast_eq_zero
+  simp only [perfectWittLatticeFunctor_map_apply, ← hf] at h ⊢
+  refine existsUnique_forall_awayNatCastBaseChange_map_eq_of_pi (R := A.obj)
+    (B := fun k ↦ (B k).obj) H Λ fun k l ↦ ?_
+  exact h k l _ (PerfAlg.tensorInl A (B k) (B l)) (PerfAlg.tensorInr A (B k) (B l))
+    (PerfAlg.isPushout_tensorObj (hf k) (hf l)).w
+
 /-- **Descent of Witt vector lattices.** Let `f k : A ⟶ B k` be finitely many maps of perfect rings
 with `A → ∏ B k` faithfully flat. A family of lattices `Λ k` over the `W(B k)` which agree after
 base change along any `g₁ : B k ⟶ C` and `g₂ : B l ⟶ C` with `f k ≫ g₁ = f l ≫ g₂` comes from a
@@ -217,27 +284,12 @@ theorem existsUnique_perfectWittLatticeFunctor_map_eq {κ : Type*} [_root_.Finit
       f k ≫ g₁ = f l ≫ g₂ → (perfectWittLatticeFunctor p n).map g₁ (Λ k) =
         (perfectWittLatticeFunctor p n).map g₂ (Λ l)) :
     ∃! Λ₀, ∀ k, (perfectWittLatticeFunctor p n).map (f k) Λ₀ = Λ k := by
-  classical
   let := fun k ↦ (f k).hom.hom.toAlgebra
-  obtain ⟨hAp, hA0⟩ := isPerfectFpAlgebra_iff.mp A.property
-  rcases subsingleton_or_nontrivial A.obj with hA | hA
-  · -- Over the zero ring there is exactly one lattice.
-    have (k : κ) : Subsingleton (B k).obj := (algebraMap A.obj (B k).obj).codomain_trivial
-    exact ⟨default, fun k ↦ Subsingleton.elim _ _, fun _ _ ↦ Subsingleton.elim _ _⟩
   have : Module.FaithfullyFlat A.obj (∀ k, (B k).obj) := (faithfullyFlat_pi_iff_module _).mp hf
-  have : CharP A.obj p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr hA0
-  have (k : κ) : PerfectRing (B k).obj p := (isPerfectFpAlgebra_iff.mp (B k).property).1
-  -- The rings `B k ⊗[A] B l` are perfect, so the hypothesis applies to them.
-  let C (k l : κ) : (isPerfectFpAlgebra.{u} p).FullSubcategory :=
-    ⟨.of ((B k).obj ⊗[A.obj] (B l).obj),
-      isPerfectFpAlgebra.tensorProduct A.property (B k).property (B l).property⟩
-  simp only [perfectWittLatticeFunctor_map_apply] at h ⊢
-  refine existsUnique_forall_awayNatCastBaseChange_map_eq (R := A.obj) (B := fun k ↦ (B k).obj) Λ
-    fun k l ↦ ?_
-  refine h k l (C k l) (ObjectProperty.homMk (CommRingCat.ofHom (algebraMap _ _)))
-    (ObjectProperty.homMk (CommRingCat.ofHom Algebra.TensorProduct.includeRight.toRingHom)) ?_
-  ext a
-  exact (Algebra.TensorProduct.includeRight.commutes a).symm
+  refine existsUnique_perfectWittLatticeFunctor_map_eq_of_pi f (fun _ ↦ rfl) (fun Λ' h' ↦ ?_) Λ h
+  have : CharP (∀ k, (B k).obj) p := charP_of_injective_algebraMap
+    (FaithfulSMul.algebraMap_injective A.obj (∀ k, (B k).obj)) p
+  exact existsUnique_awayNatCastBaseChange_map_eq Λ' h'
 
 variable (p n) in
 /-- **The Witt vector affine Grassmannian of `GL_n` is an fpqc sheaf**: the functor of finite
