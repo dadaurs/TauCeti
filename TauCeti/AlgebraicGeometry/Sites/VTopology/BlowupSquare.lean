@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
 public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.Square.Basic
+import TauCeti.AlgebraicGeometry.Morphisms.Separated
 
 /-!
 # Abstract blowup squares and the v-topology
@@ -34,9 +35,9 @@ The second covering is the hypothesis under which descent data for `{f, i}`, for
 
 ## Main results
 
-* `AlgebraicGeometry.IsAbstractBlowupSquare.ofArrows_pairArrows_mem_vTopology`: the pair
+* `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.ofArrows_pairArrows_mem_vTopology`: the pair
   `{f, i}` of an abstract blowup square is a v-covering.
-* `AlgebraicGeometry.IsAbstractBlowupSquare.eqOrFactorsThru_mem_vTopology`: the covering of
+* `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.eqOrFactorsThru_mem_vTopology`: the covering of
   `X ×_Y X`.
 
 ## References
@@ -49,9 +50,9 @@ public section
 
 universe u
 
-open CategoryTheory Limits
+open CategoryTheory Limits AlgebraicGeometry
 
-namespace AlgebraicGeometry
+namespace TauCeti.AlgebraicGeometry
 
 open QCQSCharPScheme
 
@@ -79,9 +80,14 @@ theorem eqOrFactorsThru_mem_vTopology (h : IsAbstractBlowupSquare e.hom q.hom f.
   have hW := (IsPullback.of_hasPullback (p₁ ≫ f) i).map (Scheme.isQCQSCharP p).ι
   have hδ : (hP.lift (𝟙 X) (𝟙 X) rfl).hom ≫ p₁.hom = 𝟙 X.obj :=
     congrArg InducedCategory.Hom.hom (hP.lift_fst _ _ _)
+  -- both are closed immersions, the first one because `p₁` is separated
+  have := h.isProper
+  have : IsSeparated p₁.hom :=
+    MorphismProperty.of_isPullback hP'.flip (inferInstanceAs (IsSeparated f.hom))
   have : IsClosedImmersion (hP.lift (𝟙 X) (𝟙 X) rfl).hom :=
-    h.isClosedImmersion_of_comp_eq_id hP' hδ
-  have : IsClosedImmersion (pullback.fst (p₁ ≫ f) i).hom := h.isClosedImmersion_of_isPullback hW
+    Scheme.Hom.isClosedImmersion_of_comp_eq_id _ hδ
+  have : IsClosedImmersion (pullback.fst (p₁ ≫ f) i).hom :=
+    MorphismProperty.of_isPullback hW.flip h.isClosedImmersion
   exact Sieve.eqOrFactorsThru_mem_of_ofArrows_mem (hP.lift (𝟙 X) (𝟙 X) rfl)
     (by rw [hP.lift_fst, hP.lift_snd]) (pullback.fst (p₁ ≫ f) i) (pullback.snd (p₁ ≫ f) i)
     pullback.condition.symm (ofArrows_pairArrows_mem_vTopology_of_universallyClosed _ _
@@ -89,4 +95,4 @@ theorem eqOrFactorsThru_mem_vTopology (h : IsAbstractBlowupSquare e.hom q.hom f.
 
 end IsAbstractBlowupSquare
 
-end AlgebraicGeometry
+end TauCeti.AlgebraicGeometry

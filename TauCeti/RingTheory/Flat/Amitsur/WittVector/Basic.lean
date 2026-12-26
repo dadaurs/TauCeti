@@ -13,7 +13,6 @@ public import TauCeti.RingTheory.RingHom.VCover
 
 import TauCeti.Algebra.Category.CommAlgCat.CosimplicialObject.WittVector.Exact
 import TauCeti.RingTheory.Flat.Amitsur.FrobeniusExact
-import TauCeti.RingTheory.Perfect.VCoverDescent
 import TauCeti.RingTheory.PiTensorProduct.Equiv
 import TauCeti.RingTheory.RingHom.VCover.Equalizer
 
@@ -138,10 +137,10 @@ private theorem injective_algebraMap_tensorPower_one [IsReduced A]
   fun a b hab ↦ h.injective <| by
     simpa using congrArg (PiTensorProduct.subsingletonAlgEquiv (R := A) 0 fun _ : Fin 1 ↦ B) hab
 
-/-- For a v-cover `A →+* B` with `A` perfect, `p = 0` in `A` and `B` reduced, the complex of the
-tensor powers of `B` over `A` is exact in degree zero. -/
+/-- For a v-cover `A →+* B` with `A` perfect and `B` reduced, the complex of the tensor powers of
+`B` over `A` is exact in degree zero. -/
 private theorem exact_algebraMap_tensorPowerDifferential [PerfectRing A p] [IsReduced B]
-    (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) :
+    (h : (algebraMap A B).IsVCover) :
     Function.Exact (algebraMap A (⨂[A] _ : Fin 1, B)) (tensorPowerDifferential (R := A) B 0) := by
   intro z
   obtain ⟨b, rfl⟩ :=
@@ -159,8 +158,8 @@ private theorem exact_algebraMap_tensorPowerDifferential [PerfectRing A p] [IsRe
       simpa [-PiTensorProduct.singleAlgHom_apply, ← sub_eq_add_neg, sub_eq_zero] using hz
     have hb' := congrArg (PiTensorProduct.productMap (S := B ⊗[A] B)
       ![Algebra.TensorProduct.includeLeft, Algebra.TensorProduct.includeRight]) hb
-    obtain ⟨a, rfl⟩ := h.exists_algebraMap_eq_of_tmul_one_eq_one_tmul p hA (b := b) (by
-      simpa [-PiTensorProduct.singleAlgHom_apply] using hb'.symm)
+    obtain ⟨a, rfl⟩ := (h.isEffective_of_perfectRing p (Fact.out : p.Prime).ne_one b).1 (by
+      simpa [-PiTensorProduct.singleAlgHom_apply, sub_eq_zero] using hb'.symm)
     exact ⟨a, (AlgHom.commutes _ a).symm⟩
   · rw [← ha, ← cofaceDifferential_cosimplicialAlgebra (.of A B)]
     exact CommAlgCat.cofaceDifferential_zero_algebraMap _ a
@@ -181,12 +180,11 @@ theorem injective_mk_one_truncatedWittComplex_of_isVCover [IsReduced A]
       TruncatedWittVector.map_injective m _ (injective_algebraMap_tensorPower_one h)
   exact Module.Flat.tensorProduct_mk_injective _ _ _
 
-/-- Let `A` be a perfect ring in which `p = 0`, `A →+* B` a v-cover with `B` reduced, and `M` a flat
-`W_m(A)`-module. Then the image of the augmentation `x ↦ 1 ⊗ x : M → W_m(B) ⊗ M` is the kernel of
-the differential of degree zero of the Amitsur complex for `W_m`. Here `B` is written as its first
-tensor power. -/
+/-- Let `A` be a perfect ring, `A →+* B` a v-cover with `B` reduced, and `M` a flat `W_m(A)`-module.
+Then the image of the augmentation `x ↦ 1 ⊗ x : M → W_m(B) ⊗ M` is the kernel of the differential of
+degree zero of the Amitsur complex for `W_m`. Here `B` is written as its first tensor power. -/
 theorem exact_mk_one_truncatedWittComplex_of_isVCover [PerfectRing A p] [IsReduced B]
-    (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) (m : ℕ)
+    (h : (algebraMap A B).IsVCover) (m : ℕ)
     (M : ModuleCat.{v} (TruncatedWittVector p m A)) [Module.Flat (TruncatedWittVector p m A) M] :
     Function.Exact (TensorProduct.mk (TruncatedWittVector p m A)
       ((CommAlgCat.truncatedWittVector p m A).obj (.of A (⨂[A] _ : Fin 1, B))) M 1)
@@ -195,7 +193,7 @@ theorem exact_mk_one_truncatedWittComplex_of_isVCover [PerfectRing A p] [IsReduc
     CommAlgCat.exact_algebraMap_cofaceDifferential_truncatedWittVector m
       (X := (cosimplicialAlgebra A).obj (.of A B)) <| by
       rw [cofaceDifferential_cosimplicialAlgebra]
-      exact exact_algebraMap_tensorPowerDifferential h hA
+      exact exact_algebraMap_tensorPowerDifferential (p := p) h
 
 /-- **Exactness of the Amitsur complex of a v-cover for `W_m`.** Let `A →+* B` be a v-cover of
 perfect rings in which `p = 0`, and `M` a flat `W_m(A)`-module, for instance a finite projective
@@ -228,12 +226,11 @@ theorem injective_mk_one_wittComplex_of_isVCover [IsReduced A]
       WittVector.map_injective _ (injective_algebraMap_tensorPower_one h)
   exact Module.Flat.tensorProduct_mk_injective _ _ _
 
-/-- Let `A` be a perfect ring in which `p = 0`, `A →+* B` a v-cover with `B` reduced, and `M` a flat
-`W(A)`-module. Then the image of the augmentation `x ↦ 1 ⊗ x : M → W(B) ⊗ M` is the kernel of the
-differential of degree zero of the Amitsur complex for `W`. Here `B` is written as its first tensor
-power. -/
+/-- Let `A` be a perfect ring, `A →+* B` a v-cover with `B` reduced, and `M` a flat `W(A)`-module.
+Then the image of the augmentation `x ↦ 1 ⊗ x : M → W(B) ⊗ M` is the kernel of the differential of
+degree zero of the Amitsur complex for `W`. Here `B` is written as its first tensor power. -/
 theorem exact_mk_one_wittComplex_of_isVCover [PerfectRing A p] [IsReduced B]
-    (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) (M : ModuleCat.{v} (WittVector p A))
+    (h : (algebraMap A B).IsVCover) (M : ModuleCat.{v} (WittVector p A))
     [Module.Flat (WittVector p A) M] :
     Function.Exact (TensorProduct.mk (WittVector p A)
       ((CommAlgCat.wittVector p A).obj (.of A (⨂[A] _ : Fin 1, B))) M 1)
@@ -242,7 +239,7 @@ theorem exact_mk_one_wittComplex_of_isVCover [PerfectRing A p] [IsReduced B]
     CommAlgCat.exact_algebraMap_cofaceDifferential_wittVector
       (X := (cosimplicialAlgebra A).obj (.of A B)) <| by
       rw [cofaceDifferential_cosimplicialAlgebra]
-      exact exact_algebraMap_tensorPowerDifferential h hA
+      exact exact_algebraMap_tensorPowerDifferential (p := p) h
 
 /-- **Exactness of the Amitsur complex of a v-cover for `W`.** Let `A →+* B` be a v-cover of perfect
 rings in which `p = 0`, and `M` a flat `W(A)`-module, for instance a finite projective one. Then the

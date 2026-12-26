@@ -5,9 +5,10 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalHomeomorphism
+public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.FinitePresentation.Basic
 public import TauCeti.RingTheory.Perfect.FinitePresentation
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.AffineSections
 import TauCeti.AlgebraicGeometry.Scheme.Opens
 import TauCeti.CategoryTheory.Limits.Shapes.Pullback.Mono
 
@@ -165,12 +166,10 @@ theorem exists_appLE_of_model (hX : (p : Γ(X, ⊤)) = 0) {V X₀ : Scheme.{u}}
     ∃ (U : Y.affineOpens) (W : X.affineOpens) (_ : j v ∈ W.val)
       (e : W.val ≤ f ⁻¹ᵁ U.val), (f.appLE U W e).hom.PerfectlyFinitePresentation p := by
   obtain ⟨U, W, hU, hW, hxW, hle⟩ := f₀.exists_isAffineOpen_le_preimage (π v)
-  have := hW.isUniversalHomeomorphism_specMap_app π
   have : IsPRadical (π.app W).hom p :=
-    CommRingCat.isPRadical_of_isUniversalHomeomorphism _
-      (Scheme.natCast_app_eq_zero (Scheme.natCast_eq_zero_of_hom j hX) _)
+    hW.isPRadical_app π (Scheme.natCast_eq_zero_of_hom j hX)
   let i := j.appIso (π ⁻¹ᵁ W)
-  have : IsPRadical i.inv.hom p := .of_ringEquiv i.symm.commRingCatIsoToRingEquiv
+  have : IsPRadical i.inv.hom p := .of_bijective i.symm.commRingCatIsoToRingEquiv.bijective
   have hj : π ⁻¹ᵁ W ≤ j ⁻¹ᵁ (f ⁻¹ᵁ U) := by
     rw [← Scheme.Hom.comp_preimage, ← h, Scheme.Hom.comp_preimage]
     exact Scheme.Hom.preimage_mono π hle

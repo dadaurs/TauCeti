@@ -132,7 +132,7 @@ theorem IsCartesian.existsUnique_restrict_eq (hM : M.IsCartesian) (x : F.obj A)
     ∃! t : M.value x, ∀ k, M.restrict (f k) rfl t = s k := by
   let (k : κ) : Algebra A.obj (B k).obj := (f k).hom.hom.toAlgebra
   choose e he using fun k ↦ hM.exists_addEquiv (f k) (rfl : F.map (f k) x = _) rfl
-  have h := hf.existsUnique_forall_tmul_one_eq p A.natCast_eq_zero (P := M.value x)
+  have h := hf.existsUnique_forall_tmul_one_eq p (P := M.value x)
     (fun k ↦ (e k).symm (s k)) ?_
   · refine (existsUnique_congr fun t ↦ forall_congr' fun k ↦ ?_).mp h
     rw [(e k).eq_symm_apply, he]

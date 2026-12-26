@@ -29,7 +29,7 @@ such as the Witt vectors.
 
 ## Main definitions
 
-* `CommAlgCat.tensorModule R`: the functor `(M, S) ↦ S ⊗[R] M` to `R`-modules.
+* `CommAlgCat.tensorModuleFunctor R`: the functor `(M, S) ↦ S ⊗[R] M` to `R`-modules.
 * `CommAlgCat.cofaceDifferential X n`: the alternating sum of the cofaces `X n → X (n + 1)`.
 * `CommAlgCat.tensorComplex R`: the functor `(X, M) ↦ (X n ⊗[R] M)ₙ` to cochain complexes.
 
@@ -56,7 +56,7 @@ variable (R) in
 /-- The functor sending an `R`-module `M` and a commutative `R`-algebra `S` to the `R`-module
 `S ⊗[R] M`. -/
 @[expose, simps]
-noncomputable def tensorModule :
+noncomputable def tensorModuleFunctor :
     ModuleCat.{v} R ⥤ CommAlgCat.{w} R ⥤ ModuleCat.{max v w} R where
   obj M :=
     { obj S := .of R (S ⊗[R] M)
@@ -100,7 +100,7 @@ noncomputable def tensorComplex : CosimplicialObject (CommAlgCat.{w} R) ⥤
     ModuleCat.{v} R ⥤ CochainComplex (ModuleCat.{max v w} R) ℕ :=
   Functor.whiskeringLeft _ _ _ ⋙
     (Functor.whiskeringRight _ _ _).obj (alternatingCofaceMapComplex _) ⋙
-      (Functor.whiskeringLeft _ _ _).obj (tensorModule R)
+      (Functor.whiskeringLeft _ _ _).obj (tensorModuleFunctor R)
 
 /-- A morphism `α` of cosimplicial algebras acts on the complexes with coefficients in `M` by
 `α n ⊗ M` in degree `n`. -/

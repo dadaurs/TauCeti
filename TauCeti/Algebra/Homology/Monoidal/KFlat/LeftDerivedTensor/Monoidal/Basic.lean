@@ -47,6 +47,7 @@ of `DerivedCategory C` are monoidal or braided if their restrictions to the K-fl
   `CochainComplex.KFlat.ι_comp_Q_μ`.
 * `DerivedCategory.leftUnitor_eq`, `DerivedCategory.rightUnitor_eq`: the unitors are
   `TauCeti.derivedTensorLeftUnitor` and `TauCeti.derivedTensorRightUnitor`.
+* `DerivedCategory.curriedBraidingNatIso_eq`: the braiding is `TauCeti.derivedTensorBraiding`.
 
 ## References
 
@@ -320,6 +321,17 @@ instance instLaxBraidedQ : (Q (C := C)).LaxBraided where
       BraidedCategory.braiding_naturality, Q.map_comp, reassoc_of% μ_Q_comp_braiding_of_isKFlat,
       BraidedCategory.braiding_naturality_assoc, LaxMonoidal.μ_natural]
 
+variable (C) in
+/-- The braiding of the derived category is the one of the derived tensor product. -/
+theorem curriedBraidingNatIso_eq :
+    BraidedCategory.curriedBraidingNatIso (DerivedCategory C) = derivedTensorBraiding C := by
+  ext1
+  refine Localization.natTrans₂_ext (KFlat.ι C ⋙ Q) (KFlat.ι C ⋙ Q) (KFlat.quasiIso C)
+    (KFlat.quasiIso C) fun K L ↦ ?_
+  rw [← cancel_mono (LaxMonoidal.μ Q L.obj K.obj)]
+  exact (LaxBraided.braided K.obj L.obj).symm.trans
+    (derivedTensorBraiding_hom_app_app_comp_counit K.obj L.obj).symm
+
 /-- The tensor product of the derived category is additive in each variable. -/
 instance : MonoidalPreadditive (DerivedCategory C) where
   whiskerLeft_zero := ((derivedTensor C).obj _).map_zero _ _
@@ -341,5 +353,5 @@ end Braided
 /-- If `C` is symmetric, then so is its derived category. -/
 instance DerivedCategory.instSymmetricCategory [SymmetricCategory C] :
     SymmetricCategory (DerivedCategory C) :=
-  have := Localization.essSurj (CochainComplex.KFlat.ι C ⋙ Q) (CochainComplex.KFlat.quasiIso C)
-  .ofEssSurj (CochainComplex.KFlat.ι C ⋙ Q)
+  Localization.Monoidal.symmetricCategoryOfIsLocalization (CochainComplex.KFlat.ι C ⋙ Q)
+    (CochainComplex.KFlat.quasiIso C)

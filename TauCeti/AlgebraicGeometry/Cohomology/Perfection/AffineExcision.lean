@@ -44,15 +44,15 @@ this cover. So it is excision for the cohomology of the structure sheaf over `V�
 [BS17, Lemma 4.6 (i)]. No finiteness condition on `Y` is needed.
 
 Before perfection the subcomplex of the functions which vanish on `Z` and on `E` is exact up to
-Frobenius, by `AlgebraicGeometry.IsAbstractBlowupSquare.exists_cechAlgComplex_d_eq_pow`. The
+Frobenius, by `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.exists_cechAlgComplex_d_eq_pow`. The
 pullback of functions to the perfection is `p`-radical over affine opens, and a function vanishes on
 `Z^perf` or on `E^perf` if and only if some power of it vanishes on `Z` or on `E`. So the statement
 follows by extracting `p`-power roots (`TauCeti.AlgComplex.exists_mem_d_eq`).
 
 ## Main results
 
-* `AlgebraicGeometry.IsAbstractBlowupSquare.exists_perfection_cechAlgComplex_d_eq`: exactness of the
-  functions vanishing on `Z^perf` and on `E^perf` in the augmented Čech complex.
+* `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.exists_perfection_cechAlgComplex_d_eq`:
+  exactness of the functions vanishing on `Z^perf` and on `E^perf` in the augmented Čech complex.
 
 ## References
 
@@ -64,11 +64,11 @@ public section
 
 noncomputable section
 
-open CategoryTheory TauCeti TauCeti.Topology
+open CategoryTheory TauCeti TauCeti.Topology AlgebraicGeometry
 
 universe u
 
-namespace AlgebraicGeometry
+namespace TauCeti.AlgebraicGeometry
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -168,4 +168,4 @@ theorem exists_perfection_cechAlgComplex_d_eq (h : IsAbstractBlowupSquare e q f 
 
 end IsAbstractBlowupSquare
 
-end AlgebraicGeometry
+end TauCeti.AlgebraicGeometry

@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import TauCeti.AlgebraicGeometry.Morphisms.PerfectlyFinitelyPresented.Basic
 import TauCeti.AlgebraicGeometry.Cover.GlueMorphisms
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.Limit
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalProperty
 
 /-!
 # Perfectly finitely presented morphisms and cofiltered limits

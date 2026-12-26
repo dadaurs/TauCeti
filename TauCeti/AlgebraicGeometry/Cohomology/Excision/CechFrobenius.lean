@@ -47,7 +47,7 @@ fibre product of `Spec V` and an open of `X` over `Y`, which lies over the compl
 
 ## Main results
 
-* `AlgebraicGeometry.IsAbstractBlowupSquare.exists_cechAlgComplex_d_eq_pow`: exactness up to
+* `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.exists_cechAlgComplex_d_eq_pow`: exactness up to
   Frobenius of the ideal of `Z` in the augmented Čech complex.
 
 ## References
@@ -60,11 +60,11 @@ public section
 
 noncomputable section
 
-open CategoryTheory TauCeti TauCeti.Topology TensorProduct
+open CategoryTheory TauCeti TauCeti.Topology TensorProduct AlgebraicGeometry
 
 universe u
 
-namespace AlgebraicGeometry.IsAbstractBlowupSquare
+namespace TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare
 
 variable {E X Z Y : Scheme.{u}} {e : E ⟶ X} {q : E ⟶ Z} {f : X ⟶ Y} {i : Z ⟶ Y} {V₀ : Y.Opens}
   (hV₀ : IsAffineOpen V₀) {ι : Type u} (U : ι → X.Opens) (hU : ∀ j, U j ≤ f ⁻¹ᵁ V₀) {V : Type u}
@@ -366,4 +366,4 @@ theorem exists_cechAlgComplex_d_eq_pow (h : IsAbstractBlowupSquare e q f i) {p :
     comparison_surjective hV₀ U hU hs hUa, hc,
     fun n x hx hx₀ ↦ isNilpotent_of_comparison_eq_zero hV₀ U hU hs h hUa n hx hx₀⟩
 
-end AlgebraicGeometry.IsAbstractBlowupSquare
+end TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare

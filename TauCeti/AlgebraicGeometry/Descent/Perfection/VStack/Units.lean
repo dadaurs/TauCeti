@@ -14,7 +14,8 @@ import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Invertible
 import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Perfect
 import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PullHom
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic
-import TauCeti.RingTheory.Perfect.VCoverDescent
+import TauCeti.RingTheory.Perfect.Basic
+import TauCeti.RingTheory.RingHom.VCover.Equalizer
 
 /-!
 # Global functions and units on perfect schemes satisfy v-descent
@@ -84,11 +85,11 @@ private theorem exists_isAffine_isPerfect_isVSurjective (p : ℕ) [Fact p.Prime]
   have : IsZariskiLocalAtSource @Flat.{u} := HasRingHomProperty.instIsZariskiLocalAtSource
   have : MorphismProperty.ContainsIdentities @Flat.{u} :=
     MorphismProperty.IsMultiplicative.toContainsIdentities
-  obtain ⟨W, q, _, hq, _⟩ := X.exists_hom_isAffine_of_isZariskiLocalAtSource @Flat
+  obtain ⟨W, q, _, _, _⟩ := X.exists_hom_isAffine_of_isZariskiLocalAtSource @Flat
   have hW : (p : Γ(W, ⊤)) = 0 := Scheme.natCast_eq_zero_of_hom q hX
-  have h₁ : IsVSurjective fun _ : Unit ↦ q := .of_flat (fun _ ↦ hq) fun x ↦ ⟨(), q.surjective x⟩
+  have h₁ : IsVSurjective fun _ : Unit ↦ q := .of_flat fun x ↦ ⟨(), q.surjective x⟩
   have h₂ : IsVSurjective fun _ : Unit ↦ W.fromPerfection p hW :=
-    .of_universallyClosed (fun _ ↦ inferInstance) fun x ↦ ⟨(), (W.fromPerfection p hW).surjective x⟩
+    .of_universallyClosed fun x ↦ ⟨(), (W.fromPerfection p hW).surjective x⟩
   exact ⟨W.perfection p hW, W.fromPerfection p hW ≫ q,
     isAffine_of_isAffineHom (W.fromPerfection p hW), inferInstance,
     (h₁.comp fun _ ↦ h₂).of_refinement fun _ ↦ ⟨(), 𝟙 _, Category.id_comp _⟩⟩
@@ -134,7 +135,7 @@ theorem existsUnique_appTop_eq_of_isPerfect (hf : IsVSurjective f) (r : ∀ i, �
   choose Z g hZ hZp hg using fun i ↦ exists_isAffine_isPerfect_isVSurjective p (X i)
     (Scheme.natCast_eq_zero_of_hom (f i) Scheme.IsPerfect.natCast_eq_zero)
   have hgf : IsVSurjective fun i ↦ g i ≫ f i :=
-    (hf.comp hg).reindex (e := fun i ↦ ⟨i, ()⟩) fun ⟨i, _⟩ ↦ ⟨i, rfl⟩
+    (hf.comp hg).of_refinement fun ⟨i, _⟩ ↦ ⟨i, 𝟙 _, Category.id_comp _⟩
   have key := hgf.existsUnique_appTop_eq_of_forall_isPerfect p (fun i ↦ (g i).appTop (r i))
     fun i j ↦ by
       have h := congr((pullback.map (g i ≫ f i) (g j ≫ f j) (f i) (f j) (g i) (g j) (𝟙 Y)
@@ -171,16 +172,17 @@ end AlgebraicGeometry.IsVSurjective
 
 open AlgebraicGeometry Scheme.Modules TensorProduct in
 /-- **Descent of automorphisms of invertible sheaves along v-covers of perfect rings.** Let `A` be a
-perfect ring in which `p = 0`, `A →+* B` a v-cover with `B` reduced, and `M` an invertible sheaf on
-`Spec A`, for instance the structure sheaf. The automorphism of the pullback of `M` to `Spec B`
-given by a unit `u` of `B` is the pullback of an automorphism of `M`, which is then unique, if and
-only if `u ⊗ 1 = 1 ⊗ u` in `B ⊗[A] B`. -/
+perfect ring, `A →+* B` a v-cover with `B` reduced, and `M` an invertible sheaf on `Spec A`, for
+instance the structure sheaf. The automorphism of the pullback of `M` to `Spec B` given by a unit
+`u` of `B` is the pullback of an automorphism of `M`, which is then unique, if and only if
+`u ⊗ 1 = 1 ⊗ u` in `B ⊗[A] B`. -/
 theorem RingHom.IsVCover.existsUnique_mapAut_pullback_eq_iff {A B : Type u} [CommRing A]
     [CommRing B] [Algebra A B] (p : ℕ) [Fact p.Prime] [PerfectRing A p] [IsReduced B]
-    (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) (M : (Spec (.of A)).Modules)
+    (h : (algebraMap A B).IsVCover) (M : (Spec (.of A)).Modules)
     [SheafOfModules.isInvertible (Spec (.of A)) M] (u : Bˣ) :
     (∃! a : Aut M,
       (Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom (algebraMap A B)))).mapAut M a =
         unitsMulEquivAut (R := .of B) _ u) ↔ (u : B) ⊗ₜ[A] (1 : B) = 1 ⊗ₜ (u : B) :=
-  (h.isEffective_of_perfectRing p hA).existsUnique_mapAut_pullback_eq_iff
-    (h.injective_algebraMap_of_perfectRing p) M u
+  have := TauCeti.isReduced_of_perfectRing A p
+  (h.isEffective_of_perfectRing p (Fact.out : p.Prime).ne_one).existsUnique_mapAut_pullback_eq_iff
+    h.injective M u

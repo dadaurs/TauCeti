@@ -10,8 +10,8 @@ public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.Pair
 import Mathlib.CategoryTheory.Sites.Descent.Precoverage
+import TauCeti.AlgebraicGeometry.Blowup.Modification
 import TauCeti.AlgebraicGeometry.Blowup.VCoverRefinement
-import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
 import TauCeti.CategoryTheory.Sites.Descent.IsStack
 import TauCeti.RingTheory.Noetherian.QuotientInduction
 import TauCeti.RingTheory.RingHom.Quotient
@@ -228,14 +228,15 @@ private theorem hasFiniteTypeVDescent_of_isDomain {R : Type u} [CommRing R] [IsD
   refine isStackFor_singleton_specMap_of_pairArrows I (ih I hI) hR hI' b (fun y ↦ ?_)
     (hblowup R I hR hI' hY hI) φ hB hφ hft ?_
   · -- a point outside the image of the blowup lies in the support of the ideal sheaf of `I`
-    refine (𝓘.isAbstractBlowupSquare_blowup.mem_range_or_mem_range y).imp id fun hy r hr ↦ ?_
+    refine (𝓘.isAbstractBlowupSquare_blowupToBase.mem_range_or_mem_range y).imp id fun hy r hr ↦ ?_
     rw [range_subschemeι, h𝓘, coe_support_ofIdealTop, Spec_zeroLocus] at hy
     simpa using (PrimeSpectrum.mem_zeroLocus _ _).1 hy (Ideal.mem_map_of_mem _ hr)
   · -- the fppf covering of the blowup refines the base change of `Spec B ⟶ Spec R`
     let w' (k : Fin n) : (⟨W k, hWp k⟩ : QCQSCharPScheme.{u} p) ⟶ ⟨_, hY⟩ :=
       ObjectProperty.homMk (w k)
+    have (k : Fin n) : Flat (w' k).hom := hwf k
     refine (hflat w' hwf hwp hws).of_le F (J := vTopology p)
-      (Precoverage.generate_mem_toGrothendieck (ofArrows_mem_vPrecoverage_of_flat hwf hws)) ?_
+      (Precoverage.generate_mem_toGrothendieck (ofArrows_mem_vPrecoverage_of_flat hws)) ?_
     rintro _ _ ⟨k⟩
     rw [RingHom.algebraMap_toAlgebra, CommRingCat.ofHom_hom] at hq
     exact ⟨_, (ObjectProperty.homMk (q k) : (⟨W k, hWp k⟩ : QCQSCharPScheme.{u} p) ⟶ spec B hB),

@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.PerfectlyFinitelyPresented.Sta
 import TauCeti.AlgebraicGeometry.Limits.BaseChange
 import TauCeti.AlgebraicGeometry.Limits.Descent
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.Limit
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalProperty
 
 /-!
 # Descent of perfectly finitely presented schemes to a stage of a limit

@@ -5,124 +5,71 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
 public import Mathlib.RingTheory.Valuation.ValuationSubring
 public import TauCeti.RingTheory.RingHom.VCover
 
 import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
+import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
 import Mathlib.RingTheory.Valuation.LocalSubring
 import TauCeti.RingTheory.IntegralClosure.Quotient
-import TauCeti.RingTheory.Spectrum.Prime.TensorProduct
-import TauCeti.RingTheory.Spectrum.Prime.Topology
+import TauCeti.RingTheory.Perfect.Basic
+import TauCeti.RingTheory.TensorProduct.IncludeLeftSubRight
 import TauCeti.RingTheory.TensorProduct.Maps
 import TauCeti.RingTheory.Valuation.ValuationSubring
 
 /-!
-# The equalizer of a v-cover
+# Descent of functions along a v-cover
 
-Let `A →+* B` be a v-cover of rings and let `E` be the equalizer of the two coprojections
-`B ⇉ B ⊗[A] B`: the `A`-subalgebra of all `e` with `e ⊗ 1 = 1 ⊗ e`. Then `A →+* E` is integral,
-surjective on prime spectra, and two ring homomorphisms from `E` to a field that agree on `A` are
-equal. So `Spec E → Spec A` is a universal homeomorphism. There is no hypothesis on the
-characteristic, and all three statements hold for every subalgebra of `B` contained in `E`.
+Let `A →+* B` be a v-cover of rings. This file determines when the sequence `A → B ⇉ B ⊗[A] B` is
+exact, that is, when every equalized element of `B`, an element `e` with `e ⊗ 1 = 1 ⊗ e`, comes from
+`A`. In Mathlib's terminology this is `Algebra.IsEffective A B`. No flatness is assumed, and
+exactness can fail even for an integral extension of domains. It holds exactly when every equalized
+element whose square and cube come from `A` comes itself from `A`, a form of seminormality of `A` in
+`B`. This is always the case if `A` is perfect for a prime `p` and `B` is reduced. Such an `A` is
+itself reduced, so `A → B` is also injective by `RingHom.IsVCover.injective`, and `A` is the
+equalizer of `B ⇉ B ⊗[A] B`. This is the algebra behind the fact that the v-topology on perfect
+schemes is subcanonical.
 
-The argument rests on one observation: two ring homomorphisms out of `B` that agree on `A` agree
-on `E`. Let `g : B →+* K` be a homomorphism to a field and `𝒪` a valuation subring of `K`
-containing the image of `A`. The v-cover lifts `A →+* 𝒪` to `ψ : B →+* W` along an extension
-`ε : 𝒪 →+* W` of valuation domains. In the fraction field of `W` the homomorphisms `ψ` and
-`ε ∘ g` agree on `A`, hence on `E`. As `W` dominates `𝒪`, this places `g e` in `𝒪` and gives
-`ψ e = ε (g e)` for `e` in `E`.
+The argument starts from the valuative lift. Let `g : B →+* K` be a homomorphism to a field and
+`𝒪` a valuation subring of `K` containing the image of `A`. The v-cover lifts `A →+* 𝒪` to
+`ψ : B →+* W` along an extension `ε : 𝒪 →+* W` of valuation domains. In the fraction field of `W`
+the homomorphisms `ψ` and `ε ∘ g` agree on `A`, so they agree on every equalized element `e`. As
+`W` dominates `𝒪`, this places `g e` in `𝒪` and gives `ψ e = ε (g e)`. Two consequences follow.
 
-* Integrality: an element of `B` is integral over `A` as soon as its image in every residue field
-  of `B` lies in every valuation subring containing the image of `A`.
-* Spectra: every prime `𝔮` of `E` is the contraction of a prime of `B`. Choose a minimal prime
-  under `𝔮`, which is contracted from a prime `𝔔₀` of `B`, and a valuation subring of the residue
-  field of `𝔔₀` dominating the image of the localization of `E` at `𝔮`. The lift `ψ` then
-  contracts the maximal ideal of `W` to a prime of `B` over `𝔮`.
-* Fields: given `g₁ g₂ : E →+* K` agreeing on `A`, lift their kernels to primes of `B`. In a
-  common field extension this extends `g₁` and `g₂` to homomorphisms out of `B` that agree on
-  `A`, hence on `E`.
+* An equalized element is integral over `A`, because integrality is tested on valuation subrings of
+  the residue fields of `B`.
+* `Spec B → Spec E` is surjective for every `A`-subalgebra `E` of `B` consisting of equalized
+  elements: a valuation subring dominating the localization of `E` at a prime `𝔮` gives a prime of
+  `B` over `𝔮`.
+
+These are the hypotheses of `Algebra.TensorProduct.mem_range_algebraMap_of_tmul_one_eq_one_tmul`.
 
 ## Main results
 
-* `RingHom.IsVCover.injective`: a v-cover out of a reduced ring is injective.
-* `Algebra.TensorProduct.apply_eq_apply_of_tmul_one_eq_one_tmul`: ring homomorphisms out of `B`
-  agreeing on `A` agree on every `e` with `e ⊗ 1 = 1 ⊗ e`.
 * `RingHom.IsVCover.exists_lift_eq_of_tmul_one_eq_one_tmul`: the valuative lift above.
-* `IsIntegral.of_forall_mem_valuationSubring_residueField`: the valuative criterion for
-  integrality of an element of an algebra.
-* `RingHom.IsVCover.isIntegral_of_le_equalizer`: `A →+* E` is integral.
-* `RingHom.IsVCover.comap_algebraMap_subalgebra_surjective`: `Spec E → Spec A` is surjective.
-* `RingHom.IsVCover.comap_algebraMap_surjective_of_le_equalizer`: `Spec B → Spec E` is
-  surjective.
-* `RingHom.IsVCover.comp_algebraMap_injective_of_le_equalizer`: ring homomorphisms from `E` to a
-  field are determined by their restriction to `A`.
+* `RingHom.IsVCover.isIntegral_of_tmul_one_eq_one_tmul`: equalized elements are integral.
+* `RingHom.IsVCover.comap_algebraMap_surjective_of_le_equalizer`: `Spec B → Spec E` is surjective.
+* `RingHom.IsVCover.isEffective_iff`: the criterion for exactness.
+* `RingHom.IsVCover.isEffective_of_perfectRing`: exactness for `A` perfect and `B` reduced.
+
+## References
+
+* B. Bhatt and P. Scholze, *Projectivity of the Witt vector affine Grassmannian*, Invent. Math.
+  209 (2017), Theorem 4.1 (i) and Remark 4.2, for the statement on perfect rings: it is the
+  degree-zero case of that theorem for the structure sheaf. The proof here is a different one.
 -/
 
 public section
 
-universe u v w
+universe u
 
 open IsLocalRing TensorProduct
-
-/-- Ring homomorphisms `g₁ g₂ : B →+* T` that agree on `A` take the same value at every `e` with
-`e ⊗ 1 = 1 ⊗ e` in `B ⊗[A] B`: together they factor through `B ⊗[A] B`. -/
-theorem Algebra.TensorProduct.apply_eq_apply_of_tmul_one_eq_one_tmul {A B T : Type*}
-    [CommSemiring A] [Semiring B] [Algebra A B] [CommSemiring T] {g₁ g₂ : B →+* T}
-    (h : g₁.comp (algebraMap A B) = g₂.comp (algebraMap A B)) {e : B}
-    (he : e ⊗ₜ[A] (1 : B) = 1 ⊗ₜ e) : g₁ e = g₂ e := by
-  simpa using congrArg (Algebra.TensorProduct.liftRingHom g₁ g₂ h) he
-
-/-- Ring homomorphisms `f₁ : R →+* K₁` and `f₂ : R →+* K₂` to fields with the same kernel become
-equal in a common field extension of `K₁` and `K₂`. -/
-theorem RingHom.exists_field_comp_eq_comp_of_ker_eq {R : Type*} {K₁ : Type v} {K₂ : Type w}
-    [CommRing R] [Field K₁] [Field K₂] (f₁ : R →+* K₁) (f₂ : R →+* K₂)
-    (h : RingHom.ker f₁ = RingHom.ker f₂) :
-    ∃ (Ω : Type max v w) (_ : Field Ω) (j₁ : K₁ →+* Ω) (j₂ : K₂ →+* Ω),
-      j₁.comp f₁ = j₂.comp f₂ := by
-  algebraize [f₁, f₂]
-  -- The zero ideal of `K₁` lifts to `K₁ ⊗[R] K₂`, which is therefore not the zero ring.
-  have hmem : (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum K₁) ∈
-      Set.range (PrimeSpectrum.comap (algebraMap K₁ (K₁ ⊗[R] K₂))) := by
-    rw [PrimeSpectrum.range_comap_algebraMap_tensorProduct]
-    refine ⟨⟨⊥, Ideal.isPrime_bot⟩, PrimeSpectrum.ext ?_⟩
-    simp only [PrimeSpectrum.comap_asIdeal, ← RingHom.ker_eq_comap_bot,
-      RingHom.algebraMap_toAlgebra, h]
-  obtain ⟨P, -⟩ := hmem
-  have : Nontrivial (K₁ ⊗[R] K₂) := ⟨⟨0, 1, fun h01 ↦ P.isPrime.ne_top <|
-    (Ideal.eq_top_iff_one _).mpr (h01 ▸ P.asIdeal.zero_mem)⟩⟩
-  obtain ⟨m, hm⟩ := Ideal.exists_maximal (K₁ ⊗[R] K₂)
-  let := Ideal.Quotient.field m
-  refine ⟨(K₁ ⊗[R] K₂) ⧸ m, inferInstance,
-    (Ideal.Quotient.mk m).comp Algebra.TensorProduct.includeLeftRingHom,
-    (Ideal.Quotient.mk m).comp Algebra.TensorProduct.includeRight.toRingHom, ?_⟩
-  ext r
-  simpa [RingHom.algebraMap_toAlgebra] using
-    congrArg (Ideal.Quotient.mk m) (Algebra.TensorProduct.tmul_one_eq_one_tmul (A := K₁)
-      (B := K₂) r)
-
-/-- The valuative criterion for integrality of an element: `b : B` is integral over `A` if, for
-every prime `𝔔` of `B`, its image in the residue field of `𝔔` lies in every valuation subring
-containing the image of `A`. -/
-theorem IsIntegral.of_forall_mem_valuationSubring_residueField {A B : Type*} [CommRing A]
-    [CommRing B] [Algebra A B] {b : B}
-    (H : ∀ (𝔔 : Ideal B) [𝔔.IsPrime] (𝒪 : ValuationSubring 𝔔.ResidueField),
-      (∀ a, algebraMap A 𝔔.ResidueField a ∈ 𝒪) → algebraMap B 𝔔.ResidueField b ∈ 𝒪) :
-    IsIntegral A b :=
-  -- Integrality may be tested modulo the minimal primes, where `B` embeds into a residue field.
-  TauCeti.isIntegral_of_forall_isMinimalPrime fun J hJ ↦
-    have := hJ.isPrime
-    isIntegral_algebraMap_iff.1 (ValuationSubring.isIntegral_iff_forall_algebraMap_mem.2 (H J))
 
 namespace RingHom.IsVCover
 
 variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
-
-omit [Algebra A B] in
-/-- A v-cover out of a reduced ring is injective: it is surjective on prime spectra, so its kernel
-is nilpotent. -/
-protected theorem injective [IsReduced A] {f : A →+* B} (h : f.IsVCover) : Function.Injective f :=
-  (denseRange_comap_iff_injective f).1 h.comap_surjective.denseRange
 
 /-- Let `A →+* B` be a v-cover, `g : B →+* K` a homomorphism to a field and `𝒪` a valuation
 subring of `K` containing the image of `A`. Then there are an extension `ε : 𝒪 →+* W` of valuation
@@ -142,12 +89,13 @@ theorem exists_lift_eq_of_tmul_one_eq_one_tmul (h : (algebraMap A B).IsVCover) {
     (IsFractionRing.injective W L).comp hε
   let j : K →+* L := IsFractionRing.lift hinj
   have hj (x : 𝒪) : j x = algebraMap W L (ε x) := IsFractionRing.lift_algebraMap hinj x
-  have key : j (g e) = algebraMap W L (ψ e) :=
-    Algebra.TensorProduct.apply_eq_apply_of_tmul_one_eq_one_tmul (g₁ := j.comp g)
-      (g₂ := (algebraMap W L).comp ψ) (by
-        ext a
-        simpa using (hj ⟨g (algebraMap A B a), hg a⟩).trans
-          (congrArg (algebraMap W L) congr($hψ a).symm)) he
+  have hA : (j.comp g).comp (algebraMap A B) =
+      ((algebraMap W L).comp ψ).comp (algebraMap A B) := by
+    ext a
+    simpa using (hj ⟨g (algebraMap A B a), hg a⟩).trans
+      (congrArg (algebraMap W L) congr($hψ a).symm)
+  have key : j (g e) = algebraMap W L (ψ e) := by
+    simpa using congrArg (Algebra.TensorProduct.liftRingHom _ _ hA) he
   -- If `g e` were not in `𝒪`, its inverse would be a nonunit of `𝒪` that `ε` makes a unit.
   have hmem : g e ∈ 𝒪 := by
     by_contra hx
@@ -164,36 +112,19 @@ theorem exists_lift_eq_of_tmul_one_eq_one_tmul (h : (algebraMap A B).IsVCover) {
     exact hx (h1 ▸ ((u⁻¹ : 𝒪ˣ) : 𝒪).property)
   exact ⟨hmem, IsFractionRing.injective W L (key.symm.trans (hj ⟨g e, hmem⟩))⟩
 
-/-- Let `A →+* B` be a v-cover and `g : B →+* K` a homomorphism to a field. A valuation subring
-of `K` containing the image of `A` contains `g e` for every `e` with `e ⊗ 1 = 1 ⊗ e` in
-`B ⊗[A] B`. -/
-theorem mem_valuationSubring_of_tmul_one_eq_one_tmul (h : (algebraMap A B).IsVCover) {K : Type u}
-    [Field K] (g : B →+* K) (𝒪 : ValuationSubring K) (hg : ∀ a, g (algebraMap A B a) ∈ 𝒪)
-    {e : B} (he : e ⊗ₜ[A] (1 : B) = 1 ⊗ₜ e) : g e ∈ 𝒪 := by
-  obtain ⟨W, _, _, _, ε, ψ, -, -, H⟩ := h.exists_lift_eq_of_tmul_one_eq_one_tmul g 𝒪 hg
-  exact (H e he).fst
-
 /-- If `A →+* B` is a v-cover, every `e : B` with `e ⊗ 1 = 1 ⊗ e` in `B ⊗[A] B` is integral
 over `A`. -/
 theorem isIntegral_of_tmul_one_eq_one_tmul (h : (algebraMap A B).IsVCover) {e : B}
     (he : e ⊗ₜ[A] (1 : B) = 1 ⊗ₜ e) : _root_.IsIntegral A e :=
-  .of_forall_mem_valuationSubring_residueField fun 𝔔 _ 𝒪 h𝒪 ↦
-    h.mem_valuationSubring_of_tmul_one_eq_one_tmul (algebraMap B 𝔔.ResidueField) 𝒪
-      (fun a ↦ by simpa [← IsScalarTower.algebraMap_apply] using h𝒪 a) he
-
-/-- If `A →+* B` is a v-cover, the equalizer of the two coprojections `B ⇉ B ⊗[A] B`, and every
-`A`-subalgebra of `B` contained in it, is integral over `A`. -/
-theorem isIntegral_of_le_equalizer (h : (algebraMap A B).IsVCover) {E : Subalgebra A B}
-    (hE : E ≤ AlgHom.equalizer (Algebra.TensorProduct.includeLeft : B →ₐ[A] B ⊗[A] B)
-      Algebra.TensorProduct.includeRight) :
-    Algebra.IsIntegral A E :=
-  E.isIntegral_iff.mpr fun _ he ↦ h.isIntegral_of_tmul_one_eq_one_tmul (hE he)
-
-/-- If `A →+* B` is a v-cover, then `Spec E → Spec A` is surjective for every `A`-subalgebra `E`
-of `B`. -/
-theorem comap_algebraMap_subalgebra_surjective (h : (algebraMap A B).IsVCover)
-    (E : Subalgebra A B) : Function.Surjective (PrimeSpectrum.comap (algebraMap A E)) :=
-  (of_comp (f := algebraMap A E) (g := algebraMap E B) h).comap_surjective
+  -- Integrality may be tested modulo the minimal primes `J`, where `B` embeds into a residue field,
+  -- and there on valuation subrings.
+  TauCeti.isIntegral_of_forall_isMinimalPrime fun J hJ ↦ by
+    have := hJ.isPrime
+    refine (isIntegral_algebraMap_iff (B := J.ResidueField)).1
+      (ValuationSubring.isIntegral_iff_forall_algebraMap_mem.2 fun 𝒪 h𝒪 ↦ ?_)
+    obtain ⟨W, _, _, _, ε, ψ, -, -, H⟩ := h.exists_lift_eq_of_tmul_one_eq_one_tmul
+      (algebraMap B J.ResidueField) 𝒪 fun a ↦ by simpa [← IsScalarTower.algebraMap_apply] using h𝒪 a
+    exact (H e he).fst
 
 /-- If `A →+* B` is a v-cover and `E` is an `A`-subalgebra of `B` contained in the equalizer of
 the two coprojections `B ⇉ B ⊗[A] B`, then `Spec B → Spec E` is surjective. -/
@@ -232,47 +163,53 @@ theorem comap_algebraMap_surjective_of_le_equalizer (h : (algebraMap A B).IsVCov
       IsLocalization.AtPrime.isUnit_to_map_iff _ 𝔮.asIdeal]
   simpa [Ideal.primeCompl] using hiff.not_left
 
-/-- If `A →+* B` is a v-cover and `E` is an `A`-subalgebra of `B` contained in the equalizer of
-the two coprojections `B ⇉ B ⊗[A] B`, then a ring homomorphism from `E` to a field is determined
-by its restriction to `A`. -/
-theorem comp_algebraMap_injective_of_le_equalizer (h : (algebraMap A B).IsVCover)
-    {E : Subalgebra A B}
-    (hE : E ≤ AlgHom.equalizer (Algebra.TensorProduct.includeLeft : B →ₐ[A] B ⊗[A] B)
-      Algebra.TensorProduct.includeRight) (K : Type v) [Field K] :
-    Function.Injective fun g : E →+* K ↦ g.comp (algebraMap A E) := by
-  -- Every homomorphism `E →+* K` extends to `B` after enlarging the field.
-  have key (g : E →+* K) : ∃ (Ω : Type max u v) (_ : Field Ω) (j : K →+* Ω) (k : B →+* Ω),
-      k.comp (algebraMap E B) = j.comp g := by
-    obtain ⟨𝔔, h𝔔⟩ := h.comap_algebraMap_surjective_of_le_equalizer hE
-      ⟨RingHom.ker g, RingHom.ker_isPrime g⟩
-    obtain ⟨Ω, i, j, k, hjk⟩ := RingHom.exists_field_comp_eq_comp_of_ker_eq g
-      ((algebraMap B 𝔔.asIdeal.ResidueField).comp (algebraMap E B)) (by
-        rw [← RingHom.comap_ker, Ideal.ker_algebraMap_residueField]
-        exact (congrArg PrimeSpectrum.asIdeal h𝔔).symm)
-    exact ⟨Ω, i, j, k.comp (algebraMap B 𝔔.asIdeal.ResidueField), by
-      rw [hjk, RingHom.comp_assoc]⟩
-  intro g₁ g₂ hg
-  obtain ⟨Ω₁, _, j₁, k₁, h₁⟩ := key g₁
-  obtain ⟨Ω₂, _, j₂, k₂, h₂⟩ := key g₂
-  obtain ⟨Ω, _, i₁, i₂, hi⟩ := RingHom.exists_field_comp_eq_comp_of_ker_eq j₁ j₂ (by
-    rw [(RingHom.injective_iff_ker_eq_bot j₁).mp j₁.injective,
-      (RingHom.injective_iff_ker_eq_bot j₂).mp j₂.injective])
-  -- The two extensions agree on `A`, hence on `E`.
-  ext e
-  apply (i₁.comp j₁).injective
-  have hA : (i₁.comp k₁).comp (algebraMap A B) = (i₂.comp k₂).comp (algebraMap A B) := by
-    ext a
-    simp only [RingHom.comp_apply, IsScalarTower.algebraMap_apply A E B]
-    rw [show k₁ (algebraMap E B (algebraMap A E a)) = j₁ (g₁ (algebraMap A E a)) from
-        congr($h₁ _),
-      show k₂ (algebraMap E B (algebraMap A E a)) = j₂ (g₂ (algebraMap A E a)) from
-        congr($h₂ _),
-      show g₁ (algebraMap A E a) = g₂ (algebraMap A E a) from congr($hg a)]
-    exact congr($hi _)
-  have he := Algebra.TensorProduct.apply_eq_apply_of_tmul_one_eq_one_tmul hA (hE e.property)
-  calc i₁ (j₁ (g₁ e)) = i₁ (k₁ (algebraMap E B e)) := congrArg i₁ congr($h₁ e).symm
-    _ = i₂ (k₂ (algebraMap E B e)) := he
-    _ = i₂ (j₂ (g₂ e)) := congrArg i₂ congr($h₂ e)
-    _ = i₁ (j₁ (g₂ e)) := congr($hi (g₂ e)).symm
+/-- **Descent of functions along a v-cover.** For a v-cover `A →+* B`, the sequence
+`A → B ⇉ B ⊗[A] B` is exact if and only if every `x` in `B` with `x ⊗ 1 = 1 ⊗ x` whose square and
+cube come from `A` comes itself from `A`. -/
+theorem isEffective_iff (h : (algebraMap A B).IsVCover) :
+    Algebra.IsEffective A B ↔ ∀ x : B, x ⊗ₜ[A] (1 : B) = 1 ⊗ₜ x →
+      x ^ 2 ∈ (algebraMap A B).range → x ^ 3 ∈ (algebraMap A B).range →
+        x ∈ (algebraMap A B).range := by
+  have key (x : B) : Algebra.TensorProduct.includeLeftSubRight A B x = 0 ↔
+      x ⊗ₜ[A] (1 : B) = 1 ⊗ₜ x := by
+    rw [Algebra.TensorProduct.includeLeftSubRight_apply, sub_eq_zero]
+  refine ⟨fun hAB x hx _ _ ↦ (hAB x).1 ((key x).2 hx), fun H b ↦
+    ⟨fun hb ↦ ?_, Algebra.TensorProduct.includeLeftSubRight_zero_of_mem_range⟩⟩
+  have hle : Algebra.adjoin A {b} ≤ AlgHom.equalizer
+      (Algebra.TensorProduct.includeLeft : B →ₐ[A] B ⊗[A] B) Algebra.TensorProduct.includeRight :=
+    Algebra.adjoin_le (Set.singleton_subset_iff.2 ((key b).1 hb))
+  exact Algebra.TensorProduct.mem_range_algebraMap_of_tmul_one_eq_one_tmul
+    (h.isIntegral_of_tmul_one_eq_one_tmul ((key b).1 hb))
+    (h.comap_algebraMap_surjective_of_le_equalizer hle) (fun x hx ↦ H x (hle hx)) ((key b).1 hb)
+
+/-- **Functions on perfect rings descend along v-covers.** If `A →+* B` is a v-cover, `B` is
+reduced and `x ↦ x ^ p` is bijective on `A` for some `p ≠ 1`, for instance if `A` is a perfect ring
+of characteristic `p`, then the sequence `A → B ⇉ B ⊗[A] B` is exact. Together with
+`RingHom.IsVCover.injective`, which applies because `A` is reduced, this says that `A` is the
+equalizer of `B ⇉ B ⊗[A] B`. -/
+theorem isEffective_of_perfectRing (p : ℕ) (hp : p ≠ 1) [PerfectRing A p] [IsReduced B]
+    (h : (algebraMap A B).IsVCover) : Algebra.IsEffective A B := by
+  -- Replace `p` by a prime factor.
+  obtain ⟨q, hq, hqp⟩ := Nat.exists_prime_and_dvd hp
+  have : Fact q.Prime := ⟨hq⟩
+  have : PerfectRing A q := .of_dvd hqp
+  have hA := PerfectRing.bijective_frobenius (R := A) (p := q)
+  have := TauCeti.isReduced_of_perfectRing A q
+  refine h.isEffective_iff.2 fun x _ ⟨c, hc⟩ ⟨d, hd⟩ ↦ ?_
+  -- As `q` is a sum of twos and threes, `x ^ q` comes from `A`. Let `a` be its `q`-th root in `A`.
+  obtain ⟨i, j, hij⟩ : ∃ i j, q = 2 * i + 3 * j :=
+    ⟨(q - 3 * (q % 2)) / 2, q % 2, by have := hq.two_le; lia⟩
+  obtain ⟨a, ha⟩ := hA.surjective (c ^ i * d ^ j)
+  replace ha : algebraMap A B a ^ q = x ^ q := by
+    rw [← map_pow, show a ^ q = _ from ha, map_mul, map_pow, map_pow, hc, hd, ← pow_mul,
+      ← pow_mul, ← pow_add, ← hij]
+  -- Then `x` and `a` have the same square and the same cube, so `(x - a) ^ 3 = 0`.
+  have key (e : A) (k : ℕ) (he : algebraMap A B e = x ^ k) : algebraMap A B a ^ k = x ^ k := by
+    rw [← he, ← map_pow]
+    refine congrArg _ (hA.injective (h.injective ?_))
+    simp only [map_pow, he]
+    rw [pow_right_comm, ha, pow_right_comm]
+  refine ⟨a, (sub_eq_zero.1 (eq_zero_of_pow_eq_zero (n := 3) ?_)).symm⟩
+  linear_combination 3 * (algebraMap A B a + x) * key c 2 hc - 4 * key d 3 hd
 
 end RingHom.IsVCover

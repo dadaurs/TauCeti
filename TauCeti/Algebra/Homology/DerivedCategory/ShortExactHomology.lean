@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 import Mathlib.CategoryTheory.Abelian.CommSq
 import TauCeti.CategoryTheory.Abelian.CommSq.Basic
 import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
-import TauCeti.CategoryTheory.Triangulated.TStructure.Heart
+import TauCeti.CategoryTheory.Triangulated.TStructure.Heart.Basic
 
 /-!
 # Distinguished triangles from short exact sequences in cohomology

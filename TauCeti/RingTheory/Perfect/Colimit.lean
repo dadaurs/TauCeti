@@ -38,6 +38,8 @@ perfection of `X`.
 * `TauCeti.ColimitPerfection.of A p hA`: the canonical map `A →+* ColimitPerfection A p hA`.
 * `TauCeti.ColimitPerfection.lift`: the universal property, the equivalence between ring maps from
   `A` and from its colimit perfection to a perfect ring.
+* `TauCeti.ColimitPerfection.equivOfIsPRadical`: the isomorphism from the colimit perfection of `A`
+  to any perfect ring that receives a `p`-radical map from `A`.
 * `TauCeti.ColimitPerfection.map`: functoriality in ring maps.
 * `TauCeti.ColimitPerfection.ringEquivPerfectClosure`: the comparison with Mathlib's
   `PerfectClosure A p` for rings of characteristic `p`.
@@ -46,17 +48,11 @@ perfection of `X`.
 
 * `TauCeti.ColimitPerfection.mk_eq_mk_iff`: `mk n x = mk n y` iff `x ^ p ^ k = y ^ p ^ k` for some
   `k`.
-* `TauCeti.ColimitPerfection.exists_forall_eq_mk`: finitely many elements of the colimit perfection
-  come from one copy of the ring, and from every later one.
-* `TauCeti.ColimitPerfection.ker_mk`, `TauCeti.ColimitPerfection.ker_of`: the kernels of
-  `mk A p hA n` and of `of A p hA` are the nilradical of `A`.
 * `TauCeti.ColimitPerfection.perfectRing`: the colimit perfection is a perfect ring.
 * `TauCeti.ColimitPerfection.isPRadical`: the map `of` is `p`-radical.
 * `TauCeti.ColimitPerfection.of_bijective`: a perfect ring is its own colimit perfection.
 * `TauCeti.ColimitPerfection.map_surjective`: colimit perfection preserves surjectivity by
   `RingHom.IterateColimit.map_surjective`.
-* `TauCeti.ColimitPerfection.mk_mem_ker_map_iff`: the class of `x` is in the kernel of the map
-  induced by `g` exactly when some `x ^ p ^ k` is in the kernel of `g`.
 * `TauCeti.ColimitPerfection.isLocalization_away`: the colimit perfection of the localization
   `A[1 / f]` is the localization of the colimit perfection of `A` away from `of f`.
 
@@ -139,24 +135,6 @@ theorem mk_pow_pow (n : ℕ) (x : A) : mk A p hA n x ^ p ^ n = of A p hA x := by
 theorem mk_succ_pow (n : ℕ) (x : A) : mk A p hA (n + 1) x ^ p = mk A p hA n x := by
   rw [← map_pow, mk_succ_apply_pow]
 
-/-- The class of `x` in the `n`-th copy of `A` is the class of `x ^ p ^ (m - n)` in the `m`-th
-copy, for `n ≤ m`. -/
-theorem mk_eq_mk_of_le {n m : ℕ} (h : n ≤ m) (x : A) :
-    mk A p hA n x = mk A p hA m (x ^ p ^ (m - n)) := by
-  have key := mk_add_apply_pow_pow (hA := hA) n (m - n) x
-  rw [Nat.add_sub_cancel' h] at key
-  exact key.symm
-
-/-- Finitely many elements of the colimit perfection come from one copy of `A`, and then from
-every later copy. -/
-theorem exists_forall_eq_mk {ι : Type*} [Finite ι] (z : ι → ColimitPerfection A p hA) :
-    ∃ N : ℕ, ∀ n, N ≤ n → ∃ x : ι → A, ∀ i, z i = mk A p hA n (x i) := by
-  choose m y hy using fun i ↦ exists_eq_mk (z i)
-  obtain ⟨N, hN⟩ := Set.finite_range m |>.bddAbove
-  refine ⟨N, fun n hn ↦ ⟨fun i ↦ y i ^ p ^ (n - m i), fun i ↦ ?_⟩⟩
-  rw [hy i]
-  exact mk_eq_mk_of_le ((hN ⟨i, rfl⟩).trans hn) (y i)
-
 /-- **Equality in the colimit perfection.** Two elements of the same copy of `A` agree in the
 colimit perfection exactly when they agree after raising to some power `p ^ k`. -/
 theorem mk_eq_mk_iff {n : ℕ} {x y : A} :
@@ -168,21 +146,6 @@ theorem mk_eq_zero_iff {n : ℕ} {x : A} : mk A p hA n x = 0 ↔ ∃ k : ℕ, x 
 
 theorem of_eq_zero_iff {x : A} : of A p hA x = 0 ↔ ∃ k : ℕ, x ^ p ^ k = 0 :=
   mk_eq_zero_iff
-
-variable (hA) in
-/-- The class of `x` in the `n`-th copy of `A` vanishes in the colimit perfection exactly when `x`
-is nilpotent. -/
-@[simp]
-theorem ker_mk (n : ℕ) : RingHom.ker (mk A p hA n) = nilradical A := by
-  ext x
-  rw [RingHom.mem_ker, mk_eq_zero_iff, ← mem_pNilradical, pNilradical_prime hp.out]
-
-variable (hA) in
-/-- The kernel of the canonical map from `A` to its colimit perfection is the nilradical of
-`A`. -/
-@[simp]
-theorem ker_of : RingHom.ker (of A p hA) = nilradical A := by
-  rw [← mk_zero_eq_of, ker_mk]
 
 /-- The prime `p` vanishes in the colimit perfection. -/
 theorem natCast_eq_zero : (p : ColimitPerfection A p hA) = 0 := by
@@ -280,6 +243,27 @@ theorem lift_mk_pow_pow (g : A →+* M) (n : ℕ) (x : A) :
     lift hA g (mk A p hA n x) ^ p ^ n = g x := by
   rw [← map_pow, mk_pow_pow, lift_of]
 
+variable (hA) in
+/-- **The colimit perfection is the only perfect `p`-radical extension.** If `p = 0` in `A` and
+`i : A →+* M` is a `p`-radical map to a perfect ring, then `M` is the colimit perfection of `A`: the
+extension of `i` to the colimit perfection is an isomorphism. Mathlib's `PerfectRing.equiv` is the
+corresponding statement for rings with an exponential characteristic; here `A` and `M` may be
+zero. -/
+def equivOfIsPRadical (i : A →+* M) [IsPRadical i p] : ColimitPerfection A p hA ≃+* M :=
+  .ofRingHom (lift hA i) (IsPRadical.liftEquiv i p hA (of A p hA))
+    ((IsPRadical.liftEquiv i p hA).symm.injective <| by
+      rw [IsPRadical.liftEquiv_symm_apply, IsPRadical.liftEquiv_symm_apply, RingHom.comp_assoc,
+        IsPRadical.liftEquiv_comp, lift_comp_of, RingHom.id_comp])
+    (hom_ext <| by
+      rw [RingHom.comp_assoc, lift_comp_of, IsPRadical.liftEquiv_comp, RingHom.id_comp])
+
+/-- The isomorphism from the colimit perfection of `A` to a perfect `p`-radical extension of `A`
+restricts to the given map on `A`. -/
+@[simp]
+theorem equivOfIsPRadical_of (i : A →+* M) [IsPRadical i p] (x : A) :
+    equivOfIsPRadical hA i (of A p hA x) = i x :=
+  lift_of i x
+
 end Lift
 
 /-! ### Functoriality -/
@@ -321,21 +305,6 @@ theorem map_surjective (hA : (p : A) = 0) (hB : (p : B) = 0) {g : A →+* B}
     (hg : Function.Surjective g) : Function.Surjective (map hA hB g) := by
   rw [map_eq_iterateColimit_map]
   exact RingHom.IterateColimit.map_surjective _ hg
-
-/-- The class of `x` in the `n`-th copy of `A` is in the kernel of the map of colimit perfections
-induced by `g` exactly when some power `x ^ p ^ k` is in the kernel of `g`. -/
-theorem mk_mem_ker_map_iff {hB : (p : B) = 0} {g : A →+* B} {n : ℕ} {x : A} :
-    mk A p hA n x ∈ RingHom.ker (map hA hB g) ↔ ∃ k : ℕ, x ^ p ^ k ∈ RingHom.ker g := by
-  simp only [RingHom.mem_ker, map_mk, mk_eq_zero_iff, map_pow]
-
-/-- The kernel of the map of colimit perfections induced by `g` is monotone in the kernel of
-`g`. -/
-theorem ker_map_le_ker_map {hB : (p : B) = 0} {hC : (p : C) = 0} {g₁ : A →+* B} {g₂ : A →+* C}
-    (h : RingHom.ker g₁ ≤ RingHom.ker g₂) :
-    RingHom.ker (map hA hB g₁) ≤ RingHom.ker (map hA hC g₂) := by
-  intro z hz
-  obtain ⟨n, x, rfl⟩ := exists_eq_mk z
-  exact mk_mem_ker_map_iff.mpr ((mk_mem_ker_map_iff.mp hz).imp fun _ hk ↦ h hk)
 
 /-- The map induced by `g` is the extension of `of ∘ g`. -/
 theorem map_eq_lift (hB : (p : B) = 0) (g : A →+* B) :
@@ -424,18 +393,12 @@ variable [CharP A p]
 /-- For a ring `A` of characteristic `p`, the colimit perfection of `A` is Mathlib's
 `PerfectClosure A p`, compatibly with the maps from `A`. -/
 def ringEquivPerfectClosure : ColimitPerfection A p hA ≃+* PerfectClosure A p :=
-  let e := IsPRadical.liftEquiv (PerfectClosure.of A p) p hA (M := ColimitPerfection A p hA)
-  RingEquiv.ofRingHom (lift hA (PerfectClosure.of A p)) (e (of A p hA))
-    ((IsPRadical.liftEquiv (PerfectClosure.of A p) p hA).symm.injective <| by
-      rw [IsPRadical.liftEquiv_symm_apply, IsPRadical.liftEquiv_symm_apply, RingHom.comp_assoc,
-        IsPRadical.liftEquiv_comp, lift_comp_of, RingHom.id_comp])
-    (hom_ext <| by
-      rw [RingHom.comp_assoc, lift_comp_of, IsPRadical.liftEquiv_comp, RingHom.id_comp])
+  equivOfIsPRadical hA (PerfectClosure.of A p)
 
 @[simp]
 theorem ringEquivPerfectClosure_of (x : A) :
     ringEquivPerfectClosure A p hA (of A p hA x) = PerfectClosure.of A p x :=
-  lift_of _ x
+  equivOfIsPRadical_of _ x
 
 end PerfectClosure
 

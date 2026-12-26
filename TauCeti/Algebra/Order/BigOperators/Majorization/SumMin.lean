@@ -18,14 +18,12 @@ majorization bounds the types of torsion modules over a discrete valuation ring,
 `∑ i, min c (a i)` is the length of `M ⧸ 𝔪 ^ c M` for `M = ∏ i, R ⧸ 𝔪 ^ a i`.
 
 Majorization is a preorder which does not see the order of the members of a family. On antitone
-tuples it is a partial order, and only finitely many families of natural numbers are majorized by a
-given one.
+tuples it is a partial order.
 
 ## Main results
 
 * `TauCeti.majorizes_iff_sum_eq_and_forall_sum_min_le`: majorization in terms of truncated sums.
 * `TauCeti.Majorizes.eq_of_antitone`: majorization is antisymmetric on antitone tuples.
-* `TauCeti.finite_setOf_majorizes`: a family of natural numbers majorizes finitely many families.
 
 ## References
 
@@ -103,10 +101,5 @@ theorem Majorizes.eq_of_antitone [IsOrderedCancelAddMonoid M] {n : ℕ} {a b : F
     (hab : Majorizes a b) (hba : Majorizes b a) (ha : Antitone a) (hb : Antitone b) : a = b := by
   obtain ⟨σ, rfl⟩ := majorizes_both_iff_exists_perm.mp ⟨hab, hba⟩
   exact Tuple.unique_antitone (τ := 1) ha hb
-
-/-- A finite family of natural numbers majorizes only finitely many families. -/
-theorem finite_setOf_majorizes (b : ι → ℕ) : {a : ι → ℕ | Majorizes a b}.Finite :=
-  (Set.Finite.pi' fun _ ↦ Set.finite_Iic (∑ i, b i)).subset fun _ h i ↦
-    h.sum ▸ single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ i)
 
 end TauCeti

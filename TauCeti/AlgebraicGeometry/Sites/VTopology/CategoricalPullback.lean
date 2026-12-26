@@ -36,9 +36,10 @@ as triples. The equivalence is compatible with base change by
 
 ## Main results
 
-* `AlgebraicGeometry.IsAbstractBlowupSquare.isEquivalence_toCategoricalPullback`: for a stack `F`
-  for the v-topology, the pullback functor `F(Y) ⥤ F(X) ×_{F(E)} F(Z)` to the 2-fibre product, in
-  the form of `CategoryTheory.Limits.CategoricalPullback`, is an equivalence of categories.
+* `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.isEquivalence_toCategoricalPullback`: for a
+  stack `F` for the v-topology, the pullback functor `F(Y) ⥤ F(X) ×_{F(E)} F(Z)` to the 2-fibre
+  product, in the form of `CategoryTheory.Limits.CategoricalPullback`, is an equivalence of
+  categories.
 
 ## References
 
@@ -50,9 +51,9 @@ public section
 
 universe v' u' u
 
-open CategoryTheory Limits
+open CategoryTheory Limits AlgebraicGeometry
 
-namespace AlgebraicGeometry
+namespace TauCeti.AlgebraicGeometry
 
 open QCQSCharPScheme
 
@@ -84,4 +85,4 @@ theorem isEquivalence_toCategoricalPullback
 
 end IsAbstractBlowupSquare
 
-end AlgebraicGeometry
+end TauCeti.AlgebraicGeometry

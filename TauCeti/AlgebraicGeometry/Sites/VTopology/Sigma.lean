@@ -146,6 +146,7 @@ theorem exists_isAffine_of_mem_vTopology {R : Sieve S} (hR : R ∈ vTopology p S
   obtain ⟨m, ⟨e⟩⟩ := Finite.exists_equiv_fin (Σ i, (𝒰 i).I₀)
   exact ⟨m, fun k ↦ V (e.symm k), fun k ↦ g (e.symm k) ≫ f (e.symm k).1,
     fun k ↦ inferInstanceAs (IsAffine ((𝒰 (e.symm k).1).X (e.symm k).2).obj),
-    fun k ↦ R.downward_closed (hfR _) _, (hf.comp hg).reindex e.symm.surjective⟩
+    fun k ↦ R.downward_closed (hfR _) _,
+    (isVSurjective_reindex_iff e.symm.surjective).2 (hf.comp hg)⟩
 
 end AlgebraicGeometry.PerfectQCQSScheme

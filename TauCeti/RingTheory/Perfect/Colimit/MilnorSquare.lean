@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.RingTheory.Perfect.Colimit
+public import TauCeti.RingTheory.Perfect.Colimit.Stage
 public import TauCeti.RingTheory.Pullback
 
 /-!

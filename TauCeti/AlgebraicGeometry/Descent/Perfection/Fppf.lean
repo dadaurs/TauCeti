@@ -98,30 +98,30 @@ variable {ι : Type w} {X : ι → QCQSCharPScheme.{u} p} {f : ∀ i, X i ⟶ S}
 
 /-- The perfections of a jointly surjective family of flat morphisms of `C_p` are jointly
 surjective. -/
-theorem exists_mem_range_perfection_map (hf : ∀ i, Flat (f i).hom)
+theorem exists_mem_range_perfection_map [∀ i, Flat (f i).hom]
     (hs : ∀ y : S.obj, ∃ i, y ∈ Set.range (f i).hom) (y : ↥((perfection p).obj S)) :
     ∃ i, y ∈ Set.range ((perfection p).map (f i)) :=
-  ((IsVSurjective.of_flat hf hs).perfection p (fun i ↦ (X i).natCast_eq_zero)
+  ((IsVSurjective.of_flat hs).perfection p (fun i ↦ (X i).natCast_eq_zero)
     S.natCast_eq_zero).exists_mem_range y
 
 variable [Finite ι]
 
 /-- The perfections of a finite jointly surjective family of flat morphisms of `C_p` generate a
 covering sieve for the fpqc topology. -/
-theorem ofArrows_perfection_map_mem_fpqcTopology (hf : ∀ i, Flat (f i).hom)
+theorem ofArrows_perfection_map_mem_fpqcTopology [∀ i, Flat (f i).hom]
     (hs : ∀ y : S.obj, ∃ i, y ∈ Set.range (f i).hom) :
     Sieve.ofArrows _ (fun i ↦ (perfection p).map (f i)) ∈
       Scheme.fpqcTopology ((perfection p).obj S) :=
-  Scheme.ofArrows_mem_fpqcTopology_of_finite _ (exists_mem_range_perfection_map hf hs)
+  Scheme.ofArrows_mem_fpqcTopology_of_finite _ (exists_mem_range_perfection_map hs)
 
 /-- The image under the perfection functor of a presieve of `C_p` that contains a finite jointly
 surjective family of flat morphisms generates a covering sieve for the fpqc topology. -/
 theorem generate_map_perfection_mem_fpqcTopology {R : Presieve S} (hR : ∀ i, R (f i))
-    (hf : ∀ i, Flat (f i).hom) (hs : ∀ y : S.obj, ∃ i, y ∈ Set.range (f i).hom) :
+    [∀ i, Flat (f i).hom] (hs : ∀ y : S.obj, ∃ i, y ∈ Set.range (f i).hom) :
     Sieve.generate (R.map (perfection p)) ∈ Scheme.fpqcTopology ((perfection p).obj S) :=
   Scheme.fpqcTopology.superset_covering
     (Sieve.generate_mono fun _ _ ⟨i⟩ ↦ Presieve.map_map (hR i))
-    (ofArrows_perfection_map_mem_fpqcTopology hf hs)
+    (ofArrows_perfection_map_mem_fpqcTopology hs)
 
 end
 
@@ -137,19 +137,19 @@ descent relative to every presieve that contains a finite jointly surjective fam
 morphisms. -/
 theorem isStackFor_perfection_comp_of_flat {ι : Type w} [Finite ι]
     {X : ι → QCQSCharPScheme.{u} p} (f : ∀ i, X i ⟶ S) {R : Presieve S} (hR : ∀ i, R (f i))
-    (hf : ∀ i, Flat (f i).hom) (hs : ∀ y : S.obj, ∃ i, y ∈ Set.range (f i).hom) :
+    [∀ i, Flat (f i).hom] (hs : ∀ y : S.obj, ∃ i, y ∈ Set.range (f i).hom) :
     ((perfection p).op.toPseudofunctor.comp F).IsStackFor R :=
   (Pseudofunctor.isStackFor_toPseudofunctor_comp_iff (perfection p) F R).2
-    (F.isStackFor _ (generate_map_perfection_mem_fpqcTopology hR hf hs))
+    (F.isStackFor _ (generate_map_perfection_mem_fpqcTopology hR hs))
 
 /-- **Effective descent along fppf covers.** Let `F` be an fpqc stack on schemes. The
 pseudofunctor `U ↦ F(U^perf)` on `C_p` has effective descent relative to every finite jointly
 surjective family of flat morphisms. No finiteness condition on the morphisms is needed. -/
 theorem isStackFor_perfection_comp_ofArrows_of_flat {ι : Type w} [Finite ι]
-    {X : ι → QCQSCharPScheme.{u} p} {f : ∀ i, X i ⟶ S} (hf : ∀ i, Flat (f i).hom)
+    {X : ι → QCQSCharPScheme.{u} p} {f : ∀ i, X i ⟶ S} [∀ i, Flat (f i).hom]
     (hs : ∀ y : S.obj, ∃ i, y ∈ Set.range (f i).hom) :
     ((perfection p).op.toPseudofunctor.comp F).IsStackFor (Presieve.ofArrows X f) :=
-  isStackFor_perfection_comp_of_flat F f (fun i ↦ .mk i) hf hs
+  isStackFor_perfection_comp_of_flat F f (fun i ↦ .mk i) hs
 
 /-- Let `F` be an fpqc stack on schemes. The pseudofunctor `U ↦ F(U^perf)` on `C_p` has effective
 descent relative to a surjective flat morphism. -/
@@ -157,17 +157,17 @@ theorem isStackFor_perfection_comp_singleton_of_flat {X : QCQSCharPScheme.{u} p}
     [Flat f.hom] [Surjective f.hom] :
     ((perfection p).op.toPseudofunctor.comp F).IsStackFor (Presieve.singleton f) :=
   isStackFor_perfection_comp_of_flat F (fun _ : PUnit.{1} ↦ f) (fun _ ↦ .mk)
-    (fun _ ↦ inferInstance) fun y ↦ ⟨⟨⟩, f.hom.surjective y⟩
+    fun y ↦ ⟨⟨⟩, f.hom.surjective y⟩
 
 /-- **Effective descent of finite locally free modules on the perfection along fppf covers.** The
 pseudofunctor `U ↦ Vect(U^perf)` on `C_p` has effective descent relative to every finite jointly
 surjective family of flat morphisms. -/
 theorem isStackFor_perfection_comp_vectPseudofunctor_ofArrows_of_flat {ι : Type w} [Finite ι]
-    {X : ι → QCQSCharPScheme.{u} p} {f : ∀ i, X i ⟶ S} (hf : ∀ i, Flat (f i).hom)
+    {X : ι → QCQSCharPScheme.{u} p} {f : ∀ i, X i ⟶ S} [∀ i, Flat (f i).hom]
     (hs : ∀ y : S.obj, ∃ i, y ∈ Set.range (f i).hom) :
     ((perfection p).op.toPseudofunctor.comp vectPseudofunctor).IsStackFor
       (Presieve.ofArrows X f) :=
-  isStackFor_perfection_comp_ofArrows_of_flat vectPseudofunctor hf hs
+  isStackFor_perfection_comp_ofArrows_of_flat vectPseudofunctor hs
 
 end IsStackFor
 
@@ -185,7 +185,7 @@ theorem generate_map_perfection_mem_zariskiTopology {R : Presieve S}
   rw [Presieve.map_ofArrows]
   exact Precoverage.generate_mem_toGrothendieck
     ((Scheme.ofArrows_mem_precoverage_iff @IsOpenImmersion).2
-      ⟨exists_mem_range_perfection_map (fun i ↦ inferInstance) hs, fun i ↦ inferInstance⟩)
+      ⟨exists_mem_range_perfection_map hs, fun i ↦ inferInstance⟩)
 
 variable (F : Pseudofunctor (LocallyDiscrete Scheme.{u}ᵒᵖ) Cat.{v', u'})
   [F.IsStack Scheme.zariskiTopology]

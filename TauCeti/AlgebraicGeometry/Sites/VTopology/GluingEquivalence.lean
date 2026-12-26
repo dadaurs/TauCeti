@@ -27,9 +27,9 @@ Z --i--> Y
 ```
 in `C_p`, pullback is an equivalence from the objects of `F` over `Y` to the 2-fibre product
 `F(X) ×_{F(E)} F(Z)`
-(`AlgebraicGeometry.IsAbstractBlowupSquare.isEquivalence_toCategoricalPullback`). This file bundles
-this equivalence as `AlgebraicGeometry.IsAbstractBlowupSquare.gluingEquivalence` and shows that it
-is an equivalence of braided monoidal categories if `F` is a monoidal pseudofunctor
+(`TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.isEquivalence_toCategoricalPullback`). This file
+bundles this equivalence as `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.gluingEquivalence` and
+shows that it is an equivalence of braided monoidal categories if `F` is a monoidal pseudofunctor
 (`CategoryTheory.Pseudofunctor.IsMonoidal`) with braided pullback functors.
 
 Write `G` for the equivalence `h.gluingEquivalence F`, so that `G.inverse.obj x` is the object over
@@ -55,16 +55,16 @@ Write `G` for the equivalence `h.gluingEquivalence F`, so that `G.inverse.obj x`
 
 ## Main results
 
-* `AlgebraicGeometry.IsAbstractBlowupSquare.gluingEquivalence`: the equivalence.
-* `AlgebraicGeometry.IsAbstractBlowupSquare.braidedGluingEquivalenceFunctor` and
-  `AlgebraicGeometry.IsAbstractBlowupSquare.braidedGluingEquivalenceInverse`: the equivalence and
-  its inverse are braided monoidal functors. The two structures correspond to each other under the
+All are in the namespace `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare`.
+
+* `gluingEquivalence`: the equivalence.
+* `braidedGluingEquivalenceFunctor` and `braidedGluingEquivalenceInverse`: the equivalence and its
+  inverse are braided monoidal functors. The two structures correspond to each other under the
   adjunction: Mathlib provides the instance `(h.gluingEquivalence F).IsMonoidal`.
-* `AlgebraicGeometry.IsAbstractBlowupSquare.gluingEquivalenceInverseCompPullIso`: gluing commutes
-  with pullback along a morphism of abstract blowup squares. The isomorphism is characterized by
-  `AlgebraicGeometry.IsAbstractBlowupSquare.map_gluingEquivalenceInverseCompPullIso_hom_app`, and
-  it is monoidal by
-  `AlgebraicGeometry.IsAbstractBlowupSquare.isMonoidal_gluingEquivalenceInverseCompPullIso_hom`.
+* `gluingEquivalenceInverseCompPullIso`: gluing commutes with pullback along a morphism of abstract
+  blowup squares. The isomorphism is characterized by
+  `map_gluingEquivalenceInverseCompPullIso_hom_app`, and it is monoidal by
+  `isMonoidal_gluingEquivalenceInverseCompPullIso_hom`.
 
 ## References
 
@@ -76,10 +76,10 @@ public section
 
 universe v' u' u
 
-open CategoryTheory Limits CategoricalPullback MonoidalCategory Opposite
+open CategoryTheory Limits CategoricalPullback MonoidalCategory Opposite AlgebraicGeometry
 open scoped CategoryTheory.Bicategory
 
-namespace AlgebraicGeometry.IsAbstractBlowupSquare
+namespace TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare
 
 open QCQSCharPScheme
 
@@ -183,4 +183,4 @@ end BaseChange
 
 end
 
-end AlgebraicGeometry.IsAbstractBlowupSquare
+end TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare

@@ -28,9 +28,6 @@ Joël Riou in the TODO of `Mathlib.CategoryTheory.Bicategory.Functor.Cat.ObjectP
 
 ## Main declarations
 
-* `CategoryTheory.Pseudofunctor.ObjectProperty.isStackFor_fullsubcategory`: effective descent
-  relative to a presieve restricts to the full subpseudofunctor on a property that can be checked
-  on the arrows of the presieve.
 * `CategoryTheory.Pseudofunctor.ObjectProperty.IsLocal`: a property of objects which can be checked
   on a covering sieve.
 * `CategoryTheory.Pseudofunctor.ObjectProperty.isStack_fullsubcategory`: the full subpseudofunctor
@@ -55,23 +52,6 @@ namespace CategoryTheory.Pseudofunctor
 namespace ObjectProperty
 
 variable {C : Type u} [Category.{v} C] {F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v', u'}}
-
-/-- Let `P` be a property of objects of the fibres of `F` stable under pullback and isomorphism. If
-`F` has effective descent relative to a presieve `R` on `S`, and `P` holds for an object over `S`
-whose pullbacks along the arrows of `R` satisfy `P`, then the full subpseudofunctor of the objects
-that satisfy `P` has effective descent relative to `R`. -/
-theorem isStackFor_fullsubcategory (P : F.ObjectProperty) [P.IsClosedUnderMapObj]
-    [P.IsClosedUnderIsomorphisms] {S : C} {R : Presieve S} (hF : F.IsStackFor R)
-    (hP : ∀ M : F.obj (.mk (op S)),
-      (∀ ⦃X : C⦄ (f : X ⟶ S), R f → P.prop _ ((F.map f.op.toLoc).toFunctor.obj M)) →
-        P.prop _ M) :
-    P.fullsubcategory.IsStackFor R := by
-  rw [isStackFor_iff] at hF ⊢
-  refine P.ι.isEquivalence_toDescentData_of_essImage _
-    (fun X ↦ (P.prop (.mk (op X))).fullyFaithfulι) fun M hM ↦
-      ⟨⟨M, hP M fun X f hf ↦ ?_⟩, ⟨Iso.refl _⟩⟩
-  obtain ⟨N, ⟨e⟩⟩ := hM ⟨Over.mk f, hf⟩
-  exact (P.prop _).prop_of_iso e N.property
 
 /-- A property `P` of the objects of the fibres of a pseudofunctor is *local* for a Grothendieck
 topology `J` if an object has `P` as soon as its pullbacks along all the arrows of some
@@ -99,8 +79,13 @@ instance isPrestack_fullsubcategory [F.IsPrestack J] : P.fullsubcategory.IsPrest
 with a property that is stable under pullback, invariant under isomorphism and local, is a stack. -/
 instance isStack_fullsubcategory [P.IsClosedUnderIsomorphisms] [P.IsLocal J] [F.IsStack J] :
     P.fullsubcategory.IsStack J :=
-  .of_isStackFor fun _ R hR ↦ isStackFor_fullsubcategory P (F.isStackFor' R hR)
-    fun _ h ↦ IsLocal.prop_of_covering hR h
+  .of_isStackFor fun S R hR ↦ (isStackFor_iff _ _).2 <| by
+    have := (F.isStackFor' R hR).isEquivalence
+    refine (ObjectProperty.ι P).isEquivalence_toDescentData_of_essImage _
+      (fun U ↦ (P.prop (.mk (op U))).fullyFaithfulι) fun z hz ↦
+        ⟨⟨z, IsLocal.prop_of_covering hR fun V f hf ↦ ?_⟩, ⟨Iso.refl _⟩⟩
+    obtain ⟨N, ⟨e⟩⟩ := hz ⟨Over.mk f, hf⟩
+    exact (P.prop _).prop_of_iso e N.property
 
 end ObjectProperty
 

@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicGeometry.Descent.Perfection.VStack.Sections
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 import TauCeti.AlgebraicGeometry.Cohomology.Cech.AffineVCover
-import TauCeti.AlgebraicGeometry.Limits.Affine.OverLimit
+import TauCeti.AlgebraicGeometry.Limits.Affine.Basic
 import TauCeti.AlgebraicGeometry.Sites.Big.Sheaf.Pullback
 import TauCeti.AlgebraicGeometry.Sites.VTopology.Sigma
 import TauCeti.AlgebraicGeometry.Sites.VTopology.Slice
@@ -220,12 +220,14 @@ theorem subsingleton_H'_succ_bundleSheaf
     (fun Y : Over X ↦ IsAffine (ULiftHom.down.obj Y.left).obj) _ (fun Y _ S hS ↦ ?_) n Y ‹_›
   obtain ⟨T, f, hT, hf, m, V, g, hg, hG⟩ := exists_isAffine_isVSurjective hS
   refine ⟨PUnit, fun _ ↦ T, fun _ ↦ f, (ofArrows_mem_uliftHom_over_iff _).mpr
-    (ofArrows_mem_vTopology _ (hf.reindex (e := fun _ : PUnit.{u + 2} ↦ PUnit.unit)
-      fun _ ↦ ⟨⟨⟩, rfl⟩)),
+    (ofArrows_mem_vTopology _
+      (hf.of_refinement fun _ ↦ ⟨⟨⟩, 𝟙 _, Category.id_comp _⟩)),
     fun _ ↦ ⟨Fin m, V, g, hg, hG⟩, fun k _ ↦ ?_, exactAt_cech_bundleSheaf E f hf⟩
   -- The fibre power of `T` over `Y` is computed in schemes over the affine scheme `Y`.
-  exact isAffine_left_of_isLimit (isLimitOfPreserves (iteratedSliceToScheme Y)
-    (limit.isLimit (Discrete.functor fun _ : Fin (k + 1) ↦ Over.mk f))) fun _ ↦ hT
+  let K : Discrete (Fin (k + 1)) ⥤ Over Y := Discrete.functor fun _ ↦ Over.mk f
+  have (j : Discrete (Fin (k + 1))) : IsAffine ((K ⋙ iteratedSliceToScheme Y).obj j).left := hT
+  exact Cone.isAffine_left_of_isLimit _
+    (isLimitOfPreserves (iteratedSliceToScheme Y) (limit.isLimit K))
 
 /-- **Vector bundles on affine perfect schemes are acyclic for the v-topology.** Let `E` be a finite
 locally free module on an affine perfect scheme `X` over `𝔽_p`. Then the cohomology of the v-sheaf

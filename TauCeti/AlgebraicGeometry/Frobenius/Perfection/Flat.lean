@@ -142,7 +142,7 @@ protected theorem perfection (hf : IsVSurjective f) :
     IsVSurjective fun i ↦ (f i).perfection p (hX i) hY :=
   ((hf.pullback_snd (Y.fromPerfection p hY)).comp (κ := fun _ ↦ Unit)
     (g := fun i _ ↦ (f i).perfectionToPullback p (hX i) hY) fun i ↦
-      .of_universallyClosed (fun _ ↦ inferInstance) fun y ↦
+      .of_universallyClosed fun y ↦
         ⟨(), ((f i).perfectionToPullback p (hX i) hY).surjective y⟩).of_refinement
     fun ⟨i, _⟩ ↦ ⟨i, 𝟙 _, by simp⟩
 
@@ -152,7 +152,7 @@ v-surjective. -/
 theorem of_perfection (hf : IsVSurjective fun i ↦ (f i).perfection p (hX i) hY) :
     IsVSurjective f :=
   (IsVSurjective.comp (f := fun _ : Unit ↦ Y.fromPerfection p hY)
-    (.of_universallyClosed (fun _ ↦ inferInstance)
+    (.of_universallyClosed
       fun y ↦ ⟨(), (Y.fromPerfection p hY).surjective y⟩) fun _ ↦ hf).of_refinement
     fun ⟨_, i⟩ ↦ ⟨i, (X i).fromPerfection p (hX i), by simp⟩
 

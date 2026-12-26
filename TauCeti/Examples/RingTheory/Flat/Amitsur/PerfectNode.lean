@@ -11,10 +11,11 @@ public import TauCeti.RingTheory.RingHom.VCover
 import Mathlib.FieldTheory.IsPerfectClosure
 import Mathlib.RingTheory.Flat.EquationalCriterion
 import TauCeti.RingTheory.Flat.Amitsur.VCover
+import TauCeti.RingTheory.Node.Flat
 import TauCeti.RingTheory.Perfect.Basic
 import TauCeti.RingTheory.Perfect.IsPRadical.Basic
 import TauCeti.RingTheory.Perfect.PerfectClosure
-import TauCeti.RingTheory.Perfect.VCoverDescent
+import TauCeti.RingTheory.RingHom.VCover.Equalizer
 
 /-!
 # Checks: the Amitsur complex of the normalization of the perfected node
@@ -158,7 +159,7 @@ theorem tmul_one_eq_one_tmul_iff (b : PerfectLine k p × PerfectLine k p) :
   have := isReduced_of_perfectRing (PerfectLine k p × PerfectLine k p) p
   rw [← mem_range_restrict_iff, ← algebraMap_eq, ← sub_eq_zero,
     ← Algebra.TensorProduct.includeLeftSubRight_apply]
-  exact (isVCover_restrict k p).isEffective_of_perfectRing p (CharP.cast_eq_zero _ p) b
+  exact (isVCover_restrict k p).isEffective_of_perfectRing p (Fact.out : p.Prime).ne_one b
 
 /-- The degree-zero Amitsur cocycles of the normalization of the perfected node are the pairs of
 functions on the two branches with the same value at the origin. -/
@@ -166,8 +167,8 @@ example (b : PerfectLine k p × PerfectLine k p) :
     Amitsur.differential (R := PerfectNode k p) (PerfectLine k p × PerfectLine k p)
       (PerfectNode k p) 0 (b ⊗ₜ 1) = 0 ↔ origin k p b.1 = origin k p b.2 := by
   have := isReduced_of_perfectRing (PerfectLine k p × PerfectLine k p) p
-  rw [Amitsur.exact_augmentation_of_isVCover (PerfectNode k p) p (isVCover_restrict k p)
-    (CharP.cast_eq_zero _ p) _, ← mem_range_restrict_iff]
+  rw [Amitsur.exact_augmentation_of_isVCover (PerfectNode k p) p (isVCover_restrict k p) _,
+    ← mem_range_restrict_iff]
   refine exists_congr fun a ↦ ?_
   rw [← (TensorProduct.rid (PerfectNode k p) _).injective.eq_iff]
   simp [Algebra.smul_def, algebraMap_eq]

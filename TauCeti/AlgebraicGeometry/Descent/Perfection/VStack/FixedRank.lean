@@ -24,17 +24,17 @@ quasi-compact quasi-separated schemes over `𝔽_p`.
 
 ## Main results
 
-* `AlgebraicGeometry.QCQSCharPScheme.isStack_perfection_comp_fixedRankPseudofunctor_vTopology`: the
-  modules of rank `r` on perfections form a stack for the v-topology.
-* `AlgebraicGeometry.PerfectQCQSScheme.isStack_ι_comp_fixedRankPseudofunctor` and
-  `AlgebraicGeometry.PerfectQCQSScheme.isStack_ι_comp_core_fixedRankPseudofunctor`: the modules of
-  rank `r` on perfect schemes, and their groupoids, form stacks for the v-topology.
-* `AlgebraicGeometry.IsVSurjective.isEquivalence_toDescentData_fixedRankPseudofunctor` and
-  `AlgebraicGeometry.IsVSurjective.isEquivalence_toDescentData_core_fixedRankPseudofunctor`:
+* `AlgebraicGeometry.QCQSCharPScheme.isStack_perfection_comp_vectorBundlePseudofunctor_vTopology`:
+  the modules of rank `r` on perfections form a stack for the v-topology.
+* `AlgebraicGeometry.PerfectQCQSScheme.isStack_ι_comp_vectorBundlePseudofunctor` and
+  `AlgebraicGeometry.PerfectQCQSScheme.isStack_ι_comp_core_vectorBundlePseudofunctor`: the modules
+  of rank `r` on perfect schemes, and their groupoids, form stacks for the v-topology.
+* `AlgebraicGeometry.IsVSurjective.isEquivalence_toDescentData_vectorBundlePseudofunctor` and
+  `AlgebraicGeometry.IsVSurjective.isEquivalence_toDescentData_core_vectorBundlePseudofunctor`:
   effective descent of these modules relative to a finite v-surjective family of perfect schemes.
 
 Whether a finite locally free module has rank `r` can be checked on a v-surjective family, by
-`AlgebraicGeometry.IsVSurjective.isConstantRank_iff_forall_pullback`.
+`FiniteLocallyFreeSheaf.forall_rank_eq_iff_forall_pullback_of_jointlySurjective`.
 
 The version for perfections and a finite v-surjective family is the general theorem
 `AlgebraicGeometry.QCQSCharPScheme.isEquivalence_toDescentData_perfection_map`.
@@ -62,28 +62,28 @@ variable {p : ℕ} [Fact p.Prime] (r : ℕ)
 /-- **Vector bundles of rank `r` on the perfection form a stack for the v-topology.** The
 pseudofunctor on `C_p` which sends `U` to the finite locally free modules of rank `r` on the
 perfection `U^perf` is a stack for the v-topology. -/
-instance QCQSCharPScheme.isStack_perfection_comp_fixedRankPseudofunctor_vTopology :
-    ((perfection.{u} p).op.toPseudofunctor.comp (fixedRankPseudofunctor r)).IsStack
+instance QCQSCharPScheme.isStack_perfection_comp_vectorBundlePseudofunctor_vTopology :
+    ((perfection.{u} p).op.toPseudofunctor.comp (vectorBundlePseudofunctor r)).IsStack
       (vTopology p) :=
   .of_isStackFor fun _ R hR ↦ by
     have h := ((perfection.{u} p).op.toPseudofunctor.comp vectPseudofunctor).isStackFor' R hR
     rw [Pseudofunctor.isStackFor_toPseudofunctor_comp_iff] at h ⊢
-    exact isStackFor_fixedRankPseudofunctor_of_vectPseudofunctor r h
+    exact isStackFor_vectorBundlePseudofunctor_of_vectPseudofunctor r h
 
 /-- **Vector bundles of rank `r` on perfect schemes form a stack for the v-topology.** The
 pseudofunctor which sends a perfect quasi-compact quasi-separated scheme over `𝔽_p` to the finite
 locally free modules of rank `r` on it is a stack for the v-topology. -/
-theorem PerfectQCQSScheme.isStack_ι_comp_fixedRankPseudofunctor :
-    ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp (fixedRankPseudofunctor.{u} r)).IsStack
+theorem PerfectQCQSScheme.isStack_ι_comp_vectorBundlePseudofunctor :
+    ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp (vectorBundlePseudofunctor.{u} r)).IsStack
       (vTopology p) :=
   inferInstance
 
 /-- The pseudofunctor in groupoids which sends a perfect quasi-compact quasi-separated scheme over
 `𝔽_p` to the finite locally free modules of rank `r` on it and their isomorphisms is a stack for
 the v-topology. -/
-theorem PerfectQCQSScheme.isStack_ι_comp_core_fixedRankPseudofunctor :
+theorem PerfectQCQSScheme.isStack_ι_comp_core_vectorBundlePseudofunctor :
     ((Scheme.isPerfectQCQS p).ι.op.toPseudofunctor.comp
-      (fixedRankPseudofunctor.{u} r).core).IsStack (vTopology p) :=
+      (vectorBundlePseudofunctor.{u} r).core).IsStack (vTopology p) :=
   inferInstance
 
 end
@@ -101,8 +101,8 @@ include p in
 `f i : X i ⟶ Y` be a finite v-surjective family of perfect quasi-compact quasi-separated schemes
 over `𝔽_p`. Pullback is an equivalence from the category of finite locally free modules of rank `r`
 on `Y` to the category of descent data of such modules relative to the family `f`. -/
-theorem isEquivalence_toDescentData_fixedRankPseudofunctor (hf : IsVSurjective f) (r : ℕ) :
-    ((fixedRankPseudofunctor r).toDescentData f).IsEquivalence :=
+theorem isEquivalence_toDescentData_vectorBundlePseudofunctor (hf : IsVSurjective f) (r : ℕ) :
+    ((vectorBundlePseudofunctor r).toDescentData f).IsEquivalence :=
   hf.isEquivalence_toDescentData_of_isPerfect p _
 
 include p in
@@ -110,8 +110,8 @@ include p in
 schemes over `𝔽_p`. Pullback is an equivalence from the groupoid of finite locally free modules of
 rank `r` on `Y` and their isomorphisms to the groupoid of descent data relative to the family
 `f`. -/
-theorem isEquivalence_toDescentData_core_fixedRankPseudofunctor (hf : IsVSurjective f) (r : ℕ) :
-    ((fixedRankPseudofunctor r).core.toDescentData f).IsEquivalence :=
+theorem isEquivalence_toDescentData_core_vectorBundlePseudofunctor (hf : IsVSurjective f) (r : ℕ) :
+    ((vectorBundlePseudofunctor r).core.toDescentData f).IsEquivalence :=
   hf.isEquivalence_toDescentData_of_isPerfect p _
 
 end IsVSurjective

@@ -51,7 +51,7 @@ theorem existsUnique_units_restrict_eq_iff (u v : (PerfectLine k p)ˣ) :
   -- `restrict` is the structure map of the algebra, and `(u, v)` is a unit of the product.
   exact (existsUnique_congr fun a ↦ Units.ext_iff.symm).trans
     ((isVCover_restrict k p).existsUnique_unitsMap_algebraMap_eq_iff_of_perfectRing p
-      (CharP.cast_eq_zero _ p) (MulEquiv.prodUnits.symm (u, v)))
+      (MulEquiv.prodUnits.symm (u, v)))
 
 /-- **Descent of automorphisms of the trivial line bundle along the normalization of the perfected
 node.** The automorphism of the structure sheaf of the normalization given by a pair of units `u`
@@ -66,7 +66,7 @@ example (u v : (PerfectLine k p)ˣ) :
             (MulEquiv.prodUnits.symm (u, v))) ↔
       origin k p (u : PerfectLine k p) = origin k p (v : PerfectLine k p) := by
   have := isReduced_of_perfectRing (PerfectLine k p × PerfectLine k p) p
-  rw [(isVCover_restrict k p).existsUnique_mapAut_pullback_eq_iff p (CharP.cast_eq_zero _ p)]
+  rw [(isVCover_restrict k p).existsUnique_mapAut_pullback_eq_iff p]
   exact tmul_one_eq_one_tmul_iff k p (↑u, ↑v)
 
 end TauCeti.Examples.PerfectNodeChecks

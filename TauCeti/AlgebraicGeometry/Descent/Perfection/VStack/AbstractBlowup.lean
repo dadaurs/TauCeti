@@ -35,7 +35,7 @@ isomorphisms. No Noetherian hypothesis is needed, and `f` need not be locally of
 presentation.
 
 The proof applies to every stack for the v-topology of `C_p`
-(`AlgebraicGeometry.IsAbstractBlowupSquare.isEquivalence_toCategoricalPullback`), and vector
+(`TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.isEquivalence_toCategoricalPullback`), and vector
 bundles on perfections form such a stack. The equivalence is compatible with base change by
 `CategoryTheory.Pseudofunctor.toCategoricalPullbackCompPullIso`.
 
@@ -56,7 +56,7 @@ public section
 
 universe u
 
-open CategoryTheory Limits TauCeti.AlgebraicGeometry.Descent
+open CategoryTheory Limits TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 
 namespace AlgebraicGeometry
 

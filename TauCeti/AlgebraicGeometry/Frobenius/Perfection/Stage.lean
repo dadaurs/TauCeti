@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalHomeomorphism
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalProperty
 
 /-!
 # Morphisms from a perfection descend to a stage of the Frobenius tower

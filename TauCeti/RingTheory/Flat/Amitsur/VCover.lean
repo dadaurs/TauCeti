@@ -12,7 +12,6 @@ public import TauCeti.RingTheory.RingHom.VCover
 import TauCeti.RingTheory.Flat.Amitsur.FrobeniusExact
 import TauCeti.RingTheory.Flat.Amitsur.TensorPower
 import TauCeti.RingTheory.Perfect.VCoverDescent
-import TauCeti.RingTheory.RingHom.VCover.Equalizer
 
 /-!
 # The Amitsur complex of a v-cover
@@ -21,10 +20,10 @@ Let `A →+* B` be a v-cover, not assumed flat, and let `M` be a flat `A`-module
 finite projective one. The Amitsur complex `TauCeti.Amitsur.complex B M` is augmented by
 `x ↦ 1 ⊗ x : M → B ⊗[A] M`. This file proves that the augmented complex is exact if `A` and `B` are
 perfect rings in which `p = 0`. In low degrees less is needed. The augmentation is injective as soon
-as `A` is reduced. If `A` is perfect with `p = 0` and `B` is reduced, then the image of the
-augmentation is the kernel of the differential of degree zero. For a faithfully flat algebra
-exactness is `TauCeti.Amitsur.exact_augmentation` and `TauCeti.Amitsur.exact_differential`, with no
-condition on `A`, `B` or `M`.
+as `A` is reduced. If `A` is perfect and `B` is reduced, then the image of the augmentation is the
+kernel of the differential of degree zero. For a faithfully flat algebra exactness is
+`TauCeti.Amitsur.exact_augmentation` and `TauCeti.Amitsur.exact_differential`, with no condition on
+`A`, `B` or `M`.
 
 In positive degrees the statement follows from
 `TauCeti.Amitsur.exists_tensorPowerDifferential_eq_pow_of_isVCover`: for a v-cover of arbitrary
@@ -86,14 +85,14 @@ theorem injective_augmentation_of_isVCover [IsReduced A] (h : (algebraMap A B).I
     h.injective).comp (TensorProduct.lid A M).symm.injective
   exact fun x y hxy ↦ hinj (by simpa using hxy)
 
-/-- Let `A` be a perfect ring in which `p = 0`, `A →+* B` a v-cover with `B` reduced, and `M` a
-flat `A`-module. Then the kernel of the differential `B ⊗[A] M → B ⊗[A] (B ⊗[A] M)` of the Amitsur
-complex in degree zero is the image of the augmentation `x ↦ 1 ⊗ x : M → B ⊗[A] M`. -/
+/-- Let `A` be a perfect ring, `A →+* B` a v-cover with `B` reduced, and `M` a flat `A`-module. Then
+the kernel of the differential `B ⊗[A] M → B ⊗[A] (B ⊗[A] M)` of the Amitsur complex in degree zero
+is the image of the augmentation `x ↦ 1 ⊗ x : M → B ⊗[A] M`. -/
 theorem exact_augmentation_of_isVCover (p : ℕ) [Fact p.Prime] [PerfectRing A p] [IsReduced B]
-    (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) :
+    (h : (algebraMap A B).IsVCover) :
     Function.Exact (TensorProduct.mk A B M 1) (differential (R := A) B M 0) := fun x ↦ by
   rw [differential_zero, LinearMap.neg_apply, neg_eq_zero]
-  exact h.exact_mk_one_amitsur_d₀_of_perfectRing p M hA x
+  exact h.exact_mk_one_amitsur_d₀_of_perfectRing p M x
 
 /-- Let `A →+* B` be a v-cover of perfect rings in which `p = 0`, and `M` a flat `A`-module. Then in
 every positive degree each cocycle of the Amitsur complex of `B` with coefficients in `M` is a

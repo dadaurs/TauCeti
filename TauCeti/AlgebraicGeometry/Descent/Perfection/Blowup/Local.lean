@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicGeometry.Descent.Perfection.Prestack
 public import TauCeti.AlgebraicGeometry.Sites.VTopology.BlowupSquare
 public import TauCeti.AlgebraicGeometry.VectorBundle.LocalTrivialization
 public import TauCeti.CategoryTheory.Sites.Descent.Square.Basic
+import TauCeti.AlgebraicGeometry.Blowup.AbstractBlowupSquare
 import TauCeti.CategoryTheory.Sites.Descent.DescentData
 
 /-!
@@ -48,7 +49,7 @@ Choose an affine open `V` of `S` containing `j z` over which `N` is trivial, say
 `β : 𝒪^I ≅ N` on the perfection of `j⁻¹(V)`
 (`AlgebraicGeometry.Scheme.Modules.exists_mem_pullback_perfection_iso_free_of_isBasis`). The
 restriction of the square over `V` is an abstract blowup square
-(`AlgebraicGeometry.IsAbstractBlowupSquare.exists_restrict_comap`). On the perfection of its
+(`TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.exists_restrict_comap`). On the perfection of its
 exceptional divisor, `β` and the transition `φ` trivialize `M`. As the exceptional divisor is
 relatively ample, the inverse of that trivialization is the restriction of a morphism
 `σ : 𝒪^I ⟶ M` on the perfection of `f⁻¹(V)`, and `σ` is an isomorphism over an open `U` of `S`

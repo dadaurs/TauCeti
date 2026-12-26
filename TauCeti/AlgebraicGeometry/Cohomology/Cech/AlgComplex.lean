@@ -10,7 +10,7 @@ public import Mathlib.FieldTheory.IsPerfectClosure
 public import TauCeti.Topology.Sheaves.Cech.AlgComplex
 
 import TauCeti.AlgebraicGeometry.Scheme.Opens
-import TauCeti.RingTheory.Perfect.Colimit.IsPRadical
+import TauCeti.RingTheory.Perfect.IsPRadical.Basic
 import TauCeti.RingTheory.Perfect.IsPRadical.Pi
 
 /-!
@@ -143,8 +143,8 @@ end Differential
 private theorem isPRadical_symm_comp_comp {K K' L L' : Type*} [CommRing K] [CommRing K']
     [CommRing L] [CommRing L'] (e : K ≃+* K') (e' : L ≃+* L') {φ : K' →+* L'} {p : ℕ}
     (_ : IsPRadical φ p) : IsPRadical (e'.symm.toRingHom.comp (φ.comp e.toRingHom)) p :=
-  have : IsPRadical e.toRingHom p := .of_ringEquiv e
-  have : IsPRadical e'.symm.toRingHom p := .of_ringEquiv e'.symm
+  have : IsPRadical e.toRingHom p := .of_bijective e.bijective
+  have : IsPRadical e'.symm.toRingHom p := .of_bijective e'.symm.bijective
   have := IsPRadical.trans e.toRingHom φ p
   IsPRadical.trans _ e'.symm.toRingHom p
 

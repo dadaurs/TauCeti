@@ -148,13 +148,14 @@ theorem perfectionIso_hom_app (X : PerfectQCQSScheme.{u} p) :
 
 /-- Every object of `C_p` has a v-covering by a perfect scheme, its perfection. -/
 instance : (toQCQSCharPScheme.{u} p).IsCoverDense (QCQSCharPScheme.vTopology p) :=
-  Functor.isCoverDense_of_generate_singleton_functor_π_mem _ _ fun X ↦
-    ⟨⟨_, Scheme.isPerfectQCQS_perfection X.natCast_eq_zero⟩,
-      ObjectProperty.homMk (X.obj.fromPerfection p X.natCast_eq_zero),
-      Precoverage.generate_mem_toGrothendieck <| QCQSCharPScheme.singleton_mem_vPrecoverage_iff.2 <|
-        .of_universallyClosed
-          (fun _ ↦ inferInstanceAs (UniversallyClosed (X.obj.fromPerfection p _))) fun x ↦
-          ⟨⟨⟩, (X.obj.fromPerfection p X.natCast_eq_zero).surjective x⟩⟩
+  Functor.isCoverDense_of_generate_singleton_functor_π_mem _ _ fun X ↦ by
+    let f : (toQCQSCharPScheme p).obj ⟨_, Scheme.isPerfectQCQS_perfection X.natCast_eq_zero⟩ ⟶ X :=
+      ObjectProperty.homMk (X.obj.fromPerfection p X.natCast_eq_zero)
+    have : UniversallyClosed f.hom :=
+      inferInstanceAs (UniversallyClosed (X.obj.fromPerfection p X.natCast_eq_zero))
+    exact ⟨_, f, Precoverage.generate_mem_toGrothendieck <|
+      QCQSCharPScheme.singleton_mem_vPrecoverage_iff.2 <| .of_universallyClosed fun x ↦
+        ⟨⟨⟩, (X.obj.fromPerfection p X.natCast_eq_zero).surjective x⟩⟩
 
 variable (p) in
 /-- The v-topology on perfect quasi-compact quasi-separated schemes over `𝔽_p`: the topology induced

@@ -5,22 +5,23 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.CategoryTheory.Monoidal.Braided.Basic
 public import Mathlib.CategoryTheory.Localization.Monoidal.Basic
-public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-import Mathlib.CategoryTheory.Localization.Composition
 import Mathlib.CategoryTheory.Localization.Monoidal.Braided
 import Mathlib.CategoryTheory.Localization.Monoidal.Functor
 import Mathlib.CategoryTheory.Monoidal.Transport
+import TauCeti.CategoryTheory.Localization.Predicate
 
 /-!
 # Monoidal structures on a given localization
 
 Let `L : C ⥤ D` be a localization functor for a class `W` of morphisms of a monoidal category `C`.
-If `W` is stable under tensor products, Mathlib defines a monoidal structure on the type synonym
-`CategoryTheory.LocalizedMonoidal L W ε` of `D`. Its tensor product is a chosen lift of the tensor
-product of `C`. In practice `D` has a tensor product already. For example, `D` is a derived category
-and the tensor product is a left derived functor. This file gives a monoidal structure on `D` itself
-with a given tensor product.
+If `W` is stable under tensor products, Mathlib's `CategoryTheory.LocalizedMonoidal L W ε`, which is
+`D` by definition, has a monoidal structure. Its tensor product is a chosen lift of the tensor
+product of `C`. In practice `D` often has a tensor product already. For example, `D` is a derived
+category and the tensor product is a left derived functor. The two are isomorphic, but not equal by
+definition. This file takes the tensor product on `D` as given, and constructs a monoidal structure
+whose tensor product is the given one by definition.
 
 * Let `T : D ⥤ D ⥤ D` be a bifunctor with natural isomorphisms `T (L X, L Y) ≅ L (X ⊗ Y)`. Then `D`
   has a monoidal structure with tensor product `T`, and `L` is a monoidal functor. The existence of
@@ -31,6 +32,9 @@ with a given tensor product.
 
 The constructions compare `D` with `LocalizedMonoidal L W ε`, and use Mathlib's
 `CategoryTheory.Monoidal.induced` and `CategoryTheory.Localization.Monoidal.functorMonoidalOfComp`.
+The latter makes a functor out of a monoidal localization monoidal, and
+`TauCeti/CategoryTheory/Localization/Monoidal/Unique.lean` proves that this structure on the functor
+is unique. In those statements the target of the localization functor is monoidal from the start.
 
 ## Main definitions
 
@@ -42,8 +46,13 @@ The constructions compare `D` with `LocalizedMonoidal L W ε`, and use Mathlib's
   of a monoidal localization functor.
 * `CategoryTheory.Localization.Monoidal.functorBraidedOfIsLocalization`: for this braiding, `L` is
   braided.
-* `CategoryTheory.SymmetricCategory.ofEssSurj`: the target of an essentially surjective braided
-  functor from a symmetric category is symmetric.
+* `CategoryTheory.Localization.Monoidal.symmetricCategoryOfIsLocalization`: this braiding is
+  symmetric if the one of `C` is.
+
+## Main results
+
+* `CategoryTheory.Localization.Monoidal.isMonoidal_inverseImage_isomorphisms`: if the tensor product
+  of `C` descends along `L`, then the morphisms inverted by `L` are stable under tensor products.
 
 ## References
 
@@ -55,35 +64,23 @@ public section
 
 open CategoryTheory MonoidalCategory Functor MorphismProperty
 
-namespace CategoryTheory
+namespace CategoryTheory.Localization.Monoidal
 
-/-- A localization functor for a class `W` is also a localization functor for the class of all
-morphisms that it sends to isomorphisms. -/
-theorem Functor.IsLocalization.inverseImage_isomorphisms {C D : Type*} [Category* C] [Category* D]
-    (L : C ⥤ D) (W : MorphismProperty C) [L.IsLocalization W] :
-    L.IsLocalization ((isomorphisms D).inverseImage L) :=
-  have := IsLocalization.for_id (W := (⊥ : MorphismProperty D)) bot_le
-  IsLocalization.comp L (𝟭 D) W ⊥ _ (fun _ _ _ h ↦ h) (Localization.inverts L W) bot_le
+variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C] (L : C ⥤ D)
 
-/-- A braided category with an essentially surjective braided functor from a symmetric category is
-symmetric. -/
-@[instance_reducible]
-def SymmetricCategory.ofEssSurj {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
-    [MonoidalCategory D] [SymmetricCategory C] [BraidedCategory D] (F : C ⥤ D) [F.Braided]
-    [F.EssSurj] : SymmetricCategory D where
-  symmetry X Y := by
-    have h (X Y : C) : (β_ (F.obj X) (F.obj Y)).hom ≫ (β_ (F.obj Y) (F.obj X)).hom = 𝟙 _ := by
-      rw [← cancel_mono (LaxMonoidal.μ F X Y), Category.assoc, ← LaxBraided.braided,
-        ← LaxBraided.braided_assoc, ← F.map_comp, SymmetricCategory.symmetry, F.map_id,
-        Category.comp_id, Category.id_comp]
-    rw [← cancel_epi ((F.objObjPreimageIso X).hom ⊗ₘ (F.objObjPreimageIso Y).hom),
-      BraidedCategory.braiding_naturality_assoc, BraidedCategory.braiding_naturality,
-      reassoc_of% h, Category.comp_id]
+/-- If the tensor product of `C` descends along `L : C ⥤ D` to a bifunctor on `D`, then the class of
+morphisms inverted by `L` is stable under tensor products. -/
+theorem isMonoidal_inverseImage_isomorphisms (T : D ⥤ D ⥤ D)
+    (e : (((whiskeringLeft₂ D).obj L).obj L).obj T ≅
+      curriedTensor C ⋙ (whiskeringRight C C D).obj L) :
+    ((isomorphisms D).inverseImage L).IsMonoidal where
+  whiskerLeft X _ _ g (_ : IsIso (L.map g)) :=
+    (NatIso.isIso_map_iff (e.app X) g).1 (inferInstanceAs (IsIso ((T.obj (L.obj X)).map (L.map g))))
+  whiskerRight f (_ : IsIso (L.map f)) Y :=
+    (NatIso.isIso_map_iff (((flipFunctor _ _ _).mapIso e).app Y) f).1
+      (inferInstanceAs (IsIso ((T.flip.obj (L.obj Y)).map (L.map f))))
 
-namespace Localization.Monoidal
-
-variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
-  (L : C ⥤ D) (W : MorphismProperty C) [L.IsLocalization W] (T : D ⥤ D ⥤ D)
+variable (W : MorphismProperty C) [L.IsLocalization W] (T : D ⥤ D ⥤ D)
   (e : (((whiskeringLeft₂ D).obj L).obj L).obj T ≅
     curriedTensor C ⋙ (whiskeringRight C C D).obj L)
   {unit : D} (ε : L.obj (𝟙_ C) ≅ unit)
@@ -92,7 +89,8 @@ section Aux
 
 variable [W.IsMonoidal]
 
-/-- The identity functor of `D`, with values in the localized monoidal category. -/
+/-- The identity functor of `D`, with values in the localized monoidal category. The latter is `D`
+with another name, and the statements about it below are statements about `D` by definition. -/
 private def toLocalizedMonoidal : D ⥤ LocalizedMonoidal L W ε := 𝟭 D
 
 local notation "I" => toLocalizedMonoidal L W ε
@@ -137,6 +135,7 @@ private lemma tensorObjIso_hom_comp_map (X Y : C) :
   let : Lifting₂ L L W W F T := ⟨e⟩
   have h := lift₂NatTrans_app_app L L W W F F (lift₂ F (isInvertedBy₂ L W ε) L L) T (𝟙 F) X Y
   rw [NatTrans.id_app, NatTrans.id_app, Category.id_comp] at h
+  -- The equation `h` is in `D` and the goal in the localized monoidal category, hence `exact`.
   exact congr($h ≫ (e.hom.app X).app Y).trans ((Category.assoc _ _ _).trans
     (congr(_ ≫ $(NatTrans.congr_app (e.app X).inv_hom_id Y)).trans (Category.comp_id _)))
 
@@ -198,6 +197,7 @@ private noncomputable def functorCoreMonoidal' :
   have hμ (X Y : C) : LaxMonoidal.μ (L ⋙ I) X Y =
       LaxMonoidal.μ (I) (L.obj X) (L.obj Y) ≫ (I).map ((e.app X).app Y).hom :=
     (tensorObjIso_hom_comp_map L W T e ε X Y).symm
+  -- The unit comparison of `I` is the identity, and the one of `L ⋙ I` is `ε.inv`.
   have hε : LaxMonoidal.ε (L ⋙ I) = LaxMonoidal.ε (I) ≫ (I).map ε.inv :=
     (Category.id_comp _).symm
   { εIso := ε.symm
@@ -228,17 +228,6 @@ private noncomputable def functorCoreMonoidal' :
 
 end Aux
 
-include e in
-/-- If the tensor product descends along `L`, then the class of morphisms inverted by `L` is stable
-under tensor products. -/
-private lemma isMonoidal_inverseImage_isomorphisms :
-    ((isomorphisms D).inverseImage L).IsMonoidal where
-  whiskerLeft X _ _ g (_ : IsIso _) :=
-    (NatIso.isIso_map_iff (e.app X) g).1 (inferInstanceAs (IsIso ((T.obj (L.obj X)).map (L.map g))))
-  whiskerRight f (_ : IsIso _) Y :=
-    (NatIso.isIso_map_iff (((flipFunctor _ _ _).mapIso e).app Y) f).1
-      (inferInstanceAs (IsIso ((T.flip.obj (L.obj Y)).map (L.map f))))
-
 /-- The monoidal structure of `monoidalCategoryOfBifunctor`, not in unfolded form. -/
 @[instance_reducible]
 private noncomputable def monoidalCategoryAux : MonoidalCategory D :=
@@ -246,32 +235,37 @@ private noncomputable def monoidalCategoryAux : MonoidalCategory D :=
   have := IsLocalization.inverseImage_isomorphisms L W
   monoidalCategory' L ((isomorphisms D).inverseImage L) T e ε
 
-/-- The associator of `monoidalCategoryOfBifunctor`. -/
+/-- The associator of `monoidalCategoryOfBifunctor`. On the image of `L` it is computed by
+`Functor.LaxMonoidal.associativity`, for the monoidal structure `functorMonoidalOfBifunctor`. -/
 noncomputable def associatorOfBifunctor (X Y Z : D) :
     (T.obj ((T.obj X).obj Y)).obj Z ≅ (T.obj X).obj ((T.obj Y).obj Z) :=
-  (monoidalCategoryAux L W T e ε).associator X Y Z
+  -- The associator does not depend on the unit object, so any choice of it will do.
+  (monoidalCategoryAux L W T e (Iso.refl _)).associator X Y Z
 
-/-- The left unitor of `monoidalCategoryOfBifunctor`. -/
+/-- The left unitor of `monoidalCategoryOfBifunctor`. On the image of `L` it is computed by
+`Functor.LaxMonoidal.left_unitality`, for the monoidal structure `functorMonoidalOfBifunctor`. -/
 noncomputable def leftUnitorOfBifunctor (X : D) : (T.obj unit).obj X ≅ X :=
   (monoidalCategoryAux L W T e ε).leftUnitor X
 
-/-- The right unitor of `monoidalCategoryOfBifunctor`. -/
+/-- The right unitor of `monoidalCategoryOfBifunctor`. On the image of `L` it is computed by
+`Functor.LaxMonoidal.right_unitality`, for the monoidal structure `functorMonoidalOfBifunctor`. -/
 noncomputable def rightUnitorOfBifunctor (X : D) : (T.obj X).obj unit ≅ X :=
   (monoidalCategoryAux L W T e ε).rightUnitor X
 
+-- The body is exposed, so that the tensor product and the unit object are `T` and `unit` by
+-- definition. The laws are proved by `by exact`, since an exposed term cannot refer to the private
+-- `monoidalCategoryAux`.
 /-- Let `L : C ⥤ D` be a localization functor from a monoidal category, let `T : D ⥤ D ⥤ D` be a
 bifunctor with natural isomorphisms `e : T (L X, L Y) ≅ L (X ⊗ Y)`, and let `ε : L (𝟙_ C) ≅ unit`.
 This is the monoidal structure on `D` with tensor product `T` and with unit object `unit`. The
 functor `L` is monoidal with respect to it, see `functorMonoidalOfBifunctor`. -/
--- The body is exposed, so that the tensor product and the unit object are `T` and `unit` by
--- definition.
 @[expose, instance_reducible]
 noncomputable def monoidalCategoryOfBifunctor : MonoidalCategory D where
   tensorObj X Y := (T.obj X).obj Y
   whiskerLeft X _ _ g := (T.obj X).map g
   whiskerRight f Y := (T.map f).app Y
   tensorUnit := unit
-  associator := associatorOfBifunctor L W T e ε
+  associator := associatorOfBifunctor L W T e
   leftUnitor := leftUnitorOfBifunctor L W T e ε
   rightUnitor := rightUnitorOfBifunctor L W T e ε
   tensorHom_def := by exact (monoidalCategoryAux L W T e ε).tensorHom_def
@@ -296,12 +290,18 @@ noncomputable def functorMonoidalOfBifunctor :
   letI := monoidalCategoryOfBifunctor L W T e ε
   (functorCoreMonoidal' L ((isomorphisms D).inverseImage L) T e ε).toMonoidal
 
+/-- The unit comparison `unit ⟶ L (𝟙_ C)` of `functorMonoidalOfBifunctor` is the inverse of the
+given isomorphism `ε`. -/
+@[reassoc]
 theorem functorMonoidalOfBifunctor_ε :
     letI := monoidalCategoryOfBifunctor L W T e ε
     letI := functorMonoidalOfBifunctor L W T e ε
     LaxMonoidal.ε L = ε.inv :=
   (rfl)
 
+/-- The tensor comparison `T (L X, L Y) ⟶ L (X ⊗ Y)` of `functorMonoidalOfBifunctor` is the given
+isomorphism `e`. -/
+@[reassoc]
 theorem functorMonoidalOfBifunctor_μ (X Y : C) :
     letI := monoidalCategoryOfBifunctor L W T e ε
     letI := functorMonoidalOfBifunctor L W T e ε
@@ -339,6 +339,7 @@ private lemma μ_toLocalizedMonoidal_comp_map_μ (X Y : C) :
 private noncomputable def braidedCategory' [BraidedCategory C] : BraidedCategory D :=
   .ofFullyFaithful (toLocalizedMonoidal L W (Functor.Monoidal.εIso L).symm)
 
+/-- `functorBraidedOfIsLocalization` for a class `W` that is stable under tensor products. -/
 private lemma μ_comp_map_braiding [BraidedCategory C] (X Y : C) :
     letI := braidedCategory' L W
     LaxMonoidal.μ L X Y ≫ L.map (β_ X Y).hom =
@@ -357,33 +358,40 @@ private lemma μ_comp_map_braiding [BraidedCategory C] (X Y : C) :
     I.map_preimage _
   simp only [I.map_comp, hβ, Category.assoc, h, Monoidal.δ_μ_assoc]
 
-/-- The isomorphisms are stable under tensor products. So is their inverse image under `L`. -/
-private instance : (isomorphisms D).IsMonoidal := .mk' _ fun _ _ (_ : IsIso _) (_ : IsIso _) ↦
-  inferInstanceAs (IsIso _)
-
 end Aux
 
 /-- Let `L : C ⥤ D` be a monoidal localization functor. If `C` is braided, then so is `D`. The
-braiding is determined by the fact that `L` is braided, see `functorBraidedOfIsLocalization`. -/
+functor `L` is braided with respect to this braiding, see `functorBraidedOfIsLocalization`. -/
 @[instance_reducible]
 noncomputable def braidedCategoryOfIsLocalization [BraidedCategory C] : BraidedCategory D :=
+  have := isMonoidal_inverseImage_isomorphisms L _ (Functor.curriedTensorPreIsoPost L)
   have := IsLocalization.inverseImage_isomorphisms L W
   braidedCategory' L ((isomorphisms D).inverseImage L)
 
-/-- A monoidal localization functor `L` from a braided category is braided with respect to
-`braidedCategoryOfIsLocalization`. -/
 -- The body is exposed, so that the underlying monoidal functor is the given one by definition.
+/-- A monoidal localization functor `L` from a braided category is braided with respect to
+`braidedCategoryOfIsLocalization`. The underlying monoidal structure is the given one. -/
 @[expose, instance_reducible]
 noncomputable def functorBraidedOfIsLocalization [BraidedCategory C] :
     letI := braidedCategoryOfIsLocalization L W
     L.Braided :=
   letI := braidedCategoryOfIsLocalization L W
   { braided := by
+      have := isMonoidal_inverseImage_isomorphisms L _ (Functor.curriedTensorPreIsoPost L)
       have := IsLocalization.inverseImage_isomorphisms L W
       exact μ_comp_map_braiding L ((isomorphisms D).inverseImage L) }
 
+-- The body is exposed, so that the underlying braiding is `braidedCategoryOfIsLocalization` by
+-- definition.
+/-- Let `L : C ⥤ D` be a monoidal localization functor. If `C` is symmetric, then so is `D`, with
+the braiding `braidedCategoryOfIsLocalization`. -/
+@[expose, instance_reducible]
+noncomputable def symmetricCategoryOfIsLocalization [SymmetricCategory C] : SymmetricCategory D :=
+  letI := braidedCategoryOfIsLocalization L W
+  letI := functorBraidedOfIsLocalization L W
+  have := Localization.essSurj L W
+  .ofEssSurj L
+
 end Braided
 
-end Localization.Monoidal
-
-end CategoryTheory
+end CategoryTheory.Localization.Monoidal

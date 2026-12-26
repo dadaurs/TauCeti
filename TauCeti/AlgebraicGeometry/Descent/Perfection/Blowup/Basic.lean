@@ -5,11 +5,13 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import TauCeti.AlgebraicGeometry.Descent.Perfection.Fppf
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.RelativelyAmple
 public import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
 public import TauCeti.CategoryTheory.Sites.Descent.Pair
+import TauCeti.AlgebraicGeometry.Blowup.AbstractBlowupSquare
 import TauCeti.AlgebraicGeometry.Blowup.Ample
 import TauCeti.AlgebraicGeometry.Descent.Perfection.Blowup.Local
 import TauCeti.CategoryTheory.Sites.Descent.LocalEssImage
@@ -173,7 +175,7 @@ theorem isStackFor_perfection_comp_vectPseudofunctor_blowupToBase {Z : QCQSCharP
       (pairArrows
         (ObjectProperty.homMk I.blowupToBase :
           (⟨I.blowup, S.property.of_hom I.blowupToBase⟩ : QCQSCharPScheme.{u} p) ⟶ S) j)) := by
-  obtain ⟨q, hq⟩ := I.exists_isAbstractBlowupSquare_blowup j.hom hj
+  obtain ⟨q, hq⟩ := I.exists_isAbstractBlowupSquare_blowupToBase j.hom hj
   exact isStackFor_perfection_comp_vectPseudofunctor_of_isAbstractBlowupSquare
     I.isEffectiveCartier_comap_blowupToBase
     (I.isRelativelyAmple_comap_blowupToBase_iff.2 inferInstance) hq

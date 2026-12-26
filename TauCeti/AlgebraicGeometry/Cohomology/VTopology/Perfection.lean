@@ -155,7 +155,7 @@ lemma globalSectionsToSheafSections_app_apply (T : Over X)
 private lemma isAffine_uliftToPerfectQCQSScheme_obj (X : ULiftHom.{u + 1} (QCQSCharPScheme.{u} p))
     [IsAffine (ULiftHom.down.obj X).obj] :
     IsAffine (ULiftHom.down.obj ((uliftToPerfectQCQSScheme.{u + 1} p).obj X)).obj :=
-  (Scheme.isAffine_perfection_iff _ (ULiftHom.down.obj X).natCast_eq_zero).mpr ‹_›
+  (Scheme.isAffine_perfection_iff _ p (ULiftHom.down.obj X).natCast_eq_zero).mpr ‹_›
 
 variable [HasDerivedCategory.{w₁} (Sheaf ((vTopology p).uliftHom.over X) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w₃} AddCommGrpCat.{u + 1}]

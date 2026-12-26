@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.RingTheory.Valuation.ValuationRing
 public import TauCeti.AlgebraicGeometry.Morphisms.AbstractBlowupSquare
 
 import TauCeti.AlgebraicGeometry.Scheme.Opens
@@ -28,12 +29,12 @@ meet `Z`.
 
 ## Main results
 
-* `AlgebraicGeometry.IsAbstractBlowupSquare.hom_ext_of_disjoint`,
-  `AlgebraicGeometry.IsAbstractBlowupSquare.exists_lift_of_disjoint`: uniqueness and existence of
-  the lift to `X` of a morphism to `Y` whose image does not meet `Z`.
-* `AlgebraicGeometry.IsAbstractBlowupSquare.exists_lift_of_valuationRing`: a `V`-point of `Y`, for a
-  valuation ring `V`, lifts to `X` if its generic point does not lie in `Z`.
-* `AlgebraicGeometry.IsAbstractBlowupSquare.exists_ringHom_comp_eq`: ring homomorphisms on
+* `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.hom_ext_of_disjoint`,
+  `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.exists_lift_of_disjoint`: uniqueness and
+  existence of the lift to `X` of a morphism to `Y` whose image does not meet `Z`.
+* `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.exists_lift_of_valuationRing`: a `V`-point of
+  `Y`, for a valuation ring `V`, lifts to `X` if its generic point does not lie in `Z`.
+* `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.exists_ringHom_comp_eq`: ring homomorphisms on
   `Γ(X, U)` and on `Γ(T, ⊤)` factor through one ring homomorphism on `Γ(T, s ⁻¹ᵁ U)`.
 
 ## References
@@ -47,9 +48,9 @@ public section
 
 universe u
 
-open CategoryTheory
+open CategoryTheory AlgebraicGeometry
 
-namespace AlgebraicGeometry.IsAbstractBlowupSquare
+namespace TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare
 
 variable {E X Z Y : Scheme.{u}} {e : E ⟶ X} {q : E ⟶ Z} {f : X ⟶ Y} {i : Z ⟶ Y}
 
@@ -63,7 +64,7 @@ theorem hom_ext_of_disjoint (h : IsAbstractBlowupSquare e q f i) {T : Scheme.{u}
 
 /-- **Existence of lifts away from the centre.** In an abstract blowup square, a morphism
 `t : T ⟶ Y` whose image does not meet the image of `i` lifts to `X`. The lift is unique by
-`AlgebraicGeometry.IsAbstractBlowupSquare.hom_ext_of_disjoint`. -/
+`TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.hom_ext_of_disjoint`. -/
 theorem exists_lift_of_disjoint (h : IsAbstractBlowupSquare e q f i) {T : Scheme.{u}} (t : T ⟶ Y)
     (hd : Disjoint (Set.range t) (Set.range i)) : ∃ s : T ⟶ X, s ≫ f = t :=
   ⟨f.liftOfRangeSubsetIsoLocus t (hd.subset_compl_right.trans h.compl_range_subset_isoLocus),
@@ -149,4 +150,4 @@ theorem exists_ringHom_comp_eq (h : IsAbstractBlowupSquare e q f i) {V₀ : Y.Op
   · rw [← CommRingCat.hom_comp, ← Category.assoc, Scheme.Hom.map_appLE]
     exact congr(($(key hT' (CommRingCat.ofHom β) le_top)).hom)
 
-end AlgebraicGeometry.IsAbstractBlowupSquare
+end TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare

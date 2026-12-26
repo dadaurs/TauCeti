@@ -57,11 +57,6 @@ ideal of `A₁`. When `f` is surjective, so is `pullbackSnd f g` (Mathlib's
 * `RingHom.map_pullbackFst_ker_pullbackSnd_eq`: the first projection maps `ker (pullbackSnd)`
   onto `ker f`; this is the counterpart of Mathlib's `RingHom.map_pullbackSnd_ker_pullbackFst_eq`.
 * `RingHom.ker_pullbackFst_inf_ker_pullbackSnd`: the two projections are jointly injective.
-* `RingHom.ker_pullbackLift`: the kernel of the homomorphism induced by `φ₁` and `φ₂` is
-  `ker φ₁ ⊓ ker φ₂`.
-* `RingHom.pullbackLift_surjective_iff`: for surjective `φ₂`, the induced homomorphism is
-  surjective exactly when every element of `ker f` is the image under `φ₁` of an element of
-  `ker φ₂`.
 * `RingHom.pullbackLift_surjective_iff_ker_comp_le_sup`: for surjective `φ₁` and `φ₂`, the induced
   homomorphism is surjective exactly when the kernel of the composite to `T` is contained in
   `ker φ₁ ⊔ ker φ₂`.
@@ -187,6 +182,22 @@ theorem pullbackLift_bijective_iff (hφ₂ : Function.Surjective φ₂) :
     Function.Bijective (f.pullbackLift g φ₁ φ₂ h) ↔
       ker φ₁ ⊓ ker φ₂ = ⊥ ∧ (ker f : Set R) ⊆ φ₁ '' ker φ₂ := by
   rw [Function.Bijective, pullbackLift_injective_iff, pullbackLift_surjective_iff h hφ₂]
+
+/-- For surjective `φ₁ : D →+* R` and `φ₂ : D →+* S` that agree over `T`, the induced
+homomorphism `D →+* R ×_T S` is surjective exactly when the kernel of the common composite
+`D →+* T` is contained in `ker φ₁ ⊔ ker φ₂`, that is when the image of `D` in `T` is the quotient
+of `D` by `ker φ₁ ⊔ ker φ₂`. Together with `RingHom.ker_pullbackLift` this recognises the commuting
+squares of surjections that are fibre products. -/
+theorem pullbackLift_surjective_iff_ker_comp_le_sup (hφ₁ : Function.Surjective φ₁)
+    (hφ₂ : Function.Surjective φ₂) :
+    Function.Surjective (f.pullbackLift g φ₁ φ₂ h) ↔ ker (f.comp φ₁) ≤ ker φ₁ ⊔ ker φ₂ := by
+  rw [pullbackLift_surjective_iff h hφ₂, ← comap_ker]
+  refine ⟨fun hk u hu ↦ ?_, fun hk r hr ↦ ?_⟩
+  · obtain ⟨b, hb, hbu⟩ := hk (Ideal.mem_comap.mp hu)
+    exact Submodule.mem_sup.mpr ⟨u - b, by simp [mem_ker, hbu], b, hb, sub_add_cancel u b⟩
+  · obtain ⟨u, rfl⟩ := hφ₁ r
+    obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp (hk (Ideal.mem_comap.mpr hr))
+    exact ⟨b, hb, by simp [mem_ker.mp ha]⟩
 
 end Comparison
 
@@ -500,59 +511,6 @@ theorem coe_kerPullbackFstEquiv_apply (x : ker (f.pullbackFst g)) :
 theorem coe_coe_kerPullbackFstEquiv_symm_apply (s : ker g) :
     (((kerPullbackFstEquiv f g).symm s : f.pullback g) : R × S) = (0, (s : S)) :=
   (rfl)
-
-/-! ## Kernel and surjectivity of the induced homomorphism -/
-
-section LiftKer
-
-variable {f g}
-
-/-- The kernel of the homomorphism into the fibre product `R ×_T S` induced by `φ₁` and `φ₂` is
-`ker φ₁ ⊓ ker φ₂`. -/
-@[simp]
-theorem ker_pullbackLift {U : Type*} [Semiring U] (φ₁ : U →+* R) (φ₂ : U →+* S)
-    (h : f.comp φ₁ = g.comp φ₂) : ker (f.pullbackLift g φ₁ φ₂ h) = ker φ₁ ⊓ ker φ₂ := by
-  ext u
-  simp [mem_ker, Subtype.ext_iff, Prod.ext_iff]
-
-/-- For `φ₁ : U →+* R` and a surjective `φ₂ : U →+* S` that agree over `T`, the induced
-homomorphism `U →+* R ×_T S` is surjective exactly when every element of `ker f` is the image
-under `φ₁` of an element of `ker φ₂`: an element of the fibre product is reached by lifting its
-second coordinate along `φ₂` and correcting the first coordinate by an element of `ker f`. -/
-theorem pullbackLift_surjective_iff {U : Type*} [Semiring U] {φ₁ : U →+* R} {φ₂ : U →+* S}
-    (h : f.comp φ₁ = g.comp φ₂) (hφ₂ : Function.Surjective φ₂) :
-    Function.Surjective (f.pullbackLift g φ₁ φ₂ h) ↔ (ker f : Set R) ⊆ φ₁ '' ker φ₂ := by
-  refine ⟨fun hs r hr ↦ ?_, fun hker x ↦ ?_⟩
-  · obtain ⟨v, hv⟩ := hs ⟨(r, 0), by simpa using hr⟩
-    simp only [Subtype.ext_iff, coe_pullbackLift_apply, Prod.ext_iff] at hv
-    exact ⟨v, mem_ker.mpr hv.2, hv.1⟩
-  · obtain ⟨u₂, h₂⟩ := hφ₂ (x : R × S).2
-    have hu : (x : R × S).1 - φ₁ u₂ ∈ ker f := by
-      rw [mem_ker, sub_eq_add_neg, map_add, pullback_comm_sq_apply, ← h₂,
-        ← comp_apply, ← h, comp_apply, ← map_add, add_neg_cancel, map_zero]
-    obtain ⟨a, ha, hab⟩ := hker hu
-    refine ⟨u₂ + a, Subtype.ext <| Prod.ext ?_ ?_⟩
-    · simp [hab]
-    · simpa [h₂] using ha
-
-/-- For surjective `φ₁ : U →+* R` and `φ₂ : U →+* S` that agree over `T`, the induced
-homomorphism `U →+* R ×_T S` is surjective exactly when the kernel of the common composite
-`U →+* T` is contained in `ker φ₁ ⊔ ker φ₂`, that is when the image of `U` in `T` is the quotient
-of `U` by `ker φ₁ ⊔ ker φ₂`. Together with `RingHom.ker_pullbackLift` this recognises the commuting
-squares of surjections that are fibre products. -/
-theorem pullbackLift_surjective_iff_ker_comp_le_sup {U : Type*} [Ring U] {φ₁ : U →+* R}
-    {φ₂ : U →+* S} (h : f.comp φ₁ = g.comp φ₂) (hφ₁ : Function.Surjective φ₁)
-    (hφ₂ : Function.Surjective φ₂) :
-    Function.Surjective (f.pullbackLift g φ₁ φ₂ h) ↔ ker (f.comp φ₁) ≤ ker φ₁ ⊔ ker φ₂ := by
-  rw [pullbackLift_surjective_iff h hφ₂, ← comap_ker]
-  refine ⟨fun hk u hu ↦ ?_, fun hk r hr ↦ ?_⟩
-  · obtain ⟨b, hb, hbu⟩ := hk (Ideal.mem_comap.mp hu)
-    exact Submodule.mem_sup.mpr ⟨u - b, by simp [mem_ker, hbu], b, hb, sub_add_cancel u b⟩
-  · obtain ⟨u, rfl⟩ := hφ₁ r
-    obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp (hk (Ideal.mem_comap.mpr hr))
-    exact ⟨b, hb, by simp [mem_ker.mp ha]⟩
-
-end LiftKer
 
 end RingHom
 

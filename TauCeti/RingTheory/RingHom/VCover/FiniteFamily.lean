@@ -14,10 +14,10 @@ import TauCeti.RingTheory.Perfect.VCoverDescent
 /-!
 # Descent of elements along finite v-covering families of perfect rings
 
-Let `A` be a perfect ring in which `p = 0`, let `A → B k` be finitely many homomorphisms to reduced
-rings which are jointly a v-cover, that is, `A → ∏ k, B k` is a v-cover, and let `P` be a flat
-`A`-module. Then `P` is the module of families `t k ∈ P ⊗[A] B k` whose members agree in the
-modules `P ⊗[A] (B k ⊗[A] B l)`. For a single v-cover this is
+Let `A` be a perfect ring, let `A → B k` be finitely many homomorphisms to reduced rings which are
+jointly a v-cover, that is, `A → ∏ k, B k` is a v-cover, and let `P` be a flat `A`-module. Then `P`
+is the module of families `t k ∈ P ⊗[A] B k` whose members agree in the modules
+`P ⊗[A] (B k ⊗[A] B l)`. For a single v-cover this is
 `RingHom.IsVCover.lTensor_includeLeft_eq_lTensor_includeRight_iff`, and the statement is reduced to
 this case by passing to the product.
 
@@ -55,12 +55,11 @@ private theorem eq_of_forall_lTensor_map_proj_eq {A κ P : Type*} [CommSemiring 
   simp only [LinearMap.lTensor_sum, LinearMap.sum_apply, LinearMap.lTensor_comp_apply, h]
 
 /-- **Descent of elements along a finite family which is jointly a v-cover.** Let `A` be a perfect
-ring in which `p = 0`, `A → B k` a finite family of ring homomorphisms to reduced rings which is
-jointly a v-cover, and `P` a flat `A`-module. Then a family of elements `t k` of `P ⊗[A] B k` such
-that `t k` and `t l` agree in `P ⊗[A] (B k ⊗[A] B l)` for all `k` and `l` comes from a unique
-element of `P`. -/
+ring, `A → B k` a finite family of ring homomorphisms to reduced rings which is jointly a v-cover,
+and `P` a flat `A`-module. Then a family of elements `t k` of `P ⊗[A] B k` such that `t k` and `t l`
+agree in `P ⊗[A] (B k ⊗[A] B l)` for all `k` and `l` comes from a unique element of `P`. -/
 theorem RingHom.IsVCover.existsUnique_forall_tmul_one_eq (p : ℕ) [Fact p.Prime] {A : Type u}
-    [CommRing A] [PerfectRing A p] (hA : (p : A) = 0) {κ : Type} [_root_.Finite κ] {B : κ → Type u}
+    [CommRing A] [PerfectRing A p] {κ : Type} [_root_.Finite κ] {B : κ → Type u}
     [∀ k, CommRing (B k)] [∀ k, IsReduced (B k)] [∀ k, Algebra A (B k)]
     (hB : (RingHom.pi fun k ↦ algebraMap A (B k)).IsVCover) {P : Type*} [AddCommGroup P]
     [Module A P] [Module.Flat A P] (t : ∀ k, P ⊗[A] B k)
@@ -81,7 +80,7 @@ theorem RingHom.IsVCover.existsUnique_forall_tmul_one_eq (p : ℕ) [Fact p.Prime
       ext
       simp
     exact congr($h y)
-  obtain ⟨x, hx⟩ := (hB'.lTensor_includeLeft_eq_lTensor_includeRight_iff p P hA (y := y)).mp <|
+  obtain ⟨x, hx⟩ := (hB'.lTensor_includeLeft_eq_lTensor_includeRight_iff p P (y := y)).mp <|
     eq_of_forall_lTensor_map_proj_eq fun k l ↦ by
       have h := ht k l
       simp only [hproj, ← LinearMap.lTensor_comp_apply] at h ⊢

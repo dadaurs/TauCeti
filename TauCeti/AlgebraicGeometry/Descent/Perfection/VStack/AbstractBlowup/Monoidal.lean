@@ -37,9 +37,10 @@ values and braided pullback functors, because `vectPseudofunctor` is. The genera
 * gluing commutes with duals, and the triple of `Mᘁ` is the dual of the triple of `M`;
 * both the functor to triples and gluing commute with pullback along a morphism of abstract blowup
   squares, by `CategoryTheory.Pseudofunctor.toCategoricalPullbackCompPullIso` and
-  `AlgebraicGeometry.IsAbstractBlowupSquare.gluingEquivalenceInverseCompPullIso`. These isomorphisms
-  are monoidal, that is, compatible with the comparisons for tensor products, and hence compatible
-  with the comparisons for duals by `CategoryTheory.Iso.hom_app_comp_mapRightDualIso_hom`.
+  `TauCeti.AlgebraicGeometry.IsAbstractBlowupSquare.gluingEquivalenceInverseCompPullIso`. These
+  isomorphisms are monoidal, that is, compatible with the comparisons for tensor products, and hence
+  compatible with the comparisons for duals by
+  `CategoryTheory.Iso.hom_app_comp_mapRightDualIso_hom`.
 
 Here the dual of a triple has the dual modules on `X^perf` and `Z^perf` as components. This file
 identifies the comparison of the triple of `Mᘁ` with the dual of the triple of `M`: its components

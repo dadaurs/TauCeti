@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.Flat.EquationalCriterion
 public import Mathlib.RingTheory.RingHom.Flat
 public import TauCeti.RingTheory.Perfect.Colimit
 public import TauCeti.RingTheory.RingHom.VCover
+import TauCeti.RingTheory.Perfect.Colimit.Stage
 import TauCeti.RingTheory.RingHom.VCover.IsPRadical
 
 /-!

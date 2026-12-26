@@ -12,8 +12,8 @@ public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.SchubertBound
 public import TauCeti.RingTheory.RingHom.VCover
 
 import TauCeti.Algebra.Order.BigOperators.Majorization.SumMin
+import TauCeti.RingTheory.LocalRing.ResidueField.CommonOverfield
 import TauCeti.RingTheory.Perfect.PerfectClosure
-import TauCeti.RingTheory.RingHom.VCover.Equalizer
 import TauCeti.RingTheory.WittVector.MapEquiv
 
 /-!
@@ -130,7 +130,7 @@ theorem hasQuotientTypeLE_awayNatCastBaseChange_iff_of_ker_eq {A : Type*} [CommR
     (Λ.awayNatCastBaseChange (WittVector.map φ)).HasQuotientTypeLE μ ↔
       (Λ.awayNatCastBaseChange (WittVector.map φ')).HasQuotientTypeLE μ := by
   -- The two maps agree in a common extension of the fields, which may be taken perfect.
-  obtain ⟨Ω, _, j, j', hj⟩ := RingHom.exists_field_comp_eq_comp_of_ker_eq φ φ' h
+  obtain ⟨Ω, _, j, j', hj⟩ := RingHom.exists_comp_eq_comp_of_ker_eq φ φ' h
   have : CharP Ω p := charP_of_injective_ringHom j.injective p
   let i := PerfectClosure.of Ω p
   rw [← hasQuotientTypeLE_awayNatCastBaseChange_map_iff (i.comp j),

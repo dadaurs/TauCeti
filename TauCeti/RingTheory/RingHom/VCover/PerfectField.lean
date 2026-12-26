@@ -10,9 +10,9 @@ public import TauCeti.RingTheory.RingHom.VCover
 
 import TauCeti.Algebra.Algebra.Pi
 import TauCeti.RingTheory.Flat.Reduced.PerfectField
+import TauCeti.RingTheory.LocalRing.ResidueField.CommonOverfield
 import TauCeti.RingTheory.Perfect.PerfectClosure
 import TauCeti.RingTheory.Perfect.TensorProduct
-import TauCeti.RingTheory.RingHom.VCover.Equalizer
 import TauCeti.RingTheory.RingHom.VCover.FiniteFamily
 import TauCeti.RingTheory.RingHom.VCover.PerfectRefinement
 
@@ -61,7 +61,7 @@ theorem RingHom.exists_perfectField_comp_eq {A : Type u} [CommRing A] {ι : Type
     ∃ (k : ι) (L : Type u) (_ : Field L) (_ : CharP L p) (_ : PerfectRing L p) (i : K →+* L)
       (ψ : B k →+* L), ψ.comp (f k) = i.comp φ := by
   obtain ⟨𝔮, h𝔮⟩ := hf ⟨RingHom.ker φ, RingHom.ker_isPrime φ⟩
-  obtain ⟨Ω, _, i, j, hij⟩ := RingHom.exists_field_comp_eq_comp_of_ker_eq φ
+  obtain ⟨Ω, _, i, j, hij⟩ := RingHom.exists_comp_eq_comp_of_ker_eq φ
     ((algebraMap _ 𝔮.asIdeal.ResidueField).comp (RingHom.pi f)) <| by
       rw [← RingHom.comap_ker, Ideal.ker_algebraMap_residueField]
       exact congrArg PrimeSpectrum.asIdeal h𝔮.symm
@@ -92,7 +92,7 @@ private theorem existsUnique_forall_tmul_one_eq_of_perfectRing {A : Type u}
   have h₀ {S : Type u} [CommRing S] [Algebra A S] : (p : S) = 0 := by
     rw [← map_natCast (algebraMap A S), hA, map_zero]
   have (k : ι) : IsReduced (B k) := TauCeti.isReduced_of_perfectRing_of_natCast_eq_zero h₀
-  refine hB.existsUnique_forall_tmul_one_eq p hA t fun k l ↦ ?_
+  refine hB.existsUnique_forall_tmul_one_eq p t fun k l ↦ ?_
   have : IsReduced (B k ⊗[A] B l) := by
     cases subsingleton_or_nontrivial A
     · have := RingHom.codomain_trivial (algebraMap A (B k ⊗[A] B l))

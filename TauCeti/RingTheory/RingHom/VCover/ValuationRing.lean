@@ -12,7 +12,7 @@ public import TauCeti.RingTheory.RingHom.VCover
 import Mathlib.RingTheory.Valuation.LocalSubring
 import TauCeti.RingTheory.IntegralClosure.IntegrallyClosed
 import TauCeti.RingTheory.Perfect.Colimit
-import TauCeti.RingTheory.Perfect.UniversalHomeomorphism
+import TauCeti.RingTheory.Perfect.ResidueField
 import TauCeti.RingTheory.RingHom.VCover.IsPRadical
 
 /-!

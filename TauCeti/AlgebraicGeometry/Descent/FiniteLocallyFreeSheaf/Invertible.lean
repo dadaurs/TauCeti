@@ -10,8 +10,6 @@ public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofun
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PullHom
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Rank
 import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
-import TauCeti.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
-import TauCeti.CategoryTheory.Sites.Descent.StrongTrans
 
 /-!
 # Descent of invertible modules from descent of finite locally free modules
@@ -23,9 +21,10 @@ surjectivity of the family is needed. Consequently invertible modules and their 
 effective descent along every presieve along which finite locally free modules have effective
 descent.
 
-A finite locally free module is invertible if and only if its rank is one at every point, so this is
-the case of rank one of
-`TauCeti.AlgebraicGeometry.Descent.isConstantRank_iff_forall_pullback_of_faithful_toDescentData`.
+A finite locally free module is invertible if and only if its rank is one at every point, so these
+are the cases of rank one of
+`TauCeti.AlgebraicGeometry.Descent.isConstantRank_iff_forall_pullback_of_faithful_toDescentData` and
+`TauCeti.AlgebraicGeometry.Descent.isStackFor_vectorBundlePseudofunctor_of_vectPseudofunctor`.
 
 For quasi-coherent modules that are not known to be finite locally free, invertibility can be
 checked on fpqc coverings: see `TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc`.
@@ -73,24 +72,8 @@ end
 invertible modules. -/
 theorem isStackFor_invertiblePseudofunctor_of_vectPseudofunctor {Y : Scheme.{u}} {R : Presieve Y}
     (h : vectPseudofunctor.IsStackFor R) : invertiblePseudofunctor.IsStackFor R := by
-  rw [Pseudofunctor.isStackFor_iff] at h ⊢
-  have hle (T) : isInvertible.{u}.prop T ≤ isFiniteLocallyFree.prop T := fun M hM ↦
-    ((InvertibleSheaf.toFiniteLocallyFree T.as.unop).obj ⟨M.obj, hM⟩).property
-  -- Instance search does not unfold `vectPseudofunctor`.
-  have : (isFiniteLocallyFree.fullsubcategory.toDescentData
-      fun f : R.category ↦ f.obj.hom).IsEquivalence := h
-  refine (Pseudofunctor.ObjectProperty.ιOfLE hle).isEquivalence_toDescentData_of_essImage _
-    (fun U ↦ ObjectProperty.fullyFaithfulιOfLE (hle (.mk (op U)))) fun M hM ↦
-      ⟨⟨M.obj, (isInvertible_prop_iff _ _).2 ?_⟩, ⟨Iso.refl _⟩⟩
-  refine (isInvertible_iff_forall_pullback_of_faithful_toDescentData
-    (fun f : R.category ↦ f.obj.hom)
-    ⟨M.obj.obj, (isFiniteLocallyFree_prop_iff _ _).1 M.property⟩).2 fun f ↦ ?_
-  obtain ⟨N, ⟨e⟩⟩ := hM f
-  have hp := qcohPseudofunctor_map_toFunctor_obj_obj f.obj.hom.op.toLoc M.obj
-  refine (congrArg (SheafOfModules.isInvertible f.obj.left) hp).mp
-    ((isInvertible_prop_iff _ _).1 ?_)
-  exact (isInvertible.prop _).prop_of_iso
-    ((isFiniteLocallyFree.prop (.mk (op f.obj.left))).ι.mapIso e) N.property
+  rw [← vectorBundlePseudofunctor_one]
+  exact isStackFor_vectorBundlePseudofunctor_of_vectPseudofunctor 1 h
 
 /-- The endomorphisms of an invertible module `M` on `Z`, viewed as an object of the fibre of
 `invertiblePseudofunctor` over `Z`, are the multiplications by global functions on `Z`, and distinct

@@ -8,7 +8,9 @@ module
 public import Mathlib.FieldTheory.Perfect
 public import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
 public import TauCeti.RingTheory.RingHom.VCover
-import TauCeti.RingTheory.Perfect.VCoverDescent
+
+import TauCeti.RingTheory.Perfect.Basic
+import TauCeti.RingTheory.RingHom.VCover.Equalizer
 
 /-!
 # Units in the Amitsur complex
@@ -21,9 +23,9 @@ quotient map `ℤ → ZMod 5` the class of `2` is a unit with `2 ⊗ 1 = 1 ⊗ 2
 a unit of `ℤ`.
 
 Faithfully flat algebras have the two properties. So do v-covers `A →+* B`, not assumed flat, with
-`A` a perfect ring in which `p = 0` and `B` reduced. The unit group of `A` is the automorphism group
-of the structure sheaf of `Spec A`, so the statement is descent of the automorphisms of the trivial
-line bundle along `Spec B ⟶ Spec A`.
+`A` a perfect ring and `B` reduced. The unit group of `A` is the automorphism group of the structure
+sheaf of `Spec A`, so the statement is descent of the automorphisms of the trivial line bundle along
+`Spec B ⟶ Spec A`.
 
 ## Main results
 
@@ -68,13 +70,14 @@ theorem Algebra.IsEffective.existsUnique_unitsMap_algebraMap_eq_iff {A B : Type*
   exact ⟨.mkOfMulEqOne a b hab, Units.ext ha, fun c hc ↦ Units.map_injective hinj
     (hc.trans (Units.ext ha.symm))⟩
 
-/-- Let `A` be a perfect ring in which `p = 0` and `A →+* B` a v-cover with `B` reduced. A unit `u`
-of `B` is the image of a unit of `A`, which is then unique, if and only if `u ⊗ 1 = 1 ⊗ u` in
-`B ⊗[A] B`. No flatness is assumed. -/
+/-- Let `A` be a perfect ring and `A →+* B` a v-cover with `B` reduced. A unit `u` of `B` is the
+image of a unit of `A`, which is then unique, if and only if `u ⊗ 1 = 1 ⊗ u` in `B ⊗[A] B`. No
+flatness is assumed. -/
 theorem RingHom.IsVCover.existsUnique_unitsMap_algebraMap_eq_iff_of_perfectRing {A B : Type u}
     [CommRing A] [CommRing B] [Algebra A B] (p : ℕ) [Fact p.Prime] [PerfectRing A p] [IsReduced B]
-    (h : (algebraMap A B).IsVCover) (hA : (p : A) = 0) (u : Bˣ) :
+    (h : (algebraMap A B).IsVCover) (u : Bˣ) :
     (∃! a : Aˣ, Units.map (algebraMap A B : A →* B) a = u) ↔
       (u : B) ⊗ₜ[A] (1 : B) = 1 ⊗ₜ (u : B) :=
-  (h.isEffective_of_perfectRing p hA).existsUnique_unitsMap_algebraMap_eq_iff
-    (h.injective_algebraMap_of_perfectRing p) u
+  have := TauCeti.isReduced_of_perfectRing A p
+  have hAB := h.isEffective_of_perfectRing p (Fact.out : p.Prime).ne_one
+  hAB.existsUnique_unitsMap_algebraMap_eq_iff h.injective u

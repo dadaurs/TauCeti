@@ -66,7 +66,8 @@ the limit, hence are identities at a later stage.
 * `CategoryTheory.Limits.IsLimit.exists_isIso_pullback_map_of_finiteLocallyFree`: a morphism at a
   stage that is an isomorphism over the limit is an isomorphism at a later stage.
 * `AlgebraicGeometry.Scheme.exists_pullback_fromPerfectionStage_iso_of_finiteLocallyFree`: every
-  finite locally free sheaf on `X^perf` is the pullback of one on `X` along a projection to a Frobenius stage.
+  finite locally free sheaf on `X^perf` is the pullback of one on `X` along a projection to a
+  Frobenius stage.
 * `AlgebraicGeometry.Scheme.exists_modulesPullHom_fromPerfectionStage_eq`: morphisms between
   pullbacks to `X^perf` come from morphisms between iterated Frobenius pullbacks.
 * `AlgebraicGeometry.Scheme.exists_modulesPullIso_fromPerfectionStage_eq`: the same for

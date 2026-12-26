@@ -68,7 +68,7 @@ theorem isStackFor_perfection_comp_vectPseudofunctor_of_finiteType {A B : CommRi
     ((perfection p).op.toPseudofunctor.comp vectPseudofunctor).IsStackFor
       (.singleton (specMap φ hA hB)) :=
   isStackFor_singleton_specMap_of_isNoetherianRing_of_finiteType
-    (fun _ hf _ hs ↦ isStackFor_perfection_comp_vectPseudofunctor_ofArrows_of_flat hf hs)
+    (fun _ _ _ hs ↦ isStackFor_perfection_comp_vectPseudofunctor_ofArrows_of_flat hs)
     (fun _ _ _ _ _ hR hI hJ hIJ ↦
       isStackFor_perfection_comp_vectPseudofunctor_quotientMk hR hI hJ (hIJ.trans_le bot_le))
     (fun R _ _ _ I hR hI _ _ ↦

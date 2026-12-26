@@ -219,9 +219,8 @@ theorem isSheafFor_bigPresheaf_singleton_of_isVCover {T T' : Over S} (f : T' ⟶
   let A' := Γ(T'.left, ⊤)
   let M := Γ((pullback T.hom).obj F, ⊤)
   have hf' : (algebraMap A A').IsVCover := hf
-  have hp : (p : A) = 0 := IsPerfect.natCast_eq_zero
   refine isSheafFor_bigPresheaf_singleton_of_injective_of_exact F f (fun m m' h ↦ ?_)
-    (hf'.exact_mk_one_amitsur_d₀_of_perfectRing p M hp)
+    (hf'.exact_mk_one_amitsur_d₀_of_perfectRing p M)
   exact hf'.injective_mk_flip_one_of_perfectRing p M
     (congrArg (TensorProduct.comm A A' M) h)
 

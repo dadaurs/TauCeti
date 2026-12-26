@@ -6,8 +6,11 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Morphisms.PerfectlyFinitelyPresented.Model
+import Mathlib.CategoryTheory.Limits.Preserves.Over
 import Mathlib.CategoryTheory.Limits.Types.ColimitTypeFiltered
 import TauCeti.AlgebraicGeometry.Frobenius.Perfection.AffineHom
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.AffineSections
+import TauCeti.AlgebraicGeometry.Frobenius.Perfection.UniversalProperty
 
 /-!
 # Characterizations of perfectly finitely presented morphisms
@@ -62,13 +65,13 @@ theorem perfectlyFinitePresentation_appLE [X.IsPerfect p] [LocallyPerfectlyFinit
   -- The restriction `V ⟶ U` of `f` has a finitely presented model `X₀`, which is affine.
   have := resLE (p := p) Scheme.IsPerfect.natCast_eq_zero f e
   obtain ⟨X₀, f₀, π, hX₀, _, _, _, _, h⟩ := exists_model_of_qcqs (p := p) (f.resLE U V e)
-  have : IsAffine X₀ := Scheme.isAffine_of_isUniversalHomeomorphism π hX₀
-  have := (isAffineOpen_top X₀).isUniversalHomeomorphism_specMap_app π
+  have := Scheme.IsPerfect.isIso_homPerfectionEquiv_symm π hX₀
+  have : IsAffine X₀ := (X₀.isAffine_perfection_iff p hX₀).1
+    (.of_isIso (inv ((X₀.homPerfectionEquiv p hX₀ _).symm π)))
   have : IsPRadical (π.app ⊤).hom p :=
-    CommRingCat.isPRadical_of_isUniversalHomeomorphism _
-      (Scheme.natCast_app_eq_zero Scheme.IsPerfect.natCast_eq_zero _)
+    (isAffineOpen_top X₀).isPRadical_app π Scheme.IsPerfect.natCast_eq_zero
   let φ : Γ(V, π ⁻¹ᵁ ⊤) ⟶ Γ(X, V) := V.topIso.hom
-  have : IsPRadical φ.hom p := .of_ringEquiv V.topIso.commRingCatIsoToRingEquiv
+  have : IsPRadical φ.hom p := .of_bijective V.topIso.commRingCatIsoToRingEquiv.bijective
   have hU' : ⊤ ≤ (f₀ ≫ U.ι) ⁻¹ᵁ U := by simp
   have hV' : ⊤ ≤ (V.ι ≫ f) ⁻¹ᵁ U := fun x _ ↦ e x.property
   have hι : (V.ι ≫ f).appLE U ⊤ hV' ≫ V.topIso.hom = f.appLE U V e := by
@@ -111,7 +114,7 @@ theorem _root_.AlgebraicGeometry.locallyPerfectlyFinitelyPresented_SpecMap_iff
       have h : (Spec.map φ).appLE ⊤ ⊤ le_top = (Spec.map φ).appTop := (Spec.map φ).appLE_eq_app
       rw [h, Category.assoc, Scheme.ΓSpecIso_naturality, Iso.inv_hom_id_assoc]
     have : IsPRadical (Scheme.ΓSpecIso B).hom.hom p :=
-      .of_ringEquiv (Scheme.ΓSpecIso B).commRingCatIsoToRingEquiv
+      .of_bijective (Scheme.ΓSpecIso B).commRingCatIsoToRingEquiv.bijective
     exact hφ ▸ (h.comp_finitePresentation (.of_bijective
       (Scheme.ΓSpecIso A).symm.commRingCatIsoToRingEquiv.bijective)).comp_isPRadical _
   · obtain ⟨A₀, _, g₀, ψ, hg₀, _, h⟩ :=
