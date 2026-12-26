@@ -101,6 +101,15 @@ theorem finite_projective_tmul_of_isFiniteLocallyFree_pullback {R S : CommRingCa
   exact (isFiniteLocallyFree_tilde_iff ((ModuleCat.extendScalars φ.hom).obj M)).mp
     ((isFiniteLocallyFree (Spec S)).prop_of_iso ((tildeFunctorCompPullbackIso φ).app M) h)
 
+/-- The inclusion of `D(f) ∪ D(g)` in `Spec R` is quasi-compact. -/
+theorem quasiCompact_ι_of_basicOpen_sup_eq {R : CommRingCat.{u}} {U : (Spec R).Opens} {f g : R}
+    (hU : PrimeSpectrum.basicOpen f ⊔ PrimeSpectrum.basicOpen g = U) : QuasiCompact U.ι := by
+  have hc : IsCompact (U : Set (Spec R)) := by
+    rw [← hU]
+    exact (PrimeSpectrum.isCompact_basicOpen _).union (PrimeSpectrum.isCompact_basicOpen _)
+  have : CompactSpace U := isCompact_iff_compactSpace.mp hc
+  infer_instance
+
 /-- Let `U, V` be an open cover of a scheme `X`, and let `f` and `g` be functions on `X` that are
 units on `U` and on `V` respectively. If `f` is regular on the sections over `V` of an `𝒪_X`-module
 `M`, then `f, g` is weakly regular on the global sections of `M`. -/
