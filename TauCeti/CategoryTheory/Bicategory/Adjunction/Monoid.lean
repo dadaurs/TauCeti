@@ -42,7 +42,7 @@ theorem monadMul_unit : (f ≫ g) ◁ adj.unit ≫ adj.monadMul = (ρ_ (f ≫ g)
         f ◁ (λ_ g).hom := by unfold monadMul rightZigzag; bicategory
     _ = _ := by rw [adj.right_triangle]; bicategory
 
-instance [IsIso adj.counit] : IsIso adj.monadMul := by
+instance isIso_monadMul [IsIso adj.counit] : IsIso adj.monadMul := by
   unfold monadMul
   infer_instance
 
