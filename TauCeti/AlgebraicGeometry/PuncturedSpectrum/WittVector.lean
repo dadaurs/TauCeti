@@ -161,8 +161,8 @@ noncomputable def restrictPuncturedSpectrumEquiv
 /-- **Triviality of vector bundles on the punctured spectrum of `A_inf`**, in terms of modules
 (Kedlaya; Bhatt–Morrow–Scholze, Lemma 4.6). Let `V` be a perfect valuation ring of characteristic
 `p` whose maximal ideal is the radical of a nonzero principal ideal. Finite projective, equivalently
-finite free, `W(V)`-modules `M` are equivalent to vector bundles on the punctured spectrum by `M ↦
-M~|_U`, with inverse the module of global sections `E ↦ H⁰(U, E)`. -/
+finite free, `W(V)`-modules `M` are equivalent to vector bundles on the punctured spectrum by
+`M ↦ M~|_U`, with inverse the module of global sections `E ↦ H⁰(U, E)`. -/
 @[expose, simps! functor_obj_obj functor_map_hom inverse_obj_obj inverse_map_hom]
 noncomputable def finiteProjectiveEquivPuncturedSpectrum
     (hV : ∃ ϖ : V, ϖ ≠ 0 ∧ (Ideal.span {ϖ}).radical = maximalIdeal V) :
