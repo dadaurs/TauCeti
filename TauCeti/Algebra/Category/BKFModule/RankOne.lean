@@ -24,8 +24,8 @@ when `a` is a unit (`TauCeti.BKFModule.nonempty_rankOne_iso_iff`).
 When `L = A[1/d]`, the **twist** `A{n}` for `n ∈ ℤ` (`TauCeti.BKFModule.twist`) is the rank-one
 module with `u = d ^ (-n)`: on the chosen basis of `A{1}` the linearized Frobenius is multiplication
 by `d⁻¹`, not by `1` or by `d`. This is the convention for the Breuil–Kisin–Fargues twist
-`A_inf{1}` of Bhatt, Morrow and Scholze, Example 4.24, for `d = ξ̃`. If `d` is a non-zero-divisor and
-not a unit, the twists are pairwise non-isomorphic (`TauCeti.BKFModule.nonempty_twist_iso_iff`).
+`A_inf{1}` of Bhatt, Morrow and Scholze, Example 4.24, for `d = ξ̃`. If `d` is a non-zero-divisor
+and not a unit, the twists are pairwise non-isomorphic (`TauCeti.BKFModule.nonempty_twist_iso_iff`).
 
 ## Main definitions
 

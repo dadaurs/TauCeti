@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.Algebra.Category.BKFModule.Dual
 public import TauCeti.Algebra.Category.BKFModule.Quotient
 public import TauCeti.Algebra.Category.BKFModule.RankOne
 public import TauCeti.Algebra.Category.BKFModule.Semilinear
@@ -38,6 +39,11 @@ The examples of Bhatt, Morrow and Scholze are:
 * the twists `A_inf{n}`, `TauCeti.Perfectoid.BKFModule.twist p ε n`, on whose basis the linearized
   Frobenius is multiplication by `ξ̃ ^ (-n)`.
 
+Breuil–Kisin–Fargues modules are a symmetric monoidal category, by the instances of
+`TauCeti.Algebra.Category.BKFModule.Monoidal`, in which `A_inf{m} ⊗ A_inf{n} ≅ A_inf{m + n}`
+(`TauCeti.Perfectoid.BKFModule.twistTensorIso`), and the finite free ones are a rigid subcategory
+(`TauCeti.BKFModule.freeRigidCategory`).
+
 The period `μ = [ε] - 1` satisfies `φ(μ) = ξ̃ μ`, so `1 ↦ μ` is a morphism from the unit object to
 `A_inf{1}` (`TauCeti.Perfectoid.BKFModule.unitToTwistOne`). This is the inclusion of
 `A_inf ⊗ ℤ_p(1)`, on the basis given by `ε`, into `A_inf{1} = μ⁻¹ A_inf ⊗ ℤ_p(1)`. The two objects
@@ -54,7 +60,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory WittVector
+open CategoryTheory MonoidalCategory WittVector
 open scoped ChangeOfRings
 
 universe u
@@ -153,7 +159,8 @@ abbrev unit : BKFModule p ε :=
 /-- The Frobenius of the unit is the Witt vector Frobenius. -/
 theorem unit_frobenius_apply (x : WittVector p S) :
     (unit p ε).frobenius x =
-      ModuleCat.ExtendScalars.oneTmul (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε)))
+      ModuleCat.ExtendScalars.oneTmul
+        (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε)))
         (ModuleCat.of _ (WittVector p S)) (WittVector.frobenius x) :=
   TauCeti.BKFModule.unit_frobenius_apply _ x
 
@@ -173,7 +180,8 @@ vector Frobenius. For `n = 1` it is `A_inf/p`. -/
 @[simp]
 theorem modPow_frobenius_mk (n : ℕ) (x : WittVector p S) :
     (modPow p ε n).frobenius (Ideal.Quotient.mk (Ideal.span {(p : WittVector p S) ^ n}) x) =
-      ModuleCat.ExtendScalars.oneTmul (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε)))
+      ModuleCat.ExtendScalars.oneTmul
+        (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε)))
         (ModuleCat.of _ (WittVector p S ⧸ Ideal.span {(p : WittVector p S) ^ n}))
         (Ideal.Quotient.mk _ (WittVector.frobenius x)) :=
   TauCeti.BKFModule.quotient_frobenius_mk _ _ _ x
@@ -193,6 +201,10 @@ theorem not_isFree_modPow [Nontrivial S] {n : ℕ} (hn : n ≠ 0) :
 `x ↦ ξ̃ ^ (-n) • (1 ⊗ φ(x))`. -/
 abbrev twist (n : ℤ) : BKFModule p ε :=
   TauCeti.BKFModule.twist _ _ _ (xiTilde p ε) n
+
+/-- Twists add up under the tensor product: `A_inf{m} ⊗ A_inf{n} ≅ A_inf{m + n}`. -/
+def twistTensorIso (m n : ℤ) : twist p ε m ⊗ twist p ε n ≅ twist p ε (m + n) :=
+  TauCeti.BKFModule.twistTensorIso (xiTilde p ε) m n
 
 /-- On the basis `1 / 1`, the semilinear Frobenius `A_inf{n}[1/ξ] ≅ A_inf{n}[1/ξ̃]` is
 multiplication by `ξ̃ ^ (-n)`. -/

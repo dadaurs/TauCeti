@@ -301,8 +301,9 @@ variable (ϖ) in
 module and the same linearized Frobenius. -/
 @[expose] def ofFCrystal (M : Prismatic.FCrystal.OverPrism φ L) [Module.Free A M.carrier] :
     BKFModule φ L ϖ :=
-  ⟨M.obj, Module.finitePresentation_of_projective A M.carrier, 
-    Module.free_of_isLocalizedModule (.powers ϖ) (LocalizedModule.mkLinearMap (.powers ϖ) M.carrier),
+  ⟨M.obj, Module.finitePresentation_of_projective A M.carrier,
+    Module.free_of_isLocalizedModule (.powers ϖ)
+      (LocalizedModule.mkLinearMap (.powers ϖ) M.carrier),
     M.property.2.2⟩
 
 section OfFCrystal
@@ -316,7 +317,7 @@ variable (P : Prismatic.FCrystal.OverPrism φ L) [Module.Free A P.carrier]
   Iso.ext P.linearization_hom.symm
 
 @[simp] theorem ofFCrystal_frobenius : (ofFCrystal ϖ P).frobenius = P.frobenius :=
-  LinearMap.ext fun m ↦ 
+  LinearMap.ext fun m ↦
     (frobenius_apply _ m).trans <|
       (congrArg (fun e ↦ e.hom ((1 : L) ⊗ₜ[A,(algebraMap A L).comp φ] m))
         (ofFCrystal_linearization P)).trans (P.frobenius_apply m).symm
