@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.RingTheory.MvPolynomial.Pushout
+public import TauCeti.RingTheory.Prismatic.Orientation.Map
 public import TauCeti.RingTheory.Prismatic.Relative.BaseChange
 
 /-!
@@ -30,17 +31,6 @@ variable {A B R S σ : Type u} [CommRing A] [CommRing B] [CommRing R] [CommRing 
 namespace TauCeti.Prism
 
 variable {p : ℕ} [Fact p.Prime] [DeltaRing p A] [DeltaRing p B] {P : Prism p A} {Q : Prism p B}
-
-/-- The image of a chosen generator of a prism ideal orients the target prism. -/
-@[expose] def Orientation.mapHom (d : P.Orientation) (f : P.Hom Q) : Q.Orientation where
-  gen := f d.gen
-  ideal_eq := by
-    rw [← f.map_ideal_eq, d.ideal_eq, Ideal.map_span, Set.image_singleton]
-    rfl
-
-/-- Orientability ascends along maps of prisms. -/
-theorem IsOrientable.mapHom (h : P.IsOrientable) (f : P.Hom Q) : Q.IsOrientable :=
-  (h.nonempty_orientation.some.mapHom f).isOrientable
 
 namespace Relative.CechDiagram
 
