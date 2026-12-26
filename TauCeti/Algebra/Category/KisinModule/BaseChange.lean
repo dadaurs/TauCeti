@@ -11,8 +11,8 @@ public import TauCeti.Algebra.Category.KisinModule.Basic
 # Base change of Kisin modules
 
 Let `f : S → S'` be a homomorphism of commutative rings with endomorphisms `σ` and `σ'` such that
-`σ' ∘ f = f ∘ σ`, and let `E ∈ S` and `E' ∈ S'` be such that `f E` divides `E'`, for instance because
-`f E` is a unit multiple of `E'`. Extension of scalars along `f` carries a `σ`-semilinear
+`σ' ∘ f = f ∘ σ`, and let `E ∈ S` and `E' ∈ S'` be such that `f E` divides `E'`, for instance
+because `f E` is a unit multiple of `E'`. Extension of scalars along `f` carries a `σ`-semilinear
 endomorphism `φ` of `E`-height at most `h` to the `σ'`-semilinear endomorphism `s ⊗ m ↦ σ' s ⊗ φ m`
 of `E'`-height at most `h` (`TauCeti.KisinModule.hasHeightLE_mapSemilinear`). This gives a functor
 from Kisin modules over `(S, σ, E)` to Kisin modules over `(S', σ', E')`
