@@ -84,8 +84,8 @@ variable {A V M ι : Type*} [CommRing A] [CommRing V] [Algebra A V] [AddCommGrou
   {p : A}
 
 /-- Let `V` be a quotient of `A` by an ideal contained in `(p)`, where `A` is `p`-adically
-separated, and let `M` be an `A`-module without `p`-torsion. Elements of `M` whose reductions in `V
-⊗ M` are linearly independent over `V` are linearly independent over `A`. -/
+separated, and let `M` be an `A`-module without `p`-torsion. Elements of `M` whose reductions in
+`V ⊗ M` are linearly independent over `V` are linearly independent over `A`. -/
 theorem linearIndependent_of_one_tmul [IsHausdorff (Ideal.span {p}) A]
     (hker : RingHom.ker (algebraMap A V) ≤ Ideal.span {p}) (hM : IsSMulRegular M p) {m : ι → M}
     (hm : LinearIndependent V fun i ↦ (1 : V) ⊗ₜ[A] m i) : LinearIndependent A m := by
