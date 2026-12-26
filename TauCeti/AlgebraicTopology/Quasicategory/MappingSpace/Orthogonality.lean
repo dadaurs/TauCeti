@@ -70,7 +70,7 @@ theorem Edge.isEquivalence_of_precomp (e : Edge x y)
 
 /-- A vertex is local for a collection of edges if precomposition by any of
 these edges induces a weak equivalence on mapping spaces into it. -/
-def IsLocalObject (W : Set (X _⦋1⦌)) (z : X _⦋0⦌) : Prop :=
+@[expose] def IsLocalObject (W : Set (X _⦋1⦌)) (z : X _⦋0⦌) : Prop :=
   ∀ ⦃x y : X _⦋0⦌⦄ (e : Edge x y), e.edge ∈ W → IsWeakHomotopyEquivalence (precomp z e)
 
 namespace IsLocalObject
