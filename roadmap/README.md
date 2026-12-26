@@ -80,7 +80,7 @@ needs. The corresponding targets are GeometricSatakeAndFusion §§0.16, 0.17, 0.
 | §8.1, descent | [Lattices along v-covers][latdesc], [bundles along v-locally surjective maps of functors][pointdesc] |
 | 8.4–8.6 | [Demazure resolution and its map to `Gr_{≤μ}`][res], [filtrations and chains of lattices][resiso], [iterated Grassmannian bundle][trunc], [projectivity][resproj], [lifting points v-locally][reslocal] |
 | 6.11, 8.8 | [Comparing the lines of two filtrations][canon], [the determinant line][detline] |
-| 7.13, 7.14 | [Functions are constant on the fibres of the resolution][fibre] |
+| 7.13, 7.14 | [Functions on `Dem_μ(Q)` are constant][demconn], [functions are constant on the fibres of the resolution][fibre] |
 | 8.9, 8.11 | [Ample weighted product][resproj], [Plücker sections][plucker], [a power of the line as ample times effective][model] |
 | Keel's theorem | [Semiampleness and the augmented base locus][keel], [on perfections][keelperf] |
 | Proof of 8.3 | [Gluing sections][glue], [extending them][extend], [separating points][separate], [finitely many sections][finite], [representability criterion][criterion], [induction step][step] |
@@ -266,6 +266,7 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [ff]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Projective/FullyFaithful.lean
 [bounded]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Projective/Bounded.lean
 [intbound]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/IntegralBound.lean
+[demconn]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Demazure/Connected.lean
 [fibre]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Resolution/NaturalFunction.lean
 [plucker]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Resolution/PluckerSections.lean
 [model]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Sections/Model.lean

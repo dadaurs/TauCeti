@@ -29,8 +29,9 @@ Schubert varieties are perfections of projective schemes.
 For the proof, let `Λ` be a point of `Gr_{S ∪ {μ}}` over a perfect ring `A`. Locally for the
 v-topology `Λ` is the last lattice of a Demazure chain of type `μ`, or it lies in `Gr_S`. So the
 value at `Λ` is found by v-descent. It does not depend on the chain, because a section over the
-resolution is constant along the fibres of the resolution: its values are given by natural functions
-on the fibre, which are constant by `TauCeti.AffineGrassmannian.apply_eq_of_isDemazureChain`.
+resolution is constant along the fibres of the resolution: over a field its values are given by
+natural functions on the fibre, which are constant by
+`TauCeti.AffineGrassmannian.exists_forall_apply_eq_of_demazureResolutionEnd_eq`.
 
 The value of `s` at `c` and that of `t` at `Λ` belong to the values of `M` at two points which are
 equal, but not by definition. They are compared by the transition map of `M` along the identity.
@@ -74,59 +75,19 @@ local notation "𝕎" => WittVector p
 
 /-! ### Sections over the resolution -/
 
-/-- A natural function on the fibre of the Demazure resolution over a lattice `Λ` over `A` is
-constant. This is `TauCeti.AffineGrassmannian.apply_eq_of_isDemazureChain` for functions which are
-defined on the points of the fibre only. -/
-private theorem apply_eq_of_demazureResolutionEnd_eq {Λ : WittLattice n A}
-    {f : ∀ (T : PerfAlg.{u} p) (φ : A ⟶ T) (c : (demazureResolution p n μ).obj T),
-      (demazureResolutionEnd μ).app T c = (perfectWittLatticeFunctor p n).map φ Λ → T.obj}
-    (hf : ∀ (T T' : PerfAlg.{u} p) (φ : A ⟶ T) (g : T ⟶ T') (c : (demazureResolution p n μ).obj T)
-      (h : (demazureResolutionEnd μ).app T c = (perfectWittLatticeFunctor p n).map φ Λ)
-      (h' : (demazureResolutionEnd μ).app T' ((demazureResolution p n μ).map g c) =
-        (perfectWittLatticeFunctor p n).map (φ ≫ g) Λ),
-        f T' (φ ≫ g) ((demazureResolution p n μ).map g c) h' = g.hom.hom (f T φ c h))
-    {T : PerfAlg.{u} p} (φ : A ⟶ T) {c c' : (demazureResolution p n μ).obj T}
-    (h : (demazureResolutionEnd μ).app T c = (perfectWittLatticeFunctor p n).map φ Λ)
-    (h' : (demazureResolutionEnd μ).app T c' = (perfectWittLatticeFunctor p n).map φ Λ) :
-    f T φ c h = f T φ c' h' := by
-  classical
-  -- Extend `f` by zero to all sequences of lattices.
-  let s (T : PerfAlg.{u} p) (φ : A ⟶ T) (d : ℕ → WittLattice n T) : T.obj :=
-    if hd : ∃ h : d 0 = standard _ _ _ ∧ IsDemazureChain (p : 𝕎 T.obj) μ d,
-      (demazureResolutionEnd μ).app T ⟨d, h⟩ = (perfectWittLatticeFunctor p n).map φ Λ then
-    f T φ ⟨d, hd.1⟩ hd.2 else 0
-  have hs {T : PerfAlg.{u} p} (φ : A ⟶ T) (c : (demazureResolution p n μ).obj T)
-      (h : (demazureResolutionEnd μ).app T c = (perfectWittLatticeFunctor p n).map φ Λ) :
-      s T φ c.val = f T φ c h := dite_eq_left ⟨c.property, h⟩
-  have hend {T : PerfAlg.{u} p} (c : (demazureResolution p n μ).obj T) :
-      (demazureResolutionEnd μ).app T c = c.val (univ.sup μ) :=
-    demazureResolutionStep_app_apply _ _ _
-  rw [← hs φ c h, ← hs φ c' h']
-  refine apply_eq_of_isDemazureChain (Λ₀ := standard _ _ _) (Λ := Λ)
-    (fun T T' φ g d h₀ hd h₁ ↦ ?_) φ
-    (c.property.1.trans (perfectWittLatticeFunctor_map_standard φ).symm) c.property.2
-    ((hend c).symm.trans h) (c'.property.1.trans (perfectWittLatticeFunctor_map_standard φ).symm)
-    c'.property.2 ((hend c').symm.trans h')
-  let d' : (demazureResolution p n μ).obj T :=
-    ⟨d, h₀.trans (perfectWittLatticeFunctor_map_standard φ), hd⟩
-  have h : (demazureResolutionEnd μ).app T d' = (perfectWittLatticeFunctor p n).map φ Λ :=
-    (hend d').trans h₁
-  have h' : (demazureResolutionEnd μ).app T' ((demazureResolution p n μ).map g d') =
-      (perfectWittLatticeFunctor p n).map (φ ≫ g) Λ := by
-    rw [NatTrans.naturality_apply, h, Functor.map_comp_apply]
-  exact (hs _ _ h').trans ((hf T T' φ g d' h h').trans (congrArg _ (hs φ d' h).symm))
-
 variable {G : Subfunctor (perfectWittLatticeFunctor.{u} p n)} {M : PointModule G.toFunctor}
   {π : demazureResolution p n μ ⟶ G.toFunctor}
 
-/-- The case of projective values of
+/-- The case of points over a field of
 `TauCeti.AffineGrassmannian.restrict_eval_eq_restrict_eval_of_demazureResolution`. -/
-private theorem restrict_eval_eq_restrict_eval_of_projective
+private theorem restrict_eval_eq_restrict_eval_of_isField (hA : IsField A.obj)
     (hπ : π ≫ G.ι = demazureResolutionEnd μ) (hM : M.IsCartesian)
     (s : ((pullback π).obj M).sections) {c c' : (demazureResolution p n μ).obj A}
-    {x : G.toFunctor.obj A} [Module.Projective A.obj (M.value x)]
+    {x : G.toFunctor.obj A}
     (h : G.toFunctor.map (𝟙 A) (π.app A c) = x) (h' : G.toFunctor.map (𝟙 A) (π.app A c') = x) :
     M.restrict (𝟙 A) h (eval s c) = M.restrict (𝟙 A) h' (eval s c') := by
+  let := hA.toField
+  have : Module.Projective A.obj (M.value x) := Module.Projective.of_free (R := A.obj)
   -- It suffices to compare the values of linear functionals `l`, and these are natural functions.
   refine sub_eq_zero.mp ((Module.forall_dual_apply_eq_zero_iff A.obj (V := M.value x) _).mp
     fun l ↦ ?_)
@@ -142,11 +103,15 @@ private theorem restrict_eval_eq_restrict_eval_of_projective
     (congrArg _ (M.restrict_restrict_of_comp_eq (Category.comp_id _) h rfl h' _).symm).trans
       (hL A (𝟙 A) (M.restrict (𝟙 A) h (eval s d)))
   have hx : G.toFunctor.map (𝟙 A) x = x := Functor.map_id_apply _ _ _
-  have := apply_eq_of_demazureResolutionEnd_eq (Λ := x.val)
+  have hx' : (perfectWittLatticeFunctor p n).map (𝟙 A) x.val = x.val := congrArg Subtype.val hx
+  have := exists_forall_apply_eq_of_demazureResolutionEnd_eq (Λ := x.val) hA
     (f := fun T φ d hd ↦ L T φ (M.restrict (𝟙 T) (hend.mp hd) (eval s d)))
-    (fun T T' φ g d hd hd' ↦ ?_) (𝟙 A) (hend.mpr (h.trans hx.symm)) (hend.mpr (h'.trans hx.symm))
-  · exact (map_sub l _ _).trans (sub_eq_zero.mpr
-      ((hid c h _).symm.trans (this.trans (hid c' h' _))))
+    (fun T T' φ g d hd hd' ↦ ?_) ((hend.mpr (h.trans hx.symm)).trans hx')
+  · obtain ⟨a, ha⟩ := this
+    have ha (d : (demazureResolution p n μ).obj A)
+        (h : G.toFunctor.map (𝟙 A) (π.app A d) = x) : l (M.restrict (𝟙 A) h (eval s d)) = a :=
+      (hid d h (h.trans hx.symm)).symm.trans (ha A (𝟙 A) d (hend.mpr (h.trans hx.symm)))
+    exact (map_sub l _ _).trans (sub_eq_zero.mpr ((ha c h).trans (ha c' h').symm))
   · refine (congrArg _ (restrict_restrict_id_eval s g d (hend.mp hd) ?_ _).symm).trans
       (hL' T T' φ g _)
     exact (Functor.map_comp_apply _ _ _ _).symm
@@ -163,15 +128,12 @@ theorem restrict_eval_eq_restrict_eval_of_demazureResolution
     (h : G.toFunctor.map (𝟙 A) (π.app A c) = x) (h' : G.toFunctor.map (𝟙 A) (π.app A c') = x) :
     M.restrict (𝟙 A) h (eval s c) = M.restrict (𝟙 A) h' (eval s c') := by
   refine hM.eq_of_forall_isField fun K hK φ ↦ ?_
-  let := hK.toField
-  have : Module.Projective K.obj (M.value (G.toFunctor.map φ x)) :=
-    Module.Projective.of_free (R := K.obj)
   have hφ {d : (demazureResolution p n μ).obj A} (hd : G.toFunctor.map (𝟙 A) (π.app A d) = x) :
       G.toFunctor.map (𝟙 K) (π.app K ((demazureResolution p n μ).map φ d)) =
         G.toFunctor.map φ x := by
     rw [Functor.map_id_apply, π.naturality_apply, ← hd, Functor.map_id_apply]
   exact (restrict_restrict_id_eval s φ c h rfl (hφ h)).trans <|
-    (restrict_eval_eq_restrict_eval_of_projective hπ hM s _ _).trans
+    (restrict_eval_eq_restrict_eval_of_isField hK hπ hM s _ _).trans
       (restrict_restrict_id_eval s φ c' h' rfl (hφ h')).symm
 
 /-! ### Gluing -/

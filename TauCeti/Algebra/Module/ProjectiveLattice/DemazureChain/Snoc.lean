@@ -16,9 +16,6 @@ modifications. Its truncation `c 0 ⊇ ⋯ ⊇ c k` is a Demazure chain whose ty
 `c (k + 1)` of `c k` of rank `#{j | k < μ j}`. In this way the space of chains of type `μ` is built
 from a point by a sequence of relative Grassmannians.
 
-The description of a chain by its first step and its tail is in
-`TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.Cons`.
-
 ## Main results
 
 * `TauCeti.ProjectiveLattice.IsDemazureChain.truncate`: the truncation of a Demazure chain.
