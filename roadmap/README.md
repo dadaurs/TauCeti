@@ -11,7 +11,8 @@ proves the pointwise lattice statement of §3.3 from Tau Ceti's
 
 Two main results are proved in Tau Ceti. One is §2.1 of the roadmap, which is Theorem 4.1(ii)
 of BS17 at Witt length one. The other is Theorem 8.3 of BS17, for the functors on perfect
-rings. What is still open is listed under [Not proved](#not-proved).
+rings, with Theorem 1.1 for `GL_n` over `𝔽_p` as a consequence. What is still open is listed
+under [Not proved](#not-proved).
 
 This directory travels with `bs17/vdescent-sync` so the proof and its plan can be read
 together. The roadmap package is destined for
@@ -36,7 +37,7 @@ Lean implementation pull requests.
    representability argument in §0.19. It replaces the Stein factorization of BS17 by a map
    to a projective space. Its order in Lean is as follows.
    - Lattices descend along v-covers. This needs §§2.1 and 2.3 at length one only.
-   - The Demazure resolution is the perfection of a projective scheme.
+   - The Demazure resolution is the perfection of a smooth projective scheme.
    - The tensor product of the graded determinants descends from the resolutions to one
      line on all lattices inside `W(A)ⁿ`.
    - Induction on finite sets of types, adding one maximal type at a time. Sections of
@@ -84,7 +85,9 @@ needs. The corresponding targets are GeometricSatakeAndFusion §§0.16, 0.17, 0.
 | Keel's theorem | [Semiampleness and the augmented base locus][keel], [on perfections][keelperf] |
 | Proof of 8.3 | [Gluing sections][glue], [extending them][extend], [separating points][separate], [finitely many sections][finite], [representability criterion][criterion], [induction step][step] |
 | Theorem 8.3 | [`Gr_{≤μ}` and finite unions, with the determinant line][proj] |
-| Theorems 8.3 and 8.8 | [The same, with the line described on the resolution][schubert] |
+| Theorems 8.3 and 8.8 | [The same, with the line described on the resolution][schubert], [the lines for different `μ`][compat], [uniqueness of the line][uniq] |
+| 6.1 for the resolution | [Pullback of bundles is fully faithful][ff] |
+| Theorem 1.1 for `GL_n` | [Increasing union of perfections of projective schemes][bounded], [windows and bounds with negative entries][intbound] |
 
 At the snapshot §2.1 and Theorem 8.3 are proved with no `sorry` and no axioms beyond
 `propext`, `Classical.choice` and `Quot.sound`. For every `μ : Fin n → ℕ` the functor
@@ -94,7 +97,9 @@ Demazure resolution is the tensor product of the determinants of the graded piec
 theorems are
 `exists_isProjectiveOver_perfection_iso_schubert`, `hasAmpleModel_of_finite` and
 `exists_isProjectiveOver_schubertWittLatticeSubfunctor`, in the namespace
-`TauCeti.AffineGrassmannian`.
+`TauCeti.AffineGrassmannian`. The Grassmannian of `GL_n` on perfect rings is an increasing
+union of perfections of projective schemes along closed immersions
+(`exists_isProjectiveOver_isClosedImmersion_iSup_window_eq_top`).
 
 The induction theorem of §1.9 takes three cover cases as hypotheses, and [the Noetherian
 case][noeth] discharges them. Section 2.1a is proved, including the groupoid form, tensor
@@ -109,20 +114,13 @@ From BS17, around Theorem 8.3:
 - **Definition 8.1 and Theorem 8.3 on schemes.** BS17 defines `Gr_{≤μ}` on all perfect qcqs
   schemes. In Lean it is a functor on perfect rings, that is on affine test schemes. The
   extension to other test schemes by Zariski gluing is not stated.
-- **Theorem 1.1 and Corollary 9.6.** The lattice functor is shown to be the [increasing union
-  of its bounded parts][lattices], the lattices between `p^N W(A)ⁿ` and `p^{-N} W(A)ⁿ`. No
-  theorem says that such a part, or the lattices between `p^a W(A)ⁿ` and `p^b W(A)ⁿ`, form
-  the perfection of a projective scheme. Types with negative entries, groups other than
-  `GL_n` and ramified coefficients are not covered either.
-- **Proposition 8.6.** The [resolution][schubert] is shown to be the perfection of a
-  projective scheme. Smoothness of that scheme is not proved.
-- **Theorem 8.8.** Uniqueness of L is not stated. The lines for all μ are restrictions of
-  one determinant line on the functor of lattices inside `W(A)ⁿ`. There is no separate
-  statement that they restrict to each other on the representing schemes.
+- **Theorem 1.1 and Corollary 9.6** beyond `GL_n` over `𝔽_p`. Other groups and ramified
+  coefficients are not covered, and test schemes are affine as in the previous item.
 - **Proposition 6.1, Theorem 6.8, Lemmas 7.13 and 7.14, and Remark 8.5.** Full faithfulness of
-  pullback, the fibral criterion, `RΓ(𝒪) = k` on the fibres and `Rψ_*𝒪 = 𝒪` are missing. In
-  their place the proof uses the canonical isomorphisms between determinant lines and the
-  constancy of functions on the fibres, both listed above.
+  pullback is proved for the [Demazure resolution][ff] only, not for general maps. The
+  fibral criterion, `RΓ(𝒪) = k` on the fibres and `Rψ_*𝒪 = 𝒪` are missing. In their place the
+  proof uses the canonical isomorphisms between determinant lines and the constancy of
+  functions on the fibres, both listed above.
 - **Lemma 8.10.** Strict nefness of L is not stated. The proof bounds the augmented base locus
   instead.
 - **Theorem 5.7.** The K-theoretic determinant and its comparison with L (§4.1) are missing.
@@ -206,7 +204,7 @@ table and tests the two independent proof paths above. It also tests that §2.1 
 wait for LocalFieldsRamificationPartII §1.5. A missing section can otherwise
 go unnoticed when an internal link renders correctly on GitHub but the generator skips it.
 
-[snapshot]: https://github.com/dadaurs/TauCeti/commit/00a45e87765e4cdde3b3c1fa02600aa1277bc206
+[snapshot]: https://github.com/dadaurs/TauCeti/commit/ba518f2d3a045bce31ca465460b4055379c19171
 [uh]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/UniversalHomeomorphism.lean
 [flat]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/Fppf.lean
 [square]: ../TauCeti/CategoryTheory/Sites/Descent/Square/Basic.lean
@@ -263,6 +261,11 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [reslocal]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Resolution/Local.lean
 [canon]: ../TauCeti/RingTheory/WittVector/DeterminantLine/Existence.lean
 [detline]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/DeterminantLine/Basic.lean
+[compat]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Projective/Compatibility.lean
+[uniq]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Projective/Uniqueness.lean
+[ff]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Projective/FullyFaithful.lean
+[bounded]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Projective/Bounded.lean
+[intbound]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/IntegralBound.lean
 [fibre]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Resolution/NaturalFunction.lean
 [plucker]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Resolution/PluckerSections.lean
 [model]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Sections/Model.lean
