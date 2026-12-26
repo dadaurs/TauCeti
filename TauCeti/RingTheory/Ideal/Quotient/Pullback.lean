@@ -5,11 +5,8 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
-public import Mathlib.RingTheory.LocalRing.Pullback
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import TauCeti.RingTheory.Pullback
+public import TauCeti.Algebra.Category.Ring.Pullback
 
 /-!
 # When is the quotient square of a ring map cartesian?
@@ -183,17 +180,8 @@ theorem isPullback_quotient_iff :
     IsPullback (CommRingCat.ofHom f) (CommRingCat.ofHom (Ideal.Quotient.mk I))
         (CommRingCat.ofHom (Ideal.Quotient.mk J)) (CommRingCat.ofHom (Ideal.quotientMap J f hIJ)) ↔
       ker f ⊓ I = ⊥ ∧ (J : Set B) ⊆ f '' I := by
-  have hsq : CommSq (CommRingCat.ofHom f) (CommRingCat.ofHom (Ideal.Quotient.mk I))
-      (CommRingCat.ofHom (Ideal.Quotient.mk J)) (CommRingCat.ofHom (Ideal.quotientMap J f hIJ)) :=
-    ⟨by ext; simp⟩
-  have hlift : (CommRingCat.pullbackConeIsLimit _ _).lift hsq.cone =
-      CommRingCat.ofHom (f.toQuotientPullback J hIJ) :=
-    PullbackCone.IsLimit.hom_ext (CommRingCat.pullbackConeIsLimit _ _)
-      (by simpa using CommRingCat.hom_ext (pullbackFst_comp_toQuotientPullback f J hIJ).symm)
-      (by simpa using CommRingCat.hom_ext (pullbackSnd_comp_toQuotientPullback f J hIJ).symm)
-  refine (⟨fun h ↦ h.isLimit', fun h ↦ ⟨hsq, h⟩⟩ : _ ↔ Nonempty (IsLimit hsq.cone)).trans ?_
-  rw [(CommRingCat.pullbackConeIsLimit _ _).nonempty_isLimit_iff_isIso_lift, hlift]
-  exact (ConcreteCategory.isIso_iff_bijective _).trans (toQuotientPullback_bijective_iff f J hIJ)
+  rw [isPullback_iff_of_surjective (RingHom.ext fun _ ↦ by simp) Ideal.Quotient.mk_surjective,
+    Ideal.mk_ker, Ideal.mk_ker]
 
 end RingHom
 

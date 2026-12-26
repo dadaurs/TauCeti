@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Basic
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Pseudofunctor
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PullHom
-import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.FixedRank
+import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Rank
 import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 import TauCeti.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 import TauCeti.CategoryTheory.Sites.Descent.StrongTrans
