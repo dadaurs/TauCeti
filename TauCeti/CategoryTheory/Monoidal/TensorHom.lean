@@ -25,7 +25,7 @@ mate `F.obj N ⟶ G.obj N'` of its inverse.
 
 Such morphisms are the transition morphisms of descent data, with `F` and `G` two pullback functors
 to a common category. The results of this file are the compatibilities that make a tensor product
-and a dual of descent data (see `TauCeti.CategoryTheory.Sites.Descent.Monoidal.Basic` and
+and a dual of descent data (see `TauCeti.CategoryTheory.Sites.Descent.Monoidal.DescentData` and
 `TauCeti.CategoryTheory.Sites.Descent.Monoidal.Dual`).
 -/
 

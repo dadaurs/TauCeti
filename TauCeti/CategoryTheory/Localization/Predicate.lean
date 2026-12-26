@@ -46,6 +46,8 @@ fractions: over a small category, the morphisms of `W.Localization` are classes 
 * `CategoryTheory.Functor.IsLocalization.of_exists_comp_iso_Q`: the recognition criterion.
 * `CategoryTheory.Functor.IsLocalization.essentiallySmall`: a localization of an essentially
   `w`-small category is essentially `w`-small.
+* `CategoryTheory.Functor.IsLocalization.isEquivalence_of_le_isomorphisms`: a localization with
+  respect to a class of isomorphisms is an equivalence.
 * `CategoryTheory.Functor.IsLocalization.inverseImage_isomorphisms`: a localization functor is a
   localization with respect to the class of all morphisms that it inverts.
 * `CategoryTheory.Localization.isZero_obj`: a localization functor preserves zero objects.
@@ -78,13 +80,12 @@ theorem of_exists_comp_iso_Q (hL : W.IsInvertedBy L)
     Functor.isoWhiskerRight e F ≪≫ eqToIso hF ≪≫ (Functor.rightUnitor _).symm⟩
   exact ⟨hL, (CategoryTheory.Equivalence.mk F G e₁.symm e₂).isEquivalence_functor⟩
 
-/-- A localization functor for a class `W` is also a localization functor for the class of all
-morphisms that it sends to isomorphisms. -/
-theorem inverseImage_isomorphisms [L.IsLocalization W] :
-    L.IsLocalization ((MorphismProperty.isomorphisms D).inverseImage L) :=
-  of_equivalence_source L W L _ .refl
-    (fun _ _ f hf ↦ MorphismProperty.le_isoClosure _ _ (Localization.inverts L W f hf))
-    (fun _ _ _ hf ↦ hf) (Iso.refl _)
+/-- A localization functor with respect to a class of isomorphisms is an equivalence. The converse
+is `CategoryTheory.Functor.IsLocalization.of_isEquivalence`. -/
+theorem isEquivalence_of_le_isomorphisms [L.IsLocalization W]
+    (hW : W ≤ MorphismProperty.isomorphisms C) : L.IsEquivalence := by
+  have : (𝟭 C).IsLocalization W := for_id W hW
+  exact isEquivalence_of_iso (Localization.isoUniqFunctor (𝟭 C) L W L L.leftUnitor).symm
 
 /-- **A localization of an essentially small category is essentially small.** -/
 theorem essentiallySmall [L.IsLocalization W] [EssentiallySmall.{w} C] :
@@ -99,6 +100,14 @@ theorem essentiallySmall [L.IsLocalization W] [EssentiallySmall.{w} C] :
           (Localization.inverts L W))
       (e.funInvIdAssoc L)
   exact .mk' (Localization.equivalenceFromModel (e.inverse ⋙ L) (W.map e.functor)).symm
+
+/-- A localization functor for a class `W` is also a localization functor for the class of all
+morphisms that it sends to isomorphisms. -/
+theorem inverseImage_isomorphisms [L.IsLocalization W] :
+    L.IsLocalization ((MorphismProperty.isomorphisms D).inverseImage L) :=
+  of_equivalence_source L W L _ .refl
+    (fun _ _ f hf ↦ MorphismProperty.le_isoClosure _ _ (Localization.inverts L W f hf))
+    (fun _ _ _ hf ↦ hf) (Iso.refl _)
 
 end CategoryTheory.Functor.IsLocalization
 

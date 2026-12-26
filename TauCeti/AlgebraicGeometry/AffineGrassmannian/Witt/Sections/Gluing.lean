@@ -190,7 +190,7 @@ private theorem exists_isVCover_bool {Λ : WittLattice n A}
   obtain ⟨B, f, hf, hc⟩ := exists_isVCover_and_demazureResolutionEnd_eq h
   -- The product of the members over which `Λ` has a chain with type in `S`.
   let C : PerfAlg.{u} p := ⟨.of (∀ ν : {ν : ↥(insert μ S) // ν.val ∈ S}, (B ν).obj),
-    isPerfectFpAlgebra_pi fun ν ↦ (B ν).property⟩
+    isPerfectFpAlgebra.pi fun ν ↦ (B ν).property⟩
   let g : A ⟶ C := ObjectProperty.homMk (CommRingCat.ofHom (RingHom.pi fun ν ↦ (f ν.val).hom.hom))
   let μ' : ↥(insert μ S) := ⟨μ, Set.mem_insert μ S⟩
   let D (b : Bool) : PerfAlg.{u} p := b.rec C (B μ')

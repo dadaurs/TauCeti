@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Demazure.Resolution
+public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Demazure.Resolution.Basic
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Basic
 import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.Sublattice
 

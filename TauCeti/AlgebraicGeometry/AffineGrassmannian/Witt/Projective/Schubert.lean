@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import TauCeti.Algebra.Module.ProjectiveLattice.Demazure.DeterminantLine
-public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Demazure.Resolution
+public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Demazure.Resolution.Basic
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Perfect
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Basic
 public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Basic

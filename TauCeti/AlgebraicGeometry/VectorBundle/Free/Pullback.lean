@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 public import TauCeti.AlgebraicGeometry.VectorBundle.Free.Basic
 
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Free
+
 /-!
 # Pulling back morphisms out of free sheaves
 
@@ -87,14 +89,12 @@ lemma pullbackObjFreeIso_inv_comp_congr (g : Z ⟶ Y) (h : Y ⟶ X) {k : Z ⟶ X
     (pullbackObjFreeIso g I).inv ≫ (pullback g).map (pullbackObjFreeIso h I).inv ≫
         (pullbackComp g h).hom.app (free X I).obj ≫ (pullbackCongr w).hom.app (free X I).obj =
       (pullbackObjFreeIso k I).inv := by
-  refine freeι_hom_ext fun i ↦ ?_
-  have h₁ := (pullbackComp g h).hom.naturality (freeι X i)
-  have h₂ := (pullbackCongr w).hom.naturality (freeι X i)
-  dsimp only [Functor.comp_obj, Functor.comp_map] at h₁ h₂
-  rw [reassoc_of% freeι_pullbackObjFreeIso_inv, ← Functor.map_comp_assoc,
-    freeι_pullbackObjFreeIso_inv, Functor.map_comp_assoc, freeι_pullbackObjFreeIso_inv,
-    reassoc_of% h₁, h₂, ← pullbackObjUnitIso_inv_comp_congr g h w]
-  simp
+  subst w
+  -- `pullbackObjFreeIso` and `free X I` are Mathlib's isomorphism and module by definition.
+  have h₁ : (pullbackObjFreeIso g I).inv ≫ (pullback g).map (pullbackObjFreeIso h I).inv ≫
+      (pullbackComp g h).hom.app (free X I).obj = (pullbackObjFreeIso (g ≫ h) I).inv :=
+    pullbackObjFreeIso_inv_comp g h I
+  simp [pullbackCongr_refl, h₁]
 
 /-- The pullback along `g` of a morphism `σ : 𝒪_X^I ⟶ M` out of a free sheaf, as a morphism
 `𝒪_Y^I ⟶ g^* M` out of the free sheaf on the source of `g`. -/

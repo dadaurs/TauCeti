@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Monoidal.Dual
 public import TauCeti.AlgebraicGeometry.Sites.VTopology.Basic
-public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete.Monoidal.Comp
+public import TauCeti.CategoryTheory.Bicategory.Functor.Cat.Monoidal.Comp
 public import TauCeti.CategoryTheory.Sites.Descent.Square.Monoidal
 
 /-!

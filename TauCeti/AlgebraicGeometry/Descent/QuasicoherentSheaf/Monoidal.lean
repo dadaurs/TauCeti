@@ -1,89 +1,164 @@
 /-
 Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Tau Ceti contributors
+Authors: The Tau Ceti contributors, Richard Eager
 -/
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Identity
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Monoidal.Basic
-public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete.Monoidal.ObjectProperty
+public import TauCeti.CategoryTheory.Bicategory.Functor.Cat.Monoidal.Braided
 
 /-!
-# Tensor products and the pseudofunctors of modules on schemes
+# The tensor product of modules on schemes and its pullbacks
 
-Pullback of modules along a morphism of schemes is strong symmetric monoidal, and the canonical
-isomorphisms `(f ≫ g)^* ≅ f^* g^*` respect the tensor products. In the language of descent theory,
-the pseudofunctor `modulesPseudofunctor` of modules on schemes is monoidal
-(`Pseudofunctor.IsMonoidal`), with symmetric monoidal categories as values and braided functors as
-pullbacks. Quasi-coherent modules contain the structure sheaf and are stable under tensor products,
-so the same holds for `qcohPseudofunctor`.
-
-By `TauCeti.CategoryTheory.Sites.Descent.Monoidal.Basic`, descent data of modules therefore have
-tensor products.
+Pullback of modules on schemes is a pseudofunctor, `modulesPseudofunctor`, and each pullback functor
+is strong monoidal. We record that the pseudofunctor is monoidal
+(`CategoryTheory.Pseudofunctor.IsMonoidal`): the isomorphisms `(𝟙 X)^* M ≅ M` and
+`(f ≫ g)^* M ≅ f^* g^* M` are compatible with tensor products. The same holds for the pseudofunctor
+of quasi-coherent modules, `qcohPseudofunctor`. The values of both pseudofunctors are symmetric
+monoidal categories, and their pullback functors are braided.
 
 ## Main results
 
 * `TauCeti.AlgebraicGeometry.Descent.isMonoidal_modulesPseudofunctor` and
   `TauCeti.AlgebraicGeometry.Descent.isMonoidal_qcohPseudofunctor`: the two pseudofunctors are
   monoidal.
-* `TauCeti.AlgebraicGeometry.Descent.μ_qcohPseudofunctor_map_hom` and its companions for `ε`, `η`
-  and `δ`: the comparisons for quasi-coherent modules are those of pullback of modules.
-
-## References
-
-* The Stacks Project, *Sheaves of Modules*, Tag 01CD (pullback of tensor products).
 -/
 
 public section
 
-open CategoryTheory MonoidalCategory Opposite AlgebraicGeometry
-open Functor.LaxMonoidal Functor.OplaxMonoidal
-
-namespace TauCeti.AlgebraicGeometry.Descent
+noncomputable section
 
 universe u
 
-noncomputable section
+open CategoryTheory Opposite MonoidalCategory AlgebraicGeometry
+open Functor.LaxMonoidal Functor.OplaxMonoidal Functor.Monoidal
 
-/-! ### All modules -/
+namespace TauCeti.AlgebraicGeometry.Descent
 
-/-- The tensor product of modules on a scheme, on the values of `modulesPseudofunctor`. -/
+/-- The monoidal category of modules on a scheme, as a value of `modulesPseudofunctor`. -/
 instance monoidalCategoryModulesPseudofunctorObj (T : LocallyDiscrete Scheme.{u}ᵒᵖ) :
     MonoidalCategory (modulesPseudofunctor.obj T) :=
-  Scheme.Modules.instMonoidalCategory T.as.unop
+  inferInstanceAs (MonoidalCategory T.as.unop.Modules)
+
+/-- Pullback of modules is strong monoidal, as a value of `modulesPseudofunctor`. -/
+instance monoidalModulesPseudofunctorMap {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') :
+    (modulesPseudofunctor.map f).toFunctor.Monoidal :=
+  inferInstanceAs (Scheme.Modules.pullback f.as.unop).Monoidal
+
+/-- The unit comparison of `modulesPseudofunctor.map f` is that of the pullback functor. -/
+@[simp]
+lemma modulesPseudofunctor_map_ε {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') :
+    ε (modulesPseudofunctor.map f).toFunctor = ε (Scheme.Modules.pullback f.as.unop) :=
+  (rfl)
+
+/-- The inverse unit comparison of `modulesPseudofunctor.map f` is that of the pullback functor. -/
+@[simp]
+lemma modulesPseudofunctor_map_η {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') :
+    η (modulesPseudofunctor.map f).toFunctor = η (Scheme.Modules.pullback f.as.unop) :=
+  (rfl)
+
+/-- The tensor comparison of `modulesPseudofunctor.map f` is that of the pullback functor. -/
+@[simp]
+lemma modulesPseudofunctor_map_μ {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T')
+    (M N : T.as.unop.Modules) :
+    μ (modulesPseudofunctor.map f).toFunctor M N =
+      μ (Scheme.Modules.pullback f.as.unop) M N :=
+  (rfl)
+
+/-- The inverse tensor comparison of `modulesPseudofunctor.map f` is that of the pullback
+functor. -/
+@[simp]
+lemma modulesPseudofunctor_map_δ {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T')
+    (M N : T.as.unop.Modules) :
+    δ (modulesPseudofunctor.map f).toFunctor M N =
+      δ (Scheme.Modules.pullback f.as.unop) M N :=
+  (rfl)
+
+/-- The pseudofunctor of modules on schemes is monoidal. -/
+instance isMonoidal_modulesPseudofunctor : modulesPseudofunctor.{u}.IsMonoidal :=
+  -- The monoidal structures on `modulesPseudofunctor.map` are those of the pullback functors, by
+  -- definition of the instance `monoidalModulesPseudofunctorMap`.
+  .of_natTrans
+    (fun T ↦ by
+      rw [modulesPseudofunctor_mapId_hom_toNatTrans]
+      exact inferInstanceAs (Scheme.Modules.pullbackId T.as.unop).hom.IsMonoidal)
+    (fun f g ↦ by
+      rw [modulesPseudofunctor_mapComp_hom_toNatTrans]
+      exact inferInstanceAs (Scheme.Modules.pullbackComp g.as.unop f.as.unop).inv.IsMonoidal)
+
+/-- Quasi-coherent modules are closed under tensor products and contain the unit. -/
+instance isMonoidal_isQuasicoherent_prop (T : LocallyDiscrete Scheme.{u}ᵒᵖ) :
+    (isQuasicoherent.{u}.prop T).IsMonoidal :=
+  inferInstanceAs (ObjectProperty.IsMonoidal (C := T.as.unop.Modules)
+    (SheafOfModules.isQuasicoherent T.as.unop.ringCatSheaf))
+
+/-- The monoidal category of quasi-coherent modules on a scheme, as a value of
+`qcohPseudofunctor`. -/
+instance monoidalCategoryQcohPseudofunctorObj (T : LocallyDiscrete Scheme.{u}ᵒᵖ) :
+    MonoidalCategory (qcohPseudofunctor.obj T) :=
+  inferInstanceAs (MonoidalCategory (isQuasicoherent.fullsubcategory.obj T))
+
+/-- Pullback of quasi-coherent modules is strong monoidal, as a value of `qcohPseudofunctor`. -/
+instance monoidalQcohPseudofunctorMap {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') :
+    (qcohPseudofunctor.map f).toFunctor.Monoidal :=
+  inferInstanceAs (isQuasicoherent.fullsubcategory.map f).toFunctor.Monoidal
+
+/-- The pseudofunctor of quasi-coherent modules on schemes is monoidal. -/
+instance isMonoidal_qcohPseudofunctor : qcohPseudofunctor.{u}.IsMonoidal :=
+  inferInstanceAs isQuasicoherent.{u}.fullsubcategory.IsMonoidal
+
+/-- The unit comparison of the pullback of quasi-coherent modules is that of the pullback of
+modules. -/
+@[simp]
+lemma qcohPseudofunctor_map_ε_hom {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') :
+    (ε (qcohPseudofunctor.map f).toFunctor).hom = ε (Scheme.Modules.pullback f.as.unop) :=
+  -- `qcohPseudofunctor` is this full sub-pseudofunctor by definition.
+  isQuasicoherent.fullsubcategory_map_ε_hom f
+
+/-- The tensor comparison of the pullback of quasi-coherent modules is that of the pullback of
+modules. -/
+@[simp]
+lemma qcohPseudofunctor_map_μ_hom {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T')
+    (M N : QuasicoherentSheaf T.as.unop) :
+    (μ (qcohPseudofunctor.map f).toFunctor M N).hom =
+      μ (Scheme.Modules.pullback f.as.unop) M.obj N.obj :=
+  -- `qcohPseudofunctor` is this full sub-pseudofunctor by definition.
+  isQuasicoherent.fullsubcategory_map_μ_hom f M N
+
+/-- The inverse unit comparison of the pullback of quasi-coherent modules is that of the pullback of
+modules. -/
+@[simp]
+lemma qcohPseudofunctor_map_η_hom {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') :
+    (η (qcohPseudofunctor.map f).toFunctor).hom = η (Scheme.Modules.pullback f.as.unop) :=
+  -- `qcohPseudofunctor` is this full sub-pseudofunctor by definition.
+  isQuasicoherent.fullsubcategory_map_η_hom f
+
+/-- The inverse tensor comparison of the pullback of quasi-coherent modules is that of the pullback
+of modules. -/
+@[simp]
+lemma qcohPseudofunctor_map_δ_hom {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T')
+    (M N : QuasicoherentSheaf T.as.unop) :
+    (δ (qcohPseudofunctor.map f).toFunctor M N).hom =
+      δ (Scheme.Modules.pullback f.as.unop) M.obj N.obj :=
+  -- `qcohPseudofunctor` is this full sub-pseudofunctor by definition.
+  isQuasicoherent.fullsubcategory_map_δ_hom f M N
+
+/-! ### The symmetry of the tensor product -/
 
 /-- The symmetry of the tensor product of modules, on the values of `modulesPseudofunctor`. -/
 instance symmetricCategoryModulesPseudofunctorObj (T : LocallyDiscrete Scheme.{u}ᵒᵖ) :
     SymmetricCategory (modulesPseudofunctor.obj T) :=
-  Scheme.Modules.instSymmetricCategory T.as.unop
+  inferInstanceAs (SymmetricCategory T.as.unop.Modules)
 
-/-- The functors of `modulesPseudofunctor` are braided, with the comparisons of pullback of
-modules. -/
+/-- Pullback of modules is braided, as a value of `modulesPseudofunctor`. -/
 instance braidedModulesPseudofunctorMap {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') :
-    (modulesPseudofunctor.map f).toFunctor.Braided :=
-  Scheme.Modules.pullbackBraided f.as.unop
-
-/-- The pseudofunctor of modules on schemes is monoidal: the isomorphisms `(f ≫ g)^* ≅ f^* g^*`
-respect tensor products. -/
-instance isMonoidal_modulesPseudofunctor : modulesPseudofunctor.{u}.IsMonoidal where
-  isMonoidal_mapComp_hom f g := by
-    rw [modulesPseudofunctor_mapComp_hom_toNatTrans]
-    have h : NatTrans.IsMonoidal (Scheme.Modules.pullbackComp g.as.unop f.as.unop).inv :=
-      inferInstance
-    exact h
-
-/-! ### Quasi-coherent modules -/
-
-/-- The structure sheaf is quasi-coherent, and so is a tensor product of quasi-coherent modules. -/
-instance isMonoidal_isQuasicoherent_prop (T : LocallyDiscrete Scheme.{u}ᵒᵖ) :
-    (isQuasicoherent.prop T).IsMonoidal :=
-  Scheme.Modules.isMonoidal_isQuasicoherent T.as.unop
-
-/-- The tensor product of quasi-coherent modules, on the values of `qcohPseudofunctor`. -/
-instance monoidalCategoryQcohPseudofunctorObj (T : LocallyDiscrete Scheme.{u}ᵒᵖ) :
-    MonoidalCategory (qcohPseudofunctor.obj T) :=
-  inferInstanceAs (MonoidalCategory (isQuasicoherent.fullsubcategory.obj T))
+    (modulesPseudofunctor.map f).toFunctor.Braided where
+  toMonoidal := monoidalModulesPseudofunctorMap f
+  -- `modulesPseudofunctor.map f` is the pullback functor by definition.
+  braided := Functor.LaxBraided.braided (F := Scheme.Modules.pullback f.as.unop)
 
 /-- The symmetry of the tensor product of quasi-coherent modules, on the values of
 `qcohPseudofunctor`. -/
@@ -91,47 +166,11 @@ instance symmetricCategoryQcohPseudofunctorObj (T : LocallyDiscrete Scheme.{u}�
     SymmetricCategory (qcohPseudofunctor.obj T) :=
   inferInstanceAs (SymmetricCategory (isQuasicoherent.fullsubcategory.obj T))
 
-/-- The functors of `qcohPseudofunctor` are braided, with the comparisons of pullback of modules. -/
+/-- Pullback of quasi-coherent modules is braided, as a value of `qcohPseudofunctor`. -/
 instance braidedQcohPseudofunctorMap {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T') :
-    (qcohPseudofunctor.map f).toFunctor.Braided :=
-  inferInstanceAs (isQuasicoherent.fullsubcategory.map f).toFunctor.Braided
-
-/-- The pseudofunctor of quasi-coherent modules on schemes is monoidal. -/
-instance isMonoidal_qcohPseudofunctor : qcohPseudofunctor.{u}.IsMonoidal :=
-  inferInstanceAs isQuasicoherent.fullsubcategory.IsMonoidal
-
-section Comparison
-
-variable {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T')
-
-/-- The unit comparison of `qcohPseudofunctor.map f` is that of pullback of modules. -/
-@[simp]
-lemma ε_qcohPseudofunctor_map_hom :
-    (ε (qcohPseudofunctor.map f).toFunctor).hom = ε (Scheme.Modules.pullback f.as.unop) :=
-  isQuasicoherent.ε_fullsubcategory_map_hom f
-
-/-- The inverse unit comparison of `qcohPseudofunctor.map f` is that of pullback of modules. -/
-@[simp]
-lemma η_qcohPseudofunctor_map_hom :
-    (η (qcohPseudofunctor.map f).toFunctor).hom = η (Scheme.Modules.pullback f.as.unop) :=
-  isQuasicoherent.η_fullsubcategory_map_hom f
-
-/-- The tensor comparison of `qcohPseudofunctor.map f` is that of pullback of modules. -/
-@[simp]
-lemma μ_qcohPseudofunctor_map_hom (M N : qcohPseudofunctor.obj T) :
-    (μ (qcohPseudofunctor.map f).toFunctor M N).hom =
-      μ (Scheme.Modules.pullback f.as.unop) M.obj N.obj :=
-  isQuasicoherent.μ_fullsubcategory_map_hom f M N
-
-/-- The inverse tensor comparison of `qcohPseudofunctor.map f` is that of pullback of modules. -/
-@[simp]
-lemma δ_qcohPseudofunctor_map_hom (M N : qcohPseudofunctor.obj T) :
-    (δ (qcohPseudofunctor.map f).toFunctor M N).hom =
-      δ (Scheme.Modules.pullback f.as.unop) M.obj N.obj :=
-  isQuasicoherent.δ_fullsubcategory_map_hom f M N
-
-end Comparison
-
-end
+    (qcohPseudofunctor.map f).toFunctor.Braided where
+  toMonoidal := monoidalQcohPseudofunctorMap f
+  -- `qcohPseudofunctor` is this full sub-pseudofunctor by definition.
+  braided := Functor.LaxBraided.braided (F := (isQuasicoherent.fullsubcategory.map f).toFunctor)
 
 end TauCeti.AlgebraicGeometry.Descent

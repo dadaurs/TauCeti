@@ -12,7 +12,7 @@ import Mathlib.RingTheory.Finiteness.Cofinite
 import TauCeti.LinearAlgebra.Dimension.Quotient
 import TauCeti.LinearAlgebra.FiniteDimensional.Pencil
 import TauCeti.LinearAlgebra.Span.Exchange
-import TauCeti.LinearAlgebra.TensorProduct.Submodule
+import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.RingTheory.Perfect.MonoidAlgebra
 
 /-!

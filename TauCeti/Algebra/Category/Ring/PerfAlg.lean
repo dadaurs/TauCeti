@@ -9,7 +9,6 @@ public import TauCeti.Algebra.Category.Ring.Perfect
 
 import TauCeti.RingTheory.Perfect.Basic
 import TauCeti.RingTheory.Perfect.PerfectClosure
-import TauCeti.RingTheory.Perfect.Pi
 
 /-!
 # The category of perfect `𝔽_p`-algebras
@@ -22,7 +21,6 @@ field, in an arbitrary universe, is `TauCeti.Fp p`.
 ## Main declarations
 
 * `TauCeti.PerfAlg p`: the category of perfect rings in which `p = 0`.
-* `TauCeti.isPerfectFpAlgebra_pi`: a product of such rings is one.
 * `TauCeti.PerfAlg.ofField p K`: a perfect field of characteristic `p`, as an object of this
   category.
 * `TauCeti.PerfAlg.exists_isField_ker_eq`: prime ideals are kernels of maps to perfect fields.
@@ -39,7 +37,7 @@ public section
 
 open CategoryTheory
 
-universe v u
+universe u
 
 namespace TauCeti
 
@@ -50,14 +48,6 @@ abbrev PerfAlg (p : ℕ) := (isPerfectFpAlgebra.{u} p).FullSubcategory
 
 /-- The prime field `ℤ/p`, in an arbitrary universe. -/
 abbrev Fp (p : ℕ) : Type u := ULift.{u} (ZMod p)
-
-/-- A product of perfect rings in which `p = 0` is a perfect ring in which `p = 0`. -/
-theorem isPerfectFpAlgebra_pi {κ : Type v} {B : κ → CommRingCat.{u}}
-    (hB : ∀ k, isPerfectFpAlgebra p (B k)) :
-    isPerfectFpAlgebra p (.of (∀ k, B k)) :=
-  have (k : κ) : PerfectRing (B k) p := (isPerfectFpAlgebra_iff.mp (hB k)).1
-  isPerfectFpAlgebra_iff.mpr ⟨Pi.perfectRing (fun k ↦ B k) p,
-    funext fun k ↦ (isPerfectFpAlgebra_iff.mp (hB k)).2⟩
 
 namespace PerfAlg
 

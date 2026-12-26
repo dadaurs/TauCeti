@@ -127,11 +127,11 @@ private lemma mapRightDualIso_fullsubcategory_map_hom_hom_hom (f : X ⟶ Y)
       (μ F Mᘁ M).hom.hom ≫ (Scheme.Modules.pullback f).map (ε_ M Mᘁ).hom.hom ≫ (η F).hom.hom :=
     congrArg (fun φ ↦ φ.hom.hom) (F.mapRightDualIso_hom_whiskerRight_evaluation M)
   have hμ : (μ F Mᘁ M).hom.hom = μ (Scheme.Modules.pullback f) (Mᘁ).obj.obj M.obj.obj :=
-    (congrArg InducedCategory.Hom.hom (Q.μ_fullsubcategory_map_hom f.op.toLoc Mᘁ M)).trans
-      (μ_qcohPseudofunctor_map_hom f.op.toLoc (Mᘁ).obj M.obj)
+    (congrArg InducedCategory.Hom.hom (Q.fullsubcategory_map_μ_hom f.op.toLoc _ _)).trans
+      (qcohPseudofunctor_map_μ_hom f.op.toLoc (Mᘁ).obj M.obj)
   have hη : (η F).hom.hom = η (Scheme.Modules.pullback f) :=
-    (congrArg InducedCategory.Hom.hom (Q.η_fullsubcategory_map_hom f.op.toLoc)).trans
-      (η_qcohPseudofunctor_map_hom f.op.toLoc)
+    (congrArg InducedCategory.Hom.hom (Q.fullsubcategory_map_η_hom f.op.toLoc)).trans
+      (qcohPseudofunctor_map_η_hom f.op.toLoc)
   rw [evaluation_rightDual_fullsubcategory_hom_hom hQ hQ',
     evaluation_rightDual_fullsubcategory_hom_hom hQ hQ', hμ, hη] at h
   exact h

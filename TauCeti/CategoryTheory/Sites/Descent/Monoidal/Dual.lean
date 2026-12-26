@@ -6,7 +6,8 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
-public import TauCeti.CategoryTheory.Sites.Descent.Monoidal.Basic
+public import TauCeti.CategoryTheory.Bicategory.Functor.Cat.Monoidal.NatTrans
+public import TauCeti.CategoryTheory.Sites.Descent.Monoidal.DescentData
 
 /-!
 # Duals of descent data
@@ -16,7 +17,7 @@ along a family `f i : X i ⟶ S`, all of whose components `D.obj i` have a right
 constructs the dual descent datum `D.rightDual`: its components are the duals `(D.obj i)ᘁ`, and its
 transition morphisms are the mates of the inverses of those of `D`, for the exact pairings between
 the pullbacks of `D.obj i` and `(D.obj i)ᘁ`. It is a right dual of `D` for the monoidal structure of
-`TauCeti.CategoryTheory.Sites.Descent.Monoidal.Basic`, with componentwise evaluation and
+`TauCeti.CategoryTheory.Sites.Descent.Monoidal.DescentData`, with componentwise evaluation and
 coevaluation (`DescentData.evaluation_rightDual_hom`, `DescentData.coevaluation_rightDual_hom`). In
 particular, the category of descent data is right rigid if the categories `F.obj (X i)` are.
 

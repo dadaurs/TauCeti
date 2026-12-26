@@ -605,7 +605,7 @@ theorem existsUnique_perfectWittLatticeFunctor_map_eq_of_isVCover {κ : Type} [F
     ∃! Λ₀, ∀ k, (perfectWittLatticeFunctor p n).map (f k) Λ₀ = Λ k := by
   let := fun k ↦ (f k).hom.hom.toAlgebra
   refine existsUnique_perfectWittLatticeFunctor_map_eq_of_pi f (fun _ ↦ rfl) (fun Λ' h' ↦ ?_) Λ h
-  let P : PerfAlg.{u} p := ⟨.of (∀ k, (B k).obj), isPerfectFpAlgebra_pi fun k ↦ (B k).property⟩
+  let P : PerfAlg.{u} p := ⟨.of (∀ k, (B k).obj), isPerfectFpAlgebra.pi fun k ↦ (B k).property⟩
   let φ : A ⟶ P := ObjectProperty.homMk (CommRingCat.ofHom (RingHom.pi fun k ↦ (f k).hom.hom))
   have hT := isPushout_tensorObj (f := φ) (g := φ) rfl rfl
   have hΛ' : IsCompatible φ Λ' := fun C y y' hy ↦ by

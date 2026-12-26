@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete.Monoidal.CommSq
+public import TauCeti.CategoryTheory.Bicategory.Functor.Cat.Monoidal.CommSq
 public import TauCeti.CategoryTheory.Limits.Shapes.Pullback.Categorical.Monoidal
 public import TauCeti.CategoryTheory.Sites.Descent.Square.CategoricalPullback
 
@@ -47,7 +47,7 @@ products and duals.
   isomorphism `F.toCategoricalPullbackCompPullIso`.
 
 The analogous statements for descent data along a family are in
-`TauCeti.CategoryTheory.Sites.Descent.Monoidal`.
+`TauCeti.CategoryTheory.Sites.Descent.Monoidal.DescentData`.
 
 ## References
 

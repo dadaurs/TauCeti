@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Basic
 import TauCeti.Algebra.Module.ProjectiveLattice.DemazureChain.BaseChange
 import TauCeti.Algebra.Module.ProjectiveLattice.IsogenyCokernel
 import TauCeti.FieldTheory.Perfect
-import TauCeti.RingTheory.Perfect.Pi
+import TauCeti.RingTheory.Perfect.Basic
 import TauCeti.RingTheory.RingHom.VCover.ValuationRing
 import TauCeti.RingTheory.WittVector.DemazureFiltration.ValuationRing
 import TauCeti.RingTheory.WittVector.MapEquiv
@@ -89,7 +89,7 @@ private theorem exists_isDemazureChain_pi_valuationRing {ι : Type*} {V : ι →
   have hK (i : ι) : (p : K i) = 0 := by
     rw [← map_natCast (algebraMap (V i) (K i)), CharP.cast_eq_zero, map_zero]
   have (i : ι) : PerfectRing (K i) p := IsFractionRing.perfectRing (V i) p
-  have := Pi.perfectRing V p
+  have := PerfectRing.pi (M := V) p
   -- Chains are decreasing, so `Λ ⊆ Λ₀` holds over each `W(K i)`, and it descends to `∏ i, V i`.
   have hle : Λ ≤ Λ₀ := by
     refine (wittIncidenceIdeal_eq_bot_iff (funext fun i ↦ CharP.cast_eq_zero (V i) p)).mp
@@ -145,7 +145,7 @@ theorem exists_isVCover_and_isDemazureChain {Λ₀ Λ : WittLattice n A}
     (ObjectProperty.homMk (CommRingCat.ofHom
       (((algebraMap (V i) (FractionRing (V i))).comp (Pi.evalRingHom V i)).comp f)))
   let B (μ : S) : PerfAlg.{u} p := ⟨.of (∀ i : {i // m i = μ}, V i),
-    isPerfectFpAlgebra_pi (B := fun i : {i // m i = μ} ↦ .of (V i)) fun i ↦
+    isPerfectFpAlgebra.pi (B := fun i : {i // m i = μ} ↦ V i) fun i ↦
       isPerfectFpAlgebra_iff.mpr ⟨inferInstance, CharP.cast_eq_zero (V i) p⟩⟩
   let g (μ : S) : A ⟶ B μ := ObjectProperty.homMk
     (CommRingCat.ofHom (RingHom.pi fun i ↦ (Pi.evalRingHom V i).comp f))

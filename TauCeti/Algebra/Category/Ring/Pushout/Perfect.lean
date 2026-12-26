@@ -8,7 +8,7 @@ module
 public import TauCeti.Algebra.Category.Ring.PerfAlg
 public import TauCeti.RingTheory.RingHom.VCover
 
-import TauCeti.RingTheory.RingHom.VCover.BaseChange
+import TauCeti.Algebra.Category.Ring.Pushout
 
 /-!
 # Pushouts of perfect rings
@@ -89,6 +89,8 @@ theorem exists_isPushout_isVCover {ι : Type} [Finite ι] {R : ι → PerfAlg.{u
   let := g.hom.hom.toAlgebra
   let (k : ι) : Algebra A.obj (R k).obj := (f k).hom.hom.toAlgebra
   exact ⟨fun k ↦ tensorObj A B (R k), fun k ↦ tensorInl A B (R k), fun k ↦ tensorInr A B (R k),
-    RingHom.IsVCover.pi_algebraMap_tensorProduct hf, fun k ↦ (isPushout_tensorObj rfl rfl).flip⟩
+    RingHom.IsVCover.pi_of_isPushout.{u, 0} hf fun k ↦
+      .map (ObjectProperty.ι _) (isPushout_tensorObj (B := B) (C := R k) rfl rfl).flip,
+    fun k ↦ (isPushout_tensorObj rfl rfl).flip⟩
 
 end TauCeti.PerfAlg

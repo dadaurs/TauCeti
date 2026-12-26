@@ -19,7 +19,6 @@ import TauCeti.AlgebraicGeometry.Morphisms.Separated.AffineIntersection
 import TauCeti.AlgebraicGeometry.Scheme.Opens
 import TauCeti.RingTheory.AlgComplex.IdealExact
 import TauCeti.RingTheory.Perfect.Basic
-import TauCeti.RingTheory.Perfect.Pi
 import TauCeti.Topology.Sheaves.Cech.AlgComplex.Ideal
 
 /-!

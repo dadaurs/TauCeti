@@ -254,7 +254,7 @@ go unnoticed when an internal link renders correctly on GitHub but the generator
 [unions]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/TypeUnion.lean
 [latdesc]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/VDescent.lean
 [pointdesc]: ../TauCeti/AlgebraicGeometry/Descent/Perfection/PointModule.lean
-[res]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Demazure/Resolution.lean
+[res]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Demazure/Resolution/Basic.lean
 [resiso]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Resolution/Comparison.lean
 [trunc]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Resolution/Truncation.lean
 [resproj]: ../TauCeti/AlgebraicGeometry/AffineGrassmannian/Witt/Resolution/Projective.lean

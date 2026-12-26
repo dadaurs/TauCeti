@@ -16,7 +16,6 @@ import TauCeti.RingTheory.Filtration.BaseChange.Detection
 import TauCeti.RingTheory.Filtration.Demazure.ValuationRing
 import TauCeti.RingTheory.Localization.Reduced
 import TauCeti.RingTheory.Perfect.Basic
-import TauCeti.RingTheory.Perfect.Pi
 import TauCeti.RingTheory.WittVector.Quotient
 import TauCeti.RingTheory.WittVector.Units
 

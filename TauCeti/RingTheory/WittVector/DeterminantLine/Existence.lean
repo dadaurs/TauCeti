@@ -10,7 +10,6 @@ import TauCeti.FieldTheory.Perfect
 import TauCeti.RingTheory.Filtration.Demazure.CompleteFlag
 import TauCeti.RingTheory.Filtration.Demazure.ProjectiveDimension
 import TauCeti.RingTheory.Perfect.Basic
-import TauCeti.RingTheory.Perfect.Pi
 import TauCeti.RingTheory.RingHom.VCover.ValuationRing
 import TauCeti.RingTheory.WittVector.Defs
 import TauCeti.RingTheory.WittVector.DemazureFiltration.ValuationRing

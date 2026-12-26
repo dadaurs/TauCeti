@@ -21,8 +21,8 @@ pseudofunctor `invertiblePseudofunctor` of invertible modules.
 
 Consequently descent data of finite locally free or invertible modules relative to a family of
 morphisms have tensor products, and the functor from modules on the base to descent data is
-symmetric monoidal (`TauCeti.CategoryTheory.Sites.Descent.Monoidal.Basic`). Duals are treated in
-`TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Monoidal.Dual`.
+symmetric monoidal (`TauCeti.CategoryTheory.Sites.Descent.Monoidal.DescentData`). Duals are treated
+in `TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Monoidal.Dual`.
 
 ## Main results
 
@@ -88,21 +88,21 @@ variable {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T')
 @[simp]
 lemma ε_vectPseudofunctor_map_hom :
     (ε (vectPseudofunctor.map f).toFunctor).hom = ε (qcohPseudofunctor.map f).toFunctor :=
-  isFiniteLocallyFree.ε_fullsubcategory_map_hom f
+  isFiniteLocallyFree.fullsubcategory_map_ε_hom f
 
 /-- The inverse unit comparison of `vectPseudofunctor.map f` is that of
 `qcohPseudofunctor.map f`. -/
 @[simp]
 lemma η_vectPseudofunctor_map_hom :
     (η (vectPseudofunctor.map f).toFunctor).hom = η (qcohPseudofunctor.map f).toFunctor :=
-  isFiniteLocallyFree.η_fullsubcategory_map_hom f
+  isFiniteLocallyFree.fullsubcategory_map_η_hom f
 
 /-- The tensor comparison of `vectPseudofunctor.map f` is that of `qcohPseudofunctor.map f`. -/
 @[simp]
 lemma μ_vectPseudofunctor_map_hom (M N : vectPseudofunctor.obj T) :
     (μ (vectPseudofunctor.map f).toFunctor M N).hom =
       μ (qcohPseudofunctor.map f).toFunctor M.obj N.obj :=
-  isFiniteLocallyFree.μ_fullsubcategory_map_hom f M N
+  isFiniteLocallyFree.fullsubcategory_map_μ_hom f M N
 
 /-- The inverse tensor comparison of `vectPseudofunctor.map f` is that of
 `qcohPseudofunctor.map f`. -/
@@ -110,7 +110,7 @@ lemma μ_vectPseudofunctor_map_hom (M N : vectPseudofunctor.obj T) :
 lemma δ_vectPseudofunctor_map_hom (M N : vectPseudofunctor.obj T) :
     (δ (vectPseudofunctor.map f).toFunctor M N).hom =
       δ (qcohPseudofunctor.map f).toFunctor M.obj N.obj :=
-  isFiniteLocallyFree.δ_fullsubcategory_map_hom f M N
+  isFiniteLocallyFree.fullsubcategory_map_δ_hom f M N
 
 end Vect
 
@@ -152,14 +152,14 @@ variable {T T' : LocallyDiscrete Scheme.{u}ᵒᵖ} (f : T ⟶ T')
 @[simp]
 lemma ε_invertiblePseudofunctor_map_hom :
     (ε (invertiblePseudofunctor.map f).toFunctor).hom = ε (qcohPseudofunctor.map f).toFunctor :=
-  isInvertible.ε_fullsubcategory_map_hom f
+  isInvertible.fullsubcategory_map_ε_hom f
 
 /-- The inverse unit comparison of `invertiblePseudofunctor.map f` is that of
 `qcohPseudofunctor.map f`. -/
 @[simp]
 lemma η_invertiblePseudofunctor_map_hom :
     (η (invertiblePseudofunctor.map f).toFunctor).hom = η (qcohPseudofunctor.map f).toFunctor :=
-  isInvertible.η_fullsubcategory_map_hom f
+  isInvertible.fullsubcategory_map_η_hom f
 
 /-- The tensor comparison of `invertiblePseudofunctor.map f` is that of
 `qcohPseudofunctor.map f`. -/
@@ -167,7 +167,7 @@ lemma η_invertiblePseudofunctor_map_hom :
 lemma μ_invertiblePseudofunctor_map_hom (M N : invertiblePseudofunctor.obj T) :
     (μ (invertiblePseudofunctor.map f).toFunctor M N).hom =
       μ (qcohPseudofunctor.map f).toFunctor M.obj N.obj :=
-  isInvertible.μ_fullsubcategory_map_hom f M N
+  isInvertible.fullsubcategory_map_μ_hom f M N
 
 /-- The inverse tensor comparison of `invertiblePseudofunctor.map f` is that of
 `qcohPseudofunctor.map f`. -/
@@ -175,7 +175,7 @@ lemma μ_invertiblePseudofunctor_map_hom (M N : invertiblePseudofunctor.obj T) :
 lemma δ_invertiblePseudofunctor_map_hom (M N : invertiblePseudofunctor.obj T) :
     (δ (invertiblePseudofunctor.map f).toFunctor M N).hom =
       δ (qcohPseudofunctor.map f).toFunctor M.obj N.obj :=
-  isInvertible.δ_fullsubcategory_map_hom f M N
+  isInvertible.fullsubcategory_map_δ_hom f M N
 
 end Invertible
 
