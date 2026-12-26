@@ -9,7 +9,6 @@ public import TauCeti.RingTheory.Grassmannian.Basic
 public import TauCeti.RingTheory.Perfect.PointModule.Basic
 
 import TauCeti.RingTheory.Perfect.PointModule.Hom
-import TauCeti.RingTheory.Perfect.PointModule.HomGluing
 import TauCeti.RingTheory.TensorProduct.BaseChange.Kernel
 
 /-!
@@ -75,20 +74,6 @@ theorem IsCartesian.ker_appAt_eq_span_image {M Q : PointModule F} (hM : M.IsCart
     (hQ.isBaseChange f h rfl (l := l') fun _ ↦ rfl) (p := (appAt φ x).hom) hφ (appAt φ y).hom
     fun m ↦ appAt_restrict φ f h m
 
-/-- The transition maps along identities are linear equivalences. -/
-private theorem exists_linearEquiv_restrict_id (M : PointModule F) {x x' : F.obj A}
-    (h : F.map (𝟙 A) x = x') :
-    ∃ e : M.value x ≃ₗ[A.obj] M.value x', ∀ m, e m = M.restrict (𝟙 A) h m := by
-  obtain rfl : x = x' := by simpa using h
-  exact ⟨.refl _ _, fun m ↦ (M.restrict_id x h m).symm⟩
-
-/-- Transition maps along identities compose to the identity. -/
-private theorem restrict_id_restrict_id (M : PointModule F) {x x' : F.obj A}
-    (h : F.map (𝟙 A) x = x') (h' : F.map (𝟙 A) x' = x) (m : M.value x) :
-    (M.restrict (𝟙 A) h' (M.restrict (𝟙 A) h m) : M.value x) = m := by
-  obtain rfl : x = x' := by simpa using h
-  exact (M.restrict_id x h' _).trans (M.restrict_id x h m)
-
 /-- Let `π : F' ⟶ F` be a map of functors and `M` a module on `F`. A morphism `q : π^* M ⟶ N` is the
 *universal quotient of rank `r`* of `M` if `N` is a vector bundle of rank `r`, `q` is surjective on
 values, and the points `y` of `F'` over a point `x` of `F` correspond through the kernels of
@@ -146,7 +131,7 @@ private theorem KerLE.map (hM : M.IsCartesian) (hQ : Q₁.IsCartesian) {y₁ : T
   have h₂ : F.map f (τ₂.app A y₂) = τ₂.app B (T₂.map f y₂) := (τ₂.naturality_apply f y₂).symm
   have h' : F.map (𝟙 B) (τ₁.app B (T₁.map f y₁)) = τ₂.app B (T₂.map f y₂) := by
     rw [← h₂, ← h, ← h₁]; simp
-  obtain ⟨e, he⟩ := M.exists_linearEquiv_restrict_id h'
+  let e := M.restrictIdEquiv h'
   let L : M.value (τ₁.app B (T₁.map f y₁)) →ₗ[B.obj] Q₂.value (T₂.map f y₂) :=
     (appAt q₂ (T₂.map f y₂)).hom ∘ₗ e.toLinearMap
   have hle : LinearMap.ker (appAt q₁ (T₁.map f y₁)).hom ≤ LinearMap.ker L := by
@@ -155,13 +140,14 @@ private theorem KerLE.map (hM : M.IsCartesian) (hQ : Q₁.IsCartesian) {y₁ : T
     rintro _ ⟨m, hm, rfl⟩
     have hr : e (((pullback τ₁).obj M).restrict f rfl m) =
         ((pullback τ₂).obj M).restrict f rfl (M.restrict (𝟙 A) h m) :=
-      ((congrArg e (restrict_pullback τ₁ M f rfl m)).trans (he _)).trans
+      ((congrArg e (restrict_pullback τ₁ M f rfl m)).trans (M.restrictIdEquiv_apply h' _)).trans
         ((M.restrict_restrict_eq_of_comp_eq (by simp) h₁ h' h h₂ m).trans
           (restrict_pullback τ₂ M f rfl _).symm)
     exact (congrArg (appAt q₂ (T₂.map f y₂)) hr).trans
       ((appAt_restrict q₂ f rfl (M.restrict (𝟙 A) h m)).trans
         ((congrArg (Q₂.restrict f rfl) (H m hm)).trans (map_zero (Q₂.restrict f rfl).hom)))
-  exact ⟨h', fun m hm ↦ (congrArg (appAt q₂ (T₂.map f y₂)) (he m)).symm.trans (hle hm)⟩
+  exact ⟨h', fun m hm ↦
+    (congrArg (appAt q₂ (T₂.map f y₂)) (M.restrictIdEquiv_apply h' m)).symm.trans (hle hm)⟩
 
 end KerLE
 
@@ -194,20 +180,19 @@ private theorem of_iso (h : IsUniversalQuotient q r) (e : F ≅ G) {M' : PointMo
     (α : (pullback e.hom).obj M' ≅ M) :
     IsUniversalQuotient (M := M') (π := π ≫ e.hom) ((pullback π).map α.hom ≫ q) r where
   isVectorBundle := h.isVectorBundle
-  surjective y := (h.surjective y).comp (bijective_appAt_hom α (π.app _ y)).surjective
+  surjective y := (h.surjective y).comp (appEquiv α (π.app _ y)).surjective
   existsUnique {A} x P := by
     have he : Function.Bijective (e.hom.app A) :=
       (ConcreteCategory.isIso_iff_bijective _).mp inferInstance
     obtain ⟨x, rfl⟩ := he.surjective x
-    let a (x : F.obj A) : M'.value (e.hom.app A x) ≃ₗ[A.obj] M.value x :=
-      .ofBijective (appAt α.hom x).hom (bijective_appAt_hom α x)
-    let P' : Module.Grassmannian A.obj (M.value x) r := (a x).grassmannianCongr P
-    have hP (m : M'.value (e.hom.app A x)) : a x m ∈ P'.toSubmodule ↔ m ∈ P.toSubmodule := by
+    let a : M'.value (e.hom.app A x) ≃ₗ[A.obj] M.value x := appEquiv α x
+    let P' : Module.Grassmannian A.obj (M.value x) r := a.grassmannianCongr P
+    have hP (m : M'.value (e.hom.app A x)) : a m ∈ P'.toSubmodule ↔ m ∈ P.toSubmodule := by
       rw [LinearEquiv.toSubmodule_grassmannianCongr_apply]
-      exact (a x).injective.mem_set_image
+      exact a.injective.mem_set_image
     have key {y : F'.obj A} (hy : F.map (𝟙 A) x = π.app A y)
         (hy' : G.map (𝟙 A) (e.hom.app A x) = (π ≫ e.hom).app A y) (m : M'.value (e.hom.app A x)) :
-        appAt q y (M.restrict (𝟙 A) hy (a x m)) =
+        appAt q y (M.restrict (𝟙 A) hy (a m)) =
           appAt ((pullback π).map α.hom ≫ q) y (M'.restrict (𝟙 A) hy' m) :=
       congrArg (appAt q y) ((appAt_restrict α.hom (𝟙 A) hy m).symm.trans
         (congrArg (appAt α.hom (π.app A y)) (restrict_pullback e.hom M' (𝟙 A) hy m)))
@@ -219,7 +204,7 @@ private theorem of_iso (h : IsUniversalQuotient q r) (e : F ≅ G) {M' : PointMo
     · have hy : F.map (𝟙 A) x = π.app A y :=
         he.injective ((e.hom.naturality_apply (𝟙 A) x).trans hy')
       refine ⟨hy, fun m ↦ ?_⟩
-      obtain ⟨m, rfl⟩ := (a x).surjective m
+      obtain ⟨m, rfl⟩ := a.surjective m
       exact (hP m).trans ((H m).trans (key hy hy' m ▸ Iff.rfl))
 
 /-- A quotient `t` of the pullback of `M` to `T` which is a vector bundle of rank `r` is classified
@@ -246,20 +231,21 @@ private theorem exists_linearEquiv {G' : PerfAlg.{u} p ⥤ Type u} {π' : G' ⟶
     ∃ (e : N.value y ≃ₗ[A.obj] N'.value z) (h : F.map (𝟙 A) (π.app A y) = π'.app A z),
       ∀ m : M.value (π.app A y), e (appAt q y m) = appAt q' z (M.restrict (𝟙 A) h m) := by
   obtain ⟨⟨h, H⟩, h', H'⟩ := h
-  obtain ⟨a, ha⟩ := M.exists_linearEquiv_restrict_id h
+  let a := M.restrictIdEquiv h
   let f : M.value (π.app A y) →ₗ[A.obj] N.value y := (appAt q y).hom
   have hf : Function.Surjective f := hy
   let g : M.value (π.app A y) →ₗ[A.obj] N'.value z := (appAt q' z).hom ∘ₗ a.toLinearMap
   have hg : Function.Surjective g := hz.comp a.surjective
+  have hg' (m) : g m = appAt q' z (M.restrict (𝟙 A) h m) :=
+    congrArg (appAt q' z) (M.restrictIdEquiv_apply h m)
   have hker : LinearMap.ker f = LinearMap.ker g := by
     ext m
-    refine ⟨fun hm ↦ (congrArg (appAt q' z) (ha m)).trans (H m hm), fun hm ↦ ?_⟩
-    exact (congrArg (appAt q y) (M.restrict_id_restrict_id h h' m)).symm.trans
-      (H' _ ((congrArg (appAt q' z) (ha m)).symm.trans hm))
+    exact ⟨fun hm ↦ (hg' m).trans (H m hm), fun hm ↦ (congrArg (appAt q y)
+      (M.restrict_id_restrict_id h h' m)).symm.trans (H' _ ((hg' m).symm.trans hm))⟩
   let e : N.value y ≃ₗ[A.obj] N'.value z := (f.quotKerEquivOfSurjective hf).symm ≪≫ₗ
     Submodule.quotEquivOfEq _ _ hker ≪≫ₗ g.quotKerEquivOfSurjective hg
   have he (m : M.value (π.app A y)) : e (f m) = g m := by simp [e]
-  exact ⟨e, h, fun m ↦ (he m).trans (congrArg (appAt q' z) (ha m))⟩
+  exact ⟨e, h, fun m ↦ (he m).trans (hg' m)⟩
 
 /-- Two universal quotients of the same module are isomorphic. -/
 private theorem exists_iso_of_eq (hM : M.IsCartesian) (h : IsUniversalQuotient q r)

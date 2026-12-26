@@ -15,7 +15,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Projective
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.LineBundle
 import TauCeti.LinearAlgebra.TensorProduct.Separation
-import TauCeti.RingTheory.Perfect.PointModule.Separation
+import TauCeti.RingTheory.Perfect.PointModule.PullbackEquivalence
 import TauCeti.RingTheory.Perfect.PointModule.Transport
 
 /-!
@@ -203,7 +203,7 @@ theorem exists_isProjectiveOver_iso_demazureResolution_and_pow_eq_mul (p : ℕ) 
         PointModule.eval (PointModule.mapSection φ.inv (PointModule.pullbackSection e.inv s)) x ≠
           0 ↔ ∀ i < h, PointModule.eval (v i) (e.inv.app K x) ≠ 0 := by
       rw [← hs K hK, PointModule.eval_mapSection, ← PointModule.eval_pullbackSection e.inv s x]
-      exact map_ne_zero_iff _ (PointModule.bijective_appAt_hom φ.symm x).injective
+      exact map_ne_zero_iff _ (PointModule.appEquiv φ.symm x).injective
     refine ⟨_, (hs' hK x).mpr fun i _ ↦ hv i, fun K' hK' x' hx' ↦ ?_⟩
     obtain ⟨i, hi, hi'⟩ := hv' K' hK' _ hx'
     exact not_not.mp fun h' ↦ (hs' hK' x').mp h' i hi hi'
@@ -211,17 +211,6 @@ theorem exists_isProjectiveOver_iso_demazureResolution_and_pow_eq_mul (p : ℕ) 
 /-! ### Gluing of sections in terms of a model -/
 
 variable {S : Set (Fin n → ℕ)}
-
-/-- If a chain and a point `Λ` of `Gr_S` have the same image in the effective lattices, then `Λ` is
-the last lattice of the chain. -/
-theorem demazureResolutionEnd_eq_of_map_eq {A : PerfAlg.{u} p}
-    {c : (demazureResolution p n μ).obj A} {Λ : (wittTypeSubfunctor p n S).toFunctor.obj A}
-    (h : (effectiveWittLatticeSubfunctor p n).toFunctor.map (𝟙 A)
-      ((demazureResolutionToEffective μ).app A c) = (wittTypeι p n S).app A Λ) :
-    (demazureResolutionEnd μ).app A c = Λ.val := by
-  rw [← demazureResolutionToEffective_ι]
-  exact congr((effectiveWittLatticeSubfunctor p n).ι.app A
-    $((Functor.map_id_apply (effectiveWittLatticeSubfunctor p n).toFunctor _ _).symm.trans h))
 
 /-- **Gluing of sections in terms of a model.** Let `F` be isomorphic to the Demazure resolution of
 `Gr_{≤μ}`. A section `s` over `F` of a power of the determinant line and a section `t` over `Gr_S`

@@ -9,7 +9,6 @@ public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Pluck
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Gluing
 
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.ExactType
-import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.FieldPoints
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Local
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Model
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Ample
@@ -17,7 +16,6 @@ import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.LineBundle
 import TauCeti.LinearAlgebra.TensorProduct.Cancel
 import TauCeti.RingTheory.Perfect.PointModule.CommonPower
 import TauCeti.RingTheory.Perfect.PointModule.Separation
-import TauCeti.RingTheory.Perfect.PointModule.Transport
 
 /-!
 # Sections of powers of the determinant line which vanish on the boundary
@@ -81,7 +79,7 @@ private theorem PointModule.exists_linearMap_eq_restrict_appAt_tmul {F G : PerfA
   let P : A.value x ⊗[K.obj] C.value x →ₗ[K.obj] D.value (θ.app K x) :=
     (PointModule.appAt φ.hom x).hom
   exact ⟨E.toLinearMap ∘ₗ P ∘ₗ T, E.injective.comp
-    ((PointModule.bijective_appAt_hom φ x).injective.comp (tmul_left_injective_of_ne_zero hc _)),
+    ((PointModule.appEquiv φ x).injective.comp (tmul_left_injective_of_ne_zero hc _)),
     fun b ↦ D.restrictIdEquiv_apply h _⟩
 
 namespace AffineGrassmannian
@@ -270,21 +268,12 @@ theorem exists_sections_separating_of_hasExactType (hμS : ∀ ν ∈ S, ¬ Majo
       (PointModule.eval s Λ ⊗ₜ[A.obj] PointModule.eval t Λ' :
         _ ⊗[A.obj] (schubertDetPow p n (insert μ S) m).value Λ') ≠
         PointModule.eval t Λ ⊗ₜ[A.obj] PointModule.eval s Λ' := by
-  have ⟨K, hK, f, hf⟩ : ∃ (K : PerfAlg.{u} p) (_ : IsField K.obj) (f : A ⟶ K),
-      (perfectWittLatticeFunctor p n).map f Λ.val ≠
-        (perfectWittLatticeFunctor p n).map f Λ'.val := by
-    by_contra! h
-    exact hne (Subtype.ext (eq_iff_forall_isField.mpr h))
+  obtain ⟨K, hK, f, hf⟩ := exists_isField_map_ne hne
   obtain ⟨m, hm, s, t, h⟩ := exists_sections_separating_of_hasExactType_of_isField hμS hK
     (Λ := (wittTypeSubfunctor p n (insert μ S)).toFunctor.map f Λ)
     (Λ' := (wittTypeSubfunctor p n (insert μ S)).toFunctor.map f Λ')
-    (hΛ.map f) (hΛ'.map f) fun h ↦ hf congr(($h).val)
-  let r (Λ) := (ModuleCat.semilinearMapAddEquiv f.hom.hom _ _).symm
-    ((schubertDetPow.{u} p n (insert μ S) m).restrict f (x := Λ) rfl)
-  refine ⟨m, hm, s, t, fun H ↦ h ?_⟩
-  have hr (s) (Λ) : r Λ (PointModule.eval s Λ) = PointModule.eval s _ :=
-    PointModule.restrict_eval s f rfl
-  rw [← hr s Λ, ← hr t Λ, ← hr s Λ', ← hr t Λ', ← TensorProduct.map_tmul, H, TensorProduct.map_tmul]
+    (hΛ.map f) (hΛ'.map f) hf
+  exact ⟨m, hm, s, t, fun H ↦ h (PointModule.eval_tmul_eval_comm_of_map_eq f rfl rfl H)⟩
 
 end AffineGrassmannian
 

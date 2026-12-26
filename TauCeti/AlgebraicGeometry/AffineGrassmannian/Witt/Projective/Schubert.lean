@@ -17,8 +17,6 @@ public import TauCeti.RingTheory.WittVector.PerfAlg
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Projective.Basic
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Comparison
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Projective
-import TauCeti.RingTheory.Perfect.PointModule.HomGluing
-import TauCeti.RingTheory.Perfect.PointModule.Transport
 
 /-!
 # The ample line bundle on a Witt vector Schubert variety, on the Demazure resolution
@@ -138,19 +136,6 @@ private theorem map_id_perfectSchubertι_app (x : WittDemazureLattice μ A) :
   (Functor.map_id_apply _ _ _).trans <| Subtype.ext <| (coe_perfectSchubertι_app μ _).trans
     (coe_wittDemazureResolutionToSchubert_app_apply _)
 
-/-- The base change isomorphism of the quotients `W(A)ⁿ ⧸ Λ` for points of `D_μ` is given by the
-coordinatewise map. -/
-private theorem isRelQuotientBaseChange_quotientAwayNatCastBaseChangeEquiv (f : A ⟶ B)
-    (x : WittDemazureLattice μ A) :
-    letI := (WittVector.map (p := p) f.hom.hom).toAlgebra
-    IsRelQuotientBaseChange (WittVector.map f.hom.hom)
-      (x.quotientAwayNatCastBaseChangeEquiv (x' := baseChange f x) (WittVector.map f.hom.hom)
-        (awayNatCastBaseChange_standard _) rfl) :=
-  letI := (WittVector.map (p := p) f.hom.hom).toAlgebra
-  isRelQuotientBaseChange_iff.mpr fun v _ hw ↦
-    (x.quotientAwayNatCastBaseChangeEquiv_tmul_mk _ _ rfl 1 v).trans
-      (congrArg _ (Subtype.ext ((one_smul _ _).trans hw.symm)))
-
 variable {G : PerfAlg.{u} p ⥤ Type u} {e : perfectSchubertFunctor p n μ ⟶ G} {M : PointModule G}
   (θ : (PointModule.pullback e).obj M ≅
     (PointModule.pullback (perfectSchubertι p μ)).obj (wittDetLine p n))
@@ -161,8 +146,7 @@ private noncomputable def valueEquiv (x : WittDemazureLattice μ A) :
     M.value (e.app A (toSchubert x)) ≃ₗ[A.obj] (wittDetLine p n).value (effective x) :=
   let e₁ : M.value (e.app A (toSchubert x)) ≃ₗ[A.obj]
       (wittDetLine p n).value ((perfectSchubertι p μ).app A (toSchubert x)) :=
-    .ofBijective (PointModule.appAt θ.hom (toSchubert x)).hom
-      (PointModule.bijective_appAt_hom θ (toSchubert x))
+    PointModule.appEquiv θ (toSchubert x)
   e₁.trans ((wittDetLine p n).restrictIdEquiv (map_id_perfectSchubertι_app x))
 
 private theorem valueEquiv_apply (x : WittDemazureLattice μ A)
@@ -212,7 +196,7 @@ private theorem detLineEquiv_restrict (f : A ⟶ B) (x : WittDemazureLattice μ 
   refine (congrArg (wittDetLineEquiv (effective (baseChange f x)) (baseChange f x).filtration)
     (valueEquiv_restrict θ f x h s)).trans ?_
   refine (wittDetLineEquiv_restrict f (map_effective f x) rfl
-    (isRelQuotientBaseChange_quotientAwayNatCastBaseChangeEquiv f x) x.filtration
+    (x.isRelQuotientBaseChange_quotientAwayNatCastBaseChangeEquiv _ _ rfl) x.filtration
     (baseChange f x).filtration
     (fun i _ ↦ x.map_quotientAwayNatCastBaseChangeEquiv_baseChange_N _ _ rfl i)
     (valueEquiv θ x s)).trans ?_

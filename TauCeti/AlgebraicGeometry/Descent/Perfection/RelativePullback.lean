@@ -8,9 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.Descent.Perfection.PointModule
 
 import TauCeti.Algebra.Category.Ring.Pushout.Perfect
-import TauCeti.RingTheory.Perfect.PointModule.HomGluing
-import TauCeti.RingTheory.Perfect.PointModule.Transport
-import TauCeti.RingTheory.RingHom.VCover.BaseChange
 
 /-!
 # Descent of pullbacks of vector bundles along v-locally surjective maps
@@ -113,13 +110,10 @@ is v-locally surjective. -/
 theorem isVLocallySurjective_coyoneda_map {f : A ⟶ B} (hf : f.hom.hom.IsVCover) :
     IsVLocallySurjective (coyoneda.map f.op) := by
   refine isVLocallySurjective_iff.mpr fun C (q : A ⟶ C) ↦ ?_
-  let := f.hom.hom.toAlgebra
-  let := q.hom.hom.toAlgebra
-  have h : (RingHom.pi fun _ : Unit ↦ algebraMap A.obj B.obj).IsVCover :=
+  have h : (RingHom.pi fun _ : Unit ↦ f.hom.hom).IsVCover :=
     .of_comp (g := Pi.evalRingHom _ ()) hf
-  exact ⟨Unit, inferInstance, fun _ ↦ tensorObj A C B, fun _ ↦ tensorInl A C B,
-    RingHom.IsVCover.pi_algebraMap_tensorProduct h, fun _ ↦ ⟨tensorInr A C B,
-      (isPushout_tensorObj (f := q) (g := f) rfl rfl).w.symm⟩⟩
+  obtain ⟨S, d, c, hd, H⟩ := exists_isPushout_isVCover (fun _ ↦ f) h q
+  exact ⟨Unit, inferInstance, S, d, hd, fun k ↦ ⟨c k, (H k).w⟩⟩
 
 /-- **Descent of pullbacks of vector bundles.** Let `η : F ⟶ G` be v-locally surjective, and let
 `θ : F ⟶ H` identify the points of `F` which have the same image under `η`. For a vector bundle `M`

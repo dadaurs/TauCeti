@@ -11,7 +11,6 @@ public import TauCeti.RingTheory.RingHom.VCover
 import TauCeti.Algebra.Category.Ring.Pushout.Perfect
 import TauCeti.RingTheory.Flat.Amitsur.VCover
 import TauCeti.RingTheory.Perfect.PointModule.BaseChange
-import TauCeti.RingTheory.Perfect.PointModule.HomGluing
 import TauCeti.RingTheory.Perfect.PointModule.VCover
 
 /-!

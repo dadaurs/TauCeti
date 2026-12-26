@@ -11,7 +11,6 @@ public import TauCeti.RingTheory.RingHom.VCover
 public import TauCeti.RingTheory.WittVector.Tensor.Product
 import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.WittVector.DiscreteValuationRing
-import TauCeti.LinearAlgebra.TensorProduct.Submodule
 import TauCeti.RingTheory.Flat.Reduced.PerfectField
 import TauCeti.RingTheory.Ideal.Maps
 import TauCeti.RingTheory.Perfect.Basic
@@ -37,8 +36,9 @@ perfect ring in which `p = 0`, there is at most one canonical isomorphism. This 
 that canonical isomorphisms are stable under base change, that they exist if `F` and `G` refine a
 common filtration, and that their existence is local for the v-topology. These are the tools for
 comparing the determinant lines of the module `W(A)ⁿ ⧸ Λ`, for a lattice `Λ`, which are defined by
-different Demazure filtrations. Existence of a canonical isomorphism for arbitrary `F` and `G` is
-not shown here.
+different Demazure filtrations. In
+`TauCeti.RingTheory.WittVector.DeterminantLine.Existence` they are used to show that a canonical
+isomorphism exists for all `F` and `G`.
 
 The ideal is a variable `I` with a proof of `I = (p)`, since base change replaces `I` by its
 extension.

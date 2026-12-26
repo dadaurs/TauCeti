@@ -9,9 +9,7 @@ public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.DeterminantLine.
 public import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Effective
 public import TauCeti.RingTheory.WittVector.DeterminantLine.CanonicalEquiv
 import TauCeti.AlgebraicGeometry.Descent.Perfection.PointModule
-import TauCeti.RingTheory.Perfect.PointModule.HomGluing
 import TauCeti.RingTheory.Perfect.PointModule.Sigma
-import TauCeti.RingTheory.Perfect.PointModule.Transport
 
 /-!
 # The determinant line bundle on lattices contained in the standard lattice
@@ -312,8 +310,7 @@ private noncomputable def chainEquiv {μ : Fin n → ℕ} (c : (demazureResoluti
   let e₁ := (wittDetLine p n).restrictIdEquiv (map_id_eq_app y h)
   let e₂ : (wittDetLine p n).value ((resolutionsToEffective p n).app A y) ≃ₗ[A.obj]
       (resolutionsLine p n).value y :=
-    .ofBijective (PointModule.appAt (pullbackIso p n).hom y).hom
-      (PointModule.bijective_appAt_hom (pullbackIso p n) y)
+    PointModule.appEquiv (pullbackIso p n) y
   (e₁.trans e₂).trans (lineEquiv c h)
 
 /-- The construction of `TauCeti.AffineGrassmannian.chainEquiv`, on elements. -/

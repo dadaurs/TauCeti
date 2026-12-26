@@ -8,9 +8,11 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
 public import Mathlib.CategoryTheory.Elements
 public import Mathlib.RingTheory.IsTensorProduct
+public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import TauCeti.Algebra.Category.Ring.PerfAlg
 
+import TauCeti.RingTheory.PicardGroup.RankOne
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
@@ -38,16 +40,22 @@ and other constructions can be made value by value.
 ## Main declarations
 
 * `TauCeti.PointModule F`: modules on `F`, with values `TauCeti.PointModule.value` and transition
-  maps `TauCeti.PointModule.restrict`.
+  maps `TauCeti.PointModule.restrict`. `TauCeti.PointModule.restrictIdEquiv` is the transition map
+  along the identity between equal points, as a linear equivalence.
+* `TauCeti.PointModule.appAt`, `TauCeti.PointModule.appEquiv`: the components of a morphism, and
+  those of an isomorphism as linear equivalences.
 * `TauCeti.PointModule.eval`, `TauCeti.PointModule.mkSection`: the values of a section, and the
   section with given compatible values. `TauCeti.PointModule.mapSection` and
   `TauCeti.PointModule.pullbackSection` are the images and pullbacks of sections.
 * `TauCeti.PointModule.pullback`, `TauCeti.PointModule.pullbackComp`: pullback along a map of
   functors, and its compatibility with composition.
 * `TauCeti.PointModule.IsCartesian`, `TauCeti.PointModule.IsVectorBundle`: Cartesian modules and
-  vector bundles, both stable under pullback.
+  vector bundles, both stable under pullback and, by `TauCeti.PointModule.IsCartesian.of_iso` and
+  `TauCeti.PointModule.IsVectorBundle.of_iso`, under isomorphisms.
 * `TauCeti.PointModule.IsCartesian.isBaseChange`: the transition maps of a Cartesian module are
   base changes.
+* `TauCeti.PointModule.IsVectorBundle.invertible`: the values of a line bundle are invertible
+  modules.
 
 ## References
 
@@ -125,6 +133,51 @@ theorem restrict_restrict (f : A ⟶ B) (g : B ⟶ C) {x : F.obj A} {y : F.obj B
     (Functor.Elements.homMk (x := F.elementsMk B y) (y := F.elementsMk C z) g h').op.op a).symm
   exact this
 
+/-- The transition map along a composite `f' = f ≫ g` is the composite of the transition maps. -/
+theorem restrict_restrict_of_comp_eq {f : A ⟶ B} {g : B ⟶ C} {f' : A ⟶ C} (e : f ≫ g = f')
+    {x : F.obj A} {y : F.obj B} {z : F.obj C} (h : F.map f x = y) (h' : F.map g y = z)
+    (h'' : F.map f' x = z) (a : M.value x) :
+    (M.restrict g h' (M.restrict f h a) : M.value z) = M.restrict f' h'' a := by
+  subst e
+  exact M.restrict_restrict f g h h' a
+
+/-- The composites of the transition maps along the two sides of a commutative square agree. -/
+theorem restrict_restrict_eq_of_comp_eq {B' : PerfAlg.{u} p} {f : A ⟶ B} {g : B ⟶ C}
+    {f' : A ⟶ B'} {g' : B' ⟶ C} (e : f ≫ g = f' ≫ g') {x : F.obj A} {y : F.obj B} {y' : F.obj B'}
+    {z : F.obj C} (h : F.map f x = y) (h' : F.map g y = z) (h₁ : F.map f' x = y')
+    (h₂ : F.map g' y' = z) (a : M.value x) :
+    (M.restrict g h' (M.restrict f h a) : M.value z) = M.restrict g' h₂ (M.restrict f' h₁ a) :=
+  (M.restrict_restrict_of_comp_eq e h h' (by simp [h₁, h₂]) a).trans
+    (M.restrict_restrict f' g' h₁ h₂ a).symm
+
+/-- The transition maps along the identity between two equal points are inverse to each other. -/
+theorem restrict_id_restrict_id {x y : F.obj A} (h : F.map (𝟙 A) x = y) (h' : F.map (𝟙 A) y = x)
+    (a : M.value x) : (M.restrict (𝟙 A) h' (M.restrict (𝟙 A) h a) : M.value x) = a :=
+  (M.restrict_restrict_of_comp_eq (Category.comp_id _) h h' (by simp) a).trans (M.restrict_id x _ a)
+
+/-- The transition map along the identity between two equal points, as a linear equivalence. -/
+noncomputable def restrictIdEquiv {x y : F.obj A} (h : F.map (𝟙 A) x = y) :
+    M.value x ≃ₗ[A.obj] M.value y where
+  toFun a := M.restrict (𝟙 A) h a
+  map_add' := map_add _
+  map_smul' r a := M.restrict_smul (𝟙 A) h r a
+  invFun a := M.restrict (𝟙 A) (y := x) (by simpa using h.symm) a
+  left_inv a := M.restrict_id_restrict_id _ _ a
+  right_inv a := M.restrict_id_restrict_id _ _ a
+
+/-- `TauCeti.PointModule.restrictIdEquiv` is the transition map along the identity. -/
+@[simp]
+theorem restrictIdEquiv_apply {x y : F.obj A} (h : F.map (𝟙 A) x = y) (a : M.value x) :
+    M.restrictIdEquiv h a = M.restrict (𝟙 A) h a :=
+  (rfl)
+
+/-- The inverse of `TauCeti.PointModule.restrictIdEquiv` is the transition map along the identity in
+the other direction. -/
+@[simp]
+theorem restrictIdEquiv_symm {x y : F.obj A} (h : F.map (𝟙 A) x = y) :
+    (M.restrictIdEquiv h).symm = M.restrictIdEquiv (by simpa using h.symm) :=
+  (rfl)
+
 end Restrict
 
 /-! ### Morphisms and sections -/
@@ -140,10 +193,19 @@ theorem appAt_restrict {M N : PointModule F} (φ : M ⟶ N) (f : A ⟶ B) {x : F
     appAt φ y (M.restrict f h a) = N.restrict f h (appAt φ x a) :=
   PresheafOfModules.naturality_apply φ _ a
 
-/-- The components of an isomorphism are bijective. -/
-theorem bijective_appAt_hom {M N : PointModule F} (φ : M ≅ N) (x : F.obj A) :
-    Function.Bijective (appAt φ.hom x) :=
-  ((PresheafOfModules.evaluation _ (op (op (F.elementsMk A x)))).mapIso φ).toLinearEquiv.bijective
+/-- The components of an isomorphism, as linear equivalences. The definition is exposed because the
+underlying map is `appAt φ.hom x` by definition, which is used where a statement about components of
+morphisms is deduced from this equivalence. -/
+@[expose]
+noncomputable def appEquiv {M N : PointModule F} (φ : M ≅ N) (x : F.obj A) :
+    M.value x ≃ₗ[A.obj] N.value x :=
+  ((PresheafOfModules.evaluation _ (op (op (F.elementsMk A x)))).mapIso φ).toLinearEquiv
+
+/-- `TauCeti.PointModule.appEquiv` is given by the components of the isomorphism. -/
+@[simp]
+theorem appEquiv_apply {M N : PointModule F} (φ : M ≅ N) (x : F.obj A) (a : M.value x) :
+    appEquiv φ x a = appAt φ.hom x a :=
+  (rfl)
 
 /-- The value of a global section at a point. -/
 def eval {M : PointModule F} (s : M.sections) (x : F.obj A) : M.value x :=
@@ -302,6 +364,21 @@ theorem IsCartesian.pullback (η : F ⟶ G) {M : PointModule G} (hM : M.IsCartes
     ((PointModule.pullback η).obj M).IsCartesian := fun A B f x y h ↦
   hM f (η.app A x) (η.app B y) (by rw [← h]; exact (η.naturality_apply f x).symm)
 
+/-- A module which is isomorphic to a Cartesian module is Cartesian. -/
+theorem IsCartesian.of_iso {M N : PointModule F} (hM : M.IsCartesian) (e : M ≅ N) :
+    N.IsCartesian := by
+  refine isCartesian_iff.mpr fun A B f x y h ↦ ?_
+  have H : N.restrict f h = (appEquiv e x).toModuleIso.inv ≫ M.restrict f h ≫
+      (ModuleCat.restrictScalars f.hom.hom).map (appEquiv e y).toModuleIso.hom := by
+    ext a
+    obtain ⟨a, rfl⟩ := (appEquiv e x).surjective a
+    exact (appAt_restrict e.hom f h a).symm.trans
+      (congrArg (fun b ↦ appAt e.hom y (M.restrict f h b))
+        ((appEquiv e x).symm_apply_apply a).symm)
+  rw [H, Adjunction.homEquiv_naturality_left_symm, Adjunction.homEquiv_naturality_right_symm]
+  exact IsIso.comp_isIso' inferInstance
+    (IsIso.comp_isIso' (isCartesian_iff.mp hM f x y h) inferInstance)
+
 /-- A module on `F` is a vector bundle of rank `r` if it is Cartesian and its values are finite
 projective of rank `r`. -/
 structure IsVectorBundle (M : PointModule F) (r : ℕ) : Prop where
@@ -322,6 +399,25 @@ theorem IsVectorBundle.pullback (η : F ⟶ G) {M : PointModule G} {r : ℕ} (hM
   finite x := hM.finite (η.app _ x)
   projective x := hM.projective (η.app _ x)
   rank x := hM.rank (η.app _ x)
+
+/-- A module which is isomorphic to a vector bundle of rank `r` is one. -/
+theorem IsVectorBundle.of_iso {M N : PointModule F} {r : ℕ} (hM : M.IsVectorBundle r)
+    (e : M ≅ N) : N.IsVectorBundle r where
+  isCartesian := hM.isCartesian.of_iso e
+  finite x :=
+    have := hM.finite x
+    .equiv (appEquiv e x)
+  projective x :=
+    have := hM.projective x
+    .of_equiv (appEquiv e x)
+  rank x q := by rw [← Module.rankAtStalk_eq_of_equiv (appEquiv e x), hM.rank]
+
+/-- The values of a line bundle are invertible modules. -/
+theorem IsVectorBundle.invertible {M : PointModule F} (hM : M.IsVectorBundle 1) (x : F.obj A) :
+    Module.Invertible A.obj (M.value x) :=
+  have := hM.finite x
+  have := hM.projective x
+  .of_rankAtStalk_eq_one (hM.rank x)
 
 end PointModule
 

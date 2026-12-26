@@ -9,9 +9,8 @@ public import TauCeti.RingTheory.Perfect.PointModule.Basic
 public import TauCeti.RingTheory.RingHom.VCover
 
 import TauCeti.RingTheory.Perfect.PointModule.Hom
-import TauCeti.RingTheory.Perfect.PointModule.HomGluing
+import TauCeti.Algebra.Category.Ring.Pushout.Perfect
 import TauCeti.RingTheory.Perfect.PointModule.VCover
-import TauCeti.RingTheory.RingHom.VCover.BaseChange
 
 /-!
 # Descent data on modules on functors of perfect rings
@@ -246,22 +245,6 @@ structure LocalDescent (x : G.obj A) (r : ℕ) where
     equiv l b' q' h' (module.restrict (x := q) (y := q') c hc m) =
       D.restrict c hG (equiv k b q h m)
 
-/-- The base change of a finite v-covering family `A ⟶ R k` of perfect rings along `g : A ⟶ B`. -/
-private theorem exists_isPushout_isVCover [Fact p.Prime] {ι : Type} [Finite ι]
-    {R : ι → PerfAlg.{u} p} (f : ∀ k, A ⟶ R k)
-    (hf : (RingHom.pi fun k ↦ (f k).hom.hom).IsVCover) (g : A ⟶ B) :
-    ∃ (S : ι → PerfAlg.{u} p) (d : ∀ k, B ⟶ S k) (c : ∀ k, R k ⟶ S k),
-      (RingHom.pi fun k ↦ (d k).hom.hom).IsVCover ∧ ∀ k, IsPushout (f k) g (c k) (d k) := by
-  let := g.hom.hom.toAlgebra
-  let (k : ι) : Algebra A.obj (R k).obj := (f k).hom.hom.toAlgebra
-  exact ⟨fun k ↦ ⟨.of (B.obj ⊗[A.obj] (R k).obj),
-      A.property.tensorProduct B.property (R k).property⟩,
-    fun k ↦ ObjectProperty.homMk (CommRingCat.ofHom (algebraMap B.obj (B.obj ⊗[A.obj] (R k).obj))),
-    fun k ↦ ObjectProperty.homMk (CommRingCat.ofHom
-      (Algebra.TensorProduct.includeRight : (R k).obj →ₐ[A.obj] B.obj ⊗[A.obj] _).toRingHom),
-    RingHom.IsVCover.pi_algebraMap_tensorProduct hf, fun k ↦ .flip (.of_map_of_faithful
-      (ObjectProperty.ι _) (CommRingCat.isPushout_tensorProduct A.obj B.obj (R k).obj))⟩
-
 /-- **Descent of elements.** Let `d k : B ⟶ S k` be a finite family which is jointly a v-cover, let
 `y ∈ F(B)`, and let `z k ∈ F(S k)` be points with the same image in `G` as `y`. Elements of the
 values `M_{z k}` come from a unique element of `M_y` through the transition maps of the descent
@@ -352,7 +335,7 @@ variable [Fact p.Prime] {L}
 descent of the elements of this vector bundle. -/
 private theorem existsUnique_corresponds_left (f : A ⟶ B) {x' : G.obj B} (hx : G.map f x = x')
     (n : D.families x') : ∃! m, L.Corresponds f hx m n := by
-  obtain ⟨S, d, c, hd, hS⟩ := exists_isPushout_isVCover L.map L.isVCover f
+  obtain ⟨S, d, c, hd, hS⟩ := PerfAlg.exists_isPushout_isVCover L.map L.isVCover f
   let s (k : L.ι) : PointOver η x' :=
     ⟨S k, d k, F.map (c k) (L.point k), L.map_eq_of_comp_eq f hx (hS k).w⟩
   have := L.isVectorBundle.projective (A := B) f
@@ -381,7 +364,7 @@ private theorem existsUnique_corresponds_left (f : A ⟶ B) {x' : G.obj B} (hx :
 private theorem existsUnique_isValue (hM : M.IsVectorBundle r) (f : A ⟶ B) {x' : G.obj B}
     (hx : G.map f x = x') (m : L.module.value (A := B) f) (i : PointOver η x') :
     ∃! z, L.IsValue f hx m i z := by
-  obtain ⟨S, d, c, hd, hS⟩ := exists_isPushout_isVCover L.map L.isVCover (f ≫ i.map)
+  obtain ⟨S, d, c, hd, hS⟩ := PerfAlg.exists_isPushout_isVCover L.map L.isVCover (f ≫ i.map)
   have := hM.projective i.point
   have h₀ (k : L.ι) : L.map k ≫ c k = f ≫ i.map ≫ d k := by simp [(hS k).w]
   refine (existsUnique_congr fun z ↦ ⟨fun hz k C b g a hg h ↦ ?_, fun hz k ↦ ?_⟩).mp

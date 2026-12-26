@@ -7,13 +7,12 @@ module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.AmpleUniform
 public import TauCeti.AlgebraicGeometry.Frobenius.IdealPower
-public import TauCeti.AlgebraicGeometry.Frobenius.Perfection.Lift
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Power
 public import TauCeti.AlgebraicGeometry.VectorBundle.Free.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.IsoLocus
 public import TauCeti.AlgebraicGeometry.VectorBundle.Limit.Object
 public import TauCeti.AlgebraicGeometry.VectorBundle.Perfection
-import TauCeti.AlgebraicGeometry.Modules.Pullback.Free
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Trivialization
 
 /-!
 # Trivializing a vector bundle near an ample divisor after a Frobenius twist

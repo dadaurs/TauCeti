@@ -14,7 +14,6 @@ import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Resolution.Cover
 import TauCeti.AlgebraicGeometry.AffineGrassmannian.Witt.Sections.Separation
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.NoetherianCover
 import TauCeti.AlgebraicGeometry.Noetherian
-import TauCeti.RingTheory.Perfect.PointModule.CommonPower
 import TauCeti.RingTheory.Perfect.PointModule.Separation
 
 /-!
@@ -89,8 +88,7 @@ private theorem finite_of_hasNoetherianCover
   choose T hT hxT using fun k ↦
     exists_finite_mem_wittTypeSubfunctor (le_standard_of_mem_wittTypeSubfunctor (x k).property)
   refine ((Set.finite_iUnion hT).biUnion fun ν _ ↦ finite_setOf_majorizes ν).subset fun μ hμ ↦ ?_
-  let K : PerfAlg.{u} p := ⟨.of (Fp.{u} p),
-    isPerfectFpAlgebra_iff.mpr ⟨inferInstance, CharP.cast_eq_zero _ p⟩⟩
+  let K : PerfAlg.{u} p := .ofField p (Fp.{u} p)
   have hK : IsField K.obj := Field.toIsField (Fp.{u} p)
   have := hK.nontrivial
   -- The lattice `diag (p ^ μ)` over `𝔽_p` is a point of `Gr_S`, so it comes from the cover.
@@ -141,11 +139,11 @@ theorem exists_finite_family_separating (hmod : HasAmpleModel.{u} p n S) {μ : F
   refine PointModule.exists_finite_family_separating
     (hasNoetherianCover_prod_wittTypeSubfunctor (hmod.finite.insert μ))
     (fun m ↦ (hV m).isCartesian) (fun m k ↦ ⟨PointModule.pullbackTensorPowMulIso _ _ m k⟩)
-    (fun K hK Λ ↦ ?_) fun K hK Λ Λ' h ↦ ?_
+    (fun K hK Λ ↦ ?_) fun K _ Λ Λ' h ↦ ?_
   · have := hK.nontrivial
     exact exists_section_ne_zero hmod hμ Λ
   · by_contra hne
-    obtain ⟨m, hm, s, t, hst⟩ := exists_sections_separating hmod hμ hK hne
+    obtain ⟨m, hm, s, t, hst⟩ := exists_sections_separating hmod hμ hne
     exact hst (h m hm s t)
 
 end TauCeti.AffineGrassmannian

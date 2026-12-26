@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.VectorBundle.Free.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.Limit
 import TauCeti.AlgebraicGeometry.Sites.Fpqc
 import TauCeti.AlgebraicGeometry.VectorBundle.LocalTrivialization
-import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 import TauCeti.CategoryTheory.Sites.Descent.CofilteredLimit
 
 /-!
@@ -87,43 +86,6 @@ private lemma trans_inv_app_comp_trans_hom_app {C D : Type*} [Category C] [Categ
 
 end CategoryTheory.Iso
 
-namespace TauCeti.AlgebraicGeometry.Descent
-
-open Pseudofunctor.LocallyDiscreteOpToCat
-
-/-- The pullback `pullHom φ g gf₁ gf₂` of a morphism of finite locally free modules is the
-pullback of the underlying morphism of quasi-coherent modules. -/
-private lemma vectPseudofunctor_pullHom_hom {X₁ X₂ Y Y' : Scheme.{u}}
-    {M₁ : vectPseudofunctor.obj (.mk (op X₁))} {M₂ : vectPseudofunctor.obj (.mk (op X₂))}
-    {f₁ : Y ⟶ X₁} {f₂ : Y ⟶ X₂}
-    (φ : (vectPseudofunctor.map f₁.op.toLoc).toFunctor.obj M₁ ⟶
-      (vectPseudofunctor.map f₂.op.toLoc).toFunctor.obj M₂)
-    (g : Y' ⟶ Y) (gf₁ : Y' ⟶ X₁) (gf₂ : Y' ⟶ X₂) (hgf₁ : g ≫ f₁ = gf₁) (hgf₂ : g ≫ f₂ = gf₂) :
-    (pullHom φ g gf₁ gf₂ hgf₁ hgf₂).hom =
-      pullHom (F := qcohPseudofunctor) (M₁ := M₁.obj) (M₂ := M₂.obj) φ.hom g gf₁ gf₂ hgf₁
-        hgf₂ := by
-  subst hgf₁ hgf₂
-  rfl
-
-/-- Pulling back a morphism of finite locally free modules acts on the underlying module map
-with the two pullback composition comparisons. -/
-private lemma vectPseudofunctor_pullHom_hom_hom {A B V W : Scheme.{u}}
-    {L : vectPseudofunctor.obj (.mk (op A))} {M : vectPseudofunctor.obj (.mk (op B))}
-    {a : V ⟶ A} {b : V ⟶ B}
-    (e : (vectPseudofunctor.map a.op.toLoc).toFunctor.obj L ⟶
-      (vectPseudofunctor.map b.op.toLoc).toFunctor.obj M)
-    (r : W ⟶ V) (ra : W ⟶ A) (rb : W ⟶ B) (ha : r ≫ a = ra) (hb : r ≫ b = rb) :
-    (pullHom e r ra rb ha hb).hom.hom =
-      (Scheme.Modules.pullbackCongr ha).inv.app L.obj.obj ≫
-      (Scheme.Modules.pullbackComp r a).inv.app L.obj.obj ≫
-      (Scheme.Modules.pullback r).map e.hom.hom ≫
-      (Scheme.Modules.pullbackComp r b).hom.app M.obj.obj ≫
-      (Scheme.Modules.pullbackCongr hb).hom.app M.obj.obj :=
-  (congrArg InducedCategory.Hom.hom (vectPseudofunctor_pullHom_hom e r ra rb ha hb)).trans
-    (qcohPseudofunctor_pullHom_hom_eq (L := L.obj) (M := M.obj) e.hom r ra rb ha hb)
-
-end TauCeti.AlgebraicGeometry.Descent
-
 namespace AlgebraicGeometry.Scheme
 
 /-- An open `W` of a scheme which is the intersection of opens `U` and `V` is their fibre
@@ -199,7 +161,9 @@ theorem exists_pullHom_eq_of_vectPseudofunctor [∀ i, QuasiSeparatedSpace (D.ob
     ⟨M.obj.obj, M.property⟩ ⟨N.obj.obj, N.property⟩ α.hom.hom
   refine ⟨j, f, ObjectProperty.homMk (ObjectProperty.homMk b),
     ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ ?_)⟩
-  refine (vectPseudofunctor_pullHom_hom_hom _ _ _ _ (c.w f) (c.w f)).trans ?_
+  refine ((congrArg InducedCategory.Hom.hom
+    (vectPseudofunctor_pullHom_hom _ _ _ _ (c.w f) (c.w f))).trans
+      (qcohPseudofunctor_pullHom_hom_eq (L := M.obj) (M := N.obj) _ _ _ _ _ _)).trans ?_
   exact (Iso.trans_inv_app_comp_trans_hom_app _ _ _).symm.trans hb
 
 /-! ### Preimages of opens in the stages -/
@@ -473,6 +437,6 @@ theorem exists_pullbackFreeHom_eq_of_finiteLocallyFree [∀ i, QuasiSeparatedSpa
     rw [← hb]
     simp
   rw [pullbackFreeHom_def, Functor.map_comp, Category.assoc, Category.assoc, hb',
-    pullbackObjFreeIso_inv_comp_assoc, Iso.inv_hom_id_assoc]
+    pullbackObjFreeIso_inv_comp_congr_assoc, Iso.inv_hom_id_assoc]
 
 end CategoryTheory.Limits.IsLimit

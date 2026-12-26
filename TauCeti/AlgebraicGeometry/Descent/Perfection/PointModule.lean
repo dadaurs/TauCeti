@@ -14,7 +14,6 @@ import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.PullHom
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.Pullback
 import TauCeti.AlgebraicGeometry.Frobenius.Perfect.PointModule.VectorBundle
 import TauCeti.AlgebraicGeometry.Morphisms.VSurjective.Pi
-import TauCeti.RingTheory.Perfect.PointModule.HomGluing
 
 /-!
 # Descent of vector bundles along v-locally surjective maps of functors
@@ -298,7 +297,7 @@ along a point `y ∈ F(B)`, on the value at `α`. -/
 private noncomputable def pointEquiv {y : F.obj B} {N : PointModule (perfectPoints p (Spec B.obj))}
     (i : N ≅ (PointModule.pullback (pointMap y)).obj M) (α : Spec C.obj ⟶ Spec B.obj) :
     N.value α ≃ₗ[C.obj] M.value ((pointMap y).app C α) :=
-  .ofBijective (appAt i.hom α).hom (bijective_appAt_hom i α)
+  appEquiv i α
 
 /-- The equivalences `pointEquiv` commute with the transition maps. -/
 private theorem pointEquiv_restrict {y : F.obj B} {N : PointModule (perfectPoints p (Spec B.obj))}
@@ -386,26 +385,14 @@ private theorem exists_pullback_specMap_iso [Fact p.Prime] [Finite κ]
   exact (congrArg _ (restrict_pullback (perfectPointsMap p (Spec.map (f k).hom)) N' c rfl m).symm)
     |>.trans (pointEquiv_restrict (θ k ≪≫ i k) c rfl _ m)
 
-/-- The identification of the values of a module at equal points. -/
-private noncomputable def valueCongr (N : PointModule F) {v w : F.obj A} (h : v = w) :
-    N.value v ≃ₗ[A.obj] N.value w :=
-  h ▸ .refl _ _
-
-/-- The identifications `valueCongr` commute with the transition maps. -/
-private theorem valueCongr_restrict (N : PointModule F) (c : A ⟶ B) {v v' : F.obj A}
-    {w w' : F.obj B} (hv : v = v') (hw : w = w') (h : F.map c v = w) (h' : F.map c v' = w')
-    (m : N.value v) :
-    valueCongr N hw (N.restrict c h m) = N.restrict c h' (valueCongr N hv m) := by
-  subst hv hw
-  rfl
-
-/-- The identifications `valueCongr` commute with the transition maps of a descent datum. -/
-private theorem valueCongr_descentDatum_restrict (c : A ⟶ B) {v v' : F.obj A} {w w' : F.obj B}
-    (hv : v = v') (hw : w = w') (h : G.map c (η.app A v) = η.app B w)
+/-- The transition maps along identities commute with the transition maps of a descent datum. -/
+private theorem restrictIdEquiv_descentDatum_restrict (c : A ⟶ B) {v v' : F.obj A} {w w' : F.obj B}
+    (hv : F.map (𝟙 A) v = v') (hw : F.map (𝟙 B) w = w') (h : G.map c (η.app A v) = η.app B w)
     (h' : G.map c (η.app A v') = η.app B w') (m : M.value v) :
-    valueCongr M hw (D.restrict c h m) = D.restrict c h' (valueCongr M hv m) := by
-  subst hv hw
-  rfl
+    M.restrictIdEquiv hw (D.restrict c h m) = D.restrict c h' (M.restrictIdEquiv hv m) := by
+  obtain rfl : v = v' := by simpa using hv
+  obtain rfl : w = w' := by simpa using hw
+  simp only [restrictIdEquiv_apply, restrict_id]
 
 /-- The map from the functor represented by `A` to the functor of points of `Spec A`. -/
 private noncomputable def coyonedaToPerfectPoints (A : PerfAlg.{u} p) :
@@ -425,22 +412,33 @@ private theorem nonempty_localDescent [Fact p.Prime] [Finite κ]
   have hq {B C : PerfAlg.{u} p} {b : A ⟶ B} {c : B ⟶ C} {q : A ⟶ C} (h : b ≫ c = q) :
       Spec.map c.hom ≫ Spec.map b.hom = Spec.map q.hom := by
     rw [← h, ObjectProperty.FullSubcategory.comp_hom, Spec.map_comp]
+  -- The equalities of points, in the form needed for the transition maps along identities.
+  have hq' {k : κ} {C : PerfAlg.{u} p} {b : R k ⟶ C} {q : A ⟶ C} (h : f k ≫ b = q) :
+      (perfectPoints p (Spec A.obj)).map (𝟙 C) (Spec.map q.hom) =
+        Spec.map b.hom ≫ Spec.map (f k).hom := (Functor.map_id_apply _ _ _).trans (hq h).symm
+  have hy' (k : κ) {C : PerfAlg.{u} p} (b : R k ⟶ C) :
+      F.map (𝟙 C) ((pointMap (y k)).app C (Spec.map b.hom)) = F.map b (y k) :=
+    (F.map_id_apply _ _).trans (pointMap_app_specMap (y k) b)
   refine ⟨⟨κ, R, f, hf, y, hy, (PointModule.pullback (coyonedaToPerfectPoints A)).obj N,
-    hN.pullback _, fun k C b q h ↦ (valueCongr N (hq h).symm).trans
-      ((pointEquiv (j k) (Spec.map b.hom)).trans (valueCongr M (pointMap_app_specMap (y k) b))),
+    hN.pullback _, fun k C b q h ↦ (N.restrictIdEquiv (hq' h)).trans
+      ((pointEquiv (j k) (Spec.map b.hom)).trans (M.restrictIdEquiv (hy' k b))),
     fun {k l B C b b' q q'} h h' c hc hG m ↦ ?_⟩⟩
   have h₂ : Spec.map c.hom ≫ Spec.map b.hom ≫ Spec.map (f k).hom =
       Spec.map b'.hom ≫ Spec.map (f l).hom := by rw [hq h, hq h', hq hc]
   have h₃ : G.map c (η.app B ((pointMap (y k)).app B (Spec.map b.hom))) =
       η.app C ((pointMap (y l)).app C (Spec.map b'.hom)) := by
     rwa [pointMap_app_specMap, pointMap_app_specMap]
-  have key : valueCongr M (pointMap_app_specMap (y l) b') (pointEquiv (j l) (Spec.map b'.hom)
-      (valueCongr N (hq h').symm (N.restrict c (hq hc) m))) =
-      D.restrict c hG (valueCongr M (pointMap_app_specMap (y k) b)
-        (pointEquiv (j k) (Spec.map b.hom) (valueCongr N (hq h).symm m))) := by
-    refine Eq.trans (congrArg _ ?_) (valueCongr_descentDatum_restrict D c _ _ h₃ hG _)
-    exact (congrArg _ (valueCongr_restrict N c (hq h).symm (hq h').symm (hq hc) h₂ m)).trans
-      (hj k l B C c (Spec.map b.hom) (Spec.map b'.hom) h₂ h₃ _)
+  have key : M.restrictIdEquiv (hy' l b') (pointEquiv (j l) (Spec.map b'.hom)
+      (N.restrictIdEquiv (hq' h') (N.restrict c (hq hc) m))) =
+      D.restrict c hG (M.restrictIdEquiv (hy' k b)
+        (pointEquiv (j k) (Spec.map b.hom) (N.restrictIdEquiv (hq' h) m))) := by
+    refine Eq.trans (congrArg _ ?_) (restrictIdEquiv_descentDatum_restrict D c _ _ h₃ hG _)
+    have hN' : N.restrictIdEquiv (hq' h') (N.restrict c (hq hc) m) =
+        N.restrict c h₂ (N.restrictIdEquiv (hq' h) m) :=
+      (N.restrictIdEquiv_apply (hq' h') _).trans
+        ((N.restrict_restrict_eq_of_comp_eq (by simp) (hq hc) (hq' h') (hq' h) h₂ m).trans
+          (congrArg (N.restrict c h₂) (N.restrictIdEquiv_apply (hq' h) m)).symm)
+    exact (congrArg _ hN').trans (hj k l B C c (Spec.map b.hom) (Spec.map b'.hom) h₂ h₃ _)
   exact (congrArg _ (restrict_pullback (coyonedaToPerfectPoints A) N c hc m)).trans key
 
 end Local

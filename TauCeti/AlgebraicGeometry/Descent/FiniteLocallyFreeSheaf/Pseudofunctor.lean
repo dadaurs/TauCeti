@@ -8,7 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 public import TauCeti.AlgebraicGeometry.VectorBundle.Quasicoherent
 public import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
-import TauCeti.AlgebraicGeometry.Sites.BigZariski
 import TauCeti.CategoryTheory.Functor.Basic
 
 /-!
@@ -172,6 +171,20 @@ theorem vectPseudofunctor_mapComp'_inv_toNatTrans_app_hom
   subst h
   simp only [Pseudofunctor.mapComp'_eq_mapComp]
   exact vectPseudofunctor_mapComp_inv_toNatTrans_app_hom f g P
+
+/-- The restriction `pullHom φ g a b` of a morphism between pullbacks of finite locally free modules
+is the restriction of the underlying morphism of quasi-coherent modules. -/
+theorem vectPseudofunctor_pullHom_hom {X₁ X₂ Y Y' : Scheme.{u}}
+    {M₁ : vectPseudofunctor.obj (.mk (op X₁))} {M₂ : vectPseudofunctor.obj (.mk (op X₂))}
+    {f₁ : Y ⟶ X₁} {f₂ : Y ⟶ X₂}
+    (φ : (vectPseudofunctor.map f₁.op.toLoc).toFunctor.obj M₁ ⟶
+      (vectPseudofunctor.map f₂.op.toLoc).toFunctor.obj M₂)
+    (g : Y' ⟶ Y) (a : Y' ⟶ X₁) (b : Y' ⟶ X₂) (ha : g ≫ f₁ = a) (hb : g ≫ f₂ = b) :
+    (Pseudofunctor.LocallyDiscreteOpToCat.pullHom φ g a b ha hb).hom =
+      Pseudofunctor.LocallyDiscreteOpToCat.pullHom (F := qcohPseudofunctor) (M₁ := M₁.obj)
+        (M₂ := M₂.obj) φ.hom g a b ha hb := by
+  subst ha hb
+  rfl
 
 /-- The transitions of the canonical descent datum of a finite locally free module are those of the
 underlying quasi-coherent module. -/
