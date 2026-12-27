@@ -22,9 +22,9 @@ namespace TauCeti.ContCohomology.FibreCoordinates
 variable {p : ℕ} [Fact p.Prime] {G M D E : Type*} [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
   [AddCommGroup M] [TopologicalSpace M] [IsTopologicalAddGroup M]
-  [CompactSpace M] [TotallyDisconnectedSpace M] [DistribMulAction G M] [ContinuousSMul G M]
+  [TotallyDisconnectedSpace M] [DistribMulAction G M] [ContinuousSMul G M]
   [CommGroup D] [DistribMulAction D M] [Group E] {π : E →* D} (T : FibreCoordinates π M)
-  (hG : IsProP p G) (hM : IsProP p (Multiplicative M)) (f : D →* G)
+  (hG : IsProP p G) (hM : HasCompactProPCover p G M) (f : D →* G)
   (ha : ∀ (g : D) (m : M), f g • m = g • m)
 
 /-- Data needed to continue interpolation after forming a partial ordered product. -/
@@ -38,7 +38,7 @@ structure Interpolates (p : ℕ) [Fact p.Prime] (s : D → E) : Prop where
     ∀ (x : D) (n : ℤ), F (f x, n) = T.exchange (s x) (b ^ n)
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
-  [IsTopologicalAddGroup M] [CompactSpace M] [TotallyDisconnectedSpace M]
+  [IsTopologicalAddGroup M] [TotallyDisconnectedSpace M]
   [DistribMulAction G M] [ContinuousSMul G M] in
 theorem interpolates_one : T.Interpolates f p (fun _ ↦ 1) where
   proj _ _ := by simp

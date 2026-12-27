@@ -80,12 +80,12 @@ end Coordinates
 
 variable {p : ℕ} [Fact p.Prime] {ι M : Type*} [Finite ι]
   [AddCommGroup M] [TopologicalSpace M] [IsTopologicalAddGroup M]
-  [CompactSpace M] [TotallyDisconnectedSpace M] [T2Space M]
+  [TotallyDisconnectedSpace M] [T2Space M]
   [DistribMulAction (Multiplicative (ι → ℤ_[p])) M]
   [ContinuousSMul (Multiplicative (ι → ℤ_[p])) M]
   [DistribMulAction (Multiplicative (ι → ℤ)) M]
   [ContinuousSMul (Multiplicative (ι → ℤ)) M]
-  (hM : IsProP p (Multiplicative M))
+  (hM : HasCompactProPCover p (Multiplicative (ι → ℤ_[p])) M)
   (ha : ∀ (x : Multiplicative (ι → ℤ)) (m : M), padicLatticeCast p ι x • m = x • m)
 
 local notation "D" => Multiplicative (ι → ℤ)
@@ -93,7 +93,7 @@ local notation "Γ" => Multiplicative (ι → ℤ_[p])
 local notation "f" => padicLatticeCast p ι
 
 include hM ha in
-theorem exists_continuous_representative (z : Z2 D M) :
+theorem exists_continuous_representative_of_cover (z : Z2 D M) :
     ∃ w : Z2 Γ M, ∃ b : D → M, ∀ x y, w.val (f x, f y) =
       z.val (x, y) + (x • b y - b (x * y) + b x) := by
   let := twistedExtensionGroup z
@@ -112,5 +112,12 @@ theorem exists_continuous_representative (z : Z2 D M) :
       (mem_B2_iff.mpr ⟨b, continuous_of_discreteTopology, rfl⟩))
   refine ⟨⟨F, h⟩, b, fun x y ↦ ?_⟩
   simpa only [Pi.add_apply, d1_apply] using congrFun e (x, y)
+
+theorem exists_continuous_representative [CompactSpace M] (hp : IsProP p (Multiplicative M))
+    (ha : ∀ (x : D) (m : M), f x • m = x • m)
+    (z : Z2 D M) :
+    ∃ w : Z2 Γ M, ∃ b : D → M, ∀ x y, w.val (f x, f y) =
+      z.val (x, y) + (x • b y - b (x * y) + b x) :=
+  exists_continuous_representative_of_cover (hasCompactProPCover_of_isProP Γ hp) ha z
 
 end TauCeti.ContCohomology

@@ -24,12 +24,12 @@ open Multiplicative
 
 variable {p : ℕ} [Fact p.Prime] {ι M E : Type*} [Finite ι] [Group E]
   [AddCommGroup M] [TopologicalSpace M] [IsTopologicalAddGroup M]
-  [CompactSpace M] [TotallyDisconnectedSpace M]
+  [TotallyDisconnectedSpace M]
   [DistribMulAction (Multiplicative (ι → ℤ_[p])) M]
   [ContinuousSMul (Multiplicative (ι → ℤ_[p])) M]
   [DistribMulAction (Multiplicative (ι → ℤ)) M]
   {π : E →* Multiplicative (ι → ℤ)} (T : FibreCoordinates π M)
-  (hM : IsProP p (Multiplicative M))
+  (hM : HasCompactProPCover p (Multiplicative (ι → ℤ_[p])) M)
   (ha : ∀ (x : Multiplicative (ι → ℤ)) (m : M), padicLatticeCast p ι x • m = x • m)
 
 local notation "D" => Multiplicative (ι → ℤ)
