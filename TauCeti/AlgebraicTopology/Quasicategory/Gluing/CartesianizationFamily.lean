@@ -405,6 +405,41 @@ theorem rect_comp_evalGrid_mem_of_inBox {l : ℕ} (hR : ∀ a b : ⦋1⦌ ⟶ n,
     rw [z.π_shapeGrid, z.π_shapeGrid, z.π_shapeGrid]
     exact Prod.ext (sup_eq_left.2 (z.π_x_mono hi).1) (sup_eq_right.2 (z.π_x_mono hj).2)
 
+omit hC hE₂ in
+/-- **Vertices of the grid of a family.** Let `P` be a property of vertices which passes from the
+target to the source of every edge in `E₁`. If the values of a grid `τ` with maps in `E₁` and `E₂`
+satisfy `P`, so do the values of the grid of every family of cartesianizations of `τ`. -/
+theorem rect_comp_evalGrid_mem_squaresOn {P : C _⦋0⦌ → Prop}
+    (hP : ∀ ⦃x y : C _⦋0⦌⦄ (e : C.Edge x y), e.edge ∈ E₁ → P y → P x)
+    (hR : ∀ a b : ⦋1⦌ ⟶ n,
+      (SSet.stdSimplex.map a ⊗ₘ SSet.stdSimplex.map b) ≫ τ ∈ commutingSquares E₁ E₂)
+    (hτ : ∀ a b : ⦋1⦌ ⟶ n,
+      (SSet.stdSimplex.map a ⊗ₘ SSet.stdSimplex.map b) ≫ τ ∈ squaresOn P) (a b : ⦋1⦌ ⟶ m) :
+    (SSet.stdSimplex.map a ⊗ₘ SSet.stdSimplex.map b) ≫ evalGrid z (g ≫ Subcomplex.ι _) ∈
+      squaresOn P := by
+  -- The values of a single cartesianization.
+  have key {F : nerve (GridShape.{u} n) ⟶ C} (hF : IsExact F) (hFτ : shapeInclusion n ≫ F = τ)
+      (U : GridShape.{u} n) : P (F.app _ (vert U)) := by
+    obtain ⟨⟨i, j⟩, hx, e⟩ := Shape.exists_mem_apply_π_eq (P := Fin (n.len + 1) × Fin (n.len + 1))
+      Prod.snd (fun _ _ ↦ rfl) U.down
+    have hU : U.down ≤ Shape.principal _ (i, j) := UpperSet.le_Ici.2 hx
+    refine hP ((leEdge (show U ≤ ⟨Shape.principal _ (i, j)⟩ from hU)).map F)
+      (edgeRel_of_π_snd_eq hFτ hF hE₁ hR hU (e.trans ?_) hU) ?_
+    · rw [Shape.π_principal]
+    · have := hτ (SimplexCategory.const _ _ i) (SimplexCategory.const _ _ j) 0 0
+      rw [square.vertex_comp, ← hFτ, square.vertex_def] at this
+      refine (congrArg P (congrArg (F.app _) (nerveEquiv.injective ?_))).mp this
+      rfl
+  intro c d
+  rw [← gridMap_comp_familyDiagram, square.vertex_comp]
+  generalize square.vertex _ c d = t
+  let i := t.1.down.toOrderHom 0
+  let U := z.shapeGrid.{u} (i, t.2.down.toOrderHom 0)
+  refine (congrArg P ?_).mpr
+    (key (isExact_familyDiagram g i).1 (isExact_familyDiagram g i).2 U)
+  exact congrArg ((familyDiagram (g ≫ Subcomplex.ι _)).app _)
+    (nerveEquiv.injective (a₂ := vert (U, ULift.up.{u} i)) rfl)
+
 end Squares
 
 end TauCeti

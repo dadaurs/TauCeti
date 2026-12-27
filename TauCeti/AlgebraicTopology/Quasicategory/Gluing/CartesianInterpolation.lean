@@ -229,72 +229,78 @@ end Projection
 
 section Interpolation
 
-variable [Quasicategory C] {E₁ E₂ : Set (C _⦋1⦌)}
+variable [Quasicategory C] {E₁ E₂ : Set (C _⦋1⦌)} {P : C _⦋0⦌ → Prop}
   (hC : ∀ q : (Λ[2, 2] : SSet.{u}) ⟶ C, ∃ σ, square.cospan σ = q ∧ IsPullbackSquare σ)
-  (hE₁ : IsGeometricSetup C E₁) (hE₂ : IsGeometricSetup C E₂) (l : ℕ)
+  (hE₁ : IsGeometricSetup C E₁) (hE₂ : IsGeometricSetup C E₂)
+  (hP : ∀ ⦃x y : C _⦋0⦌⦄ (e : C.Edge x y), e.edge ∈ E₁ → P y → P x) (l : ℕ)
 
-variable (E₁ E₂) in
-/-- The squares with maps in `E₁` and `E₂` and `(l - 2)`-truncated comparison map. -/
+variable (E₁ E₂ P) in
+/-- The squares with maps in `E₁` and `E₂`, `(l - 2)`-truncated comparison map and vertices
+satisfying `P`. -/
 abbrev levelSquares (l : ℕ) : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :=
-  comparisonSquares E₁ E₂ (truncatedEdges C l)
+  comparisonSquares E₁ E₂ (truncatedEdges C l) ∩ squaresOn P
 
 omit [Quasicategory C] in
-lemma levelSquares_mono [Quasicategory C] : Monotone (levelSquares (C := C) E₁ E₂) :=
-  fun _ _ h ↦ comparisonSquares_mono (truncatedEdges_mono h)
+lemma levelSquares_mono [Quasicategory C] : Monotone (levelSquares E₁ E₂ P) :=
+  fun _ _ h ↦ Set.inter_subset_inter_left _ (comparisonSquares_mono (truncatedEdges_mono h))
 
 include hE₁ in
-private lemma kan_and_contractible (x : (squareNerve (levelSquares (C := C) E₁ E₂ l)).Elements) :
-    KanComplex ((cartesianizations.functor (levelSquares (C := C) E₁ E₂ l)).obj x) ∧
-      IsWeaklyContractible ((cartesianizations.functor (levelSquares E₁ E₂ l)).obj x) :=
+private lemma kan_and_contractible (x : (squareNerve (levelSquares E₁ E₂ P l)).Elements) :
+    KanComplex ((cartesianizations.functor (levelSquares E₁ E₂ P l)).obj x) ∧
+      IsWeaklyContractible ((cartesianizations.functor (levelSquares E₁ E₂ P l)).obj x) :=
   kanComplex_and_isWeaklyContractible_cartesianizations hE₁ x.val.val
-    fun a b ↦ (x.val.property a b).1.1 0
+    fun a b ↦ (x.val.property a b).1.1.1 0
 
-include hC hE₁ hE₂ in
-lemma hasSquaresIn_space (x : (squareNerve (levelSquares (C := C) E₁ E₂ l)).Elements) :
-    HasSquaresIn (levelSquares E₁ E₂ l) x (𝟙 (space (Fin (x.obj.unop.len + 1)))) :=
-  fun _ z g a b ↦ rect_comp_evalGrid_mem hC hE₁ hE₂ g z.down x.val.property a b
+include hC hE₁ hE₂ hP in
+lemma hasSquaresIn_space (x : (squareNerve (levelSquares E₁ E₂ P l)).Elements) :
+    HasSquaresIn (levelSquares E₁ E₂ P l) x (𝟙 (space (Fin (x.obj.unop.len + 1)))) :=
+  fun _ z g a b ↦ ⟨rect_comp_evalGrid_mem hC hE₁ hE₂ g z.down (fun a b ↦ (x.val.property a b).1) a b,
+    rect_comp_evalGrid_mem_squaresOn hE₁ g z.down hP (fun a b ↦ (x.val.property a b).1.1)
+      (fun a b ↦ (x.val.property a b).2) a b⟩
 
-include hC hE₁ hE₂ in
+include hC hE₁ hE₂ hP in
 lemma hasSquaresIn_box
-    (x : (squareNerve (levelSquares (C := C) E₁ E₂ (l + 1))).Elements) :
-    HasSquaresIn (levelSquares E₁ E₂ l) x (box (Fin (x.obj.unop.len + 1))).ι :=
-  fun _ z g a b ↦
-    rect_comp_evalGrid_mem_of_inBox hC hE₁ hE₂ g z.val.down x.val.property z.property a b
+    (x : (squareNerve (levelSquares E₁ E₂ P (l + 1))).Elements) :
+    HasSquaresIn (levelSquares E₁ E₂ P l) x (box (Fin (x.obj.unop.len + 1))).ι :=
+  fun _ z g a b ↦ ⟨rect_comp_evalGrid_mem_of_inBox hC hE₁ hE₂ g z.val.down
+      (fun a b ↦ (x.val.property a b).1) z.property a b,
+    rect_comp_evalGrid_mem_squaresOn hE₁ g z.val.down hP (fun a b ↦ (x.val.property a b).1.1)
+      (fun a b ↦ (x.val.property a b).2) a b⟩
 
 /-- **Interpolation between two levels.** The grids of level `l + 1` are interpolated through their
 cartesianizations. Over the simultaneous boxes the interpolating grids have level `l`. -/
 noncomputable def truncationInterpolation : Interpolation
-    (squareNerveInclusion (levelSquares_mono (C := C) (E₁ := E₁) (E₂ := E₂) l.le_succ)) where
+    (squareNerveInclusion (levelSquares_mono (E₁ := E₁) (E₂ := E₂) (P := P) l.le_succ)) where
   M := cartesianizations.functor _
   S := (Functor.Elements.π _).leftOp ⋙ spaceFunctor
   X := (Functor.Elements.π _).leftOp ⋙ boxFunctor
   ι := Functor.whiskerLeft _ boxInclusion
   W _ := marked _
   map_mem _ _ g := marked_spaceMap _
-  φ x := familyGrids x _ (hasSquaresIn_box hC hE₁ hE₂ l x)
+  φ x := familyGrids x _ (hasSquaresIn_box hC hE₁ hE₂ hP l x)
   φ_naturality _ _ θ := familyGrids_naturality θ _ _ (boxMap θ.hom.unop.toOrderHom) rfl _ _
   φ_mem x w hw r := by
     have := (kan_and_contractible hE₁ (l + 1) x).1
     exact isEquivalence_familyGrids x _ _ w hw r
-  ψ x := familyGrids x _ (hasSquaresIn_space hC hE₁ hE₂ (l + 1) x)
+  ψ x := familyGrids x _ (hasSquaresIn_space hC hE₁ hE₂ hP (l + 1) x)
   ψ_naturality _ _ θ := familyGrids_naturality θ _ _ (spaceMap θ.hom.unop.toOrderHom) rfl _ _
   ψ_mem x w hw r := by
     have := (kan_and_contractible hE₁ (l + 1) x).1
     exact isEquivalence_familyGrids x (𝟙 _)
-      (hasSquaresIn_space hC hE₁ hE₂ (l + 1) x) w hw r
+      (hasSquaresIn_space hC hE₁ hE₂ hP (l + 1) x) w hw r
   φ_comp _ := rfl
   d _ := diagonal _
   d_naturality _ _ _ := diagonal_naturality _
   d_mem _ _ := rfl
-  d_ψ x := diagonal_comp_familyGrids x (hasSquaresIn_space hC hE₁ hE₂ (l + 1) x)
+  d_ψ x := diagonal_comp_familyGrids x (hasSquaresIn_space hC hE₁ hE₂ hP (l + 1) x)
 
 /-- The canonical cartesianizations of the cartesian grids are compatible. -/
 noncomputable def canonicalSection {R : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C)}
-    (hR : levelSquares E₁ E₂ 0 ⊆ R) :
-    (Functor.const (squareNerve (levelSquares (C := C) E₁ E₂ 0)).Elements).obj Δ[0] ⟶
+    (hR : levelSquares E₁ E₂ P 0 ⊆ R) :
+    (Functor.const (squareNerve (levelSquares E₁ E₂ P 0)).Elements).obj Δ[0] ⟶
       (squareNerveInclusion hR).mapElements ⋙ cartesianizations.functor R where
   app y := const (cartesianizations.canonical y.val.val fun a b ↦
-    (hasComparisonIn_core_iff _).1 (y.val.property a b).2)
+    (hasComparisonIn_core_iff _).1 (y.val.property a b).1.2)
   naturality y z g := by
     refine (comp_const _ _).trans ((const_comp _ _).symm ▸ congrArg const (Subtype.ext ?_))
     refine Eq.trans ?_ (pre_app_app_ihomObj₀Equiv_symm (shapeMap g.hom.unop) _).symm
@@ -302,24 +308,25 @@ noncomputable def canonicalSection {R : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C)
     refine Eq.trans ?_ (shapeProjection_naturality_assoc g.hom.unop y.val.val)
     exact congrArg (_ ≫ ·) (congrArg Subtype.val g.map_val).symm
 
-include hC hE₁ hE₂ in
+include hC hE₁ hE₂ hP in
 /-- **Cartesian grids and grids of level `l` have the same diagrams.** Let `E₁` and `E₂` be
-geometric setups on a quasicategory with pullbacks. The inclusion of the cartesian grids with maps
-in `E₁` and `E₂` into the grids whose comparison maps are `(l - 2)`-truncated is a weak categorical
-equivalence. -/
+geometric setups on a quasicategory with pullbacks. Let `P` be a property of vertices which
+passes from the target to the source of every edge in `E₁`. For grids with maps in `E₁` and `E₂` and
+vertices satisfying `P`, the inclusion of the cartesian grids into the grids whose comparison maps
+are `(l - 2)`-truncated is a weak categorical equivalence. -/
 theorem weakCategoricalEquivalences_squareNerveInclusion_truncatedEdges (l : ℕ) :
     weakCategoricalEquivalences (squareNerveInclusion
-      (levelSquares_mono (C := C) (E₁ := E₁) (E₂ := E₂) l.zero_le)) := by
+      (levelSquares_mono (E₁ := E₁) (E₂ := E₂) (P := P) l.zero_le)) := by
   induction l with
   | zero => exact weakCategoricalEquivalences.id_mem _
   | succ l ih =>
-    have h₀ := levelSquares_mono (C := C) (E₁ := E₁) (E₂ := E₂) l.zero_le
-    have h₁ := levelSquares_mono (C := C) (E₁ := E₁) (E₂ := E₂) l.le_succ
+    have h₀ := levelSquares_mono (E₁ := E₁) (E₂ := E₂) (P := P) l.zero_le
+    have h₁ := levelSquares_mono (E₁ := E₁) (E₂ := E₂) (P := P) l.le_succ
     refine weakCategoricalEquivalences.comp_mem (squareNerveInclusion h₀)
       (squareNerveInclusion h₁) ih ?_
     rw [weakCategoricalEquivalences_iff]
     intro Q _
-    refine (truncationInterpolation hC hE₁ hE₂ l).isEquivalence_hoFunctor_map_pre
+    refine (truncationInterpolation hC hE₁ hE₂ hP l).isEquivalence_hoFunctor_map_pre
       (fun _ Q _ ↦ rlp_monomorphisms_pre_box _ Q) (fun x ↦ (kan_and_contractible hE₁ (l + 1) x).2)
       (squareNerveInclusion h₀) (canonicalSection (h₀.trans h₁))
       (fun y ↦ projectedGrids h₀ y.val) (fun _ _ g ↦ spaceMap_comp_projectedGrids h₀ g)
@@ -327,7 +334,7 @@ theorem weakCategoricalEquivalences_squareNerveInclusion_truncatedEdges (l : ℕ
       (fun y ↦ diagonal_comp_projectedGrids h₀ y.val) ((weakCategoricalEquivalences_iff _).1 ih) Q
     refine NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun w ↦ Subtype.ext ?_)
     refine Eq.trans ?_ (evalGrid_canonical y.val.val (fun a b ↦
-      (hasComparisonIn_core_iff _).1 (y.val.property a b).2) w.1.val.down)
+      (hasComparisonIn_core_iff _).1 (y.val.property a b).1.2) w.1.val.down)
     exact congrArg (fun f ↦ evalGrid _ (f ≫ Subcomplex.ι _)) ((SSet.yonedaEquiv_symm_comp w.2
       ((canonicalSection (h₀.trans h₁)).app y)).symm.trans (comp_const _ _))
 

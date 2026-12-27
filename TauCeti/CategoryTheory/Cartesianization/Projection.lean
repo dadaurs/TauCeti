@@ -43,6 +43,15 @@ lemma le_apply_π_iff {R : Type v} [SemilatticeInf R] (f : P → R)
   simp only [π, OrderHom.coe_mk, Finset.apply_inf'_eq_inf'_comp _ f hf,
     Finset.le_inf'_iff, Set.Finite.mem_toFinset, SetLike.mem_coe, Function.comp_apply, id_eq]
 
+/-- A meet-preserving map to a linear order attains its value at the infimum of a nonempty upper
+set on some element of the upper set. -/
+lemma exists_mem_apply_π_eq {R : Type v} [LinearOrder R] (f : P → R)
+    (hf : ∀ x y, f (x ⊓ y) = f x ⊓ f y) (U : Shape P) : ∃ x ∈ U.val, f (π P U) = f x := by
+  obtain ⟨x, hx, h⟩ := Finset.exists_mem_eq_inf'
+    ((Set.toFinite (U.val : Set P)).toFinset_nonempty.2 ⟨⊤, top_mem U⟩) f
+  refine ⟨x, (Set.toFinite _).mem_toFinset.1 hx, Eq.trans ?_ h⟩
+  exact Finset.apply_inf'_eq_inf'_comp _ f hf
+
 /-- A lower bound of a projected upper set is a lower bound of all its members. -/
 lemma le_π_iff {x : P} {U : Shape P} : x ≤ π P U ↔ ∀ y ∈ U.val, x ≤ y :=
   le_apply_π_iff id (fun _ _ ↦ rfl)
