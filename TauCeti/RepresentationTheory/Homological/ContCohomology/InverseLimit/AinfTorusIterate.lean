@@ -87,6 +87,15 @@ def toricLevelLogFrobenius :
     exact comap_radical_pow _ (frobenius_span_natCast_mu p ε) _
   · rw [← h.toricRoot_frobenius_pow, RingEquiv.symm_apply_apply]
 
+theorem toricLevelLogFrobenius_inv_coeff
+    [IsAdicComplete (wittRootIdeal p h.toricUnit) (_root_.WittVector p (PreTilt B p))]
+    (i : ℤ) (x : (h.toricLogComplex d).X i) (J : Finset (Fin d)) (m : Fin d → ℤ) :
+    AddMonoidAlgebra.completedCoeff (𝔞) m (((h.toricLevelLogFrobenius d r).inv.f i x).val J) =
+      (Φ ^ r) (AddMonoidAlgebra.completedCoeff (𝔞) m (x.val J)) := by
+  have := h.toricUnit_complete
+  unfold toricLevelLogFrobenius
+  apply completedLogChangeIso_inv_coeff
+
 variable [IsDomain B]
 
 include h in
