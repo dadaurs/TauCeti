@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
+import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
 import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.Single
 
@@ -29,9 +30,15 @@ The construction is the small object argument for simplicial sets with marked co
 fillers of inner horns, marked cocones under all diagrams, and the simplices that make the marked
 cocones colimit cocones.
 
+## Main definitions
+
+* `SSet.IsColimitPresentation K R k`: the universal property.
+
 ## Main results
 
-* `SSet.exists_colimitPresentation`: the construction.
+* `SSet.exists_isColimitPresentation`: the construction.
+* `SSet.IsColimitPresentation.exists_extension`: the universal property for quasicategories of
+  functors.
 
 ## References
 
@@ -40,11 +47,30 @@ cocones colimit cocones.
 
 public section
 
-open CategoryTheory Limits MorphismProperty Simplicial
+open CategoryTheory Limits MonoidalClosed MorphismProperty Simplicial
 
 universe w u w'
 
 namespace SSet
+
+/-- Let `R` be a class of cocones `K i ⋆ Δ[0] ⟶ A`. A map `k : A ⟶ B` *presents* the quasicategory
+`B` with colimits of the diagrams indexed by the `K i` by the generators `A` and the relations `R`
+if `k` sends the cocones in `R` to colimit cocones and is universal with this property. The universal
+property is a lifting property against the categorical fibrations that preserve colimits. -/
+structure IsColimitPresentation {ι : Type w'} (K : ι → SSet.{u}) {A B : SSet.{u}}
+    (R : ∀ i, (join (K i) Δ[0] ⟶ A) → Prop) (k : A ⟶ B) : Prop where
+  /-- The presented simplicial set is a quasicategory. -/
+  quasicategory : Quasicategory B
+  /-- It has the colimits. -/
+  hasColimitsOfShapes : HasColimitsOfShapes K B
+  /-- The cocones in `R` become colimit cocones. -/
+  isColimitCocone {i : ι} (φ : join (K i) Δ[0] ⟶ A) (hφ : R i φ) : IsColimitCocone (φ ≫ k)
+  /-- The lifting property. -/
+  exists_lift ⦃X S : SSet.{u}⦄ [Quasicategory X] [Quasicategory S] (p : X ⟶ S)
+    [CategoricalFibration p] (hX : HasColimitsOfShapes K X) (hp : PreservesColimitsOfShapes K p)
+    (s : A ⟶ X) (t : B ⟶ S) (w : s ≫ p = k ≫ t)
+    (hs : ∀ i φ, R i φ → IsColimitCocone (φ ≫ s)) (ht : PreservesColimitsOfShapes K t) :
+    ∃ l : B ⟶ X, k ≫ l = s ∧ l ≫ p = t ∧ PreservesColimitsOfShapes K l
 
 section
 
@@ -237,14 +263,14 @@ private lemma small_subcomplex {X : SSet.{max w u}} [Small.{w} (Σ m : ℕ, X _�
       obtain rfl : m = m' := congrArg Sigma.fst h
       exact congrArg (Sigma.mk m) (Subtype.ext (eq_of_heq (Sigma.mk.inj h).2)))
 
-/-- **Quasicategories with colimits presented by generators and relations.** Let `K i` be a small
+/-- Auxiliary form of `exists_isColimitPresentation`. Let `K i` be a small
 family of small simplicial sets, `A` a small simplicial set and `r` a small set of cocones
 `K i ⋆ Δ[0] ⟶ A`. There is a map `k : A ⟶ B` to a small quasicategory `B` with colimits of the
 diagrams indexed by the `K i`, such that `k` sends the cocones `r` to colimit cocones, and such
 that `k` lifts against every categorical fibration `p : X ⟶ S` for which `X` has the colimits
 and `p` preserves them, by a map that preserves the colimits: here `s : A ⟶ X` sends the cocones `r`
 to colimit cocones and `t : B ⟶ S` preserves the colimits. -/
-theorem exists_colimitPresentation (A : SSet.{w}) (R : ι → Type w)
+private theorem exists_colimitPresentation (A : SSet.{w}) (R : ι → Type w)
     (r : ∀ i, R i → (join (K i) Δ[0] ⟶ SSet.uliftFunctor.{u, w}.obj A)) :
     ∃ (B : SSet.{w}) (k : A ⟶ B),
       Quasicategory (SSet.uliftFunctor.{u, w}.obj B) ∧
@@ -340,6 +366,72 @@ theorem exists_colimitPresentation (A : SSet.{w}) (R : ι → Type w)
     refine (hY i m).comp_of_comp hφ hm ?_
     exact ShapeMarked.marked_comp sq.lift m ▸ isColimitCocone_marked _
 
+/-- **Quasicategories with colimits presented by generators and relations.** Let `K i` be a small
+family of small simplicial sets, `A` a small simplicial set and `R` a class of cocones
+`K i ⋆ Δ[0] ⟶ A`. There is a small quasicategory `B` with a map `k : A ⟶ B` that is
+universal among the maps to quasicategories with colimits of the diagrams indexed by the `K i` that
+send the cocones in `R` to colimit cocones. -/
+theorem exists_isColimitPresentation (A : SSet.{w})
+    (R : ∀ i, (join (K i) Δ[0] ⟶ SSet.uliftFunctor.{u, w}.obj A) → Prop) :
+    ∃ (B : SSet.{w}) (k : A ⟶ B),
+      IsColimitPresentation K R (SSet.uliftFunctor.{u, w}.map k) := by
+  have hΔ := small_stdSimplex.{w, u} 0
+  choose T eT using fun i ↦ SSet.exists_iso_uliftFunctor_obj.{w, u} (join (K i) Δ[0])
+  let e (i : ι) := (eT i).some.symm
+  obtain ⟨B, k, h₁, h₂, h₃, h₄⟩ := exists_colimitPresentation.{w, u} K A
+    (fun i ↦ {c : T i ⟶ A // R i ((e i).hom ≫ SSet.uliftFunctor.{u, w}.map c)})
+    fun i c ↦ (e i).hom ≫ SSet.uliftFunctor.{u, w}.map c.val
+  have hR {i : ι} (φ : join (K i) Δ[0] ⟶ SSet.uliftFunctor.{u, w}.obj A) (hφ : R i φ) :
+      ∃ c : {c : T i ⟶ A // R i ((e i).hom ≫ SSet.uliftFunctor.{u, w}.map c)},
+        (e i).hom ≫ SSet.uliftFunctor.{u, w}.map c.val = φ := by
+    have hc : (e i).hom ≫ SSet.uliftFunctor.{u, w}.map
+        (SSet.uliftFunctor.{u, w}.preimage ((e i).inv ≫ φ)) = φ := by
+      rw [Functor.map_preimage, Iso.hom_inv_id_assoc]
+    exact ⟨⟨_, hc.symm ▸ hφ⟩, hc⟩
+  refine ⟨B, k, h₁, h₂, fun {i} φ hφ ↦ ?_, fun X S _ _ p _ hX hp s t w hs ht ↦ h₄ p hX hp s t w
+    (fun i c ↦ hs i _ c.property) ht⟩
+  obtain ⟨c, rfl⟩ := hR φ hφ
+  exact h₃ i c
+
 end Main
+
+section Functors
+
+variable {ι : Type w'} {K : ι → SSet.{u}} {A B : SSet.{u}} {R : ∀ i, (join (K i) Δ[0] ⟶ A) → Prop}
+  {k : A ⟶ B}
+
+/-- **The universal property on quasicategories of functors.** Let `k : A ⟶ B` be the universal map
+that sends the cocones in `R` to colimit cocones, and `Y` a quasicategory with colimits of the
+given shapes. Restriction along `k`, from colimit preserving functors `B ⟶ Y` to maps `A ⟶ Y` that
+send the cocones in `R` to colimit cocones, is a trivial fibration. -/
+theorem IsColimitPresentation.exists_extension (h : IsColimitPresentation K R k) {Y : SSet.{u}}
+    [Quasicategory Y] (hY : HasColimitsOfShapes K Y) {S T : SSet.{u}} (j : S ⟶ T) [Mono j]
+    (s : T ⟶ (ihom A).obj Y) (t : S ⟶ (ihom B).obj Y) (w : j ≫ s = t ≫ (pre k).app Y)
+    (hs : ∀ (x : T _⦋0⦌) (i) (φ : join (K i) Δ[0] ⟶ A), R i φ →
+      IsColimitCocone (φ ≫ ihomObj₀Equiv _ _ (s.app _ x)))
+    (ht : ∀ x : S _⦋0⦌, PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ (t.app _ x))) :
+    ∃ l : T ⟶ (ihom B).obj Y, j ≫ l = t ∧ l ≫ (pre k).app Y = s ∧
+      ∀ x : T _⦋0⦌, PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ (l.app _ x)) := by
+  have := h.quasicategory
+  have hk {U : SSet.{u}} (x : U ⟶ (ihom B).obj Y) : k ≫ ihomSwapEquiv B U Y x =
+      ihomSwapEquiv A U Y (x ≫ (pre k).app Y) := (ihomSwapEquiv_comp_pre_app k x).symm
+  have hj {C : SSet.{u}} (x : T ⟶ (ihom C).obj Y) : ihomSwapEquiv C T Y x ≫ (pre j).app Y =
+      ihomSwapEquiv C S Y (j ≫ x) := (ihomSwapEquiv_comp j x).symm
+  obtain ⟨l, hl₁, hl₂, hl₃⟩ := h.exists_lift ((pre j).app Y) (hY.hasColimitsOfShapes_ihom T)
+    (hY.preservesColimitsOfShapes_pre_app j) (ihomSwapEquiv A T Y s) (ihomSwapEquiv B S Y t)
+    (by rw [hk, hj, w]) (fun i φ hφ ↦ isColimitCocone_of_forall_evalAt _ fun x ↦ by
+      rw [Category.assoc, ihomSwapEquiv_evalAt]
+      exact hs x i φ hφ)
+    ((hY.preservesColimitsOfShapes_iff_forall_evalAt _).2 fun x ↦ by
+      rw [ihomSwapEquiv_evalAt]
+      exact ht x)
+  obtain ⟨l, rfl⟩ := (ihomSwapEquiv B T Y).surjective l
+  refine ⟨l, (ihomSwapEquiv B S Y).injective ?_, (ihomSwapEquiv A T Y).injective ?_, fun x ↦ ?_⟩
+  · rw [← hj, hl₂]
+  · rw [← hk, hl₁]
+  · rw [← ihomSwapEquiv_evalAt]
+    exact (hY.preservesColimitsOfShapes_iff_forall_evalAt _).1 hl₃ x
+
+end Functors
 
 end SSet
