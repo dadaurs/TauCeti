@@ -116,6 +116,18 @@ private theorem twist_exact (φ : A →+* A) (hd : IsRegular d) :
   ModuleCat.shortComplex_shortExact _ (Ideal.exact_mulLeft_mkₐ_span_singleton d) hd.left
     (Ideal.Quotient.mkₐ_surjective A (span {d}))
 
+omit [F.RightTExact t t] in
+include a in
+/-- Regularity in the target ensures that the derived transport of the twisted
+reduction is discrete from below whenever the twisted ring is. -/
+theorem isGE_twistMod (hd : IsRegular d) (hb : IsRegular b)
+    (ht : ((transport F).obj (twist φ A)).IsGE 0) :
+    ((transport F).obj (twist φ (A ⧸ span {d}))).IsGE 0 := by
+  refine isGE_transport_of_mono F (twist_exact φ hd) ht ht ?_
+  change Mono ((H).map (twistMul φ d))
+  have hm : Mono (twistMul ψ b) := (ModuleCat.mono_iff_injective _).mpr hb.left
+  exact mono_of_mono_fac a.mul
+
 omit [F.CommShift ℤ] [F.IsTriangulated] [F.RightTExact t t] in
 private theorem exact_mod :
     Function.Exact (((H).map (twistMul φ d)).hom)

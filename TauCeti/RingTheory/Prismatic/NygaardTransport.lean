@@ -132,4 +132,18 @@ def transportIdealIso (hu : ((transport F).obj (.of A A)).IsGE 0) (n : ℕ) :
   isoSingleFunctorHomology _ 0 ≪≫
     (singleFunctor _ 0).mapIso (transportIdealEquiv F M hzero hanti hgr e n).toModuleIso
 
+omit [F.RightTExact t t] in
+/-- The quotient of two transported discrete terms remains discrete from below
+when the induced map on degree-zero cohomology is injective. -/
+theorem isGE_transport_of_mono {S : ShortComplex (ModuleCat.{u} A)} (hs : S.ShortExact)
+    (h₁ : ((transport F).obj S.X₁).IsGE 0) (h₂ : ((transport F).obj S.X₂).IsGE 0)
+    (hm : Mono ((transportH0 F).map S.f)) : ((transport F).obj S.X₃).IsGE 0 := by
+  have h := F.map_distinguished _ hs.singleTriangle_distinguished
+  refine (isGE_iff _ _).2 fun i hi ↦
+    (HomologySequence.exact₃ _ h i (i + 1)).isZero_of_both_zeros
+      ((isZero_of_isGE ((transport F).obj S.X₂) 0 i hi).eq_of_src _ _) ?_
+  by_cases he : i + 1 = 0
+  · exact (HomologySequence.mono_homologyMap_mor₁_iff _ h i (i + 1)).mp (by rw [he]; exact hm)
+  · exact (isZero_of_isGE ((transport F).obj S.X₁) 0 (i + 1) (by lia)).eq_of_tgt _ _
+
 end TauCeti.Prismatic.Nygaard
