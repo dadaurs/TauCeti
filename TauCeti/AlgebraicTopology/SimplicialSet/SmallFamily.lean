@@ -92,4 +92,16 @@ theorem exists_small_family_of_hasCardinalLT (κ : Cardinal.{w}) :
       (hψ n).comp (((mono_iff_injective _).1 inferInstance).comp (Equiv.injective _))
   exact ⟨Subcomplex.range f, ⟨uliftFunctor.{u}.mapIso (asIso (Subcomplex.toRange f)).symm ≪≫ eL⟩⟩
 
+/-- A simplicial set with fewer than `κ` nondegenerate simplices is small. -/
+theorem small_of_hasCardinalLT {κ : Cardinal.{w}} {X : SSet.{max w u}}
+    (hX : HasCardinalLT X.N κ) : Small.{w} (Σ n : ℕ, X _⦋n⦌) := by
+  obtain ⟨ι, Z, hZ⟩ := exists_small_family_of_hasCardinalLT.{w, u} κ
+  obtain ⟨i, ⟨e⟩⟩ := hZ X hX
+  refine small_of_injective (f := fun x ↦ (⟨x.1, (e.inv.app _ x.2).down⟩ : Σ n : ℕ, Z i _⦋n⦌)) ?_
+  rintro ⟨n, x⟩ ⟨m, y⟩ h
+  obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
+  refine Sigma.ext rfl (heq_of_eq ?_)
+  have h' := congrArg (e.hom.app _) (ULift.ext (eq_of_heq h))
+  rwa [Iso.inv_hom_id_app_apply, Iso.inv_hom_id_app_apply] at h'
+
 end SSet

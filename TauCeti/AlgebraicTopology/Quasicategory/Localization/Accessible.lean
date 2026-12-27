@@ -13,7 +13,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.AdjointFunctorTheorem
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.FullSubcategory
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentable
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.EssentiallySmall
-import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SmallColimit
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.CardinalSmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Limit
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Apex
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.NaturalEquivalence
@@ -66,38 +66,6 @@ open HomotopyCategory QCat
 
 variable {C : SSet.{max w u}} [C.Quasicategory] {κ : Cardinal.{w}}
 
-/-- A diagram of compact objects with fewer than `κ` nondegenerate simplices has a colimit, whose
-vertex is compact. -/
-private lemma exists_isColimit_isCardinalCompact [IsCardinalAccessible C κ]
-    [HasColimitsOfSize.{w, u} C] {Y : SSet.{max w u}} (hY : HasCardinalLT Y.N κ)
-    (p : Y ⟶ C) (hp : ∀ y, IsCardinalCompact (p.app _ y) κ) :
-    ∃ c, coslice.IsColimit p c ∧
-      IsCardinalCompact ((coslice.π _).app _ c) κ := by
-  have : Fact κ.IsRegular := ⟨IsCardinalAccessible.isRegular C⟩
-  have := IsCardinalAccessible.hasCardinalFilteredColimits (C := C) (κ := κ)
-  have : Small.{w} (Σ n : ℕ, Y _⦋n⦌) := by
-    obtain ⟨ι, Z, hZ⟩ := exists_small_family_of_hasCardinalLT.{w, u} κ
-    obtain ⟨i, ⟨e⟩⟩ := hZ Y hY
-    refine small_of_injective (f := fun x ↦ (⟨x.1, (e.inv.app _ x.2).down⟩ : Σ n : ℕ, Z i _⦋n⦌)) ?_
-    rintro ⟨n, x⟩ ⟨m, y⟩ h
-    obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
-    refine Sigma.ext rfl (heq_of_eq ?_)
-    have h' := congrArg (e.hom.app _) (ULift.ext (eq_of_heq h))
-    rwa [Iso.inv_hom_id_app_apply, Iso.inv_hom_id_app_apply] at h'
-  obtain ⟨c, hc⟩ := HasColimitsOfSize.exists_isColimit_of_small.{w, u} p
-  exact ⟨c, hc, .of_isColimit hY hp hc⟩
-
-/-- An equivalence creates colimits. -/
-private lemma exists_isColimit_of_isCategoricalEquivalence {U K : QCat.{u}} {F : U ⟶ K}
-    (hF : IsCategoricalEquivalence F) {Y : SSet.{u}} (g : Y ⟶ U.obj)
-    (h : ∃ c, coslice.IsColimit (g ≫ F.hom) c) :
-    ∃ d, coslice.IsColimit g d ∧
-      coslice.IsColimit (g ≫ F.hom) ((coslice.map (𝟙 Y) F.hom (Category.id_comp _)).app _ d) := by
-  obtain ⟨G, _, ⟨a⟩, ⟨b⟩⟩ := hF.exists_mutual_adjunction
-  have := hF.isFullyFaithful
-  obtain ⟨d, hd⟩ := b.exists_isColimit_of_isFullyFaithful_right g h
-  exact ⟨d, hd, a.leftAdjoint_isColimit_map hd⟩
-
 variable (C κ) in
 /-- A small model `L` of the `κ`-compact objects, with the properties used in the small object
 argument. -/
@@ -131,12 +99,12 @@ private lemma exists_small_model [IsCardinalAccessible C κ] [HasColimitsOfSize.
   refine ⟨L, hL, f ≫ (C.fullEnhancedSubcategory P).ι, hj,
     fun a ↦ (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (f.app _ a).property, fun Y hY g ↦ ?_,
     fun x ↦ ?_, fun x y e hx hy ↦ ?_⟩
-  · obtain ⟨c, hc, hc'⟩ := exists_isColimit_isCardinalCompact hY
+  · obtain ⟨c, hc, hc'⟩ := IsCardinalAccessible.exists_isColimit_isCardinalCompact hY
       ((g ≫ f) ≫ (C.fullEnhancedSubcategory P).ι)
       fun y ↦ (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (f.app _ (g.app _ y)).property
     obtain ⟨c₀, hc₀, -⟩ := coslice.exists_isColimit_map_fullEnhancedSubcategory_ι_eq
       P (g ≫ f) c hc hc'
-    obtain ⟨d, -, hd⟩ := exists_isColimit_of_isCategoricalEquivalence hf g ⟨c₀, hc₀⟩
+    obtain ⟨d, -, hd⟩ := hf.exists_isColimit g ⟨c₀, hc₀⟩
     have hd' := (coslice.isColimit_map_fullEnhancedSubcategory_ι_iff
       P (g ≫ f) c hc hc' _).2 hd
     obtain ⟨⟨b, rfl⟩, rfl⟩ := coslice.objEquiv.symm.surjective d
