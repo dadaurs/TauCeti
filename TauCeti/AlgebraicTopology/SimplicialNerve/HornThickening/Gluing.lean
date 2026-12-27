@@ -774,6 +774,257 @@ private lemma arrMap_ι_injective {J : Type v} [LinearOrder J] [BoundedOrder J] 
   obtain rfl : s = s' := Subtype.ext (Arr.mk_injective h)
   rfl
 
+/-! ### Gluing faces of a boundary -/
+
+section Boundary
+
+variable {n : ℕ} {i : Fin (n + 3)}
+  (σ : ∀ _ : Fin (n + 3),
+    EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 2)))) D)
+
+/-- The faces `σ` of a boundary in the simplicial nerve agree on the faces of codimension two. -/
+private def IsCompatBoundary : Prop :=
+  ∀ (j k : Fin (n + 3)) (hjk : j < k),
+    (δF (k.pred (Fin.ne_zero_of_lt hjk))).comp SSet.{v} (σ j) =
+      (δF (j.castPred (Fin.ne_last_of_lt hjk))).comp SSet.{v} (σ k)
+
+variable {σ} in
+private lemma IsCompatBoundary.isCompat (hσ : IsCompatBoundary σ) (i : Fin (n + 3)) :
+    IsCompat (i := i) fun j _ ↦ σ j :=
+  fun j k _ _ hjk ↦ hσ j k hjk
+
+/-- A chain of paths lies in the boundary, relative to a chosen inner horn: it is glued from the
+faces of the horn or lies in the missing face. -/
+private def InBoundary (i : Fin (n + 3))
+    (u : Arr (SimplicialThickening (ULift.{v} (Fin (n + 3)))) q) : Prop :=
+  Gluable i u ∨ ∃ w, arrMap (δF i) w = u
+
+private lemma InBoundary.map {u : Arr (SimplicialThickening (ULift.{v} (Fin (n + 3)))) q}
+    (h : InBoundary i u) (g : q ⟶ q') : InBoundary i (u.map g) := by
+  rcases h with (h | ⟨u₁, u₂, h₁₂, rfl, h₁, h₂⟩) | ⟨w, rfl⟩
+  · exact Or.inl (Or.inl (h.map g))
+  · exact Or.inl (Or.inr ⟨u₁.map g, u₂.map g, h₁₂, (Arr.map_comp g h₁₂).symm, h₁.map g, h₂.map g⟩)
+  · exact Or.inr ⟨w.map g, arrMap_map _ _ _⟩
+
+variable {σ} in
+/-- The values of the faces of a boundary agree on common chains of paths. -/
+private lemma arrMap_σ_eq_of_boundary (hσ : IsCompatBoundary σ) {j k : Fin (n + 3)}
+    {w w' : Arr (SimplicialThickening (ULift.{v} (Fin (n + 2)))) q}
+    (h : arrMap (δF j) w = arrMap (δF k) w') : arrMap (σ j) w = arrMap (σ k) w' := by
+  obtain ⟨i, hi⟩ : ∃ i, i ∉ ({j, k} : Finset (Fin (n + 3))) := by
+    by_contra! hc
+    have h₂ := Finset.card_le_two (a := j) (b := k)
+    rw [Finset.eq_univ_of_forall hc, Finset.card_univ, Fintype.card_fin] at h₂
+    lia
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
+  exact arrMap_σ_eq _ (hσ.isCompat i) (Ne.symm hi.1) (Ne.symm hi.2) h
+
+variable (h₀ : 0 < i)
+
+variable {σ} in
+/-- On the chains of paths glued from the faces of the horn that lie in the missing face, the value
+of the missing face is the glued value. -/
+private lemma arrMap_σ_eq_glue (hσ : IsCompatBoundary σ)
+    {w : Arr (SimplicialThickening (ULift.{v} (Fin (n + 2)))) q}
+    (h : Gluable i (arrMap (δF i) w)) :
+    arrMap (σ i) w = glue (fun j _ ↦ σ j) h₀ (arrMap (δF i) w) := by
+  have key {w : Arr (SimplicialThickening (ULift.{v} (Fin (n + 2)))) q}
+      (h : InFace i (arrMap (δF i) w)) :
+      arrMap (σ i) w = faceVal (fun j _ ↦ σ j) h₀ (arrMap (δF i) w) := by
+    obtain ⟨j, hj, w', hw⟩ := h
+    rw [← hw, faceVal_arrMap _ h₀ (hσ.isCompat i) hj]
+    exact arrMap_σ_eq_of_boundary hσ hw.symm
+  rcases h with h | ⟨u₁, u₂, h₁₂, hu, h₁, h₂⟩
+  · rw [glue_of_inFace _ h₀ h, key h]
+  · obtain ⟨w₁, w₂, hw, rfl, rfl, rfl⟩ := exists_arrMap_δF_comp h₁₂ hu.symm
+    rw [arrMap_comp _ hw, arrMap_comp _ hw, glue_comp _ h₀ (hσ.isCompat i) h₁₂ h₁ h₂, key h₁,
+      key h₂]
+
+open scoped Classical in
+/-- The value of the faces of a boundary on a chain of paths lying in the boundary. -/
+private noncomputable def boundaryVal
+    (u : Arr (SimplicialThickening (ULift.{v} (Fin (n + 3)))) q) : Arr D q :=
+  if h : ∃ w, arrMap (δF i) w = u then arrMap (σ i) h.choose else glue (fun j _ ↦ σ j) h₀ u
+
+private lemma boundaryVal_arrMap (w : Arr (SimplicialThickening (ULift.{v} (Fin (n + 2)))) q) :
+    boundaryVal σ h₀ (arrMap (δF i) w) = arrMap (σ i) w := by
+  have h : ∃ w', arrMap (δF i) w' = arrMap (δF i) w := ⟨w, rfl⟩
+  rw [boundaryVal, dite_eq_left_of_eq_true (eq_true h),
+    arrMap_functor_injective _ (ULift.map_injective.2 Fin.succAbove_right_injective) h.choose_spec]
+
+variable {σ} in
+private lemma boundaryVal_of_gluable (hσ : IsCompatBoundary σ)
+    {u : Arr (SimplicialThickening (ULift.{v} (Fin (n + 3)))) q} (h : Gluable i u) :
+    boundaryVal σ h₀ u = glue (fun j _ ↦ σ j) h₀ u := by
+  by_cases h' : ∃ w, arrMap (δF i) w = u
+  · obtain ⟨w, rfl⟩ := h'
+    rw [boundaryVal_arrMap, arrMap_σ_eq_glue h₀ hσ h]
+  · rw [boundaryVal, dite_eq_right h']
+
+variable {σ} in
+private lemma boundaryVal_arrMap_face (hσ : IsCompatBoundary σ) (j : Fin (n + 3))
+    (w : Arr (SimplicialThickening (ULift.{v} (Fin (n + 2)))) q) :
+    boundaryVal σ h₀ (arrMap (δF j) w) = arrMap (σ j) w := by
+  by_cases hj : j = i
+  · subst hj
+    exact boundaryVal_arrMap σ h₀ w
+  · have h : InFace i (arrMap (δF j) w) := ⟨j, hj, w, rfl⟩
+    rw [boundaryVal_of_gluable h₀ hσ (Or.inl h), glue_of_inFace _ h₀ h,
+      faceVal_arrMap _ h₀ (hσ.isCompat i) hj]
+
+variable {σ} in
+private lemma obj_σ_eq_glueObj (hσ : IsCompatBoundary σ) (h₁ : i < Fin.last _)
+    (a : SimplicialThickening (ULift.{v} (Fin (n + 2)))) :
+    (σ i).obj a = glueObj (fun j _ ↦ σ j) h₀ ((δF i).obj a).as := by
+  have h : Gluable (q := op ⦋0⦌) i (arrMap (δF i) (Arr.id _ a (op ⦋0⦌))) := by
+    rw [arrMap_id]
+    refine gluable_of_mem h₀ h₁ ?_
+    rw [hornHom_eq_top _ fun h ↦ bot_ne_top (h.1.symm.trans h.2)]
+    trivial
+  have := arrMap_σ_eq_glue h₀ hσ h
+  rw [arrMap_id, arrMap_id] at this
+  exact congrArg Sigma.fst (this.trans (glue_id _ h₀ (hσ.isCompat i) h₁ _))
+
+variable {σ} in
+private lemma boundaryVal_fst (hσ : IsCompatBoundary σ) (h₁ : i < Fin.last _)
+    {u : Arr (SimplicialThickening (ULift.{v} (Fin (n + 3)))) q} (h : InBoundary i u) :
+    (boundaryVal σ h₀ u).1 = glueObj (fun j _ ↦ σ j) h₀ u.1.as := by
+  rcases h with h | ⟨w, rfl⟩
+  · rw [boundaryVal_of_gluable h₀ hσ h, glue_fst _ h₀ (hσ.isCompat i) h]
+  · rw [boundaryVal_arrMap]
+    exact obj_σ_eq_glueObj h₀ hσ h₁ _
+
+variable {σ} in
+private lemma boundaryVal_snd (hσ : IsCompatBoundary σ) (h₁ : i < Fin.last _)
+    {u : Arr (SimplicialThickening (ULift.{v} (Fin (n + 3)))) q} (h : InBoundary i u) :
+    (boundaryVal σ h₀ u).2.1 = glueObj (fun j _ ↦ σ j) h₀ u.2.1.as := by
+  rcases h with h | ⟨w, rfl⟩
+  · rw [boundaryVal_of_gluable h₀ hσ h, glue_snd _ h₀ (hσ.isCompat i) h]
+  · rw [boundaryVal_arrMap]
+    exact obj_σ_eq_glueObj h₀ hσ h₁ _
+
+variable {σ} in
+private lemma boundaryVal_map (hσ : IsCompatBoundary σ)
+    {u : Arr (SimplicialThickening (ULift.{v} (Fin (n + 3)))) q} (h : InBoundary i u)
+    (g : q ⟶ q') : boundaryVal σ h₀ (u.map g) = (boundaryVal σ h₀ u).map g := by
+  rcases h with h | ⟨w, rfl⟩
+  · rw [boundaryVal_of_gluable h₀ hσ h, ← glue_map _ h₀ (hσ.isCompat i) h]
+    refine boundaryVal_of_gluable h₀ hσ ?_
+    rcases h with h | ⟨u₁, u₂, h₁₂, rfl, h₁, h₂⟩
+    · exact Or.inl (h.map g)
+    · exact Or.inr ⟨u₁.map g, u₂.map g, h₁₂, (Arr.map_comp g h₁₂).symm, h₁.map g, h₂.map g⟩
+  · rw [← arrMap_map, boundaryVal_arrMap, boundaryVal_arrMap, arrMap_map]
+
+/-- A simplicial functor whose faces are the images of the faces `σ` takes the images of the
+boundary values on the boundary. -/
+private lemma arrMap_boundaryVal (hσ : IsCompatBoundary σ) {F : EnrichedFunctor SSet.{v} D E}
+    {T : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 3)))) E}
+    (hT : ∀ j, (δF j).comp SSet T = (σ j).comp SSet F)
+    {u : Arr (SimplicialThickening (ULift.{v} (Fin (n + 3)))) q} (h : InBoundary i u) :
+    arrMap F (boundaryVal σ h₀ u) = arrMap T u := by
+  have key (j) (w : Arr (SimplicialThickening (ULift.{v} (Fin (n + 2)))) q) :
+      arrMap F (arrMap (σ j) w) = arrMap T (arrMap (δF j) w) := by
+    rw [← arrMap_comp_functor, ← hT, arrMap_comp_functor]
+  rcases h with (⟨j, -, w, rfl⟩ | ⟨u₁, u₂, h₁₂, rfl, h₁, h₂⟩) | ⟨w, rfl⟩
+  · rw [boundaryVal_arrMap_face h₀ hσ, key]
+  · have h : Gluable i (Arr.comp u₁ u₂) := Or.inr ⟨u₁, u₂, h₁₂, rfl, h₁, h₂⟩
+    rw [boundaryVal_of_gluable h₀ hσ h, glue_comp _ h₀ (hσ.isCompat i) h₁₂ h₁ h₂, arrMap_comp,
+      arrMap_comp _ h₁₂]
+    · congr 1
+      · obtain ⟨j, hj, w, rfl⟩ := h₁
+        rw [faceVal_arrMap _ h₀ (hσ.isCompat i) hj, key]
+      · obtain ⟨j, hj, w, rfl⟩ := h₂
+        rw [faceVal_arrMap _ h₀ (hσ.isCompat i) hj, key]
+    · rw [faceVal_snd _ h₀ (hσ.isCompat i) h₁, faceVal_fst _ h₀ (hσ.isCompat i) h₂, h₁₂]
+  · rw [boundaryVal_arrMap, key]
+
+/-- The chains of paths from `x` to `y` lying in the boundary. -/
+private def boundaryHom (i : Fin (n + 3)) (x y : ULift.{v} (Fin (n + 3))) :
+    (SimplicialThickening.mk x ⟶[SSet] SimplicialThickening.mk y).Subcomplex where
+  obj _ := {s | InBoundary i ⟨.mk x, .mk y, s⟩}
+  map g _ hs := InBoundary.map hs g
+
+variable {σ} in
+/-- The action of the faces of a boundary on mapping simplicial sets. -/
+private noncomputable def boundaryMap (hσ : IsCompatBoundary σ) (h₁ : i < Fin.last _)
+    (x y : ULift.{v} (Fin (n + 3))) :
+    (boundaryHom i x y : SSet.{v}) ⟶
+      (glueObj (fun j _ ↦ σ j) h₀ x ⟶[SSet] glueObj (fun j _ ↦ σ j) h₀ y) where
+  app q := ↾fun s ↦ (boundaryVal σ h₀ ⟨.mk x, .mk y, s.val⟩).hom
+    (boundaryVal_fst h₀ hσ h₁ s.property) (boundaryVal_snd h₀ hσ h₁ s.property)
+  naturality q q' g := by
+    ext s
+    apply Arr.mk_injective (a := glueObj _ h₀ x) (b := glueObj _ h₀ y)
+    refine (Arr.mk_hom _ _ _).trans ((boundaryVal_map h₀ hσ s.property g).trans ?_)
+    exact congrArg (Arr.map g) (Arr.mk_hom _ _ _).symm
+
+variable {σ} in
+private lemma mk_boundaryMap_app (hσ : IsCompatBoundary σ) (h₁ : i < Fin.last _)
+    (x y : ULift.{v} (Fin (n + 3))) (s : (boundaryHom i x y : SSet.{v}).obj q) :
+    (⟨_, _, (boundaryMap h₀ hσ h₁ x y).app q s⟩ : Arr D q) =
+      boundaryVal σ h₀ ⟨.mk x, .mk y, s.val⟩ :=
+  Arr.mk_hom _ _ _
+
+include h₀ in
+variable {σ} in
+/-- Relative extension of a simplicial functor from the boundary. -/
+private lemma exists_boundary_extension (hσ : IsCompatBoundary σ) (h₁ : i < Fin.last _)
+    (F : EnrichedFunctor SSet.{v} D E)
+    (hF : ∀ x y, (MorphismProperty.monomorphisms SSet).rlp (F.map x y))
+    (T : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 3)))) E)
+    (hT : ∀ j, (δF j).comp SSet T = (σ j).comp SSet F) :
+    ∃ H : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 3)))) D,
+      (∀ j, (δF j).comp SSet H = σ j) ∧ H.comp SSet F = T := by
+  let G := glueFunctor (fun j _ ↦ σ j) h₀ (hσ.isCompat i) h₁
+  have hid (x : ULift.{v} (Fin (n + 3))) :
+      Gluable (q := op ⦋0⦌) i (Arr.id _ (SimplicialThickening.mk x) (op ⦋0⦌)) :=
+    gluable_of_mem h₀ h₁ (by
+      rw [hornHom_eq_top _ fun h ↦ bot_ne_top (h.1.symm.trans h.2)]
+      trivial)
+  have hobj (x : ULift.{v} (Fin (n + 3))) : T.obj ⟨x⟩ = F.obj (G.obj ⟨x⟩) := by
+    have := arrMap_boundaryVal σ h₀ hσ hT (Or.inl (hid x))
+    rw [arrMap_id, boundaryVal_of_gluable h₀ hσ (hid x), glue_id _ h₀ (hσ.isCompat i) h₁,
+      arrMap_id] at this
+    exact (congrArg Sigma.fst this).symm
+  have hℓ (x y : ULift.{v} (Fin (n + 3))) :
+      ∃ ℓ : (SimplicialThickening.mk x ⟶[SSet] .mk y) ⟶ (G.obj ⟨x⟩ ⟶[SSet] G.obj ⟨y⟩),
+        (boundaryHom i x y).ι ≫ ℓ = boundaryMap h₀ hσ h₁ x y ∧
+          ℓ ≫ F.map _ _ = T.map _ _ ≫ eqToHom (by rw [hobj, hobj]) := by
+    have sq : CommSq (boundaryMap h₀ hσ h₁ x y) (boundaryHom i x y).ι
+        (F.map (G.obj ⟨x⟩) (G.obj ⟨y⟩)) (T.map _ _ ≫ eqToHom (by rw [hobj, hobj])) := ⟨by
+      ext q s
+      apply Arr.mk_injective (a := F.obj (G.obj ⟨x⟩)) (b := F.obj (G.obj ⟨y⟩))
+      refine (congrArg (arrMap F) (mk_boundaryMap_app h₀ hσ h₁ x y s)).trans
+        ((arrMap_boundaryVal σ h₀ hσ hT s.property).trans ?_)
+      exact (Arr.mk_eqToHom (hobj x) (hobj y) _ _).symm⟩
+    have : sq.HasLift := (hF _ _ _ (MorphismProperty.monomorphisms.infer_property
+      (boundaryHom i x y).ι)).sq_hasLift sq
+    exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
+  choose ℓ hℓ₁ hℓ₂ using hℓ
+  have hG (x y : ULift.{v} (Fin (n + 3))) :
+      (hornHom (⟨i⟩ : ULift.{v} (Fin (n + 3))) x y).ι ≫ ℓ x y = G.map ⟨x⟩ ⟨y⟩ := by
+    ext q s
+    have hs := gluable_of_mem h₀ h₁ s.property
+    apply Arr.mk_injective (a := G.obj ⟨x⟩) (b := G.obj ⟨y⟩)
+    refine (congrArg (fun φ ↦ (⟨_, _, φ.app q ⟨s.val, Or.inl hs⟩⟩ : Arr D q)) (hℓ₁ x y)).trans ?_
+    exact (mk_boundaryMap_app h₀ hσ h₁ x y _).trans ((boundaryVal_of_gluable h₀ hσ hs).trans
+      (mk_glueMap_app _ h₀ (hσ.isCompat i) h₁ x y s).symm)
+  refine ⟨extend G ℓ hG, fun j ↦ ext_arrMap fun q w ↦ ?_, ext_arrMap fun q u ↦ ?_⟩
+  · have hw : InBoundary i (arrMap (δF j) w) := by
+      by_cases hj : j = i
+      · subst hj
+        exact Or.inr ⟨w, rfl⟩
+      · exact Or.inl (Or.inl ⟨j, hj, w, rfl⟩)
+    refine Eq.trans ?_ (boundaryVal_arrMap_face h₀ hσ j w)
+    refine (congrArg (fun φ ↦ (⟨_, _, φ.app q ⟨(arrMap (δF j) w).2.2, hw⟩⟩ : Arr D q))
+      (hℓ₁ _ _)).trans ?_
+    exact mk_boundaryMap_app h₀ hσ h₁ _ _ _
+  · obtain ⟨⟨x⟩, ⟨y⟩, s⟩ := u
+    refine (congrArg (fun φ ↦ (⟨_, _, φ.app q s⟩ : Arr E q)) (hℓ₂ x y)).trans ?_
+    exact Arr.mk_eqToHom (hobj x) (hobj y) _ _
+
+end Boundary
+
 end TauCeti.HornThickening
 
 public section
@@ -827,6 +1078,32 @@ theorem enrichedFunctor_ext (h₀ : 0 < i) (h₁ : i < Fin.last _)
     have h₁₂' : u₁.2.1 = u₂.1 := congrArg HornThickening.mk (congrArg SimplicialThickening.as h₁₂)
     rw [← arrMap_ι_injective ((arrMap_comp _ h₁₂').trans hv), arrMap_comp _ h₁₂',
       arrMap_comp _ h₁₂', e₁, e₂]
+
+/-- **Relative extension from the boundary.** Let `F : D ⥤ E` be a simplicial functor all of whose
+maps of mapping simplicial sets are trivial fibrations. Let `σ j : C[Δ^{n+1}] ⥤ D` be simplicial
+functors that agree on the faces of codimension two, and let `T : C[Δ^{n+2}] ⥤ E` have the faces
+`F ∘ σ j`. Then there is a simplicial functor `H : C[Δ^{n+2}] ⥤ D` with faces `σ j` such that
+`F ∘ H = T`. -/
+theorem exists_extension_of_boundary {D : Type*} [EnrichedCategory SSet.{u} D]
+    {E : Type*} [EnrichedCategory SSet.{u} E] (F : EnrichedFunctor SSet.{u} D E)
+    (hF : ∀ x y, (MorphismProperty.monomorphisms SSet).rlp (F.map x y))
+    (σ : ∀ _ : Fin (n + 3),
+      EnrichedFunctor SSet.{u} (SimplicialThickening (ULift.{u} (Fin (n + 2)))) D)
+    (hσ : ∀ (j k : Fin (n + 3)) (hjk : j < k),
+      (SimplicialThickening.functor
+        (SimplexCategory.δ (k.pred (Fin.ne_zero_of_lt hjk))).toOrderHom.uliftMap).comp SSet (σ j) =
+        (SimplicialThickening.functor
+          (SimplexCategory.δ (j.castPred (Fin.ne_last_of_lt hjk))).toOrderHom.uliftMap).comp SSet
+            (σ k))
+    (T : EnrichedFunctor SSet.{u} (SimplicialThickening (ULift.{u} (Fin (n + 3)))) E)
+    (hT : ∀ j, (SimplicialThickening.functor (SimplexCategory.δ j).toOrderHom.uliftMap).comp SSet T =
+      (σ j).comp SSet F) :
+    ∃ H : EnrichedFunctor SSet.{u} (SimplicialThickening (ULift.{u} (Fin (n + 3)))) D,
+      (∀ j, (SimplicialThickening.functor (SimplexCategory.δ j).toOrderHom.uliftMap).comp SSet H =
+        σ j) ∧ H.comp SSet F = T :=
+  exists_boundary_extension (i := 1) Fin.zero_lt_one hσ (by
+    rw [Fin.lt_def]
+    simp) F hF T hT
 
 end TauCeti.HornThickening
 
