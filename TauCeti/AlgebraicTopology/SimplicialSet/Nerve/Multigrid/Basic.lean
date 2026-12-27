@@ -226,6 +226,13 @@ def cartesianMultinerveDiagonal {E₀ E₁ E₂ : MorphismProperty C} (E : κ �
     ext F
     exact Subtype.ext (congrArg (· ⋙ F.val) (MultiIndex.duplicate_comp_map L θ.unop.toOrderHom))
 
+@[simp]
+lemma cartesianMultinerveDiagonal_app_apply_coe {E₀ E₁ E₂ : MorphismProperty C}
+    (E : κ → MorphismProperty C) [E₀.IsStableUnderComposition] (h₁ : E₁ ≤ E₀) (h₂ : E₂ ≤ E₀)
+    {n : SimplexCategoryᵒᵖ} (F : (cartesianMultinerve C _ (some '' (some '' L))).obj n) :
+    ((cartesianMultinerveDiagonal E L h₁ h₂).app n F).val = MultiIndex.duplicate L _ ⋙ F.val :=
+  (rfl)
+
 end Diagonal
 
 end TauCeti
