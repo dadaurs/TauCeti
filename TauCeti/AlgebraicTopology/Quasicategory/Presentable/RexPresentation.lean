@@ -69,6 +69,10 @@ variable {κ}
 abbrev rexMk (X : QCat.{u}) (hX : IsRexObject.{w, u} κ X) : RexSimplicial.{w, u} κ :=
   objMk (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) X hX
 
+instance (X Y : RexSimplicial.{w, u} κ) : KanComplex (X ⟶[SSet] Y) :=
+  SimplicialNerve.instKanComplexSHomRestricted (fun X ↦ IsRexObject.{w, u} κ (toQCat.obj X))
+    ((preservesCardinalSmallColimits κ).inverseImage toQCat) X Y
+
 variable {X Y Z : QCat.{u}} (hX : IsRexObject.{w, u} κ X) (hY : IsRexObject.{w, u} κ Y)
   (hZ : IsRexObject.{w, u} κ Z)
 
@@ -119,14 +123,14 @@ lemma eHomWhiskerRight_rexHom_rexι (F : X ⟶ Y) (hF : PreservesCardinalSmallCo
 
 end MappingSpaces
 
-/-- **Quasicategories with `κ`-small colimits presented by generators.** Let `κ` be an uncountable
+/-- Auxiliary form of `exists_rexPresentation`. Let `κ` be an uncountable
 cardinal. Let `X j` be objects of `RexCardinal κ` and `a j : X j ⟶ A` maps to a small simplicial set
 that are jointly surjective on vertices. There are an object `B` of `RexCardinal κ` and a map
 `k : A ⟶ B` such that the composites `f j = a j ≫ k` preserve `κ`-small colimits, and such that
 families of functors `A ⟶ Y` whose restrictions along the maps `a j` lie in the mapping spaces of
 `RexCardinal κ` extend along `k`, relative to a given extension over a simplicial subset of the
 parameters. -/
-theorem exists_rexPresentation (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J → QCat.{max w u})
+private theorem exists_rexPresentation_aux (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J → QCat.{max w u})
     (hX : ∀ j, IsRexObject κ (X j)) (A : SSet.{w})
     (a : ∀ j, (X j).obj ⟶ uliftFunctor.{u, w}.obj A)
     (ha : ∀ x : (uliftFunctor.{u, w}.obj A) _⦋0⦌, ∃ j y, (a j).app _ y = x) :
@@ -189,5 +193,39 @@ theorem exists_rexPresentation (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J �
   · rw [← cancel_mono (rexι (hX j) hY), Category.assoc, eHomWhiskerRight_rexHom_rexι,
       reassoc_of% hg, hu j, ← hl₂, Category.assoc]
     exact congrArg (l ≫ ·) (NatTrans.congr_app (pre_map (a j) (uliftFunctor.{u, w}.map k)) Y.obj)
+
+/-- **Quasicategories with `κ`-small colimits presented by generators.** Let `κ` be an uncountable
+cardinal. Let `X j` be objects of `RexCardinal κ` and `a j : X j ⟶ A` maps to a small simplicial set
+that are jointly surjective. There is an object `B` of `RexCardinal κ` with morphisms `f j` from the
+`X j` such that a family `u j` of maps `T ⟶ Hom(X j, Y)` extends to a map `T ⟶ Hom(B, Y)`,
+relative to a given extension over `S ⟶ T`, if the family comes from a map `T × A ⟶ Y`. -/
+theorem exists_rexPresentation (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J → QCat.{max w u})
+    (hX : ∀ j, IsRexObject κ (X j)) (A : SSet.{w})
+    (a : ∀ j, (X j).obj ⟶ uliftFunctor.{u, w}.obj A)
+    (ha : ∀ n (x : (uliftFunctor.{u, w}.obj A).obj n), ∃ j y, (a j).app _ y = x) :
+    ∃ (B : QCat.{max w u}) (hB : IsRexObject κ B) (f : ∀ j, rexMk (X j) (hX j) ⟶ rexMk B hB),
+      ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y) ⦃S T : SSet.{max w u}⦄ (i : S ⟶ T) [Mono i]
+        (u : ∀ j, T ⟶ sHom (rexMk (X j) (hX j)) (rexMk Y hY))
+        (s : uliftFunctor.{u, w}.obj A ⟶ (ihom T).obj Y.obj)
+        (v : S ⟶ sHom (rexMk B hB) (rexMk Y hY)),
+        (∀ j, a j ≫ s = ihomSwapEquiv _ T Y.obj (u j ≫ rexι (hX j) hY)) →
+        (∀ j, i ≫ u j = v ≫ eHomWhiskerRight SSet (f j) _) →
+        ∃ l : T ⟶ sHom (rexMk B hB) (rexMk Y hY),
+          i ≫ l = v ∧ ∀ j, l ≫ eHomWhiskerRight SSet (f j) _ = u j := by
+  obtain ⟨B, hB, k, f, hf, hfk, H⟩ := exists_rexPresentation_aux hκ X hX A a (ha _)
+  refine ⟨B, hB, fun j ↦ rexHom (hX j) hB (f j) (hf j), fun Y hY S T i _ u s v hs huv ↦ ?_⟩
+  obtain ⟨u', rfl⟩ := (ihomSwapEquiv _ T Y.obj).surjective s
+  have hu j : u j ≫ rexι (hX j) hY = u' ≫ (pre (a j)).app Y.obj :=
+    (ihomSwapEquiv _ T Y.obj).injective ((hs j).symm.trans (ihomSwapEquiv_comp_pre_app _ _).symm)
+  have hepi {Z : SSet.{max w u}} (g h : uliftFunctor.{u, w}.obj A ⟶ Z)
+      (hgh : ∀ j, a j ≫ g = a j ≫ h) : g = h := by
+    ext n x
+    obtain ⟨j, y, rfl⟩ := ha n x
+    exact ConcreteCategory.congr_hom (NatTrans.congr_app (hgh j) n) y
+  refine H hY i u u' v hu ((ihomSwapEquiv _ S Y.obj).injective (hepi _ _ fun j ↦ ?_))
+  rw [← ihomSwapEquiv_comp_pre_app, ← ihomSwapEquiv_comp_pre_app, Category.assoc, ← hu j,
+    reassoc_of% huv j, eHomWhiskerRight_rexHom_rexι, Category.assoc, Category.assoc, hfk j]
+  exact congrArg (fun g ↦ ihomSwapEquiv _ _ _ (v ≫ rexι hB hY ≫ g))
+    (NatTrans.congr_app (pre_map (a j) k) Y.obj)
 
 end SSet
