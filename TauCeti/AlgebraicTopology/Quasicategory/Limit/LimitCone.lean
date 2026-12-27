@@ -25,7 +25,7 @@ universe u
 
 namespace SSet
 
-variable {C D J K : SSet.{u}}
+variable {C D J J' K : SSet.{u}}
 
 /-- A diagram `Δ[0] ⋆ J ⟶ C` is a *limit cone* if it is a limit cone over its restriction to
 `J`. -/
@@ -53,6 +53,22 @@ theorem isLimitCone_iff_of_isEquivalence [Quasicategory C]
   obtain ⟨H, h₀, h₁⟩ := exists_isom_factorization_of_isEquivalence e he
   rw [h₀, h₁, isLimitCone_comp_iff_of_rlp _ (isom.rlp_evalAt 0),
     isLimitCone_comp_iff_of_rlp _ (isom.rlp_evalAt 1)]
+
+/-- Equivalent cones in a quasicategory `K` are sent to limit cones by the same maps out of `K`. -/
+theorem isLimitCone_comp_iff_of_isEquivalence [Quasicategory K] [Quasicategory C]
+    {G G' : join Δ[0] J ⟶ K} (e : Edge ((ihomObj₀Equiv _ K).symm G) ((ihomObj₀Equiv _ K).symm G'))
+    (he : e.IsEquivalence) (f : K ⟶ C) : IsLimitCone (G ≫ f) ↔ IsLimitCone (G' ≫ f) := by
+  simpa only [ihomObj₀Equiv_ihom_map_app, Equiv.apply_symm_apply] using
+    isLimitCone_iff_of_isEquivalence (e.map ((ihom (join Δ[0] J)).map f)) (he.map _)
+
+/-- Limit cones are invariant under isomorphisms of shapes. -/
+lemma isLimitCone_map_comp_iff (i : J' ≅ J) (G : join Δ[0] J ⟶ C) :
+    IsLimitCone (join.map (𝟙 _) i.hom ≫ G) ↔ IsLimitCone G := by
+  unfold IsLimitCone
+  rw [← slice.isLimit_map_iff_of_isIso (q := join.inr Δ[0] J' ≫ join.map (𝟙 _) i.hom ≫ G)
+    i.hom (𝟙 C) (by simp) (slice.objEquiv.symm ⟨G, rfl⟩)]
+  refine slice.isLimit_iff_of_val_eq ?_
+  rw [slice.objEquiv_map_app_coe, Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.comp_id]
 
 /-- A map `f : K ⟶ C` preserves the cones in `W` exactly when its composites with the diagrams
 `Δ[0] ⋆ J ⟶ K` given by the cones in `W` are limit cones. -/

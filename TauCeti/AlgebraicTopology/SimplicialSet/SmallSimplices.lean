@@ -27,6 +27,7 @@ small fibres to a small simplicial set.
 * `SSet.small_sigma_stdSimplex`, `SSet.small_sigma_uliftFunctor`, `SSet.small_sigma_of_mono`,
   `SSet.small_sigma_subcomplex`, `SSet.small_sigma_tensorObj`, `SSet.small_sigma_of_iso`,
   `SSet.small_sigma_coproduct`.
+* `SSet.small_hom`: the maps between two small simplicial sets form a small set.
 * `SSet.HasSmallFibers p`: the map `p` has `w`-small sets of simplices over each simplex of its
   target.
 -/
@@ -44,6 +45,15 @@ dimension. -/
 lemma small_obj_of_small_sigma (X : SSet.{u}) [Small.{w} (Σ n : ℕ, X _⦋n⦌)] (n : ℕ) :
     Small.{w} (X _⦋n⦌) :=
   small_of_injective (f := Sigma.mk (β := fun m : ℕ ↦ X _⦋m⦌) n) sigma_mk_injective
+
+/-- The maps from a small simplicial set to a small simplicial set form a small set. -/
+lemma small_hom (X Y : SSet.{u}) [Small.{w} (Σ n : ℕ, X _⦋n⦌)] [Small.{w} (Σ n : ℕ, Y _⦋n⦌)] :
+    Small.{w} (X ⟶ Y) :=
+  small_of_injective (β := (Σ n : ℕ, X _⦋n⦌) → Σ n : ℕ, Y _⦋n⦌)
+    (f := fun f x ↦ ⟨x.1, f.app _ x.2⟩) fun f g h ↦ by
+      ext ⟨n⟩ x
+      induction n using SimplexCategory.rec with | _ n
+      exact eq_of_heq (Sigma.mk.inj_iff.1 (congrFun h ⟨n, x⟩)).2
 
 lemma small_sigma_stdSimplex (m : ℕ) : Small.{w} (Σ n : ℕ, (Δ[m] : SSet.{u}) _⦋n⦌) := by
   have (n : ℕ) : Small.{w} ((Δ[m] : SSet.{u}) _⦋n⦌) :=
