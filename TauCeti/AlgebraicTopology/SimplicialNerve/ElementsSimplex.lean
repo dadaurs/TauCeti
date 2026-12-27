@@ -163,6 +163,11 @@ lemma elementsπ_app_elementsVertex (m : Collage.conePt M ⟶ Collage.incl M X) 
     M.elementsπ.app _ (elementsVertex m) = (vertexEquiv C).symm X := by
   rw [elementsVertex, ← SSet.yonedaEquiv_comp, elementsSimplex_π, Equiv.apply_symm_apply]
 
+lemma homEquiv_elementsVertex (m : Collage.conePt M ⟶ Collage.incl M X) :
+    (coslice.homEquiv (SSet.yonedaEquiv.symm (elementsVertex m) ≫ M.elementsι)).val =
+      (join.coneIso 0).hom ≫ SSet.yonedaEquiv.symm (edgeMk m).edge := by
+  rw [elementsVertex, Equiv.symm_apply_apply, homEquiv_elementsSimplex]
+
 /-- The action of a morphism of copresheaves on elements, seen as morphisms from the cone point. -/
 noncomputable def Hom.mapHomCone (φ : Hom M N) (m : Collage.conePt M ⟶ Collage.incl M X) :
     Collage.conePt N ⟶ Collage.incl N X :=
