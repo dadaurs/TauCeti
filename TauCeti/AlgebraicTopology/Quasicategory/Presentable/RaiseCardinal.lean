@@ -1,0 +1,140 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+
+public import TauCeti.AlgebraicTopology.Quasicategory.Presentable
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SmallColimit
+import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.SmallModel
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.Apex
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.SliceLifting
+import TauCeti.AlgebraicTopology.Quasicategory.Localization.ColimitReflection
+import TauCeti.AlgebraicTopology.Quasicategory.SmallClosure
+import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
+import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
+import TauCeti.AlgebraicTopology.SimplicialSet.Shrink
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallFactorization
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
+
+/-!
+# Raising the accessibility cardinal
+
+A `κ`-accessible quasicategory with small colimits is `μ`-accessible for every regular cardinal
+`μ ≥ κ` (`SSet.IsCardinalAccessible.of_le`). In particular a presentable quasicategory is accessible
+at arbitrarily large regular cardinals.
+
+Let `S` be a small set of `κ`-compact objects which generates `C` under `κ`-filtered colimits, and
+let `T` be a small set containing `S` which is closed under `μ`-small colimits
+(`SSet.exists_small_closed_under_cardinalSmallColimits`). The members of `T` are `μ`-compact, since
+`μ`-small colimits of `μ`-compact objects are `μ`-compact. Let `L` be a small model of the full
+subcategory on `T`. Every object of `C` is the colimit of a small diagram `A ⟶ L ⟶ C`. We attach to
+`A`, by a small object argument over `L`, cones on all `μ`-small diagrams, over the colimit cocones
+in `L`. This gives a `μ`-filtered simplicial set over `L`
+(`SSet.exists_isCardinalFiltered_isColimit`). It has the same colimit in `C`, because the
+restriction of cones along `Y ⟶ Y ⋆ Δ[0]` over a colimit cocone has all lifts against restrictions of
+cones.
+
+## References
+
+* J. Lurie, *Higher Topos Theory*, Propositions 5.4.2.11 and 5.5.1.1.
+-/
+
+public section
+
+open CategoryTheory Limits Opposite Simplicial
+
+universe w u
+
+namespace SSet
+
+/-- **Replacing a small diagram by a `μ`-filtered one.** Let `j : L ⟶ C` be a map from a small
+simplicial set to a quasicategory, such that every diagram in `L` with fewer than `μ` nondegenerate
+simplices has a cocone which `j` sends to a colimit cocone. Then every vertex of `C` which is the
+colimit of a small diagram in `L` is also the colimit of a small `μ`-filtered diagram in `L`. -/
+theorem exists_isCardinalFiltered_isColimit {C : SSet.{max w u}} [C.Quasicategory] {L : SSet.{w}}
+    {j : uliftFunctor.{u}.obj L ⟶ C} {μ : Cardinal.{w}}
+    (hcolim : ∀ ⦃Y : SSet.{max w u}⦄, HasCardinalLT Y.N μ → ∀ g : Y ⟶ uliftFunctor.{u}.obj L,
+      ∃ b : join Y Δ[0] ⟶ uliftFunctor.{u}.obj L, join.inl Y Δ[0] ≫ b = g ∧
+        coslice.IsColimit (join.inl Y Δ[0] ≫ b ≫ j) (coslice.objEquiv.symm ⟨b ≫ j, rfl⟩))
+    {A : SSet.{w}} (f : A ⟶ L) {c : (coslice (uliftFunctor.{u}.map f ≫ j)) _⦋0⦌}
+    (hc : coslice.IsColimit _ c) :
+    ∃ (E : SSet.{w}) (p : E ⟶ L) (d : (coslice (uliftFunctor.{u}.map p ≫ j)) _⦋0⦌),
+      (uliftFunctor.{u}.obj E).IsCardinalFiltered μ ∧ coslice.IsColimit _ d ∧
+        (coslice.π _).app _ d = (coslice.π _).app _ c := by
+  obtain ⟨ι, Y, hY⟩ := exists_small_family_of_hasCardinalLT.{w, u} μ
+  have (a : ι) : Small.{w} (Σ n : ℕ, (uliftFunctor.{u}.obj (Y a)) _⦋n⦌) := by
+    change Small.{w} (Σ n : ℕ, ULift.{u} ((Y a) _⦋n⦌))
+    infer_instance
+  have (n : ℕ) : Small.{w} ((Δ[0] : SSet.{max w u}) _⦋n⦌) :=
+    small_of_injective stdSimplex.objEquiv.injective
+  -- Cones are attached over the cocones which `j` sends to colimit cocones.
+  obtain ⟨E, k, p, hkp, hp, hk⟩ := exists_small_factorization.{w, u}
+    (fun a ↦ join.inl (uliftFunctor.{u}.obj (Y a)) Δ[0])
+    (fun a b ↦ coslice.IsColimit (join.inl (uliftFunctor.{u}.obj (Y a)) Δ[0] ≫ b ≫ j)
+      (coslice.objEquiv.symm ⟨b ≫ j, rfl⟩)) f
+  have hE : (uliftFunctor.{u}.obj E).IsCardinalFiltered μ := ⟨fun Z hZ g ↦ by
+    obtain ⟨a, ⟨e⟩⟩ := hY Z hZ
+    obtain ⟨b, hb, hb'⟩ := hcolim ((hasCardinalLT_N_iff_of_iso e).2 hZ)
+      (e.hom ≫ g ≫ uliftFunctor.{u}.map p)
+    let sq : CommSq (e.hom ≫ g) (join.inl (uliftFunctor.{u}.obj (Y a)) Δ[0])
+        (uliftFunctor.{u}.map p) b := ⟨by rw [Category.assoc]; exact hb.symm⟩
+    have : sq.HasLift := hp a b hb' (e.hom ≫ g) sq
+    exact ⟨join.map e.inv (𝟙 _) ≫ sq.lift, by
+      rw [join.inl_map_assoc, sq.fac_left, e.inv_hom_id_assoc]⟩⟩
+  have aux (q) (hq : uliftFunctor.{u}.map k ≫ uliftFunctor.{u}.map p ≫ j = q)
+      (c : (coslice q) _⦋0⦌) (hc : coslice.IsColimit q c) :
+      ∃ d, coslice.IsColimit (uliftFunctor.{u}.map p ≫ j) d ∧
+        (coslice.π _).app _ d = (coslice.π _).app _ c := by
+    subst hq
+    refine exists_isColimit_π_app_eq_of_hasLift _ _ (fun m τ s t sq ht ↦ ?_) hc
+    refine hk j _ (slice.π _) (fun a b hb s t sq ht ↦ ?_) s t sq ht
+    exact slice.hasLift_inl_of_isColimit _ (b ≫ j) hb sq ht
+  obtain ⟨d, hd, hd'⟩ := aux _ (by rw [← hkp, Functor.map_comp, Category.assoc]) c hc
+  exact ⟨E, p, d, hE, hd, hd'⟩
+
+/-- **Raising the accessibility cardinal.** A `κ`-accessible quasicategory with small colimits is
+`μ`-accessible for every regular cardinal `μ ≥ κ`. -/
+theorem IsCardinalAccessible.of_le (C : SSet.{max w u}) [C.Quasicategory] {κ μ : Cardinal.{w}}
+    [IsCardinalAccessible C κ] [HasColimitsOfSize.{w, u} C] (h : κ ≤ μ) (hμ : μ.IsRegular) :
+    IsCardinalAccessible C μ := by
+  have : Fact μ.IsRegular := ⟨hμ⟩
+  have := IsCardinalAccessible.isLocallySmall (C := C) (κ := κ)
+  have := IsCardinalAccessible.hasCardinalFilteredColimits (C := C) (κ := κ)
+  have := HasCardinalFilteredColimits.of_le C h
+  obtain ⟨S, _, hS, hg⟩ := IsCardinalAccessible.exists_generators (C := C) (κ := κ)
+  obtain ⟨T, _, hST, hT, hT'⟩ :=
+    exists_small_closed_under_cardinalSmallColimits.{w, u} hμ S
+  have hTc : T ⊆ {x | IsCardinalCompact x μ} := hT' _
+    (fun x hx ↦ have := hS x hx; .of_le x h) fun Y hY p c hp hc ↦ .of_isColimit hY hp hc
+  refine ⟨hμ, inferInstance, inferInstance, T, inferInstance, fun x hx ↦ hTc hx, ?_⟩
+  have := isLocallySmall_fullEnhancedSubcategory.{w} C (· ∈ T)
+  have := essentiallySmall_homotopyCategory_fullEnhancedSubcategory.{w} T
+  obtain ⟨L, _, j, -, hj, hcolim, hL, -⟩ :=
+    exists_small_model_fullEnhancedSubcategory.{w, u} (· ∈ T)
+  refine (generatesUnderCardinalFilteredColimits_iff T μ).2 fun x ↦ ?_
+  obtain ⟨K, _, _, p, hp, c, hc, ⟨i⟩⟩ := (generatesUnderCardinalFilteredColimits_iff S κ).1 hg x
+  obtain ⟨A, ⟨e⟩⟩ := exists_iso_uliftFunctor_obj.{w, u} K
+  obtain ⟨f, hf⟩ := hL (e.hom ≫ p) fun k ↦ hST (hp _)
+  have he : e.hom ≫ p ≫ 𝟙 C = e.hom ≫ p := by simp
+  obtain ⟨c', hc', hcc'⟩ := (hf ((coslice.π p).app _ c)).2
+    ⟨(coslice.map e.hom (𝟙 C) he).app _ c, (coslice.isColimit_map_iff_of_isIso _ _ _ _).2 hc, by
+      rw [← NatTrans.comp_app_apply, coslice.map_π, Category.comp_id]⟩
+  obtain ⟨E, q, d, hE, hd, hd'⟩ := exists_isCardinalFiltered_isColimit
+    (fun Y hY g ↦ hcolim g (hT hY _ fun y ↦ hj _)) f hc'
+  refine ⟨uliftFunctor.{u}.obj E, ?_, hE, _, fun k ↦ hj _, d, hd, ⟨?_⟩⟩
+  · change Small.{w} (Σ n : ℕ, ULift.{u} (E _⦋n⦌))
+    infer_instance
+  · exact i ≪≫ eqToIso (congrArg HomotopyCategory.mk (hd'.trans hcc').symm)
+
+/-- A presentable quasicategory is accessible at arbitrarily large regular cardinals. More
+precisely, it is accessible at every regular cardinal above a suitable one. -/
+theorem IsPresentable.exists_forall_isCardinalAccessible (C : SSet.{max w u}) [C.Quasicategory]
+    [IsPresentable.{w, u} C] : ∃ κ : Cardinal.{w}, κ.IsRegular ∧
+      ∀ μ : Cardinal.{w}, κ ≤ μ → μ.IsRegular → IsCardinalAccessible C μ := by
+  obtain ⟨κ, _⟩ := IsAccessible.exists_cardinal.{w} (C := C)
+  exact ⟨κ, IsCardinalAccessible.isRegular C, fun _ h hμ ↦ .of_le C h hμ⟩
+
+end SSet
