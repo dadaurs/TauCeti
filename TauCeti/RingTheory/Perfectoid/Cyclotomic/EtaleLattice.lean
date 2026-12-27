@@ -49,7 +49,8 @@ def etaleComparisonLattice :
   (standardLattice (WittVector p S) A B M.carrier).map
     ((etaleComparisonBaseChange f hf v hv hε M B hB hc).toLinearMap.restrictScalars A)
 
-instance : (etaleComparisonLattice f hf v hv hε M A B hB hc).IsFullLattice B := by
+instance isFullLattice_etaleComparisonLattice :
+    (etaleComparisonLattice f hf v hv hε M A B hB hc).IsFullLattice B := by
   unfold etaleComparisonLattice
   infer_instance
 
@@ -62,7 +63,8 @@ def etaleComparisonLatticeEquiv :
     (D := M.carrier)).equiv.trans
     (Submodule.equivMapOfInjective (e.toLinearMap.restrictScalars A) e.injective _)
 
-instance : Module.Free A (etaleComparisonLattice f hf v hv hε M A B hB hc) :=
+instance free_etaleComparisonLattice :
+    Module.Free A (etaleComparisonLattice f hf v hv hε M A B hB hc) :=
   Module.Free.of_equiv (etaleComparisonLatticeEquiv f hf v hv hε M A B hB hc)
 
 end TauCeti.Perfectoid
