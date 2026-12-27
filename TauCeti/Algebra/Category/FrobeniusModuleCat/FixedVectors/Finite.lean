@@ -95,4 +95,41 @@ theorem isIso_fixedVectorsComparison_of_finite
   rw [← ht]
   exact ConcreteCategory.congr_hom hz' t
 
+/-- Maps out of a finite Frobenius module are uniquely determined by their action on
+fixed vectors, and every linear map on the fixed vectors extends. -/
+theorem fixedVectors_map_bijective_of_finite
+    [PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} φ)] (N : FrobeniusModuleCat φ) :
+    Bijective fun g : M ⟶ N ↦ (fixedVectors c hc).map g := by
+  have := M.isIso_fixedVectorsComparison_of_finite h𝔪 hf hφ hc hinj hfix
+  constructor
+  · intro a b hab
+    change (fixedVectors c hc).map a = (fixedVectors c hc).map b at hab
+    apply hom_ext
+    rw [← cancel_epi (M.fixedVectorsComparison c hc),
+      ← fixedVectorsComparison_naturality, ← fixedVectorsComparison_naturality, hab]
+  intro g
+  let l := inv (M.fixedVectorsComparison c hc) ≫
+    (ModuleCat.extendScalars c).map g ≫ N.fixedVectorsComparison c hc
+  have hl (m : (fixedVectors c hc).obj M) :
+      l (M.fixedVectorsι c hc m) = N.fixedVectorsι c hc (g m) := by
+    have h : M.fixedVectorsComparison c hc ≫ l =
+        (ModuleCat.extendScalars c).map g ≫ N.fixedVectorsComparison c hc := by simp [l]
+    rw [← M.fixedVectorsComparison_oneTmul c hc m,
+      ← N.fixedVectorsComparison_oneTmul c hc (g m), ← ModuleCat.ExtendScalars.map_oneTmul]
+    exact ConcreteCategory.congr_hom h _
+  have hF : l.hom ∘ₛₗ M.frobenius = N.frobenius ∘ₛₗ l.hom := by
+    have h : (l.hom ∘ₛₗ M.frobenius) ∘ₛₗ (M.fixedVectorsComparison c hc).hom =
+        (N.frobenius ∘ₛₗ l.hom) ∘ₛₗ (M.fixedVectorsComparison c hc).hom := by
+      refine LinearMap.ext_on_range (ModuleCat.ExtendScalars.span_range_oneTmul c _) fun m ↦ ?_
+      simp only [LinearMap.comp_apply, fixedVectorsComparison_oneTmul, frobenius_fixedVectorsι]
+      rw [hl, frobenius_fixedVectorsι]
+    exact LinearMap.ext fun x ↦ by
+      obtain ⟨t, rfl⟩ := (ConcreteCategory.bijective_of_isIso (M.fixedVectorsComparison c hc)).2 x
+      exact LinearMap.congr_fun h t
+  refine ⟨homMkOfFrobenius l (LinearMap.congr_fun hF), ?_⟩
+  ext m
+  apply N.fixedVectorsι_injective c hc
+  rw [fixedVectorsι_map, homMkOfFrobenius_hom_f]
+  exact hl m
+
 end TauCeti.FrobeniusModuleCat
