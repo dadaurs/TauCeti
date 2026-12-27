@@ -13,9 +13,9 @@ import TauCeti.CategoryTheory.SmallObject.LocallyPresentable
 # Functorial replacements of simplicial sets with marked maps
 
 Let `f z` be a small family of morphisms between `κ`-small objects of the category
-`SSet.ShapeMarked T'` of simplicial sets with marked maps, where the shapes and the objects are small
-with respect to a smaller universe. The small object argument gives functorial factorizations and
-functorial replacements on the category `SSet.ShapeMarked T` for the smaller universe. These
+`SSet.ShapeMarked T'` of simplicial sets with marked maps, where the shapes and the objects are
+small with respect to a smaller universe. The small object argument gives functorial factorizations
+and functorial replacements on the category `SSet.ShapeMarked T` for the smaller universe. These
 functors preserve `κ`-filtered colimits.
 
 ## Main results
