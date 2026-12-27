@@ -9,9 +9,12 @@ public import Mathlib.CategoryTheory.Category.ULift
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.ConePreservation
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Nerve.Cone
-public import TauCeti.AlgebraicTopology.Quasicategory.Stable
+public import TauCeti.AlgebraicTopology.Quasicategory.HasLimits
+public import TauCeti.AlgebraicTopology.Quasicategory.Stable.SpectrumObjects
 public import TauCeti.Condensed.Light.Hypercover
+import TauCeti.AlgebraicTopology.Quasicategory.RightKanExtension.Small
 import TauCeti.AlgebraicTopology.Quasicategory.Stable.ConePreservation
+import TauCeti.AlgebraicTopology.Quasicategory.Stable.SpectrumSheaves
 
 /-!
 # Hypersheaves on light profinite sets with values in a quasicategory
@@ -45,6 +48,7 @@ obtains light condensed anima, and for that of spectra light condensed spectra.
 * `LightProfinite.condensedObjects.isLimit_cechNerve`: descent for surjections.
 * `LightProfinite.condensedObjects.exists_isLimit`: `Cond(C)` has the limits that `C` has.
 * `LightProfinite.condensedObjects.isStable`: `Cond(C)` is stable if `C` is stable.
+* `LightProfinite.condensedObjects.exists_iso_spectrumObjects`: `Sp(Cond(C)) ≅ Cond(Sp(C))`.
 
 ## References
 
@@ -76,6 +80,12 @@ abbrev Shape (J : Type) [SmallCategory J] : Type (u + 1) :=
 /-- The projection from the universe lift of a small category to this category. -/
 abbrev shapeDown (J : Type) [SmallCategory J] : Shape.{u} J ⥤ J :=
   (ULiftHomULiftCategory.equiv.{u, u + 1} J).inverse
+
+instance (J : Type) [SmallCategory J] : Small.{0} (Σ n : ℕ, (nerve (Shape.{u} J)) _⦋n⦌) := by
+  have (n : ℕ) : Small.{0} ((nerve (Shape.{u} J)) _⦋n⦌) :=
+    small_of_injective (β := ComposableArrows J n) (f := fun s ↦ s ⋙ shapeDown J)
+      fun s t h ↦ congrArg (· ⋙ (ULiftHomULiftCategory.equiv.{u, u + 1} J).functor) h
+  infer_instance
 
 /-- The cones given by finite disjoint unions of light profinite sets: regarded as a cone in the
 opposite category, a finite disjoint union is a product. -/
@@ -146,6 +156,23 @@ theorem exists_isLimit [Quasicategory C] (hC : ∀ q : J ⟶ C, ∃ c, slice.IsL
 /-- **Light condensed objects of a stable quasicategory form a stable quasicategory.** -/
 instance isStable [Quasicategory C] [C.IsStable] : (condensedObjects C : SSet).IsStable :=
   conePreserving.isStable
+
+/-- **Light condensed objects of spectrum objects.** Let `C` be a quasicategory with a zero object
+and limits of small diagrams. Then the spectrum objects of the quasicategory of light condensed
+objects of `C` are the light condensed objects of `Sp(C)`: there is an isomorphism
+`Sp(Cond(C)) ≅ Cond(Sp(C))` over the quasicategory of functors to diagrams on the staircase. -/
+theorem exists_iso_spectrumObjects [Quasicategory C] [HasLimitsOfSize.{0, u + 1} C]
+    (h₀ : C.HasZeroVertex) :
+    ∃ e : (spectrumObjects (condensedObjects C : SSet) : SSet) ≅
+        (condensedObjects (spectrumObjects C : SSet) : SSet),
+      e.hom ≫ (condensedObjects _).ι ≫ (ihom _).map (spectrumObjects C).ι =
+        (spectrumObjects _).ι ≫ (ihom _).map (condensedObjects C).ι ≫
+          (ihomCompIhomIso _ staircase).hom.app C :=
+  spectrumObjects.exists_iso_conePreserving h₀
+    (fun q ↦ HasLimitsOfSize.exists_isLimit_of_small.{0, u + 1} q) fun J q h p ↦ by
+      obtain ⟨_, ⟨c, hc⟩ | ⟨X, hX⟩⟩ := h
+      · exact HasLimitsOfSize.exists_isLimit_of_small.{0, u + 1} p
+      · exact HasLimitsOfSize.exists_isLimit_of_small.{0, u + 1} p
 
 end condensedObjects
 
