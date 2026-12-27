@@ -36,6 +36,9 @@ uniformization theorem provides such a `κ`.
 * `CategoryTheory.Functor.isLeftAdjoint_iff_preservesColimits`: a functor from a locally
   presentable category to a locally small one is a left adjoint if and only if it preserves
   small colimits.
+* `CategoryTheory.Adjunction.isCardinalAccessible_of_isDetecting`: if `F ⊣ G` and `F` sends the
+  objects of a detecting class of `κ`-presentable objects to `κ`-presentable objects, then `G`
+  preserves `κ`-filtered colimits.
 * `CategoryTheory.Adjunction.isCardinalAccessible_of_preservesCardinalPresentable`: if `F ⊣ G`,
   the source of `F` is `κ`-accessible and `F` preserves `κ`-presentable objects, then `G` is
   `κ`-accessible.
@@ -86,21 +89,24 @@ namespace Adjunction
 
 variable {F : C ⥤ D} {G : D ⥤ C}
 
-/-- If `F ⊣ G`, the category `C` is `κ`-accessible and `F` preserves `κ`-presentable objects,
-then `G` preserves `κ`-filtered colimits. -/
-lemma isCardinalAccessible_of_preservesCardinalPresentable (adj : F ⊣ G) (κ : Cardinal.{w})
-    [Fact κ.IsRegular] [IsCardinalAccessibleCategory C κ] [F.PreservesCardinalPresentable κ] :
+/-- Let `F ⊣ G` be an adjunction and `Q` a detecting class of `κ`-presentable objects of the source
+of `F`. If `F` sends the objects of `Q` to `κ`-presentable objects, then `G` preserves the
+`κ`-filtered colimits, if the source of `F` has them. -/
+lemma isCardinalAccessible_of_isDetecting (adj : F ⊣ G) (κ : Cardinal.{w}) [Fact κ.IsRegular]
+    [HasCardinalFilteredColimits.{w} C κ] {Q : ObjectProperty C} (hd : Q.IsDetecting)
+    (hQ : Q ≤ isCardinalPresentable C κ) (hF : ∀ X, Q X → IsCardinalPresentable (F.obj X) κ) :
     G.IsCardinalAccessible κ where
   preservesColimitOfShape J _ _ := ⟨fun {K} ↦ ⟨fun {c} hc ↦ by
     have := HasCardinalFilteredColimits.hasColimitsOfShape C κ J
     have := isFiltered_of_isCardinalFiltered J κ
     let hK := colimit.isColimit (K ⋙ G)
     suffices IsIso (hK.desc (G.mapCocone c)) from ⟨IsColimit.ofPointIso hK⟩
-    -- The comparison morphism is tested against the `κ`-presentable objects `X` of `C`: a
+    -- The comparison morphism is tested against the objects `X` of `Q`: a
     -- morphism `X ⟶ G.obj c.pt` is the transpose of one `F.obj X ⟶ c.pt`, which factors
     -- essentially uniquely through the colimit cocone since `F.obj X` is `κ`-presentable.
-    refine (isCardinalFilteredGenerator_isCardinalPresentable C κ).isStrongGenerator.isDetecting
-      _ fun X (hX : IsCardinalPresentable X κ) h ↦ ?_
+    refine hd _ fun X hX h ↦ ?_
+    have : IsCardinalPresentable X κ := hQ X hX
+    have := hF X hX
     obtain ⟨j, u, hu⟩ := IsCardinalPresentable.exists_hom_of_isColimit κ hc
       ((adj.homEquiv _ _).symm h)
     refine ⟨adj.homEquiv _ _ u ≫ colimit.ι (K ⋙ G) j, ?_, fun g hg ↦ ?_⟩
@@ -115,6 +121,15 @@ lemma isCardinalAccessible_of_preservesCardinalPresentable (adj : F ⊣ G) (κ :
       have key : v ≫ G.map (K.map a) = adj.homEquiv _ _ u ≫ G.map (K.map b) := by
         simpa [adj.homEquiv_naturality_right] using congrArg (adj.homEquiv _ _) hab
       simp [← colimit.w (K ⋙ G) a, ← colimit.w (K ⋙ G) b, reassoc_of% key]⟩⟩
+
+/-- If `F ⊣ G`, the category `C` is `κ`-accessible and `F` preserves `κ`-presentable objects,
+then `G` preserves `κ`-filtered colimits. -/
+lemma isCardinalAccessible_of_preservesCardinalPresentable (adj : F ⊣ G) (κ : Cardinal.{w})
+    [Fact κ.IsRegular] [IsCardinalAccessibleCategory C κ] [F.PreservesCardinalPresentable κ] :
+    G.IsCardinalAccessible κ :=
+  adj.isCardinalAccessible_of_isDetecting κ
+    (isCardinalFilteredGenerator_isCardinalPresentable C κ).isStrongGenerator.isDetecting le_rfl
+    fun X (_ : IsCardinalPresentable X κ) ↦ inferInstance
 
 end Adjunction
 

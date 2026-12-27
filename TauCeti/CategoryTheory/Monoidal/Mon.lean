@@ -239,6 +239,22 @@ theorem mul_assoc_of_tensorHom_comp_eq {G Q : C} [MonObj G] (p : G ⟶ Q) [Epi (
       ← whiskerLeft_comp_tensorHom_assoc, hm]
   rw [hl, hr, MonObj.mul_assoc_assoc]
 
+/-- The quotient of a monoid object `G` along an epimorphism `p : G ⟶ Q`, for a multiplication `m`
+on `Q` that is compatible with the multiplication of `G`. -/
+abbrev ofEpi {G Q : C} [MonObj G] (p : G ⟶ Q) [Epi p] [Epi ((p ⊗ₘ p) ⊗ₘ p)] (m : Q ⊗ Q ⟶ Q)
+    (hm : (p ⊗ₘ p) ≫ m = μ[G] ≫ p) : MonObj Q where
+  one := η[G] ≫ p
+  mul := m
+  one_mul := by
+    have : Epi (𝟙_ C ◁ p) := by rw [id_whiskerLeft]; infer_instance
+    rw [← cancel_epi (𝟙_ C ◁ p), leftUnitor_naturality, comp_whiskerRight, Category.assoc,
+      whisker_exchange_assoc, ← tensorHom_def'_assoc, hm, one_mul_assoc]
+  mul_one := by
+    have : Epi (p ▷ 𝟙_ C) := by rw [whiskerRight_id]; infer_instance
+    rw [← cancel_epi (p ▷ 𝟙_ C), rightUnitor_naturality, MonoidalCategory.whiskerLeft_comp,
+      Category.assoc, ← whisker_exchange_assoc, ← tensorHom_def_assoc, hm, mul_one_assoc]
+  mul_assoc := mul_assoc_of_tensorHom_comp_eq p hm
+
 end TensorHom
 
 section Endomorphism

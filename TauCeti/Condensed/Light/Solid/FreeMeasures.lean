@@ -470,7 +470,8 @@ theorem lightMeasuresUnit_comp_bijective (hR : Function.Surjective (Int.cast : �
   rw [adj.homEquiv_unit, adj.homEquiv_unit, Functor.map_comp, Functor.map_comp]
   change adj.unit.app _ ≫ (lightSolidificationFreeIso S hR).hom.hom ≫ G =
     adj.unit.app _ ≫ (lightSolidificationFreeIso S hR).hom.hom ≫ G'
-  rw [unit_comp_lightSolidificationFreeIso_hom_assoc, unit_comp_lightSolidificationFreeIso_hom_assoc]
+  rw [unit_comp_lightSolidificationFreeIso_hom_assoc,
+    unit_comp_lightSolidificationFreeIso_hom_assoc]
   exact h
 
 /-- The measures on an infinite light profinite set are isomorphic to `∏_ℕ R`. -/
