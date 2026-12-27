@@ -73,6 +73,9 @@ def completedCoeff (m : M) :
     I.extendedIdealCompletion (AddMonoidAlgebra R M) →ₗ[R] R :=
   (adicCoord I (fun _ : M ↦ R) m).comp (completedCoefficientEquiv I).toLinearMap
 
+theorem completedCoeff_apply (m : M) (x : I.extendedIdealCompletion (AddMonoidAlgebra R M)) :
+    completedCoeff I m x = adicCoord I (fun _ : M ↦ R) m (completedCoefficientEquiv I x) := (rfl)
+
 theorem completedCoeff_of (m : M) (a : AddMonoidAlgebra R M) :
     completedCoeff I m (I.extendedIdealToCompletionₐ _ a) = a.coeff m := by
   simp only [completedCoeff, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
