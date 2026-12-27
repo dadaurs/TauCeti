@@ -148,7 +148,7 @@ theorem exists_isInitialVertex_comma_of_isColimit [Quasicategory C] (P : C _⦋0
 /-- **Enlarging a diagram without changing its colimit.** If `k : A ⟶ E` lifts, over `p : E ⟶ C`,
 against the restrictions of cones `C_{/τ} ⟶ C_{/∂τ}` for all simplices `τ` of `C`, then `p` has a
 colimit cocone with the same vertex as any given colimit cocone of `k ≫ p`. -/
-theorem exists_isColimit_π_app_eq_of_hasLift [Quasicategory C] (k : A ⟶ E) (p : E ⟶ C)
+theorem exists_isColimit_π_app_eq_of_hasLift (k : A ⟶ E) (p : E ⟶ C)
     (h : ∀ (m : ℕ) (τ : Δ[m] ⟶ C) (s : A ⟶ slice τ) (t : E ⟶ slice (∂Δ[m].ι ≫ τ))
       (sq : CommSq s k (slice.map ∂Δ[m].ι (𝟙 C) (by simp)) t), t ≫ slice.π _ = p → sq.HasLift)
     {c : (coslice (k ≫ p)) _⦋0⦌} (hc : coslice.IsColimit (k ≫ p) c) :

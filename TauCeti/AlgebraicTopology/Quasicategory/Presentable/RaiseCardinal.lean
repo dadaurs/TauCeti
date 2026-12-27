@@ -51,10 +51,10 @@ universe w u
 namespace SSet
 
 /-- **Replacing a small diagram by a `μ`-filtered one.** Let `j : L ⟶ C` be a map from a small
-simplicial set to a quasicategory, such that every diagram in `L` with fewer than `μ` nondegenerate
+simplicial set to a simplicial set, such that every diagram in `L` with fewer than `μ` nondegenerate
 simplices has a cocone which `j` sends to a colimit cocone. Then every vertex of `C` which is the
 colimit of a small diagram in `L` is also the colimit of a small `μ`-filtered diagram in `L`. -/
-theorem exists_isCardinalFiltered_isColimit {C : SSet.{max w u}} [C.Quasicategory] {L : SSet.{w}}
+theorem exists_isCardinalFiltered_isColimit {C : SSet.{max w u}} {L : SSet.{w}}
     {j : uliftFunctor.{u}.obj L ⟶ C} {μ : Cardinal.{w}}
     (hcolim : ∀ ⦃Y : SSet.{max w u}⦄, HasCardinalLT Y.N μ → ∀ g : Y ⟶ uliftFunctor.{u}.obj L,
       ∃ b : join Y Δ[0] ⟶ uliftFunctor.{u}.obj L, join.inl Y Δ[0] ≫ b = g ∧
