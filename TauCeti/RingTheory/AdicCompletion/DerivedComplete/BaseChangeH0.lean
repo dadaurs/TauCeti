@@ -59,7 +59,7 @@ theorem bijective_derivedCompletedLift :
 
 /-- The ordinary universal property satisfied by an extension into
 derived complete modules. -/
-def IsCompleteExtension (I : Ideal B) (g : X ⟶ (R).obj Y) : Prop :=
+@[expose] def IsCompleteExtension (I : Ideal B) (g : X ⟶ (R).obj Y) : Prop :=
   ∀ (Z : ModuleCat.{u} B), IsDerivedComplete I Z →
     Function.Bijective (fun k : Y ⟶ Z ↦ g ≫ (R).map k)
 
