@@ -15,7 +15,7 @@ import TauCeti.Topology.Compactification.OnePoint.Basic
 # A universe-lifted convergent sequence
 
 The finite points and limit point describe the lifted one-point compactification without
-exposing its carrier presentation. Successor fixes the limit point, and the first point, taken
+exposing its carrier presentation. Successor and the map `k ↦ ⌊k/2⌋` fix the limit point, and the first point, taken
 as a constant family over a parameter space, is natural in the parameter. The finite points are
 isolated, so a map into the sequence is continuous as soon as its fibres over the finite points
 are clopen.
@@ -132,6 +132,42 @@ lemma inftyPoint_apply (x : LightProfinite.of PUnit.{u + 1}) :
 lemma inftyPoint_comp_natShift : inftyPoint.{u} ≫ natShift = inftyPoint := by
   ext x
   rfl
+
+/-- The map `k ↦ ⌊k/2⌋` of the convergent sequence, fixing infinity. -/
+noncomputable def natHalf : liftedSequence.{u} ⟶ liftedSequence.{u} :=
+  ConcreteCategory.ofHom ⟨ULift.map (OnePoint.map fun n : ℕ ↦ n / 2), continuous_uliftMap _ <|
+    OnePoint.continuous_map continuous_of_discreteTopology (by
+      rw [coclosedCompact_eq_cocompact, cocompact_eq_cofinite]
+      refine Tendsto.cofinite_of_finite_preimage_singleton fun k ↦
+        (Set.finite_Iic (2 * k + 1)).subset fun n hn ↦ ?_
+      simp only [Set.mem_preimage, Set.mem_singleton_iff] at hn
+      simp only [Set.mem_Iic]
+      omega)⟩
+
+@[simp↓]
+lemma natHalf_apply_sequencePoint (n : ℕ) :
+    natHalf (sequencePoint.{u} n) = sequencePoint (n / 2) := by rfl
+
+@[simp↓]
+lemma natHalf_apply_infty : natHalf sequenceInfty.{u} = sequenceInfty := by rfl
+
+@[reassoc (attr := simp)]
+lemma inftyPoint_comp_natHalf : inftyPoint.{u} ≫ natHalf = inftyPoint := by
+  ext x
+  rfl
+
+/-- Shifting twice before halving is shifting once after it. -/
+lemma natShift_comp_natShift_comp_natHalf :
+    natShift.{u} ≫ natShift ≫ natHalf = natHalf ≫ natShift := by
+  refine ConcreteCategory.hom_ext _ _ fun p ↦ ?_
+  simp only [ConcreteCategory.comp_apply]
+  induction p using liftedSequence_cases with
+  | hpoint n =>
+    rw [natShift_apply_sequencePoint, natShift_apply_sequencePoint, natHalf_apply_sequencePoint,
+      natHalf_apply_sequencePoint, natShift_apply_sequencePoint]
+    exact congrArg _ (by omega)
+  | hinfty => rw [natShift_apply_infty, natShift_apply_infty, natHalf_apply_infty,
+      natShift_apply_infty]
 
 section SequenceHead
 
