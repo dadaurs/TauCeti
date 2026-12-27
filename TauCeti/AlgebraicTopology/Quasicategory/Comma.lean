@@ -198,6 +198,21 @@ lemma isWeakHomotopyEquivalence_map_iff_of_rlp {b : B _⦋0⦌} {E : SSet.{u}}
   isWeakHomotopyEquivalence_iff_pullback_map_of_rlp (isPullback i b) (isPullback i' b)
     ht hρ a h (map_π _ _) (map_toCoslice _ _)
 
+/-- Let `ρ : E ⟶ B` be a left fibration with an initial vertex `v`. A map over `B` induces a weak
+homotopy equivalence of comma simplicial sets under `ρ v` exactly when it induces one of base
+changes of `E`. -/
+theorem isWeakHomotopyEquivalence_map_iff_of_leftFibration [Quasicategory B] {E : SSet.{u}}
+    (ρ : E ⟶ B) [LeftFibration ρ] {v : E _⦋0⦌} (hv : E.IsInitialVertex v) (a : A' ⟶ A)
+    (h : a ≫ i = i') :
+    IsWeakHomotopyEquivalence (map a h (b := ρ.app _ v)) ↔ IsWeakHomotopyEquivalence
+      (pullback.map i' ρ i ρ a (𝟙 E) (𝟙 B) (by simp [h]) (by simp)) := by
+  have hπ : 𝟙 Δ[0] ≫ yonedaEquiv.symm v ≫ ρ = const (ρ.app _ v) := by simp
+  refine (isWeakHomotopyEquivalence_map_iff_of_rlp
+    (coslice.rlp_map_of_leftFibration ρ _ hπ) (coslice.map_π _ _ hπ) a h).trans ?_
+  exact (isWeakHomotopyEquivalence_iff_pullback_map_of_rlp
+    (IsPullback.of_hasPullback i ρ) (IsPullback.of_hasPullback i' ρ)
+    ((isInitialVertex_iff_rlp_monomorphisms_π v).1 hv) rfl a h (by simp) (by simp)).symm
+
 /-- A universal arrow from `x` to `G` identifies the two tests for preservation of a
 colimit by mapping out. The test in the source of `G` uses the vertex underlying the
 universal arrow. The test in the target uses `x` and the diagram composed with `G`. -/
