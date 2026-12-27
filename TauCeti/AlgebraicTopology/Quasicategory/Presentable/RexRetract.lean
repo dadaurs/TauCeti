@@ -32,8 +32,7 @@ functors with `κ`-compact values.
 
 Indeed `A` is a retract in the homotopy category of a quasicategory `M` which is presented by
 `κ`-small data. For `M` the statement is
-`SSet.IsColimitPresentation.isCardinalAccessible_rexFunctors`,
-and it passes to retracts.
+`SSet.IsColimitPresentation.isCardinalAccessible_rexFunctors`, and it passes to retracts.
 
 ## Main results
 
@@ -131,14 +130,14 @@ private lemma isLocallySmall_rexFunctors {κ : Cardinal.{w}} {A : QCat.{w + 1}}
   exact isLocallySmall_fullEnhancedSubcategory.{w} _ _
 
 private lemma evalAt_restrict {κ : Cardinal.{w}} {S S' D : SSet.{u}}
-    [Quasicategory D] (f : S' ⟶ S) [PreservesCardinalSmallColimits f κ]
+    (f : S' ⟶ S) [PreservesCardinalSmallColimits f κ]
     (F : (rexFunctors κ S D : SSet) _⦋0⦌) (s : S' _⦋0⦌) :
     (evalAt s D).app _ ((rexFunctors.restrict D f).app _ F).val =
       (evalAt (f.app _ s) D).app _ F.val := by
   rw [← pre_app_comp_evalAt, NatTrans.comp_app_apply]
   exact congrArg ((evalAt s D).app _) (congrArg (fun g ↦ g.app _ F) (rexFunctors.restrict_ι f))
 
-private lemma restrict_comp {κ : Cardinal.{w}} {S S' S'' D : SSet.{u}} [Quasicategory D]
+private lemma restrict_comp {κ : Cardinal.{w}} {S S' S'' D : SSet.{u}}
     (f : S'' ⟶ S') (g : S' ⟶ S) [PreservesCardinalSmallColimits f κ]
     [PreservesCardinalSmallColimits g κ] [PreservesCardinalSmallColimits (f ≫ g) κ] :
     rexFunctors.restrict (κ := κ) D g ≫ rexFunctors.restrict D f =

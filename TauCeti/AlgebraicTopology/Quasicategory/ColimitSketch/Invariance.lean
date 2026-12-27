@@ -179,7 +179,8 @@ lemma preservesColimitsOfShapes_comp_left_iff {B B' D : QCat.{u}} {e : B ⟶ B'}
     (isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩
   obtain ⟨α, hα⟩ := exists_isEquivalence_of_iso ((Bicategory.associator e.inv e.hom f).symm ≪≫
     Bicategory.whiskerRightIso e.counit f ≪≫ Bicategory.leftUnitor f)
-  exact (isContinuous_iff_of_isEquivalence (X := ofSSet K B'.obj) hα).1 ((h₁.preservesColimitsOfShapes K).comp h)
+  exact (isContinuous_iff_of_isEquivalence (X := ofSSet K B'.obj) hα).1
+    ((h₁.preservesColimitsOfShapes K).comp h)
 
 /-- Universal maps can be composed with categorical equivalences. -/
 theorem IsUniversal.comp {X : ColimitSketch K} {P : ObjectProperty QCat.{u}} {B B' : QCat.{u}}

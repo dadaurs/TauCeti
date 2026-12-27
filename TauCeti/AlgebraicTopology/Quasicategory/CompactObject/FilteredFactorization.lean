@@ -45,7 +45,8 @@ namespace SSet
 open HomotopyCategory
 
 private lemma homMk_map_comp_homMk_map {X Y : SSet.{u}} [Quasicategory X] (T : X ⟶ Y)
-    {x y z : X _⦋0⦌} {e : Edge x y} {f : Edge y z} {g : Edge x z} (h : homMk e ≫ homMk f = homMk g) :
+    {x y z : X _⦋0⦌} {e : Edge x y} {f : Edge y z} {g : Edge x z}
+    (h : homMk e ≫ homMk f = homMk g) :
     homMk (e.map T) ≫ homMk (f.map T) = homMk (g.map T) :=
   homMk_comp_homMk (((homMk_comp_homMk_eq_iff _ _ _).1 h).some.map T)
 

@@ -215,8 +215,8 @@ theorem IsColimitPresentation.exists_extension (h : IsColimitPresentation K R k)
   · rw [← ihomSwapEquiv_evalAt]
     exact (hY.preservesColimitsOfShapes_iff_forall_evalAt _).1 hl₃ x
 
-/-- **The universal property as an equivalence.** Let `k : A ⟶ B` be the universal map that sends the
-cocones in `R` to colimit cocones, and `Y` a quasicategory with colimits of the given shapes.
+/-- **The universal property as an equivalence.** Let `k : A ⟶ B` be the universal map that sends
+the cocones in `R` to colimit cocones, and `Y` a quasicategory with colimits of the given shapes.
 Restriction along `k` is an equivalence from the quasicategory of colimit preserving functors
 `B ⟶ Y` to the quasicategory of maps `A ⟶ Y` that send the cocones in `R` to colimit cocones. -/
 theorem IsColimitPresentation.exists_isCategoricalEquivalence (h : IsColimitPresentation K R k)

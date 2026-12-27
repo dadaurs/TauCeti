@@ -48,7 +48,7 @@ variable {κ : Cardinal.{w}}
 
 /-- Fewer than `κ` edges out of a vertex form a `κ`-small diagram. -/
 private lemma exists_star [Fact κ.IsRegular] {ι : Type u} (hι : HasCardinalLT ι κ) {Y : SSet.{u}}
-    [Quasicategory Y] {c : Y _⦋0⦌} {d : ι → Y _⦋0⦌} (e : ∀ r, Edge c (d r)) :
+    {c : Y _⦋0⦌} {d : ι → Y _⦋0⦌} (e : ∀ r, Edge c (d r)) :
     ∃ (K : SSet.{u}) (_ : HasCardinalLT K.N κ) (D : K ⟶ Y),
       (∀ k, D.app _ k = c ∨ ∃ r, D.app _ k = d r) ∧
       ∀ b : (coslice D) _⦋0⦌, ∃ (e' : Edge c ((coslice.π D).app _ b))

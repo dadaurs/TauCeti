@@ -46,7 +46,7 @@ takes `κ`-compact objects to objects with property `P`. Then `X` is `κ`-access
 `κ`-compact objects are those with property `P`. -/
 theorem isCardinalAccessible_of_retract {κ : Cardinal.{w}} (hκ : κ.IsRegular)
     (hκ' : Cardinal.aleph0 < κ) {X Y : QCat.{w + 1}} [IsLocallySmall.{w} X.obj]
-    [HasColimitsOfSize.{w, w + 1} X.obj] [HasColimitsOfSize.{w, w + 1} Y.obj]
+    [HasColimitsOfSize.{w, w + 1} X.obj]
     [IsCardinalAccessible Y.obj κ] (i : X ⟶ Y) (r : Y ⟶ X)
     [PreservesColimitsOfSize.{w, w + 1} i.hom] [PreservesColimitsOfSize.{w, w + 1} r.hom]
     (hir : QCat.IsCategoricalEquivalence (i ≫ r)) {P : X.obj _⦋0⦌ → Prop}
@@ -87,7 +87,8 @@ theorem isCardinalAccessible_of_retract {κ : Cardinal.{w}} (hκ : κ.IsRegular)
   refine ⟨(isCardinalAccessible_of_isCardinalCompact_generators.{w, w + 1} hκ hκ'
     (Set.range fun t : T ↦ r.hom.app _ t.val.val) (by
       rintro _ ⟨t, rfl⟩
-      exact hc _ (hr _ ((mem_compactObjects_obj_zero_iff _).1 t.val.property))) fun y z e he ↦ ?_).1,
+      exact hc _ (hr _ ((mem_compactObjects_obj_zero_iff _).1 t.val.property)))
+        fun y z e he ↦ ?_).1,
     fun x ↦ ⟨fun hx ↦ ?_, hc x⟩⟩
   · have h (x : X.obj _⦋0⦌) : e.IsEquivalenceFrom x := by
       obtain ⟨K, _, _, p, a, ha, ⟨j⟩, hp⟩ := key x

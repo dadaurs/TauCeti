@@ -74,7 +74,7 @@ variable {ι : Type v} [Small.{w} ι] (K : ι → SSet.{max w u})
 sets and `A j` a family of simplicial sets whose product is isomorphic to the universe lift of a
 small simplicial set. There is a small quasicategory with colimits of the shapes `K i` and a
 universal functor from the product which preserves these colimits in each variable. -/
-theorem exists_isLocalEquivalence_pi {J : Type} [Finite J] (A : J → SSet.{max w u}) {S : SSet.{w}}
+theorem exists_isLocalEquivalence_pi {J : Type} (A : J → SSet.{max w u}) {S : SSet.{w}}
     (i : SSet.uliftFunctor.{u, w}.obj S ≅ piObj A) :
     ∃ (B : SSet.{w}) (k : piObj A ⟶ SSet.uliftFunctor.{u, w}.obj B),
       Quasicategory (SSet.uliftFunctor.{u, w}.obj B) ∧

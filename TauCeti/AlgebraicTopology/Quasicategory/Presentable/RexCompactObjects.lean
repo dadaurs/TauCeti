@@ -33,8 +33,8 @@ import TauCeti.CategoryTheory.Presentable.DirectedFamily
 Let `κ` be an uncountable regular cardinal. The quasicategories presented, under `κ`-small colimits,
 by `κ`-presentable simplicial sets with marked cocones are `κ`-compact objects of `RexCardinal κ`,
 and `RexCardinal κ` is `κ`-accessible. Every object is the colimit of a `κ`-directed diagram of such
-quasicategories, so every `κ`-compact object is a retract of one of them. We show moreover that the simplicial set
-of generators can be chosen as a `κ`-small quasicategory.
+quasicategories, so every `κ`-compact object is a retract of one of them. We show moreover that
+the simplicial set of generators can be chosen as a `κ`-small quasicategory.
 
 ## Main results
 
@@ -76,8 +76,8 @@ variable {κ : Cardinal.{w}} [Fact κ.IsRegular]
 
 /-- **Compact objects of `Rex_κ`.** Let `κ` be an uncountable regular cardinal, and let `R` be a
 functorial cellular saturated replacement. Then `RexCardinal κ` is `κ`-accessible, the
-quasicategories presented by `κ`-presentable simplicial sets with marked cocones are `κ`-compact, and the mapping
-spaces out of any `κ`-compact object commute with strict `κ`-directed colimits. -/
+quasicategories presented by `κ`-presentable simplicial sets with marked cocones are `κ`-compact,
+and the mapping spaces out of any `κ`-compact object commute with strict `κ`-directed colimits. -/
 theorem isCardinalAccessible_rexCardinal_and {ι : Type w} {K : ι → SSet.{max w u}}
     {T : ι → SSet.{w}} (e : ∀ i, join (K i) Δ[0] ≅ uliftFunctor.{u}.obj (T i))
     (hκ : Cardinal.aleph0 < κ) (hK : IsCardinalShapeFamily κ K)

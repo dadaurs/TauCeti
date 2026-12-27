@@ -75,7 +75,8 @@ private lemma mor_map_eq {n : ℕ} (G : (SimplicialNerve C) _⦋n⦌) (φ : ⦋1
   obtain ⟨p, hp⟩ := exists_path G φ
   refine (homEquiv' _ _).injective (hp.trans ?_)
   refine .trans ?_ (homEquiv'_toFunctor_map G (i := ⟨⟨φ 0⟩⟩) (j := ⟨⟨φ 1⟩⟩) h).symm
-  exact congrArg _ (nerveEquiv.injective (Subsingleton.elim (α := SimplicialThickening.Path _ _) _ _))
+  exact congrArg _
+    (nerveEquiv.injective (Subsingleton.elim (α := SimplicialThickening.Path _ _) _ _))
 
 private lemma nonempty_edge_simplex (G : (SimplicialNerve C) _⦋2⦌) :
     Nonempty ((sHom (G.obj ⟨⟨0⟩⟩) (G.obj ⟨⟨2⟩⟩)).Edge
@@ -111,8 +112,8 @@ private lemma nonempty_edge_simplex (G : (SimplicialNerve C) _⦋2⦌) :
   refine ⟨(e.map (G.map ⟨⟨0⟩⟩ ⟨⟨2⟩⟩)).ofEq hp.symm (h.symm.trans ?_)⟩
   exact congrArg (homEquiv' _ _) (congrArg₂ (· ≫ ·) h₁.symm h₂.symm)
 
-/-- **Triangles in the simplicial nerve.** The simplicial nerve of `C` has a triangle with edges `f`,
-`g` and `k` exactly when the mapping simplicial set has an edge from `k` to `f ≫ g`. -/
+/-- **Triangles in the simplicial nerve.** The simplicial nerve of `C` has a triangle with edges
+`f`, `g` and `k` exactly when the mapping simplicial set has an edge from `k` to `f ≫ g`. -/
 theorem nonempty_compStruct_iff {x y z : C} {f : x ⟶ y} {g : y ⟶ z} {k : x ⟶ z} :
     Nonempty (SSet.Edge.CompStruct (edgeMk f) (edgeMk g) (edgeMk k)) ↔
       Nonempty ((sHom x z).Edge (homEquiv' x z k) (homEquiv' x z (f ≫ g))) := by
