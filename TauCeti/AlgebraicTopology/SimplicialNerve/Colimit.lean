@@ -12,6 +12,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.InitialVertex
 import TauCeti.AlgebraicTopology.SimplicialNerve.Elements
 import TauCeti.AlgebraicTopology.SimplicialNerve.ElementsSimplex
 import TauCeti.AlgebraicTopology.SimplicialNerve.ElementsTerminal
+import TauCeti.AlgebraicTopology.SimplicialNerve.Initial
 
 /-!
 # Coproducts and pushouts in the simplicial nerve
@@ -57,8 +58,7 @@ section Coproduct
 
 variable {I : Type (max u v)} [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
 
-/-- **Coproducts in the simplicial nerve.** -/
-theorem exists_isColimit_sigma [Nonempty I] {X : I → C} {S : C} (ι : ∀ i, X i ⟶ S)
+private theorem exists_isColimit_sigma_of_nonempty [Nonempty I] {X : I → C} {S : C} (ι : ∀ i, X i ⟶ S)
     (h : ∀ Y, (monomorphisms SSet.{v}).rlp
       (WidePullback.lift (toUnit _) (fun i ↦ eHomWhiskerRight SSet (ι i) Y)
         (fun _ ↦ toUnit_unique _ _) :
@@ -103,6 +103,33 @@ theorem exists_isColimit_sigma [Nonempty I] {X : I → C} {S : C} (ι : ∀ i, X
           ← Hom.elementsMap_π (widePullback.proj ψ i₀), reassoc_of% hs i₀, WidePullback.π_arrow]
   exact (exists_isInitialVertex_iff_of_rlp (rlp_of_isIso _ r)).1
     ((exists_isInitialVertex_iff_of_rlp hθ).1 ⟨_, isInitialVertex_elementsVertex_idHom S⟩)
+
+/-- **Coproducts in the simplicial nerve.** For an empty family, this says that an object `S` is
+initial if the mapping simplicial sets `Hom(S, Y)` are contractible Kan complexes. -/
+theorem exists_isColimit_sigma {X : I → C} {S : C} (ι : ∀ i, X i ⟶ S)
+    (h : ∀ Y, (monomorphisms SSet.{v}).rlp
+      (WidePullback.lift (toUnit _) (fun i ↦ eHomWhiskerRight SSet (ι i) Y)
+        (fun _ ↦ toUnit_unique _ _) :
+        (S ⟶[SSet] Y) ⟶ widePullback (𝟙_ SSet) (fun i ↦ (X i ⟶[SSet] Y)) fun _ ↦ toUnit _))
+    {p : (∐ fun _ : I ↦ (Δ[0] : SSet.{max u v})) ⟶ SimplicialNerve C}
+    (hp : ∀ i, Sigma.ι _ i ≫ p = SSet.yonedaEquiv.symm ((vertexEquiv C).symm (X i))) :
+    ∃ c, coslice.IsColimit p c := by
+  obtain hI | hI := isEmpty_or_nonempty I
+  · have hK : ¬ (∐ fun _ : I ↦ (Δ[0] : SSet.{max u v})).Nonempty := by
+      rintro ⟨x⟩
+      obtain ⟨⟨i⟩, -⟩ := Types.jointly_surjective_of_isColimit
+        (isColimitOfPreserves ((CategoryTheory.evaluation _ _).obj (op ⦋0⦌))
+          (coproductIsCoproduct fun _ : I ↦ (Δ[0] : SSet.{max u v}))) x
+      exact hI.elim i
+    refine (coslice.exists_isColimit_iff_exists_isInitialVertex p hK).2
+      ⟨_, isInitialVertex_of_rlp (S := S) fun Y ↦ ?_⟩
+    have : IsIso (WidePullback.base fun i : I ↦ toUnit (X i ⟶[SSet] Y)) :=
+      ⟨WidePullback.lift (𝟙 _) (fun i ↦ hI.elim i) fun i ↦ hI.elim i,
+        WidePullback.hom_ext _ _ _ (fun i ↦ hI.elim i) (by simp), by simp⟩
+    have h' := (monomorphisms SSet.{v}).rlp.comp_mem _ _ (h Y)
+      (rlp_of_isIso _ (WidePullback.base fun i : I ↦ toUnit (X i ⟶[SSet] Y)))
+    rwa [WidePullback.lift_base] at h'
+  · exact exists_isColimit_sigma_of_nonempty ι h hp
 
 end Coproduct
 
