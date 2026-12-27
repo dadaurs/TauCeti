@@ -239,17 +239,18 @@ theorem existsUnique_elements (h : IsWidePullback ω φ ψ) {T : SSet.{max u v}}
     ⟨fun i ↦ ?_, ?_⟩, fun l' hl'' ↦ ?_⟩
   · rw [coslice.comp_π, Equiv.apply_symm_apply, h₂, Category.assoc]
   · refine (N i).isPullback_elements.hom_ext (coslice.hom_ext ?_) ?_
-    · rw [Category.assoc, Hom.elementsMap_ι, IsPullback.lift_fst_assoc, Hom.homEquiv_comp_cosliceMap,
-        Equiv.apply_symm_apply, hl]
+    · rw [Category.assoc, Hom.elementsMap_ι, IsPullback.lift_fst_assoc,
+        Hom.homEquiv_comp_cosliceMap, Equiv.apply_symm_apply, hl]
     · rw [Category.assoc, Hom.elementsMap_π, IsPullback.lift_snd, hπ]
   · refine P.isPullback_elements.hom_ext (coslice.hom_ext ?_) ?_
-    · rw [Category.assoc, Hom.elementsMap_ι, IsPullback.lift_fst_assoc, Hom.homEquiv_comp_cosliceMap,
-        Equiv.apply_symm_apply, hlω]
+    · rw [Category.assoc, Hom.elementsMap_ι, IsPullback.lift_fst_assoc,
+        Hom.homEquiv_comp_cosliceMap, Equiv.apply_symm_apply, hlω]
     · rw [Category.assoc, Hom.elementsMap_π, IsPullback.lift_snd]
   · refine M.isPullback_elements.hom_ext (coslice.hom_ext ?_) ?_
     · rw [IsPullback.lift_fst, Equiv.apply_symm_apply]
       refine hl' _ ⟨fun i ↦ ?_, ?_⟩
-      · rw [← Hom.homEquiv_comp_cosliceMap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hl''.1 i]
+      · rw [← Hom.homEquiv_comp_cosliceMap, Category.assoc, ← Hom.elementsMap_ι,
+          reassoc_of% hl''.1 i]
       · rw [← Hom.homEquiv_comp_cosliceMap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hl''.2]
     · rw [IsPullback.lift_snd, ← hl''.2, Category.assoc, Hom.elementsMap_π]
 

@@ -128,7 +128,8 @@ lemma yonedaEquiv_symm_vertexEquiv_comp_collageι (X : C) :
 private lemma const_zero_comp {S : SSet.{u}} {x y : S _⦋0⦌} (e : Edge x y) :
     SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋0 + 1⦌ 0) ≫ SSet.yonedaEquiv.symm e.edge =
       SSet.yonedaEquiv.symm x := by
-  refine (SSet.yonedaEquiv_symm_naturality_left (X := S) _ e.edge).trans (congrArg _ (.trans ?_ e.src_eq))
+  refine (SSet.yonedaEquiv_symm_naturality_left (X := S) _ e.edge).trans
+    (congrArg _ (.trans ?_ e.src_eq))
   refine congrArg (fun a ↦ S.map (Quiver.Hom.op a) e.edge) ?_
   ext j : 3
   fin_cases j
@@ -138,7 +139,8 @@ private lemma const_zero_comp_simplex {S : SSet.{u}} {x y z : S _⦋0⦌} {e : E
     {e'' : Edge x z} (h : Edge.CompStruct e e' e'') :
     SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋1 + 1⦌ 0) ≫
       SSet.yonedaEquiv.symm h.simplex = SSet.yonedaEquiv.symm x := by
-  refine (SSet.yonedaEquiv_symm_naturality_left (X := S) _ h.simplex).trans (congrArg _ (.trans ?_ e.src_eq))
+  refine (SSet.yonedaEquiv_symm_naturality_left (X := S) _ h.simplex).trans
+    (congrArg _ (.trans ?_ e.src_eq))
   rw [← h.d₂]
   refine .trans ?_ (S.map_comp_apply _ _ _)
   refine congrArg (fun a ↦ S.map (Quiver.Hom.op a) h.simplex)
@@ -151,7 +153,8 @@ private lemma const_zero_comp_simplex {S : SSet.{u}} {x y z : S _⦋0⦌} {e : E
 of the collage from the cone point to `X`. -/
 noncomputable def elementsVertex (m : Collage.conePt M ⟶ Collage.incl M X) : M.elements _⦋0⦌ :=
   SSet.yonedaEquiv (elementsSimplex (SSet.yonedaEquiv.symm (edgeMk m).edge)
-    (SSet.yonedaEquiv.symm ((vertexEquiv C).symm X)) ((const_zero_comp _).trans M.coneMap_eq.symm) (by
+    (SSet.yonedaEquiv.symm ((vertexEquiv C).symm X))
+    ((const_zero_comp _).trans M.coneMap_eq.symm) (by
       rw [yonedaEquiv_symm_vertexEquiv_comp_collageι, stdSimplex.δ_comp_yonedaEquiv_symm,
         (edgeMk m).tgt_eq]))
 
@@ -250,9 +253,11 @@ private lemma hasLiftingProperty_toCoslice (n : ℕ) :
       refine exists_lift_boundary_of_endpoints _ hτ ?_
       rw [h₀, h₁, coneMap_eq, Equiv.apply_symm_apply, Equiv.apply_symm_apply,
         NatTrans.comp_app_apply, vertexEquiv_simplicialNerveMap_app]
-      exact (monomorphisms SSet).rlp.id_mem _) (coneMap_comp_collageDesc X) (a ≫ (corepresentable X).elementsι) b
+      exact (monomorphisms SSet).rlp.id_mem _) (coneMap_comp_collageDesc X)
+      (a ≫ (corepresentable X).elementsι) b
       (by rw [Category.assoc, (corepresentable X).isPullback_elements.w, ← toCoslice_π,
-        Category.assoc, sq.w_assoc, Category.assoc]) (by rw [Category.assoc, hdesc, Category.comp_id])
+        Category.assoc, sq.w_assoc, Category.assoc])
+      (by rw [Category.assoc, hdesc, Category.comp_id])
       (by rw [Category.assoc]; exact sq.w)
   refine ⟨⟨⟨(corepresentable X).isPullback_elements.lift l t hl₂, ?_, ?_⟩⟩⟩
   · refine (corepresentable X).isPullback_elements.hom_ext ?_ ?_

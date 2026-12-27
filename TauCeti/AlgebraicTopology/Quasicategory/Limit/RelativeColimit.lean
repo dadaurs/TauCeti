@@ -19,7 +19,7 @@ that `p` preserves.
 
 * If `p` is an inner fibration and `φ : K ⋆ Δ[0] ⟶ X` is a colimit cocone whose image in `S` is a
   colimit cocone, then `φ` is a relative colimit: cocones under `φ` extend cocones under its
-  base, with given image in `S` (`SSet.IsColimitCocone.exists_extension`).
+  base, with given image in `S` (`SSet.IsColimitCocone.hasLift`).
 * If `p` is a categorical fibration and the diagram `f : K ⟶ X` has a colimit cocone that `p`
   preserves, then every colimit cocone of `f ≫ p` lifts to a colimit cocone of `f`
   (`SSet.exists_isColimitCocone_lift`).
@@ -113,10 +113,57 @@ theorem IsColimitCocone.hasLift [InnerFibration p] {A B P : SSet.{u}} {j : A ⟶
   exact ⟨⟨⟨(coslice.homEquiv sq'.lift).val, h.hom_ext (by rw [reassoc_of% hf, hl₁])
     (by rw [reassoc_of% hg, hl₂]), hl₃⟩⟩⟩
 
+/-- **Colimit cocones by extensions.** A cocone `φ : K ⋆ Δ[0] ⟶ X` is a colimit cocone if every map
+from the pushout-join of `K ⟶ K ⋆ Δ[0]` and `∂Δ[n] ⟶ Δ[n]` that restricts to `φ` extends to
+`(K ⋆ Δ[0]) ⋆ Δ[n]`. -/
+theorem isColimitCocone_of_exists_extension {φ : join K Δ[0] ⟶ X}
+    (H : ∀ (n : ℕ) (a : join (join K Δ[0]) ∂Δ[n] ⟶ X) (b : join K Δ[n] ⟶ X),
+      join.inl _ _ ≫ a = φ →
+      join.map (join.inl K Δ[0]) (𝟙 _) ≫ a = join.map (𝟙 K) ∂Δ[n].ι ≫ b →
+      ∃ l : join (join K Δ[0]) Δ[n] ⟶ X, join.map (𝟙 _) ∂Δ[n].ι ≫ l = a ∧
+        join.map (join.inl K Δ[0]) (𝟙 _) ≫ l = b) :
+    IsColimitCocone φ := by
+  rw [isColimitCocone_iff_rlp, rlp_monomorphisms]
+  rintro _ _ _ ⟨n⟩
+  refine ⟨fun {a b} sq ↦ ?_⟩
+  have hw := congrArg (fun F ↦ (coslice.homEquiv F).val) sq.w
+  rw [coslice.homEquiv_comp_map_coe, coslice.homEquiv_comp_coe, Category.comp_id] at hw
+  obtain ⟨l, hl₁, hl₂⟩ := H n _ _ (coslice.homEquiv a).property hw
+  have hl : join.inl _ _ ≫ l = φ := by
+    rw [← (coslice.homEquiv a).property, ← hl₁, join.inl_map_assoc, Category.id_comp]
+  exact ⟨⟨coslice.homEquiv.symm ⟨l, hl⟩, coslice.hom_ext (by simp [hl₁]),
+    coslice.hom_ext (by simp [hl₂])⟩⟩
+
+/-- A map of quasicategories that preserves one colimit cocone of a diagram preserves all of
+them. -/
+theorem IsColimitCocone.comp_of_comp [Quasicategory X] [Quasicategory S] {φ φ' : join K Δ[0] ⟶ X}
+    (hφ : IsColimitCocone φ) (hφ' : IsColimitCocone φ')
+    (h : join.inl K Δ[0] ≫ φ = join.inl K Δ[0] ≫ φ') (hφp : IsColimitCocone (φ ≫ p)) :
+    IsColimitCocone (φ' ≫ p) := by
+  let f := join.inl K Δ[0] ≫ φ'
+  let c : (coslice f) _⦋0⦌ := coslice.objEquiv.symm ⟨φ, h⟩
+  let c' : (coslice f) _⦋0⦌ := coslice.objEquiv.symm ⟨φ', rfl⟩
+  have hc : coslice.IsColimit f c := (isColimitCocone_iff_of_eq h).1 hφ
+  have hc' : coslice.IsColimit f c' := (isColimitCocone_iff_of_eq rfl).1 hφ'
+  obtain ⟨e⟩ := hc.nonempty_edge c'
+  let P := coslice.map (q := f ≫ p) (𝟙 K) p (Category.id_comp _)
+  have key (d : (coslice f) _⦋0⦌) : (coslice.objEquiv (P.app _ d)).val =
+      (coslice.objEquiv d).val ≫ p := by
+    rw [coslice.objEquiv_map_app_coe]
+    simp
+  have hPc : coslice.IsColimit (f ≫ p) (P.app _ c) := by
+    rw [← isColimitCocone_iff, key, Equiv.apply_symm_apply]
+    exact hφp
+  have hPc' : coslice.IsColimit (f ≫ p) (P.app _ c') :=
+    (hPc.isColimit_iff_isEquivalence_map_π (e.map P)).2
+      (((hc.isEquivalence hc' e).map P).map (coslice.π _))
+  rwa [← isColimitCocone_iff, key, Equiv.apply_symm_apply] at hPc'
+
 /-- **Lifting colimit cocones along categorical fibrations.** Let `p` be a categorical fibration of
 quasicategories and `f : K ⟶ X` a diagram that has a colimit cocone preserved by `p`. Every colimit
 cocone of `f ≫ p` is the image of a colimit cocone of `f`. -/
-theorem exists_isColimitCocone_lift [Quasicategory X] [Quasicategory S] [CategoricalFibration p] {f : K ⟶ X} {φ : join K Δ[0] ⟶ X}
+theorem exists_isColimitCocone_lift [Quasicategory X] [Quasicategory S] [CategoricalFibration p]
+    {f : K ⟶ X} {φ : join K Δ[0] ⟶ X}
     (hf : join.inl K Δ[0] ≫ φ = f) (hφ : IsColimitCocone φ) (hφp : IsColimitCocone (φ ≫ p))
     {ψ : join K Δ[0] ⟶ S} (hψ : IsColimitCocone ψ) (h : join.inl K Δ[0] ≫ ψ = f ≫ p) :
     ∃ l : join K Δ[0] ⟶ X, IsColimitCocone l ∧ join.inl K Δ[0] ≫ l = f ∧ l ≫ p = ψ := by

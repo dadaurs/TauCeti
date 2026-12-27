@@ -58,8 +58,8 @@ section Coproduct
 
 variable {I : Type (max u v)} [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
 
-private theorem exists_isColimit_sigma_of_nonempty [Nonempty I] {X : I → C} {S : C} (ι : ∀ i, X i ⟶ S)
-    (h : ∀ Y, (monomorphisms SSet.{v}).rlp
+private theorem exists_isColimit_sigma_of_nonempty [Nonempty I] {X : I → C} {S : C}
+    (ι : ∀ i, X i ⟶ S) (h : ∀ Y, (monomorphisms SSet.{v}).rlp
       (WidePullback.lift (toUnit _) (fun i ↦ eHomWhiskerRight SSet (ι i) Y)
         (fun _ ↦ toUnit_unique _ _) :
         (S ⟶[SSet] Y) ⟶ widePullback (𝟙_ SSet) (fun i ↦ (X i ⟶[SSet] Y)) fun _ ↦ toUnit _))
@@ -193,8 +193,9 @@ theorem exists_isColimit_horn₂₀ {A B D S : C} (f : A ⟶ B) (g : A ⟶ D) (k
     | true => corepresentableMap f
     | false => corepresentableMap g
   have hψ := isWidePullback_widePullback ψ
-  have sq : IsPullback (widePullback.proj ψ true).elementsMap (widePullback.proj ψ false).elementsMap
-      (corepresentableMap f).elementsMap (corepresentableMap g).elementsMap :=
+  have sq : IsPullback (widePullback.proj ψ true).elementsMap
+      (widePullback.proj ψ false).elementsMap (corepresentableMap f).elementsMap
+      (corepresentableMap g).elementsMap :=
     hψ.isPullback_elements
   refine coslice.exists_isColimit_horn₂₀_of_leftFibration (corepresentable A).elementsπ
     (corepresentableMap f).elementsMap (corepresentableMap g).elementsMap

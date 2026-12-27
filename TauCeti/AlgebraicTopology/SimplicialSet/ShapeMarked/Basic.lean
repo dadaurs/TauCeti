@@ -97,6 +97,7 @@ variable {T : ι → SSet.{u}}
 abbrev Label (A : ShapeMarked T) (i : ι) : Type u := A.left.obj ⟨i⟩
 
 /-- The marked map with a given label. -/
+@[expose]
 def marked (A : ShapeMarked T) {i : ι} (m : A.Label i) : T i ⟶ A.right :=
   A.hom.app ⟨i⟩ m
 
@@ -119,6 +120,7 @@ lemma marked_comp {A B : ShapeMarked T} (f : A ⟶ B) {i : ι} (m : A.Label i) :
 
 /-- A morphism is a map of simplicial sets together with maps of labels that are compatible with the
 marked maps. -/
+@[expose]
 def homMk {A B : ShapeMarked T} (f : A.right ⟶ B.right) (φ : ∀ i, A.Label i → B.Label i)
     (h : ∀ i m, A.marked m ≫ f = B.marked (φ i m)) : A ⟶ B where
   left := Discrete.natTrans fun ⟨i⟩ ↦ TypeCat.ofHom (φ i)

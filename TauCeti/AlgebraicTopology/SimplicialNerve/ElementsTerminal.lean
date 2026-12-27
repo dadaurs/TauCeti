@@ -111,7 +111,9 @@ private lemma eq_of_δ_zero_eq (hP : ∀ (X : C) {A : SSet.{v}} (f g : A ⟶ P.o
         ext q s
         obtain ⟨s, rfl⟩ := SimplicialThickening.surjective_functor_map_app
           (SimplexCategory.δ (0 : Fin (n + 2))).toOrderHom.uliftMap
-          (ULift.map_injective.2 (Fin.succAbove_right_injective (p := (0 : Fin (n + 2))))) ⟨⟨i⟩⟩ ⟨⟨j⟩⟩ (fun k hk ↦
+          (ULift.map_injective.2 (Fin.succAbove_right_injective (p := (0 : Fin (n + 2)))))
+          ⟨⟨i⟩⟩ ⟨⟨j⟩⟩
+          (fun k hk ↦
             OrderHom.mem_range_uliftMap_iff.2 (Fin.exists_succAbove_eq
               (y := (0 : Fin (n + 2))) (x := k.down) fun h₀ ↦ by
                 have : i.succ ≤ k.down := hk.1
