@@ -74,6 +74,11 @@ def evalRoots (R : Type u) [CommRing R] [Algebra R T] (v : ι → Perfection T p
     AddMonoidAlgebra R (ι → exponents p) →+* T :=
   (AddMonoidAlgebra.lift R T _ (evaluateMonomial v)).toRingHom
 
+omit [DecidableEq ι] [NeZero p] in
+theorem evalRoots_algebraMap (x : R) :
+    evalRoots R v (algebraMap R _ x) = algebraMap R T x :=
+  (AddMonoidAlgebra.lift R T _ (evaluateMonomial v)).commutes x
+
 theorem evalRoots_variableAt (i : ι) (n : ℕ) :
     evalRoots R v (variableAt R (fraction p n 1) i) = (v i).val n := by
   change AddMonoidAlgebra.lift R T _ (evaluateMonomial v) (AddMonoidAlgebra.of' _ _ _) = _

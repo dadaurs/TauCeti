@@ -45,6 +45,11 @@ def fraction (n a : ℕ) : exponents p :=
   ⟨(a : ℚ) / (p : ℚ) ^ n, n, a,
     div_mul_cancel₀ _ (pow_ne_zero _ (by exact_mod_cast NeZero.ne p))⟩
 
+theorem fraction_eq_nsmul (n a : ℕ) : fraction p n a = a • fraction p n 1 := by
+  apply Subtype.ext
+  change (a : ℚ) / (p : ℚ) ^ n = a • ((1 : ℕ) / (p : ℚ) ^ n)
+  rw [nsmul_eq_mul, Nat.cast_one, ← mul_div_assoc, mul_one]
+
 theorem smul_fraction (n a : ℕ) : p • fraction p (n + 1) a = fraction p n a := by
   apply Subtype.ext
   change p • ((a : ℚ) / (p : ℚ) ^ (n + 1)) = (a : ℚ) / (p : ℚ) ^ n
