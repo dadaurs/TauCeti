@@ -5,8 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.RepresentationTheory.Homological.ContCohomology.GroupCohomologyIso.PadicDegreeTwo
-public import TauCeti.RepresentationTheory.Homological.ContCohomology.H2.Lattice.Representative
+public import TauCeti.RepresentationTheory.Homological.ContCohomology.GroupCohomologyIso.PadicCover
 
 /-!
 # Degree-two comparison for arbitrary continuous actions on compact pro-p modules
@@ -33,18 +32,9 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type u} [Finite ι]
   (ha : ∀ (g : Multiplicative (ι → ℤ)) (m : M), padicLatticeInclusion p ι g • m = g • m)
 
 include hM in
-theorem padicLatticeMap2_surjective_of_isProP : Function.Surjective (padicLatticeMap2 ha) := by
-  intro y
-  induction y using QuotientAddGroup.induction_on with
-  | _ z =>
-    obtain ⟨w, b, hw⟩ := exists_continuous_representative hM
-      (fun g m ↦ by rw [← padicLatticeInclusion_apply]; exact ha g m) z
-    refine ⟨w, ?_⟩
-    rw [padicLatticeMap2_mk, H2pi_eq_iff, mem_B2_iff']
-    refine ⟨b, continuous_of_discreteTopology, fun x y ↦ ?_⟩
-    rw [Pi.sub_apply, cocyclesMap2_apply, AddMonoidHom.id_apply,
-      padicLatticeInclusion_apply, padicLatticeInclusion_apply]
-    exact ((congrArg (· - z.val (x, y)) (hw x y)).trans (add_sub_cancel_left _ _)).symm
+theorem padicLatticeMap2_surjective_of_isProP : Function.Surjective (padicLatticeMap2 ha) :=
+  padicLatticeMap2_surjective_of_cover
+    (hasCompactProPCover_of_isProP (Multiplicative (ι → ℤ_[p])) hM) ha
 
 /-- Restriction along the integer lattice for a compact pro-p module. -/
 def padicLatticeH2EquivOfIsProP :
