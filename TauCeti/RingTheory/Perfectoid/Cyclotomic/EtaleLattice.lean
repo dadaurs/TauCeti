@@ -1,0 +1,68 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.RingTheory.Perfectoid.Cyclotomic.EtaleBaseChange
+public import TauCeti.Algebra.Module.Lattice.StandardLattice
+
+/-!
+# The lattice of a finite free Breuil–Kisin–Fargues module
+
+Let A be an algebra over the integral Witt ring and B its total quotient ring.
+If μ is a unit in B, the étale comparison transports the standard lattice over A
+to a full lattice in the scalar extension of the étale realization. It is canonically
+isomorphic to base change of the original module to A.
+-/
+
+public section
+
+noncomputable section
+
+open scoped TensorProduct
+
+universe u
+
+namespace TauCeti.Perfectoid
+
+open BKFModule TauCeti.WittVector
+
+variable {p : ℕ} [Fact p.Prime] {S k : Type u} [CommRing S] [CharP S p] [PerfectRing S p]
+  [Field k] [CharP k p] [IsAlgClosed k] {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
+  (f : S →+* k) (hf : Function.Injective f) (v : Valuation k Γ)
+  (hv : ∀ z, z ∈ Set.range f ↔ v z ≤ 1) {ε : S} (hε : f ε ≠ 1)
+  (M : TauCeti.BKFModule WittVector.frobenius (Localization.Away (xiTilde p ε))
+    (p : WittVector p S)) [Module.Free (WittVector p S) M.carrier]
+  (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
+  [Algebra (WittVector p S) A] [Algebra (WittVector p S) B] [Algebra ℤ_[p] B]
+  [IsScalarTower (WittVector p S) A B] [IsFractionRing A B]
+  (hB : IsUnit (algebraMap (WittVector p S) B (mu p ε)))
+  (hc : algebraMap ℤ_[p] B = (algebraMap (WittVector p S) B).comp (padicConstants p S))
+
+/-- The lattice obtained by transporting the original module along the comparison. -/
+def etaleComparisonLattice :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    Submodule A (B ⊗[ℤ_[p]] (etaleRealization j hj).obj M) :=
+  (standardLattice (WittVector p S) A B M.carrier).map
+    ((etaleComparisonBaseChange f hf v hv hε M B hB hc).toLinearMap.restrictScalars A)
+
+instance : (etaleComparisonLattice f hf v hv hε M A B hB hc).IsFullLattice B := by
+  unfold etaleComparisonLattice
+  infer_instance
+
+/-- The transported lattice is the scalar extension of the original BKF module. -/
+def etaleComparisonLatticeEquiv :
+    (A ⊗[WittVector p S] M.carrier) ≃ₗ[A]
+      etaleComparisonLattice f hf v hv hε M A B hB hc :=
+  let e := etaleComparisonBaseChange f hf v hv hε M B hB hc
+  (isBaseChange_toStandardLattice (L := WittVector p S) (A := A) (B := B)
+    (D := M.carrier)).equiv.trans
+    (Submodule.equivMapOfInjective (e.toLinearMap.restrictScalars A) e.injective _)
+
+instance : Module.Free A (etaleComparisonLattice f hf v hv hε M A B hB hc) :=
+  Module.Free.of_equiv (etaleComparisonLatticeEquiv f hf v hv hε M A B hB hc)
+
+end TauCeti.Perfectoid
