@@ -16,6 +16,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.Localization.Uniqueness
 import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Precomposition
 import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.PrecompositionQCat
 import TauCeti.AlgebraicTopology.SimplicialSet.RelativeExtension
+import TauCeti.AlgebraicTopology.SimplicialSet.TrivialFibration
+import TauCeti.AlgebraicTopology.SimplicialSet.TrivialFibration.InternalHom
 
 /-!
 # Weak categorical equivalences of simplicial sets
@@ -189,13 +191,27 @@ theorem of_hasLiftingProperty_pre
     (X := ⟨(ihom B).obj Q, inferInstance⟩) (Y := ⟨(ihom A).obj Q, inferInstance⟩)
     (p := ObjectProperty.homMk ((pre f).app Q)) hp).isEquivalence_mapHomotopyCategory
 
-/-- A trivial fibration onto a quasicategory is a weak categorical equivalence. -/
-lemma of_rlp_monomorphisms [B.Quasicategory]
-    (hf : (MorphismProperty.monomorphisms SSet.{u}).rlp f) : weakCategoricalEquivalences f := by
-  have := CategoricalFibration.of_rlp_monomorphisms hf
-  have : A.Quasicategory := quasicategory_of_innerFibration f
-  exact of_isCategoricalEquivalence (A := ⟨A, inferInstance⟩) (B := ⟨B, inferInstance⟩)
-    (f := ObjectProperty.homMk f) (.of_rlp_monomorphisms hf)
+/-- A trivial fibration is a weak categorical equivalence. -/
+lemma of_rlp_monomorphisms (hf : (MorphismProperty.monomorphisms SSet.{u}).rlp f) :
+    weakCategoricalEquivalences f := by
+  have := isSplitEpi_of_rlp_monomorphisms hf
+  refine (weakCategoricalEquivalences_iff f).mpr
+    (isEquivalence_hoFunctor_map_pre_of_exists_extension f fun T _ v ↦ ⟨section_ f ≫ v, ?_, ?_⟩)
+  · obtain ⟨e⟩ := HomotopyCategory.nonempty_iso_mk_ihom_of_rlp_monomorphisms hf
+      (a := f ≫ section_ f) (b := 𝟙 A) (by simp)
+    have h (k : A ⟶ A) : (mapHomotopyCategory ((ihom A).map v)).obj
+        (HomotopyCategory.mk ((ihomObj₀Equiv A A).symm k)) =
+          HomotopyCategory.mk ((ihomObj₀Equiv A T).symm (k ≫ v)) := by
+      change HomotopyCategory.mk (((ihom A).map v).app _ ((ihomObj₀Equiv A A).symm k)) = _
+      congr 1
+      apply yonedaEquiv.symm.injective
+      rw [← yonedaEquiv_symm_comp, yonedaEquiv_symm_ihomObj₀Equiv_symm,
+        yonedaEquiv_symm_ihomObj₀Equiv_symm, ← curry_natural_right, Category.assoc]
+    exact ⟨eqToIso (by rw [h, Category.assoc]) ≪≫
+      (mapHomotopyCategory ((ihom A).map v)).mapIso e ≪≫
+        eqToIso (by rw [h, Category.id_comp])⟩
+  · intro U _ t g h
+    exact ⟨eqToIso (by rw [Category.assoc, h, IsSplitEpi.id_assoc])⟩
 
 end weakCategoricalEquivalences
 
