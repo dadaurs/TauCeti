@@ -39,6 +39,7 @@ variable {ι : Type w'} {K : ι → SSet.{u}} {X Y : ColimitSketch K} {k : X.car
 
 /-- Restriction of continuous functors along a map which preserves continuity. The two sketches may
 have distinguished cocones of different shapes. -/
+@[expose]
 noncomputable def restrictFunctors {ι' : Type*} {K' : ι' → SSet.{u}} {X : ColimitSketch K}
     {Y : ColimitSketch K'} (k : X.carrier ⟶ Y.carrier) {D : SSet.{u}}
     (hk : ∀ f : Y.carrier ⟶ D, Y.IsContinuous f → X.IsContinuous (k ≫ f)) :
