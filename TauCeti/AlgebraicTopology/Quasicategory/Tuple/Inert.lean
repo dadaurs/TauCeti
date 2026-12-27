@@ -38,7 +38,8 @@ lemma edgeAct_mk₁ {X Y : FinPointed.{u}ᵒᵖ} (f : X ⟶ Y) (a : ℕ) :
 
 lemma isValid_mk₀_iff {X : FinPointed.{u}ᵒᵖ} {a : ℕ} :
     tuple.IsValid (ComposableArrows.mk₀ X) a ↔ a < X.unop.len + 1 := by
-  have h : edgeAct (finPointedOp.σ 0 (ComposableArrows.mk₀ X)) a = FinPointed.Hom.act (𝟙 X.unop) a :=
+  have h : edgeAct (finPointedOp.σ 0 (ComposableArrows.mk₀ X)) a =
+      FinPointed.Hom.act (𝟙 X.unop) a :=
     congrArg (FinPointed.Hom.act · a) (congrArg Quiver.Hom.unop rfl)
   change edgeAct (finPointedOp.σ 0 _) a = a ↔ _
   rw [h]
@@ -67,7 +68,8 @@ theorem exists_isCoCartesian_lift (hE : IsGeometricSetup C E) {x : (corrOperad C
   let e' : finPointedOp.Edge (ComposableArrows.mk₀ (op e.edge.right))
       ((tuple.proj C).app _ (corr.obj x)) := by
     refine .mk (ComposableArrows.mk₁ e.edge.hom.op) (ComposableArrows.ext₀ rfl) ?_
-    refine .trans ?_ (corr.toNerve_app_zero (tuple.proj C) (F := tuple.edges E) (fun _ he ↦ he.1) x).symm
+    refine .trans ?_ (corr.toNerve_app_zero (tuple.proj C) (F := tuple.edges E)
+      (fun _ he ↦ he.1) x).symm
     refine ComposableArrows.ext₀ ?_
     exact congrArg (fun F : ComposableArrows FinPointed.{u} 0 ↦ op (F.obj 0)) e.src_eq
   obtain ⟨w, f, hf, hfe⟩ := tuple.exists_isCartesian_lift_of_existsUnique (corr.obj x) e'
