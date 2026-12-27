@@ -63,13 +63,6 @@ lemma gabrielUlmer_hom (hκ : κ.IsRegular) :
   ((isCategoricalEquivalence_iff_exists_equivalence _).1
     (isCategoricalEquivalence_compactObjectsFunctor hκ)).choose_spec
 
-/-- Isomorphic functors take isomorphic values. -/
-private lemma nonempty_iso_app {X Y : QCat} {F G : X ⟶ Y} (α : F ≅ G) (x : X.obj _⦋0⦌) :
-    Nonempty (mk (F.hom.app _ x) ≅ mk (G.hom.app _ x)) := by
-  obtain ⟨a, ha⟩ := exists_isEquivalence_of_iso α
-  exact nonempty_iso_mk_iff.2 ⟨(a.map (evalAt x Y.obj)).ofEq (evalAt_app_ihomObj₀Equiv_symm _ _)
-    (evalAt_app_ihomObj₀Equiv_symm _ _), (Edge.isEquivalence_ofEq_iff _ _).2 (ha.map _)⟩
-
 private lemma nonempty_iso_map {X Y : QCat} (F : X ⟶ Y) {x y : X.obj _⦋0⦌}
     (h : Nonempty (mk x ≅ mk y)) : Nonempty (mk (F.hom.app _ x) ≅ mk (F.hom.app _ y)) :=
   h.map (mapHomotopyCategory F.hom).mapIso

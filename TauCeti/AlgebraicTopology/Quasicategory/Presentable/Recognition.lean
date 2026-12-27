@@ -686,9 +686,9 @@ public theorem isCardinalAccessible_of_isColimitOfCocones (hκ : κ.IsRegular)
 
 /-- **Compact generation.** Let `κ` be an uncountable regular cardinal, `C` a locally small
 quasicategory with small colimits and `S` a small set of `κ`-compact objects of `C` such that an
-edge of `C` is an equivalence if it is one as seen from all members of `S`. Then `C` is `κ`-accessible, and a property of vertices
-which holds on `S` and is closed under isomorphism in the homotopy category and under `κ`-small
-colimits holds for all `κ`-compact objects. -/
+edge of `C` is an equivalence if it is one as seen from all members of `S`. Then `C` is
+`κ`-accessible, and a property of vertices which holds on `S` and is closed under isomorphism in the
+homotopy category and under `κ`-small colimits holds for all `κ`-compact objects. -/
 public theorem isCardinalAccessible_of_isCardinalCompact_generators (hκ : κ.IsRegular)
     (hκ' : Cardinal.aleph0 < κ) {C : SSet.{max (w + 1) v}} [Quasicategory C]
     [IsLocallySmall.{w} C] [HasColimitsOfSize.{w, max (w + 1) v} C]
