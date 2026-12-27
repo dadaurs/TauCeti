@@ -186,6 +186,13 @@ noncomputable def squareBinerve : SimplexCategoryᵒᵖ × SimplexCategoryᵒᵖ
 /-- The simplicial set of square grids in `C` all of whose squares belong to `R`. -/
 noncomputable def squareNerve : SSet.{u} := Functor.diag SimplexCategoryᵒᵖ ⋙ squareBinerve R
 
+variable {R} in
+/-- The inclusion of simplicial sets of square grids given by an inclusion of classes of squares. -/
+noncomputable def squareNerveInclusion {R' : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C)} (h : R ⊆ R') :
+    squareNerve R ⟶ squareNerve R' where
+  app _ := TypeCat.ofHom fun φ ↦ ⟨φ.val, fun a b ↦ h (φ.property a b)⟩
+  naturality _ _ _ := rfl
+
 /-- The simplicial set of triangular grids in `C` all of whose squares belong to `R`. -/
 noncomputable def upperNerve : SSet.{u} where
   obj n := {φ : triangleNerve.obj n.unop ⟶ C //

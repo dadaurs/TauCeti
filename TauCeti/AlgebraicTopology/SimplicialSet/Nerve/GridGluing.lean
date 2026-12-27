@@ -147,7 +147,7 @@ open GridParameters
 
 /-- An edge of a product with a Kan complex goes to an equivalence if the first coordinate can be
 replaced by a degenerate edge. -/
-private lemma isEquivalence_app_of_kanComplex {N S T : SSet.{u}} [KanComplex N] (h : S ⊗ N ⟶ T)
+lemma isEquivalence_app_of_kanComplex {N S T : SSet.{u}} [KanComplex N] (h : S ⊗ N ⟶ T)
     (w : S _⦋1⦌) (x : S _⦋0⦌) (r : N _⦋1⦌) (e : h.app _ (S.σ 0 x, r) = h.app _ (w, r)) :
     (Edge.mk' (h.app _ (w, r))).IsEquivalence := by
   refine (Edge.isEquivalence_iff_of_edge_eq ?_).mp
