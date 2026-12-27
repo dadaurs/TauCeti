@@ -155,7 +155,8 @@ private lemma isLocalEquivalence_reindex (e : J' ≃ J) (X : J → ColimitSketch
     exact ⟨x, (key j').trans hx⟩
   exact ⟨.of_iso (X := pi X) (Y := pi fun j ↦ X (e j))
       (piObj.reindexIso e fun j ↦ (X j).carrier) h₁ h₂,
-    .of_iso (X := pi fun j ↦ X (e j)) (Y := pi X) (piObj.reindexIso e fun j ↦ (X j).carrier).symm h₂ h₁⟩
+    .of_iso (X := pi fun j ↦ X (e j)) (Y := pi X)
+      (piObj.reindexIso e fun j ↦ (X j).carrier).symm h₂ h₁⟩
 
 private lemma isLocalEquivalence_option (X : Option J → ColimitSketch K) :
     IsLocalEquivalence (X := pi X) (Y := (X none).prod (pi fun j ↦ X (some j)))
