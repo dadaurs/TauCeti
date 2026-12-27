@@ -44,7 +44,7 @@ theorem isZero_continuousCochainsInt_homology {i : ℤ} (hi : i < 0) :
     (extend_exactAt _ embeddingUpNat i fun n ↦ ne_of_gt (hi.trans_le (Int.natCast_nonneg n)))
 
 /-- Cochains in a nonnegative degree are continuous functions on tuples. -/
-def continuousCochainsIntXIso (n : ℕ) :
+@[expose] def continuousCochainsIntXIso (n : ℕ) :
     (continuousCochainsInt X hX).X n ≅ ModuleCat.of k C(Fin n → G, X.V) :=
   (continuousInhomogeneousCochains X hX).extendXIso embeddingUpNat (i := n) rfl
 
@@ -58,7 +58,7 @@ theorem continuousCochainsInt_d (n : ℕ) :
   simp only [continuousCochainsIntXIso, CochainComplex.of_d]
 
 /-- Over a locally compact group the homology agrees with Mathlib's continuous cohomology. -/
-def continuousCochainsIntHomologyIso [LocallyCompactSpace G] (n : ℕ) :
+@[expose] def continuousCochainsIntHomologyIso [LocallyCompactSpace G] (n : ℕ) :
     (continuousCochainsInt X hX).homology n ≅
       (forget₂ (TopModuleCat k) (ModuleCat k)).obj (continuousCohomology n X) :=
   (continuousInhomogeneousCochains X hX).extendHomologyIso embeddingUpNat (j := n) rfl ≪≫
