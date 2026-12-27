@@ -109,6 +109,11 @@ noncomputable def lift (g : Δ[1] ⊗ Z ⟶ X) (h₁ : stdSimplex.δ 1 ▷ Z ≫
 noncomputable def family (φ : Z ⟶ (mappingSpaceOver p σ x y : SSet.{u})) : Δ[1] ⊗ Z ⟶ X :=
   uncurry (φ ≫ (mappingSpaceOver p σ x y).ι)
 
+/-- The defining formula of `SSet.mappingSpaceOver.family`. -/
+lemma family_eq (φ : Z ⟶ (mappingSpaceOver p σ x y : SSet.{u})) :
+    family φ = uncurry (φ ≫ (mappingSpaceOver p σ x y).ι) :=
+  (rfl)
+
 @[simp]
 lemma family_lift (g : Δ[1] ⊗ Z ⟶ X) (h₁ : stdSimplex.δ 1 ▷ Z ≫ g = const x)
     (h₀ : stdSimplex.δ 0 ▷ Z ≫ g = const y) (hp : g ≫ p = fst _ _ ≫ σ) :

@@ -128,11 +128,7 @@ private lemma ihomObjEquiv_app {L Z Y : SSet.{u}} (φ : Z ⟶ (ihom L).obj Y) {n
     ihomObjEquiv L Y (φ.app _ t) = L ◁ yonedaEquiv.symm t ≫ uncurry φ := by
   rw [ihomObjEquiv_apply, ← yonedaEquiv_symm_comp, uncurry_natural_left]
 
-/-- **Composition triangles of a natural transformation.** Let `H : K ⊗ Δ[1] ⟶ X` be a homotopy from
-`a` to `b`, and `g : a y ⟶ b y` its edge at a vertex `y`. There is a map from `Hom^R_K(x, y)` to the
-space of composites with `g`, which sends `f` to a composition triangle of `a f` and `g` whose long
-edge is the diagonal of the square `H (f, -)`. -/
-theorem exists_cylinder_postcompSpace {a b : K ⟶ X} (ha : ι₀ ≫ H = a) (x y : K _⦋0⦌)
+private lemma exists_cylinder_postcompSpace_aux {a b : K ⟶ X} (ha : ι₀ ≫ H = a) (x y : K _⦋0⦌)
     (g : Edge (a.app _ y) (b.app _ y))
     (hg : CartesianMonoidalCategory.lift (const y) (𝟙 _) ≫ H = yonedaEquiv.symm g.edge) :
     ∃ s : (K.rightMappingSpace x y : SSet.{u}) ⟶ (postcompSpace (a.app _ x) g : SSet.{u}),
@@ -196,6 +192,30 @@ theorem exists_cylinder_postcompSpace {a b : K ⟶ X} (ha : ι₀ ≫ H = a) (x 
     refine (congrArg (prodStdSimplex.toJoinVertex n ≫ ·) (Equiv.symm_apply_apply _ _)).trans ?_
     exact (congrArg (fun k ↦ prodStdSimplex.toJoinVertex n ≫ (join.joinVertexIso ⦋n⦌).inv ≫ k)
       hc').trans (key _ _ (join.toJoinVertex_comp_joinVertexIso_inv_π n))
+
+/-- **Composition triangles of a natural transformation.** Let `H : K ⊗ Δ[1] ⟶ X` be a homotopy
+starting at `a`, and `g : y' ⟶ z'` its edge at a vertex `y`. There is a map from `Hom^R_K(x, y)` to
+the space of composites with `g`, which sends `f` to a composition triangle of `a f` and `g` whose
+long edge is the diagonal of the square `H (f, -)`. The source condition is stated after the
+inclusion of the right mapping space in the shifted simplicial set. -/
+theorem exists_cylinder_postcompSpace {a : K ⟶ X} (ha : ι₀ ≫ H = a) (x y : K _⦋0⦌)
+    {x' y' z' : X _⦋0⦌} (hx : a.app _ x = x') (hy : a.app _ y = y') (g : Edge y' z')
+    (hg : CartesianMonoidalCategory.lift (const y) (𝟙 _) ≫ H = yonedaEquiv.symm g.edge) :
+    ∃ s : (K.rightMappingSpace x y : SSet.{u}) ⟶ (postcompSpace x' g : SSet.{u}),
+      s ≫ postcompSpace.src x' g ≫ (X.rightMappingSpace x' y').ι =
+        (K.rightMappingSpace x y).ι ≫ Functor.whiskerLeft joinVertex.op a ∧
+        uncurry ((s ≫ postcompSpace.tgt x' g ≫ toMappingSpace x' z') ≫
+            (X.mappingSpace x' z').ι) =
+          CartesianMonoidalCategory.lift (uncurry (toMappingSpace x y ≫ (K.mappingSpace x y).ι))
+            (fst _ _) ≫ H := by
+  obtain rfl : (ι₁ ≫ H).app _ y = z' := by
+    rw [← g.yonedaEquiv_symm_edge_app_one, ← hg, NatTrans.comp_app_apply, NatTrans.comp_app_apply]
+    refine congrArg (H.app _) (Prod.ext ?_ rfl)
+    exact (by simp [SimplexCategory.const_eq_id] : y =
+      (const y : Δ[1] ⟶ K).app _ (stdSimplex.obj₀Equiv.symm 1))
+  subst hx hy
+  obtain ⟨s, h₁, h₂⟩ := exists_cylinder_postcompSpace_aux H ha x y g hg
+  exact ⟨s, by rw [reassoc_of% h₁, rightMappingSpace.map_ι], h₂⟩
 
 end rightMappingSpace
 

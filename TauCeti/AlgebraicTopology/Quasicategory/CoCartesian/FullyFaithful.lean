@@ -157,6 +157,23 @@ lemma δ_zero_edgeMap : stdSimplex.δ 0 ≫ T.edgeMap x = const (T.functor.app _
   rw [edgeMap, comp_lift_assoc, comp_const, Category.comp_id, ← Category.id_comp (stdSimplex.δ _),
     lift_comp_δ_zero, Category.assoc, T.ι₁_homotopy, const_functor_ι]
 
+/-- The coCartesian edge `x ⟶ T x` of a transport `T` at a vertex `x`. -/
+noncomputable def edgeAt : Edge x.val (T.functor.app _ x).val :=
+  Edge.mk (yonedaEquiv (T.edgeMap x))
+    (by rw [← stdSimplex.yonedaEquiv_δ_comp, T.δ_one_edgeMap, yonedaEquiv_const])
+    (by rw [← stdSimplex.yonedaEquiv_δ_comp, T.δ_zero_edgeMap, yonedaEquiv_const])
+
+lemma yonedaEquiv_symm_edgeAt_edge : yonedaEquiv.symm (T.edgeAt x).edge =
+    CartesianMonoidalCategory.lift (const x) (𝟙 _) ≫ T.homotopy :=
+  yonedaEquiv.symm_apply_apply _
+
+lemma isCoCartesian_edgeAt : (T.edgeAt x).IsCoCartesian p :=
+  (T.isCoCartesian_edgeMap x).of_edge_eq (by rfl)
+
+lemma map_edgeAt_edge : ((T.edgeAt x).map p).edge = e.edge := by
+  refine (yonedaEquiv_comp _ _).symm.trans ?_
+  rw [T.edgeMap_comp, Equiv.apply_symm_apply]
+
 /-- The map `Hom_{X_s}(x, y) ⟶ Hom_X(x, T y)_e` given by the homotopy of the transport `T`: it sends
 `f` to the composite of `f` with the coCartesian edge `y ⟶ T y`. -/
 noncomputable def diagonal : ((fiber p s : SSet.{u}).mappingSpace x y : SSet.{u}) ⟶
@@ -170,6 +187,15 @@ noncomputable def diagonal : ((fiber p s : SSet.{u}).mappingSpace x y : SSet.{u}
       rw [comp_lift_assoc, mappingSpace.whiskerRight_δ_zero_uncurry_ι, whiskerRight_fst,
         lift_comp_δ_zero, Category.assoc, T.ι₁_homotopy, const_functor_ι])
     (by rw [Category.assoc, T.homotopy_comp, lift_snd_assoc])
+
+/-- The family of edges attached to a family `φ` of maps `x ⟶ y` by the diagonal of `T`. -/
+lemma uncurry_comp_diagonal_ι {Z : SSet.{u}}
+    (φ : Z ⟶ ((fiber p s : SSet.{u}).mappingSpace x y : SSet.{u})) :
+    uncurry ((φ ≫ T.diagonal x y) ≫ (mappingSpaceOver p _ _ _).ι) =
+      CartesianMonoidalCategory.lift (uncurry (φ ≫ (mappingSpace _ x y).ι)) (fst _ _) ≫
+        T.homotopy := by
+  rw [← mappingSpaceOver.family_eq, mappingSpaceOver.family_comp, diagonal, mappingSpaceOver.family_lift, comp_lift_assoc, ← uncurry_natural_left,
+    whiskerLeft_fst]
 
 private lemma δ_two_σ_zero : (stdSimplex.δ 2 : Δ[1] ⟶ Δ[2]) ≫ stdSimplex.σ.{u} 0 =
     stdSimplex.σ 0 ≫ stdSimplex.δ 1 :=
