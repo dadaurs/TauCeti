@@ -10,6 +10,9 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
 public import TauCeti.AlgebraicTopology.SimplicialSet.ULift
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import Mathlib.AlgebraicTopology.SimplicialSet.RegularEpi
+import Mathlib.CategoryTheory.Adjunction.Evaluation
+import Mathlib.CategoryTheory.Presentable.Adjunction
+import Mathlib.CategoryTheory.Presentable.Type
 
 /-!
 # Small simplicial sets are presentable
@@ -21,7 +24,8 @@ object of the category of simplicial sets.
 ## Main results
 
 * `SSet.hasCardinalLT_N_iff`: the comparison of the two conditions.
-* `SSet.isCardinalPresentable_of_hasCardinalLT`: `κ`-small simplicial sets are `κ`-presentable.
+* `SSet.isCardinalPresentable_of_hasCardinalLT`, `SSet.isCardinalPresentable_iff`: the
+  `κ`-presentable simplicial sets are the `κ`-small ones.
 -/
 
 public section
@@ -111,5 +115,45 @@ theorem isCardinalPresentable_of_hasCardinalLT {κ : Cardinal.{u}} [Fact κ.IsRe
         (IsPullback.of_hasPullback p p)) q) _
   · exact hasCardinalLT_of_finite _ _ hκ.le
   · rintro (_ | _) <;> dsimp <;> infer_instance
+
+/-- The right adjoint of the evaluation of simplicial sets commutes with `κ`-filtered colimits. -/
+private lemma isCardinalAccessible_evaluationRightAdjoint {κ : Cardinal.{w}} [Fact κ.IsRegular]
+    (n : SimplexCategoryᵒᵖ) :
+    (evaluationRightAdjoint (Type w) n).IsCardinalAccessible κ where
+  preservesColimitOfShape J _ _ := by
+    refine preservesColimitsOfShape_of_evaluation _ _ fun m ↦ ?_
+    have : IsCardinalPresentable (ULift.{w} (m ⟶ n)) κ :=
+      have : Finite (ULift.{w} (m ⟶ n)) := .of_equiv (n.unop ⟶ m.unop)
+        ((opEquiv m n).symm.trans Equiv.ulift.symm)
+      (hasCardinalLT_of_finite _ _ (Fact.out : κ.IsRegular).aleph0_le).isCardinalPresentable
+    have := preservesColimitsOfShape_of_isCardinalPresentable (ULift.{w} (m ⟶ n)) κ J
+    let α : evaluationRightAdjoint (Type w) n ⋙ (evaluation _ _).obj m ⟶
+        coyoneda.obj (op (ULift.{w} (m ⟶ n))) :=
+      { app E := TypeCat.ofHom fun x ↦ TypeCat.ofHom fun i ↦ Pi.π (fun _ : (m ⟶ n) ↦ E) i.down x
+        naturality E E' f := by
+          refine ConcreteCategory.hom_ext _ _ fun x ↦ ?_
+          refine ConcreteCategory.hom_ext (X := ULift.{w} (m ⟶ n)) (Y := E') _ _ fun i ↦ ?_
+          exact ConcreteCategory.congr_hom (limit.lift_π (Fan.mk _
+            (fun g : m ⟶ n ↦ Pi.π (fun _ : (m ⟶ n) ↦ E) g ≫ f)) ⟨i.down⟩) x }
+    have (E : Type w) : IsIso (α.app E) := by
+      rw [isIso_iff_bijective]
+      let e := (Types.productIso.{0, w} fun _ : (m ⟶ n) ↦ E).toEquiv
+      refine ⟨fun x y h ↦ e.injective (funext fun i ↦ ?_), fun f ↦ ⟨e.symm fun i ↦ f.hom ⟨i⟩, ?_⟩⟩
+      · have h' := ConcreteCategory.congr_hom h ⟨i⟩
+        exact h'
+      · refine ConcreteCategory.hom_ext _ _ fun i ↦ ?_
+        exact congrFun (e.apply_symm_apply fun i ↦ f.hom ⟨i⟩) i.down
+    have := NatIso.isIso_of_isIso_app α
+    exact preservesColimitsOfShape_of_natIso (asIso α).symm
+/-- For an uncountable regular cardinal `κ`, a simplicial set is a `κ`-presentable object if and
+only if it has fewer than `κ` nondegenerate simplices. -/
+theorem isCardinalPresentable_iff {κ : Cardinal.{w}} [Fact κ.IsRegular] (hκ : Cardinal.aleph0 < κ)
+    (X : SSet.{w}) : IsCardinalPresentable X κ ↔ HasCardinalLT X.N κ := by
+  refine ⟨fun _ ↦ ?_, isCardinalPresentable_of_hasCardinalLT hκ X⟩
+  rw [hasCardinalLT_N_iff hκ]
+  refine hasCardinalLT_sigma _ κ (hasCardinalLT_nat hκ) fun n ↦ ?_
+  rw [← CategoryTheory.Types.isCardinalPresentable_iff]
+  have := isCardinalAccessible_evaluationRightAdjoint (κ := κ) (op ⦋n⦌)
+  exact (evaluationAdjunctionLeft (Type w) (op ⦋n⦌)).isCardinalPresentable_leftAdjoint_obj κ X
 
 end SSet

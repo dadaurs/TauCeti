@@ -32,7 +32,7 @@ colimits.
 * `SSet.HasColimitsOfShapes.hasColimitsOfShapes_ihom`,
   `SSet.HasColimitsOfShapes.preservesColimitsOfShapes_pre_app`: quasicategories of functors have
   colimits of the given shapes, and restriction preserves them.
-* `SSet.exists_shapes_hasCardinalLT`: `κ`-small colimits are the colimits of the shapes in a small
+* `SSet.exists_isCardinalShapeFamily`: `κ`-small colimits are the colimits of the shapes in a small
   family.
 -/
 
@@ -148,20 +148,29 @@ theorem HasColimitsOfShapes.preservesColimitsOfShapes_pre_app (hY : HasColimitsO
 
 end Functors
 
+/-- A family of small simplicial sets with fewer than `κ` nondegenerate simplices such that having
+or preserving `κ`-small colimits is the same as having or preserving colimits of the shapes in the
+family. -/
+structure IsCardinalShapeFamily (κ : Cardinal.{w}) (K : ι → SSet.{u}) : Prop where
+  /-- The shapes are small. -/
+  small (i : ι) : Small.{w} (Σ n : ℕ, K i _⦋n⦌)
+  /-- The shapes have fewer than `κ` nondegenerate simplices. -/
+  hasCardinalLT (i : ι) : HasCardinalLT (K i).N κ
+  hasColimitsOfShapes_iff (X : SSet.{u}) : HasColimitsOfShapes K X ↔ X.HasCardinalSmallColimits κ
+  preservesColimitsOfShapes_iff ⦃X Y : SSet.{u}⦄ (p : X ⟶ Y) :
+    PreservesColimitsOfShapes K p ↔ PreservesCardinalSmallColimits p κ
+
 /-- **Small colimits as colimits of a small family of shapes.** For a cardinal `κ` of the universe
 `w`, there is a `w`-small family of `w`-small simplicial sets such that having or preserving
 `κ`-small colimits is the same as having or preserving colimits of the shapes in the family. -/
-theorem exists_shapes_hasCardinalLT (κ : Cardinal.{w}) :
-    ∃ (ι : Type w) (K : ι → SSet.{max w u}), (∀ i, Small.{w} (Σ n : ℕ, K i _⦋n⦌)) ∧
-      (∀ X : SSet.{max w u}, HasColimitsOfShapes K X ↔ X.HasCardinalSmallColimits κ) ∧
-      ∀ ⦃X Y : SSet.{max w u}⦄ (p : X ⟶ Y),
-        PreservesColimitsOfShapes K p ↔ PreservesCardinalSmallColimits p κ := by
+theorem exists_isCardinalShapeFamily (κ : Cardinal.{w}) :
+    ∃ (ι : Type w) (K : ι → SSet.{max w u}), IsCardinalShapeFamily κ K := by
   obtain ⟨ι, T, hT⟩ := exists_small_family_of_hasCardinalLT.{w, u} κ
   let I := {i : ι // HasCardinalLT (uliftFunctor.{u}.obj (T i)).N κ}
   have hI {L : SSet.{max w u}} (hL : HasCardinalLT L.N κ) {i : ι}
       (e : uliftFunctor.{u}.obj (T i) ≅ L) : HasCardinalLT (uliftFunctor.{u}.obj (T i)).N κ :=
     (hasCardinalLT_N_iff_of_iso e).2 hL
-  refine ⟨I, fun i ↦ uliftFunctor.{u}.obj (T i.val), fun i ↦ ?_, fun X ↦
+  refine ⟨I, fun i ↦ uliftFunctor.{u}.obj (T i.val), fun i ↦ ?_, fun i ↦ i.property, fun X ↦
     ⟨fun h ↦ ⟨fun L hL f ↦ ?_⟩, fun h i f ↦ ?_⟩, fun X Y p ↦
     ⟨fun h ↦ ⟨fun L hL f g hg c hc ↦ ?_⟩, fun h i φ hφ ↦ ?_⟩⟩
   · change Small.{w} (Σ n : ℕ, ULift.{u} ((T i.val) _⦋n⦌))

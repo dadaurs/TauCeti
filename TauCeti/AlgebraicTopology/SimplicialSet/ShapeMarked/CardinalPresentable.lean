@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialSet.CardinalPresentable
 public import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.Basic
+import Mathlib.CategoryTheory.Presentable.Adjunction
 import Mathlib.CategoryTheory.Presentable.Comma
 import Mathlib.CategoryTheory.Presentable.Presheaf
 import Mathlib.CategoryTheory.Presentable.Type
@@ -77,5 +78,30 @@ theorem isCardinalPresentable_of_hasCardinalLT (hκ : Cardinal.aleph0 < κ) (A :
   have := SSet.isCardinalPresentable_of_hasCardinalLT hκ _ h
   have := isCardinalPresentable_of_hasCardinalLT_sigma _ h'
   Comma.isCardinalPresentable_mk A.hom
+
+/-- A presentable family of sets has fewer than `κ` elements in total. -/
+private lemma hasCardinalLT_sigma_of_isCardinalPresentable (M : Discrete ι ⥤ Type w)
+    [IsCardinalPresentable M κ] : HasCardinalLT (Σ i, M.obj ⟨i⟩) κ := by
+  have : (Functor.const (Discrete ι) : Type w ⥤ _).IsCardinalAccessible κ := inferInstance
+  have := (colimConstAdj (J := Discrete ι) (C := Type w)).isCardinalPresentable_leftAdjoint_obj κ M
+  have := (CategoryTheory.Types.isCardinalPresentable_iff κ).1 this
+  let c : Cocone M :=
+    { pt := Σ i, M.obj ⟨i⟩
+      ι := Discrete.natTrans fun i ↦ TypeCat.ofHom fun m ↦ ⟨i.as, m⟩ }
+  let f : colimit M ⟶ (Σ i, M.obj ⟨i⟩) := colimit.desc M c
+  refine HasCardinalLT.of_surjective this f ?_
+  rintro ⟨i, m⟩
+  exact ⟨colimit.ι M ⟨i⟩ m, ConcreteCategory.congr_hom (colimit.ι_desc c ⟨i⟩) m⟩
+
+/-- Let `κ` be an uncountable regular cardinal. A simplicial set with marked maps is a
+`κ`-presentable object if and only if it has fewer than `κ` nondegenerate simplices and fewer than
+`κ` marked maps. -/
+theorem isCardinalPresentable_iff (hκ : Cardinal.aleph0 < κ) (A : ShapeMarked T) :
+    IsCardinalPresentable A κ ↔
+      HasCardinalLT A.right.N κ ∧ HasCardinalLT (Σ i, A.Label i) κ := by
+  refine ⟨fun h ↦ ?_, fun h ↦ isCardinalPresentable_of_hasCardinalLT hκ A h.1 h.2⟩
+  obtain ⟨h₁, h₂⟩ := (Comma.isCardinalPresentable_iff _ A).1 h
+  exact ⟨(SSet.isCardinalPresentable_iff hκ _).1 h₂,
+    hasCardinalLT_sigma_of_isCardinalPresentable A.left⟩
 
 end SSet.ShapeMarked
