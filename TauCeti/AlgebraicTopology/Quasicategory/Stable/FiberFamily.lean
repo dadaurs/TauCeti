@@ -297,10 +297,14 @@ variable (C) in
 noncomputable def base : (fiberSquares C : SSet) ⟶ (ihom Δ[1]).obj C :=
   (fiberSquares C).ι ≫ (pre (square.inclSnd 1)).app C
 
+lemma base_def : base C = (fiberSquares C).ι ≫ (pre (square.inclSnd 1)).app C := (rfl)
+
 variable (C) in
 /-- The functor taking a fibre square to its edge from `(0, 0)` to `(1, 0)`. -/
 noncomputable def fiber : (fiberSquares C : SSet) ⟶ (ihom Δ[1]).obj C :=
   (fiberSquares C).ι ≫ (pre (square.inclFst 0)).app C
+
+lemma fiber_def : fiber C = (fiberSquares C).ι ≫ (pre (square.inclFst 0)).app C := (rfl)
 
 /-- **Fibres are functorial**: if `C` has a zero vertex and pullbacks, then sending a fibre square
 to the edge whose fibre it exhibits is a trivial fibration. -/
@@ -347,10 +351,16 @@ variable (C) in
 noncomputable def base : (loopSquares C : SSet) ⟶ C :=
   (loopSquares C).ι ≫ evalAt ((square.inclFst 1).app _ (stdSimplex.const 1 1 _)) C
 
+lemma base_def : base C =
+    (loopSquares C).ι ≫ evalAt ((square.inclFst 1).app _ (stdSimplex.const 1 1 _)) C := (rfl)
+
 variable (C) in
 /-- The functor taking a loop square to its vertex `(0, 0)`. -/
 noncomputable def loop : (loopSquares C : SSet) ⟶ C :=
   (loopSquares C).ι ≫ evalAt ((square.inclFst 0).app _ (stdSimplex.const 1 0 _)) C
+
+lemma loop_def : loop C =
+    (loopSquares C).ι ≫ evalAt ((square.inclFst 0).app _ (stdSimplex.const 1 0 _)) C := (rfl)
 
 /-- **Loop objects are functorial**: if `C` has a zero vertex and pullbacks, then sending a loop
 square to its vertex `(1, 1)` is a trivial fibration. -/
