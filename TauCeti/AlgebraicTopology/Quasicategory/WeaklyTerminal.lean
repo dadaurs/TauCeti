@@ -7,11 +7,14 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.HasLimits
 public import TauCeti.AlgebraicTopology.Quasicategory.LocallySmall
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Op
 import TauCeti.AlgebraicTopology.Quasicategory.Final.Adjunction
 import TauCeti.AlgebraicTopology.Quasicategory.Final.Colimit
 import TauCeti.AlgebraicTopology.Quasicategory.Final.FullSubcategory
+import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Representatives
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Identity
 import TauCeti.AlgebraicTopology.Quasicategory.LocallySmall.Op
+import TauCeti.AlgebraicTopology.Quasicategory.RightKanExtension.Small
 import TauCeti.AlgebraicTopology.Quasicategory.SmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.SmallModel
 import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.OfEdge
@@ -23,7 +26,9 @@ Let `E` be a locally small quasicategory with small colimits. If there is a smal
 vertices such that every vertex of `E` has an edge to a member of `S`, then `E` has a terminal
 vertex (`SSet.exists_isTerminalVertex_of_weaklyTerminal`). Dually, a locally small quasicategory
 with small limits and a small weakly initial family has an initial vertex
-(`SSet.exists_isInitialVertex_of_weaklyInitial`).
+(`SSet.exists_isInitialVertex_of_weaklyInitial`). It suffices that `E` is generated under limits,
+of diagrams of arbitrary size, by an essentially small full subcategory: a limit of the inclusion of
+this subcategory is weakly initial (`SSet.exists_isInitialVertex_of_generators`).
 
 This is the general form of Freyd's initial object theorem. The colimit of a small diagram in `E`
 has an edge to a member of `S`, so the diagram has a cocone with apex in `S`. Hence the inclusion of
@@ -95,5 +100,56 @@ theorem exists_isInitialVertex_of_weaklyInitial [HasLimitsOfSize.{w, u} E]
       obtain ⟨s, hs, ⟨e⟩⟩ := hS (E.opObjEquiv x)
       exact ⟨E.opObjEquiv.symm s, by simpa using hs, ⟨by simpa using e.op⟩⟩
   exact ⟨E.opObjEquiv x, by rwa [isInitialVertex_iff_isTerminalVertex_op, Equiv.symm_apply_apply]⟩
+
+/-- **A locally small quasicategory with small limits which is generated under limits by an
+essentially small full subcategory has an initial vertex.** The full subcategory is given by a
+predicate `P`, and `S` contains representatives of its equivalence classes. Every vertex has to
+receive an edge from the apex of some limit cone over a diagram with values in `P`. -/
+theorem exists_isInitialVertex_of_generators [HasLimitsOfSize.{w, u} E] (P : E _⦋0⦌ → Prop)
+    (S : Set (E _⦋0⦌)) [Small.{w} S]
+    (hS : ∀ x, P x → ∃ s ∈ S, P s ∧ ∃ e : E.Edge x s, e.IsEquivalence)
+    (h : ∀ x, ∃ (K : SSet.{max w u}) (p : K ⟶ E) (c : (slice p) _⦋0⦌), (∀ k, P (p.app _ k)) ∧
+      slice.IsLimit p c ∧ Nonempty (E.Edge ((slice.π p).app _ c) x)) :
+    ∃ x, E.IsInitialVertex x := by
+  let F := E.fullEnhancedSubcategory P
+  let F' := (F : SSet.{max w u}).fullEnhancedSubcategory (·.val ∈ S)
+  -- The inclusion of `F` has a limit, since `F` is equivalent to a small simplicial set `K`.
+  have hF' : QCat.IsCategoricalEquivalence (X := ⟨F', inferInstance⟩) (Y := ⟨F, inferInstance⟩)
+      (ObjectProperty.homMk F'.ι) :=
+    QCat.isCategoricalEquivalence_fullEnhancedSubcategory_ι _ fun x ↦ by
+      obtain ⟨s, hs, hP, e, he⟩ := hS x.val
+        ((mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 x.property)
+      let y : (F : SSet.{max w u}) _⦋0⦌ :=
+        ⟨s, (mem_fullEnhancedSubcategory_obj_zero_iff _ _).2 hP⟩
+      let e' : (F : SSet.{max w u}).Edge x y :=
+        .mk ⟨e.edge, (Edge.mem_fullEnhancedSubcategory_obj_iff P e).2
+          ⟨(mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 x.property, hP⟩⟩
+          (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq)
+      exact ⟨y, hs, e', (Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff P e').1
+        ((Edge.isEquivalence_iff_of_edge_eq rfl).1 he)⟩
+  have : Small.{w} ((F' : SSet.{max w u}) _⦋0⦌) :=
+    small_of_injective (β := S) (f := fun x ↦
+      ⟨x.val.val,
+        (mem_fullEnhancedSubcategory_obj_zero_iff (X := (F : SSet.{max w u})) _ _).1 x.property⟩) fun x y hxy ↦ by
+        have hxy' : x.val.val = y.val.val := congrArg (fun s : S ↦ s.val) hxy
+        have hxy'' : x.val = y.val := Subtype.ext hxy'
+        exact Subtype.ext hxy''
+  obtain ⟨K, _, _, hK⟩ := exists_small_isCategoricalEquivalence_ι.{w} (F' : SSet.{max w u})
+  obtain ⟨t, -⟩ : ∃ c, slice.IsLimit F.ι c := by
+    rw [← slice.exists_isLimit_iff_of_isFinal_op hF'.isFinal_op (r := F'.ι ≫ F.ι) (by simp),
+      ← slice.exists_isLimit_iff_of_isFinal_op hK.isFinal_op (r := K.ι ≫ F'.ι ≫ F.ι) (by simp)]
+    exact HasLimitsOfSize.exists_isLimit_of_small.{w, u} _
+  -- The apex of a limit cone over a diagram in `F` receives an edge from the apex of `t`.
+  refine exists_isInitialVertex_of_weaklyInitial.{w, u} E {(slice.π _).app _ t} fun x ↦
+    ⟨_, rfl, ?_⟩
+  obtain ⟨L, p, c, hp, hc, ⟨e⟩⟩ := h x
+  let r : L ⟶ (F : SSet.{max w u}) :=
+    Subcomplex.lift p ((range_le_fullEnhancedSubcategory_iff _ _).2 hp)
+  have hr : r ≫ F.ι ≫ 𝟙 E = p := by rw [Category.comp_id, Subcomplex.lift_ι]
+  obtain ⟨d⟩ := hc.nonempty_edge ((slice.map r (𝟙 E) hr).app _ t)
+  have hd : (slice.π p).app _ ((slice.map r (𝟙 E) hr).app _ t) = (slice.π F.ι).app _ t := by
+    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, slice.map_π, Category.comp_id]
+  obtain ⟨g, -⟩ := Edge.exists_compStruct ((d.map (slice.π p)).ofEq hd rfl) e
+  exact ⟨g⟩
 
 end SSet

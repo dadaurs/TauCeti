@@ -7,6 +7,8 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.HasLimits
 public import TauCeti.AlgebraicTopology.SimplicialSet.Comma
+import TauCeti.AlgebraicTopology.Quasicategory.Slice
+import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Join
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Associator
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Pushout
 
@@ -18,7 +20,9 @@ Let `i : A ⟶ B` be a functor and `b` a vertex of `B`. A cone in the comma simp
 (`SSet.comma.isLimit_of_isLimit_map`), and every limit cone in `A` over the image of a diagram of
 the comma simplicial set which is preserved by `i` lifts to a limit cone
 (`SSet.comma.exists_isLimit`). Hence `A ×_B B_{b/}` has all limits of size `w` when `A` does and
-`i` preserves them (`SSet.comma.hasLimitsOfSize`), and the projection to `A` preserves them.
+`i` preserves them (`SSet.comma.hasLimitsOfSize`). When `B` is a quasicategory the projection to `A`
+is a left fibration, and a limit cone in `A` preserved by `i` also lifts to a limit cone with any
+prescribed apex over its apex (`SSet.comma.exists_isLimit_of_π_app_eq`).
 
 A family of cones in the comma simplicial set is a family of cones in `A` together with a family of
 cones over cones in `B`, which by associativity of the join is again a family of cones in `B`, now
@@ -225,6 +229,38 @@ theorem exists_isLimit (p : K ⟶ comma i b) (c : (slice (p ≫ π i b)) _⦋0�
   refine (isLimit_iff_of_val_eq ?_).1 hB
   rw [← hc', objEquiv_map_app_coe, objEquiv_map_app_coe, objEquiv_map_app_coe]
   simp
+
+open slice in
+/-- **Lifting limit cones with prescribed apex.** Let `B` be a quasicategory and let `c` be a limit
+cone in `A` whose image in `B` is a limit cone. Every vertex of `A ×_B B_{b/}` over the apex of `c`
+is the apex of a limit cone over a lift of the diagram. -/
+theorem exists_isLimit_of_π_app_eq [B.Quasicategory] {q : K ⟶ A} {r : K ⟶ B} (h : 𝟙 K ≫ q ≫ i = r)
+    {c : (slice q) _⦋0⦌} (hA : IsLimit q c) (hB : IsLimit r ((slice.map (𝟙 K) i h).app _ c))
+    (x : (comma i b) _⦋0⦌) (hx : (π i b).app _ x = (slice.π q).app _ c) :
+    ∃ (p : K ⟶ comma i b) (c' : (slice p) _⦋0⦌), p ≫ π i b = q ∧ IsLimit p c' ∧
+      (slice.π p).app _ c' = x := by
+  have := (join.leftAnodyneExtensions_inl K).hasLiftingProperty (π i b)
+  have sq : CommSq (const x) (join.inl Δ[0] K) (π i b) (objEquiv c).val := ⟨by
+    apply yonedaEquiv.injective
+    rw [const_comp, hx, yonedaEquiv_const, slice.π_app]⟩
+  let c' : (slice (join.inr _ _ ≫ sq.lift)) _⦋0⦌ := objEquiv.symm ⟨sq.lift, rfl⟩
+  refine ⟨_, c', by rw [Category.assoc, sq.fac_right, (objEquiv c).property],
+    isLimit_of_isLimit_map c' ?_ ?_, ?_⟩
+  · refine (isLimit_iff_of_val_eq ?_).1 hA
+    rw [objEquiv_map_app_coe, Equiv.apply_symm_apply, join.map_id, Category.id_comp, sq.fac_right]
+  · refine (isLimit_iff_of_val_eq ?_).1 hB
+    rw [objEquiv_map_app_coe, objEquiv_map_app_coe, Equiv.apply_symm_apply, join.map_id,
+      Category.id_comp, Category.id_comp, sq.fac_right_assoc]
+  · rw [slice.π_app, Equiv.apply_symm_apply, sq.fac_left, yonedaEquiv_const]
+
+/-- The comma simplicial set `A ×_B B_{b/}` has all limits of size `w` if `A` does and `i` preserves
+them. -/
+theorem hasLimitsOfSize {A B : SSet.{max w u}} (i : A ⟶ B) (b : B _⦋0⦌) [HasLimitsOfSize.{w, u} A]
+    [PreservesLimitsOfSize.{w, u} i] : HasLimitsOfSize.{w, u} (comma i b) where
+  exists_isLimit _ p := by
+    obtain ⟨c, hc⟩ := HasLimitsOfSize.exists_isLimit (p ≫ π i b)
+    obtain ⟨c', hc', -⟩ := exists_isLimit p c hc (PreservesLimitsOfSize.isLimit_map _ hc)
+    exact ⟨c', hc'⟩
 
 end comma
 

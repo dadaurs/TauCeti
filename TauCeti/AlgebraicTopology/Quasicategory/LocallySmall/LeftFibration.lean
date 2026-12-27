@@ -79,13 +79,19 @@ theorem IsLocallySmall.of_leftFibration (p : E ⟶ A) [LeftFibration p] [A.Quasi
     ((fiber.isPullback q (fiber.basePoint p rfl)).isoIsPullback _ _ sq).symm]
   exact hW.fiber (h _) _
 
-/-- The comma quasicategory `A ×_B B_{b/}` of a functor between locally small quasicategories is
-locally small. -/
-instance comma.isLocallySmall (i : A ⟶ B) (b : B _⦋0⦌) [A.Quasicategory] [B.Quasicategory]
-    [IsLocallySmall.{w} A] [IsLocallySmall.{w} B] : IsLocallySmall.{w} (comma i b) := by
-  refine .of_leftFibration (π i b) fun a ↦ ?_
+/-- The fibres of the projection `A ×_B B_{b/} ⟶ A` are left mapping spaces of `B`, so they have
+small models when `B` is locally small. -/
+theorem comma.hasSmallSpaceModel_fiber (i : A ⟶ B) (b : B _⦋0⦌) [B.Quasicategory]
+    [IsLocallySmall.{w} B] (a : A _⦋0⦌) :
+    HasSmallSpaceModel.{w} (fiber (π i b) a : SSet.{u}) := by
   rw [hasSmallSpaceModel_iff_of_iso (fiber.isoOfIsPullback (isPullback i b).flip a),
     ← yonedaEquiv_symm_zero, hasSmallSpaceModel_iff_of_iso (leftMappingSpace.cosliceFiberIso _ _)]
   exact IsLocallySmall.hasSmallSpaceModel_leftMappingSpace _ _
+
+/-- The comma quasicategory `A ×_B B_{b/}` of a functor between locally small quasicategories is
+locally small. -/
+instance comma.isLocallySmall (i : A ⟶ B) (b : B _⦋0⦌) [A.Quasicategory] [B.Quasicategory]
+    [IsLocallySmall.{w} A] [IsLocallySmall.{w} B] : IsLocallySmall.{w} (comma i b) :=
+  .of_leftFibration (π i b) (hasSmallSpaceModel_fiber i b)
 
 end SSet
