@@ -76,6 +76,71 @@ lemma stdSimplex.face_le_sup_iff {n : ℕ} {A B : (Δ[n] : SSet.{u}).Subcomplex}
 
 variable {n : ℕ}
 
+/-- **Attaching a face along a horn.** Let `A` be a subcomplex of `Δ[n]`, let `τ` be a set of
+vertices whose face does not belong to `A`, and let `v ∉ τ` be a vertex such that the faces spanned
+by `v` and a proper subset of `τ` belong to `A`. Then the union of `A` with the face spanned by `v`
+and `τ` is obtained from `A` by attaching this face along its horn at `v`. -/
+lemma exists_isPushout_insert (v : Fin (n + 1)) {A : (Δ[n] : SSet.{u}).Subcomplex}
+    {τ : Finset (Fin (n + 1))} (hτ : ¬ stdSimplex.face τ ≤ A) (hv : v ∉ τ)
+    (h : ∀ I ⊂ τ, stdSimplex.face (insert v I) ≤ A) :
+    ∃ (d : ℕ) (g : ⦋d⦌ ⟶ ⦋n⦌) (i : Fin (d + 1)) (a : (Λ[d, i] : SSet.{u}) ⟶ A)
+      (b : Δ[d] ⟶ (A ⊔ stdSimplex.face (insert v τ) : Subcomplex _)),
+      StrictMono g.toOrderHom ∧ (∀ k, k ∈ insert v τ ↔ ∃ j, g.toOrderHom j = k) ∧
+        g.toOrderHom i = v ∧
+        IsPushout a Λ[d, i].ι (Subcomplex.homOfLE le_sup_left) b ∧
+        b ≫ Subcomplex.ι _ = stdSimplex.map g := by
+  let B : (Δ[n] : SSet.{u}).Subcomplex := stdSimplex.face (insert v τ)
+  obtain ⟨d, g, hg, hg'⟩ := stdSimplex.exists_strictMono (insert v τ) (Finset.insert_nonempty _ _)
+  have : Mono g := SimplexCategory.mono_iff_injective.2 hg.injective
+  have := stdSimplex.mono_map.{u} g
+  obtain ⟨i, hi⟩ := (hg' v).1 (Finset.mem_insert_self _ _)
+  have hτv : ∀ j, j ≠ i → g.toOrderHom j ∈ τ := fun j hj ↦
+    (Finset.mem_insert.1 ((hg' _).2 ⟨j, rfl⟩)).resolve_left
+      fun h ↦ hj (hg.injective (h.trans hi.symm))
+  have hB : Subcomplex.range (stdSimplex.map g) = B := stdSimplex.range_map_eq_face g _ hg'
+  -- The intersection of `A` with the face `τ ∪ {v}` is the horn at `v`.
+  have hAB : Subcomplex.range (Λ[d, i].ι ≫ stdSimplex.map g) = A ⊓ B := by
+    apply le_antisymm
+    · rintro ⟨⟨e⟩⟩ _ ⟨⟨w, hw⟩, rfl⟩
+      refine ⟨?_, by rw [← hB]; exact ⟨w, rfl⟩⟩
+      rw [mem_horn_iff_notMem_range] at hw
+      obtain ⟨j, hj, hj'⟩ := hw
+      refine h _ (Finset.erase_ssubset (hτv j hj)) _ ?_
+      rw [stdSimplex.mem_face_iff]
+      intro k
+      change g.toOrderHom (w k) ∈ _
+      by_cases hk : w k = i
+      · rw [hk, hi]
+        exact Finset.mem_insert_self _ _
+      · exact Finset.mem_insert_of_mem (Finset.mem_erase.2
+          ⟨fun h ↦ hj' ⟨k, hg.injective h⟩, hτv _ hk⟩)
+    · rintro ⟨⟨e⟩⟩ z ⟨hz, hz'⟩
+      rw [← hB] at hz'
+      obtain ⟨w, rfl⟩ := hz'
+      refine ⟨⟨w, ?_⟩, rfl⟩
+      rw [mem_horn_iff_notMem_range]
+      by_contra! h'
+      refine hτ (stdSimplex.face_le_of_mem hz fun k hk ↦ ?_)
+      obtain ⟨j, rfl⟩ := (hg' k).1 (Finset.mem_insert_of_mem hk)
+      obtain ⟨k', hk'⟩ := h' j fun hj ↦ hv (by rwa [← hi, ← hj])
+      exact ⟨k', congrArg g.toOrderHom hk'⟩
+  have hsq : Subcomplex.BicartSq (A ⊓ B) A B (A ⊔ B) := ⟨rfl, rfl⟩
+  let e₁ : (Λ[d, i] : SSet.{u}) ⟶ (A ⊓ B : Subcomplex _) :=
+    Subcomplex.lift (Λ[d, i].ι ≫ stdSimplex.map g) hAB.le
+  let e₂ : Δ[d] ⟶ B := Subcomplex.lift (stdSimplex.map g) hB.le
+  have : IsIso e₁ := by
+    have : IsIso (Subcomplex.homOfLE hAB.le) := ⟨Subcomplex.homOfLE hAB.ge, rfl, rfl⟩
+    exact inferInstanceAs (IsIso (Subcomplex.toRange (Λ[d, i].ι ≫ stdSimplex.map g) ≫
+      Subcomplex.homOfLE hAB.le))
+  have : IsIso e₂ := by
+    have : IsIso (Subcomplex.homOfLE hB.le) := ⟨Subcomplex.homOfLE hB.ge, rfl, rfl⟩
+    exact inferInstanceAs (IsIso (Subcomplex.toRange (stdSimplex.map g) ≫
+      Subcomplex.homOfLE hB.le))
+  have sq : IsPushout e₁ Λ[d, i].ι (Subcomplex.homOfLE inf_le_right) e₂ :=
+    .of_horiz_isIso ⟨rfl⟩
+  exact ⟨d, g, i, e₁ ≫ Subcomplex.homOfLE inf_le_left, e₂ ≫ Subcomplex.homOfLE le_sup_right,
+    hg, hg', hi, sq.paste_horiz hsq.isPushout.flip.flip, rfl⟩
+
 /-- **Subcomplexes closed under joining an inner vertex.** Let `A ≤ C` be subcomplexes of `Δ[n]`
 such that, with every face, `A` and `C` contain the face spanned by it and the vertex `v`. Suppose
 that every face of `C` all of whose vertices are at most `v`, or all of whose vertices are at least
@@ -129,13 +194,7 @@ theorem innerAnodyneExtensions_homOfLE_of_insert (v : Fin (n + 1))
   have hτ₀ : τ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h ↦ hτ (by simp [h])
   let B : (Δ[n] : SSet.{u}).Subcomplex := stdSimplex.face (insert v τ)
   have hAB : innerAnodyneExtensions (Subcomplex.homOfLE (le_sup_left : A ≤ A ⊔ B)) := by
-    obtain ⟨d, g, hg, hg'⟩ := stdSimplex.exists_strictMono (insert v τ) (Finset.insert_nonempty _ _)
-    have : Mono g := SimplexCategory.mono_iff_injective.2 hg.injective
-    have := stdSimplex.mono_map.{u} g
-    obtain ⟨i, hi⟩ := (hg' v).1 (Finset.mem_insert_self _ _)
-    have hτv : ∀ j, j ≠ i → g.toOrderHom j ∈ τ := fun j hj ↦
-      (Finset.mem_insert.1 ((hg' _).2 ⟨j, rfl⟩)).resolve_left
-        fun h ↦ hj (hg.injective (h.trans hi.symm))
+    obtain ⟨d, g, i, a, b, hg, hg', hi, sq, -⟩ := exists_isPushout_insert v hτ hv fun I hI ↦ hτ'' hI
     have hi₀ : 0 < i := by
       by_contra h'
       obtain rfl : i = 0 := le_antisymm (not_lt.1 h') (Fin.zero_le _)
@@ -150,50 +209,7 @@ theorem innerAnodyneExtensions_homOfLE_of_insert (v : Fin (n + 1))
       obtain ⟨j, rfl⟩ := (hg' j).1 (Finset.mem_insert_of_mem hj)
       rw [← hi]
       exact hg.monotone (Fin.le_last _)
-    have hB : Subcomplex.range (stdSimplex.map g) = B := stdSimplex.range_map_eq_face g _ hg'
-    -- The intersection of `A` with the face `τ ∪ {v}` is the horn at `v`.
-    have hAB' : Subcomplex.range (Λ[d, i].ι ≫ stdSimplex.map g) = A ⊓ B := by
-      apply le_antisymm
-      · rintro ⟨⟨e⟩⟩ _ ⟨⟨w, hw⟩, rfl⟩
-        refine ⟨?_, by rw [← hB]; exact ⟨w, rfl⟩⟩
-        rw [mem_horn_iff_notMem_range] at hw
-        obtain ⟨j, hj, hj'⟩ := hw
-        refine hτ'' (Finset.erase_ssubset (hτv j hj)) _ ?_
-        rw [stdSimplex.mem_face_iff]
-        intro k
-        change g.toOrderHom (w k) ∈ _
-        by_cases hk : w k = i
-        · rw [hk, hi]
-          exact Finset.mem_insert_self _ _
-        · exact Finset.mem_insert_of_mem (Finset.mem_erase.2
-            ⟨fun h ↦ hj' ⟨k, hg.injective h⟩, hτv _ hk⟩)
-      · rintro ⟨⟨e⟩⟩ z ⟨hz, hz'⟩
-        rw [← hB] at hz'
-        obtain ⟨w, rfl⟩ := hz'
-        refine ⟨⟨w, ?_⟩, rfl⟩
-        rw [mem_horn_iff_notMem_range]
-        by_contra! h'
-        refine hτ (stdSimplex.face_le_of_mem hz fun k hk ↦ ?_)
-        obtain ⟨j, rfl⟩ := (hg' k).1 (Finset.mem_insert_of_mem hk)
-        obtain ⟨k', hk'⟩ := h' j fun hj ↦ hv (by rwa [← hi, ← hj])
-        exact ⟨k', congrArg g.toOrderHom hk'⟩
-    have hsq : Subcomplex.BicartSq (A ⊓ B) A B (A ⊔ B) := ⟨rfl, rfl⟩
-    refine innerAnodyneExtensions.of_isPushout hsq.isPushout ?_
-    have hr : Subcomplex.range (Λ[d, i].ι ≫ stdSimplex.map g) ≤
-        Subcomplex.range (stdSimplex.map g) := by
-      rw [hAB', hB]
-      exact inf_le_right
-    have hh : innerAnodyneExtensions (Subcomplex.homOfLE hr) := by
-      rw [← innerAnodyneExtensions.cancel_left_of_respectsIso
-        (Subcomplex.toRange (Λ[d, i].ι ≫ stdSimplex.map g))]
-      exact (innerAnodyneExtensions.cancel_right_of_respectsIso _
-        (Subcomplex.toRange (stdSimplex.map g))).2 (.horn_ι hi₀ hi₁)
-    have key {P Q P' Q' : (Δ[n] : SSet.{u}).Subcomplex} (hP : P = P') (hQ : Q = Q')
-        (h₁ : P ≤ Q) (h₂ : P' ≤ Q') (hw : innerAnodyneExtensions (Subcomplex.homOfLE h₁)) :
-        innerAnodyneExtensions (Subcomplex.homOfLE h₂) := by
-      subst hP hQ
-      exact hw
-    exact key hAB' hB _ _ hh
+    exact innerAnodyneExtensions.of_isPushout sq (.horn_ι hi₀ hi₁)
   have hBC : A ⊔ B ≤ C := sup_le hAC (hC τ hτ₀ hτC)
   have hB : innerAnodyneExtensions (Subcomplex.homOfLE hBC) := by
     refine ih _ ?_ hBC (fun I hI hI' ↦ (h₁ I hI hI').trans le_sup_left)

@@ -30,9 +30,11 @@ open CategoryTheory Simplicial
 namespace SimplexCategory
 
 /-- The image of the vertex `i` of `⦋n⦌` in the first factor of `⦋n⦌ᵒᵖ ⋆ ⦋n⦌`. -/
+@[expose]
 def twistLeft {n : ℕ} (i : Fin (n + 1)) : Fin (2 * n + 1 + 1) := ⟨n - i, by omega⟩
 
 /-- The image of the vertex `i` of `⦋n⦌` in the second factor of `⦋n⦌ᵒᵖ ⋆ ⦋n⦌`. -/
+@[expose]
 def twistRight {n : ℕ} (i : Fin (n + 1)) : Fin (2 * n + 1 + 1) := ⟨n + 1 + i, by omega⟩
 
 section
@@ -58,6 +60,10 @@ lemma twistRight_le_twistRight_iff {i j : Fin (n + 1)} : twistRight i ≤ twistR
 lemma twistLeft_lt_twistRight (i j : Fin (n + 1)) : twistLeft i < twistRight j := by
   simp only [twistLeft, twistRight, Fin.lt_def]
   omega
+
+@[simp]
+lemma twistLeft_last : twistLeft (Fin.last n) = 0 := by
+  simp [twistLeft]
 
 lemma twistLeft_injective : Function.Injective (twistLeft (n := n)) := fun _ _ h ↦
   le_antisymm (twistLeft_le_twistLeft_iff.1 h.ge) (twistLeft_le_twistLeft_iff.1 h.le)
