@@ -69,7 +69,8 @@ theorem derivedCompletedLift_pre (k : X' ⟶ X) :
     ← Category.assoc, ← NatTrans.naturality, Category.assoc]
   change (derivedExtendScalarsAdj f).homEquiv _ _
     ((derivedExtendScalars f).map _ ≫ _) = _
-  rw [Adjunction.homEquiv_naturality_left, ← derivedCompletedHomEquiv_apply _ hI _ (derivedComplete_singleFunctor_iff.mpr hY)
+  rw [Adjunction.homEquiv_naturality_left,
+    ← derivedCompletedHomEquiv_apply _ hI _ (derivedComplete_singleFunctor_iff.mpr hY)
     (derivedCompletedLift f hI hY g), derivedCompletedHomEquiv_lift, Functor.map_comp,
     Category.assoc]
 
@@ -79,7 +80,8 @@ theorem derivedCompletedLift_post (hY' : IsDerivedComplete I Y') (k : Y ⟶ Y') 
       derivedCompletedLift f hI hY' (g ≫ (R).map k) := by
   apply (derivedCompletedHomEquiv f hI _ (derivedComplete_singleFunctor_iff.mpr hY')).injective
   rw [derivedCompletedHomEquiv_lift, derivedCompletedHomEquiv_apply, ← Category.assoc,
-    Adjunction.homEquiv_naturality_right, ← derivedCompletedHomEquiv_apply _ hI _ (derivedComplete_singleFunctor_iff.mpr hY)
+    Adjunction.homEquiv_naturality_right,
+    ← derivedCompletedHomEquiv_apply _ hI _ (derivedComplete_singleFunctor_iff.mpr hY)
       (derivedCompletedLift f hI hY g), derivedCompletedHomEquiv_lift, Functor.map_comp,
     Category.assoc, Category.assoc]
   exact congrArg (_ ≫ ·) (((R).mapDerivedCategorySingleFunctor 0).inv.naturality k).symm

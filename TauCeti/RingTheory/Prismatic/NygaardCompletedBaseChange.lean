@@ -71,10 +71,12 @@ theorem injective_transport_grade
     (hq : ∀ i, ((transport F).obj (.of A (twist φ (A ⧸ span {d}) ⧸ C i))).IsGE 0) (i : ℕ) :
     Function.Injective ((transportH0 F).map (gradeToTwist φ hd i)) := by
   rw [← gradeStepIso_hom_comp_subtype hd C hC, Functor.map_comp]
-  exact (shortExact_transportH0 F (C i).shortExact_quotientShortComplex (hq i)).moduleCat_injective_f.comp
+  have h := shortExact_transportH0 F (C i).shortExact_quotientShortComplex (hq i)
+  exact h.moduleCat_injective_f.comp
     ((transportH0 F).mapIso (gradeStepIso hd C hC i)).toLinearEquiv.injective
 
-variable (a : FrobeniusTransport (transportH0 F) φ ψ d b) (hb : IsRegular b)
+variable (a : FrobeniusTransport (transportH0 F) φ ψ d b)
+  (hb : IsRegular b)
   (hc : ∀ i, ((transport F).obj (.of A (C i))).IsGE 0)
   (hq : ∀ i, ((transport F).obj (.of A (twist φ (A ⧸ span {d}) ⧸ C i))).IsGE 0)
 
@@ -133,9 +135,11 @@ variable (f : A →+* B) (I : Ideal B) (hI : I.FG)
 
 local notation "T" => derivedCompletedBaseChange I hI f
 
-variable (a : FrobeniusTransport (transportH0 (derivedCompletedBaseChange I hI f)) φ ψ d b) (hb : IsRegular b)
+variable (a : FrobeniusTransport (transportH0 (derivedCompletedBaseChange I hI f)) φ ψ d b)
+  (hb : IsRegular b)
   (hc : ∀ i, ((transport (derivedCompletedBaseChange I hI f)).obj (.of A (C i))).IsGE 0)
-  (hq : ∀ i, ((transport (derivedCompletedBaseChange I hI f)).obj (.of A (twist φ (A ⧸ span {d}) ⧸ C i))).IsGE 0)
+  (hq : ∀ i, ((transport (derivedCompletedBaseChange I hI f)).obj
+    (.of A (twist φ (A ⧸ span {d}) ⧸ C i))).IsGE 0)
 
 /-- The derived completed tensor of a Nygaard ideal with the target ring
 identifies with the target Nygaard ideal in degree zero. -/

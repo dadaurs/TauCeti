@@ -65,7 +65,8 @@ def transportCokernelEquiv {S : ShortComplex (ModuleCat.{u} A)} (hs : S.ShortExa
     (hp : Function.Surjective p) (hk : Function.Exact ((G).map S.f).hom p) :
     (G).obj S.X₃ ≃ₗ[B] N :=
   LinearMap.equivOfSurjectiveOfKerEq _ _ (rightExact_transportH0 F hs).2 hp
-    ((LinearMap.exact_iff.mp (rightExact_transportH0 F hs).1).trans (LinearMap.exact_iff.mp hk).symm)
+    ((LinearMap.exact_iff.mp (rightExact_transportH0 F hs).1).trans
+      (LinearMap.exact_iff.mp hk).symm)
 
 theorem transportCokernelEquiv_apply {S : ShortComplex (ModuleCat.{u} A)} (hs : S.ShortExact)
     {N : Type u} [AddCommGroup N] [Module B N] (p : (G).obj S.X₂ →ₗ[B] N)
@@ -74,7 +75,8 @@ theorem transportCokernelEquiv_apply {S : ShortComplex (ModuleCat.{u} A)} (hs : 
   LinearMap.equivOfSurjectiveOfKerEq_apply _ _ _ _ _ _
 
 variable (M : ℕ → Ideal A) (hzero : M 0 = ⊤) (hanti : Antitone M)
-  (hgr : ∀ i, ((transport F).obj (.of A (M i ⧸ Submodule.comap (Submodule.subtype (M i)) (M (i + 1))))).IsGE 0)
+  (hgr : ∀ i, ((transport F).obj (.of A (M i ⧸
+    Submodule.comap (M i).subtype (M (i + 1))))).IsGE 0)
 
 local notation "K" => transportIdeal F e
 local notation "E" => transportIdealEquiv F M hzero hanti hgr e
