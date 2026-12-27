@@ -281,7 +281,7 @@ private lemma exists_mem_of_isPullbackSquare (hE : IsGeometricSetup C E) {y z w 
   -- whose horizontal composites are homotopic to identities.
   obtain ⟨L, -, -, hL₁, hL₂, -, hL₄⟩ := sk.exists_square s₁
   obtain ⟨p, hp₂, hp₀, hs⟩ :=
-    rectangle.exists_of_squares_of_compStruct L σ (hL₂.trans hk.symm) hL₁ rfl sa
+    rectangle.exists_of_squares_of_compStruct 0 L σ (hL₂.trans hk.symm) hL₁ rfl sa
   let r : C.Edge y y := (square.edgeFst (rectangle.face 1 ≫ p) 1).ofEq
     (by rw [rectangle.vertex_face_one_zero, hp₂, ← (square.edgeFst L 1).src_eq, hL₄, δ.src_eq])
     (by rw [rectangle.vertex_face_one_one, hp₀, ← (square.edgeFst σ 1).tgt_eq, ht, t.tgt_eq])
@@ -316,7 +316,7 @@ private lemma exists_mem_homMk_eq (hE : IsGeometricSetup C E) {x y z w v : C _�
     ∃ b : C.Edge v y, b.edge ∈ E ∧ homMk b = homMk k ≫ homMk l := by
   obtain ⟨b, ⟨sb⟩⟩ := k.exists_compStruct l
   -- Paste the transposes of `σ` and `τ` vertically, with the row `0` given by `sb`.
-  obtain ⟨p, hp₂, hp₀, hs⟩ := rectangle.exists_of_squares_of_compStruct ((β_ _ _).hom ≫ σ)
+  obtain ⟨p, hp₂, hp₀, hs⟩ := rectangle.exists_of_squares_of_compStruct 0 ((β_ _ _).hom ≫ σ)
     ((β_ _ _).hom ≫ τ) (by rw [square.edgeSnd_flip_edge, square.edgeSnd_flip_edge, ht, ht'])
     (by rw [square.edgeFst_flip_edge, hk]) (by rw [square.edgeFst_flip_edge, hl]) sb
   have hO : IsPullbackSquare (rectangle.face 1 ≫ p) :=

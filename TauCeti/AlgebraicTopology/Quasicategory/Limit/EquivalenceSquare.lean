@@ -138,7 +138,7 @@ theorem exists_of_homMk_eq {τ : Δ[1] ⊗ Δ[1] ⟶ C} (hτ : IsPushoutSquare �
       rw [Edge.src_eq, ← (square.edgeFst τ 0).src_eq, hf, f.src_eq]
     rw [square.edgeFst_snd_comp_edge, Equiv.apply_symm_apply]
     exact congrArg (fun v ↦ (Edge.id v).edge) hx
-  obtain ⟨p, h₂, h₀, hs⟩ := rectangle.exists_of_squares_of_compStruct σ τ (hσ 1) hid hf s
+  obtain ⟨p, h₂, h₀, hs⟩ := rectangle.exists_of_squares_of_compStruct 0 σ τ (hσ 1) hid hf s
   refine ⟨rectangle.face 1 ≫ p, ?_, ?_, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩
   · exact (rectangle.isPushoutSquare_paste_horiz_iff p
       (h₂ ▸ square.isPushoutSquare_snd_comp _)).1 (h₀ ▸ hτ)

@@ -6,6 +6,8 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Correspondence.Corner
+public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Pasting
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.PullbackEquivalence
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import TauCeti.AlgebraicTopology.SimplicialSet.Factorization
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.PushoutProduct
@@ -34,6 +36,11 @@ The proof compares cones over three diagrams. Let `M` be the shape obtained by g
 `x ⟶ w ⟵ p` is a trivial fibration because this cospan is left anodyne in `M`. Restriction from
 `M` to the cospan `x ⟶ z ⟵ y` is one because `σ` is a pullback square and `x ⟶ z` is left anodyne
 in the triangle.
+
+An edge `f` *admits base changes in a class `F`* of edges (`SSet.AdmitsBaseChange`) if every edge
+with the same target has a pullback along `f`, whose projection lies in `F`. By the pasting law this
+property is stable under composition (`SSet.AdmitsBaseChange.comp`), and by the above it is stable
+under base change (`SSet.AdmitsBaseChange.of_isPullbackSquare`).
 -/
 
 public section
@@ -253,5 +260,76 @@ theorem IsPullbackSquare.exists_isPullbackSquare_left {σ τ : Δ[1] ⊗ Δ[1] �
   · rw [edgeFst_zero_eq, edgeFst_zero_eq, ← hs, ← hcv, ← join.map_comp_assoc,
       ← join.map_comp_assoc, Category.assoc, Category.assoc, hi₀, hj₀]
     rw [reassoc_of% δ_one_δ_two]
+
+/-! ### Edges admitting base changes -/
+
+/-- An edge `f` admits base changes in a class `F` of edges if every edge `g` with the same target
+has a pullback along `f`, and the base change of `f` along `g` lies in `F`. -/
+def AdmitsBaseChange (F : Set (C _⦋1⦌)) (f : C _⦋1⦌) : Prop :=
+  ∀ g : C _⦋1⦌, C.δ 0 g = C.δ 0 f → ∃ s : Δ[1] ⊗ Δ[1] ⟶ C, (square.edgeSnd s 1).edge = g ∧
+    (square.edgeFst s 1).edge = f ∧ (square.edgeFst s 0).edge ∈ F ∧ IsPullbackSquare s
+
+namespace AdmitsBaseChange
+
+variable {F : Set (C _⦋1⦌)}
+
+/-- If `F` is closed under composition, the edges admitting base changes in `F` are closed under
+composition. -/
+lemma comp (hF : ∀ {x y z : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z},
+      Edge.CompStruct f g h → f.edge ∈ F → g.edge ∈ F → h.edge ∈ F)
+    {x y z : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z}
+    (t : Edge.CompStruct f g h) (hf : AdmitsBaseChange F f.edge)
+    (hg : AdmitsBaseChange F g.edge) : AdmitsBaseChange F h.edge := by
+  intro k hk
+  obtain ⟨σ, hσ₁, hσ₂, hσF, hσ⟩ := hg k (by rw [hk, h.tgt_eq, g.tgt_eq])
+  obtain ⟨τ, hτ₁, hτ₂, hτF, hτ⟩ := hf (square.edgeSnd σ 0).edge (by
+    rw [(square.edgeSnd σ 0).tgt_eq, ← (square.edgeFst σ 1).src_eq, hσ₂, g.src_eq, f.tgt_eq])
+  obtain ⟨p, h₂, h₀, hs⟩ := rectangle.exists_of_squares_of_compStruct 1 τ σ hτ₁ hτ₂ hσ₂ t
+  refine ⟨rectangle.face 1 ≫ p, ?_, ?_, ?_,
+    (rectangle.isPullbackSquare_paste_horiz_iff p (by rwa [h₀])).1 (by rwa [h₂])⟩
+  · rw [rectangle.edgeSnd_face_one_one_edge, h₀, hσ₁]
+  · rw [rectangle.edgeFst_face_edge, hs]
+    exact t.d₁
+  · rw [← h₀] at hσF
+    rw [← h₂] at hτF
+    have hv : square.vertex (rectangle.face 0 ≫ p) 0 0 =
+        square.vertex (rectangle.face 2 ≫ p) 1 0 := by
+      have e : (0 : Fin 3).succAbove 0 = (2 : Fin 3).succAbove 1 := by decide
+      rw [rectangle.vertex_face, rectangle.vertex_face, e]
+    let r := rectangle.compStruct p 0
+      (f := (square.edgeFst (rectangle.face 2 ≫ p) 0).ofEq rfl rfl)
+      (g := (square.edgeFst (rectangle.face 0 ≫ p) 0).ofEq hv rfl)
+      (h := (square.edgeFst (rectangle.face 1 ≫ p) 0).ofEq
+        (rectangle.vertex_face_one_zero p 0) (rectangle.vertex_face_one_one p 0))
+      (Edge.ofEq_edge _ _ _).symm (Edge.ofEq_edge _ _ _).symm (Edge.ofEq_edge _ _ _).symm
+    exact Set.mem_of_eq_of_mem (Edge.ofEq_edge _ (rectangle.vertex_face_one_zero p 0)
+        (rectangle.vertex_face_one_one p 0)).symm
+      (hF r (Set.mem_of_eq_of_mem (Edge.ofEq_edge _ _ _) hτF)
+        (Set.mem_of_eq_of_mem (Edge.ofEq_edge _ _ _) hσF))
+
+/-- A base change of an edge admitting base changes in `F` admits base changes in `F`. -/
+lemma of_isPullbackSquare {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsPullbackSquare σ)
+    (h : AdmitsBaseChange F (square.edgeFst σ 1).edge) :
+    AdmitsBaseChange F (square.edgeFst σ 0).edge := by
+  intro k hk
+  let g : C.Edge (C.δ 1 k) (square.vertex σ 1 0) :=
+    Edge.mk k rfl (hk.trans (square.edgeFst σ 0).tgt_eq)
+  obtain ⟨g', ⟨t⟩⟩ := g.exists_compStruct (square.edgeSnd σ 1)
+  obtain ⟨τ, h₁, h₂, h₃, hτ⟩ := h g'.edge (by rw [g'.tgt_eq, (square.edgeFst σ 1).tgt_eq])
+  obtain ⟨s, h₁', h₂', h₃', hs⟩ := hσ.exists_isPullbackSquare_left hτ t rfl h₁ h₂
+  exact ⟨s, h₁', h₂', h₃' ▸ h₃, hs⟩
+
+/-- An equivalence admits base changes in any class containing the equivalences. -/
+lemma of_isEquivalence (hF : ∀ {x y : C _⦋0⦌} (e : C.Edge x y), e.IsEquivalence → e.edge ∈ F)
+    {x y : C _⦋0⦌} {f : C.Edge x y} (hf : f.IsEquivalence) : AdmitsBaseChange F f.edge := by
+  intro g hg
+  let g' : C.Edge (C.δ 1 g) y := Edge.mk g rfl (hg.trans f.tgt_eq)
+  obtain ⟨s, h₁, h₂, hs⟩ := g'.exists_isPullbackSquare f fun q hq ↦
+    slice.exists_isLimit_horn₂₂_of_isEquivalence q
+      ((Edge.isEquivalence_iff_of_edge_eq (by simpa using hq)).2 hf)
+  exact ⟨s, h₁, h₂, hF _ ((square.isPullbackSquare_iff_isEquivalence s
+    ((Edge.isEquivalence_iff_of_edge_eq h₂).2 hf)).1 hs), hs⟩
+
+end AdmitsBaseChange
 
 end SSet
