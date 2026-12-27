@@ -50,7 +50,7 @@ Uniqueness is `SSet.ColimitSketch.IsUniversal.exists_isCategoricalEquivalence`.
 
 public section
 
-universe w u w'
+universe w u
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite Simplicial
 
@@ -90,45 +90,6 @@ abbrev IsRexTensor (κ : Cardinal.{w}) (A : J → SSet.{w + 1}) {B : SSet.{w + 1
     (m : piObj A ⟶ B) : Prop :=
   IsUniversal (X := .pi fun j ↦ .ofSSet (RexTensor.shape.{w, w + 1} κ) (A j))
     (cardinalCocompleteObjects.{w, w + 1} κ) m
-
-section Lemmas
-
-variable {κ : Cardinal.{w}} {ι : Type w'} {K : ι → SSet.{max w u}} (hK : IsCardinalShapeFamily κ K)
-
-include hK in
-/-- Universal maps can be composed with categorical equivalences. -/
-private lemma isUniversal_comp {X : ColimitSketch K} {B B' : QCat.{max w u}} {m : X.carrier ⟶ B.obj}
-    (hm : IsUniversal (cardinalCocompleteObjects κ) m) {e : B ⟶ B'}
-    (he : IsCategoricalEquivalence e) :
-    IsUniversal (cardinalCocompleteObjects κ) (m ≫ e.hom) := by
-  have he' : PreservesCardinalSmallColimits e.hom κ := he.preservesCardinalSmallColimits
-  have hc : (ofSSet K B.obj).IsContinuous e.hom := (hK.preservesColimitsOfShapes_iff _).2 he'
-  refine ⟨hm.isContinuous.comp hc, fun D hD ↦ ?_⟩
-  have h₁ : IsCategoricalEquivalence
-      (X := ⟨(ofSSet K B'.obj).functors D.obj, inferInstance⟩)
-      (Y := ⟨(ofSSet K B.obj).functors D.obj, inferInstance⟩) (ObjectProperty.homMk
-        (restrictFunctors (X := ofSSet K B.obj) (Y := ofSSet K B'.obj) e.hom fun _ ↦ hc.comp)) := by
-    refine (he.pre_app D.obj).of_comp_fullEnhancedSubcategory_ι_eq (restrictFunctors_ι _ _)
-      (fun x ↦ ?_) fun x y e he h ↦ ?_
-    · obtain ⟨f, rfl⟩ := (ihomObj₀Equiv B'.obj D.obj).symm.surjective x
-      rw [pre_app_app_ihomObj₀Equiv_symm]
-      refine (Iff.of_eq (congrArg (ofSSet K B'.obj).IsContinuous
-        (Equiv.apply_symm_apply (ihomObj₀Equiv B'.obj D.obj) _))).trans (Iff.trans ?_
-          (Iff.of_eq (congrArg (ofSSet K B.obj).IsContinuous
-            (Equiv.apply_symm_apply (ihomObj₀Equiv B.obj D.obj) _)).symm))
-      exact (hK.preservesColimitsOfShapes_iff _).trans
-        ((he.preservesCardinalSmallColimits_comp_left_iff
-          (h := (ObjectProperty.homMk f : B' ⟶ D))).symm.trans
-            (hK.preservesColimitsOfShapes_iff _).symm)
-    · exact (hK.preservesColimitsOfShapes_iff _).2
-        ((preservesCardinalSmallColimits_iff_of_isEquivalence e he).1
-          ((hK.preservesColimitsOfShapes_iff _).1 h))
-  have h₂ := h₁.comp (hm.isCategoricalEquivalence D hD)
-  refine (congrArg IsCategoricalEquivalence ?_).mp h₂
-  exact ObjectProperty.hom_ext _ (restrictFunctors_comp (D := D.obj)
-    (fun _ ↦ hm.isContinuous.comp) (fun _ ↦ hc.comp) rfl fun _ ↦ (hm.isContinuous.comp hc).comp)
-
-end Lemmas
 
 section Existence
 
@@ -200,7 +161,7 @@ theorem exists_isPresentableTensor [Finite J] (hκ : Cardinal.aleph0 < κ) (hκ'
   obtain ⟨T, ⟨hT, hT'⟩, k, hk⟩ := (RexTensor.hasTensors.{w, w + 1} hκ).exists_isLocalEquivalence
     (fun j ↦ (compactPart (C j) κ).obj) fun j ↦ ⟨inferInstance, (hC j).isRexObject_compactPart⟩
   obtain ⟨E, hE, e, he⟩ := hT'.exists_isCategoricalEquivalence_compactPart hκ'
-  have h := isUniversal_comp.{w, w + 1} hK (B := ⟨T, hT⟩) (hk.isUniversal
+  have h := IsUniversal.comp (B := ⟨T, hT⟩) (hk.isUniversal
     ((hK.hasColimitsOfShapes_iff _).2 hT'.hasCardinalSmallColimits)
       fun D hD ↦ (hK.hasColimitsOfShapes_iff _).2 hD) he
   obtain ⟨m, hm, hm'⟩ := isPresentableTensor_of_isRexTensor hC hE h

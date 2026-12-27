@@ -8,8 +8,11 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Multilinear
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Uniqueness
+public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Universal
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Limit
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentable
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCoconeEquivalence
+import TauCeti.AlgebraicTopology.Quasicategory.RexFunctors.Equivalence
 
 /-!
 # Invariance of tensor products under equivalences
@@ -24,6 +27,8 @@ equivalent.
 * `SSet.QCat.nonempty_iso_piObjLift`: maps to an elementwise product are naturally equivalent if
   their components are.
 * `SSet.ColimitSketch.exists_isCategoricalEquivalence_of_pi`: the invariance.
+* `SSet.ColimitSketch.IsUniversal.comp`: universal maps can be composed with categorical
+  equivalences.
 
 ## References
 
@@ -153,6 +158,56 @@ theorem exists_isCategoricalEquivalence_of_pi {A B : J → SSet.{u}} [∀ j, Qua
     (isContinuous_piObjMap_comp (fun j ↦ (he' j).preservesColimitsOfShapes K) (h₁ hT hk))
     ⟨a⟩ ⟨b⟩
   exact ⟨g, hg, hg', congrArg (·.hom) h⟩
+
+/-- Equivalent functors are simultaneously continuous. -/
+lemma isContinuous_iff_of_isEquivalence {X : ColimitSketch K} {D : SSet.{u}} [D.Quasicategory]
+    {f g : X.carrier ⟶ D} {e : Edge ((ihomObj₀Equiv _ D).symm f) ((ihomObj₀Equiv _ D).symm g)}
+    (he : e.IsEquivalence) : X.IsContinuous f ↔ X.IsContinuous g :=
+  forall_congr' fun _ ↦ forall_congr' fun φ ↦ forall_congr' fun _ ↦
+    isColimitCocone_iff_of_isEquivalence (a := (e.map ((pre φ).app D)).ofEq
+      (pre_app_app_ihomObj₀Equiv_symm _ _) (pre_app_app_ihomObj₀Equiv_symm _ _))
+        ((Edge.isEquivalence_ofEq_iff _ _).2 (he.map _))
+
+/-- A functor preserves colimits if and only if its restriction along a categorical equivalence
+does. -/
+lemma preservesColimitsOfShapes_comp_left_iff {B B' D : QCat.{u}} {e : B ⟶ B'}
+    (he : IsCategoricalEquivalence e) {f : B' ⟶ D} :
+    PreservesColimitsOfShapes K (e.hom ≫ f.hom) ↔ PreservesColimitsOfShapes K f.hom := by
+  refine ⟨fun h ↦ ?_, (he.preservesColimitsOfShapes K).comp⟩
+  obtain ⟨e, rfl⟩ := (isCategoricalEquivalence_iff_exists_equivalence _).1 he
+  have h₁ : IsCategoricalEquivalence e.inv :=
+    (isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩
+  obtain ⟨α, hα⟩ := exists_isEquivalence_of_iso ((Bicategory.associator e.inv e.hom f).symm ≪≫
+    Bicategory.whiskerRightIso e.counit f ≪≫ Bicategory.leftUnitor f)
+  exact (isContinuous_iff_of_isEquivalence (X := ofSSet K B'.obj) hα).1 ((h₁.preservesColimitsOfShapes K).comp h)
+
+/-- Universal maps can be composed with categorical equivalences. -/
+theorem IsUniversal.comp {X : ColimitSketch K} {P : ObjectProperty QCat.{u}} {B B' : QCat.{u}}
+    {m : X.carrier ⟶ B.obj} (hm : IsUniversal P m) {e : B ⟶ B'} (he : IsCategoricalEquivalence e) :
+    IsUniversal P (m ≫ e.hom) := by
+  have hc : (ofSSet K B.obj).IsContinuous e.hom := he.preservesColimitsOfShapes K
+  refine ⟨hm.isContinuous.comp hc, fun D hD ↦ ?_⟩
+  have h₁ : IsCategoricalEquivalence
+      (X := ⟨(ofSSet K B'.obj).functors D.obj, inferInstance⟩)
+      (Y := ⟨(ofSSet K B.obj).functors D.obj, inferInstance⟩) (ObjectProperty.homMk
+        (restrictFunctors (X := ofSSet K B.obj) (Y := ofSSet K B'.obj) e.hom fun _ ↦ hc.comp)) := by
+    refine (he.pre_app D.obj).of_comp_fullEnhancedSubcategory_ι_eq (restrictFunctors_ι _ _)
+      (fun x ↦ ?_) fun x y e he ↦
+        (isContinuous_iff_of_isEquivalence (X := ofSSet K B.obj)
+          (e := e.ofEq (Equiv.symm_apply_apply _ _).symm (Equiv.symm_apply_apply _ _).symm)
+            ((Edge.isEquivalence_ofEq_iff _ _).2 he)).1
+    obtain ⟨f, rfl⟩ := (ihomObj₀Equiv B'.obj D.obj).symm.surjective x
+    rw [pre_app_app_ihomObj₀Equiv_symm]
+    exact (Iff.of_eq (congrArg (ofSSet K B'.obj).IsContinuous
+      (Equiv.apply_symm_apply (ihomObj₀Equiv B'.obj D.obj) _))).trans
+        ((preservesColimitsOfShapes_comp_left_iff he
+          (f := (ObjectProperty.homMk f : B' ⟶ D))).symm.trans
+          (Iff.of_eq (congrArg (ofSSet K B.obj).IsContinuous
+            (Equiv.apply_symm_apply (ihomObj₀Equiv B.obj D.obj) _)).symm))
+  have h₂ := h₁.comp (hm.isCategoricalEquivalence D hD)
+  refine (congrArg IsCategoricalEquivalence ?_).mp h₂
+  exact ObjectProperty.hom_ext _ (restrictFunctors_comp (D := D.obj)
+    (fun _ ↦ hm.isContinuous.comp) (fun _ ↦ hc.comp) rfl fun _ ↦ (hm.isContinuous.comp hc).comp)
 
 end ColimitSketch
 
