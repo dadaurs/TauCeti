@@ -32,9 +32,37 @@ variable (R : Type u) [Ring R]
 noncomputable abbrev nullSeq : LightCondMod R :=
   (reducedLightFree R).obj (Under.mk inftyPoint.{u})
 
+/-- The endomorphism of the null-sequence module induced by a map of the convergent sequence to
+itself that fixes the point at infinity. -/
+noncomputable def nullSeqMap (φ : liftedSequence.{u} ⟶ liftedSequence.{u})
+    (hφ : inftyPoint ≫ φ = inftyPoint) : nullSeq R ⟶ nullSeq R :=
+  (reducedLightFree R).map
+    (Under.homMk (U := Under.mk inftyPoint) (V := Under.mk inftyPoint) φ hφ)
+
+/-- The endomorphism `nullSeqMap R φ` is induced by `φ` on the free module of the convergent
+sequence. -/
+@[reassoc]
+lemma toReducedLightFree_comp_nullSeqMap (φ : liftedSequence.{u} ⟶ liftedSequence.{u})
+    (hφ : inftyPoint ≫ φ = inftyPoint) :
+    (toReducedLightFree R).app (Under.mk inftyPoint.{u}) ≫ nullSeqMap R φ hφ =
+      (free R).map (lightProfiniteToLightCondSet.map φ) ≫
+        (toReducedLightFree R).app (Under.mk inftyPoint.{u}) :=
+  ((toReducedLightFree R).naturality _).symm
+
+/-- The endomorphisms induced by maps of the convergent sequence compose. -/
+@[reassoc]
+lemma nullSeqMap_comp (φ ψ : liftedSequence.{u} ⟶ liftedSequence.{u})
+    (hφ : inftyPoint ≫ φ = inftyPoint) (hψ : inftyPoint ≫ ψ = inftyPoint) :
+    nullSeqMap R φ hφ ≫ nullSeqMap R ψ hψ =
+      nullSeqMap R (φ ≫ ψ) (by rw [reassoc_of% hφ, hψ]) :=
+  ((reducedLightFree R).map_comp _ _).symm
+
 /-- The endomorphism of the null-sequence module induced by successor on the sequence. -/
 noncomputable def nullShift : nullSeq R ⟶ nullSeq R :=
-  (reducedLightFree R).map (Under.homMk natShift.{u} inftyPoint_comp_natShift.{u})
+  nullSeqMap R natShift.{u} inftyPoint_comp_natShift.{u}
+
+/-- The null shift is the endomorphism induced by successor. -/
+lemma nullShift_def : nullShift R = nullSeqMap R natShift inftyPoint_comp_natShift := (rfl)
 
 /-- The null shift is induced by successor on the free module of the convergent sequence. -/
 @[reassoc]
@@ -42,7 +70,7 @@ lemma toReducedLightFree_comp_nullShift :
     (toReducedLightFree R).app (Under.mk inftyPoint.{u}) ≫ nullShift R =
       (free R).map (lightProfiniteToLightCondSet.map natShift.{u}) ≫
         (toReducedLightFree R).app (Under.mk inftyPoint.{u}) :=
-  ((toReducedLightFree R).naturality _).symm
+  toReducedLightFree_comp_nullSeqMap R _ _
 
 /-- Precomposition by the null shift restricts a section along successor. -/
 @[simp↓]

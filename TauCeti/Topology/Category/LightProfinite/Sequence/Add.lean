@@ -99,6 +99,12 @@ lemma sequenceAdd_infty_right (x : liftedSequence.{u}) :
 noncomputable def sequenceZero : 𝟙_ LightProfinite.{u} ⟶ liftedSequence :=
   CompHausLike.const _ (sequencePoint 0)
 
+/-- The first point of the convergent sequence in a family is the initial point, up to the unit
+isomorphism. -/
+lemma leftUnitor_inv_comp_sequenceZero_whiskerRight (X : LightProfinite.{u}) :
+    (λ_ X).inv ≫ sequenceZero ▷ X = sequenceHead X :=
+  ConcreteCategory.hom_ext _ _ fun x ↦ (sequenceHead_apply x).symm
+
 private lemma sequenceZero_whiskerRight_comp_sequenceAdd :
     sequenceZero.{u} ▷ liftedSequence ≫ sequenceAdd = (λ_ _).hom := by
   apply ConcreteCategory.hom_ext

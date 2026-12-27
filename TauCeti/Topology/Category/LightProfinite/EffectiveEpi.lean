@@ -15,7 +15,9 @@ import Mathlib.CategoryTheory.EffectiveEpi.Extensive
 
 A finite jointly surjective family of maps of light profinite sets generates a covering sieve of
 the coherent topology (`LightProfinite.ofArrows_mem_coherentTopology`): the family is effective
-epimorphic, because its induced map out of the coproduct is surjective.
+epimorphic, because its induced map out of the coproduct is surjective. Conversely, a finite
+effective epimorphic family is jointly surjective
+(`LightProfinite.exists_apply_eq_of_effectiveEpiFamily`).
 -/
 
 public section
@@ -36,3 +38,12 @@ lemma LightProfinite.ofArrows_mem_coherentTopology {α : Type} [Finite α] {S : 
     exact ⟨Sigma.ι T a t, by rw [← ConcreteCategory.comp_apply, Sigma.ι_comp_desc]⟩
   exact coherentTopology.mem_sieves_of_hasEffectiveEpiFamily _
     ⟨α, inferInstance, T, π, hfam, fun a ↦ Sieve.ofArrows_mk _ _ a⟩
+
+/-- A finite effective epimorphic family of maps of light profinite sets is jointly surjective. -/
+lemma LightProfinite.exists_apply_eq_of_effectiveEpiFamily {α : Type} [Finite α]
+    {S : LightProfinite.{u}} {T : α → LightProfinite.{u}} (π : (a : α) → T a ⟶ S)
+    [EffectiveEpiFamily T π] (s : S) : ∃ a t, π a t = s := by
+  have : Epi (CompHausLike.finiteCoproduct.desc T π) := ⟨fun f g h ↦
+    EffectiveEpiFamily.hom_ext T π _ _ fun a ↦ congrArg (CompHausLike.finiteCoproduct.ι T a ≫ ·) h⟩
+  obtain ⟨p, hp⟩ := (LightProfinite.epi_iff_surjective _).1 this s
+  exact ⟨p.1, p.2, hp⟩

@@ -108,11 +108,17 @@ end NullFamilies
 variable (R : Type u) [CommRing R]
 
 /-- The quotient `R[ℕ∪{∞} × S] ⟶ nullSeq R ⊗ R[S]` that kills the copy of `S` at infinity. -/
-private noncomputable def nullSeqQuotient (S : LightProfinite.{u}) :
+noncomputable def nullSeqQuotient (S : LightProfinite.{u}) :
     (lightProfiniteToLightCondSet ⋙ free R).obj (liftedSequence.{u} ⊗ S) ⟶
       nullSeq R ⊗ (free R).obj S.toCondensed :=
   Functor.OplaxMonoidal.δ (lightProfiniteToLightCondSet ⋙ free R) liftedSequence S ≫
     (toReducedLightFree R).app (Under.mk inftyPoint) ▷ (free R).obj S.toCondensed
+
+/-- The quotient is the oplax structure of the free functor followed by the reduction of the free
+module on `ℕ∪{∞}`. -/
+lemma nullSeqQuotient_def (S : LightProfinite.{u}) : nullSeqQuotient R S =
+    Functor.OplaxMonoidal.δ (lightProfiniteToLightCondSet ⋙ free R) liftedSequence S ≫
+      (toReducedLightFree R).app (Under.mk inftyPoint) ▷ (free R).obj S.toCondensed := (rfl)
 
 /-- The quotient kills the copy of `S` at infinity. -/
 @[reassoc]
@@ -125,12 +131,14 @@ private lemma map_inftyPoint_comp_nullSeqQuotient (S : LightProfinite.{u}) :
     free_map_comp_toReducedLightFree R (Under.mk inftyPoint)
   rw [← comp_whiskerRight, h, MonoidalPreadditive.zero_whiskerRight, comp_zero]
 
-/-- The quotient intertwines successor in the first coordinate with the null shift. -/
+/-- The quotient intertwines a map of the sequence that fixes infinity, in the first coordinate,
+with the induced endomorphism of the null-sequence module. -/
 @[reassoc]
-private lemma nullSeqQuotient_comp_nullShift (S : LightProfinite.{u}) :
-    nullSeqQuotient R S ≫ nullShift R ▷ (free R).obj S.toCondensed =
-      (lightProfiniteToLightCondSet ⋙ free R).map (natShift ▷ S) ≫ nullSeqQuotient R S := by
-  rw [nullSeqQuotient, assoc, ← comp_whiskerRight, toReducedLightFree_comp_nullShift,
+private lemma nullSeqQuotient_comp_nullSeqMap (S : LightProfinite.{u})
+    (φ : liftedSequence.{u} ⟶ liftedSequence.{u}) (hφ : inftyPoint ≫ φ = inftyPoint) :
+    nullSeqQuotient R S ≫ nullSeqMap R φ hφ ▷ (free R).obj S.toCondensed =
+      (lightProfiniteToLightCondSet ⋙ free R).map (φ ▷ S) ≫ nullSeqQuotient R S := by
+  rw [nullSeqQuotient, assoc, ← comp_whiskerRight, toReducedLightFree_comp_nullSeqMap,
     comp_whiskerRight, ← Functor.OplaxMonoidal.δ_natural_left_assoc, Functor.comp_map]
   -- The sides differ only in how objects of the composite free functor are written.
   rfl
@@ -196,10 +204,21 @@ noncomputable def nullSeqTensorFreeHomEquiv (S : LightProfinite.{u}) (M : LightC
 variable {R}
 
 /-- The family represented by a map is the section of the map after the quotient. -/
-private lemma nullSeqTensorFreeHomEquiv_apply_val {S : LightProfinite.{u}} {M : LightCondMod R}
+lemma nullSeqTensorFreeHomEquiv_apply_val {S : LightProfinite.{u}} {M : LightCondMod R}
     (g : nullSeq R ⊗ (free R).obj S.toCondensed ⟶ M) :
     (nullSeqTensorFreeHomEquiv R S M g : M.obj.obj (op _)) =
       (liftedSequence ⊗ S).freeModuleHomEquiv (nullSeqQuotient R S ≫ g) := (rfl)
+
+/-- Precomposition with the endomorphism of the null-sequence module induced by a map of the
+sequence that fixes infinity restricts the family along this map. -/
+lemma nullSeqTensorFreeHomEquiv_nullSeqMap_val {S : LightProfinite.{u}} {M : LightCondMod R}
+    (φ : liftedSequence.{u} ⟶ liftedSequence.{u}) (hφ : inftyPoint ≫ φ = inftyPoint)
+    (g : nullSeq R ⊗ (free R).obj S.toCondensed ⟶ M) :
+    (nullSeqTensorFreeHomEquiv R S M (nullSeqMap R φ hφ ▷ _ ≫ g) : M.obj.obj (op _)) =
+      M.obj.map (φ ▷ S).op (nullSeqTensorFreeHomEquiv R S M g) := by
+  rw [nullSeqTensorFreeHomEquiv_apply_val, nullSeqTensorFreeHomEquiv_apply_val,
+    nullSeqQuotient_comp_nullSeqMap_assoc]
+  exact LightProfinite.freeModuleHomEquiv_comp _ _
 
 /-- Precomposition with the null shift restricts the family along successor. -/
 @[simp↓] -- A pre-lemma, like `reducedLightFreeHomEquiv_comp_val`.
@@ -207,9 +226,7 @@ lemma nullSeqTensorFreeHomEquiv_nullShift_val {S : LightProfinite.{u}} {M : Ligh
     (g : nullSeq R ⊗ (free R).obj S.toCondensed ⟶ M) :
     (nullSeqTensorFreeHomEquiv R S M (nullShift R ▷ _ ≫ g) : M.obj.obj (op _)) =
       M.obj.map (natShift ▷ S).op (nullSeqTensorFreeHomEquiv R S M g) := by
-  rw [nullSeqTensorFreeHomEquiv_apply_val, nullSeqTensorFreeHomEquiv_apply_val,
-    nullSeqQuotient_comp_nullShift_assoc,
-    LightProfinite.freeModuleHomEquiv_comp]
+  rw [nullShift_def, nullSeqTensorFreeHomEquiv_nullSeqMap_val]
 
 /-- Restricting the parameter restricts the family in the second coordinate. -/
 @[simp↓] -- A pre-lemma, like `reducedLightFreeHomEquiv_comp_val`.
