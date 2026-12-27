@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory
 public import TauCeti.AlgebraicTopology.SimplicialSet.LeftComma
 import TauCeti.AlgebraicTopology.Quasicategory.Final.TrivialFibrationCancellation
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Comma
+import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Join
 
 /-!
 # Slices of full subcategories over a vertex
@@ -49,7 +50,55 @@ theorem Subcomplex.isPullback_fromPreimage {X Y : SSet.{u}} (A : X.Subcomplex) (
   · exact Subcomplex.lift_ι _ _
   · rw [← cancel_mono (A.preimage f).ι, hm, Subcomplex.lift_ι]
 
+/-- The slice of a full enhanced subcategory `S` of `C` over a diagram is the base change to `S` of
+the slice of `C`. -/
+theorem slice.isPullback_map_fullEnhancedSubcategory_ι {C K : SSet.{u}} (P : C _⦋0⦌ → Prop)
+    (p : K ⟶ (C.fullEnhancedSubcategory P : SSet)) {q : K ⟶ C}
+    (h : 𝟙 K ≫ p ≫ (C.fullEnhancedSubcategory P).ι = q) :
+    IsPullback (slice.map (𝟙 K) (C.fullEnhancedSubcategory P).ι h)
+      (slice.π p) (slice.π q) (C.fullEnhancedSubcategory P).ι := by
+  subst h
+  refine ⟨⟨slice.map_π _ _ _⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦ slice.homEquiv.symm
+    ⟨Subcomplex.lift (slice.homEquiv s.fst).val ?_, ?_⟩) ?_ ?_ ?_⟩⟩
+  · rw [join.range_le_fullEnhancedSubcategory_iff, (slice.homEquiv s.fst).property,
+      ← slice.comp_π, s.condition]
+    exact ⟨(range_le_fullEnhancedSubcategory_iff _ _).2 fun z ↦
+        (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (s.snd.app _ z).property,
+      (range_le_fullEnhancedSubcategory_iff _ _).2 fun z ↦
+        (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (p.app _ z).property⟩
+  · rw [← cancel_mono (C.fullEnhancedSubcategory P).ι, Category.assoc, Subcomplex.lift_ι,
+      (slice.homEquiv s.fst).property, Category.id_comp]
+  · intro s
+    apply slice.hom_ext
+    rw [slice.homEquiv_comp_map_coe, Equiv.apply_symm_apply, Subcomplex.lift_ι, join.map_id]
+    exact Category.id_comp _
+  · intro s
+    rw [← cancel_mono (C.fullEnhancedSubcategory P).ι, slice.comp_π, Equiv.apply_symm_apply,
+      Category.assoc, Subcomplex.lift_ι, ← slice.comp_π, s.condition]
+  · intro s m hm _
+    apply slice.hom_ext
+    rw [← cancel_mono (C.fullEnhancedSubcategory P).ι, Equiv.apply_symm_apply, Subcomplex.lift_ι,
+      ← hm, slice.homEquiv_comp_map_coe, join.map_id]
+    exact (Category.id_comp _).symm
+
 namespace leftComma
+
+/-- The comma simplicial sets `K ×_S S_{/y}` of a map to a full enhanced subcategory `S` of `C` are
+those of the composite map to `C`. -/
+noncomputable def fullSubcategoryIso {C K : SSet.{u}} (P : C _⦋0⦌ → Prop)
+    (f : K ⟶ C.fullEnhancedSubcategory P) (y : (C.fullEnhancedSubcategory P : SSet) _⦋0⦌) :
+    leftComma f y ≅ leftComma (f ≫ (C.fullEnhancedSubcategory P).ι)
+      ((C.fullEnhancedSubcategory P).ι.app _ y) :=
+  ((leftComma.isPullback f y).flip.paste_horiz
+    (slice.isPullback_map_fullEnhancedSubcategory_ι P (const y)
+      (by rw [Category.id_comp, const_comp])).flip.flip).isoIsPullback _ _
+      (leftComma.isPullback _ _).flip
+
+@[reassoc (attr := simp)]
+lemma fullSubcategoryIso_hom_π {C K : SSet.{u}} (P : C _⦋0⦌ → Prop)
+    (f : K ⟶ C.fullEnhancedSubcategory P) (y : (C.fullEnhancedSubcategory P : SSet) _⦋0⦌) :
+    (fullSubcategoryIso P f y).hom ≫ π _ _ = π f y :=
+  IsPullback.isoIsPullback_hom_snd _ _ _ _
 
 variable {C K : SSet.{u}} (P : C _⦋0⦌ → Prop) (x : C _⦋0⦌)
 

@@ -7,7 +7,9 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.Final
+public import TauCeti.AlgebraicTopology.SimplicialSet.LeftComma
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Triangle
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalArrow
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentable
 import TauCeti.AlgebraicTopology.Quasicategory.Final.Adjunction
 import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Op
@@ -108,5 +110,25 @@ theorem IsCategoricalEquivalence.isFinal_op {f : C ⟶ D} (hf : IsCategoricalEqu
   obtain ⟨_, _, ⟨a⟩, _⟩ := hf.exists_mutual_adjunction
   obtain ⟨b⟩ := nonempty_adjunction_op a
   exact isFinal_of_adjunction b
+
+/-- The value of a right adjoint `G` at `d` lies under a terminal vertex of the comma quasicategory
+`C ×_D D_{/d}` of the left adjoint. -/
+theorem exists_isTerminalVertex_leftComma_of_adjunction {F : C ⟶ D} {G : D ⟶ C}
+    (adj : Bicategory.Adjunction F G) (d : D.obj _⦋0⦌) :
+    ∃ z, (leftComma F.hom d).IsTerminalVertex z ∧
+      (leftComma.π F.hom d).app _ z = G.hom.app _ d := by
+  obtain ⟨a⟩ := nonempty_adjunction_op adj
+  obtain ⟨z, hz, h⟩ := a.exists_isInitialVertex_comma (D.obj.opObjEquiv.symm d)
+  obtain ⟨z, rfl⟩ : ∃ z', (leftComma.opIso F.hom d).hom.app _
+      ((leftComma F.hom d).opObjEquiv.symm z') = z := by
+    obtain ⟨y, rfl⟩ : ∃ y, (leftComma.opIso F.hom d).hom.app _ y = z :=
+      ⟨(leftComma.opIso F.hom d).inv.app _ z, by
+        rw [← NatTrans.comp_app_apply, Iso.inv_hom_id]; rfl⟩
+    exact ⟨(leftComma F.hom d).opObjEquiv y, by rw [Equiv.symm_apply_apply]⟩
+  refine ⟨z, (isInitialVertex_op_iff z).1
+    ((isInitialVertex_iff_of_iso (leftComma.opIso F.hom d) _).1 hz), ?_⟩
+  rw [← NatTrans.comp_app_apply] at h
+  erw [leftComma.opIso_hom_π] at h
+  exact C.obj.opObjEquiv.symm.injective h
 
 end SSet.QCat

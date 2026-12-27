@@ -10,6 +10,8 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 public import TauCeti.AlgebraicTopology.SimplicialSet.ULift
 
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Products
+import Mathlib.CategoryTheory.Limits.Types.Coproducts
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
@@ -17,13 +19,14 @@ import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 A simplicial set `X` is small relative to the universe `w` when `Σ n, X _⦋n⦌` is `w`-small. This
 file collects the stability of this condition: it holds for the standard simplices, for universe
-lifts, for subcomplexes and products of small simplicial sets, and for the source of a map with
+lifts, for subcomplexes, products and small coproducts of small simplicial sets, and for the source of a map with
 small fibres to a small simplicial set.
 
 ## Main declarations
 
 * `SSet.small_sigma_stdSimplex`, `SSet.small_sigma_uliftFunctor`, `SSet.small_sigma_of_mono`,
-  `SSet.small_sigma_subcomplex`, `SSet.small_sigma_tensorObj`, `SSet.small_sigma_of_iso`.
+  `SSet.small_sigma_subcomplex`, `SSet.small_sigma_tensorObj`, `SSet.small_sigma_of_iso`,
+  `SSet.small_sigma_coproduct`.
 * `SSet.HasSmallFibers p`: the map `p` has `w`-small sets of simplices over each simplex of its
   target.
 -/
@@ -32,7 +35,7 @@ public section
 
 universe w v u
 
-open CategoryTheory Simplicial MonoidalCategory
+open CategoryTheory Limits Simplicial MonoidalCategory
 
 namespace SSet
 
@@ -53,6 +56,14 @@ lemma small_sigma_uliftFunctor (X : SSet.{v}) [Small.{w} (Σ n : ℕ, X _⦋n⦌
     rintro ⟨n, x⟩ ⟨m, y⟩ h
     obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
     exact Sigma.ext rfl (heq_of_eq (ULift.ext (eq_of_heq h))))
+
+/-- A coproduct of small simplicial sets over a small index type is small. -/
+lemma small_sigma_coproduct {I : Type u} [Small.{w} I] (X : I → SSet.{u})
+    [∀ i, Small.{w} (Σ n : ℕ, X i _⦋n⦌)] : Small.{w} (Σ n : ℕ, (∐ X : SSet.{u}) _⦋n⦌) := by
+  have (n : ℕ) : Small.{w} ((∐ X : SSet.{u}) _⦋n⦌) := by
+    have (i : I) := small_obj_of_small_sigma.{w} (X i) n
+    exact small_map (sigmaObjIso X _ ≪≫ Types.coproductIso _).toEquiv
+  infer_instance
 
 /-- A map of simplicial sets has *small fibres* when the simplices over each simplex of the target
 form a small set. -/

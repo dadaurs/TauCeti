@@ -78,12 +78,15 @@ private lemma isWeaklyContractible_fiber_of_isFinal [Quasicategory C] [Quasicate
 
 /-- **Representability from compact objects.** Let `G : C ⟶ D` be a functor from a `κ`-accessible
 quasicategory that preserves `κ`-filtered colimits. If `C^κ ×_D D_{/d}` admits a final map from a
-small `κ`-filtered simplicial set, then `C ×_D D_{/d}` has a terminal vertex. -/
+small `κ`-filtered simplicial set `K`, then `C ×_D D_{/d}` has a terminal vertex. It lies over the
+colimit of the diagram `K ⟶ C^κ ×_D D_{/d} ⟶ C`. -/
 theorem IsCardinalAccessible.exists_isTerminalVertex_leftComma [Quasicategory C] [Quasicategory D]
     [IsCardinalAccessible C κ] (G : C ⟶ D) [PreservesCardinalFilteredColimits G κ] (d : D _⦋0⦌)
     [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ]
     {k : K ⟶ leftComma ((C.compactObjects κ).ι ≫ G) d} (hk : IsFinal k) :
-    ∃ z, (leftComma G d).IsTerminalVertex z := by
+    ∃ z, (leftComma G d).IsTerminalVertex z ∧
+      ∃ a, coslice.IsColimit ((k ≫ leftComma.π _ d) ≫ (C.compactObjects κ).ι) a ∧
+        (coslice.π _).app _ a = (leftComma.π G d).app _ z := by
   let i := (C.compactObjects κ).ι
   let s := leftComma.π (i ≫ G) d
   let σ := leftComma.π G d
@@ -131,7 +134,10 @@ theorem IsCardinalAccessible.exists_isTerminalVertex_leftComma [Quasicategory C]
     · have h := join.map_comp k (𝟙 Δ[0]) (leftComma.lift s (v ≫ σ) h₀ h₁) (𝟙 _)
       rw [Category.comp_id] at h
       rw [h, Category.assoc, leftComma.map_lift_coconeMap, leftComma.map_lift_coconeMap, hkv]
-  refine ⟨z, isTerminalVertex_of_isColimit fun e ↦ ?_⟩
+  refine ⟨z, isTerminalVertex_of_isColimit fun e ↦ ?_, _, hkb, ?_⟩
+  swap
+  · rw [← NatTrans.comp_app_apply, coslice.map_π, Category.comp_id, coslice.π_app, ← hv, h₀,
+      yonedaEquiv_const]
   -- Every object is a colimit of objects over `C^κ`.
   obtain ⟨L, _, _, p, a, ha, hx⟩ := exists_isColimit_compactObjects (κ := κ) (σ.app _ e)
   obtain ⟨q, c', hq, hc', he⟩ := leftComma.exists_isColimit_of_π_app_eq (i := G) (b := d)

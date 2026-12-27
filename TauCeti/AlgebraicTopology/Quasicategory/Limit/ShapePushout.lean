@@ -431,6 +431,155 @@ theorem exists_of_isColimit (cL : (coslice (r ≫ p)) _⦋0⦌) (cR : (coslice (
   · rw [horn₂₀.isPushout.inl_desc, stdSimplex.δ_comp_yonedaEquiv_symm, e₁.src_eq,
       Equiv.apply_symm_apply]
 
+/-! ### Pushing a comparison span forward along a map -/
+
+section Map
+
+variable {Y : SSet.{u}} (G : X ⟶ Y)
+
+/-- The image of a comparison span for `p` under a map `G`, a comparison span for `p ≫ G`. -/
+noncomputable def map : ComparisonSpan sq (p ≫ G) where
+  coconeLeft := (coslice.map (𝟙 _) G (by rw [Category.id_comp, Category.assoc])).app _ F.coconeLeft
+  coconeRight :=
+    (coslice.map (𝟙 _) G (by rw [Category.id_comp, Category.assoc])).app _ F.coconeRight
+  span := F.span ≫ coslice.map (𝟙 _) G (by simp only [Category.id_comp, Category.assoc])
+  span_one := by
+    rw [reassoc_of% F.span_one, ← yonedaEquiv_symm_comp]
+    refine Eq.trans (congrArg (_ ≫ ·) ?_) (Category.assoc _ _ _).symm
+    rw [coslice.map_comp, coslice.map_comp]
+    exact map_eq_map (by simp) (by simp) _ _
+  span_two := by
+    rw [reassoc_of% F.span_two, ← yonedaEquiv_symm_comp]
+    refine Eq.trans (congrArg (_ ≫ ·) ?_) (Category.assoc _ _ _).symm
+    rw [coslice.map_comp, coslice.map_comp]
+    exact map_eq_map (by simp) (by simp) _ _
+
+/-- The left cocone of the image of a comparison span. -/
+@[simp]
+lemma map_coconeLeft : (F.map G).coconeLeft =
+    (coslice.map (𝟙 _) G (by rw [Category.id_comp, Category.assoc])).app _ F.coconeLeft :=
+  (rfl)
+
+/-- The right cocone of the image of a comparison span. -/
+@[simp]
+lemma map_coconeRight : (F.map G).coconeRight =
+    (coslice.map (𝟙 _) G (by rw [Category.id_comp, Category.assoc])).app _ F.coconeRight :=
+  (rfl)
+
+/-- The span of the image of a comparison span. -/
+@[simp]
+lemma map_span : (F.map G).span =
+    F.span ≫ coslice.map (𝟙 _) G (by simp only [Category.id_comp, Category.assoc]) :=
+  (rfl)
+
+/-- The span of cone points of the image of a comparison span is the image of its span of cone
+points. -/
+@[simp]
+lemma map_pointSpan : (F.map G).pointSpan = F.pointSpan ≫ G := by
+  rw [pointSpan, pointSpan, map_span, Category.assoc, Category.assoc, map_π]
+
+/-- Pushing compatible cocones of a comparison span forward along `G`. -/
+noncomputable def mapCocones : F.cocones ⟶ (F.map G).cocones :=
+  (F.map G).mkHom
+    (F.toLeft ≫ coslice.map (𝟙 _) (coslice.map (𝟙 _) G (by rw [Category.id_comp, Category.assoc]))
+      (by rw [Category.id_comp, map_coconeLeft, ← yonedaEquiv_symm_comp]))
+    (F.toSpan ≫ coslice.map (𝟙 _)
+      (coslice.map (𝟙 _) G (by simp only [Category.id_comp, Category.assoc]))
+      (by rw [Category.id_comp, map_span]))
+    (F.toRight ≫ coslice.map (𝟙 _) (coslice.map (𝟙 _) G (by rw [Category.id_comp, Category.assoc]))
+      (by rw [Category.id_comp, map_coconeRight, ← yonedaEquiv_symm_comp]))
+    (by
+      have h := F.toLeft_restrictLeft =≫ coslice.map (𝟙 _)
+        (q := stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ (F.map G).span)
+        (coslice.map (𝟙 _) G (q := l ≫ b ≫ p ≫ G)
+          (by simp only [Category.id_comp, Category.assoc]))
+        (by rw [Category.id_comp, map_span]; simp only [Category.assoc])
+      replace h := ((Category.assoc _ _ _).symm.trans h).trans (Category.assoc _ _ _)
+      refine (Category.assoc _ _ _).trans (Eq.trans ?_ (h.symm.trans ?_))
+      · refine congrArg (F.toSpan ≫ ·) ?_
+        rw [restrictOne, restrictOne, coslice.map_comp, coslice.map_comp]
+        exact map_eq_map (by simp) (by simp) _ _
+      · refine Eq.trans (congrArg (F.toLeft ≫ ·) ?_) (Category.assoc _ _ _).symm
+        rw [restrictLeft, restrictLeft]
+        refine (coslice.map_comp _ _ _ _ _ _).trans
+          ((map_eq_map (by simp) ?_ _ _).trans (coslice.map_comp _ _ _ _ _ _).symm)
+        exact (coslice.map_comp _ _ _ _ _ _).trans
+          ((map_eq_map (by simp) (by simp) _ _).trans (coslice.map_comp _ _ _ _ _ _).symm))
+    (by
+      have h := F.toRight_restrictRight =≫ coslice.map (𝟙 _)
+        (q := stdSimplex.δ 0 ≫ horn₂₀.ι₀₂ ≫ (F.map G).span)
+        (coslice.map (𝟙 _) G (q := l ≫ b ≫ p ≫ G)
+          (by simp only [Category.id_comp, Category.assoc]))
+        (by rw [Category.id_comp, map_span]; simp only [Category.assoc])
+      replace h := ((Category.assoc _ _ _).symm.trans h).trans (Category.assoc _ _ _)
+      refine (Category.assoc _ _ _).trans (Eq.trans ?_ (h.symm.trans ?_))
+      · refine congrArg (F.toSpan ≫ ·) ?_
+        rw [restrictTwo, restrictTwo, coslice.map_comp, coslice.map_comp]
+        exact map_eq_map (by simp) (by simp) _ _
+      · refine Eq.trans (congrArg (F.toRight ≫ ·) ?_) (Category.assoc _ _ _).symm
+        rw [restrictRight, restrictRight]
+        refine (coslice.map_comp _ _ _ _ _ _).trans
+          ((map_eq_map (by simp) ?_ _ _).trans (coslice.map_comp _ _ _ _ _ _).symm)
+        exact (coslice.map_comp _ _ _ _ _ _).trans
+          ((map_eq_map (by simp) (by simp) _ _).trans (coslice.map_comp _ _ _ _ _ _).symm))
+
+/-- Pushing compatible cocones forward along `G` commutes with gluing. -/
+lemma mapCocones_toCoslice :
+    F.mapCocones G ≫ (F.map G).toCoslice =
+      F.toCoslice ≫ coslice.map (𝟙 K) G (Category.id_comp _) := by
+  refine (isPullback sq (p ≫ G)).hom_ext ?_ ?_
+  · have e : coslice.map (𝟙 K) G (Category.id_comp (p ≫ G)) ≫ coslice.map r (𝟙 Y) rfl =
+        coslice.map r (𝟙 X) rfl ≫
+          coslice.map (𝟙 _) G (by simp only [Category.id_comp, Category.assoc, Category.comp_id]) := by
+      rw [coslice.map_comp, coslice.map_comp]
+      exact map_eq_map (by simp) (by simp) _ _
+    rw [Category.assoc, toCoslice_map_left, mapCocones, mkHom_toLeft_assoc,
+      Category.assoc F.toCoslice, e, toCoslice_map_left_assoc]
+    exact congrArg (F.toLeft ≫ ·) (map_π _ _ _)
+  · have e : coslice.map (𝟙 K) G (Category.id_comp (p ≫ G)) ≫ coslice.map b (𝟙 Y) rfl =
+        coslice.map b (𝟙 X) rfl ≫
+          coslice.map (𝟙 _) G (by simp only [Category.id_comp, Category.assoc, Category.comp_id]) := by
+      rw [coslice.map_comp, coslice.map_comp]
+      exact map_eq_map (by simp) (by simp) _ _
+    rw [Category.assoc, toCoslice_map_right, mapCocones, mkHom_toRight_assoc,
+      Category.assoc F.toCoslice, e, toCoslice_map_right_assoc]
+    exact congrArg (F.toRight ≫ ·) (map_π _ _ _)
+
+/-- Pushing compatible cocones forward along `G` commutes with passing to the span of cone
+points. -/
+lemma mapCocones_toCoslicePointSpan :
+    F.mapCocones G ≫ (F.map G).toCoslicePointSpan ≫ coslice.map (𝟙 _) (𝟙 Y)
+        (by rw [Category.id_comp, Category.comp_id, map_pointSpan]) =
+      F.toCoslicePointSpan ≫ coslice.map (𝟙 _) G (Category.id_comp _) := by
+  simp only [toCoslicePointSpan, Category.assoc]
+  rw [mapCocones, mkHom_toSpan_assoc]
+  refine (Category.assoc _ _ _).trans (congrArg (F.toSpan ≫ ·) ?_)
+  rw [coslice.map_comp, coslice.map_comp, coslice.map_comp]
+  exact map_eq_map (by simp) ((Category.comp_id _).trans (map_π _ _ _)) _ _
+
+/-- **Preservation of colimits across a pushout of shapes** (HTT, Proposition 4.4.2.7). If the
+cocones of a comparison span for `p` are colimit cocones and are preserved by a functor `G`, then
+`G` preserves the colimits of `p` exactly when it preserves the colimits of the span of cone
+points. -/
+theorem forall_isColimit_map_iff [Quasicategory X] [Quasicategory Y] [Mono l]
+    (hL : coslice.IsColimit (r ≫ p) F.coconeLeft) (hR : coslice.IsColimit (b ≫ p) F.coconeRight)
+    (hA : coslice.IsColimit (l ≫ b ≫ p) (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ F.span)))
+    (hL' : coslice.IsColimit (r ≫ p ≫ G) (F.map G).coconeLeft)
+    (hR' : coslice.IsColimit (b ≫ p ≫ G) (F.map G).coconeRight)
+    (hA' : coslice.IsColimit (l ≫ b ≫ p ≫ G)
+      (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ (F.map G).span))) :
+    (∀ c, IsColimit p c → IsColimit (p ≫ G) ((coslice.map (𝟙 K) G (Category.id_comp _)).app _ c)) ↔
+      ∀ d, IsColimit F.pointSpan d →
+        IsColimit (F.pointSpan ≫ G) ((coslice.map (𝟙 _) G (Category.id_comp _)).app _ d) := by
+  simp only [isColimit_iff]
+  exact forall_isInitialVertex_app_iff_of_rlp (F.rlp_toCoslice hL hR hA) F.rlp_toCoslicePointSpan
+    ((F.map G).rlp_toCoslice hL' hR' hA')
+    ((cancel_right_of_respectsIso (monomorphisms SSet.{u}).rlp _ _).2
+      (F.map G).rlp_toCoslicePointSpan)
+    (F.mapCocones_toCoslice G).symm (F.mapCocones_toCoslicePointSpan G).symm
+
+end Map
+
 end ComparisonSpan
 
 /-- **Limits across a pushout of shapes**, dual to
