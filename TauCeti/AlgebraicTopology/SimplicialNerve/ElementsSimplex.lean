@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.SimplicialCategory.CopresheafLimit
 public import TauCeti.AlgebraicTopology.SimplicialNerve.Elements
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Edge
 import TauCeti.AlgebraicTopology.SimplicialNerve.FullSubcategory
@@ -159,6 +160,21 @@ lemma elementsπ_app_elementsVertex (m : Collage.conePt M ⟶ Collage.incl M X) 
     M.elementsπ.app _ (elementsVertex m) = (vertexEquiv C).symm X := by
   rw [elementsVertex, ← SSet.yonedaEquiv_comp, elementsSimplex_π, Equiv.apply_symm_apply]
 
+/-- The action of a morphism of copresheaves on elements, seen as morphisms from the cone point. -/
+noncomputable def Hom.mapHomCone (φ : Hom M N) (m : Collage.conePt M ⟶ Collage.incl M X) :
+    Collage.conePt N ⟶ Collage.incl N X :=
+  (eHomEquiv SSet).symm (eHomEquiv SSet m ≫ φ.collageMap.map (Collage.conePt M) (Collage.incl M X))
+
+lemma elementsMap_app_elementsVertex (φ : Hom M N) (m : Collage.conePt M ⟶ Collage.incl M X) :
+    φ.elementsMap.app _ (elementsVertex m) = elementsVertex (φ.mapHomCone m) := by
+  rw [elementsVertex, ← SSet.yonedaEquiv_comp, elementsSimplex_map]
+  refine congrArg SSet.yonedaEquiv ?_
+  congr 1
+  rw [SSet.yonedaEquiv_symm_comp]
+  refine congrArg SSet.yonedaEquiv.symm
+    ((congrArg Edge.edge (edgeMk_map_simplicialNerveMap φ.collageMap m)).trans ?_)
+  exact Edge.ofEq_edge _ _ _
+
 /-- Triangles in the simplicial nerve of the collage whose first vertex is the cone point give edges
 between the vertices of the elements of `M`. -/
 theorem exists_edge_elementsVertex (f : X ⟶ Y) (m : Collage.conePt M ⟶ Collage.incl M X)
@@ -279,6 +295,37 @@ theorem isInitialVertex_elementsVertex_idHom [∀ X Y : C, SSet.KanComplex (X �
     rw [Equiv.symm_apply_eq, yonedaEquiv_const_one]
   rw [h]
   exact coslice.isInitialVertex_idVertex _
+
+variable {X} {Y : C}
+
+private lemma eId_comp_eHomWhiskerRight (f : X ⟶ Y) :
+    eId SSet Y ≫ eHomWhiskerRight SSet f Y = eHomEquiv SSet f := by
+  rw [eHomWhiskerRight, leftUnitor_inv_naturality_assoc, whisker_exchange_assoc,
+    unitors_inv_equal, ← rightUnitor_inv_naturality_assoc, e_comp_id, Category.comp_id]
+
+private lemma eHomEquiv_idHom_comp_inclMap (f : X ⟶ Y) :
+    (λ_ _).inv ≫ (eId SSet X ⊗ₘ eHomEquiv SSet f) ≫ eComp SSet X X Y = eHomEquiv SSet f := by
+  rw [tensorHom_def', Category.assoc, ← leftUnitor_inv_naturality_assoc, e_id_comp,
+    Category.comp_id]
+
+/-- **Edges of the elements of `Hom(X, -)`.** A morphism `f : X ⟶ Y` gives an edge from the identity
+of `X` to the image of the identity of `Y` under precomposition with `f`. -/
+theorem exists_edge_elementsMap_corepresentableMap (f : X ⟶ Y) :
+    ∃ e : Edge (elementsVertex (Collage.idHom X))
+        ((corepresentableMap f).elementsMap.app _ (elementsVertex (Collage.idHom Y))),
+      (corepresentable X).elementsπ.app _ e.edge = (edgeMk f).edge := by
+  rw [elementsMap_app_elementsVertex]
+  refine exists_edge_elementsVertex f _ _ (nonempty_compStruct (.ofEq (.id _) rfl ?_))
+  refine congrArg _ ((eHomEquiv SSet).injective ?_)
+  have h₁ : eHomEquiv SSet ((corepresentableMap f).mapHomCone (Collage.idHom Y)) =
+      eHomEquiv SSet f :=
+    (Equiv.apply_symm_apply _ _).trans ((congrArg (· ≫ _) (Equiv.apply_symm_apply _ _)).trans
+      (eId_comp_eHomWhiskerRight f))
+  have h₂ : eHomEquiv SSet (Collage.idHom X ≫ Collage.inclMap _ f) = eHomEquiv SSet f := by
+    refine (eHomEquiv_comp SSet _ _).trans (.trans ?_ (eHomEquiv_idHom_comp_inclMap f))
+    exact congrArg₂ (fun a b ↦ (λ_ _).inv ≫ (a ⊗ₘ b) ≫ eComp SSet X X Y)
+      (Equiv.apply_symm_apply _ _) ((Equiv.apply_symm_apply _ _).trans (Category.comp_id _))
+  exact h₁.trans h₂.symm
 
 end corepresentable
 

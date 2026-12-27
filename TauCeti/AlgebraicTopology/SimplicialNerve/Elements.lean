@@ -206,6 +206,13 @@ private lemma hom_ext (h : IsWidePullback ω φ ψ) {T : SSet.{max u v}}
       rw [Category.assoc, ← simplicialNerveMap_comp, h.collageMap_comp]).unique
     ⟨hφ, hω⟩ ⟨fun _ ↦ rfl, rfl⟩
 
+lemma elementsMap_comp (h : IsWidePullback ω φ ψ) (i : I) :
+    (φ i).elementsMap ≫ (ψ i).elementsMap = ω.elementsMap := by
+  refine P.isPullback_elements.hom_ext (coslice.hom_ext ?_) (by simp)
+  rw [Category.assoc, Hom.elementsMap_ι, Hom.elementsMap_ι, Hom.elementsMap_ι_assoc,
+    Hom.homEquiv_comp_cosliceMap, ← Category.assoc, Hom.homEquiv_comp_cosliceMap,
+    Hom.homEquiv_comp_cosliceMap, Category.assoc, ← simplicialNerveMap_comp, h.collageMap_comp]
+
 /-- **The elements of a fibre product of copresheaves** are the fibre product of the elements. -/
 theorem existsUnique_elements (h : IsWidePullback ω φ ψ) {T : SSet.{max u v}} (g : T ⟶ P.elements)
     (f : ∀ i, T ⟶ (N i).elements) (hf : ∀ i, f i ≫ (ψ i).elementsMap = g) :
@@ -245,6 +252,31 @@ theorem existsUnique_elements (h : IsWidePullback ω φ ψ) {T : SSet.{max u v}}
       · rw [← Hom.homEquiv_comp_cosliceMap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hl''.1 i]
       · rw [← Hom.homEquiv_comp_cosliceMap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hl''.2]
     · rw [IsPullback.lift_snd, ← hl''.2, Category.assoc, Hom.elementsMap_π]
+
+/-- **The elements of a fibre product of two copresheaves**: the case of a family indexed by
+`Bool`. -/
+theorem isPullback_elements {N : Bool → SimplicialCopresheaf C} {φ : ∀ i, Hom M (N i)}
+    {ψ : ∀ i, Hom (N i) P} (h : IsWidePullback ω φ ψ) :
+    IsPullback (φ true).elementsMap (φ false).elementsMap (ψ true).elementsMap
+      (ψ false).elementsMap := by
+  have key {T : SSet.{max u v}} (a : T ⟶ (N true).elements) (b : T ⟶ (N false).elements)
+      (hab : a ≫ (ψ true).elementsMap = b ≫ (ψ false).elementsMap) :=
+    h.existsUnique_elements (a ≫ (ψ true).elementsMap)
+      (fun i ↦ match i with
+        | true => a
+        | false => b) fun i ↦ by
+        cases i
+        · exact hab.symm
+        · rfl
+  refine ⟨⟨by rw [h.elementsMap_comp, h.elementsMap_comp]⟩, ⟨PullbackCone.IsLimit.mk _
+    (fun s ↦ (key s.fst s.snd s.condition).choose)
+    (fun s ↦ (key s.fst s.snd s.condition).choose_spec.1.1 true)
+    (fun s ↦ (key s.fst s.snd s.condition).choose_spec.1.1 false) fun s m h₁ h₂ ↦ ?_⟩⟩
+  refine (key s.fst s.snd s.condition).choose_spec.2 m ⟨fun i ↦ ?_, ?_⟩
+  · cases i
+    · exact h₂
+    · exact h₁
+  · rw [← h.elementsMap_comp true, reassoc_of% h₁]
 
 end IsWidePullback
 
