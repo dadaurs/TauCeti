@@ -37,6 +37,7 @@ namespace SSet.MultilinearOperators
 variable {ι : Type w'} {K : ι → SSet.{u}} {P : SSet.{u} → Prop} {X Y Z : MultilinearOperators K P}
 
 /-- The functor given by a component of a morphism. -/
+@[expose]
 def functor (f : X ⟶ Y) (j : Fin Y.idx.len) :
     (piObj fun i : FinPointed.Hom.Over f.1 j ↦ X.fam i.val) ⟶ Y.fam j :=
   ihomObj₀Equiv _ _ (f.2 j).val
@@ -60,6 +61,7 @@ lemma eHomWhiskerRight_app_val (f : X ⟶ Y) (Z : MultilinearOperators K P) {n :
       (Z.fam l) (fun j ↦ (f.2 j.val).val) (g l).val⟩
 
 /-- The components of a morphism are universal. -/
+@[expose]
 def IsUniversal (f : X ⟶ Y) : Prop :=
   ∀ j, ColimitSketch.IsLocalEquivalence
     (X := .pi fun i : FinPointed.Hom.Over f.1 j ↦ .ofSSet K (X.fam i.val))

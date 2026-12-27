@@ -85,6 +85,19 @@ lemma isContinuous_pi_iff_of_subsingleton (f : A i ⟶ D) :
     obtain rfl := Subsingleton.elim i j
     exact h k _ hj
 
+variable (A i) in
+/-- The projection from a product with one factor is a local equivalence. -/
+lemma isLocalEquivalence_proj : ColimitSketch.IsLocalEquivalence
+    (X := .pi fun j ↦ .ofSSet K (A j)) (Y := .ofSSet K (A i)) (piObj.proj A i) := by
+  let e : piObj A ≅ A i := ⟨piObj.proj A i, piObj.unarySection A i, piObj.proj_unarySection A i,
+    piObj.unarySection_proj A i⟩
+  refine ColimitSketch.IsLocalEquivalence.of_iso (X := .pi fun j ↦ .ofSSet K (A j))
+    (Y := .ofSSet K (A i)) e ?_ fun k φ hφ ↦
+      ⟨i, hφ, fun j hj ↦ (hj (Subsingleton.elim _ _)).elim⟩
+  rintro k φ ⟨j, hj, -⟩
+  obtain rfl := Subsingleton.elim i j
+  exact hj
+
 /-- A simplex of the function complex gives a multilinear functor of one variable if and only if it
 lies in the maximal Kan complex and its vertices preserve colimits. -/
 lemma unary_app_mem_multilinear_iff {n : SimplexCategoryᵒᵖ} (x : ((ihom (A i)).obj D).obj n) :
@@ -97,8 +110,10 @@ lemma unary_app_mem_multilinear_iff {n : SimplexCategoryᵒᵖ} (x : ((ihom (A i
     have h : ((ihom (piObj A)).obj D).map f.op ((unary A i D).app n x) =
         (unary A i D).app _ (((ihom (A i)).obj D).map f.op x) :=
       (NatTrans.naturality_apply (unary A i D) f.op x).symm
-    refine (Edge.isEquivalence_iff_of_edge_eq (e := .mk' _) (e' := .mk' _) h).trans ⟨fun h' ↦ ?_, fun h' ↦ h'.mk'_app _⟩
-    refine (Edge.isEquivalence_iff_of_edge_eq (e := .mk' _) (e' := .mk' _) ?_).1 (h'.mk'_app (inv (unary A i D)))
+    refine (Edge.isEquivalence_iff_of_edge_eq (e := .mk' _) (e' := .mk' _) h).trans
+      ⟨fun h' ↦ ?_, fun h' ↦ h'.mk'_app _⟩
+    refine (Edge.isEquivalence_iff_of_edge_eq (e := .mk' _) (e' := .mk' _) ?_).1
+      (h'.mk'_app (inv (unary A i D)))
     exact ConcreteCategory.congr_hom (NatTrans.congr_app (IsIso.hom_inv_id (unary A i D)) _) _
   · refine (mem_fullEnhancedSubcategory_obj_iff _ _).trans (forall_congr' fun v ↦ ?_)
     refine Iff.trans (Iff.of_eq (congrArg (ColimitSketch.IsContinuous _) ?_))

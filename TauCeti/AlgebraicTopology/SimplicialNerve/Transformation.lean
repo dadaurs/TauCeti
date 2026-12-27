@@ -207,7 +207,8 @@ private lemma homEquiv'_symm_whiskerLeft {X Y Z : C} (g : Y ⟶ Z) (x : (X ⟶[S
   rw [Equiv.symm_apply_eq, homEquiv'_comp, Equiv.apply_symm_apply]
   rfl
 
-private lemma eqToHom_id_eqToHom {B : Type w} [SmallCategory B] {x y z : B} (h : x = y) (h' : y = z) :
+private lemma eqToHom_id_eqToHom {B : Type w} [SmallCategory B] {x y z : B} (h : x = y)
+    (h' : y = z) :
     eqToHom h ≫ 𝟙 y ≫ eqToHom h' = eqToHom (h.trans h') := by
   simp
 
