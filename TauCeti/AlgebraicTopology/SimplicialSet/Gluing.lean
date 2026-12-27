@@ -29,7 +29,7 @@ over `Z ⊗ Δ[1]` given by a map `U ⟶ E` of left fibrations over `Z`.
 
 * `SSet.gluing`, `SSet.gluing.π`, `SSet.gluing.toRight`, `SSet.gluing.toLeft`: the simplicial set,
   its projection, and its maps to `E` and, over `K`, to `U`.
-* `SSet.gluing.lift`, `SSet.gluing.hom_ext`: maps to `gluing`.
+* `SSet.gluing.exists_lift`, `SSet.gluing.hom_ext`: maps to `gluing`.
 * `SSet.gluing.leftFibration_π`: it is a left fibration.
 * `SSet.gluing.isPullback_left`, `SSet.gluing.isPullback_right`: its restrictions.
 -/
@@ -129,6 +129,31 @@ lemma toLeft_comp_θ : toLeft z p q θ ≫ θ = Subcomplex.ι _ ≫ toRight z p 
   exact (toLeft_spec z p q θ x).2.2
 
 variable {z p q θ} {T : SSet.{u}}
+
+variable (z p q θ) in
+/-- Two simplices of `gluing` are equal if they have the same images in `B`, `E` and `U`. -/
+lemma ext_simplex {n : ℕ} {x y : (gluing z p q θ : SSet.{u}) _⦋n⦌}
+    (h₁ : (π z p q θ).app _ x = (π z p q θ).app _ y)
+    (h₂ : (toRight z p q θ).app _ x = (toRight z p q θ).app _ y)
+    (h₃ : ∀ (k : ℕ) (f : ⦋k⦌ ⟶ ⦋n⦌) (h h'),
+      (toLeft z p q θ).app (op ⦋k⦌) ⟨(gluing z p q θ : SSet.{u}).map f.op x, h⟩ =
+        (toLeft z p q θ).app _ ⟨(gluing z p q θ : SSet.{u}).map f.op y, h'⟩) : x = y := by
+  refine Subtype.ext (Prod.ext (Prod.ext h₁ h₂) (funext fun ⟨k, f⟩ ↦ ?_))
+  have hx (x : (gluing z p q θ : SSet.{u}) _⦋n⦌) :
+      ((gluing z p q θ : SSet.{u}).map f.op x).val.2 ⟨k, 𝟙 _⟩ = x.val.2 ⟨k, f⟩ :=
+    congrArg (fun f ↦ x.val.2 ⟨k, f⟩) (Category.id_comp f)
+  by_cases h : B.map f.op x.val.1.1 ∈ K.obj (op ⦋k⦌)
+  · have h' : B.map f.op y.val.1.1 ∈ K.obj (op ⦋k⦌) := by
+      have h₁' : x.val.1.1 = y.val.1.1 := h₁
+      rwa [← h₁']
+    refine (hx x).symm.trans (Eq.trans ?_ (hx y))
+    exact ((toLeft_spec z p q θ ⟨(gluing z p q θ : SSet.{u}).map f.op x, h⟩).1.trans
+      (congrArg (fun u ↦ some (Sigma.mk k u)) (h₃ k f h h'))).trans
+      (toLeft_spec z p q θ ⟨(gluing z p q θ : SSet.{u}).map f.op y, h'⟩).1.symm
+  · have h' : B.map f.op y.val.1.1 ∉ K.obj (op ⦋k⦌) := by
+      have h₁' : x.val.1.1 = y.val.1.1 := h₁
+      rwa [← h₁']
+    exact ((x.property.2 k f).2 h).trans ((y.property.2 k f).2 h').symm
 
 /-- Maps to `gluing` are determined by their composites with the projections. -/
 lemma hom_ext {f g : T ⟶ gluing z p q θ} (h₁ : f ≫ π z p q θ = g ≫ π z p q θ)
@@ -313,7 +338,8 @@ theorem leftFibration_π [LeftFibration p] [LeftFibration q] [RightFibration K.�
 variable (z p q θ) in
 /-- The part of `gluing` over `K` is `U`. -/
 theorem isPullback_left (hθ : θ ≫ p = q ≫ K.ι ≫ z) :
-    ∃ g : U ⟶ gluing z p q θ, g ≫ toRight z p q θ = θ ∧ IsPullback g q (π z p q θ) K.ι := by
+    ∃ g : U ⟶ gluing z p q θ, g ≫ toRight z p q θ = θ ∧ IsPullback g q (π z p q θ) K.ι ∧
+      ∀ (n : ℕ) (x : U _⦋n⦌) (h), (toLeft z p q θ).app (op ⦋n⦌) ⟨g.app _ x, h⟩ = x := by
   obtain ⟨g, hg₁, hg₂, hg₃⟩ := exists_lift (z := z) (p := p) (q := q) (θ := θ) (q ≫ K.ι) θ
     (by rw [hθ, Category.assoc]) (Subcomplex.ι _) rfl rfl
   have hg (n : ℕ) (x : U _⦋n⦌) (h) : (toLeft z p q θ).app (op ⦋n⦌) ⟨g.app _ x, h⟩ = x :=
@@ -334,7 +360,7 @@ theorem isPullback_left (hθ : θ ≫ p = q ≫ K.ι ≫ z) :
       rfl
     · rw [Category.assoc, hg₂, toLeft_comp_θ]
   have : IsIso r := ⟨toLeft z p q θ, hr₁, hr₂⟩
-  refine ⟨g, hg₂, ?_⟩
+  refine ⟨g, hg₂, ?_, hg⟩
   have sq : IsPullback r q (K.fromPreimage (π z p q θ)) (𝟙 _) := .of_horiz_isIso ⟨by
     rw [← toLeft_comp, reassoc_of% hr₁, Category.comp_id]⟩
   have h := sq.paste_horiz (Subcomplex.isPullback_preimage K (π z p q θ))
