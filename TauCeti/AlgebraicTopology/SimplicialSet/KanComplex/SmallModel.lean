@@ -44,6 +44,24 @@ namespace SSet
 
 variable {X Y : SSet.{u}} [KanComplex X] [KanComplex Y]
 
+omit [KanComplex X] [KanComplex Y] in
+/-- A pointed simplex of `X` lying in a subobject `Y` represents a class in the image of `Y`. -/
+lemma KanComplex.π.mk_mem_range_map_of_mem_range (f : Y ⟶ X) [Mono f] {n : ℕ} {y : Y _⦋0⦌}
+    (p : X.PtSimplex (n + 1) (f.app _ y))
+    (hp : yonedaEquiv p.map ∈ Set.range (f.app (op ⦋n + 1⦌))) :
+    KanComplex.π.mk p ∈ Set.range (KanComplex.π.map (n := n + 1) f (x := y) rfl) := by
+  obtain ⟨σ, hσ⟩ := hp
+  have hι : yonedaEquiv.symm σ ≫ f = p.map := by
+    rw [yonedaEquiv_symm_comp, hσ, Equiv.symm_apply_apply]
+  let q : Y.PtSimplex (n + 1) y := .ofδ (yonedaEquiv.symm σ) fun j ↦ by
+    rw [← cancel_mono f, Category.assoc, hι]
+    exact (p.δ_map j).trans (const_comp _ _).symm
+  refine ⟨.mk q, ?_⟩
+  rw [KanComplex.π.map_mk]
+  congr 1
+  ext : 1
+  exact (congrArg (· ≫ f) (PtSimplex.ofδ_map _ _)).trans hι
+
 /-- **Whitehead's theorem for filler closed subcomplexes.** Let `f : Y ⟶ X` be a monomorphism of
 Kan complexes such that every simplex of `X` with boundary in `Y` can be replaced by a simplex of
 `Y` with the same boundary. If `f` is surjective on connected components and on positive homotopy
@@ -170,19 +188,8 @@ theorem hasSmallSpaceModel_iff_small_π :
           yonedaEquiv (rep a).map ∈ K.obj (op ⦋n + 1⦌) := by
         subst hy
         exact hR x.val x.property _ ⟨⟨n, a⟩, rfl⟩
-      -- The representative of `a`, as a pointed simplex of `K`.
-      let σ : (K : SSet.{u}) _⦋n + 1⦌ := ⟨_, hp x.val (hv x.val).symm a⟩
-      have hι : yonedaEquiv.symm σ ≫ K.ι = (rep a).map := by
-        rw [yonedaEquiv_symm_comp]
-        exact yonedaEquiv.symm_apply_apply _
-      let p : (K : SSet.{u}).PtSimplex (n + 1) x := .ofδ (yonedaEquiv.symm σ) fun j ↦ by
-        rw [← cancel_mono K.ι, Category.assoc, hι]
-        exact ((rep a).δ_map j).trans (const_comp _ _).symm
-      refine ⟨.mk p, ?_⟩
-      rw [KanComplex.π.map_mk]
-      refine Eq.trans (congrArg _ ?_) (mk_rep a)
-      ext : 1
-      exact (congrArg (· ≫ K.ι) (PtSimplex.ofδ_map _ _)).trans hι
+      rw [← mk_rep a]
+      exact KanComplex.π.mk_mem_range_map_of_mem_range K.ι (rep a) ⟨⟨_, hp _ (hv _).symm a⟩, rfl⟩
   exact (hasSmallSpaceModel_iff_of_isWeakHomotopyEquivalence K.ι).1 hasSmallSpaceModel_of_small
 
 end TauCeti

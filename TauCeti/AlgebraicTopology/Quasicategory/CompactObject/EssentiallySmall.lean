@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Representa
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable
 import Mathlib.CategoryTheory.ObjectProperty.Retract
 import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful
+import TauCeti.AlgebraicTopology.Quasicategory.SmallModel
 
 /-!
 # A small family representing all compact objects
@@ -17,7 +18,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful
 At an accessibility cardinal the compact objects are retracts of a small family.
 Local smallness bounds the possible idempotents, so the homotopy category of the
 compact objects is essentially small. In particular, the compact quasicategory
-has a small family of vertices meeting every equivalence class.
+has a small family of vertices meeting every equivalence class, and it is equivalent to a
+quasicategory in the smaller universe.
 -/
 
 public section
@@ -90,7 +92,7 @@ theorem exists_small_representatives (C : SSet.{u}) [C.Quasicategory]
 
 /-- A locally small quasicategory with essentially small homotopy category is
 categorically equivalent to a locally small quasicategory with a small set of vertices.
-This reduction does not yet shrink the higher simplices. -/
+The higher simplices are shrunk in `SSet.exists_isCategoricalEquivalence_of_essentiallySmall`. -/
 theorem exists_equivalence_small_vertices (C : SSet.{u}) [C.Quasicategory]
     [IsLocallySmall.{w} C] [EssentiallySmall.{w} C.HomotopyCategory] :
     ∃ D : QCat.{u}, Small.{w} (D.obj _⦋0⦌) ∧ IsLocallySmall.{w} D.obj ∧
@@ -101,6 +103,34 @@ theorem exists_equivalence_small_vertices (C : SSet.{u}) [C.Quasicategory]
   exact ⟨⟨C.fullEnhancedSubcategory (· ∈ S), inferInstance⟩,
     small_of_injective (fullEnhancedSubcategory.verticesEquiv (· ∈ S)).injective,
     isLocallySmall_fullEnhancedSubcategory C (· ∈ S), ⟨e⟩⟩
+
+/-- **Essentially small quasicategories have small models.** A locally `w`-small quasicategory with
+essentially `w`-small homotopy category is categorically equivalent to a quasicategory in the
+universe `w`. -/
+theorem exists_isCategoricalEquivalence_of_essentiallySmall (C : SSet.{max w u}) [C.Quasicategory]
+    [IsLocallySmall.{w} C] [EssentiallySmall.{w} C.HomotopyCategory] :
+    ∃ (L : SSet.{w}) (_ : Quasicategory L) (f : uliftFunctor.{u}.obj L ⟶ C),
+      QCat.IsCategoricalEquivalence (X := ⟨uliftFunctor.{u}.obj L, inferInstance⟩)
+        (Y := ⟨C, inferInstance⟩) (ObjectProperty.homMk f) := by
+  obtain ⟨D, _, _, ⟨e⟩⟩ := exists_equivalence_small_vertices.{w} C
+  obtain ⟨L, hL, f, hf⟩ := exists_isCategoricalEquivalence_uliftFunctor_obj.{w, u} D.obj
+  exact ⟨L, hL, f ≫ e.hom.hom, hf.comp (g := e.hom)
+    ((QCat.isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e, rfl⟩)⟩
+
+/-- Compact objects at an accessibility cardinal form a quasicategory equivalent to one in the
+universe of the accessibility cardinal. -/
+theorem IsCardinalAccessible.exists_isCategoricalEquivalence_compactObjects (C : SSet.{max w u})
+    [C.Quasicategory] (κ : Cardinal.{w}) [IsCardinalAccessible C κ] :
+    ∃ (L : SSet.{w}) (_ : Quasicategory L)
+      (f : uliftFunctor.{u}.obj L ⟶ (C.compactObjects κ : SSet.{max w u})),
+      QCat.IsCategoricalEquivalence (X := ⟨uliftFunctor.{u}.obj L, inferInstance⟩)
+        (Y := ⟨C.compactObjects κ, inferInstance⟩) (ObjectProperty.homMk f) := by
+  have := IsCardinalAccessible.isLocallySmall (C := C) (κ := κ)
+  have := essentiallySmall_compactObjects C κ
+  have : IsLocallySmall.{w} (C.compactObjects κ : SSet) := by
+    rw [compactObjects_eq]
+    infer_instance
+  exact exists_isCategoricalEquivalence_of_essentiallySmall _
 
 /-- Compact objects at an accessibility cardinal admit a categorically equivalent
 model with a small set of vertices and small mapping spaces. -/
