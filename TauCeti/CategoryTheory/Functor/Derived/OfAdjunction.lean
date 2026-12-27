@@ -51,7 +51,6 @@ def leftDerivedCounit : Q₁ ⋙ L' ⟶ L ⋙ Q₂ where
     simp
 
 /-- The transpose of the comparison `L'(Q₁(X)) ⟶ Q₂(L(X))` is the image of the unit of `L ⊣ R`. -/
-@[simp]
 lemma homEquiv_leftDerivedCounit_app (X : C₁) :
     adj'.homEquiv _ _ ((leftDerivedCounit adj adj' e).app X) =
       Q₁.map (adj.unit.app X) ≫ e.hom.app (L.obj X) :=
