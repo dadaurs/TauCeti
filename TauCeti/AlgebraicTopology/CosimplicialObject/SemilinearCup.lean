@@ -62,7 +62,7 @@ local notation "U" => ModuleCat.restrictScalars φ
 local notation "K" A:max => Functor.obj (alternatingCofaceMapComplex _) A
 
 /-- Cohomology map with its semilinearity over the coefficient map. -/
-def semilinearCohomologyMap (n : ℕ) : (K X).homology n →ₛₗ[φ] (K X').homology n :=
+@[expose] def semilinearCohomologyMap (n : ℕ) : (K X).homology n →ₛₗ[φ] (K X').homology n :=
   semilinearHomologyMap φ (mapCochainsAlong U a) n
 
 private theorem naturality_apply {i j : SimplexCategory} (f : i ⟶ j) (x : X.obj i) :
