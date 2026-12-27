@@ -21,9 +21,9 @@ quasicategory `Fun^W(K, C)` of maps sending the cones in `W` to limit cones is t
 `Sp(Fun^W(K, C)) ≅ Fun^W(K, Sp(C))`.
 
 With the model of `Sp(C)` by diagrams of loop squares this is an isomorphism of simplicial sets,
-`SSet.spectrumObjects.exists_iso_conePreserving`. Both sides are full subcategories of the quasicategory of
-diagrams on the product of `K` and the staircase, and since limits in functor quasicategories are
-computed objectwise they have the same objects.
+`SSet.spectrumObjects.exists_iso_conePreserving`. Both sides are full subcategories of
+the quasicategory of diagrams on the product of `K` and the staircase, and since limits in functor
+quasicategories are computed objectwise they have the same objects.
 
 For the cones given by the hypercovers of a site this says that hypersheaves of spectra are the
 spectrum objects of hypersheaves of pointed spaces.
@@ -105,13 +105,15 @@ lemma isLoopSq_conePreserving_iff (h₀ : C.HasZeroVertex)
   · exact h k
 
 /-- The families of diagrams on the staircase underlying the spectrum objects of `Fun^W(K, C)`. -/
-private noncomputable abbrev leftι (W : ConeClass K) (C : SSet.{u}) : (spectrumObjects (conePreserving W C : SSet) : SSet) ⟶
+private noncomputable abbrev leftι (W : ConeClass K) (C : SSet.{u}) :
+    (spectrumObjects (conePreserving W C : SSet) : SSet) ⟶
     (ihom K).obj ((ihom staircase.{u}).obj C) :=
   (spectrumObjects _).ι ≫ (ihom _).map (conePreserving W C).ι ≫
     (ihomCompIhomIso K staircase.{u}).hom.app C
 
 /-- The families of diagrams on the staircase underlying the objects of `Fun^W(K, Sp(C))`. -/
-private noncomputable abbrev rightι (W : ConeClass K) (C : SSet.{u}) : (conePreserving W (spectrumObjects C : SSet) : SSet) ⟶
+private noncomputable abbrev rightι (W : ConeClass K) (C : SSet.{u}) :
+    (conePreserving W (spectrumObjects C : SSet) : SSet) ⟶
     (ihom K).obj ((ihom staircase.{u}).obj C) :=
   (conePreserving W _).ι ≫ (ihom _).map (spectrumObjects C).ι
 

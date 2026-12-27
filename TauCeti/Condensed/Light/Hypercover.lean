@@ -49,7 +49,8 @@ def IsHypercover (X : SimplicialObject.Augmented LightProfinite.{u}) : Prop :=
 simplicial sets has the right lifting property against the inclusions `∂Δ[n] ⟶ Δ[n]`. -/
 lemma isHypercover_iff (X : SimplicialObject.Augmented LightProfinite.{u}) :
     IsHypercover X ↔ ∀ n : ℕ, HasLiftingProperty (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).ι
-      ((((SimplicialObject.Augmented.whiskering _ _).obj (forget LightProfinite.{u})).obj X).hom) := by
+      (((SimplicialObject.Augmented.whiskering _ _).obj
+        (forget LightProfinite.{u})).obj X).hom := by
   rw [IsHypercover, SSet.rlp_monomorphisms]
   exact ⟨fun h n ↦ h _ ⟨n⟩, fun h _ _ _ ⟨n⟩ ↦ h n⟩
 

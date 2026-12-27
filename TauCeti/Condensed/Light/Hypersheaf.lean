@@ -74,7 +74,7 @@ def augmentationCone (X : SimplicialObject.Augmented LightProfinite.{u}) :
 
 /-- A small category with its objects and morphisms lifted to the universes of the category of
 light profinite sets. -/
-abbrev Shape (J : Type) [SmallCategory J] : Type (u + 1) :=
+abbrev Shape (J : Type) : Type (u + 1) :=
   ULiftHom.{u} (ULift.{u + 1} J)
 
 /-- The projection from the universe lift of a small category to this category. -/

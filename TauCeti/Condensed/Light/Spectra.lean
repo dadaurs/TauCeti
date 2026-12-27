@@ -11,10 +11,10 @@ public import TauCeti.Condensed.Light.Hypersheaf
 /-!
 # Light condensed anima and light condensed spectra
 
-*Light condensed anima* are the hypersheaves on light profinite sets with values in the quasicategory
-of spaces, and *light condensed spectra* are those with values in the quasicategory of spectra. Light
-condensed spectra form a stable quasicategory. Equivalently they are the spectrum objects of the
-quasicategory of light condensed pointed spaces.
+*Light condensed anima* are the hypersheaves on light profinite sets with values in the
+quasicategory of spaces, and *light condensed spectra* are those with values in the quasicategory of
+spectra. Light condensed spectra form a stable quasicategory. Equivalently they are the spectrum
+objects of the quasicategory of light condensed pointed spaces.
 
 ## Main definitions and results
 

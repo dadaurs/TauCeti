@@ -123,7 +123,8 @@ lemma of_forall_isLimit [Quasicategory C] {p : J ⟶ (ihom K).obj C} (c : (slice
 end PreservesCones
 
 /-- The quasicategory `Fun^W(K, C)` of maps `K ⟶ C` that send the cones in `W` to limit cones. -/
-@[expose] noncomputable def conePreserving (W : ConeClass K) (C : SSet.{u}) : ((ihom K).obj C).Subcomplex :=
+@[expose] noncomputable def conePreserving (W : ConeClass K) (C : SSet.{u}) :
+    ((ihom K).obj C).Subcomplex :=
   fullEnhancedSubcategory _ fun F ↦ PreservesCones W (ihomObj₀Equiv K C F)
 
 namespace conePreserving

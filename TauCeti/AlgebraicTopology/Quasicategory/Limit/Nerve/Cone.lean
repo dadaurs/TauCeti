@@ -57,7 +57,7 @@ noncomputable def coneVertex (s : Cone G) : (slice (nerveMap G)) _⦋0⦌ :=
   (slice.map (𝟙 _) (nerveMap (extend s)) (nerveMap_incl_comp s)).app _ (exists_cone_incl A).choose
 
 /-- The cone point of the cone in the nerve given by `s` is the cone point of `s`. -/
-@[simp]
+-- Not `@[simp]`: `SSet.slice.π_app` rewrites the left-hand side.
 lemma π_app_coneVertex (s : Cone G) :
     (slice.π (nerveMap G)).app _ (coneVertex s) = nerveEquiv.symm s.pt := by
   rw [coneVertex, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, slice.map_π,
