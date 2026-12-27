@@ -15,9 +15,9 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 
 The universe lift of a weak homotopy equivalence is a weak homotopy equivalence
 (`SSet.isWeakHomotopyEquivalence_uliftFunctor_map`). For Kan complexes this holds since weak
-homotopy equivalences are homotopy equivalences. In general, one replaces source and target by Kan complexes:
-the small object argument gives an anodyne extension `X ⟶ X'` into a Kan complex whose universe lift
-is again anodyne (`SSet.exists_kanComplex_anodyneExtensions_uliftFunctor_map`).
+homotopy equivalences are homotopy equivalences. In general, one replaces source and target by Kan
+complexes: the small object argument gives an anodyne extension `X ⟶ X'` into a Kan complex whose
+universe lift is again anodyne (`SSet.exists_kanComplex_anodyneExtensions_uliftFunctor_map`).
 -/
 
 public section

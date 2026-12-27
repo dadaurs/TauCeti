@@ -23,6 +23,11 @@ fibration. The result therefore applies to the existing `SSet.rightMappingSpace.
 whose independence of the section up to homotopy is proved in
 `SSet.rightMappingSpace.exists_homotopy_postcomp`.
 
+Postcomposition commutes up to homotopy with maps of quasicategories
+(`SSet.rightMappingSpace.exists_homotopy_map_postcomp`), so a map `F` which is an equivalence on the
+mapping spaces concerned preserves and reflects the property that postcomposition with an edge is an
+equivalence (`SSet.rightMappingSpace.isWeakHomotopyEquivalence_postcomp_map_iff`).
+
 ## References
 
 * J. Lurie, *Higher Topos Theory*, Proposition 2.4.4.3, specialized to a point as base.
@@ -53,7 +58,8 @@ theorem exists_homotopy_map_postcomp {Y : SSet.{u}} [Quasicategory Y] (x : X _�
       (map x y F ≫ postcomp (F.app _ x) (g.map F))) := by
   obtain ⟨s, hs, ht⟩ := exists_section_postcomp (x := x) g
   obtain ⟨s', hs', ht'⟩ := exists_section_postcomp (x := F.app _ x) (g.map F)
-  obtain ⟨H, -⟩ := exists_homotopy_of_rlp_monomorphisms (postcompSpace.rlp_src (F.app _ x) (g.map F))
+  obtain ⟨H, -⟩ := exists_homotopy_of_rlp_monomorphisms
+    (postcompSpace.rlp_src (F.app _ x) (g.map F))
     (s ≫ postcompSpace.map x g F) (map x y F ≫ s') (by
       rw [Category.assoc, Category.assoc, postcompSpace.map_src, reassoc_of% hs, hs',
         Category.comp_id])

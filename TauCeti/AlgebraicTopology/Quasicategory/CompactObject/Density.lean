@@ -196,9 +196,9 @@ theorem isColimit_pointwiseCocone_id (x : C _⦋0⦌) :
     coslice.IsColimit _ (leftComma.pointwiseCocone (C.compactObjects κ).ι x (𝟙 C)) :=
   isColimit_pointwiseCocone (𝟙 C) x
 
-/-- **Recognition of colimits of compact objects.** In a `κ`-accessible quasicategory, a cocone under
-a diagram of `κ`-compact objects is a colimit cocone as soon as the functors corepresented by the
-`κ`-compact objects take it to colimit cocones of spaces. The diagram need not be filtered. -/
+/-- **Recognition of colimits of compact objects.** In a `κ`-accessible quasicategory, a cocone
+under a diagram of `κ`-compact objects is a colimit cocone as soon as the functors corepresented by
+the `κ`-compact objects take it to colimit cocones of spaces. The diagram need not be filtered. -/
 theorem isColimit_of_isWeakHomotopyEquivalence (p : K ⟶ C.compactObjects κ)
     {a : (coslice (p ≫ (C.compactObjects κ).ι)) _⦋0⦌} (ha : ∀ y : C _⦋0⦌, IsCardinalCompact y κ →
       IsWeakHomotopyEquivalence
@@ -217,9 +217,9 @@ theorem isColimit_of_isWeakHomotopyEquivalence (p : K ⟶ C.compactObjects κ)
     Category.comp_id]
   exact leftComma.map_lift_coconeMap p (coslice.objEquiv a).val hx (coslice.objEquiv a).property
 
-/-- A cocone `q : K ⋆ Δ[0] ⟶ C` of `κ`-compact objects in a `κ`-accessible quasicategory is a colimit
-cocone as soon as the functors corepresented by the `κ`-compact objects take it to colimit cocones
-of spaces. -/
+/-- A cocone `q : K ⋆ Δ[0] ⟶ C` of `κ`-compact objects in a `κ`-accessible quasicategory is a
+colimit cocone as soon as the functors corepresented by the `κ`-compact objects take it to colimit
+cocones of spaces. -/
 theorem isColimitCocone_of_isWeakHomotopyEquivalence (q : join K Δ[0] ⟶ C)
     (hq : ∀ k : K _⦋0⦌, IsCardinalCompact ((join.inl _ _ ≫ q).app _ k) κ)
     (h : ∀ y : C _⦋0⦌, IsCardinalCompact y κ →
