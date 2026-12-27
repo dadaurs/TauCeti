@@ -6,12 +6,14 @@ Authors: Tau Ceti contributors
 module
 
 public import Mathlib.Condensed.Discrete.Basic
+public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import TauCeti.CategoryTheory.Monoidal.Closed.Functor
 public import TauCeti.CategoryTheory.Sites.Monoidal
 public import TauCeti.Condensed.Light.Solid.Reflection
 
 import TauCeti.CategoryTheory.Localization.Monoidal.Closed
 import TauCeti.CategoryTheory.Localization.Monoidal.Unique
+import TauCeti.CategoryTheory.Monoidal.Closed.Preadditive
 import TauCeti.Condensed.Light.Solid.Discrete
 
 /-!
@@ -123,6 +125,11 @@ noncomputable instance isLightSolidMonoidalClosed :
     MonoidalClosed (IsLightSolid (R := R)).FullSubcategory :=
   Monoidal.Reflective.monoidalClosed
     (Adjunction.ofIsRightAdjoint (IsLightSolid (R := R)).ι)
+
+/-- The solid tensor product is additive in both variables. -/
+instance monoidalPreadditive_lightSolid :
+    MonoidalPreadditive (IsLightSolid (R := R)).FullSubcategory :=
+  monoidalPreadditive_of_isLeftAdjoint _
 
 /-- Light solid modules admit a closed symmetric monoidal structure for which their existing
 reflection is a strong braided monoidal functor. -/

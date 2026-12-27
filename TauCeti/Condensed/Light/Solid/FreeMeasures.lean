@@ -11,6 +11,7 @@ public import TauCeti.Condensed.Light.Solid.Separator
 import TauCeti.CategoryTheory.Generator.GeneratorCogenerator
 import TauCeti.Condensed.Light.Basic
 import TauCeti.Condensed.Light.NullSequence.Descent
+import TauCeti.Condensed.Light.ProductCoordinates
 import TauCeti.Condensed.Light.Solid.Discrete
 import TauCeti.Topology.Category.LightProfinite.Approximation
 
@@ -67,21 +68,6 @@ local notation "D" => LightCondMod.LocallyConstant.functor R
 
 section Discrete
 
-/-- A map from `∏_ℕ R` to a discrete module only depends on finitely many coordinates. -/
-private lemma exists_hom_eq_sum (hR : Function.Surjective (Int.cast : ℤ → R)) (N : ModuleCat.{u} R)
-    (g : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) ⟶ (D).obj N) :
-    ∃ (F : Finset ℕ) (a : ℕ → N), g = ∑ k ∈ F, Pi.π _ k ≫
-      (D).map (ModuleCat.ofHom (LinearMap.toSpanSingleton R N (a k))) := by
-  let a := N.nullSeqHomEquivFinsupp (nullSeqToPi R ≫ g)
-  refine ⟨a.support, a, nullSeqToPi_hom_ext hR (ModuleCat.isLightSolid_locallyConstant N) ?_⟩
-  apply N.nullSeqHomEquivFinsupp.injective
-  ext n
-  rw [Preadditive.comp_sum, map_sum, sum_apply]
-  simp only [nullSeqToPi_comp_π_assoc, ModuleCat.nullSeqHomEquivFinsupp_postcomp,
-    AddEquiv.apply_symm_apply, Finsupp.mapRange_apply, ModuleCat.hom_ofHom,
-    LinearMap.toSpanSingleton_apply, Finsupp.single_apply, ite_smul, one_smul, zero_smul]
-  simp [a]
-
 /-- A map from the measures on `S` to a discrete module factors through some `R[S_n]`. -/
 private lemma exists_hom_eq_π_comp (hR : Function.Surjective (Int.cast : ℤ → R))
     (N : ModuleCat.{u} R) (g : lightMeasures R S ⟶ (D).obj N) :
@@ -116,7 +102,7 @@ private lemma exists_hom_eq_π_comp (hR : Function.Surjective (Int.cast : ℤ �
     have h : c j ∈ Set.range c := ⟨j, rfl⟩
     rw [Category.assoc, Pi.lift_comp_π, Pi.lift_comp_π, dite_eq_left h, Category.id_comp,
       hc h.choose_spec]
-  obtain ⟨F, a, hF⟩ := exists_hom_eq_sum hR N (q ≫ e.inv ≫ g)
+  obtain ⟨F, a, hF⟩ := exists_pi_hom_eq_sum hR N (q ≫ e.inv ≫ g)
   have hg : g = ∑ k ∈ F, e.hom ≫ i ≫ Pi.π _ k ≫
       (D).map (ModuleCat.ofHom (LinearMap.toSpanSingleton R N (a k))) := by
     simp_rw [← Preadditive.comp_sum]
@@ -198,55 +184,6 @@ private lemma exists_π_comp_section_eq {M : LightCondMod R} (n : ℕ)
 
 end Discrete
 
-section Coordinates
-
-/-- The coordinates of a section of `∏_ℕ R`. -/
-private noncomputable def coord {T : LightProfinite.{u}} (m : ℕ)
-    (a : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.obj (op T)) : LocallyConstant T R :=
-  (ModuleCat.of R R).lightLocallyConstantSectionsEquiv T
-    ((Pi.π (fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) m).hom.app (op T) a)
-
-private lemma coord_sub {T : LightProfinite.{u}} (m : ℕ)
-    (a b : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.obj (op T)) :
-    coord m (a - b) = coord m a - coord m b := by
-  simp only [coord, map_sub]
-
-private lemma coord_zero {T : LightProfinite.{u}} (m : ℕ) :
-    coord m (0 : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.obj (op T)) = 0 := by
-  simp only [coord, map_zero]
-
-private lemma coord_map {T T' : LightProfinite.{u}} (f : T' ⟶ T) (m : ℕ)
-    (a : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.obj (op T)) (t : T') :
-    coord m ((∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.map f.op a) t = coord m a (f t) := by
-  rw [coord, NatTrans.naturality_apply, ModuleCat.lightLocallyConstantSectionsEquiv_map_apply,
-    coord]
-
-private lemma coord_freeModuleHomEquiv {T : LightProfinite.{u}} (m : ℕ)
-    (g : (free R).obj T.toCondensed ⟶ ∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) :
-    coord m (T.freeModuleHomEquiv g) =
-      (ModuleCat.of R R).lightLocallyConstantSectionsEquiv T
-        (T.freeModuleHomEquiv (g ≫ Pi.π _ m)) := by
-  rw [coord, freeModuleHomEquiv_postcomp]
-
-private lemma coord_ext {T : LightProfinite.{u}}
-    {a b : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.obj (op T)}
-    (h : ∀ m t, coord m a t = coord m b t) : a = b := by
-  obtain ⟨g, rfl⟩ := T.freeModuleHomEquiv.surjective a
-  obtain ⟨g', rfl⟩ := T.freeModuleHomEquiv.surjective b
-  refine congrArg _ (Pi.hom_ext _ _ fun m ↦ T.freeModuleHomEquiv.injective
-    (((ModuleCat.of R R).lightLocallyConstantSectionsEquiv T).injective ?_))
-  rw [← coord_freeModuleHomEquiv, ← coord_freeModuleHomEquiv]
-  exact LocallyConstant.ext (h m)
-
-private lemma exists_coord_eq {T : LightProfinite.{u}} (c : ℕ → LocallyConstant T R) :
-    ∃ a : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.obj (op T), ∀ m, coord m a = c m :=
-  ⟨T.freeModuleHomEquiv (Pi.lift fun m ↦ T.freeModuleHomEquiv.symm
-      (((ModuleCat.of R R).lightLocallyConstantSectionsEquiv T).symm (c m))), fun m ↦ by
-    rw [coord_freeModuleHomEquiv, Pi.lift_comp_π, AddEquiv.apply_symm_apply,
-      LinearEquiv.apply_symm_apply]⟩
-
-end Coordinates
-
 section Extension
 
 variable (S) in
@@ -260,9 +197,9 @@ private noncomputable def levelCoeff :
       if levelCode S m.unpair.1 t = m.unpair.2 then (1 : R) else 0))
 
 private lemma coord_unit_comp_levelCoeff (m : ℕ) (s : S) :
-    coord m (S.freeModuleHomEquiv (lightMeasuresUnit R S ≫ levelCoeff S)) s =
+    lightPiCoord m (S.freeModuleHomEquiv (lightMeasuresUnit R S ≫ levelCoeff S)) s =
       if levelCode S m.unpair.1 (S.proj (m.unpair.1 + 1) s) = m.unpair.2 then 1 else 0 := by
-  rw [coord_freeModuleHomEquiv, Category.assoc, levelCoeff, Pi.lift_comp_π, ← Category.assoc,
+  rw [lightPiCoord_freeModuleHomEquiv, Category.assoc, levelCoeff, Pi.lift_comp_π, ← Category.assoc,
     freeModuleHomEquiv_postcomp, ModuleCat.lightLocallyConstantSectionsEquiv_map_app_apply,
     freeModuleHomEquiv_postcomp, lightMeasuresUnit_π_apply]
   exact (Finsupp.linearCombination_single R 1 _).trans (one_smul R _)
@@ -273,24 +210,24 @@ private noncomputable def unitVectors :
   (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) _ (nullSeqToPi R)).val
 
 private lemma coord_unitVectors_sequencePoint (m n : ℕ) :
-    coord (R := R) m unitVectors (sequencePoint n) = if n = m then 1 else 0 := by
+    lightPiCoord (R := R) m unitVectors (sequencePoint n) = if n = m then 1 else 0 := by
   have h : (Pi.π (fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) m).hom.app (op liftedSequence.{u})
       unitVectors = (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) _
         (nullSeqToPi R ≫ Pi.π _ m)).val :=
     (reducedLightFreeHomEquiv_postcomp_val R (Under.mk inftyPoint.{u}) (nullSeqToPi R)
       (Pi.π _ m)).symm
-  rw [coord, h, nullSeqToPi_comp_π]
+  rw [lightPiCoord_apply, h, nullSeqToPi_comp_π]
   refine (ModuleCat.reducedLightFreeHomEquiv_nullSeqHomEquivFinsupp_symm_apply _ _ n).trans ?_
   classical simp only [Finsupp.single_apply, eq_comm]
 
 private lemma coord_unitVectors_sequenceInfty (m : ℕ) :
-    coord (R := R) m unitVectors sequenceInfty = 0 := by
+    lightPiCoord (R := R) m unitVectors sequenceInfty = 0 := by
   have h : (Pi.π (fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) m).hom.app (op liftedSequence.{u})
       unitVectors = (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) _
         (nullSeqToPi R ≫ Pi.π _ m)).val :=
     (reducedLightFreeHomEquiv_postcomp_val R (Under.mk inftyPoint.{u}) (nullSeqToPi R)
       (Pi.π _ m)).symm
-  rw [coord, h]
+  rw [lightPiCoord_apply, h]
   exact ModuleCat.lightLocallyConstantSectionsEquiv_reducedLightFreeHomEquiv_sequenceInfty _ _
 
 variable (S) in
@@ -328,16 +265,16 @@ private lemma exists_tailSum_unitVectors :
       (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.map (sequenceHead S).op W =
         S.freeModuleHomEquiv (lightMeasuresUnit R S ≫ levelCoeff S) := by
   classical
-  obtain ⟨W, hW⟩ := exists_coord_eq fun m ↦ LocallyConstant.charFn R (isClopen_tailSet (S := S) m)
-  have hWp (m : ℕ) (p) : coord m W p = if p ∈ tailSet S m then 1 else 0 := by
+  obtain ⟨W, hW⟩ := exists_lightPiCoord_eq fun m ↦ LocallyConstant.charFn R (isClopen_tailSet (S := S) m)
+  have hWp (m : ℕ) (p) : lightPiCoord m W p = if p ∈ tailSet S m then 1 else 0 := by
     rw [hW, LocallyConstant.coe_charFn, Set.indicator_apply, Pi.one_apply]
-  refine ⟨W, coord_ext fun m p ↦ ?_, coord_ext fun m p ↦ ?_, coord_ext fun m s ↦ ?_⟩
+  refine ⟨W, lightPiCoord_ext fun m p ↦ ?_, lightPiCoord_ext fun m p ↦ ?_, lightPiCoord_ext fun m s ↦ ?_⟩
   · induction p using prodMk_induction with | h a s
-    rw [coord_map, coord_zero, whiskerRight_prodMk, inftyPoint_apply, hWp,
+    rw [lightPiCoord_map, map_zero, whiskerRight_prodMk, inftyPoint_apply, hWp,
       ite_eq_right (notMem_tailSet_sequenceInfty m s)]
     rfl
   · induction p using prodMk_induction with | h c s
-    rw [coord_sub, sub_apply, coord_map, coord_map, whiskerRight_prodMk, hWp, hWp]
+    rw [map_sub, sub_apply, lightPiCoord_map, lightPiCoord_map, whiskerRight_prodMk, hWp, hWp]
     induction c using liftedSequence_cases with
     | hinfty =>
       rw [levelMap_prodMk_sequenceInfty, natShift_apply_infty, sub_self,
@@ -362,7 +299,7 @@ private lemma exists_tailSum_unitVectors :
         · simp [h]
         · simp [h.not_ge, h.ne', show ¬ n + 1 ≤ m.unpair.1 by omega]
       · simp [hiff, hc]
-  · rw [coord_map, hWp, sequenceHead_apply, coord_unit_comp_levelCoeff]
+  · rw [lightPiCoord_map, hWp, sequenceHead_apply, coord_unit_comp_levelCoeff]
     simp [mem_tailSet_sequencePoint]
 
 /-- For a quotient `R` of `ℤ`, every map from the free module on `S` to a light solid module

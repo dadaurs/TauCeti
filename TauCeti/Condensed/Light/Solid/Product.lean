@@ -9,6 +9,7 @@ public import TauCeti.Condensed.Light.NullSequence.Discrete.Families
 public import TauCeti.Condensed.Light.Solid.Basic
 
 import TauCeti.Condensed.Light.Basic
+import TauCeti.Condensed.Light.ProductCoordinates
 import TauCeti.Condensed.Light.Solid.Discrete
 import TauCeti.Condensed.Light.Solid.Summation
 
@@ -32,6 +33,9 @@ Rodríguez Camargo, *Notes on Solid Geometry*,
   sequence (`TauCeti.nullSeqToPi_hom_ext`);
 * every map from `nullSeq R` into a light solid module extends to `∏_ℕ R`
   (`TauCeti.exists_nullSeqToPi_comp_eq`).
+
+In particular a map from `∏_ℕ R` to a discrete module only depends on finitely many coordinates
+(`TauCeti.exists_pi_hom_eq_sum`).
 
 Uniqueness writes every family of coefficient vectors as an infinite sum of unit vectors. Let
 `n : S → ℕ^ℕ` be a locally constant family over a light profinite set `S`. Send the index
@@ -1195,9 +1199,7 @@ omit hy₀ in
 private noncomputable def piCoords (S : LightProfinite.{u}) :
     (∏ᶜ fun _ : ℕ ↦ (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R)).obj.obj
       (op S) →ₗ[R] (ℕ → LocallyConstant S R) :=
-  LinearMap.pi fun k ↦ ((ModuleCat.of R R).lightLocallyConstantSectionsEquiv S).toLinearMap ∘ₗ
-    ((Pi.π (fun _ : ℕ ↦ (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R)) k).hom.app
-      (op S)).hom
+  LinearMap.pi fun k ↦ lightPiCoord k
 
 private lemma piCoords_map {S T : LightProfinite.{u}} (g : S ⟶ T)
     (a : (∏ᶜ fun _ : ℕ ↦ (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R)).obj.obj
@@ -1205,14 +1207,7 @@ private lemma piCoords_map {S T : LightProfinite.{u}} (g : S ⟶ T)
     piCoords S ((∏ᶜ fun _ : ℕ ↦ (LightCondMod.LocallyConstant.functor R).obj
       (ModuleCat.of R R)).obj.map g.op a) = fun k ↦ (piCoords T a k).comap g.hom.hom := by
   ext k x
-  simp only [piCoords, LinearMap.pi_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
-    Function.comp_apply, LocallyConstant.coe_comap]
-  rw [← ConcreteCategory.comp_apply, NatTrans.naturality, ConcreteCategory.comp_apply,
-    ModuleCat.lightLocallyConstantSectionsEquiv_map_apply]
-  -- The sides differ only in the spelling of the coercions of `g` and of the projection to
-  -- functions: `ConcreteCategory.hom` against the bundled `hom` fields used by `piCoords` and
-  -- `LocallyConstant.comap`.
-  rfl
+  exact lightPiCoord_map g k a x
 
 /-- The extension to the countable product of discrete copies of `R` of the map out of the null
 sequence represented by `y₀`. -/
@@ -1240,8 +1235,8 @@ private lemma piCoords_nullSeqToPi :
         (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) _ (nullSeqToPi R)).val =
       fun k ↦ (pointIndicator k).map Nat.cast := by
   ext k x
-  simp only [piCoords, LinearMap.pi_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
-    Function.comp_apply, LocallyConstant.map_apply]
+  simp only [piCoords, LinearMap.pi_apply, lightPiCoord_apply, LocallyConstant.map_apply,
+    Function.comp_apply]
   rw [show ((Pi.π (fun _ : ℕ ↦ (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R))
       k).hom.app (op (Under.mk inftyPoint.{u}).right)).hom
         (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) _ (nullSeqToPi R)).val =
@@ -1282,5 +1277,23 @@ theorem nullSeqToPi_comp_bijective (hR : Function.Surjective (Int.cast : ℤ →
     Function.Bijective fun g : (∏ᶜ fun _ : ℕ ↦
       (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R)) ⟶ M ↦ nullSeqToPi R ≫ g :=
   ⟨fun _ _ h ↦ nullSeqToPi_hom_ext hR hM h, exists_nullSeqToPi_comp_eq hR hM⟩
+
+/-- For a quotient `R` of `ℤ`, a map from the countable product of discrete copies of `R` to a
+discrete module only depends on finitely many coordinates. -/
+theorem exists_pi_hom_eq_sum (hR : Function.Surjective (Int.cast : ℤ → R)) (N : ModuleCat.{u} R)
+    (g : (∏ᶜ fun _ : ℕ ↦ (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R)) ⟶
+      (LightCondMod.LocallyConstant.functor R).obj N) :
+    ∃ (F : Finset ℕ) (a : ℕ → N), g = ∑ k ∈ F, Pi.π _ k ≫
+      (LightCondMod.LocallyConstant.functor R).map
+        (ModuleCat.ofHom (LinearMap.toSpanSingleton R N (a k))) := by
+  let a := N.nullSeqHomEquivFinsupp (nullSeqToPi R ≫ g)
+  refine ⟨a.support, a, nullSeqToPi_hom_ext hR (ModuleCat.isLightSolid_locallyConstant N) ?_⟩
+  apply N.nullSeqHomEquivFinsupp.injective
+  ext n
+  rw [Preadditive.comp_sum, map_sum, sum_apply]
+  simp only [nullSeqToPi_comp_π_assoc, ModuleCat.nullSeqHomEquivFinsupp_postcomp,
+    AddEquiv.apply_symm_apply, Finsupp.mapRange_apply, ModuleCat.hom_ofHom,
+    LinearMap.toSpanSingleton_apply, Finsupp.single_apply, ite_smul, one_smul, zero_smul]
+  simp [a]
 
 end TauCeti
