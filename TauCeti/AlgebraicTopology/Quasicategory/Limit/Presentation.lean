@@ -432,6 +432,53 @@ theorem IsColimitPresentation.exists_extension (h : IsColimitPresentation K R k)
   · rw [← ihomSwapEquiv_evalAt]
     exact (hY.preservesColimitsOfShapes_iff_forall_evalAt _).1 hl₃ x
 
+/-- An edge between colimit preserving functors `B ⟶ Y` is an equivalence if its restriction along
+the universal map `k : A ⟶ B` is one. -/
+theorem IsColimitPresentation.isEquivalence_map_pre_iff (h : IsColimitPresentation K R k)
+    {Y : SSet.{u}} [Quasicategory Y] (hY : HasColimitsOfShapes K Y)
+    {F G : ((ihom B).obj Y) _⦋0⦌} (hF : PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ F))
+    (hG : PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ G)) (e : Edge F G) :
+    (e.map ((pre k).app Y)).IsEquivalence ↔ e.IsEquivalence := by
+  let P (F : ((ihom B).obj Y) _⦋0⦌) : Prop := PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ F)
+  let Q (F : ((ihom A).obj Y) _⦋0⦌) : Prop := ∀ (i) (φ : join (K i) Δ[0] ⟶ A), R i φ →
+    IsColimitCocone (φ ≫ ihomObj₀Equiv _ _ F)
+  have hPQ (F) (hF : P F) : Q (((pre k).app Y).app _ F) := fun i φ hφ ↦ by
+    have : ihomObj₀Equiv _ _ (((pre k).app Y).app _ F) = k ≫ ihomObj₀Equiv _ _ F := by
+      obtain ⟨f, rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F
+      rw [pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    rw [this, ← Category.assoc]
+    exact hF i _ (h.isColimitCocone φ hφ)
+  let q := fullEnhancedSubcategory.map ((pre k).app Y) hPQ
+  have hq : (monomorphisms SSet.{u}).rlp q := fun S T j hj ↦ ⟨fun {t s} sq ↦ by
+    have : Mono j := hj
+    obtain ⟨l, hl₁, hl₂, hl₃⟩ := h.exists_extension hY j (s ≫ Subcomplex.ι _)
+      (t ≫ Subcomplex.ι _) (by
+        rw [← Category.assoc, ← sq.w, Category.assoc, Category.assoc,
+          fullEnhancedSubcategory.map_ι])
+      (fun x ↦ (mem_fullEnhancedSubcategory_obj_zero_iff Q _).1 (s.app _ x).property)
+      fun x ↦ (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (t.app _ x).property
+    refine ⟨⟨Subcomplex.lift l ((range_le_fullEnhancedSubcategory_iff P l).2 hl₃), ?_, ?_⟩⟩
+    · rw [← cancel_mono (Subcomplex.ι _), Category.assoc, Subcomplex.lift_ι, hl₁]
+    · rw [← cancel_mono (Subcomplex.ι _), Category.assoc, fullEnhancedSubcategory.map_ι,
+        Subcomplex.lift_ι_assoc, hl₂]⟩
+  have hq' := QCat.IsCategoricalEquivalence.of_rlp_monomorphisms
+    (X := ⟨((ihom B).obj Y).fullEnhancedSubcategory P, inferInstance⟩)
+    (Y := ⟨((ihom A).obj Y).fullEnhancedSubcategory Q, inferInstance⟩)
+    (p := ObjectProperty.homMk q) hq
+  have hPe : e.edge ∈ (((ihom B).obj Y).fullEnhancedSubcategory P).obj _ :=
+    (Edge.mem_fullEnhancedSubcategory_obj_iff P e).2 ⟨hF, hG⟩
+  let e' : Edge (X := (((ihom B).obj Y).fullEnhancedSubcategory P : SSet))
+      ⟨F, (mem_fullEnhancedSubcategory_obj_zero_iff P _).2 hF⟩
+      ⟨G, (mem_fullEnhancedSubcategory_obj_zero_iff P _).2 hG⟩ :=
+    .mk ⟨e.edge, hPe⟩ (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq)
+  have h₁ := Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff P e'
+  have h₂ := Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff Q (e'.map q)
+  have h₃ : (((e'.map q).map (Subcomplex.ι _)).edge : _) = (e.map ((pre k).app Y)).edge :=
+    congrArg (fun f : (((ihom B).obj Y).fullEnhancedSubcategory P : SSet) ⟶ (ihom A).obj Y ↦
+      f.app _ e'.edge) (fullEnhancedSubcategory.map_ι _ hPQ)
+  rw [← Edge.isEquivalence_iff_of_edge_eq h₃]
+  exact h₂.trans ((hq'.isEquivalence_map_iff e').trans h₁.symm)
+
 end Functors
 
 end SSet
