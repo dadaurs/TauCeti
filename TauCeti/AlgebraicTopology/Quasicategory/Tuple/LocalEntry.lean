@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.EntryEdge
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.EntryExtension
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Entries of diagrams of finite pointed sets
@@ -192,7 +193,8 @@ lemma diagonal_entryDiagram {B : Index.{u} ⦋1⦌ ⥤ FinPointed.{u}ᵒᵖ} (hB
     IsEntry.card_of_notMem (B := indexMap (𝟙 ⦋1⦌) ⋙ B)
       (U := fun v ↦ isLastVertex ⦋1⦌ (Index.top v)) hn
   refine ext_act ?_ ?_ fun a ha ↦ ?_
-  · refine (FinPointed.ext h₀).trans ((congrArg (fun F : ComposableArrows _ 1 ↦ F.obj 0) he).trans ?_)
+  · refine (FinPointed.ext h₀).trans
+      ((congrArg (fun F : ComposableArrows _ 1 ↦ F.obj 0) he).trans ?_)
     exact (congrArg (fun F : ComposableArrows _ 0 ↦ F.obj 0) (e.src_eq.trans c.src_eq.symm) :)
   · refine (congrArg unop (entryDiagram_obj hB hk i rfl)).trans ?_
     refine (congrArg (fun F : ComposableArrows _ 1 ↦ F.obj 1) hb).symm.trans ?_
@@ -309,7 +311,8 @@ theorem chain_entryDiagram {B : Index.{u} (joinVertex.obj m) ⥤ FinPointed.{u}�
       (v : ⦋0⦌ ⟶ m) : (nerve FinPointed.{u}).map (joinVertex.map v).op
         ((nerve FinPointed.{u}).map (joinVertex.map κ).op f.edge) = f.edge := by
     have h₁ : (joinVertex.map κ).op ≫ (joinVertex.map v).op = 𝟙 _ := by
-      rw [← op_comp, ← Functor.map_comp, Subsingleton.elim (v ≫ κ) (𝟙 _), CategoryTheory.Functor.map_id, op_id]
+      rw [← op_comp, ← Functor.map_comp, Subsingleton.elim (v ≫ κ) (𝟙 _), CategoryTheory.Functor.map_id,
+        op_id]
     refine (ConcreteCategory.congr_hom ((nerve FinPointed.{u}).map_comp _ _) f.edge).symm.trans ?_
     exact (congrArg (fun φ ↦ (nerve FinPointed.{u}).map φ f.edge) h₁).trans
       (ConcreteCategory.congr_hom ((nerve FinPointed.{u}).map_id _) _)

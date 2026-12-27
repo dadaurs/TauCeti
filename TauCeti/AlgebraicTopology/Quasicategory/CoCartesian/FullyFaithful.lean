@@ -5,10 +5,9 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.LiftingProperties.Limits
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.OverEdge
-public import TauCeti.AlgebraicTopology.SimplicialSet.PrismRealization
+public import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFibration
 
 /-!
 # CoCartesian transport on mapping spaces
@@ -24,7 +23,7 @@ effect of `T` on mapping spaces with the diagonal map.
 
 For a family of transports `T i` along edges `e i : s ⟶ r i`, the functor `X_s ⟶ ∏ᵢ X_{r i}` is an
 equivalence on mapping spaces as soon as the maps `Hom_{X_s}(x, y) ⟶ ∏ᵢ Hom_X(x, T i y)_{e i}`
-are weak equivalences.
+are weak homotopy equivalences.
 
 ## Main definitions
 
@@ -32,8 +31,9 @@ are weak equivalences.
 
 ## Main results
 
-* `SSet.CoCartesianTransport.weakEquivalence_mappingSpace_map_piFunctor`: a family of transports is
-  jointly fully faithful at `x` and `y` when the diagonal maps are jointly a weak equivalence.
+* `SSet.CoCartesianTransport.isWeakHomotopyEquivalence_mappingSpace_map_piFunctor`: a family of
+  transports is jointly fully faithful at `x` and `y` when the diagonal maps are jointly a weak
+  homotopy equivalence.
 
 ## References
 
@@ -194,7 +194,8 @@ lemma uncurry_comp_diagonal_ι {Z : SSet.{u}}
     uncurry ((φ ≫ T.diagonal x y) ≫ (mappingSpaceOver p _ _ _).ι) =
       CartesianMonoidalCategory.lift (uncurry (φ ≫ (mappingSpace _ x y).ι)) (fst _ _) ≫
         T.homotopy := by
-  rw [← mappingSpaceOver.family_eq, mappingSpaceOver.family_comp, diagonal, mappingSpaceOver.family_lift, comp_lift_assoc, ← uncurry_natural_left,
+  rw [← mappingSpaceOver.family_eq, mappingSpaceOver.family_comp, diagonal,
+    mappingSpaceOver.family_lift, comp_lift_assoc, ← uncurry_natural_left,
     whiskerLeft_fst]
 
 private lemma δ_two_σ_zero : (stdSimplex.δ 2 : Δ[1] ⟶ Δ[2]) ≫ stdSimplex.σ.{u} 0 =
@@ -257,23 +258,15 @@ lemma family_triangle_comp_edge₁₂ (hσ : stdSimplex.δ 0 ≫ stdSimplex.σ 1
 
 end diagonal
 
-/-- A product of trivial fibrations is a weak equivalence. -/
-private lemma weakEquivalence_piMap_of_rlp {ι : Type v} [Finite ι] {A B : ι → SSet.{u}}
-    {f : ∀ i, A i ⟶ B i} (hf : ∀ i, (monomorphisms SSet.{u}).rlp (f i)) :
-    WeakEquivalence (Limits.Pi.map f) :=
-  modelCategoryQuillen.weakEquivalence_of_rlp_monomorphisms fun _ _ j hj ↦ by
-    have (i : ι) : HasLiftingProperty j (f i) := hf i j hj
-    infer_instance
-
 /-- **Joint full faithfulness of coCartesian transports.** For a family of coCartesian transports
-`T i` along edges `e i : s ⟶ r i`, the functor `X_s ⟶ ∏ᵢ X_{r i}` induces a weak equivalence
-`Hom(x, y) ⟶ Hom((T i x)ᵢ, (T i y)ᵢ)` as soon as the diagonal maps
-`Hom_{X_s}(x, y) ⟶ Hom_X(x, T i y)_{e i}` are jointly a weak equivalence. -/
-theorem weakEquivalence_mappingSpace_map_piFunctor [InnerFibration p] {ι : Type v} [Finite ι]
-    {s : S _⦋0⦌} {r : ι → S _⦋0⦌} {e : ∀ i, Edge s (r i)} (T : ∀ i, CoCartesianTransport p (e i))
-    (x y : (fiber p s : SSet.{u}) _⦋0⦌)
-    (h : WeakEquivalence (Pi.lift fun i ↦ (T i).diagonal x y)) :
-    WeakEquivalence (mappingSpace.map x y (piFunctor T)) := by
+`T i` along edges `e i : s ⟶ r i`, the functor `X_s ⟶ ∏ᵢ X_{r i}` induces a weak homotopy
+equivalence `Hom(x, y) ⟶ Hom((T i x)ᵢ, (T i y)ᵢ)` as soon as the diagonal maps
+`Hom_{X_s}(x, y) ⟶ Hom_X(x, T i y)_{e i}` are jointly a weak homotopy equivalence. -/
+theorem isWeakHomotopyEquivalence_mappingSpace_map_piFunctor [InnerFibration p] {ι : Type v}
+    [Finite ι] {s : S _⦋0⦌} {r : ι → S _⦋0⦌} {e : ∀ i, Edge s (r i)}
+    (T : ∀ i, CoCartesianTransport p (e i)) (x y : (fiber p s : SSet.{u}) _⦋0⦌)
+    (h : IsWeakHomotopyEquivalence (Pi.lift fun i ↦ (T i).diagonal x y)) :
+    IsWeakHomotopyEquivalence (mappingSpace.map x y (piFunctor T)) := by
   have h₁ (i : ι) : stdSimplex.δ 1 ≫ stdSimplex.σ 1 ≫ yonedaEquiv.symm (e i).edge =
       yonedaEquiv.symm (e i).edge := by
     rw [← Category.assoc, δ_one_σ_one, Category.id_comp]
@@ -294,10 +287,12 @@ theorem weakEquivalence_mappingSpace_map_piFunctor [InnerFibration p] {ι : Type
     ((T i).functor.app _ y).val (h₁ i) ((T i).δ_one_edgeMap x)
   let P₁₂ := Limits.Pi.map fun i ↦ triangleSpaceOver.edge₁₂ p _ _
     ((T i).functor.app _ y).val (h₀ i) ((T i).δ_zero_edgeMap x)
-  have : WeakEquivalence P₀₂ := weakEquivalence_piMap_of_rlp fun i ↦
-    triangleSpaceOver.rlp_edge₀₂ _ _ (hh i) ((T i).isCoCartesian_edgeMap x)
-  have : WeakEquivalence P₁₂ := weakEquivalence_piMap_of_rlp fun i ↦
-    triangleSpaceOver.rlp_edge₁₂ _ _ (hh i)
+  have : IsWeakHomotopyEquivalence P₀₂ :=
+    isWeakHomotopyEquivalence_piMap_of_rlp_monomorphisms fun i ↦
+      triangleSpaceOver.rlp_edge₀₂ _ _ (hh i) ((T i).isCoCartesian_edgeMap x)
+  have : IsWeakHomotopyEquivalence P₁₂ :=
+    isWeakHomotopyEquivalence_piMap_of_rlp_monomorphisms fun i ↦
+      triangleSpaceOver.rlp_edge₁₂ _ _ (hh i)
   have hG₀₂ : G ≫ P₀₂ = Pi.lift fun i ↦ (T i).diagonal x y :=
     Pi.hom_ext _ _ fun i ↦ by
       simpa [G, P₀₂] using (T i).triangle_comp_edge₀₂ x y (h₁ i)
@@ -308,11 +303,12 @@ theorem weakEquivalence_mappingSpace_map_piFunctor [InnerFibration p] {ι : Type
       Category.assoc (uncurry _), reassoc_of% (piFunctor_π T i),
       ← family_triangle_comp_edge₁₂ _ _ _ (h₀ i)]
     simp [G, P₁₂]
-  have : WeakEquivalence G := by
-    rw [← weakEquivalence_postcomp_iff G P₀₂, hG₀₂]
-    exact h
-  rw [← weakEquivalence_postcomp_iff _ (mappingSpaceOver.ofPiFiber (hv x) (hv y)), ← hG₁₂]
-  infer_instance
+  have : IsWeakHomotopyEquivalence G := by
+    have : IsWeakHomotopyEquivalence (G ≫ P₀₂) := hG₀₂ ▸ h
+    exact .of_postcomp G P₀₂
+  have : IsWeakHomotopyEquivalence (mappingSpace.map x y (piFunctor T) ≫
+      mappingSpaceOver.ofPiFiber (hv x) (hv y)) := hG₁₂ ▸ inferInstance
+  exact .of_postcomp _ (mappingSpaceOver.ofPiFiber (hv x) (hv y))
 
 end CoCartesianTransport
 

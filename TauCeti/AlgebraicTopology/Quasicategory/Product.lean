@@ -47,6 +47,20 @@ instance quasicategory_piObj {ι : Type*} (X : ι → SSet.{u}) [HasProduct X]
     exact ⟨Pi.lift σ, Pi.hom_ext _ _ fun i ↦ by
       rw [Category.assoc, limit.lift_π, Fan.mk_π_app, hσ i]⟩
 
+/-- A family of edges of the factors between the entries of two vertices of a product
+`∏ᶜ B` of simplicial sets is the family of projections of an edge of the product. -/
+lemma Edge.exists_map_π_eq {ι : Type*} {B : ι → SSet.{u}} [HasProduct B] {p₀ p₁ : (∏ᶜ B) _⦋0⦌}
+    (g : ∀ i, Edge ((Pi.π B i).app _ p₀) ((Pi.π B i).app _ p₁)) :
+    ∃ e : Edge p₀ p₁, ∀ i, e.map (Pi.π B i) = g i := by
+  have hG (i : ι) : (Pi.π B i).app _ (yonedaEquiv (Pi.lift fun i ↦ yonedaEquiv.symm (g i).edge)) =
+      (g i).edge := by
+    rw [← yonedaEquiv_comp, limit.lift_π, Fan.mk_π_app, Equiv.apply_symm_apply]
+  have hext {z z' : (∏ᶜ B) _⦋0⦌} (hz : ∀ i, (Pi.π B i).app _ z = (Pi.π B i).app _ z') : z = z' :=
+    yonedaEquiv.symm.injective (Pi.hom_ext _ _ fun i ↦ by
+      rw [yonedaEquiv_symm_comp, yonedaEquiv_symm_comp, hz])
+  exact ⟨.mk _ (hext fun i ↦ by rw [δ_naturality_apply, hG, (g i).src_eq])
+    (hext fun i ↦ by rw [δ_naturality_apply, hG, (g i).tgt_eq]), fun i ↦ Edge.ext (hG i)⟩
+
 /-- The product of two quasicategories is a quasicategory. -/
 instance quasicategory_tensorObj {X Y : SSet.{u}} [Quasicategory X] [Quasicategory Y] :
     Quasicategory (X ⊗ Y) where

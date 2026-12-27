@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.SegalMap
 Let `(C, E)` be a geometric setup. We prove that `Corr(C, E)^⊗ ⟶ N(Fin_*)` is an `∞`-operad
 (`SSet.corrOperad.infinityOperad`). Its colors are the objects of `C`, and its objects over `⟨n⟩`
 are the `n`-tuples of objects of `C` (`SSet.corrOperad.exists_inertProjectionLifts`). The Segal
-condition is `SSet.corrOperad.weakEquivalence_segalMap`.
+condition is `SSet.corrOperad.isWeakHomotopyEquivalence_segalMap`.
 
 ## References
 
@@ -86,7 +86,7 @@ theorem exists_inertProjectionLifts (hE : IsGeometricSetup C E) (k : FinPointed.
 theorem infinityOperad (hE : IsGeometricSetup C E) : InfinityOperad (proj C E) :=
   haveI := innerFibration_proj hE
   haveI := hasInertCoCartesianLifts_proj hE
-  InfinityOperad.of_exists_weakEquivalence_segalMap _ (exists_inertProjectionLifts hE)
-    fun _ _ hy ↦ ⟨inertProjectionLifts hE hy, fun _ e ↦ weakEquivalence_segalMap hE hy e⟩
+  InfinityOperad.of_exists_isWeakHomotopyEquivalence_segalMap _ (exists_inertProjectionLifts hE)
+    fun _ _ hy ↦ ⟨inertProjectionLifts hE hy, fun _ e ↦ isWeakHomotopyEquivalence_segalMap hE hy e⟩
 
 end SSet.corrOperad

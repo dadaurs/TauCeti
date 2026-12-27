@@ -6,11 +6,10 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.InfinityOperad.Basic
-import Mathlib.CategoryTheory.LiftingProperties.Limits
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Uniqueness
 import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.PostcompositionComposition
-import TauCeti.AlgebraicTopology.SimplicialSet.PrismRealization
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.HomotopyInvariance
+import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFibration
 
 /-!
 # The Segal condition does not depend on the lifts of the inert projections
@@ -18,10 +17,10 @@ import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.HomotopyI
 Let `p : X ⟶ N(Fin_*)` be an inner fibration and let `y` be a vertex over `⟨n⟩`. Two families of
 `p`-coCartesian lifts of the inert projections `ρ i` starting at `y` differ by equivalences between
 their targets. Postcomposition with these equivalences identifies the two Segal maps up to
-homotopy, so that one is a weak equivalence as soon as the other one is
-(`SSet.InertProjectionLifts.weakEquivalence_segalMap_iff`). Hence the Segal condition in the
-definition of an `∞`-operad may be checked on one family of lifts
-(`SSet.InfinityOperad.of_exists_weakEquivalence_segalMap`).
+homotopy, so that one is a weak homotopy equivalence as soon as the other one is
+(`SSet.InertProjectionLifts.isWeakHomotopyEquivalence_segalMap_iff`). Hence the Segal condition in
+the definition of an `∞`-operad may be checked on one family of lifts
+(`SSet.InfinityOperad.of_exists_isWeakHomotopyEquivalence_segalMap`).
 
 ## References
 
@@ -32,20 +31,11 @@ public section
 
 universe u
 
-open CategoryTheory Limits MorphismProperty HomotopicalAlgebra Opposite Simplicial TauCeti
+open CategoryTheory Limits MorphismProperty Opposite Simplicial TauCeti
 
 namespace SSet
 
-open modelCategoryQuillen
-
 variable {X : SSet.{u}}
-
-/-- A finite product of trivial fibrations is a weak equivalence. -/
-private lemma weakEquivalence_piMap_of_rlp {n : ℕ} {A B : Fin n → SSet.{u}} {f : ∀ i, A i ⟶ B i}
-    (hf : ∀ i, (monomorphisms SSet.{u}).rlp (f i)) : WeakEquivalence (Limits.Pi.map f) :=
-  weakEquivalence_of_rlp_monomorphisms fun _ _ j hj ↦ by
-    have (i : Fin n) : HasLiftingProperty j (f i) := hf i j hj
-    infer_instance
 
 namespace rightMappingSpaceOver
 
@@ -80,10 +70,10 @@ namespace InertProjectionLifts
 variable {p : X ⟶ nerve FinPointed.{u}} [InnerFibration p] {n : FinPointed.{u}} {y : X _⦋0⦌}
 
 /-- If the Segal map of one family of coCartesian lifts of the inert projections is a weak
-equivalence, so is the one of any other family with the same source. -/
-theorem weakEquivalence_segalMap_iff (L L' : InertProjectionLifts p n y) (x : X _⦋0⦌)
+homotopy equivalence, so is the one of any other family with the same source. -/
+theorem isWeakHomotopyEquivalence_segalMap_iff (L L' : InertProjectionLifts p n y) (x : X _⦋0⦌)
     (e : Edge (p.app _ x) (p.app _ y)) :
-    WeakEquivalence (L.segalMap x e) ↔ WeakEquivalence (L'.segalMap x e) := by
+    IsWeakHomotopyEquivalence (L.segalMap x e) ↔ IsWeakHomotopyEquivalence (L'.segalMap x e) := by
   have := quasicategory_of_innerFibration p
   have hm {t : (nerve FinPointed.{u}) _⦋0⦌} {z : X _⦋0⦌} (hz : p.app _ z = t) :
       z ∈ (fiber p t).obj _ := by
@@ -111,14 +101,15 @@ theorem weakEquivalence_segalMap_iff (L L' : InertProjectionLifts p n y) (x : X 
     (t i).some e (h₃ i) (h₂ i) (h₁ i)
   obtain ⟨H⟩ := L.exists_homotopy_segalMap x e a ha
   obtain ⟨H'⟩ := L'.exists_homotopy_segalMap x e b hb
-  rw [← weakEquivalence_iff_of_homotopy H, ← weakEquivalence_iff_of_homotopy H']
-  have hs : WeakEquivalence (Limits.Pi.map fun i ↦
+  rw [← isWeakHomotopyEquivalence_iff_of_homotopy H, ← isWeakHomotopyEquivalence_iff_of_homotopy H']
+  have hs : IsWeakHomotopyEquivalence (Limits.Pi.map fun i ↦
       rightMappingSpaceOver.postcompSpace.src (g i) (nerve.homEquiv.symm
         (nerve.homEquiv e ≫ nerve.homEquiv ((L.edge i).map p)))) :=
-    weakEquivalence_piMap_of_rlp fun i ↦ rightMappingSpaceOver.postcompSpace.rlp_src (g i) _
-  have ht : WeakEquivalence (Limits.Pi.map fun i ↦
+    isWeakHomotopyEquivalence_piMap_of_rlp_monomorphisms fun i ↦
+      rightMappingSpaceOver.postcompSpace.rlp_src (g i) _
+  have ht : IsWeakHomotopyEquivalence (Limits.Pi.map fun i ↦
       rightMappingSpaceOver.postcompSpace.tgt (g i) _ (h₁ i)) :=
-    weakEquivalence_piMap_of_rlp fun i ↦
+    isWeakHomotopyEquivalence_piMap_of_rlp_monomorphisms fun i ↦
       rightMappingSpaceOver.postcompSpace.rlp_tgt (g i) (hg i) _ (h₁ i)
   have hs' : Pi.lift c ≫ Limits.Pi.map (fun i ↦
       rightMappingSpaceOver.postcompSpace.src (g i) _) =
@@ -128,25 +119,29 @@ theorem weakEquivalence_segalMap_iff (L L' : InertProjectionLifts p n y) (x : X 
       rightMappingSpaceOver.postcompSpace.tgt (g i) _ (h₁ i)) =
       Pi.lift fun i ↦ b i ≫ rightMappingSpaceOver.postcompSpace.tgt (L'.edge i) e (h₂ i) :=
     Pi.hom_ext _ _ fun i ↦ by simp [hd]
-  rw [← hs', ← ht', weakEquivalence_postcomp_iff, weakEquivalence_postcomp_iff]
+  rw [← hs', ← ht']
+  rw [← weakHomotopyEquivalences_iff] at hs ht
+  rw [← weakHomotopyEquivalences_iff, ← weakHomotopyEquivalences_iff,
+    weakHomotopyEquivalences.postcomp_iff _ _ hs,
+    weakHomotopyEquivalences.postcomp_iff _ _ ht]
 
 end InertProjectionLifts
 
 /-- To check that an inner fibration with coCartesian lifts of inert maps is an `∞`-operad, it
 suffices to exhibit, for every vertex over `⟨n⟩`, one family of lifts of the inert projections whose
-Segal maps are weak equivalences. -/
-theorem InfinityOperad.of_exists_weakEquivalence_segalMap (p : X ⟶ nerve FinPointed.{u})
+Segal maps are weak homotopy equivalences. -/
+theorem InfinityOperad.of_exists_isWeakHomotopyEquivalence_segalMap (p : X ⟶ nerve FinPointed.{u})
     [InnerFibration p] [HasInertCoCartesianLifts p]
     (h₁ : ∀ (n : FinPointed.{u}) (c : Fin n.len → X _⦋0⦌),
       (∀ i, p.app _ (c i) = (FinPointed.mk 1).vertex) →
         ∃ (y : X _⦋0⦌) (L : InertProjectionLifts p n y), L.color = c)
     (h₂ : ∀ (n : FinPointed.{u}) (y : X _⦋0⦌), p.app _ y = n.vertex →
       ∃ L : InertProjectionLifts p n y, ∀ (x : X _⦋0⦌) (e : Edge (p.app _ x) (p.app _ y)),
-        WeakEquivalence (L.segalMap x e)) :
+        IsWeakHomotopyEquivalence (L.segalMap x e)) :
     InfinityOperad p where
   exists_inertProjectionLifts := h₁
-  weakEquivalence_segalMap {n y} L x e := by
+  isWeakHomotopyEquivalence_segalMap {n y} L x e := by
     obtain ⟨L', h⟩ := h₂ n y L.app_eq
-    exact (L'.weakEquivalence_segalMap_iff L x e).1 (h x e)
+    exact (L'.isWeakHomotopyEquivalence_segalMap_iff L x e).1 (h x e)
 
 end SSet

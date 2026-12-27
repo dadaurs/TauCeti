@@ -19,8 +19,8 @@ underlying diagram of finite pointed sets together with the maps from `x` to the
 obtained by restriction, and these can be prescribed independently. Since the diagrams of finite
 pointed sets with given chain form a contractible Kan complex, restriction to the entries is a
 trivial fibration on mapping spaces (`SSet.corrOperad.rlp_restriction`). It computes the Segal map
-of the canonical edges from `y` to its entries, which is therefore a weak equivalence
-(`SSet.corrOperad.weakEquivalence_segalMap`).
+of the canonical edges from `y` to its entries, which is therefore a weak homotopy equivalence
+(`SSet.corrOperad.isWeakHomotopyEquivalence_segalMap`).
 
 ## References
 
@@ -316,19 +316,19 @@ theorem rlp_restriction :
       localDiagram.rlp_monomorphisms_chain e)
     fun _ r b ↦ existsUnique_of_restriction hE hy e r b
 
-open modelCategoryQuillen HomotopicalAlgebra in
-/-- The Segal maps of the canonical edges from a tuple to its entries are weak equivalences. -/
-theorem weakEquivalence_segalMap :
+/-- The Segal maps of the canonical edges from a tuple to its entries are weak homotopy
+equivalences. -/
+theorem isWeakHomotopyEquivalence_segalMap :
     haveI := innerFibration_proj hE
-    WeakEquivalence ((inertProjectionLifts hE hy).segalMap x e) := by
+    IsWeakHomotopyEquivalence ((inertProjectionLifts hE hy).segalMap x e) := by
   have := innerFibration_proj hE
   obtain ⟨H⟩ := (inertProjectionLifts hE hy).exists_homotopy_segalMap x e
     (fun i ↦ rightMappingSpaceOver.postcompSpace.lift (entryEdge hE (isEntryAt_of_app_eq hy i)) e
       (𝟙 _) ((rightMappingSpaceOver (proj C E) e).ι ≫
         (entrySimplices hE (isEntryAt_of_app_eq hy i)).lift) (by simp))
     fun i ↦ rightMappingSpaceOver.postcompSpace.lift_src _ _ _ _ _
-  exact (weakEquivalence_iff_of_homotopy H).1
-    (weakEquivalence_of_rlp_monomorphisms (rlp_restriction hE hy e))
+  exact (isWeakHomotopyEquivalence_iff_of_homotopy H).1
+    (isWeakHomotopyEquivalence_of_rlp_monomorphisms (rlp_restriction hE hy e))
 
 end corrOperad
 
