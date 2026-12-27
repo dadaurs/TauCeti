@@ -34,8 +34,9 @@ spaces (`SSet.rightMappingSpaceOver.postcomp`), since the right mapping spaces o
 discrete.
 
 Condition 4 is asked for every choice of the lifts in condition 3. Lifts of `ρ i` with the same
-source are unique up to equivalence, so asking it for one choice amounts to the same condition,
-but that comparison is not proved here. The map in condition 4 is built from the postcomposition
+source are unique up to equivalence, so asking it for one choice amounts to the same condition
+(`SSet.InertProjectionLifts.weakEquivalence_segalMap_iff`, in the module `InfinityOperad.SegalMap`).
+The map in condition 4 is built from the postcomposition
 maps `SSet.rightMappingSpace.postcomp`, which are well defined up to homotopy.
 
 The vertex `y` of condition 3 represents the tuple `(c₁, …, cₙ)`, and the multi-operations from
