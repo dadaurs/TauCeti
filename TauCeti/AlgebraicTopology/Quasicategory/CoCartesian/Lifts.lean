@@ -13,6 +13,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cancellation
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Uniqueness
+import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.OfEdge
 import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
 
 /-!
@@ -35,6 +37,8 @@ gives a strict functor on `B` with values equivalent to the fibres of `q`.
 ## Main results
 
 * `SSet.coCartesianLifts.rlp_eval`: evaluation at an initial vertex is a trivial fibration.
+* `SSet.coCartesianLifts.exists_isEquivalence_eval`: the evaluations at the source and the target of
+  an edge of `T` differ by coCartesian transport.
 
 ## References
 
@@ -143,7 +147,19 @@ lemma restrict_comp_restrict (i : T' ⟶ T) (h : i ≫ φ = φ') (j : T'' ⟶ T'
     rw [whiskerLeft_comp, Category.assoc, whiskerLeft_restrict_universal, whisker_exchange_assoc,
       whiskerLeft_restrict_universal, whiskerLeft_restrict_universal, comp_whiskerRight_assoc])
 
+lemma restrict_eq_id (i : T ⟶ T) (h : i ≫ φ = φ) (hi : i = 𝟙 T) : restrict q i h = 𝟙 _ := by
+  subst hi
+  exact restrict_id
+
+lemma restrict_congr {i j : T' ⟶ T} (hij : i = j) (h : i ≫ φ = φ') (h' : j ≫ φ = φ') :
+    restrict q i h = restrict q j h' := by
+  subst hij
+  rfl
+
 end Restrict
+
+instance [InnerFibration q] : Quasicategory (coCartesianLifts q φ : SSet) :=
+  inferInstanceAs (Quasicategory ((ihomOver q φ : SSet).fullEnhancedSubcategory _ : SSet))
 
 variable (q) in
 /-- Evaluation of coCartesian lifts at a vertex `t` of `T`, with values in the fibre of `q`. -/
@@ -191,8 +207,8 @@ private lemma isCoCartesian_map_ι₁ [Quasicategory B] [CoCartesianFibration q]
       rw [Edge.map_edge, Edge.map_edge, Edge.tensor_edge, NatTrans.comp_app_apply]
       rfl)
 
-/-- The contraction `c'` of `T × Δ[n]` over `Δ[n]` given by a contraction `c` of `T` restricts to the
-union `A` of `T × ∂Δ[n]` and `{t} × Δ[n]`. -/
+/-- The contraction `c'` of `T × Δ[n]` over `Δ[n]` given by a contraction `c` of `T` restricts to
+the union `A` of `T × ∂Δ[n]` and `{t} × Δ[n]`. -/
 private lemma exists_contraction {t : T _⦋0⦌} (c : T ⊗ Δ[1] ⟶ T)
     (hc₀ : ι₀ ≫ c = const t) (hc₁ : ι₁ ≫ c = 𝟙 _) (hc : lift (const t) (𝟙 Δ[1]) ≫ c = const t)
     (n : ℕ) : ∃ (c' : (T ⊗ Δ[n]) ⊗ Δ[1] ⟶ T ⊗ Δ[n]) (A : (T ⊗ Δ[n]).Subcomplex)
@@ -203,7 +219,8 @@ private lemma exists_contraction {t : T _⦋0⦌} (c : T ⊗ Δ[1] ⟶ T)
         lift (lift (const y) (𝟙 Δ[1]) ≫ c) (const d) ≫ i₁) ∨
           lift (const x) (𝟙 Δ[1]) ≫ k = const x) ∧
       (∀ {Z : SSet.{u}} (ga : T ⊗ (∂Δ[n] : SSet) ⟶ Z) (gb : Δ[n] ⟶ Z),
-        lift (const t) (𝟙 _) ≫ ga = ∂Δ[n].ι ≫ gb → ∃ g : (A : SSet) ⟶ Z, i₁ ≫ g = ga ∧ i₂ ≫ g = gb) ∧
+        lift (const t) (𝟙 _) ≫ ga = ∂Δ[n].ι ≫ gb →
+          ∃ g : (A : SSet) ⟶ Z, i₁ ≫ g = ga ∧ i₂ ≫ g = gb) ∧
       ∀ {Z : SSet.{u}} (g g' : (A : SSet) ⟶ Z), i₁ ≫ g = i₁ ≫ g' → i₂ ≫ g = i₂ ≫ g' → g = g' := by
   let V : T.Subcomplex := Subcomplex.range (const t : Δ[0] ⟶ T)
   let tV : (V : SSet) _⦋0⦌ := (Subcomplex.toRange (const t : Δ[0] ⟶ T)).app _
@@ -229,7 +246,6 @@ private lemma exists_contraction {t : T _⦋0⦌} (c : T ⊗ Δ[1] ⟶ T)
     rwa [h']
   let k : (A : SSet) ⊗ Δ[1] ⟶ A := Subcomplex.lift _ hA
   have hk : k ≫ A.ι = A.ι ▷ _ ≫ c' := Subcomplex.lift_ι _ _
-  have hpush := Subcomplex.unionProd.isPushout V ∂Δ[n]
   have hc₀' : ι₀ ≫ c' = lift (const t) (snd _ _) :=
     CartesianMonoidalCategory.hom_ext _ _ (by
       have h : ι₀ ≫ lift (fst (T ⊗ Δ[n]) Δ[1] ≫ fst _ _) (snd _ _) = fst _ _ ≫ ι₀ := rfl
@@ -353,6 +369,37 @@ theorem rlp_eval [Quasicategory B] [CoCartesianFibration q] {t : T _⦋0⦌} (c 
     have h : l ≫ lift (const t) (𝟙 _) = lift (const t) (𝟙 _) ≫ T ◁ l :=
       CartesianMonoidalCategory.hom_ext _ _ rfl rfl
     rw [reassoc_of% h, hl, ← hi₂, Category.assoc, hAH, hg₂]
+
+/-- **Evaluations and transport.** Let `e : t ⟶ t'` be an edge of `T` over an edge `e'` of `B`. The
+evaluation at `t` followed by a coCartesian transport along `e'` is equivalent to the evaluation at
+`t'`. -/
+theorem exists_isEquivalence_eval [InnerFibration q] {t t' : T _⦋0⦌} (e : Edge t t') {b b' : B _⦋0⦌}
+    {e' : Edge b b'} (he : φ.app _ e.edge = e'.edge) (ht : φ.app _ t = b) (ht' : φ.app _ t' = b')
+    (F : CoCartesianTransport q e') : ∃ α : Edge ((ihomObj₀Equiv _ _).symm (eval q t ht ≫ F.functor))
+      ((ihomObj₀Equiv _ _).symm (eval q t' ht')), α.IsEquivalence := by
+  let H : Homotopy (eval q t ht ≫ (fiber q b).ι) ((eval q t ht ≫ F.functor) ≫ (fiber q b').ι) :=
+    .mk' (eval q t ht ▷ Δ[1] ≫ F.homotopy)
+      (by rw [ι₀_comp_assoc, F.ι₀_homotopy])
+      (by rw [ι₁_comp_assoc, F.ι₁_homotopy, Category.assoc])
+  let H' : Homotopy (eval q t ht ≫ (fiber q b).ι) (eval q t' ht' ≫ (fiber q b').ι) :=
+    .mk' (lift (snd _ _ ≫ yonedaEquiv.symm e.edge) (fst _ _) ≫ universal q φ)
+      (by rw [comp_lift_assoc, Edge.ι₀_snd_yonedaEquiv_symm_edge e, ι₀_fst, eval_ι])
+      (by rw [comp_lift_assoc, Edge.ι₁_snd_yonedaEquiv_symm_edge e, ι₁_fst, eval_ι])
+  refine H.exists_isEquivalence_of_isCoCartesian (e := e') H' ?_ ?_ ?_ ?_
+  · simp [H]
+  · rw [Homotopy.mk'_h, Category.assoc, universal_comp, lift_fst_assoc, Category.assoc,
+      yonedaEquiv_symm_comp, he]
+  · intro x
+    apply (F.isCoCartesian ((eval q t ht).app _ x)).of_edge_eq
+    rw [Edge.mk'_edge, Edge.mk'_edge, Homotopy.mk'_h, lift_whiskerRight_assoc, const_comp]
+  · intro x
+    refine (isCoCartesian_universal x e).of_edge_eq ?_
+    rw [Edge.mk'_edge, Homotopy.mk'_h, Edge.map_edge, comp_lift_assoc, lift_snd_assoc, lift_fst,
+      Category.id_comp]
+    have h : lift (yonedaEquiv.symm e.edge) (const x) ≫ universal q φ =
+        yonedaEquiv.symm e.edge ≫ lift (𝟙 T) (const x) ≫ universal q φ := by
+      rw [comp_lift_assoc, Category.comp_id, comp_const]
+    rw [h, yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 end coCartesianLifts
 
