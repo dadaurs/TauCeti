@@ -41,7 +41,8 @@ def filMap (n : ℕ) : ModuleCat.of A (fil φ J n) ⟶
 
 theorem filMap_subtype (n : ℕ) :
     filMap hf hJK n ≫ (ModuleCat.restrictScalars f).map (ModuleCat.ofHom (fil ψ K n).subtype) =
-      ModuleCat.ofHom (fil φ J n).subtype ≫ Functor.LaxMonoidal.ε (ModuleCat.restrictScalars f) := by
+      ModuleCat.ofHom (fil φ J n).subtype ≫
+        Functor.LaxMonoidal.ε (ModuleCat.restrictScalars f) := by
   ext x
   change f (x : A) = Functor.LaxMonoidal.ε (ModuleCat.restrictScalars f) (x : A)
   rw [ModuleCat.restrictScalars_η]
