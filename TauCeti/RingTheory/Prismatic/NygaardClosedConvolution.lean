@@ -33,6 +33,7 @@ local notation "M" => AlgFiltration.ideal (convolution R φ ψ a b)
 local notation "I" => (span (singleton r) ⊔ span (singleton d))
 
 /-- Close the extended total-degree tensor ideal in the target. -/
+@[expose]
 def closedConvolution (φ : A →+* A) (ψ : B →+* B) (a : A) (b : B)
     (r d : D) (i : ℕ) : Ideal D :=
   ⨅ n : ℕ, ((convolution R φ ψ a b).ideal i).map g ⊔
@@ -174,6 +175,7 @@ theorem range_closedConvolutionDivided (i n : ℕ) :
       (closedConvolution_le_fil g hg ha hb hd ht hθ hD _ hl)).trans hz
 
 /-- Projection from the reduction modulo the orientation to finite precision. -/
+@[expose]
 def reduceMod (r d : D) (n : ℕ) : D ⧸ span {d} →+* D ⧸ (span {r} ^ n ⊔ span {d}) :=
   Ideal.Quotient.factor le_sup_right
 
