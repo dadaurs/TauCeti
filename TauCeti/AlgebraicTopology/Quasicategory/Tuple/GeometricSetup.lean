@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Pullback
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Reindex
-public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.BaseChange
+public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.OfBaseChange
 
 /-!
 # The geometric setup on tuples
