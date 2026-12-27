@@ -111,7 +111,8 @@ theorem comp_reductionEquiv_symm (hA : IsPerfect p A) (hQ : Q.IsBounded) (hR : R
     g.comp ((reductionEquiv P hA hQ).symm r) =
       (reductionEquiv P hA hR).symm (g.reduction.comp r) := by
   apply (reductionEquiv P hA hR).injective
-  rw [Equiv.apply_symm_apply, reductionEquiv_apply, Hom.reduction_comp, reduction_reductionEquiv_symm]
+  rw [Equiv.apply_symm_apply, reductionEquiv_apply, Hom.reduction_comp,
+    reduction_reductionEquiv_symm]
 
 /-- Naturality of the lift in the perfect source. -/
 theorem reductionEquiv_symm_comp (hA : IsPerfect p A) (hB : IsPerfect p B) (hR : R.IsBounded)
@@ -119,6 +120,7 @@ theorem reductionEquiv_symm_comp (hA : IsPerfect p A) (hB : IsPerfect p B) (hR :
     ((reductionEquiv Q hB hR).symm r).comp f =
       (reductionEquiv P hA hR).symm (r.comp f.reduction) := by
   apply (reductionEquiv P hA hR).injective
-  rw [Equiv.apply_symm_apply, reductionEquiv_apply, Hom.reduction_comp, reduction_reductionEquiv_symm]
+  rw [Equiv.apply_symm_apply, reductionEquiv_apply, Hom.reduction_comp,
+    reduction_reductionEquiv_symm]
 
 end TauCeti.Prism
