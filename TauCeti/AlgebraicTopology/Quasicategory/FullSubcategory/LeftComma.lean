@@ -97,7 +97,7 @@ noncomputable def fullSubcategoryIso {C K : SSet.{u}} (P : C _⦋0⦌ → Prop)
       (by rw [Category.id_comp, const_comp])).flip.flip).isoIsPullback _ _
       (leftComma.isPullback _ _).flip
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma fullSubcategoryIso_hom_π {C K : SSet.{u}} (P : C _⦋0⦌ → Prop)
     (f : K ⟶ C.fullEnhancedSubcategory P) (y : (C.fullEnhancedSubcategory P : SSet) _⦋0⦌) :
     (fullSubcategoryIso P f y).hom ≫ π _ _ = π f y :=
