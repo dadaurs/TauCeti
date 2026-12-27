@@ -32,6 +32,32 @@ universe u v
 
 namespace SSet
 
+/-- For a map `g` of simplicial sets over `S` and its base change `g'` along `f : S' ⟶ S`, the map
+of fibres of `g'` over `y` is a weak homotopy equivalence exactly when the map of fibres of `g` over
+`f y` is. -/
+theorem fiber.isWeakHomotopyEquivalence_map_iff_of_isPullback {E F S : SSet.{u}} {p : E ⟶ S}
+    {q : F ⟶ S} (g : E ⟶ F) (hg : g ≫ q = p) {E' F' S' : SSet.{u}} {p' : E' ⟶ S'} {q' : F' ⟶ S'}
+    {a : E' ⟶ E} {b : F' ⟶ F} {f : S' ⟶ S} (hp : IsPullback a p' p f) (hq : IsPullback b q' q f)
+    (g' : E' ⟶ F') (hg' : g' ≫ q' = p') (comm : g' ≫ b = a ≫ g) (y : S' _⦋0⦌) :
+    IsWeakHomotopyEquivalence (fiber.map g hg (f.app _ y)) ↔
+      IsWeakHomotopyEquivalence (fiber.map g' hg' y) := by
+  have h : fiber.map g' hg' y ≫ (fiber.isoOfIsPullback hq y).hom =
+      (fiber.isoOfIsPullback hp y).hom ≫ fiber.map g hg (f.app _ y) := by
+    rw [← cancel_mono (fiber q (f.app _ y)).ι]
+    simp [comm]
+  constructor
+  · intro _
+    have : IsWeakHomotopyEquivalence (fiber.map g' hg' y ≫ (fiber.isoOfIsPullback hq y).hom) := by
+      rw [h]
+      infer_instance
+    exact IsWeakHomotopyEquivalence.of_postcomp _ (fiber.isoOfIsPullback hq y).hom
+  · intro _
+    have : IsWeakHomotopyEquivalence
+        ((fiber.isoOfIsPullback hp y).hom ≫ fiber.map g hg (f.app _ y)) := by
+      rw [← h]
+      infer_instance
+    exact IsWeakHomotopyEquivalence.of_precomp (fiber.isoOfIsPullback hp y).hom _
+
 namespace RightFibration
 
 variable {E F S : SSet.{u}} {p : E ⟶ S} {q : F ⟶ S} [RightFibration p] [RightFibration q]
@@ -102,22 +128,7 @@ lemma forall_isWeakHomotopyEquivalence_fiber_map_iff_of_isPullback
         Functor.EssSurj.mem_essImage (mapHomotopyCategory f) (HomotopyCategory.mk x)
       cases Y with | mk y => exact ⟨y, e⟩)]
   refine forall_congr' fun y ↦ ?_
-  have h : fiber.map g' hg' y ≫ (fiber.isoOfIsPullback hq y).hom =
-      (fiber.isoOfIsPullback hp y).hom ≫ fiber.map g hg (f.app _ y) := by
-    rw [← cancel_mono (fiber q (f.app _ y)).ι]
-    simp [comm]
-  constructor
-  · intro _
-    have : IsWeakHomotopyEquivalence (fiber.map g' hg' y ≫ (fiber.isoOfIsPullback hq y).hom) := by
-      rw [h]
-      infer_instance
-    exact IsWeakHomotopyEquivalence.of_postcomp _ (fiber.isoOfIsPullback hq y).hom
-  · intro _
-    have : IsWeakHomotopyEquivalence
-        ((fiber.isoOfIsPullback hp y).hom ≫ fiber.map g hg (f.app _ y)) := by
-      rw [← h]
-      infer_instance
-    exact IsWeakHomotopyEquivalence.of_precomp (fiber.isoOfIsPullback hp y).hom _
+  exact fiber.isWeakHomotopyEquivalence_map_iff_of_isPullback g hg hp hq g' hg' comm y
 
 end RightFibration
 

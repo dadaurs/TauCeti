@@ -106,6 +106,13 @@ noncomputable def restrictedEdgeEquiv (X Y : Restricted P W) :
       left_inv _ := rfl
       right_inv _ := rfl }
 
+/-- The edge of a morphism of the restricted simplicial category corresponds to its underlying
+morphism. -/
+@[simp]
+lemma restrictedEdgeEquiv_edgeMk {X Y : Restricted P W} (f : X ⟶ Y) :
+    restrictedEdgeEquiv P W X Y (edgeMk f) = ⟨f.hom.hom, f.hom.property⟩ :=
+  Subtype.ext (congrArg (fun g : X ⟶ Y ↦ g.hom.hom) (homEquiv_edgeMk f))
+
 /-- The inclusion on nerves forgets the proof of the morphism property. -/
 theorem homEquiv_map_inclusion {X Y : Restricted P W}
     (e : (SimplicialNerve (Restricted P W)).Edge ((vertexEquiv _).symm X)
