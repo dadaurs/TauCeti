@@ -86,7 +86,7 @@ lemma restrictLast_of_notMem (hS : ∀ j, ¬ S j) :
   Subtype.ext (lastEntry_of_notMem (isLocal_base s) H ha hS)
 
 omit [Quasicategory C] in
-private lemma entry_base_congr {P Q : Type u} [SmallCategory P] [SmallCategory Q] {h : P ⥤ Q}
+lemma entry_base_congr {P Q : Type u} [SmallCategory P] [SmallCategory Q] {h : P ⥤ Q}
     {G : nerve Q ⟶ tuple C} {B B' : Q ⥤ FinPointed.{u}ᵒᵖ} (hBB : B = B')
     (hB : G ≫ tuple.proj C = nerveMap B) (hB' : G ≫ tuple.proj C = nerveMap B') {U : P → Prop}
     {x x' : P → ℕ} (hx : x = x') (H : IsEntry (h ⋙ B) U x) (H' : IsEntry (h ⋙ B') U x') :

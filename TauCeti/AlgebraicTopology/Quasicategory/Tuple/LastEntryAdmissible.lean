@@ -61,7 +61,7 @@ open corr tuple finPointedOp
 
 variable {n m l : SimplexCategory}
 
-private lemma isIso_of_act {X Y : FinPointed.{u}} (h : X.len = Y.len) (f : X ⟶ Y)
+lemma isIso_of_act {X Y : FinPointed.{u}} (h : X.len = Y.len) (f : X ⟶ Y)
     (hf : ∀ a < X.len + 1, f.act a = a) : IsIso f := by
   obtain rfl : X = Y := FinPointed.ext h
   rw [FinPointed.hom_ext_act (g := 𝟙 X)

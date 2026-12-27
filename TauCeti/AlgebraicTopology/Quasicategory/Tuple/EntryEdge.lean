@@ -81,7 +81,7 @@ theorem isCoCartesian_entryEdge (ha : IsEntryAt y a) :
     exact isEquivalence_of_component (isEquivalence_proj_lastEntry hB H ha _ rfl) fun b hb ↦
       isEquivalence_component_lastEntry hB H ha (yonedaEquiv right) (index_zero_eq _ _) b hb
 
-private lemma eq_mk₁_op (F : ComposableArrows FinPointed.{u}ᵒᵖ 1) {k l : FinPointed.{u}}
+lemma eq_mk₁_op (F : ComposableArrows FinPointed.{u}ᵒᵖ 1) {k l : FinPointed.{u}}
     (f : k ⟶ l) (h₀ : F.obj 0 = op l) (h₁ : F.obj 1 = op k)
     (h : ∀ b < k.len + 1, edgeAct F b = f.act b) : F = ComposableArrows.mk₁ f.op := by
   obtain ⟨X, Y, g, rfl⟩ := ComposableArrows.mk₁_surjective F
@@ -114,7 +114,7 @@ lemma isEntryAt_of_app_eq (i : Fin n.len) : IsEntryAt y (i + 1) where
     exact Nat.succ_lt_succ i.isLt
   ne_zero := Nat.succ_ne_zero _
 
-private lemma act_ρ (i : Fin n.len) {b : ℕ} (hb : b < n.len + 1) :
+lemma act_ρ (i : Fin n.len) {b : ℕ} (hb : b < n.len + 1) :
     (FinPointed.ρ i).act b = if b = i + 1 then 1 else 0 := by
   rw [FinPointed.Hom.act_of_lt _ hb, FinPointed.ρ_toFun]
   by_cases h : b = i + 1
