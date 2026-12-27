@@ -57,7 +57,8 @@ theorem fil_one_pow_le_decomposableFil {n : ℕ} (hn : 2 ≤ n) :
       exact (mul_le_mul_left ih _).trans (fil_mul_le _ _)
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hn
   rw [show 2 + i = (i + 1) + 1 by omega, pow_succ]
-  exact (mul_le_mul_left (h (i + 1)) _).trans (fil_mul_le_decomposableFil φ J (by omega) (by decide))
+  exact (mul_le_mul_left (h (i + 1)) _).trans
+    (fil_mul_le_decomposableFil φ J (by omega) (by decide))
 
 /-- The decomposable submodule of the actual Nygaard quotient. -/
 def decomposableGr (n : ℕ) : Submodule B (gr φ J n) :=
