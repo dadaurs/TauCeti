@@ -79,4 +79,51 @@ theorem map_digitProduct (hx : f t.x = u.x) (hy : f t.y = u.y) (n k : ℕ) :
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   rw [map_pow, t.map_coord u hf hd hc hx hy]
 
+private theorem add_digits_carry (m n p k : ℕ) :
+    ((m + n) / p ^ k - m / p ^ k - n / p ^ k) + (m / p ^ k % p + n / p ^ k % p) =
+      (m + n) / p ^ k % p +
+        p * ((m + n) / p ^ (k + 1) - m / p ^ (k + 1) - n / p ^ (k + 1)) := by
+  have he (i : ℕ) :
+      ((m + n) / p ^ i - m / p ^ i - n / p ^ i) + (m / p ^ i + n / p ^ i) =
+        (m + n) / p ^ i := by
+    rw [Nat.sub_sub, Nat.sub_add_cancel Nat.div_add_div_le_add_div]
+  have hd (a : ℕ) : a / p ^ k % p + p * (a / p ^ (k + 1)) = a / p ^ k := by
+    rw [pow_succ, ← Nat.div_div_eq_div_mul, Nat.mod_add_div]
+  have hp := congrArg (p * ·) (he (k + 1))
+  rw [Nat.mul_add, Nat.mul_add] at hp
+  have hk := he k
+  have hm := hd m
+  have hn := hd n
+  have hs := hd (m + n)
+  omega
+
+
+/-- Appending the digit of order `k` adds a single factor. -/
+theorem digitProduct_succ (m k : ℕ) :
+    t.digitProduct m (k + 1) = t.digitProduct m k * t.coord k ^ (m / p ^ k % p) := by
+  rw [digitProduct, digitProduct, Finset.prod_range_succ]
+
+/-- Multiplication of partial digit products, retaining the outgoing carry. -/
+theorem digitProduct_mul_digitProduct_with_carry (m n k : ℕ) :
+    t.digitProduct m k * t.digitProduct n k =
+      (∏ i ∈ Finset.range k, ((frobenius p A)^[i] t.d) ^
+        ((m + n) / p ^ (i + 1) - m / p ^ (i + 1) - n / p ^ (i + 1))) *
+        t.digitProduct (m + n) k * t.coord k ^ ((m + n) / p ^ k - m / p ^ k - n / p ^ k) := by
+  induction k with
+  | zero => simp [digitProduct]
+  | succ k ih =>
+    rw [digitProduct_succ, digitProduct_succ, digitProduct_succ, Finset.prod_range_succ,
+      mul_mul_mul_comm, ih, mul_assoc (_ * _) (_ ^ _) (_ * _), ← pow_add, ← pow_add,
+      add_digits_carry, pow_add, pow_mul, pow_coord, mul_pow]
+    ring
+
+/-- When the sum fits into `k` digits, each carry supplies one Frobenius denominator. -/
+theorem digitProduct_mul_digitProduct {m n k : ℕ} (h : m + n < p ^ k) :
+    t.digitProduct m k * t.digitProduct n k =
+      (∏ i ∈ Finset.range k, ((frobenius p A)^[i] t.d) ^
+        ((m + n) / p ^ (i + 1) - m / p ^ (i + 1) - n / p ^ (i + 1))) *
+        t.digitProduct (m + n) k := by
+  rw [digitProduct_mul_digitProduct_with_carry, Nat.div_eq_of_lt h, Nat.zero_sub,
+    Nat.zero_sub, pow_zero, mul_one]
+
 end TauCeti.DeltaRing.RootDatum
