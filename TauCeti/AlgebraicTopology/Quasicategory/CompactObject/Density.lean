@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Final
 public import TauCeti.AlgebraicTopology.Quasicategory.LeftKanExtension.Cocone
+public import TauCeti.AlgebraicTopology.Quasicategory.Limit.RelativeColimit
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.Final.Colimit
@@ -52,13 +53,15 @@ variable {C D K : SSet.{u}} {κ : Cardinal.{w}}
 
 variable [Quasicategory C]
 
-/-- Let `r : K ⋆ Δ[0] ⟶ C` be a colimit cocone of a `κ`-filtered diagram, with vertex `x`, and
-`q : K ⟶ C_{/x}` the corresponding map. For every vertex `y` of `C_{/x}` whose image in `C` is
-`κ`-compact, the simplicial set `K ×_{C_{/x}} (C_{/x})_{y/}` is weakly contractible. -/
-theorem isWeaklyContractible_comma_homEquiv_symm [Small.{w} (Σ n : ℕ, K _⦋n⦌)]
-    [K.IsCardinalFiltered κ] {p : K ⟶ C} {a : (coslice p) _⦋0⦌} (ha : coslice.IsColimit p a)
-    {x : C _⦋0⦌} (hx : join.inr _ _ ≫ (coslice.objEquiv a).val = const x)
-    (y : (slice (const x : Δ[0] ⟶ C)) _⦋0⦌) [IsCardinalCompact ((slice.π _).app _ y) κ] :
+/-- Let `r : K ⋆ Δ[0] ⟶ C` be a cocone with vertex `x`, and `q : K ⟶ C_{/x}` the corresponding map.
+Let `y` be a vertex of `C_{/x}` over a vertex `y'` of `C` such that `Hom_C(y', -)` takes the cocone
+to a colimit cocone of spaces. Then the simplicial set `K ×_{C_{/x}} (C_{/x})_{y/}` is weakly
+contractible. -/
+theorem isWeaklyContractible_comma_homEquiv_symm_of_isWeakHomotopyEquivalence {p : K ⟶ C}
+    {a : (coslice p) _⦋0⦌} {x : C _⦋0⦌} (hx : join.inr _ _ ≫ (coslice.objEquiv a).val = const x)
+    (y : (slice (const x : Δ[0] ⟶ C)) _⦋0⦌)
+    (ha : IsWeakHomotopyEquivalence
+      (comma.map (b := (slice.π _).app _ y) (join.inl K Δ[0]) (coslice.objEquiv a).property)) :
     IsWeaklyContractible (comma (slice.homEquiv.symm ⟨(coslice.objEquiv a).val, hx⟩) y) := by
   let v := (coslice.objEquiv a).val
   -- Degenerate `v` to a cocone in the slice whose vertex is the identity of `x`.
@@ -80,8 +83,39 @@ theorem isWeaklyContractible_comma_homEquiv_symm [Small.{w} (Σ n : ℕ, K _⦋n
     rw [slice.comp_π, Equiv.apply_symm_apply, join.inl_coneCollapse_assoc]
   rw [← hq]
   exact (comma.isWeakHomotopyEquivalence_map_inl_iff (slice.isTerminalVertex_idVertex x) q hq'
-    (coslice.objEquiv a).property hπ ((slice.π _).app _ y)).1
-      (IsCardinalCompact.isWeakHomotopyEquivalence_map (x := (slice.π _).app _ y) κ ha) y rfl
+    (coslice.objEquiv a).property hπ ((slice.π _).app _ y)).1 ha y rfl
+
+/-- Let `r : K ⋆ Δ[0] ⟶ C` be a colimit cocone of a `κ`-filtered diagram, with vertex `x`, and
+`q : K ⟶ C_{/x}` the corresponding map. For every vertex `y` of `C_{/x}` whose image in `C` is
+`κ`-compact, the simplicial set `K ×_{C_{/x}} (C_{/x})_{y/}` is weakly contractible. -/
+theorem isWeaklyContractible_comma_homEquiv_symm [Small.{w} (Σ n : ℕ, K _⦋n⦌)]
+    [K.IsCardinalFiltered κ] {p : K ⟶ C} {a : (coslice p) _⦋0⦌} (ha : coslice.IsColimit p a)
+    {x : C _⦋0⦌} (hx : join.inr _ _ ≫ (coslice.objEquiv a).val = const x)
+    (y : (slice (const x : Δ[0] ⟶ C)) _⦋0⦌) [IsCardinalCompact ((slice.π _).app _ y) κ] :
+    IsWeaklyContractible (comma (slice.homEquiv.symm ⟨(coslice.objEquiv a).val, hx⟩) y) :=
+  isWeaklyContractible_comma_homEquiv_symm_of_isWeakHomotopyEquivalence hx y
+    (IsCardinalCompact.isWeakHomotopyEquivalence_map (x := (slice.π _).app _ y) κ ha)
+
+/-- Let `x` be the vertex of a cocone of a diagram `K ⟶ C^κ ⟶ C` of `κ`-compact objects in a
+quasicategory `C`, such that the functors corepresented by the `κ`-compact objects take it to
+colimit cocones of spaces. The map `K ⟶ C^κ ×_C C_{/x}` given by the cocone is final. -/
+theorem isFinal_lift_compactObjects_of_isWeakHomotopyEquivalence (p : K ⟶ C.compactObjects κ)
+    {a : (coslice (p ≫ (C.compactObjects κ).ι)) _⦋0⦌} (ha : ∀ y : C _⦋0⦌, IsCardinalCompact y κ →
+      IsWeakHomotopyEquivalence
+        (comma.map (b := y) (join.inl K Δ[0]) (coslice.objEquiv a).property))
+    {x : C _⦋0⦌} (hx : join.inr _ _ ≫ (coslice.objEquiv a).val = const x) :
+    IsFinal (leftComma.lift p (coslice.objEquiv a).val hx (coslice.objEquiv a).property) := by
+  have key {S : C.Subcomplex} (hS : S = C.fullEnhancedSubcategory (IsCardinalCompact · κ))
+      (p : K ⟶ S) {a : (coslice (p ≫ S.ι)) _⦋0⦌} (ha : ∀ y : C _⦋0⦌, IsCardinalCompact y κ →
+        IsWeakHomotopyEquivalence
+          (comma.map (b := y) (join.inl K Δ[0]) (coslice.objEquiv a).property))
+      (hx : join.inr _ _ ≫ (coslice.objEquiv a).val = const x) :
+      IsFinal (leftComma.lift p (coslice.objEquiv a).val hx (coslice.objEquiv a).property) := by
+    subst hS
+    refine (leftComma.isFinal_iff_of_fullEnhancedSubcategory _).2 fun y hy ↦ ?_
+    rw [leftComma.lift_toSlice]
+    exact isWeaklyContractible_comma_homEquiv_symm_of_isWeakHomotopyEquivalence hx y (ha _ hy)
+  exact key (compactObjects_eq _ _) p ha hx
 
 /-- Let `x` be the vertex of a colimit cocone of a `κ`-filtered diagram `K ⟶ C^κ ⟶ C` of
 `κ`-compact objects in a quasicategory `C`. The map `K ⟶ C^κ ×_C C_{/x}` given by the cocone is
@@ -90,16 +124,9 @@ theorem isFinal_lift_compactObjects [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCa
     (p : K ⟶ C.compactObjects κ) {a : (coslice (p ≫ (C.compactObjects κ).ι)) _⦋0⦌}
     (ha : coslice.IsColimit _ a) {x : C _⦋0⦌}
     (hx : join.inr _ _ ≫ (coslice.objEquiv a).val = const x) :
-    IsFinal (leftComma.lift p (coslice.objEquiv a).val hx (coslice.objEquiv a).property) := by
-  have key {S : C.Subcomplex} (hS : S = C.fullEnhancedSubcategory (IsCardinalCompact · κ))
-      (p : K ⟶ S) {a : (coslice (p ≫ S.ι)) _⦋0⦌} (ha : coslice.IsColimit _ a)
-      (hx : join.inr _ _ ≫ (coslice.objEquiv a).val = const x) :
-      IsFinal (leftComma.lift p (coslice.objEquiv a).val hx (coslice.objEquiv a).property) := by
-    subst hS
-    refine (leftComma.isFinal_iff_of_fullEnhancedSubcategory _).2 fun y hy ↦ ?_
-    rw [leftComma.lift_toSlice]
-    exact isWeaklyContractible_comma_homEquiv_symm (κ := κ) ha hx y
-  exact key (compactObjects_eq _ _) p ha hx
+    IsFinal (leftComma.lift p (coslice.objEquiv a).val hx (coslice.objEquiv a).property) :=
+  isFinal_lift_compactObjects_of_isWeakHomotopyEquivalence p
+    (fun y _ ↦ IsCardinalCompact.isWeakHomotopyEquivalence_map (x := y) κ ha) hx
 
 variable [Quasicategory D]
 
@@ -168,6 +195,45 @@ colimit of the canonical diagram `C^κ ×_C C_{/x} ⟶ C`. -/
 theorem isColimit_pointwiseCocone_id (x : C _⦋0⦌) :
     coslice.IsColimit _ (leftComma.pointwiseCocone (C.compactObjects κ).ι x (𝟙 C)) :=
   isColimit_pointwiseCocone (𝟙 C) x
+
+/-- **Recognition of colimits of compact objects.** In a `κ`-accessible quasicategory, a cocone under
+a diagram of `κ`-compact objects is a colimit cocone as soon as the functors corepresented by the
+`κ`-compact objects take it to colimit cocones of spaces. The diagram need not be filtered. -/
+theorem isColimit_of_isWeakHomotopyEquivalence (p : K ⟶ C.compactObjects κ)
+    {a : (coslice (p ≫ (C.compactObjects κ).ι)) _⦋0⦌} (ha : ∀ y : C _⦋0⦌, IsCardinalCompact y κ →
+      IsWeakHomotopyEquivalence
+        (comma.map (b := y) (join.inl K Δ[0]) (coslice.objEquiv a).property)) :
+    coslice.IsColimit _ a := by
+  let x := (coslice.π _).app _ a
+  have hx : join.inr _ _ ≫ (coslice.objEquiv a).val = const x := by
+    change _ = const ((coslice.π _).app _ a)
+    rw [coslice.π_app, ← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+  refine ((coslice.isColimit_map_iff_of_isFinal
+    (isFinal_lift_compactObjects_of_isWeakHomotopyEquivalence p ha hx)
+    (p := leftComma.π _ x ≫ (C.compactObjects κ).ι ≫ 𝟙 C) (r := p ≫ (C.compactObjects κ).ι) (by
+      rw [Category.comp_id, leftComma.lift_π_assoc, Category.comp_id]) _).2
+      (isColimit_pointwiseCocone_id x)).of_val_eq ?_
+  rw [coslice.objEquiv_map_app_coe, leftComma.objEquiv_pointwiseCocone_coe, Category.comp_id,
+    Category.comp_id]
+  exact leftComma.map_lift_coconeMap p (coslice.objEquiv a).val hx (coslice.objEquiv a).property
+
+/-- A cocone `q : K ⋆ Δ[0] ⟶ C` of `κ`-compact objects in a `κ`-accessible quasicategory is a colimit
+cocone as soon as the functors corepresented by the `κ`-compact objects take it to colimit cocones
+of spaces. -/
+theorem isColimitCocone_of_isWeakHomotopyEquivalence (q : join K Δ[0] ⟶ C)
+    (hq : ∀ k : K _⦋0⦌, IsCardinalCompact ((join.inl _ _ ≫ q).app _ k) κ)
+    (h : ∀ y : C _⦋0⦌, IsCardinalCompact y κ →
+      IsWeakHomotopyEquivalence (comma.map (i := q) (b := y) (join.inl K Δ[0]) rfl)) :
+    IsColimitCocone q := by
+  obtain ⟨p, hp⟩ : ∃ p : K ⟶ C.compactObjects κ,
+      p ≫ (C.compactObjects κ).ι = join.inl _ _ ≫ q :=
+    ⟨Subcomplex.lift (join.inl _ _ ≫ q) (by
+      rw [compactObjects_eq]
+      exact (range_le_fullEnhancedSubcategory_iff _ _).2 hq), Subcomplex.lift_ι _ _⟩
+  rw [isColimitCocone_iff_of_eq hp.symm]
+  refine isColimit_of_isWeakHomotopyEquivalence p fun y hy ↦ ?_
+  have := h y hy
+  convert this using 2 <;> simp
 
 /-- A functor from a `κ`-accessible quasicategory to a quasicategory with `κ`-filtered colimits
 preserves `κ`-filtered colimits if and only if it is a left Kan extension of its restriction to the

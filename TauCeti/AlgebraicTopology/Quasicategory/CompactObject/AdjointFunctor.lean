@@ -89,7 +89,7 @@ theorem exists_adjunction_of_preservesCardinalSmallColimits :
   have := HasCardinalSmallColimits.isCardinalFiltered (uliftFunctor.{u}.obj L) κ
   have (n : ℕ) : Small.{w} ((uliftFunctor.{u}.obj L) _⦋n⦌) :=
     inferInstanceAs (Small.{w} (ULift.{u} (L _⦋n⦌)))
-  obtain ⟨z, hz⟩ := IsCardinalAccessible.exists_isTerminalVertex_leftComma G.hom d
+  obtain ⟨z, hz, -⟩ := IsCardinalAccessible.exists_isTerminalVertex_leftComma G.hom d
     (K := uliftFunctor.{u}.obj L) (κ := κ) hf.isFinal
   exact ⟨_, (isInitialVertex_iff_of_iso (leftComma.opIso G.hom d) _).2
     ((isInitialVertex_op_iff z).2 hz)⟩
