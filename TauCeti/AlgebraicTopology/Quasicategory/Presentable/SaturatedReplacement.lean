@@ -70,7 +70,7 @@ private lemma hasCardinalLT_label_colimitCellTgt (z : ColimitCell ι) :
 
 /-- A morphism that lifts against all the morphisms against which a family of monomorphisms lifts
 is a monomorphism. -/
-private lemma mono_uliftFunctor_map_right {Z : Type*}
+lemma mono_uliftFunctor_map_right {Z : Type*}
     {X Y : Z → ShapeMarked fun i ↦ join (K i) Δ[0]} (f : ∀ z, X z ⟶ Y z)
     (hf : ∀ z, Mono (f z).right) {A B : ShapeMarked T} (i : A ⟶ B)
     (hi : ∀ ⦃M N : ShapeMarked fun i ↦ join (K i) Δ[0]⦄ (q : M ⟶ N),
