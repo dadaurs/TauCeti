@@ -69,4 +69,21 @@ instance preservesCardinalSmallColimits_compactObjects_ι :
       fun y ↦ (mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 (p.app _ y).property
     exact (coslice.isColimit_map_fullEnhancedSubcategory_ι_iff _ p t ht ht' c).2 h
 
+variable {C κ} in
+/-- A functor to `C^κ` preserves `κ`-small colimits exactly when its composite with the inclusion of
+`C^κ` in `C` does. -/
+theorem preservesCardinalSmallColimits_comp_compactObjects_ι_iff {A : SSet.{u}}
+    (f : A ⟶ (C.compactObjects κ : SSet)) :
+    PreservesCardinalSmallColimits (f ≫ (C.compactObjects κ).ι) κ ↔
+      PreservesCardinalSmallColimits f κ := by
+  refine ⟨fun h ↦ ⟨fun K hK p q hq c hc ↦ ?_⟩, fun _ ↦ inferInstance⟩
+  have h' := h.isColimit_map hK (Category.id_comp _) hc
+  subst hq
+  revert f
+  rw [compactObjects_eq]
+  intro f _ h'
+  refine coslice.isColimit_of_map_fullEnhancedSubcategory_ι _ _ _ (h'.of_val_eq ?_)
+  rw [coslice.objEquiv_map_app_coe, coslice.objEquiv_map_app_coe, coslice.objEquiv_map_app_coe,
+    join.map_id, Category.id_comp, Category.id_comp, Category.id_comp, Category.assoc]
+
 end SSet.IsCardinalAccessible

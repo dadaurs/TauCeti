@@ -29,7 +29,7 @@ namespace SSet.QCat
 variable {C D : QCat.{u}} {κ : Cardinal.{w}}
 
 /-- A functor sends the compact objects at the given cardinal to compact objects. -/
-def PreservesCompactObjects (F : C ⟶ D) (κ : Cardinal.{w}) : Prop :=
+@[expose] def PreservesCompactObjects (F : C ⟶ D) (κ : Cardinal.{w}) : Prop :=
   ∀ x : C.obj _⦋0⦌, IsCardinalCompact x κ → IsCardinalCompact (F.hom.app _ x) κ
 
 /-- The full quasicategory of compact objects, bundled as a quasicategory. -/
