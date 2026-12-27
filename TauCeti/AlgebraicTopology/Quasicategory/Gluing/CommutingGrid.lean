@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Gluing.Compactification
 public import TauCeti.AlgebraicTopology.Quasicategory.Gluing.GridNerve
 public import TauCeti.AlgebraicTopology.SimplicialSet.MarkedDiagrams.Gluing
+import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Square
 
 /-!
 # Commuting grids in a quasicategory
@@ -133,14 +134,6 @@ direction lie in `E'`. -/
 def commutingSquares (E E' : Set (C _⦋1⦌)) : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :=
   {σ | (∀ b, (square.edgeFst σ b).edge ∈ E) ∧ ∀ a, (square.edgeSnd σ a).edge ∈ E'}
 
-private lemma edgeFst_comp {D : SSet.{u}} (σ : Δ[1] ⊗ Δ[1] ⟶ D) (φ : D ⟶ C) (b : Fin 2) :
-    (square.edgeFst (σ ≫ φ) b).edge = φ.app _ (square.edgeFst σ b).edge := by
-  rw [square.edgeFst_edge, square.edgeFst_edge, ← Category.assoc, SSet.yonedaEquiv_comp]
-
-private lemma edgeSnd_comp {D : SSet.{u}} (σ : Δ[1] ⊗ Δ[1] ⟶ D) (φ : D ⟶ C) (b : Fin 2) :
-    (square.edgeSnd (σ ≫ φ) b).edge = φ.app _ (square.edgeSnd σ b).edge := by
-  rw [square.edgeSnd_edge, square.edgeSnd_edge, ← Category.assoc, SSet.yonedaEquiv_comp]
-
 private lemma nerveEquiv_vertex_triangleRect
     (x : (compactificationBisimplex.{u}.obj n).obj (op ⦋1⦌, op ⦋1⦌)) (a b : Fin 2) :
     nerveEquiv (square.vertex (triangleRect x) a b) =
@@ -148,11 +141,6 @@ private lemma nerveEquiv_vertex_triangleRect
         Triangle.{u} n.len) := by
   rw [square.vertex_def]
   fin_cases a <;> fin_cases b <;> rfl
-
-private lemma exists_leEdge {P : Type u} [Preorder P] {u v : (nerve P) _⦋0⦌}
-    (e : (nerve P).Edge u v) : ∃ h : nerveEquiv u ≤ nerveEquiv v, e.edge = (leEdge h).edge :=
-  ⟨leOfHom (nerve.homEquiv e), edge_eq_of_eq _ _ (nerveEquiv.symm_apply_apply _).symm
-    (nerveEquiv.symm_apply_apply _).symm⟩
 
 /-- All squares of a triangular grid belong to `commutingSquares E E'` if and only if its maps in
 the two coordinates lie in `E` and `E'`. -/
@@ -171,7 +159,7 @@ lemma forall_triangleRect_comp_mem_commutingSquares_iff {E E' : Set (C _⦋1⦌)
           ((SimplexCategory.mkOfLe t.down.val.1 t'.down.val.1 h.1).toOrderHom.monotone
             (Fin.le_last i)).trans t'.down.property⟩
     have := (H x).1 0
-    rw [edgeFst_comp] at this
+    rw [square.edgeFst_comp_edge] at this
     refine Set.mem_of_eq_of_mem (congrArg _ (edge_eq_of_eq _ _ ?_ ?_)) this
     · refine nerveEquiv.injective (Eq.trans ?_ (nerveEquiv_vertex_triangleRect x 0 0).symm)
       exact Triangle.ext_iff'.2 ⟨rfl, e⟩
@@ -183,18 +171,18 @@ lemma forall_triangleRect_comp_mem_commutingSquares_iff {E E' : Set (C _⦋1⦌)
             ((SimplexCategory.mkOfLe t.down.val.2 t'.down.val.2 h.2).toOrderHom.monotone
               (Fin.zero_le j))⟩
     have := (H x).2 0
-    rw [edgeSnd_comp] at this
+    rw [square.edgeSnd_comp_edge] at this
     refine Set.mem_of_eq_of_mem (congrArg _ (edge_eq_of_eq _ _ ?_ ?_)) this
     · exact nerveEquiv.injective (nerveEquiv_vertex_triangleRect x 0 0).symm
     · refine nerveEquiv.injective (Eq.trans ?_ (nerveEquiv_vertex_triangleRect x 0 1).symm)
       exact Triangle.ext_iff'.2 ⟨e.symm, rfl⟩
-  · obtain ⟨h, e⟩ := exists_leEdge (square.edgeFst (triangleRect x) b)
-    rw [edgeFst_comp]
+  · obtain ⟨h, e⟩ := edge_eq_leEdge (square.edgeFst (triangleRect x) b) rfl rfl
+    rw [square.edgeFst_comp_edge]
     refine Set.mem_of_eq_of_mem (congrArg (φ.app _) e) (H.1 _ _ _ ?_)
     rw [nerveEquiv_vertex_triangleRect, nerveEquiv_vertex_triangleRect]
     rfl
-  · obtain ⟨h, e⟩ := exists_leEdge (square.edgeSnd (triangleRect x) b)
-    rw [edgeSnd_comp]
+  · obtain ⟨h, e⟩ := edge_eq_leEdge (square.edgeSnd (triangleRect x) b) rfl rfl
+    rw [square.edgeSnd_comp_edge]
     refine Set.mem_of_eq_of_mem (congrArg (φ.app _) e) (H.2 _ _ _ ?_)
     rw [nerveEquiv_vertex_triangleRect, nerveEquiv_vertex_triangleRect]
     rfl

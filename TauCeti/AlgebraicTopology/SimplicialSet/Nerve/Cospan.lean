@@ -37,7 +37,7 @@ section
 variable (f g : X ⟶ nerve P) (h : ∀ x : X _⦋0⦌, nerveEquiv (f.app _ x) ≤ nerveEquiv (g.app _ x))
 
 /-- The value at the start of an edge of `Δ[1]` is at most the value at its end. -/
-private lemma le_of_edge_stdSimplex {s t : (Δ[1] : SSet.{u}) _⦋0⦌}
+lemma le_of_edge_stdSimplex {s t : (Δ[1] : SSet.{u}) _⦋0⦌}
     (e : (Δ[1] : SSet.{u}).Edge s t) :
     s 0 ≤ t 0 := by
   have h := stdSimplex.monotone_apply e.edge (Fin.zero_le 1)
