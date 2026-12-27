@@ -48,7 +48,6 @@ theorem completedMonoidCongr_of (x : U) :
   unfold completedMonoidCongr
   exact AdicCompletion.congrₐ_of (mapRingEquiv M e).toIntAlgEquiv _ x
 
-@[simp]
 theorem completedMonoidCongr_monomial (i : M) :
     completedMonoidCongr p e ((X) i) = (Y) i := by
   simp only [completedMonoidCongr_of, of'_apply, mapRingEquiv_single, map_one]
@@ -75,12 +74,10 @@ def completedMonomialQuotientCongr : C ⧸ P ≃+* D ⧸ Q :=
     change span {(Y) j} = span {completedMonoidCongr p e ((X) j)}
     rw [completedMonoidCongr_monomial])
 
-@[simp]
 theorem completedMonomialQuotientCongr_monomial (i : M) :
     completedMonomialQuotientCongr p e j (π ((X) i)) = ρ ((Y) i) := by
   rw [completedMonomialQuotientCongr, Ideal.quotientEquiv_mk, completedMonoidCongr_monomial]
 
-@[simp]
 theorem completedMonomialQuotientCongr_scalar (a : R) :
     completedMonomialQuotientCongr p e j (algebraMap R (C ⧸ P) a) =
       algebraMap S (D ⧸ Q) (e a) := by
