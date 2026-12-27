@@ -312,7 +312,8 @@ private lemma hasCardinalLT_N_subcomplex {X : SSet.{u}} (A : X.Subcomplex)
 lemma hasCardinalLT_N_colimitCellSrc (hK : ∀ i, HasCardinalLT (K i).N κ) (z : ColimitCell ι) :
     HasCardinalLT (colimitCellSrc K z).right.N κ := by
   obtain x | i | x := z
-  · exact hasCardinalLT_N_subcomplex Λ[x.down.val.1 + 2, x.down.val.2] (hasCardinalLT_N_stdSimplex _)
+  · exact hasCardinalLT_N_subcomplex Λ[x.down.val.1 + 2, x.down.val.2]
+      (hasCardinalLT_N_stdSimplex _)
   · exact hK i
   · exact hasCardinalLT_N_subcomplex (pushoutJoin (K x.1) x.2) (hasCardinalLT_N_join
       (hasCardinalLT_N_join (hK _) (hasCardinalLT_N_stdSimplex 0)) (hasCardinalLT_N_stdSimplex _))

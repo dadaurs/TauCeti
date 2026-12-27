@@ -126,7 +126,8 @@ theorem exists_functorial_replacement (hκ : Cardinal.aleph0 < κ)
       (∀ A z (g : X z ⟶ (uliftFunctor.{w, u} e).obj (R.obj A)), ∃ l, f z ≫ l = g) ∧
       (∀ A ⦃M N : ShapeMarked T'⦄ (p : M ⟶ N), (∀ z, HasLiftingProperty (f z) p) →
         HasLiftingProperty ((uliftFunctor.{w, u} e).map (η.app A)) p) ∧
-      ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ], PreservesColimitsOfShape J R := by
+      ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
+        PreservesColimitsOfShape J R := by
   obtain ⟨I, _, hI, hI', hI''⟩ := exists_small_family e f hκ hX hX' hY hY'
   have : Nonempty κ.ord.ToType := Cardinal.nonempty_ord_toType (Fact.out : κ.IsRegular).ne_zero
   have := WellFoundedLT.toOrderBot κ.ord.ToType
@@ -152,7 +153,8 @@ theorem exists_functorial_factorization (hκ : Cardinal.aleph0 < κ)
       (∀ φ z, HasLiftingProperty (f z) ((uliftFunctor.{w, u} e).map (p.app φ))) ∧
       (∀ φ ⦃M N : ShapeMarked T'⦄ (q : M ⟶ N), (∀ z, HasLiftingProperty (f z) q) →
         HasLiftingProperty ((uliftFunctor.{w, u} e).map (i.app φ)) q) ∧
-      ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ], PreservesColimitsOfShape J F := by
+      ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
+        PreservesColimitsOfShape J F := by
   obtain ⟨I, _, hI, hI', hI''⟩ := exists_small_family e f hκ hX hX' hY hY'
   have : Nonempty κ.ord.ToType := Cardinal.nonempty_ord_toType (Fact.out : κ.IsRegular).ne_zero
   have := WellFoundedLT.toOrderBot κ.ord.ToType
@@ -168,7 +170,8 @@ theorem exists_functorial_factorization (hκ : Cardinal.aleph0 < κ)
     exact SmallObject.ιObj_πObj I κ φ.hom
   · have : HasLiftingProperty i (SmallObject.πObj I κ φ.hom) := SmallObject.rlp_πObj I κ φ.hom i hi
     exact hasLiftingProperty_map_map e i (SmallObject.πObj I κ φ.hom)
-  · exact hasLiftingProperty_uliftFunctor_map e I q ((hI' q).1 hq) (SmallObject.llp_rlp_ιObj I κ φ.hom)
+  · exact hasLiftingProperty_uliftFunctor_map e I q ((hI' q).1 hq)
+      (SmallObject.llp_rlp_ιObj I κ φ.hom)
   · have := SmallObject.preservesColimitsOfShape_iteration I κ J hI
     have : PreservesColimitsOfShape J (Arrow.leftFunc : Arrow (ShapeMarked T) ⥤ _) :=
       inferInstanceAs (PreservesColimitsOfShape J (Comma.fst _ _))
