@@ -139,7 +139,8 @@ variable [D.Quasicategory]
 private lemma isContinuous_iff_curry (hD : HasColimitsOfShapes K D)
     (g' : X.carrier ⊗ T ⟶ (Z.functors D : SSet)) (t : T _⦋0⦌) :
     X.IsContinuous (lift (𝟙 _) (const t) ≫ g') ↔ (prod Z X).IsContinuous
-      (lift (𝟙 (Z.carrier ⊗ X.carrier)) (const t) ≫ (α_ _ _ _).hom ≫ uncurry (g' ≫ (Z.functors D).ι)) := by
+      (lift (𝟙 (Z.carrier ⊗ X.carrier)) (const t) ≫ (α_ _ _ _).hom ≫
+        uncurry (g' ≫ (Z.functors D).ι)) := by
   refine .trans ?_ (isContinuous_prod_iff _).symm
   have h (z : Z.carrier _⦋0⦌) : (lift (𝟙 X.carrier) (const t) ≫ g') ≫ (Z.functors D).ι ≫
       evalAt z D = lift (const z) (𝟙 _) ≫ lift (𝟙 _) (const t) ≫ (α_ _ _ _).hom ≫
