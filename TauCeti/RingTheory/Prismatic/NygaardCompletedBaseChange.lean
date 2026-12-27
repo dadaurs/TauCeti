@@ -92,7 +92,8 @@ private def gradeOfEq {L : ℕ → Ideal B} (h : L = fil ψ (span {b})) (i : ℕ
   exact LinearEquiv.refl _ _
 
 omit [HasDerivedCategory (ModuleCat.{u} B)] in
-private theorem range_of_eq {L : ℕ → Ideal B} (h : L = fil ψ (span {b}))
+/-- An identification of filtrations compares their divided Frobenius images. -/
+theorem range_of_eq {L : ℕ → Ideal B} (h : L = fil ψ (span {b}))
     (hl : ∀ i, L i ≤ fil ψ (span {b}) i) (i : ℕ) :
     Set.range (grDividedFrobenius ψ hb i) = Set.range (grDividedFrobeniusOfLE ψ hb L hl i) := by
   subst L
