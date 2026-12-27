@@ -28,7 +28,8 @@ presentable light solid module, and therefore so is `lim_n R[S_n]`
 Rodríguez Camargo, *Notes on Solid Geometry*,
 [Theorem 3.2.4](https://arxiv.org/abs/2603.03012v1), identifies `lim_n ℤ[S_n]` with the free
 light solid module `ℤ■[S]` and proves it compact projective. That identification, the universal
-property of `TauCeti.lightMeasuresUnit`, is not proved here.
+property of `TauCeti.lightMeasuresUnit`, is proved in
+`TauCeti.Condensed.Light.Solid.FreeMeasures`.
 -/
 
 public section
@@ -53,7 +54,7 @@ noncomputable abbrev lightSolidMeasures : (IsLightSolid (R := R)).FullSubcategor
 /-- The measures on `S` are a retract of `∏_ℕ R` among light solid modules. -/
 private lemma nonempty_retract_lightSolidPi :
     Nonempty (Retract (lightSolidMeasures R S) (lightSolidPi R)) := by
-  obtain ⟨J, _, -, ⟨e⟩⟩ := exists_lightMeasures_iso_pi R S
+  obtain ⟨J, _, -, e, -⟩ := exists_lightMeasures_iso_pi R S
   obtain ⟨f, hf⟩ := Countable.exists_injective_nat J
   have := isSplitEpi_piMap'
     (fun _ : ℕ ↦ (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R)) f hf

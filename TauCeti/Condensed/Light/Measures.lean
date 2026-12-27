@@ -500,12 +500,16 @@ private lemma ofPi_toPi : ofPi R S ≫ toPi R S = 𝟙 _ := by
   · exact fun h ↦ absurd ((mem_ptsUpTo S).mpr (mem_liftSet_of_pts S y)) h
 
 /-- The light condensed module of measures on a light profinite set `S` is a countable product
-`∏_J R` of discrete copies of `R`, with `J` infinite when `S` is. -/
+`∏_J R` of discrete copies of `R`, with `J` infinite when `S` is. Each coordinate of the
+isomorphism only depends on the image of a measure in some `R[S_n]`. -/
 theorem exists_lightMeasures_iso_pi :
-    ∃ J : Type u, Countable J ∧ (Infinite S → Infinite J) ∧ Nonempty (lightMeasures R S ≅
-      ∏ᶜ fun _ : J ↦ (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R)) :=
+    ∃ J : Type u, Countable J ∧ (Infinite S → Infinite J) ∧ ∃ e : lightMeasures R S ≅
+      ∏ᶜ fun _ : J ↦ (LightCondMod.LocallyConstant.functor R).obj (ModuleCat.of R R),
+      ∀ j, ∃ (n : ℕ) (f : ModuleCat.of R (S.fintypeDiagram.obj (op n) →₀ R) ⟶ ModuleCat.of R R),
+        e.hom ≫ Pi.π _ j = limit.π (lightMeasuresDiagram R S) (op n) ≫
+          (LightCondMod.LocallyConstant.functor R).map f :=
   ⟨Pts S, countable_pts S, fun _ ↦ infinite_pts S,
-    ⟨⟨toPi R S, ofPi R S, toPi_ofPi R S, ofPi_toPi R S⟩⟩⟩
+    ⟨toPi R S, ofPi R S, toPi_ofPi R S, ofPi_toPi R S⟩, fun _ ↦ ⟨_, _, Pi.lift_comp_π _ _⟩⟩
 
 end Product
 
