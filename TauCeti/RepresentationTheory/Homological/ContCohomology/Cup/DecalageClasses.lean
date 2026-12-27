@@ -81,4 +81,10 @@ theorem decalageCup_homologyπ (m n : ℕ) (x : (A hX hx).cycles (m : ℤ))
   rw [decalageCycleIso_val, decalageCycleIso_val, decalageCycleIso_val,
     decalageCupCycles, iCycles_moduleCatCyclesMk, decalageCoord_cup]
 
+theorem iCycles_decalageCupCycles (m n : ℕ) (x : (A hX hx).cycles (m : ℤ))
+    (y : (A hY hy).cycles (n : ℤ)) :
+    (A hZ hz).iCycles ↑(m + n) (P.decalageCupCycles hX hY hZ hx hy hz m n x y) =
+      B m n ((A hX hx).iCycles m x) ((A hY hy).iCycles n y) := by
+  rw [decalageCupCycles, iCycles_moduleCatCyclesMk]
+
 end TauCeti.TopPairing
