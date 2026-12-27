@@ -53,6 +53,10 @@ def twistedExtensionGroup : Group (M × G) where
       a.2⁻¹ • a.1 + z.val (a.2⁻¹, a.2) = -z.val (1, 1)
     abel
 
+theorem twistedExtension_mul (x y : M × G) :
+    letI := twistedExtensionGroup z
+    x * y = (x.1 + x.2 • y.1 + z.val (x.2, y.2), x.2 * y.2) := (rfl)
+
 /-- Projection of the extension onto the original group. -/
 def twistedProjection :
     letI := twistedExtensionGroup z
@@ -76,6 +80,10 @@ def twistedLift {H : Type*} [Group H] (f : H →* G) (c : H → M)
     change -c (g * h) = -c g + f g • -c h + z.val (f g, f h)
     rw [← hc, smul_neg]
     abel
+
+theorem twistedLift_fst {H : Type*} [Group H] (f : H →* G) (c : H → M)
+    (hc : ∀ g h, f g • c h - c (g * h) + c g = z.val (f g, f h)) (g : H) :
+    (twistedLift z f c hc g).1 = -c g := (rfl)
 
 theorem twistedProjection_lift {H : Type*} [Group H] (f : H →* G) (c : H → M)
     (hc : ∀ g h, f g • c h - c (g * h) + c g = z.val (f g, f h)) (g : H) :
