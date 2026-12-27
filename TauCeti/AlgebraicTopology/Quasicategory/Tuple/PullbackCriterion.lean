@@ -153,5 +153,4 @@ theorem isPullbackSquare_of_component (hE : IsGeometricSetup C E) {τ : Δ[1] �
 
 end tuple
 
-
 end SSet
