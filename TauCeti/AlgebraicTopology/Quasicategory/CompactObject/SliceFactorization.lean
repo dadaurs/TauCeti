@@ -26,8 +26,8 @@ cardinal `κ`, let `x` be an object of `E`, and let `Θ r : E ⟶ X r` be fewer 
 preserve `κ`-filtered colimits, `κ`-small colimits and `κ`-compact objects. Let `Q r` be a class of
 objects of `(X r)_{/Θ r x}` which is closed under colimits of sequences. If for every `κ`-compact
 `c ⟶ x` the map `Θ r c ⟶ Θ r x` factors through a `κ`-compact object in `Q r`, then every
-`κ`-compact `c ⟶ x` factors through a `κ`-compact `c' ⟶ x` such that `Θ r c' ⟶ Θ r x` is in `Q r` for
-all `r` (`SSet.slice.exists_isCardinalCompact_forall`).
+`κ`-compact `c ⟶ x` factors through a `κ`-compact `c' ⟶ x` such that `Θ r c' ⟶ Θ r x` is in `Q r`
+for all `r` (`SSet.slice.exists_isCardinalCompact_forall`).
 
 ## References
 
@@ -68,7 +68,8 @@ private lemma exists_star [Fact κ.IsRegular] {ι : Type u} (hι : HasCardinalLT
   have hD (r : ι) : join.map (𝟙 _) (Sigma.ι _ r) ≫ D = f r := by
     rw [← coslice.homEquiv_comp_coe, Sigma.ι_comp_desc, Equiv.apply_symm_apply]
   have hD₀ : join.inl _ _ ≫ D = const c := (coslice.homEquiv F).property
-  have hL {n : ℕ} (y : L _⦋n⦌) : ∃ r x, (Sigma.ι (fun _ : ι ↦ (Δ[0] : SSet.{u})) r).app _ x = y := by
+  have hL {n : ℕ} (y : L _⦋n⦌) :
+      ∃ r x, (Sigma.ι (fun _ : ι ↦ (Δ[0] : SSet.{u})) r).app _ x = y := by
     have h : y ∈ (Subcomplex.range (𝟙 L)).obj (.op ⦋n⦌) := by simp
     rw [range_eq_iSup_sigma_ι] at h
     simp only [Subfunctor.iSup_obj, Set.mem_iUnion] at h
