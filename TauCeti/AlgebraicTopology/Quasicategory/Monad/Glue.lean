@@ -193,6 +193,12 @@ lemma glue_glue (F G : J ⥤ AlgebraShape.{u}) (hG : AlgebraShape.IsPointed G)
     glue (AlgebraShape.glue F G hG) H hH = glue F (glue G H hH) (isPointed_glue hG hH) :=
   functor_ext (fun _ ↦ add_assoc _ _ _) fun _ _ _ x ↦ sumFn_assoc x
 
+lemma glue_act (F : J ⥤ AlgebraShape.{u}) (G : J ⥤ MonadShape.{u}) (hG : IsPointed G)
+    (H : J ⥤ AlgebraShape.{u}) (hH : AlgebraShape.IsPointed (AlgebraShape.act G H)) :
+    AlgebraShape.glue F (AlgebraShape.act G H) hH = AlgebraShape.act (glue F G hG) H :=
+  AlgebraShape.functor_ext (fun _ ↦ (add_assoc _ _ _).symm)
+    fun _ _ _ x ↦ (sumFn_assoc x).symm
+
 end MonadShape
 
 end
@@ -340,6 +346,13 @@ lemma nerveGlue_smul_nerveZero (w : (nerve AlgebraShape.{u}).obj Δ)
   have hs : s.val ⋙ toAlgebraShape = (pointedToAlgebraShape s).val := (h _).symm
   exact AlgebraShape.glue_congr hs _ _
 
+lemma nerveGlue_smul (w : (nerve AlgebraShape.{u}).obj Δ) (s : (pointed.{u} : SSet).obj Δ)
+    (v : (nerve AlgebraShape.{u}).obj Δ) (t : (AlgebraShape.pointed.{u} : SSet).obj Δ)
+    (h : t.val = s.val • v) : AlgebraShape.nerveGlue w t = nerveGlue w s • v := by
+  obtain ⟨_, ht⟩ := t
+  subst h
+  exact glue_act _ _ _ _ _
+
 /-- The ordinal sum `SSet.MonadShape.glue` as a map of simplicial sets. -/
 def glueHom : nerve AlgebraShape.{u} ⊗ (pointed.{u} : SSet) ⟶ nerve MonadShape.{u} where
   app _ := ↾fun x ↦ nerveGlue x.1 x.2
@@ -393,6 +406,14 @@ def counitEdge : (pointed.{u} : SSet) _⦋1⦌ :=
 identity. -/
 def triangle : (nerve AlgebraShape.{u}) _⦋2⦌ :=
   ComposableArrows.mk₂ (MonadShape.toAlgebraShape.map MonadShape.unitHom) delHom
+
+/-- Diagrams `[0] ⥤ AlgebraShape` are determined by their value. -/
+lemma functor_ext_zero {F G : Fin 1 ⥤ AlgebraShape.{u}} (h : (F.obj 0).card = (G.obj 0).card) :
+    F = G := by
+  refine functor_ext (fun j ↦ by obtain rfl := Subsingleton.elim j 0; exact h) fun i j f x ↦ ?_
+  obtain rfl := Subsingleton.elim i j
+  obtain rfl := Subsingleton.elim f (𝟙 i)
+  rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, id_fn, id_fn]
 
 /-- Diagrams `[1] ⥤ AlgebraShape` are determined by their values and by one map. -/
 lemma functor_ext_one {F G : Fin 2 ⥤ AlgebraShape.{u}} (h₀ : (F.obj 0).card = (G.obj 0).card)
