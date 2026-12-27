@@ -99,8 +99,8 @@ private lemma exists_iso_Q_obj (K P : CochainComplex C ℤ) [P.IsKFlat] :
     ⟨(NatTrans.mapDerivedCategory φ).naturality _⟩
   exact (h₁.horiz_comp (h₂.horiz_comp (h₃.horiz_comp (h₄.horiz_comp h₅)))).w.symm
 
-/-- **Tensoring with a flat object commutes with derived tensor products.** If `N ⊗ -` is exact, then
-`(N ⊗ X) ⊗ᴸ Y` is isomorphic to `N ⊗ (X ⊗ᴸ Y)`, compatibly with the endomorphisms of `N`. -/
+/-- **Tensoring with a flat object commutes with derived tensor products.** If `N ⊗ -` is exact,
+then `(N ⊗ X) ⊗ᴸ Y` is isomorphic to `N ⊗ (X ⊗ᴸ Y)`, compatibly with the endomorphisms of `N`. -/
 theorem exists_iso_derivedTensor_mapDerivedCategory_tensorLeft (X Y : DerivedCategory C) :
     ∃ e : ((derivedTensor C).obj ((tensorLeft N).mapDerivedCategory.obj X)).obj Y ≅
         (tensorLeft N).mapDerivedCategory.obj (((derivedTensor C).obj X).obj Y),

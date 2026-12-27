@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.Adjunction
 public import Mathlib.CategoryTheory.Adjunction.Mates
+import TauCeti.CategoryTheory.Adjunction.Detecting
 
 /-!
 # Conjugate transformations of exact functors on derived categories
@@ -24,26 +25,6 @@ the transformation induced by `α` is bijective on the morphisms to `Z`
 public section
 
 open CategoryTheory Limits Functor DerivedCategory
-
-namespace CategoryTheory
-
-/-- Let `F ⊣ G` and `F' ⊣ G'` be adjunctions. The conjugate `G ⟶ G'` of a transformation
-`α : F' ⟶ F` is invertible at `Z` if and only if composition with `α` is bijective on the morphisms
-to `Z`. -/
-lemma isIso_conjugateEquiv_app_iff {C D : Type*} [Category* C] [Category* D] {F F' : C ⥤ D}
-    {G G' : D ⥤ C} (adj : F ⊣ G) (adj' : F' ⊣ G') (α : F' ⟶ F) (Z : D) :
-    IsIso ((conjugateEquiv adj adj' α).app Z) ↔
-      ∀ V, Function.Bijective fun g : F.obj V ⟶ Z ↦ α.app V ≫ g := by
-  rw [isIso_iff_yoneda_map_bijective]
-  refine forall_congr' fun V ↦ ?_
-  have h : (fun g : F.obj V ⟶ Z ↦ α.app V ≫ g) =
-      (adj'.homEquiv V Z).symm ∘ (fun x ↦ x ≫ (conjugateEquiv adj adj' α).app Z) ∘
-        adj.homEquiv V Z := by
-    ext g
-    simp [Adjunction.homEquiv_unit, Adjunction.homEquiv_counit]
-  rw [h, Equiv.comp_bijective, Equiv.bijective_comp]
-
-end CategoryTheory
 
 namespace CategoryTheory.Adjunction
 

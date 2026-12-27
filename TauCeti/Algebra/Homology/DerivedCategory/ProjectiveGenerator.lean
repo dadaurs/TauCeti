@@ -70,6 +70,26 @@ theorem rightOrthogonal_shiftClosure_singleFunctor (hP : IsSeparator P) :
     h f ?_, fun h _ f _ ↦ h.eq_of_tgt f 0⟩
   exact ObjectProperty.le_shift _ k _ (ObjectProperty.le_shiftClosure _ _ (by simp))
 
+omit [IsGrothendieckAbelian.{w} A] in
+/-- The objects obtained by placing a projective separator in all degrees detect the isomorphisms of
+the unbounded derived category. -/
+theorem isDetecting_singleFunctor_obj (hP : IsSeparator P) :
+    (ObjectProperty.ofObj fun n : ℤ ↦ (singleFunctor A n).obj P).IsDetecting := by
+  intro K L f hf
+  have (n : ℤ) : IsIso ((homologyFunctor A n).map f) := by
+    refine hP.isDetector.def _ fun g ↦ ?_
+    have h := Function.bijective_iff_existsUnique _ |>.2 (hf _ ⟨n⟩)
+    have key : (fun g : P ⟶ (homologyFunctor A n).obj K ↦ g ≫ (homologyFunctor A n).map f) ∘
+        homFromProjectiveSingleAddEquiv P K n =
+          homFromProjectiveSingleAddEquiv P L n ∘ fun g ↦ g ≫ f := by
+      ext g
+      simp
+    have hb := (homFromProjectiveSingleAddEquiv P L n).bijective.comp h
+    rw [← key] at hb
+    exact (Function.Bijective.of_comp_iff _
+      (homFromProjectiveSingleAddEquiv P K n).bijective).1 hb |>.existsUnique g
+  exact (DerivedCategory.isIso_iff A f).2 this
+
 /-- **A compact projective separator generates the unbounded derived category**: the localizing
 closure of a projective separator `P` such that `Hom(P, -)` preserves coproducts, placed in
 degree `0`, is all of `D(A)`. -/
