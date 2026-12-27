@@ -35,6 +35,10 @@ def principalDecalageComparisonQ :
     (principalDecalage hf).obj (Q.obj C) ⟶ Q.obj C :=
   (principalDecalageQIso hf hC).hom ≫ Q.map (principalDecalageComparison hC hc)
 
+theorem principalDecalageComparisonQ_eq :
+    principalDecalageComparisonQ hf hC hc =
+      (principalDecalageQIso hf hC).hom ≫ Q.map (principalDecalageComparison hC hc) := by rfl
+
 @[reassoc]
 theorem principalDecalageComparisonQ_naturality
     (hD : ∀ n, IsSMulRegular (D.X n) f) (hd : ∀ i : ℤ, i < 0 → IsZero (D.X i)) (φ : C ⟶ D) :
