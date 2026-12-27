@@ -86,7 +86,6 @@ private lemma isWeakHomotopyEquivalence_map_inl_iff_of_join [Quasicategory D]
   have w₁ : IsWeakHomotopyEquivalence (comma.map (b := x)
       (join.map (𝟙 K) (stdSimplex.δ (0 : Fin 2))) hm₁) := by
     have h₁ := hr (join.rightAnodyneExtensions_inr K) m₁ rfl
-    have h₂ := hr rightAnodyneExtensions.δ_one_zero e rfl
     have h₃ := hr (rightAnodyneExtensions_inr_stdSimplex_one K) m he
     have hw : join.inr K Δ[0] ≫ m₁ = stdSimplex.δ (0 : Fin 2) ≫ e := by
       rw [← hm₁, ← he, join.inr_map_assoc]
