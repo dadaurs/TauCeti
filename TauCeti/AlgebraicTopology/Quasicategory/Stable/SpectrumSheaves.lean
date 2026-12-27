@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.ConePreservation
 public import TauCeti.AlgebraicTopology.Quasicategory.Stable.SpectrumObjects
+import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Postcomposition
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Limit
 import TauCeti.AlgebraicTopology.Quasicategory.Stable.ConePreservation
 
