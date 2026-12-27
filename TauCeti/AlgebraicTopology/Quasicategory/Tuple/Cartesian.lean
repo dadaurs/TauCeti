@@ -78,7 +78,7 @@ lemma inr_edgeCone {x y : X _⦋0⦌} (e : Edge x y) :
   exact edgeCone_app_inr e _
 
 /-- The edges which factor through a point are equivalences. -/
-lemma isEquivalence_app_of_point [Quasicategory C] (f : Δ[0] ⟶ C) (e : (Δ[0] : SSet.{u}) _⦋1⦌) :
+lemma isEquivalence_app_of_point (f : Δ[0] ⟶ C) (e : (Δ[0] : SSet.{u}) _⦋1⦌) :
     (Edge.mk' (f.app _ e)).IsEquivalence := by
   refine (Edge.isEquivalence_iff_of_edge_eq ?_).1
     ((Edge.isEquivalence_id (conePoint.{u})).map f)

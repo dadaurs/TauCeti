@@ -27,7 +27,7 @@ open CategoryTheory Opposite Simplicial MonoidalCategory
 namespace SSet
 
 /-- The comparison edge between two pullback squares over the same cospan is an equivalence. -/
-lemma IsPullbackSquare.exists_isEquivalence {X : SSet.{u}} [Quasicategory X]
+lemma IsPullbackSquare.exists_isEquivalence {X : SSet.{u}}
     {σ τ : Δ[1] ⊗ Δ[1] ⟶ X} (hσ : IsPullbackSquare σ) (hτ : IsPullbackSquare τ)
     (h₁ : (square.edgeFst τ 1).edge = (square.edgeFst σ 1).edge)
     (h₂ : (square.edgeSnd τ 1).edge = (square.edgeSnd σ 1).edge)
@@ -48,7 +48,7 @@ lemma IsPullbackSquare.exists_isEquivalence {X : SSet.{u}} [Quasicategory X]
 
 /-- A class of edges with right cancellation whose elements admit base changes in the class is a
 geometric setup. -/
-theorem IsGeometricSetup.of_admitsBaseChange {C : SSet.{u}} [Quasicategory C] {E : Set (C _⦋1⦌)}
+theorem IsGeometricSetup.of_admitsBaseChange {C : SSet.{u}} {E : Set (C _⦋1⦌)}
     (he : ∀ {x y} (f : C.Edge x y), f.IsEquivalence → f.edge ∈ E)
     (hm : ∀ {x y z} {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z},
       Edge.CompStruct f g h → f.edge ∈ E → g.edge ∈ E → h.edge ∈ E)

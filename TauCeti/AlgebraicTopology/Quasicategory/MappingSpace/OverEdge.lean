@@ -210,7 +210,6 @@ noncomputable def edge₀₂ {σ : Δ[1] ⟶ S} (hσ : stdSimplex.δ 1 ≫ τ = 
       rw [← comp_whiskerRight_assoc, e, (family_spec _).1.2])
     (by rw [Category.assoc, (family_spec _).2, whiskerRight_fst_assoc, hσ])
 
-@[simp]
 lemma family_comp_edge₁₂ {σ : Δ[1] ⟶ S} (hσ : stdSimplex.δ 0 ≫ τ = σ) {x' : X _⦋0⦌}
     (hx' : stdSimplex.δ 0 ≫ h = const x')
     (φ : Z ⟶ (triangleSpaceOver p τ h y : SSet.{u})) :
@@ -218,7 +217,6 @@ lemma family_comp_edge₁₂ {σ : Δ[1] ⟶ S} (hσ : stdSimplex.δ 0 ≫ τ = 
   rw [mappingSpaceOver.family_comp, edge₁₂, mappingSpaceOver.family_lift, whisker_exchange_assoc,
     ← family_comp, Category.comp_id]
 
-@[simp]
 lemma family_comp_edge₀₂ {σ : Δ[1] ⟶ S} (hσ : stdSimplex.δ 1 ≫ τ = σ) {x : X _⦋0⦌}
     (hx : stdSimplex.δ 1 ≫ h = const x)
     (φ : Z ⟶ (triangleSpaceOver p τ h y : SSet.{u})) :
