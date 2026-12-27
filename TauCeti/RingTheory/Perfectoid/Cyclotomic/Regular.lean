@@ -242,6 +242,15 @@ theorem isRegular_natCast_xiTilde (ε : PreTilt A p)
   rw [xiTilde_eq, WittVector.frobeniusEquiv_apply, coeff_frobenius_charP]
   exact pow_ne_zero p (coeff_zero_xi_ne_zero p (ε.ne_one_of_isPrimitiveRoot hε))
 
+/-- When the sharp of `ε ^ (1 / p)` is a primitive `p`-th root of unity, `xiTilde` is not a unit:
+it is killed by the shifted map `θ_1`. -/
+theorem not_isUnit_xiTilde (ε : PreTilt A p)
+    (hε : IsPrimitiveRoot
+      (PreTilt.untilt ((_root_.frobeniusEquiv (PreTilt A p) p).symm ε)) p) :
+    ¬ IsUnit (xiTilde p ε) := fun h ↦
+  not_isUnit_zero (fontaineThetaShifted_one_xiTilde_eq_zero ε hε ▸
+    h.map (TauCeti.WittVector.fontaineThetaShifted A p 1))
+
 /-- **The regular pairs `(p, xiTilde_r)`**, for `r ≥ 1`. -/
 theorem isRegular_natCast_xiTildeLevel (ε : PreTilt A p)
     (hε : IsPrimitiveRoot

@@ -424,6 +424,19 @@ theorem hasHeightLE_rankOne_frobenius_iff (c : S) (hc : ∃ h, c ∣ E ^ h) {h :
     (rankOne σ E c hc).frobenius.HasHeightLE E h ↔ c ∣ E ^ h :=
   LinearMap.hasHeightLE_smul_toSemilinearMap_iff σ
 
+/-- For a non-zero-divisor `E` that is not a unit, the rank-one Kisin module with Frobenius
+`x ↦ E ^ n • σ x` has `E`-height at most `h` exactly when `n ≤ h`: its `E`-height is exactly `n`. -/
+theorem hasHeightLE_rankOne_pow_frobenius_iff (hE : E ∈ nonZeroDivisors S) (hE' : ¬ IsUnit E)
+    {n h : ℕ} (hc : ∃ k, E ^ n ∣ E ^ k) :
+    (rankOne σ E (E ^ n) hc).frobenius.HasHeightLE E h ↔ n ≤ h := by
+  rw [hasHeightLE_rankOne_frobenius_iff]
+  refine ⟨fun ⟨a, ha⟩ ↦ ?_, pow_dvd_pow E⟩
+  by_contra! hlt
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hlt
+  have h1 : 1 = E * (E ^ k * a) :=
+    (mul_cancel_left_mem_nonZeroDivisors (pow_mem hE h)).mp <| by linear_combination ha
+  exact hE' (IsUnit.of_mul_eq_one _ h1.symm)
+
 variable (σ E) in
 /-- The unit Kisin module `(S, σ)`. -/
 -- Exposed so that the carrier of the unit is `S` in the statements below.
