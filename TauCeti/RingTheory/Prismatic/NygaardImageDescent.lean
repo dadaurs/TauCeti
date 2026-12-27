@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import TauCeti.RingTheory.Prismatic.NygaardGoodDescent
+import TauCeti.RingTheory.Prismatic.NygaardGrMapComparison
 
 /-!
 # Descent of membership in the image of graded divided Frobenius
@@ -26,30 +27,6 @@ open Ideal TensorProduct
 
 variable {A B T : Type*} [CommRing A] [CommRing B] [CommRing T]
   {φ : A →+* A} {ψ : B →+* B} {d : A} (hd : IsRegular d)
-
-/-- An elementary congruence characterizing the image, without a choice
-of preimage of the generator under Frobenius. -/
-theorem mk_mem_range_grDividedFrobenius_iff (φ : A →+* A) (n : ℕ) (y : A) :
-    Ideal.Quotient.mk (span {d}) y ∈ Set.range (grDividedFrobenius φ hd n) ↔
-      ∃ x z, φ x + d ^ (n + 1) * z = d ^ n * y := by
-  constructor
-  · rintro ⟨v, hv⟩
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ v
-    rw [grDividedFrobenius_mk] at hv
-    obtain ⟨z, hz⟩ := mem_span_singleton.mp (Ideal.Quotient.eq.mp hv.symm)
-    refine ⟨x, z, ?_⟩
-    rw [← pow_mul_dividedFrobenius hd x, pow_succ, mul_assoc, ← hz, ← mul_add,
-      add_sub_cancel]
-  · rintro ⟨x, z, hz⟩
-    have he : d ^ n * (y - d * z) = φ x := by
-      rw [mul_sub, ← mul_assoc, ← pow_succ, ← hz, add_sub_cancel_right]
-    have hx : x ∈ fil φ (span {d}) n := by
-      rw [mem_fil_iff, span_singleton_pow, mem_span_singleton]
-      exact ⟨_, he.symm⟩
-    refine ⟨Submodule.Quotient.mk (⟨x, hx⟩ : fil φ (span {d}) n), ?_⟩
-    rw [grDividedFrobenius_mk, (dividedFrobenius_eq_iff hd).mpr he]
-    symm
-    exact Ideal.Quotient.eq.mpr (mem_span_singleton.mpr ⟨z, sub_sub_cancel _ _⟩)
 
 variable [Algebra A B] [Module.FaithfullyFlat A B]
 
@@ -110,8 +87,30 @@ base change does, in every degree. -/
 theorem mk_mem_range_grDividedFrobenius_map_iff (he : IsRegular (ι d)) (n : ℕ) (y : A) :
     Ideal.Quotient.mk (span {ι d}) (ι y) ∈ Set.range (grDividedFrobenius ψ he n) ↔
       Ideal.Quotient.mk (span {d}) y ∈ Set.range (grDividedFrobenius φ hd n) := by
-  rw [mk_mem_range_grDividedFrobenius_iff, mk_mem_range_grDividedFrobenius_iff]
-  simpa only [map_pow, map_mul] using exists_frobenius_add_mul_iff h (d ^ (n + 1)) (d ^ n * y)
+  constructor
+  · rintro ⟨v, hv⟩
+    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ v
+    rw [grDividedFrobenius_mk] at hv
+    obtain ⟨z, hz⟩ := mem_span_singleton.mp (Ideal.Quotient.eq.mp hv.symm)
+    have hl : ψ x + ι (d ^ (n + 1)) * z = ι (d ^ n * y) := by
+      rw [map_mul, map_pow, map_pow, ← pow_mul_dividedFrobenius he x, pow_succ, mul_assoc,
+        ← hz, ← mul_add, add_sub_cancel]
+    obtain ⟨a, t, ht⟩ := (exists_frobenius_add_mul_iff h (d ^ (n + 1)) (d ^ n * y)).mp
+      ⟨x, z, hl⟩
+    have ha : d ^ n * (y - d * t) = φ a := by
+      rw [mul_sub, ← mul_assoc, ← pow_succ, ← ht, add_sub_cancel_right]
+    have hm : a ∈ fil φ (span {d}) n := by
+      rw [mem_fil_iff, span_singleton_pow, mem_span_singleton]
+      exact ⟨_, ha.symm⟩
+    refine ⟨Submodule.Quotient.mk (⟨a, hm⟩ : fil φ (span {d}) n), ?_⟩
+    rw [grDividedFrobenius_mk, (dividedFrobenius_eq_iff hd).mpr ha]
+    symm
+    exact Ideal.Quotient.eq.mpr (mem_span_singleton.mpr ⟨t, sub_sub_cancel _ _⟩)
+  · rintro ⟨x, hx⟩
+    have hJ : (span {d}).map ι ≤ span {ι d} := by rw [Ideal.map_span, Set.image_singleton]
+    refine ⟨grMap h.commutes hJ n x, ?_⟩
+    rw [grDividedFrobenius_grMap h.commutes hJ hd he (one_mul (ι d)).symm, hx,
+      map_one, one_pow, one_mul, Ideal.quotientMap_mk]
 
 /-- The inverse image of the comparison range along the reduction
 map of a faithfully flat Frobenius pushout is the original range. -/
