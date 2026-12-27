@@ -30,6 +30,10 @@ variable {p : ℕ} [hp : Fact p.Prime] {A : Type*} [CommRing A] [DeltaRing p A]
 def digitProduct (n k : ℕ) : A :=
   ∏ i ∈ Finset.range k, t.coord i ^ (n / p ^ i % p)
 
+/-- The empty digit product is the unit. -/
+@[simp]
+theorem digitProduct_zero (n : ℕ) : t.digitProduct n 0 = 1 := by simp [digitProduct]
+
 /-- A single carry replaces a p-th power by the next divided coordinate. -/
 theorem pow_div_coord (n i : ℕ) :
     t.coord i ^ (n / p ^ i) = t.coord i ^ (n / p ^ i % p) *
@@ -102,6 +106,19 @@ private theorem add_digits_carry (m n p k : ℕ) :
 theorem digitProduct_succ (m k : ℕ) :
     t.digitProduct m (k + 1) = t.digitProduct m k * t.coord k ^ (m / p ^ k % p) := by
   rw [digitProduct, digitProduct, Finset.prod_range_succ]
+
+/-- The monomial at a pure p-power is the corresponding divided coordinate. -/
+theorem digitProduct_pow_self (n : ℕ) : t.digitProduct (p ^ n) (n + 1) = t.coord n := by
+  have h : t.digitProduct (p ^ n) n = 1 := by
+    rw [digitProduct]
+    refine Finset.prod_eq_one fun i hi ↦ ?_
+    have hi' := Finset.mem_range.mp hi
+    have hd : p ∣ p ^ n / p ^ i := by
+      rw [Nat.dvd_div_iff_mul_dvd (pow_dvd_pow p hi'.le), ← pow_succ]
+      exact pow_dvd_pow p hi'
+    rw [Nat.mod_eq_zero_of_dvd hd, pow_zero]
+  rw [digitProduct_succ, h, Nat.div_self (pow_pos hp.out.pos n),
+    Nat.mod_eq_of_lt hp.out.one_lt, pow_one, one_mul]
 
 /-- Multiplication of partial digit products, retaining the outgoing carry. -/
 theorem digitProduct_mul_digitProduct_with_carry (m n k : ℕ) :
