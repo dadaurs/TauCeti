@@ -156,7 +156,7 @@ lemma IsSection.descend_last {x : Fin (n + 1) → ℕ} (h : IsSection (n := op �
     finPointedOp.descend T (x (Fin.last n)) = x :=
   funext fun j ↦ (h (Fin.le_last j)).1
 
-private lemma act_congr {i j i' j' : Fin (n + 1)} (h : i ≤ j) (h' : i' ≤ j') (hi : i = i')
+lemma finPointedOp.act_congr {i j i' j' : Fin (n + 1)} (h : i ≤ j) (h' : i' ≤ j') (hi : i = i')
     (hj : j = j') (a : ℕ) :
     finPointedOp.act (n := op ⦋n⦌) T h a = finPointedOp.act (n := op ⦋n⦌) T h' a := by
   subst hi hj
@@ -169,7 +169,7 @@ lemma existsUnique_isSection {m : SimplexCategory} (θ : m ⟶ ⦋n⦌) (h₀ : 
     (hx : IsSection (finPointedOp.map θ.op T) x) :
     ∃! y : Fin (n + 1) → ℕ, IsSection (n := op ⦋n⦌) T y ∧ y ∘ θ.toOrderHom = x := by
   have hx' : finPointedOp.descend T (x (Fin.last _)) ∘ θ.toOrderHom = x := funext fun j ↦
-    (act_congr T _ (θ.toOrderHom.monotone (Fin.le_last j)) rfl h₁.symm _).trans
+    (finPointedOp.act_congr T _ (θ.toOrderHom.monotone (Fin.le_last j)) rfl h₁.symm _).trans
       (hx (Fin.le_last j)).1
   refine ⟨_, ⟨finPointedOp.isSection_descend T fun h ↦ ?_, hx'⟩, ?_⟩
   · refine (hx (le_refl 0)).2 (.trans ?_ h)
