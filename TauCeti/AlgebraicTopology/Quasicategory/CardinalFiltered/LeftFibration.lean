@@ -39,7 +39,8 @@ assembled cell by cell.
   fibrations lift edges with prescribed source, and two lifts of an edge are connected.
 * `SSet.LeftFibration.exists_forall_exists_app_eq`, `SSet.LeftFibration.exists_compatible_sequence`:
   existence of vertices in the limits.
-* `SSet.IsCardinalFiltered.of_leftFibration_family`, `SSet.IsCardinalFiltered.of_leftFibration_tower`.
+* `SSet.IsCardinalFiltered.of_leftFibration_family`,
+  `SSet.IsCardinalFiltered.of_leftFibration_tower`.
 
 ## References
 
@@ -77,12 +78,23 @@ lemma _root_.SSet.coslice.π_app_map_app {A B : SSet.{u}} {p : A ⟶ X} {q : B �
 
 /-- A left fibration lifts edges with prescribed source. -/
 lemma exists_edge_lift (p : X ⟶ Y) [LeftFibration p] {x : X _⦋0⦌} {y : Y _⦋0⦌}
-    (e : Y.Edge (p.app _ x) y) : ∃ x', p.app _ x' = y ∧ Nonempty (X.Edge x x') := by
-  obtain ⟨c, hc⟩ := coslice.exists_π_app_eq e
-  obtain ⟨c', hc'⟩ := exists_app_eq_of_rlp
-    (coslice.rlp_map_of_leftFibration p (const x) (y := const (p.app _ x)) (by simp)) c
-  exact ⟨(coslice.π _).app _ c', by rw [← hc, ← hc', coslice.π_app_map_app],
-    ⟨(coslice.edge c' (stdSimplex.obj₀Equiv.symm 0)).ofEq (by simp) rfl⟩⟩
+    (e : Y.Edge (p.app _ x) y) :
+    ∃ x', p.app _ x' = y ∧ ∃ e' : X.Edge x x', p.app _ e'.edge = e.edge := by
+  have hδ : leftAnodyneExtensions (stdSimplex.{u}.δ (1 : Fin 2)) := by
+    rw [CosimplicialObject.δ, SimplexCategory.δ_one_eq_const]
+    exact leftAnodyneExtensions_zero.{u} 0
+  have := hδ.hasLiftingProperty p
+  have sq : CommSq (yonedaEquiv.symm x) (stdSimplex.{u}.δ (1 : Fin 2)) p
+      (yonedaEquiv.symm e.edge) :=
+    ⟨by rw [yonedaEquiv_symm_comp, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq]⟩
+  obtain ⟨g, hg⟩ := yonedaEquiv.symm.surjective sq.lift
+  have h₁ : X.δ 1 g = x := yonedaEquiv.symm.injective (by
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, hg, sq.fac_left])
+  have h₂ : p.app _ g = e.edge := yonedaEquiv.symm.injective (by
+    rw [← yonedaEquiv_symm_comp, hg, sq.fac_right])
+  refine ⟨X.δ 0 g, ?_, .mk g h₁ rfl, h₂⟩
+  rw [← e.tgt_eq, ← h₂]
+  exact NatTrans.naturality_apply p _ g
 
 /-- Two lifts of an edge along a left fibration, with the same source, are connected by an edge.
 Here edges out of a vertex `x` are vertices of the coslice under `x`. -/
@@ -223,7 +235,7 @@ private lemma LeftFibration.exists_chain_lift {X Y : SSet.{u}} (p : X ⟶ Y) [Le
   | tail _ h ih =>
     obtain ⟨x', rfl, hx'⟩ := ih
     obtain ⟨x'', hx'', h'⟩ := exists_edge_lift p h.some
-    exact ⟨x'', hx'', hx'.tail h'⟩
+    exact ⟨x'', hx'', hx'.tail ⟨h'.choose⟩⟩
 
 variable [Fact κ.IsRegular] [K.IsCardinalFiltered κ] {W : ℕ → SSet.{u}} (v : W 0 ⟶ K)
   [LeftFibration v] (p : ∀ n, W (n + 1) ⟶ W n) [∀ n, LeftFibration (p n)]
@@ -274,7 +286,8 @@ lemma LeftFibration.exists_compatible_sequence [∀ n, (W n).IsCardinalFiltered 
     obtain ⟨c⟩ := isCardinalFiltered_iff_forall_nonempty_coslice.1 ‹K.IsCardinalFiltered κ›
       (infiniteSpine.hasCardinalLT_N hκ) (σ ≫ v)
     have h : (monomorphisms SSet.{u}).rlp
-        (coslice.map (𝟙 _) v (Category.id_comp _) : coslice σ ⟶ coslice (σ ≫ v)) := fun _ _ i hi ↦ by
+        (coslice.map (𝟙 _) v (Category.id_comp _) : coslice σ ⟶ coslice (σ ≫ v)) :=
+        fun _ _ i hi ↦ by
       have : Mono i := hi
       have := (join.leftAnodyneExtensions_map_id i (leftAnodyneExtensions_le_anodyneExtensions _
         infiniteSpine.leftAnodyneExtensions_inl_edge_zero)).hasLiftingProperty v

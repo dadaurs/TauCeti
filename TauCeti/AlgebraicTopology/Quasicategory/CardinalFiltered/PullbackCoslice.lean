@@ -252,7 +252,8 @@ private lemma isCardinalFiltered_skeleton (hμ : μ ≤ κ) (n : ℕ) : ∀ {Y :
         (fun _ ↦ hasCardinalLT_of_finite (∂Δ[n] : SSet.{u}).N κ hκ)
         (fun c ↦ Sigma.ι (fun _ : Cell i n ↦ (∂Δ[n] : SSet.{u})) c) fun m a ↦
           Cofan.inj_jointly_surjective_of_isColimit
-            (isColimitCofanMkObjOfIsColimit ((evaluation _ _).obj _) _ _ (coproductIsCoproduct _)) a)
+            (isColimitCofanMkObjOfIsColimit ((evaluation _ _).obj _) _ _
+              (coproductIsCoproduct _)) a)
         (l i n ≫ b i n ≫ e) fun y ↦ hd _
       rw [skeletonOfMono_bot_eq_skeleton, skeleton_eq_top_of_hasDimensionLT] at h
       exact .of_isIso (d' := (⊤ : (sigmaBoundary i n).Subcomplex).ι ≫ l i n ≫ b i n ≫ e)
@@ -334,8 +335,8 @@ theorem LeftFibration.isCardinalFiltered_of_aleph0 {V : SSet.{u}} [Quasicategory
   refine isCardinalFiltered_iff_forall_nonempty_coslice.2 fun T hT t ↦ ?_
   have := isCardinalFiltered_pullback_coslice (Fact.out : κ.IsRegular).aleph0_le v (𝟙 V) hT t
     fun y ↦ by
-      have := IsCardinalFiltered.coslice (κ := Cardinal.aleph0.{w}) (hasCardinalLT_of_finite _ _ le_rfl)
-        (const (t.app _ y) : Δ[0] ⟶ V)
+      have := IsCardinalFiltered.coslice (κ := Cardinal.aleph0.{w})
+        (hasCardinalLT_of_finite _ _ le_rfl) (const (t.app _ y) : Δ[0] ⟶ V)
       have := (comma.isPullback (𝟙 V) (t.app _ y)).isIso_snd_of_isIso
       exact .of_iso (asIso (comma.toCoslice (𝟙 V) (t.app _ y))).symm
   obtain ⟨c⟩ := IsCardinalFiltered.nonempty (K := pullback (𝟙 V) (coslice.π t))

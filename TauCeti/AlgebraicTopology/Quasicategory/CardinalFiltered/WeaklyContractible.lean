@@ -13,7 +13,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.KanComplex
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Join
 import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
 import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.WeaklyContractible
-import TauCeti.AlgebraicTopology.SimplicialSet.Join.Associator
+import TauCeti.AlgebraicTopology.SimplicialSet.Join.ConeCollapse
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Cylinder
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.FiniteExtension
 
@@ -139,26 +139,19 @@ theorem LeftFibration.isCardinalFiltered_aleph0
       exact ⟨sq'.lift ≫ (fiber v k).ι, by rw [sq'.fac_left_assoc, fiber.lift_ι], by simp⟩
     -- The transport extends to cocones, since its image in `K` does: this image is the
     -- restriction of a cocone on `S ⋆ Δ[0]` with the same cone point.
-    let r : join (join S Δ[0]) Δ[0] ⟶ join S Δ[0] := (join.associator _ _ _).hom ≫
-      join.map (𝟙 _) (stdSimplex.isTerminalObj₀.from _)
-    have hr : join.inl _ _ ≫ r = 𝟙 _ := by
-      rw [join.inl_associator_hom_assoc, ← join.map_comp, Category.comp_id,
-        stdSimplex.isTerminalObj₀.hom_ext (join.inl _ _ ≫ _) (𝟙 _), join.map_id]
-    have hr' : join.map (join.inr S Δ[0]) (𝟙 _) ≫ r =
-        stdSimplex.isTerminalObj₀.from _ ≫ join.inr _ _ := by
-      rw [← join.inr_associator_inv_assoc, Iso.inv_hom_id_assoc, join.inr_map]
     obtain ⟨a, ha'⟩ := exists_extension_map_ι₁_id v (b ≫ g) (t' ▷ Δ[1] ≫ sq.lift)
       (by rw [reassoc_of% hb, hg, ι₁_comp_assoc])
-      (join.map (t' ▷ Δ[1] ≫ join.cylinderToCocone S) (𝟙 _) ≫ r ≫ c) (by
+      (join.map (t' ▷ Δ[1] ≫ join.cylinderToCocone S) (𝟙 _) ≫ join.coneCollapse S ≫ c) (by
         have h : ι₁ ≫ t' ▷ Δ[1] ≫ join.cylinderToCocone S =
             stdSimplex.isTerminalObj₀.from T ≫ join.inr S Δ[0] := by
           rw [ι₁_comp_assoc, join.ι₁_cylinderToCocone, ← Category.assoc]
           congr 1
         rw [← join.map_comp_assoc, h, Category.assoc b, hgv, comp_const, join.map_comp_assoc,
-          reassoc_of% hr',
+          join.map_inr_id_coneCollapse_assoc,
           ← yonedaEquiv.symm_apply_apply (join.inr S Δ[0] ≫ c), yonedaEquiv_symm_zero, comp_const,
           comp_const]) (by
-        rw [join.inl_map_assoc, reassoc_of% hr, Category.assoc, Category.assoc, sq.fac_right])
+        rw [join.inl_map_assoc, join.inl_coneCollapse_assoc, Category.assoc, Category.assoc,
+          sq.fac_right])
     refine ⟨join.map ι₀ (𝟙 _) ≫ a, ?_⟩
     rw [join.inl_map_assoc, ha', ι₀_comp_assoc, sq.fac_left]
 

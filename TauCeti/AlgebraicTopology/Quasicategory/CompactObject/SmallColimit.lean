@@ -8,10 +8,9 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.CompactObject
 import TauCeti.AlgebraicTopology.Quasicategory.CardinalFiltered.PullbackCoslice
 import TauCeti.AlgebraicTopology.Quasicategory.CardinalFiltered.WeaklyContractible
-import TauCeti.AlgebraicTopology.Quasicategory.Limit.Edge
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Slice
 import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.CommaComparison
-import TauCeti.AlgebraicTopology.Quasicategory.Slice
+import TauCeti.AlgebraicTopology.Quasicategory.Slice.IdVertex
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Join
 import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.WeaklyContractible
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFibration
@@ -54,30 +53,17 @@ namespace SSet
 
 variable {C K Y : SSet.{u}} {κ : Cardinal.{w}}
 
-/-- The slice of a quasicategory over `x` has a terminal vertex over `x`, given by the identity
-of `x`. -/
-private lemma exists_isTerminalVertex_π_app_eq [Quasicategory C] (x : C _⦋0⦌) :
-    ∃ t : (slice (const x : Δ[0] ⟶ C)) _⦋0⦌, IsTerminalVertex t ∧ (slice.π _).app _ t = x := by
-  let t : (slice (const x : Δ[0] ⟶ C)) _⦋0⦌ := slice.objEquiv.symm ⟨const x, comp_const ..⟩
-  have ht : (slice.objEquiv t).val = const x := by rw [Equiv.apply_symm_apply]
-  refine ⟨t, ?_, ?_⟩
-  · rw [← slice.isLimit_iff, slice.isLimit_iff_isEquivalence_edge _ (stdSimplex.obj₀Equiv.symm 0)]
-    refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 (Edge.isEquivalence_id x)
-    rw [slice.edge_edge, ht, comp_const, comp_const, Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
-  · rw [slice.π_app, ht, comp_const, yonedaEquiv_const]
-
 /-- A cocone in a quasicategory `C` with vertex `c` lifts to a cocone in `C_{/c}` whose vertex is
 terminal. -/
 private lemma exists_lift_slice [Quasicategory C] (q : join K Δ[0] ⟶ C) {c : C _⦋0⦌}
     (hc : join.inr _ _ ≫ q = const c) :
     ∃ (q' : join K Δ[0] ⟶ slice (const c : Δ[0] ⟶ C)) (t : (slice (const c : Δ[0] ⟶ C)) _⦋0⦌),
       q' ≫ slice.π _ = q ∧ IsTerminalVertex t ∧ join.inr _ _ ≫ q' = const t := by
-  obtain ⟨t, ht, ht'⟩ := exists_isTerminalVertex_π_app_eq c
   have := (join.rightAnodyneExtensions_inr K).hasLiftingProperty
     (slice.π (const c : Δ[0] ⟶ C))
-  have sq : CommSq (const t) (join.inr K Δ[0]) (slice.π (const c : Δ[0] ⟶ C)) q :=
-    ⟨by rw [hc, const_comp, ht']⟩
-  exact ⟨sq.lift, t, sq.fac_right, ht, sq.fac_left⟩
+  have sq : CommSq (const (slice.idVertex c)) (join.inr K Δ[0]) (slice.π (const c : Δ[0] ⟶ C)) q :=
+    ⟨by rw [hc, const_comp, slice.π_app_idVertex]⟩
+  exact ⟨sq.lift, _, sq.fac_right, slice.isTerminalVertex_idVertex c, sq.fac_left⟩
 
 /-- A vertex `x` of a quasicategory with `κ`-filtered colimits is `κ`-compact if and only if, for
 every cocone `q : K ⋆ Δ[0] ⟶ C_{/c}` over a `κ`-filtered diagram with terminal vertex whose image in
@@ -88,7 +74,8 @@ theorem isCardinalCompact_iff_isWeaklyContractible_comma [Quasicategory C]
     IsCardinalCompact x κ ↔
       ∀ ⦃K : SSet.{u}⦄ [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ] ⦃p : K ⟶ C⦄
         ⦃a : (coslice p) _⦋0⦌⦄ (_ : coslice.IsColimit p a) ⦃c : C _⦋0⦌⦄
-        ⦃q : join K Δ[0] ⟶ slice (const c : Δ[0] ⟶ C)⦄ (_ : q ≫ slice.π _ = (coslice.objEquiv a).val)
+        ⦃q : join K Δ[0] ⟶ slice (const c : Δ[0] ⟶ C)⦄
+        (_ : q ≫ slice.π _ = (coslice.objEquiv a).val)
         ⦃t : (slice (const c : Δ[0] ⟶ C)) _⦋0⦌⦄ (_ : IsTerminalVertex t)
         (_ : join.inr _ _ ≫ q = const t) (x' : (slice (const c : Δ[0] ⟶ C)) _⦋0⦌),
           (slice.π _).app _ x' = x → IsWeaklyContractible (comma (join.inl _ _ ≫ q) x') := by

@@ -14,8 +14,8 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.Join.StdSimplex
 For a simplicial set `Z`, the map `SSet.join.cylinderToCone Z : Z ⊗ Δ[1] ⟶ Δ[0] ⋆ Z` lies over
 `Δ[1]`, collapses the start `Z ⊗ {0}` of the cylinder to the cone point and is the inclusion of `Z`
 on the end `Z ⊗ {1}`. Dually `SSet.join.cylinderToCocone Z : Z ⊗ Δ[1] ⟶ Z ⋆ Δ[0]` collapses the
-end of the cylinder to the cone point. The former turns a cone `Δ[0] ⋆ Z ⟶ X` with cone point `x` into a homotopy from the
-constant map at `x` to its restriction to `Z`.
+end of the cylinder to the cone point. The former turns a cone `Δ[0] ⋆ Z ⟶ X` with cone point `x`
+into a homotopy from the constant map at `x` to its restriction to `Z`.
 
 The cylinder on `X ⋆ Y` is the pushout of `(X ⊗ Δ[1]) ⋆ Y` and `X ⋆ (Y ⊗ Δ[1])`. Their common
 copy of `X ⋆ Y` maps to the cylinder by the graph of the join projection

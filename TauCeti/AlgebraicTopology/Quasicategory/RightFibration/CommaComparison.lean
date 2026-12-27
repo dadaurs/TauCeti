@@ -128,10 +128,13 @@ theorem isWeakHomotopyEquivalence_map_inl_iff {t : D _⦋0⦌} (ht : D.IsTermina
   subst hi' hi
   -- The map induced by `q` is a weak homotopy equivalence since both cone points are right anodyne.
   have hq' : IsWeakHomotopyEquivalence (map (b := x) q rfl : comma (q ≫ p) x ⟶ comma p x) := by
-    have h₁ := anodyneExtensions.isWeakHomotopyEquivalence (rightAnodyneExtensions_le_anodyneExtensions _
-      (rightAnodyneExtensions_map x       (join.rightAnodyneExtensions_inr K) (i := q ≫ p) rfl))
-    have h₂ := anodyneExtensions.isWeakHomotopyEquivalence (rightAnodyneExtensions_le_anodyneExtensions _
-      (rightAnodyneExtensions_map x       (hq ▸ ht.rightAnodyneExtensions_const) (i := p) (a := join.inr K Δ[0] ≫ q)
+    have h₁ := anodyneExtensions.isWeakHomotopyEquivalence
+      (rightAnodyneExtensions_le_anodyneExtensions _
+      (rightAnodyneExtensions_map x (join.rightAnodyneExtensions_inr K) (i := q ≫ p) rfl))
+    have h₂ := anodyneExtensions.isWeakHomotopyEquivalence
+      (rightAnodyneExtensions_le_anodyneExtensions _
+      (rightAnodyneExtensions_map x (hq ▸ ht.rightAnodyneExtensions_const) (i := p)
+        (a := join.inr K Δ[0] ≫ q)
       (Category.assoc _ _ _)))
     rw [← map_comp q rfl (join.inr K Δ[0]) rfl] at h₂
     exact .of_precomp (map (b := x) (join.inr K Δ[0]) rfl) _

@@ -109,9 +109,11 @@ private lemma of_isPushout (hK : FiniteSquaresFactor i) [X.Finite] {g : X ⟶ K}
   have hrs : r ≫ l = m := by
     apply pushout.hom_ext <;> simp [r, l, m, reassoc_of% hpq]
   have he : e ≫ a' = t₀ ≫ pushout.inl g₀ j := by
-    rw [← cancel_mono m, Category.assoc, ha', Category.assoc, pushout.inl_desc, reassoc_of% ht₀, hea]
+    rw [← cancel_mono m, Category.assoc, ha', Category.assoc, pushout.inl_desc,
+      reassoc_of% ht₀, hea]
   refine ⟨S, pushout (g₀ ≫ p) j, hS, s, j' ≫ pushout.inl _ _, l, t', a' ≫ r,
-    anodyneExtensions.{u}.comp_mem _ _ hj' (anodyneExtensions.{u}.pushout_inl (g₀ ≫ p) j hj), ?_, ht',
+    anodyneExtensions.{u}.comp_mem _ _ hj' (anodyneExtensions.{u}.pushout_inl (g₀ ≫ p) j hj),
+    ?_, ht',
     by rw [Category.assoc, hrs, ha'], ?_⟩
   · rw [Category.assoc, pushout.inl_desc, reassoc_of% hq]
   · rw [reassoc_of% he, pushout.inl_desc, reassoc_of% hp]
