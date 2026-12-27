@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.RingTheory.Prismatic.DividedRootNygaard
+public import TauCeti.RingTheory.Polynomial.GaussianBinomial.Basic
 import Mathlib.Algebra.GroupWithZero.Units.Lemmas
 
 /-!
@@ -65,18 +66,44 @@ private theorem combine_carries (q : A) (p m n : ℕ) :
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   rw [← pow_add, ← pow_add, Nat.sub_sub, Nat.add_sub_of_le Nat.div_add_div_le_add_div]
 
+open Polynomial in
+/-- Clearing the residual weights expresses the Gaussian binomial by the
+base-p carries. Cancellation takes place only over the universal polynomial ring. -/
+theorem weight_mul_gaussianBinomial (q : A) (p : ℕ) [Fact p.Prime] (m n : ℕ) :
+    qDigitWeight q p m (m + n) * qDigitWeight q p n (m + n) * gaussianBinomial q (m + n) m =
+      qCarryProduct q p m n * qDigitWeight q p (m + n) (m + n) := by
+  suffices hX : qDigitWeight (X : ℤ[X]) p m (m + n) * qDigitWeight X p n (m + n) *
+      gaussianBinomial X (m + n) m = qCarryProduct X p m n * qDigitWeight X p (m + n) (m + n) by
+    simpa only [map_mul, map_gaussianBinomial, map_qDigitWeight, qCarryProduct, map_prod,
+      map_pow, map_qInteger, aeval_X] using congrArg (aeval q) hX
+  have hs : m + n < p ^ (m + n) := Nat.lt_pow_self (Fact.out : p.Prime).one_lt
+  have hm := (Nat.le_add_right m n).trans_lt hs
+  have hn := (Nat.le_add_left n m).trans_lt hs
+  have he := gaussianBinomial_add_mul_qFactorial_mul_qFactorial (X : ℤ[X]) m n
+  have hz := mul_ne_zero (qFactorial_X_ne_zero (R := ℤ) m) (qFactorial_X_ne_zero n)
+  rw [mul_assoc, mul_comm] at he
+  rw [qFactorial_eq_prod_mul_qDigitWeight X p hm,
+    qFactorial_eq_prod_mul_qDigitWeight X p hn, mul_mul_mul_comm] at he hz
+  rw [mul_assoc, qFactorial_eq_prod_mul_qDigitWeight X p hs,
+    ← combine_carries X p m n, mul_assoc _ (qCarryProduct X p m n)] at he
+  exact mul_left_cancel₀ (left_ne_zero_of_mul hz) he
+
+include h hd in
+/-- The carry coefficient is the Gaussian binomial, even when the q-factorials
+are zero divisors. -/
+theorem qCarryCoeff_eq_gaussianBinomial (m n : ℕ) :
+    qCarryCoeff q p m n = gaussianBinomial q (m + n) m := by
+  have hu := (isUnit_qDigitWeight h hd m (m + n)).mul (isUnit_qDigitWeight h hd n (m + n))
+  exact hu.isRegular.left ((weight_mul_qCarryCoeff h hd m n).trans
+    (weight_mul_gaussianBinomial q p m n).symm)
+
 include h hd in
 /-- The coefficient satisfies the factorial identity defining the q-binomial
 coefficient. The product formula for divided powers below needs no cancellation. -/
 theorem qFactorial_mul_qCarryCoeff (m n : ℕ) :
     qFactorial q m * qFactorial q n * qCarryCoeff q p m n = qFactorial q (m + n) := by
-  have hs : m + n < p ^ (m + n) := Nat.lt_pow_self hp.out.one_lt
-  have hm := (Nat.le_add_right m n).trans_lt hs
-  have hn := (Nat.le_add_left n m).trans_lt hs
-  rw [qFactorial_eq_prod_mul_qDigitWeight q p hm,
-    qFactorial_eq_prod_mul_qDigitWeight q p hn,
-    qFactorial_eq_prod_mul_qDigitWeight q p hs, mul_mul_mul_comm, mul_assoc]
-  rw [weight_mul_qCarryCoeff h hd, ← mul_assoc, combine_carries]
+  rw [qCarryCoeff_eq_gaussianBinomial h hd, mul_comm, ← mul_assoc,
+    gaussianBinomial_add_mul_qFactorial_mul_qFactorial]
 
 end QCrys
 
