@@ -35,6 +35,15 @@ local notation "e[" i "]" => ofAdd (Pi.single i (1 : ℤ_[p]))
 def padicDecalageAlt (i j : ι) : (A).homology 2 →ₗ[R] X.V :=
   decalageAlt hX ha (Commute.all e[i] e[j]) (ht _) (ht _)
 
+omit [Finite ι] in
+theorem padicDecalageAlt_π (i j : ι) (x : (A).cycles 2) :
+    padicDecalageAlt hX ht ha i j ((A).homologyπ 2 x) =
+      decalageCoord (regular_continuousCochains_extend hX ha) 2
+        ((A).iCycles 2 x) ![e[i], e[j]] -
+      decalageCoord (regular_continuousCochains_extend hX ha) 2
+        ((A).iCycles 2 x) ![e[j], e[i]] :=
+  by rw [padicDecalageAlt, decalageAlt_π]
+
 variable [IsAdicComplete (Ideal.span {(p : R)}) R] [T2Space X.V]
   (hR : t = (Ideal.span {(p : R)}).adicTopology)
 
