@@ -86,11 +86,13 @@ noncomputable def rexι : sHom (rexMk X hX) (rexMk Y hY) ⟶ (ihom X.obj).obj Y.
   (toSSet (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ)).map (rexMk X hX) (rexMk Y hY)
 
 instance : Mono (rexι hX hY) := inferInstanceAs (Mono
-  ((toSSet (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ)).map (rexMk X hX) (rexMk Y hY)))
+  ((toSSet (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ)).map (rexMk X hX)
+    (rexMk Y hY)))
 
 lemma preservesCardinalSmallColimits_rexι (x : (sHom (rexMk X hX) (rexMk Y hY)) _⦋0⦌) :
     PreservesCardinalSmallColimits (ihomObj₀Equiv _ _ ((rexι hX hY).app _ x)) κ := by
-  have h := property_toSSet_map_app (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY x
+  have h := property_toSSet_map_app (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY
+    x
   obtain ⟨F, hF⟩ := (homEquiv' X Y).surjective ((rexι hX hY).app _ x)
   have h' : preservesCardinalSmallColimits κ F := by
     rw [← (homEquiv' X Y).symm_apply_apply F, hF]
@@ -108,7 +110,8 @@ lemma exists_comp_rexι_eq {T : SSet.{u}} (f : T ⟶ (ihom X.obj).obj Y.obj)
     (hf : ∀ x : T _⦋0⦌, PreservesCardinalSmallColimits (ihomObj₀Equiv _ _ (f.app _ x)) κ)
     (hf' : ∀ x : T _⦋1⦌, (Edge.mk' (f.app _ x)).IsEquivalence) :
     ∃ g : T ⟶ sHom (rexMk X hX) (rexMk Y hY), g ≫ rexι hX hY = f := by
-  refine exists_comp_toSSet_map_eq (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY f (fun x ↦ ?_) hf'
+  refine exists_comp_toSSet_map_eq (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY
+    f (fun x ↦ ?_) hf'
   obtain ⟨F, hF⟩ := (homEquiv' X Y).surjective (f.app _ x)
   have h := hf x
   rw [← hF, homEquiv'_eq, Equiv.apply_symm_apply] at h
@@ -119,7 +122,8 @@ lemma exists_comp_rexι_eq {T : SSet.{u}} (f : T ⟶ (ihom X.obj).obj Y.obj)
 lemma eHomWhiskerRight_rexHom_rexι (F : X ⟶ Y) (hF : PreservesCardinalSmallColimits F.hom κ) :
     eHomWhiskerRight SSet (rexHom hX hY F hF) (rexMk Z hZ) ≫ rexι hX hZ =
       rexι hY hZ ≫ (pre F.hom).app Z.obj :=
-  eHomWhiskerRight_homMk_toSSet_map (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY F hF (rexMk Z hZ)
+  eHomWhiskerRight_homMk_toSSet_map (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY
+    F hF (rexMk Z hZ)
 
 end MappingSpaces
 
@@ -130,7 +134,8 @@ that are jointly surjective on vertices. There are an object `B` of `RexCardinal
 families of functors `A ⟶ Y` whose restrictions along the maps `a j` lie in the mapping spaces of
 `RexCardinal κ` extend along `k`, relative to a given extension over a simplicial subset of the
 parameters. -/
-private theorem exists_rexPresentation_aux (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J → QCat.{max w u})
+private theorem exists_rexPresentation_aux (hκ : Cardinal.aleph0 < κ) {J : Type*}
+    (X : J → QCat.{max w u})
     (hX : ∀ j, IsRexObject κ (X j)) (A : SSet.{w})
     (a : ∀ j, (X j).obj ⟶ uliftFunctor.{u, w}.obj A)
     (ha : ∀ x : (uliftFunctor.{u, w}.obj A) _⦋0⦌, ∃ j y, (a j).app _ y = x) :

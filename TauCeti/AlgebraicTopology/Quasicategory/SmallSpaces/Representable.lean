@@ -21,8 +21,8 @@ which is classified by evaluation at `a`
 (`SSet.smallSpaces.isInitialVertex_of_isInitialVertex`). In other words, maps from `φ` to `F` are
 the points of `F a`, which is the Yoneda lemma.
 
-For the proof, let `L` be this left fibration over `Fun(X, smallSpaces)`. A point of `F a` extends to
-a map over `X` from `R` to the left fibration classified by `F`, since the inclusion of `r` in `R`
+For the proof, let `L` be this left fibration over `Fun(X, smallSpaces)`. A point of `F a` extends
+to a map over `X` from `R` to the left fibration classified by `F`, since the inclusion of `r` in `R`
 is left anodyne. Carried out over `L`, this exhibits `L` as a retract of the left fibration
 `homTotal φ` of natural transformations out of `φ`, whose initial vertex is the identity.
 

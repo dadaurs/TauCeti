@@ -24,7 +24,8 @@ the edges of `T` go to equivalences.
 
 public section
 
-open CategoryTheory MonoidalCategory SimplicialCategory SimplicialNerve MonoidalClosed Simplicial SSet.QCat
+open CategoryTheory MonoidalCategory SimplicialCategory SimplicialNerve MonoidalClosed Simplicial
+  SSet.QCat
 
 universe u
 
