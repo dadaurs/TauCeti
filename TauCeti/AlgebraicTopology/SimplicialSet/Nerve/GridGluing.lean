@@ -284,20 +284,20 @@ theorem cartesianNerveToMonicGridNerve_isEquivalence_hoFunctor [HasPullbacks C]
     (Q : SSet.{max u v}) [Q.Quasicategory] :
     (hoFunctor.map ((MonoidalClosed.pre
       (cartesianNerveToMonicGridNerve C E₁ E₂)).app Q)).toFunctor.IsEquivalence := by
-  refine isEquivalence_hoFunctor_map_pre_of_exists_extension _ (fun T _ v ↦ ?_) Q
-  have := (monicGridInterpolation (C := C) h₁ h₂).exists_extension
+  exact (monicGridInterpolation (C := C) h₁ h₂).isEquivalence_hoFunctor_map_pre
     (monicGridInterpolation_hasExtensions h₁ h₂)
     (fun _ ↦ commutingGridNerve.isWeaklyContractible_kart_obj E₁ E₂ _)
     (𝟙 (cartesianNerve C E₁ E₂)) (commutingGridNerve.kartSection E₁ E₂)
     (fun y ↦ projectedGrid y.val.property) (fun _ _ g ↦ projectedGrid_naturality g)
-    (fun y w hw ↦ isEquivalence_projectedGrid _ w hw) (fun y ↦ by
+    (fun y w hw ↦ isEquivalence_projectedGrid _ w hw)
+    (fun y ↦ by
       refine NatTrans.ext (funext fun _ ↦ ?_)
       apply ConcreteCategory.hom_ext
       intro a
       exact Subtype.ext (familyGrid_canonical ((isExact_gridProjection_iff _).mpr
         fun _ _ _ _ hi hj ↦ y.val.property.isPullback hi hj) a.1.val.down))
-    (fun y ↦ (diagonal_projectedGrid y).trans (Category.comp_id _).symm) T v
-  simpa only [Category.id_comp] using this
+    (fun y ↦ (diagonal_projectedGrid y).trans (Category.comp_id _).symm)
+    (fun T _ ↦ isEquivalence_hoFunctor_map_pre_of_isIso _ T) Q
 
 /-- Restriction from commuting grids to cartesian grids induces equivalences of homotopy
 categories of diagrams. -/
@@ -308,28 +308,22 @@ theorem cartesianNerveToCommutingGridNerve_isEquivalence_hoFunctor [HasPullbacks
   rw [← cartesianNerveToMonicGridNerve_comp_monicGridNerveToCommutingGridNerve]
   refine (isEquivalence_hoFunctor_map_pre_comp_iff _ _ Q
     (cartesianNerveToMonicGridNerve_isEquivalence_hoFunctor h₁ h₂ Q)).mpr ?_
-  refine isEquivalence_hoFunctor_map_pre_of_exists_extension _ (fun T _ v ↦ ?_) Q
-  obtain ⟨l, ⟨i⟩, hl⟩ := (commutingGridInterpolation (C := C) h₁ h₂).exists_extension
+  exact (commutingGridInterpolation (C := C) h₁ h₂).isEquivalence_hoFunctor_map_pre
     (commutingGridInterpolation_hasExtensions h₁ h₂)
     (commutingGridNerve.isWeaklyContractible_kart_obj E₁ E₂)
     (cartesianNerveToMonicGridNerve C E₁ E₂) (commutingGridNerve.kartSection E₁ E₂)
     (fun y ↦ projectedGrid y.val.property ≫ cartesianNerveToMonicGridNerve C E₁ E₂)
     (fun _ _ g ↦ (Category.assoc _ _ _).symm.trans (projectedGrid_naturality g =≫ _))
     (fun y w hw ↦ (isEquivalence_projectedGrid.{u, v} y.val.property w hw).mk'_app
-      (cartesianNerveToMonicGridNerve C E₁ E₂)) (fun y ↦ by
+      (cartesianNerveToMonicGridNerve C E₁ E₂))
+    (fun y ↦ by
       refine NatTrans.ext (funext fun _ ↦ ?_)
       apply ConcreteCategory.hom_ext
       intro a
       exact Subtype.ext (familyGrid_canonical ((isExact_gridProjection_iff _).mpr
         fun _ _ _ _ hi hj ↦ y.val.property.isPullback hi hj) a.1.val.down))
-    (fun y ↦ (Category.assoc _ _ _).symm.trans (diagonal_projectedGrid y =≫ _)) T v
-  refine ⟨l, ?_, hl⟩
-  -- equivalences of diagrams on the monic grids are detected on the cartesian grids
-  have := cartesianNerveToMonicGridNerve_isEquivalence_hoFunctor (C := C) h₁ h₂ T
-  refine ⟨(hoFunctor.map ((MonoidalClosed.pre
-    (cartesianNerveToMonicGridNerve C E₁ E₂)).app T)).toFunctor.preimageIso ?_⟩
-  exact eqToIso (congrArg HomotopyCategory.mk (pre_app_app_ihomObj₀Equiv_symm _ _)) ≪≫ i ≪≫
-    (eqToIso (congrArg HomotopyCategory.mk (pre_app_app_ihomObj₀Equiv_symm _ _))).symm
+    (fun y ↦ (Category.assoc _ _ _).symm.trans (diagonal_projectedGrid y =≫ _))
+    (cartesianNerveToMonicGridNerve_isEquivalence_hoFunctor h₁ h₂) Q
 
 end
 

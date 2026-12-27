@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialSet.DiagramCore.Postcomp
 public import TauCeti.AlgebraicTopology.SimplicialSet.MarkedDiagrams.Family
 import TauCeti.AlgebraicTopology.SimplicialSet.DiagramCore.Uniqueness
+import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Precomposition
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFibration
 
 /-!
@@ -29,6 +30,8 @@ contractible, and restriction to the diagonal maps it to the space of diagrams o
 
 * `SSet.Interpolation f`: the interpolating data.
 * `SSet.Interpolation.exists_extension`: extension of diagrams along `f`.
+* `SSet.Interpolation.isEquivalence_hoFunctor_map_pre`: restriction along `f` induces an
+  equivalence of homotopy categories of diagrams.
 
 ## References
 
@@ -298,6 +301,30 @@ theorem exists_extension (hF : F.HasExtensions) (hM : ∀ x, IsWeaklyContractibl
     rw [diagramCore.sectionsEquiv_mapTarget] at i₁
     rw [Equiv.apply_symm_apply] at i₂
     exact ⟨i₁.some ≪≫ i₂.some.symm⟩
+
+/-- **Gluing by interpolation.** In the situation of `exists_extension`, if restriction along
+`j` induces equivalences of homotopy categories of diagrams, so does restriction along `f`. -/
+theorem isEquivalence_hoFunctor_map_pre (hF : F.HasExtensions) (hM : ∀ x, IsWeaklyContractible (F.M.obj x))
+    {A₀ : SSet.{u}} (j : A₀ ⟶ A)
+    (m : (Functor.const A₀.Elements).obj Δ[0] ⟶ (j ≫ f).mapElements ⋙ F.M)
+    (p : ∀ y : A₀.Elements, F.S.obj (op ((j ≫ f).mapElements.obj y)) ⟶ A)
+    (p_naturality : ∀ ⦃y z : A₀.Elements⦄ (g : y ⟶ z),
+      F.S.map ((j ≫ f).mapElements.map g).op ≫ p y = p z)
+    (p_mem : ∀ y, ∀ w ∈ F.W ((j ≫ f).mapElements.obj y),
+      (Edge.mk' ((p y).app _ w)).IsEquivalence)
+    (ι_p : ∀ y, F.X.obj _ ◁ m.app y ≫ F.φ ((j ≫ f).mapElements.obj y) =
+      fst _ _ ≫ F.ι.app _ ≫ p y)
+    (d_p : ∀ y, F.d _ ≫ p y = yonedaEquiv.symm y.val ≫ j)
+    (hj : ∀ (Q : SSet.{u}) [Q.Quasicategory],
+      (hoFunctor.map ((MonoidalClosed.pre j).app Q)).toFunctor.IsEquivalence)
+    (Q : SSet.{u}) [Q.Quasicategory] :
+    (hoFunctor.map ((MonoidalClosed.pre f).app Q)).toFunctor.IsEquivalence := by
+  refine isEquivalence_hoFunctor_map_pre_of_exists_extension f (fun T _ v ↦ ?_) Q
+  obtain ⟨l, ⟨i⟩, hl⟩ := F.exists_extension hF hM j m p p_naturality p_mem ι_p d_p T v
+  have := hj T
+  refine ⟨l, ⟨(hoFunctor.map ((MonoidalClosed.pre j).app T)).toFunctor.preimageIso ?_⟩, hl⟩
+  exact eqToIso (congrArg HomotopyCategory.mk (pre_app_app_ihomObj₀Equiv_symm _ _)) ≪≫ i ≪≫
+    (eqToIso (congrArg HomotopyCategory.mk (pre_app_app_ihomObj₀Equiv_symm _ _))).symm
 
 end Interpolation
 

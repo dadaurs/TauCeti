@@ -48,8 +48,6 @@ def UpperMem {n : ℕ} (F : Index n ⥤ C) : Prop :=
   ∀ ⦃pq⦄ (x : (compactificationBisimplex.{0}.obj ⦋n⦌).obj pq),
     G.Mem (rectangle x ⋙ F)
 
-variable (C)
-
 /-- The simplicial set of upper triangular diagrams. -/
 def upperNerve : SSet.{max u v} where
   obj n := {F : Index n.unop.len ⥤ C // G.UpperMem F}

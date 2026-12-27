@@ -36,9 +36,7 @@ public instance : IsIso G.upperNerveToRestrictedDiagonal := by
 @[expose]
 public def upperNerveToNerve : G.upperNerve ⟶ nerve C where
   app n := TypeCat.ofHom fun F ↦
-    (show Monotone (fun i : Fin (n.unop.len + 1) ↦
-      (⟨(i, i), le_rfl⟩ : Index n.unop.len)) from
-      fun _ _ h ↦ ⟨h, h⟩).functor ⋙ F.val
+    UpperTriangularGrid.diagonal n.unop.len ⋙ F.val
   naturality _ _ _ := rfl
 
 @[reassoc (attr := simp)]
