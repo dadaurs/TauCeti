@@ -41,7 +41,8 @@ def grAddEquiv (φ : B →+* B) (J : Ideal B) (i : ℕ) :
 @[simp]
 theorem grAddEquiv_mk (x : fil φ J i) :
     grAddEquiv φ J i (Submodule.Quotient.mk x) =
-      ((⟨x.val, by rw [filtration_ideal]; exact x.property⟩ : (F).ideal i) : (F).GradedPiece i) := by
+      ((⟨x.val, by rw [filtration_ideal]; exact x.property⟩ : (F).ideal i) :
+        (F).GradedPiece i) := by
   rfl
 
 private def addMul (i j : ℕ) : gr φ J i →+ gr φ J j →+ gr φ J (i + j) :=
