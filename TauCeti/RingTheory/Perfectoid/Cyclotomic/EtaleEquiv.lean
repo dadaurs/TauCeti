@@ -72,7 +72,7 @@ def muEtaleSpanEquiv :
         (Localization.Away (mu p ε))).comp (padicConstants p S))).obj
       ((etaleRealization j hj).obj M)) ≃ₗ[Localization.Away (mu p ε)]
       Submodule.span (Localization.Away (mu p ε)) (Set.range (etaleRealizationι j hj M)) := by
-  intro j hj c
+  intro j hj _
   let t := Module.Free.chooseBasis ℤ_[p] ((etaleRealization j hj).obj M)
   refine ExtendScalars.spanRangeEquiv _ _ (muWittMap_injective f hf hε)
     (ringHom_eq_padicConstants _).symm (etaleRealizationι j hj M) t ?_
