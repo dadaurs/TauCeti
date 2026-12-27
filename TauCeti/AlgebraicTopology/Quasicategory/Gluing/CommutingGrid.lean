@@ -189,7 +189,7 @@ lemma forall_triangleRect_comp_mem_commutingSquares_iff {E E' : Set (C _⦋1⦌)
 
 /-- The value of the uncurried form of a family of maps at a pair of edges, the second of which is
 degenerate. -/
-private lemma uncurry_app_tensor_id {K Y : SSet.{u}} (g : Y ⟶ (ihom K).obj C) {x x' : K _⦋0⦌}
+lemma uncurry_app_tensor_id {K Y : SSet.{u}} (g : Y ⟶ (ihom K).obj C) {x x' : K _⦋0⦌}
     (e : K.Edge x x') (y : Y _⦋0⦌) :
     ((e.tensor (Edge.id y)).map (uncurry g)).edge =
       (ihomObj₀Equiv _ C (g.app _ y)).app _ e.edge := by
@@ -199,7 +199,7 @@ private lemma uncurry_app_tensor_id {K Y : SSet.{u}} (g : Y ⟶ (ihom K).obj C) 
 
 /-- The value of the uncurried form of a family of maps at a pair of edges, the first of which is
 degenerate. -/
-private lemma uncurry_app_id_tensor {K Y : SSet.{u}} (g : Y ⟶ (ihom K).obj C) (x : K _⦋0⦌)
+lemma uncurry_app_id_tensor {K Y : SSet.{u}} (g : Y ⟶ (ihom K).obj C) (x : K _⦋0⦌)
     {y y' : Y _⦋0⦌} (f : Y.Edge y y') :
     (((Edge.id x).tensor f).map (uncurry g)).edge = (f.map (g ≫ evalAt x C)).edge := by
   rw [evalAt_eq, uncurry_eq]

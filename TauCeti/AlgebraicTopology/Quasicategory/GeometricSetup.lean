@@ -45,7 +45,7 @@ of edges, containing the equivalences and closed under composition, base change 
 a geometric setup as soon as a larger one is (`SSet.IsGeometricSetup.of_subset`), and so is the
 intersection of two geometric setups (`SSet.IsGeometricSetup.inter`). The equivalences of any
 quasicategory, the edges of its core `SSet.core`, form a geometric setup
-(`SSet.isGeometricSetup_core`), the smallest one (`SSet.IsGeometricSetup.core_obj_subset`):
+(`SSet.isGeometricSetup_core`), the smallest one (`SSet.IsBaseChangeStable.core_obj_subset`):
 pullbacks along equivalences exist and are equivalences, and the diagonal of an equivalence is an
 equivalence, since the diagonal square of an equivalence is itself a pullback square, so that the
 diagonal is a morphism between limit cones.
@@ -205,7 +205,7 @@ theorem isGeometricSetup_univ_iff :
       diagonal_mem {_} _ {_} _ _ := Set.mem_univ _ }⟩
 
 /-- Every geometric setup contains the equivalences, the edges of the core of `C`. -/
-lemma IsGeometricSetup.core_obj_subset (hE : IsGeometricSetup C E) :
+lemma IsBaseChangeStable.core_obj_subset (hE : IsBaseChangeStable E) :
     C.core.obj (Opposite.op ⦋1⦌) ⊆ E :=
   fun s hs ↦ hE.mem_of_isEquivalence (Edge.mk' s) ((Edge.edge_mem_core_iff (Edge.mk' s)).1 hs)
 
