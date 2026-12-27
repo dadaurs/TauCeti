@@ -77,6 +77,10 @@ noncomputable def coneMap (M : SimplicialCopresheaf C) :
     (Δ[0] : SSet.{max u v}) ⟶ SimplicialNerve (Collage M) :=
   SSet.yonedaEquiv.symm ((vertexEquiv (Collage M)).symm (Collage.conePt M))
 
+lemma coneMap_eq (M : SimplicialCopresheaf C) :
+    M.coneMap = SSet.yonedaEquiv.symm ((vertexEquiv (Collage M)).symm (Collage.conePt M)) :=
+  (rfl)
+
 /-- The *elements* of a simplicial copresheaf `M` on `C`: the simplicial set over the simplicial
 nerve of `C` of the simplices of the nerve of the collage whose first vertex is the cone point and
 whose other vertices are in `C`. -/
@@ -120,6 +124,11 @@ noncomputable def cosliceMap : coslice M.coneMap ⟶ coslice N.coneMap :=
 lemma cosliceMap_π :
     φ.cosliceMap ≫ coslice.π _ = coslice.π _ ≫ simplicialNerveMap φ.collageMap :=
   coslice.map_π _ _ _
+
+lemma homEquiv_comp_cosliceMap {T : SSet.{max u v}} (k : T ⟶ coslice M.coneMap) :
+    (coslice.homEquiv (k ≫ φ.cosliceMap)).val =
+      (coslice.homEquiv k).val ≫ simplicialNerveMap φ.collageMap := by
+  rw [cosliceMap, coslice.homEquiv_comp_map_coe, join.map_id, Category.id_comp]
 
 lemma collageι_comp_nerveMap :
     simplicialNerveMap M.collageι ≫ simplicialNerveMap φ.collageMap =
@@ -203,17 +212,13 @@ theorem existsUnique_elements (h : IsWidePullback ω φ ψ) {T : SSet.{max u v}}
     ∃! l : T ⟶ M.elements, (∀ i, l ≫ (φ i).elementsMap = f i) ∧ l ≫ ω.elementsMap = g := by
   have hπ (i : I) : f i ≫ (N i).elementsπ = g ≫ P.elementsπ := by
     rw [← hf i, Category.assoc, Hom.elementsMap_π]
-  have hmap {A B : SimplicialCopresheaf C} (θ : Hom A B) {T' : SSet.{max u v}}
-      (k : T' ⟶ coslice A.coneMap) : (coslice.homEquiv (k ≫ θ.cosliceMap)).val =
-        (coslice.homEquiv k).val ≫ simplicialNerveMap θ.collageMap := by
-    rw [Hom.cosliceMap, coslice.homEquiv_comp_map_coe, join.map_id, Category.id_comp]
   have hinr {A : SimplicialCopresheaf C} {T' : SSet.{max u v}} (k : T' ⟶ A.elements) :
       join.inr _ _ ≫ (coslice.homEquiv (k ≫ A.elementsι)).val =
         k ≫ A.elementsπ ≫ simplicialNerveMap A.collageι := by
     rw [← coslice.comp_π, Category.assoc, A.isPullback_elements.w]
   obtain ⟨l, ⟨hl, hlω⟩, hl'⟩ := h.existsUnique_hom (coslice.homEquiv (g ≫ P.elementsι)).val
     (fun i ↦ (coslice.homEquiv (f i ≫ (N i).elementsι)).val) fun i ↦ by
-      rw [← hmap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hf i]
+      rw [← Hom.homEquiv_comp_cosliceMap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hf i]
   have h₁ : join.inl _ _ ≫ l = M.coneMap := h.hom_ext
     (fun i ↦ by rw [Category.assoc, hl, Hom.coneMap_comp, (coslice.homEquiv _).property])
     (by rw [Category.assoc, hlω, Hom.coneMap_comp, (coslice.homEquiv _).property])
@@ -227,18 +232,18 @@ theorem existsUnique_elements (h : IsWidePullback ω φ ψ) {T : SSet.{max u v}}
     ⟨fun i ↦ ?_, ?_⟩, fun l' hl'' ↦ ?_⟩
   · rw [coslice.comp_π, Equiv.apply_symm_apply, h₂, Category.assoc]
   · refine (N i).isPullback_elements.hom_ext (coslice.hom_ext ?_) ?_
-    · rw [Category.assoc, Hom.elementsMap_ι, IsPullback.lift_fst_assoc, hmap,
+    · rw [Category.assoc, Hom.elementsMap_ι, IsPullback.lift_fst_assoc, Hom.homEquiv_comp_cosliceMap,
         Equiv.apply_symm_apply, hl]
     · rw [Category.assoc, Hom.elementsMap_π, IsPullback.lift_snd, hπ]
   · refine P.isPullback_elements.hom_ext (coslice.hom_ext ?_) ?_
-    · rw [Category.assoc, Hom.elementsMap_ι, IsPullback.lift_fst_assoc, hmap,
+    · rw [Category.assoc, Hom.elementsMap_ι, IsPullback.lift_fst_assoc, Hom.homEquiv_comp_cosliceMap,
         Equiv.apply_symm_apply, hlω]
     · rw [Category.assoc, Hom.elementsMap_π, IsPullback.lift_snd]
   · refine M.isPullback_elements.hom_ext (coslice.hom_ext ?_) ?_
     · rw [IsPullback.lift_fst, Equiv.apply_symm_apply]
       refine hl' _ ⟨fun i ↦ ?_, ?_⟩
-      · rw [← hmap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hl''.1 i]
-      · rw [← hmap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hl''.2]
+      · rw [← Hom.homEquiv_comp_cosliceMap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hl''.1 i]
+      · rw [← Hom.homEquiv_comp_cosliceMap, Category.assoc, ← Hom.elementsMap_ι, reassoc_of% hl''.2]
     · rw [IsPullback.lift_snd, ← hl''.2, Category.assoc, Hom.elementsMap_π]
 
 end IsWidePullback
