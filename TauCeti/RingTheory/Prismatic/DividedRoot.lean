@@ -109,7 +109,8 @@ theorem Hom.delta_eq_zero : delta p (g x) = 0 := by rw [← g.map_delta, hδ, ma
 of regularity on the Frobenius images of the orientation. -/
 theorem Hom.map_qRootDatum_coord (n : ℕ) :
     g ((qRootDatum hI hx hδ).coord n) =
-      (qRootDatum (g.ideal_eq_span_qInteger hI) (g.mem_fil_one hx) (g.delta_eq_zero hδ)).coord n := by
+      (qRootDatum (g.ideal_eq_span_qInteger hI) (g.mem_fil_one hx)
+        (g.delta_eq_zero hδ)).coord n := by
   have hr : IsRegular (qInteger (g q) p) :=
     (⟨_, g.ideal_eq_span_qInteger hI⟩ : Orientation Q).isRegular
   have he : x ∈ frobeniusPreimageIdeal p q := by rw [← fil_one_qInteger, ← hI]; exact hx
