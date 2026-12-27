@@ -28,7 +28,7 @@ namespace TauCeti.Perfectoid
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 
 variable {p : ℕ} [Fact p.Prime] {S k Γ ι κ M : Type*} [CommRing S] [CharP S p] [PerfectRing S p]
-  [Field k] [CharP k p] [PerfectRing k p] [LinearOrderedCommGroupWithZero Γ] [Fintype ι]
+  [Field k] [CharP k p] [PerfectRing k p] [LinearOrderedCommGroupWithZero Γ] [Finite ι]
   (f : S →+* k) (hf : Function.Injective f) (v : Valuation k Γ)
   (hv : ∀ z, z ∈ Set.range f ↔ v z ≤ 1) {ε : S} (hε : f ε ≠ 1)
   [AddCommGroup M] [Module (WittVector p k) M]
@@ -37,7 +37,7 @@ variable {p : ℕ} [Fact p.Prime] {S k Γ ι κ M : Type*} [CommRing S] [CharP S
   (ha : ∀ i j, b.repr (F (b i)) j ∈ Set.range (xiTildeWittMap p f hε))
   (hb : ∀ i j, (b.mapₛₗ F).repr (b i) j ∈ Set.range (xiTildeWittMap p f hε))
 
-private theorem coord_expand {R N : Type*} [CommRing R] [AddCommGroup N] [Module R N]
+private theorem coord_expand {ι : Type*} [Fintype ι] {R N : Type*} [CommRing R] [AddCommGroup N] [Module R N]
     (e : Basis ι R N) (u : Basis κ R N) (x : N) (j : κ) :
     u.repr x j = ∑ i, e.repr x i * u.repr (e i) j := by
   conv_lhs => rw [← e.sum_repr x]
@@ -47,6 +47,7 @@ include hf hv hb in
 /-- The coordinates of any fixed vector have at most powers of μ as denominators. -/
 theorem repr_fixed_mem_range_muWittMap (x : M) (hx : F x = x) (i : ι) :
     b.repr x i ∈ Set.range (muWittMap p f hε) := by
+  let := Fintype.ofFinite ι
   choose B hB using hb
   refine mem_range_muWittMap_of_frobenius_eq f hf v hv hε (fun i j ↦ B j i)
     (fun j ↦ b.repr x j) (fun j ↦ ?_) i
@@ -62,6 +63,7 @@ include hf hv ha ht in
 /-- Conversely the original basis vectors have μ-localized coordinates in a fixed basis. -/
 theorem fixed_repr_mem_range_muWittMap (i : ι) (j : κ) :
     t.repr (b i) j ∈ Set.range (muWittMap p f hε) := by
+  let := Fintype.ofFinite ι
   choose A hA using ha
   refine mem_range_muWittMap_of_frobenius_eq f hf v hv hε A
     (fun l ↦ t.repr (b l) j) (fun l ↦ ?_) i
@@ -78,13 +80,14 @@ private theorem mem_span_of_repr_mem_range {D R N : Type*} [CommRing D] [CommRin
     letI := Module.compHom N r
     x ∈ Submodule.span D (Set.range e) := by
   let := Module.compHom N r
+  let := Fintype.ofFinite ι
   rw [← e.sum_repr x]
   refine Submodule.sum_mem _ fun i _ ↦ ?_
   obtain ⟨a, ha⟩ := h i
   rw [← ha]
   exact Submodule.smul_mem _ a (Submodule.subset_span (Set.mem_range_self i))
 
-variable [Fintype κ]
+variable [Finite κ]
 
 include hf hv ha hb ht in
 /-- Equality of the original and fixed lattices inside the common Witt extension
