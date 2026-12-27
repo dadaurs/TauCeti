@@ -16,7 +16,8 @@ import TauCeti.AlgebraicTopology.SimplicialSet.KanComplex.SmallModel
 A locally small quasicategory `C` with a small set of vertices is categorically equivalent to a
 quasicategory with a small set of simplices, which can be chosen as a subcomplex `K` of `C`
 (`SSet.exists_small_isCategoricalEquivalence_ι`), and hence to a quasicategory in the smaller
-universe (`SSet.exists_isCategoricalEquivalence_uliftFunctor_obj`). The subcomplex contains all the vertices of `C`,
+universe (`SSet.exists_isCategoricalEquivalence_uliftFunctor_obj`). The subcomplex contains all the
+vertices of `C`,
 is closed under fillers, and contains representatives of the homotopy classes of the right mapping
 spaces at its edges. Then `K ⟶ C` induces weak homotopy equivalences of right mapping spaces by
 Whitehead's theorem, so it is a categorical equivalence, being the identity on vertices.

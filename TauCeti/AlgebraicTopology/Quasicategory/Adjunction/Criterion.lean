@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
 public import Mathlib.AlgebraicTopology.Quasicategory.StrictBicategory
 public import TauCeti.AlgebraicTopology.SimplicialSet.Comma
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.FullSubcategory
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Op
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalArrow
 import TauCeti.AlgebraicTopology.Quasicategory.JoinCylinder
 
@@ -102,11 +103,10 @@ theorem exists_adjunction_of_forall_isInitialVertex (G : A ⟶ B)
       exact ⟨_, (isInitialVertex_iff_of_iso ((joinCylinder.commaIso i b).symm ≪≫
         asIso (comma.map (b := (joinCylinder.inl i).app _ b) e.hom he)) z).2 hz⟩
   obtain ⟨adj₀⟩ := joinCylinder.nonempty_adjunction i
-  let E : Bicategory.Equivalence S A :=
-    .mkOfAdjointifyCounit (f := ObjectProperty.homMk e.inv) (g := ObjectProperty.homMk e.hom)
-      (eqToIso (by ext1; exact e.inv_hom_id.symm)) (eqToIso (by ext1; exact e.hom_inv_id))
+  let E := equivalenceOfIso (C := S) (D := A) e.symm
   have hG : (E.inv ≫ ObjectProperty.homMk (M.obj.fullEnhancedSubcategory (OverOne i)).ι) ≫
       ObjectProperty.homMk (joinCylinder.toBase i) = G := by
+    rw [show E.inv = ObjectProperty.homMk e.hom from equivalenceOfIso_inv _]
     ext1
     exact (congrArg (· ≫ joinCylinder.toBase i) he).trans joinCylinder.inr_toBase
   exact ⟨_, ⟨hG ▸ adj₀.comp (adj.comp E.adj)⟩⟩

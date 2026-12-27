@@ -68,7 +68,8 @@ private lemma slice.IsLimit.exists_extension {p : K ⟶ A} {c : (slice p) _⦋0�
       join.map (𝟙 N) (join.inr _ _) ≫ e = g := by
   have hp : join.inr _ _ ≫ v ≫ 𝟙 A = p := by
     rw [Category.comp_id, ← hv, (objEquiv c).property]
-  obtain ⟨e, he, he'⟩ := hc.exists_lift hv hp j (homEquiv.symm ⟨f, hf⟩) (homEquiv.symm ⟨g, hg⟩) (hom_ext (by
+  obtain ⟨e, he, he'⟩ := hc.exists_lift hv hp j (homEquiv.symm ⟨f, hf⟩)
+    (homEquiv.symm ⟨g, hg⟩) (hom_ext (by
       rw [homEquiv_comp_map_coe, homEquiv_comp_coe, Equiv.apply_symm_apply,
         Equiv.apply_symm_apply, Category.comp_id, h]))
   refine ⟨(homEquiv e).val, ?_, ?_⟩

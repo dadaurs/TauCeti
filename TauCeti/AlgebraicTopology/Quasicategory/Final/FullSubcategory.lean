@@ -95,7 +95,8 @@ theorem isFinal_fullEnhancedSubcategory_ι
   refine ⟨join A Δ[0], inferInstance, join.inl _ _,
     comma.lift (Subcomplex.lift _ hr) d hd₀ (Subcomplex.lift_ι _ _).symm, ?_⟩
   apply comma.hom_ext
-  · rw [← cancel_mono (E.fullEnhancedSubcategory P).ι, Category.assoc, Category.assoc, comma.lift_π_assoc,
+  · rw [← cancel_mono (E.fullEnhancedSubcategory P).ι, Category.assoc, Category.assoc,
+      comma.lift_π_assoc,
       Subcomplex.lift_ι, hl, Category.assoc]
   · rw [← Category.id_comp (𝟙 (Δ[0] : SSet)), join.map_comp, Category.assoc,
       comma.map_lift_coneMap, hd, Category.id_comp]

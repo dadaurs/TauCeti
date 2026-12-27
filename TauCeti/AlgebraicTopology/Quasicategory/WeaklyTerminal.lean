@@ -130,7 +130,8 @@ theorem exists_isInitialVertex_of_generators [HasLimitsOfSize.{w, u} E] (P : E _
   have : Small.{w} ((F' : SSet.{max w u}) _⦋0⦌) :=
     small_of_injective (β := S) (f := fun x ↦
       ⟨x.val.val,
-        (mem_fullEnhancedSubcategory_obj_zero_iff (X := (F : SSet.{max w u})) _ _).1 x.property⟩) fun x y hxy ↦ by
+        (mem_fullEnhancedSubcategory_obj_zero_iff (X := (F : SSet.{max w u})) _ _).1
+          x.property⟩) fun x y hxy ↦ by
         have hxy' : x.val.val = y.val.val := congrArg (fun s : S ↦ s.val) hxy
         have hxy'' : x.val = y.val := Subtype.ext hxy'
         exact Subtype.ext hxy''

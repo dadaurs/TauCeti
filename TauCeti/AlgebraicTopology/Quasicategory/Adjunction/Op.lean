@@ -16,8 +16,8 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Op
 # Adjunctions between opposite quasicategories
 
 Passing to opposites exchanges left and right adjoints: if `F ⊣ G` then `Gᵒᵖ ⊣ Fᵒᵖ`
-(`SSet.QCat.nonempty_adjunction_op`), and `F` has a right adjoint as soon as `Fᵒᵖ` has a left adjoint
-(`SSet.QCat.exists_adjunction_of_op`). The unit and the counit are represented by homotopies, and
+(`SSet.QCat.nonempty_adjunction_op`), and `F` has a right adjoint as soon as `Fᵒᵖ` has a left
+adjoint (`SSet.QCat.exists_adjunction_of_op`). The unit and the counit are represented by homotopies, and
 reversing these gives the counit and the unit of the opposite adjunction. In particular the opposite
 of a categorical equivalence is final (`SSet.QCat.IsCategoricalEquivalence.isFinal_op`), so that
 restriction along a categorical equivalence preserves limits.
@@ -38,10 +38,10 @@ namespace SSet.QCat
 variable {C D : QCat.{u}}
 
 /-- The opposite of a quasicategory, as an object of the bicategory of quasicategories. -/
-abbrev op (C : QCat.{u}) : QCat.{u} := ⟨C.obj.op, inferInstance⟩
+abbrev opposite (C : QCat.{u}) : QCat.{u} := ⟨C.obj.op, inferInstance⟩
 
 /-- The opposite of a functor of quasicategories. -/
-abbrev opMap (F : C ⟶ D) : C.op ⟶ D.op := ObjectProperty.homMk (opFunctor.map F.hom)
+abbrev opMap (F : C ⟶ D) : C.opposite ⟶ D.opposite := ObjectProperty.homMk (opFunctor.map F.hom)
 
 /-- Passing to opposites exchanges left and right adjoints. -/
 theorem nonempty_adjunction_op {F : C ⟶ D} {G : D ⟶ C} (adj : Bicategory.Adjunction F G) :
@@ -86,12 +86,14 @@ lemma equivalenceOfIso_inv (e : C.obj ≅ D.obj) :
     (equivalenceOfIso e).inv = ObjectProperty.homMk e.inv := (rfl)
 
 /-- A functor is a left adjoint if its opposite is a right adjoint. -/
-theorem exists_adjunction_of_op {F : C ⟶ D} {L : D.op ⟶ C.op}
+theorem exists_adjunction_of_op {F : C ⟶ D} {L : D.opposite ⟶ C.opposite}
     (adj : Bicategory.Adjunction L (opMap F)) :
     ∃ G : D ⟶ C, Nonempty (Bicategory.Adjunction F G) := by
   obtain ⟨a⟩ := nonempty_adjunction_op adj
-  let eC := equivalenceOfIso (C := C.op.op) (D := C) (opFunctorCompOpFunctorIso.app C.obj)
-  let eD := equivalenceOfIso (C := D.op.op) (D := D) (opFunctorCompOpFunctorIso.app D.obj)
+  let eC := equivalenceOfIso (C := C.opposite.opposite) (D := C)
+    (opFunctorCompOpFunctorIso.app C.obj)
+  let eD := equivalenceOfIso (C := D.opposite.opposite) (D := D)
+    (opFunctorCompOpFunctorIso.app D.obj)
   have hF : eC.inv ≫ opMap (opMap F) ≫ eD.hom = F := by
     ext1
     exact (Iso.inv_comp_eq (opFunctorCompOpFunctorIso.app C.obj)).2

@@ -97,7 +97,8 @@ private lemma π_app_selfEdge (c : (slice (𝟙 S)) _⦋0⦌) :
   simp only [Edge.mk_edge]
   rw [← yonedaEquiv_comp, comp_π, Equiv.apply_symm_apply]
   dsimp only
-  rw [selfPaste, join.inl_map_assoc, join.inl_associator_hom_assoc, ← join.map_comp_assoc, Category.id_comp]
+  rw [selfPaste, join.inl_map_assoc, join.inl_associator_hom_assoc, ← join.map_comp_assoc,
+    Category.id_comp]
 
 /-- **The apex of a limit cone over the identity diagram** of a quasicategory is an initial
 vertex. -/

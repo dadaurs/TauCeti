@@ -22,8 +22,8 @@ under a vertex `b` of `B` is the comma simplicial set `A ×_B B_{b/}`
 (`SSet.joinCylinder.commaIso`).
 
 The inclusion of `B` is left adjoint to the projection `M ⟶ B` which restricts to `i` on `A`
-(`SSet.joinCylinder.adjunction`). So a left adjoint of `i` is obtained from a left adjoint of the
-inclusion of `A`.
+(`SSet.joinCylinder.nonempty_adjunction`). So a left adjoint of `i` is obtained from a left
+adjoint of the inclusion of `A`.
 
 ## References
 
@@ -69,7 +69,7 @@ lemma exists_hom (q : X ⟶ Δ[1]) (T : X ⟶ B) (a : (joinFiber q 1 : SSet) ⟶
 
 /-- A map to the join cylinder defined on a subcomplex containing the part over the vertex `1`
 extends when its projections do. -/
-lemma exists_extension {M : X.Subcomplex} (F : (M : SSet) ⟶ joinCylinder i) (q : X ⟶ Δ[1])
+lemma exists_extension_of_comp {M : X.Subcomplex} (F : (M : SSet) ⟶ joinCylinder i) (q : X ⟶ Δ[1])
     (hq : M.ι ≫ q = F ≫ π i) (T : X ⟶ B) (hT : M.ι ≫ T = F ≫ toBase i)
     (hM : joinFiber q 1 ≤ M) :
     ∃ F' : X ⟶ joinCylinder i, M.ι ≫ F' = F ∧ F' ≫ π i = q ∧ F' ≫ toBase i = T := by
@@ -77,7 +77,8 @@ lemma exists_extension {M : X.Subcomplex} (F : (M : SSet) ⟶ joinCylinder i) (q
     rw [Category.assoc, ← hq, Subcomplex.homOfLE_ι_assoc, joinFiber_ι_comp])
   obtain ⟨F', h₁, h₂, h₃⟩ := exists_hom (i := i) q T a (by
     rw [← inr_toBase (i := i), reassoc_of% ha, ← hT, Subcomplex.homOfLE_ι_assoc])
-  refine ⟨F', hom_ext_joinFiber (by rw [Category.assoc, h₁, hq]) (by rw [Category.assoc, h₂, hT]) ?_,
+  refine ⟨F', hom_ext_joinFiber (by rw [Category.assoc, h₁, hq])
+    (by rw [Category.assoc, h₂, hT]) ?_,
     h₁, h₂⟩
   have e : (M.ι ≫ F') ≫ π i = M.ι ≫ q := by rw [Category.assoc, h₁]
   rw [e]
@@ -110,7 +111,7 @@ instance quasicategory [A.Quasicategory] [B.Quasicategory] : (joinCylinder i).Qu
       obtain ⟨a', rfl⟩ := Quasicategory.hornFilling h₀ hn a
       exact ⟨a' ≫ inr i, by rw [Category.assoc]⟩
     · obtain ⟨T, hT⟩ := Quasicategory.hornFilling h₀ hn (F ≫ toBase i)
-      obtain ⟨F', hF', -⟩ := exists_extension F q hq.symm T hT.symm (fun m x hx ↦ by
+      obtain ⟨F', hF', -⟩ := exists_extension_of_comp F q hq.symm T hT.symm (fun m x hx ↦ by
         induction m using Opposite.rec with | op m
         induction m using SimplexCategory.rec with | _ m
         refine (mem_horn_iff_notMem_range _ _).2 ⟨0, h₀.ne, fun ⟨k, hk⟩ ↦ h ?_⟩
