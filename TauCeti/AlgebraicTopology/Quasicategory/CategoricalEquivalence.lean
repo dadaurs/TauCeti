@@ -79,6 +79,8 @@ the full faithfulness of `f`.
   `SSet.QCat.IsCategoricalEquivalence.of_isEquivalence`: categorical equivalences are invariant
   under invertible `2`-morphisms, that is under equivalences of `Fun(X, Y)`.
 * `SSet.QCat.isFullyFaithful_iff_of_iso`: isomorphic `1`-morphisms are fully faithful together.
+* `SSet.QCat.IsCategoricalEquivalence.isWeakHomotopyEquivalence_rightMappingSpace_map`: a
+  categorical equivalence induces weak homotopy equivalences of right mapping spaces.
 * `SSet.QCat.IsCategoricalEquivalence.isFullyFaithful`: **a categorical equivalence is fully
   faithful.**
 * `CategoryTheory.Iso.nerveMap`: a natural isomorphism of functors gives an invertible natural
@@ -401,11 +403,11 @@ lemma isEquivalence_mapHomotopyCategory {f : X ⟶ Y} (hf : IsCategoricalEquival
     (eqToIso (mapHomotopyCategory_comp g.hom f.hom).symm ≪≫ e ε ≪≫
       eqToIso (mapHomotopyCategory_id Y.obj))).isEquivalence_functor
 
-open modelCategoryQuillen in
-/-- **A categorical equivalence of quasicategories is fully faithful**: for all vertices `x` and
-`y` of `X`, the map of right mapping spaces `Hom^R_X(x, y) ⟶ Hom^R_Y(f x, f y)` is a weak
-equivalence. -/
-theorem isFullyFaithful {f : X ⟶ Y} (hf : IsCategoricalEquivalence f) : IsFullyFaithful f.hom := by
+/-- **A categorical equivalence of quasicategories induces weak homotopy equivalences of right
+mapping spaces** `Hom^R_X(x, y) ⟶ Hom^R_Y(f x, f y)`. -/
+theorem isWeakHomotopyEquivalence_rightMappingSpace_map {f : X ⟶ Y}
+    (hf : IsCategoricalEquivalence f) (x y : X.obj _⦋0⦌) :
+    IsWeakHomotopyEquivalence (rightMappingSpace.map x y f.hom) := by
   -- For a quasi-inverse `g`, the composites `f ≫ g` and `g ≫ f` are isomorphic to identities, so
   -- the maps `Hom^R_X(x, y) ⟶ Hom^R_Y(f x, f y) ⟶ Hom^R_X(g f x, g f y)` and
   -- `Hom^R_Y(f x, f y) ⟶ Hom^R_X(g f x, g f y) ⟶ Hom^R_Y(f g f x, f g f y)` induced by `f`, `g`
@@ -415,7 +417,6 @@ theorem isFullyFaithful {f : X ⟶ Y} (hf : IsCategoricalEquivalence f) : IsFull
       IsWeakHomotopyEquivalence (rightMappingSpace.map a b (𝟙 Z.obj)) := by
     rw [rightMappingSpace.map_id]
     infer_instance
-  refine ⟨fun x y ↦ ?_⟩
   have h₁ : IsWeakHomotopyEquivalence (rightMappingSpace.map x y (e.hom.hom ≫ e.inv.hom)) :=
     isWeakHomotopyEquivalence_map_of_iso e.unit x y (hid X x y)
   have h₂ : IsWeakHomotopyEquivalence (rightMappingSpace.map (e.hom.hom.app _ x)
@@ -425,9 +426,16 @@ theorem isFullyFaithful {f : X ⟶ Y} (hf : IsCategoricalEquivalence f) : IsFull
   have := IsWeakHomotopyEquivalence.of_comp_of_comp (rightMappingSpace.map x y e.hom.hom)
     (rightMappingSpace.map (e.hom.hom.app _ x) (e.hom.hom.app _ y) e.inv.hom)
     (rightMappingSpace.map _ _ e.hom.hom)
-  have := IsWeakHomotopyEquivalence.of_postcomp (rightMappingSpace.map x y e.hom.hom)
+  exact IsWeakHomotopyEquivalence.of_postcomp (rightMappingSpace.map x y e.hom.hom)
     (rightMappingSpace.map (e.hom.hom.app _ x) (e.hom.hom.app _ y) e.inv.hom)
-  exact weakEquivalence_of_isWeakHomotopyEquivalence _
+
+open modelCategoryQuillen in
+/-- **A categorical equivalence of quasicategories is fully faithful**: for all vertices `x` and
+`y` of `X`, the map of right mapping spaces `Hom^R_X(x, y) ⟶ Hom^R_Y(f x, f y)` is a weak
+equivalence. -/
+theorem isFullyFaithful {f : X ⟶ Y} (hf : IsCategoricalEquivalence f) : IsFullyFaithful f.hom :=
+  ⟨fun x y ↦ have := hf.isWeakHomotopyEquivalence_rightMappingSpace_map x y
+    weakEquivalence_of_isWeakHomotopyEquivalence _⟩
 
 /-- A categorical equivalence of quasicategories is essentially surjective: every vertex of the
 target is joined by an equivalence to a vertex in its image. -/

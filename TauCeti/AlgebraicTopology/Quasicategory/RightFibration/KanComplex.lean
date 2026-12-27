@@ -51,6 +51,9 @@ fibrations, Kan complexes, trivial fibrations and weak contractibility.
   right or left fibration over a Kan complex is a Kan fibration.
 * `SSet.fiber.kanComplex_of_rightFibration`, `SSet.fiber.kanComplex_of_leftFibration`: the fibres
   of right and left fibrations are Kan complexes.
+* `SSet.RightFibration.hasLift_boundary_of_isWeaklyContractible_fiber`,
+  `SSet.LeftFibration.hasLift_boundary_of_isWeaklyContractible_fiber`: a boundary `∂Δ[n]` lifts as
+  soon as the fibre over the first, respectively last, vertex of `Δ[n]` is weakly contractible.
 * `SSet.RightFibration.rlp_monomorphisms_iff_isWeaklyContractible_fiber`,
   `SSet.LeftFibration.rlp_monomorphisms_iff_isWeaklyContractible_fiber`: a right or left fibration
   is a trivial fibration exactly when its fibres are weakly contractible.
@@ -170,30 +173,26 @@ end prism
 
 namespace RightFibration
 
-/-- **A right fibration is a trivial fibration exactly when its fibres are weakly contractible**
-(HTT Lemma 2.1.3.4). For a Kan fibration this is
-`SSet.rlp_monomorphisms_iff_fibration_and_isWeaklyContractible_fiber`; the fibres of a right
-fibration are Kan complexes (`SSet.fiber.kanComplex_of_rightFibration`). -/
-theorem rlp_monomorphisms_iff_isWeaklyContractible_fiber (p : X ⟶ Y) [RightFibration p] :
-    (monomorphisms SSet.{u}).rlp p ↔ ∀ y : Y _⦋0⦌, IsWeaklyContractible (fiber p y : SSet.{u}) := by
-  refine ⟨fun hp ↦ (rlp_monomorphisms_iff_fibration_and_isWeaklyContractible_fiber.1 hp).2,
-    fun hp ↦ ?_⟩
-  -- The fibre over `y` is a contractible Kan complex, so maps to it extend along monomorphisms.
-  have hF (y : Y _⦋0⦌) := (rlp_monomorphisms_iff_kanComplex_and_isWeaklyContractible_of_isTerminal
-    stdSimplex.isTerminalObj₀ (stdSimplex.isTerminalObj₀.from (fiber p y : SSet.{u}))).2
-      ⟨inferInstance, hp y⟩
-  rw [SSet.rlp_monomorphisms]
-  rintro _ _ _ ⟨_ | n⟩
+/-- **Lifting a boundary whose first fibre is contractible.** Let `p` be a right fibration. A map
+`∂Δ[n] ⟶ X` over a simplex `b : Δ[n] ⟶ Y` extends to `Δ[n]` over `b` as soon as the fibre of `p`
+over the vertex `0` of `b` is weakly contractible. -/
+theorem hasLift_boundary_of_isWeaklyContractible_fiber (p : X ⟶ Y) [RightFibration p] {n : ℕ}
+    {a : (∂Δ[n] : SSet.{u}) ⟶ X} {b : Δ[n] ⟶ Y} (sq : CommSq a ∂Δ[n].ι p b)
+    (h : IsWeaklyContractible
+      (fiber p (b.app _ (stdSimplex.obj₀Equiv.symm 0)) : SSet.{u})) : sq.HasLift := by
+  obtain _ | n := n
   · -- Over a vertex `y`, choose a vertex of the nonempty fibre over `y`.
-    refine ⟨fun {a b} sq ↦ ?_⟩
+    have he : b.app _ (stdSimplex.obj₀Equiv.symm 0) = yonedaEquiv b := by
+      conv_rhs => rw [← Category.id_comp b, yonedaEquiv_comp]
+      exact congrArg _ (stdSimplex.ext _ _ fun i ↦ Subsingleton.elim (α := Fin 1) _ _)
+    rw [he] at h
     obtain ⟨x⟩ := IsWeaklyContractible.nonempty (K := (fiber p (yonedaEquiv b) : SSet.{u}))
     have hx := congrArg (fun f ↦ f.app _ x) (fiber.ι_comp p (yonedaEquiv b))
-    refine ⟨⟨⟨yonedaEquiv.symm ((fiber p (yonedaEquiv b)).ι.app _ x), boundary.hom_ext₀,
-      yonedaEquiv.injective ?_⟩⟩⟩
+    refine ⟨⟨yonedaEquiv.symm ((fiber p (yonedaEquiv b)).ι.app _ x), boundary.hom_ext₀,
+      yonedaEquiv.injective ?_⟩⟩
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
     exact hx.trans (by simp)
-  · refine ⟨fun {a b} sq ↦ ?_⟩
-    let C := stdSimplex.contraction.{u} (n + 1)
+  · let C := stdSimplex.contraction.{u} (n + 1)
     let y := b.app _ (stdSimplex.obj₀Equiv.symm 0)
     have hC₀ : ι₀ ≫ C.h ≫ b = const y := by rw [C.h₀_assoc, const_comp]
     -- Over the boundary, lift the contraction backwards from `a`, ending in the fibre over `y`.
@@ -203,7 +202,9 @@ theorem rlp_monomorphisms_iff_isWeaklyContractible_fiber (p : X ⟶ Y) [RightFib
     have hL₁ : (ι₀ ≫ L₁) ≫ p = const y := by
       rw [Category.assoc, sq₁.fac_right, ι₀_comp_assoc, hC₀, comp_const]
     -- The end of `L₁` extends to `Δ[n + 1]` in the fibre over `y`.
-    have := hF y _ (monomorphisms.infer_property ∂Δ[n + 1].ι)
+    have := (rlp_monomorphisms_iff_kanComplex_and_isWeaklyContractible_of_isTerminal
+      stdSimplex.isTerminalObj₀ (stdSimplex.isTerminalObj₀.from (fiber p y : SSet.{u}))).2
+        ⟨inferInstance, h⟩ _ (monomorphisms.infer_property ∂Δ[n + 1].ι)
     have sqF : CommSq (Subcomplex.lift (ι₀ ≫ L₁) ((range_le_fiber_iff _ p y).2 hL₁))
         ∂Δ[n + 1].ι (stdSimplex.isTerminalObj₀.from (fiber p y : SSet.{u}))
         (stdSimplex.isTerminalObj₀.from _) :=
@@ -220,8 +221,20 @@ theorem rlp_monomorphisms_iff_isWeaklyContractible_fiber (p : X ⟶ Y) [RightFib
     obtain ⟨L, -, hL, hLp⟩ := exists_lift_cylinder_boundary p C.h b g L₁ hgp sq₁.fac_right
       hg (by rw [C.h₀, C.h₁]; exact stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl)
     -- Its end over `1` lies over `b` and extends `a`.
-    exact ⟨⟨⟨ι₁ ≫ L, by rw [← ι₁_comp_assoc, hL, sq₁.fac_left],
-      by rw [Category.assoc, hLp, C.h₁_assoc, Category.id_comp]⟩⟩⟩
+    exact ⟨⟨ι₁ ≫ L, by rw [← ι₁_comp_assoc, hL, sq₁.fac_left],
+      by rw [Category.assoc, hLp, C.h₁_assoc, Category.id_comp]⟩⟩
+
+/-- **A right fibration is a trivial fibration exactly when its fibres are weakly contractible**
+(HTT Lemma 2.1.3.4). For a Kan fibration this is
+`SSet.rlp_monomorphisms_iff_fibration_and_isWeaklyContractible_fiber`; the fibres of a right
+fibration are Kan complexes (`SSet.fiber.kanComplex_of_rightFibration`). -/
+theorem rlp_monomorphisms_iff_isWeaklyContractible_fiber (p : X ⟶ Y) [RightFibration p] :
+    (monomorphisms SSet.{u}).rlp p ↔ ∀ y : Y _⦋0⦌, IsWeaklyContractible (fiber p y : SSet.{u}) := by
+  refine ⟨fun hp ↦ (rlp_monomorphisms_iff_fibration_and_isWeaklyContractible_fiber.1 hp).2,
+    fun hp ↦ ?_⟩
+  rw [SSet.rlp_monomorphisms]
+  rintro _ _ _ ⟨n⟩
+  exact ⟨fun sq ↦ hasLift_boundary_of_isWeaklyContractible_fiber p sq (hp _)⟩
 
 end RightFibration
 
@@ -245,6 +258,37 @@ instance fiber.kanComplex_of_leftFibration (q : X ⟶ Y) [LeftFibration q] (y : 
   exact isFibrant_of_fibration ((Subcomplex.ofSimplex y).fromPreimage q)
 
 namespace LeftFibration
+
+/-- **Lifting a boundary whose last fibre is contractible.** Let `p` be a left fibration. A map
+`∂Δ[n] ⟶ X` over a simplex `b : Δ[n] ⟶ Y` extends to `Δ[n]` over `b` as soon as the fibre of `p`
+over the last vertex of `b` is weakly contractible. This is
+`SSet.RightFibration.hasLift_boundary_of_isWeaklyContractible_fiber` for the opposite of `p`. -/
+theorem hasLift_boundary_of_isWeaklyContractible_fiber (p : X ⟶ Y) [LeftFibration p] {n : ℕ}
+    {a : (∂Δ[n] : SSet.{u}) ⟶ X} {b : Δ[n] ⟶ Y} (sq : CommSq a ∂Δ[n].ι p b)
+    (h : IsWeaklyContractible
+      (fiber p (b.app _ (stdSimplex.obj₀Equiv.symm (Fin.last n))) : SSet.{u})) : sq.HasLift := by
+  have sq' : CommSq ((boundary.opIso n).inv ≫ opFunctor.map a) ∂Δ[n].ι (opFunctor.map p)
+      ((stdSimplex.opIso ⦋n⦌).inv ≫ opFunctor.map b) := ⟨by
+    rw [Category.assoc, ← Functor.map_comp, sq.w, Functor.map_comp,
+      boundary.opIso_inv_opFunctor_map_ι_assoc]⟩
+  have hv : ((stdSimplex.opIso ⦋n⦌).inv ≫ opFunctor.map b).app _ (stdSimplex.obj₀Equiv.symm 0) =
+      opObjEquiv.symm (b.app _ (stdSimplex.obj₀Equiv.symm (Fin.last n))) := by
+    have h₀ : opObjEquiv ((stdSimplex.opIso.{u} ⦋n⦌).inv.app _ (stdSimplex.obj₀Equiv.symm 0)) =
+        stdSimplex.obj₀Equiv.symm (Fin.last n) := by
+      ext j
+      simp [stdSimplex.opObjEquiv_opObjEquiv_symm_apply]
+    rw [← h₀]
+    rfl
+  have := RightFibration.hasLift_boundary_of_isWeaklyContractible_fiber (opFunctor.map p) sq' (by
+    rw [hv, fiber_opFunctor_map]
+    have := (isWeaklyContractible_op_iff _).2 h
+    exact .of_iso (Subcomplex.opIso _))
+  refine ⟨⟨opFunctor.preimage ((stdSimplex.opIso ⦋n⦌).hom ≫ sq'.lift),
+    opFunctor.map_injective ?_, opFunctor.map_injective ?_⟩⟩
+  · rw [Functor.map_comp, Functor.map_preimage, ← boundary.opIso_hom_ι_assoc, sq'.fac_left,
+      Iso.hom_inv_id_assoc]
+  · rw [Functor.map_comp, Functor.map_preimage, Category.assoc, sq'.fac_right,
+      Iso.hom_inv_id_assoc]
 
 /-- **A left fibration is a trivial fibration exactly when its fibres are weakly contractible**,
 dually to HTT Lemma 2.1.3.4. Its opposite is a right fibration, whose fibres are the opposites of

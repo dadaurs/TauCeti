@@ -27,6 +27,8 @@ this right fibration along an edge `e : x' ⟶ x` is precomposition with `e`, a 
 
 ## Main results
 
+* `SSet.rightMappingSpace.isWeakHomotopyEquivalence_precomp_iff_transport`: precomposition with `e`
+  is a weak homotopy equivalence exactly when transport along `e` is.
 * `SSet.rightMappingSpace.homotopy_precomp`: a family of edges of `X_{/y}` lying over `e` computes
   precomposition with `e` up to homotopy.
 * `SSet.rightMappingSpace.homotopy_precomp_of_homMk_eq`, `homotopy_precomp_id` and
@@ -132,6 +134,34 @@ noncomputable def precomp (e : Edge x' x) :
     (X.rightMappingSpace x y : SSet.{u}) ⟶ (X.rightMappingSpace x' y : SSet.{u}) :=
   (sliceModelFiberIso x y).inv ≫ RightFibration.transport (sliceModelπ X y) e ≫
     (sliceModelFiberIso x' y).hom
+
+variable (y) in
+/-- Precomposition is transport along `e` under the identification of the right mapping spaces with
+the fibres of `X_{/y} ⟶ X`. -/
+@[reassoc]
+lemma sliceModelFiberIso_hom_precomp (e : Edge x' x) :
+    (sliceModelFiberIso x y).hom ≫ precomp y e =
+      RightFibration.transport (sliceModelπ X y) e ≫ (sliceModelFiberIso x' y).hom :=
+  Iso.hom_inv_id_assoc _ _
+
+variable (y) in
+/-- Precomposition with `e` is a weak homotopy equivalence exactly when transport along `e` between
+the fibres of `X_{/y} ⟶ X` is. -/
+lemma isWeakHomotopyEquivalence_precomp_iff_transport (e : Edge x' x) :
+    IsWeakHomotopyEquivalence (precomp y e) ↔
+      IsWeakHomotopyEquivalence (RightFibration.transport (sliceModelπ X y) e) := by
+  constructor
+  · intro h
+    have : IsWeakHomotopyEquivalence (RightFibration.transport (sliceModelπ X y) e ≫
+        (sliceModelFiberIso x' y).hom) := by
+      rw [← sliceModelFiberIso_hom_precomp]
+      infer_instance
+    exact .of_postcomp _ (sliceModelFiberIso x' y).hom
+  · intro h
+    have : IsWeakHomotopyEquivalence ((sliceModelFiberIso x y).hom ≫ precomp y e) := by
+      rw [sliceModelFiberIso_hom_precomp]
+      infer_instance
+    exact .of_precomp (sliceModelFiberIso x y).hom _
 
 variable (y) in
 /-- Precomposition with `e` is joined to the identity by a family of edges of `X_{/y}` lying over

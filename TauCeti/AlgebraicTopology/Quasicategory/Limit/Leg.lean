@@ -152,6 +152,13 @@ lemma leg_edge (z : (coslice p) _⦋0⦌) (k : K _⦋0⦌) : (leg z k).edge =
       (coslice.objEquiv z).val) :=
   (rfl)
 
+/-- Postcomposition of a cocone with a map applies this map to the legs. -/
+lemma leg_map_edge {D : SSet.{u}} {q : K ⟶ D} (f : C ⟶ D) (h : 𝟙 K ≫ p ≫ f = q)
+    (z : (coslice p) _⦋0⦌) (k : K _⦋0⦌) :
+    (leg ((coslice.map (𝟙 K) f h).app _ z) k).edge = ((leg z k).map f).edge := by
+  rw [Edge.map_edge, leg_edge, leg_edge, coslice.objEquiv_map_app_coe, join.map_id,
+    Category.id_comp, ← yonedaEquiv_comp, Category.assoc, Category.assoc]
+
 /-- The restriction of a cocone to a vertex is determined by the leg at this vertex. -/
 lemma map_id_comp_objEquiv (z : (coslice p) _⦋0⦌) (k : K _⦋0⦌) :
     join.map (yonedaEquiv.symm k) (𝟙 _) ≫ (coslice.objEquiv z).val =
