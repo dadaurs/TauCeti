@@ -46,7 +46,7 @@ lemma hom_ext_vertices {X : SSet.{u}} {n m : ℕ} {f g : X ⟶ Δ[n] ⊗ Δ[m]}
 
 /-- The map from a product of two standard simplices to a standard simplex given by a monotone map
 on vertices. -/
-noncomputable def ofMonotone {n m k : ℕ} (f : Fin (n + 1) × Fin (m + 1) →o Fin (k + 1)) :
+@[expose] noncomputable def ofMonotone {n m k : ℕ} (f : Fin (n + 1) × Fin (m + 1) →o Fin (k + 1)) :
     (Δ[n] ⊗ Δ[m] : SSet.{u}) ⟶ Δ[k] :=
   (prodStdSimplex.isoNerve n m).hom ≫
     nerveMap (Monotone.functor

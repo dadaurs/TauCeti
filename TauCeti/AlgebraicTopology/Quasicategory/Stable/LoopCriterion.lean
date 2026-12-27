@@ -9,9 +9,33 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Stable.Invariance
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.EvaluationTarget
 public import TauCeti.AlgebraicTopology.Quasicategory.PointwiseEquivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.EquivalenceSquare
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.Grid
+import TauCeti.AlgebraicTopology.SimplicialSet.ProdStdSimplex.Monotone
 
 /-!
 # Looping detects stability
+
+A quasicategory `C` with a zero vertex and pullbacks is stable if its loop functor is an
+equivalence, where the loop functor is the functor taking a loop square to its vertex `(0, 0)`, on
+the quasicategory of loop squares, which is equivalent to `C`.
+
+If looping is an equivalence, then every edge is a fibre, functorially
+(`SSet.fiberSquares.rlp_fiber`). The proof first shows that every fibre square is a pushout square.
+Given a fibre square with edge `x ⟶ y` from `(0, 0)` to `(1, 0)` and an edge `y ⟶ z`, one connects
+the square with the fibre square of `x ⟶ z` by a family of fibre squares, and compares the resulting
+prism with the join of a simplex and a point. Pushouts are then obtained from cofibres of fibres. An
+arbitrary pullback square is a pushout square, and conversely, by pasting with fibre squares.
+
+## Main results
+
+* `SSet.IsStable.of_isCatEquiv_loop`: looping detects stability.
+
+## References
+
+* J. Lurie, *Higher Algebra*, Corollary 1.4.2.27.
+* The library *Quantum Topology* (`github.com/formal-math-library/quantum-topology`,
+  `Lemmas/InfinityCat/Stable/LoopCriterion.lean`) contains this criterion for its own definitions
+  of limits and stability.
 -/
 
 public section
@@ -25,23 +49,7 @@ namespace SSet
 
 namespace loopCriterion
 
-/-- The map between products of simplices given by a monotone map on vertices. -/
-private noncomputable def ofMonotone {n m k : ℕ} (f : Fin (n + 1) × Fin (m + 1) →o Fin (k + 1)) :
-    (Δ[n] ⊗ Δ[m] : SSet.{u}) ⟶ Δ[k] :=
-  (prodStdSimplex.isoNerve n m).hom ≫
-    nerveMap (Monotone.functor
-      (f := fun x : ULift.{u} (Fin (n + 1) × Fin (m + 1)) ↦ ULift.up (f x.down))
-      fun _ _ h ↦ f.monotone h) ≫ (stdSimplex.isoNerve k).inv
-
-private lemma hom_ext_stdSimplex {X : SSet.{u}} {n : ℕ} {f g : X ⟶ Δ[n]}
-    (h : ∀ {l : ℕ} (x : X _⦋l⦌) (i : Fin (l + 1)), f.app _ x i = g.app _ x i) : f = g := by
-  refine NatTrans.ext (funext fun ⟨⟨l⟩⟩ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
-  exact stdSimplex.ext _ _ (h x)
-
-private lemma ofMonotone_app {n m k l : ℕ} (f : Fin (n + 1) × Fin (m + 1) →o Fin (k + 1))
-    (x : (Δ[n] ⊗ Δ[m] : SSet.{u}) _⦋l⦌) (i : Fin (l + 1)) :
-    (ofMonotone f).app _ x i = f (x.1 i, x.2 i) :=
-  (rfl)
+open prodStdSimplex
 
 /-- The maximum. -/
 private noncomputable def sup : (Δ[1] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[1] :=
@@ -56,18 +64,6 @@ private noncomputable def stair : (Δ[1] ⊗ (Δ[1] ⊗ Δ[1]) : SSet.{u}) ⟶ �
 private lemma stair_app {l : ℕ} (x : (Δ[1] ⊗ (Δ[1] ⊗ Δ[1]) : SSet.{u}) _⦋l⦌) (i : Fin (l + 1)) :
     stair.app _ x i = (if x.1 i = 0 then 0 else (x.2.1 i).natAdd 2) ⊔ (x.2.2 i).castLE (by decide) :=
   (rfl)
-
-/-- The vertex `(a, b)` of the square. -/
-private noncomputable abbrev pt (a b : Fin 2) : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌ :=
-  (square.inclFst b).app _ (stdSimplex.const 1 a _)
-
-private lemma exists_eq_pt (k : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : ∃ a b, k = pt a b := by
-  refine ⟨k.1 0, k.2 0, Prod.ext ?_ ?_⟩ <;> refine stdSimplex.ext _ _ fun t ↦ ?_ <;>
-    fin_cases t <;> rfl
-
-private lemma vertex_eq {C : SSet.{u}} (τ : Δ[1] ⊗ Δ[1] ⟶ C) (a b : Fin 2) :
-    square.vertex τ a b = τ.app _ (pt a b) := by
-  rw [square.vertex_def, yonedaEquiv_comp, square.yonedaEquiv_lift_δ_δ]
 
 private lemma exists_eq_const (k : (Δ[1] : SSet.{u}) _⦋0⦌) : ∃ a, k = stdSimplex.const 1 a _ := by
   refine ⟨k 0, stdSimplex.ext _ _ fun t ↦ ?_⟩
@@ -106,13 +102,13 @@ private lemma isEqv_of_isZeroVertex {e : Δ[1] ⟶ C}
 
 /-- A homotopy of squares whose components are equivalences preserves pushout squares. -/
 private lemma isPushoutSquare_iff_of_homotopy (H : (Δ[1] ⊗ Δ[1]) ⊗ Δ[1] ⟶ C)
-    (h : ∀ a b, IsEqv (lift (const (pt a b)) (𝟙 _) ≫ H)) :
+    (h : ∀ a b, IsEqv (lift (const (square.pt a b)) (𝟙 _) ≫ H)) :
     IsPushoutSquare (ι₀ ≫ H) ↔ IsPushoutSquare (ι₁ ≫ H) := by
   let J : Homotopy (ι₀ ≫ H) (ι₁ ≫ H) := .mk' H rfl rfl
   have := isPushoutSquare_iff_of_isEquivalence ((ihomEdgeEquiv _ _).symm J) (by
     rw [Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt]
     intro k
-    obtain ⟨a, b, rfl⟩ := exists_eq_pt k
+    obtain ⟨a, b, rfl⟩ := square.exists_eq_pt k
     refine (Edge.isEquivalence_iff_of_edge_eq ?_).2 (h a b)
     rw [ihomEdgeEquiv_symm_map_evalAt_edge]
     rfl)
@@ -138,12 +134,12 @@ private lemma exists_isEquivalence_of_inclFst_eq
 
 /-- If looping is an equivalence, then a map with zero fibre is an equivalence. -/
 private lemma isEqv_of_isFiberSq (hf : (monomorphisms SSet.{u}).rlp (fiberSquares.fiber C))
-    {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsFiberSq σ) (h₀ : C.IsZeroVertex (σ.app _ (pt 0 0))) :
+    {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsFiberSq σ) (h₀ : C.IsZeroVertex (σ.app _ (square.pt 0 0))) :
     IsEqv (square.inclSnd 1 ≫ σ) := by
   let ρ : Δ[1] ⊗ Δ[1] ⟶ C := fst _ _ ≫ square.inclFst 0 ≫ σ
   have hρ : IsFiberSq ρ := by
     refine ⟨?_, ?_⟩
-    · rw [vertex_eq]
+    · rw [square.vertex_eq_app]
       change C.IsZeroVertex (σ.app _ _)
       convert h₀ using 2
       refine Prod.ext ?_ ?_ <;> refine stdSimplex.ext _ _ fun t ↦ ?_ <;> fin_cases t <;> rfl
@@ -155,7 +151,7 @@ private lemma isEqv_of_isFiberSq (hf : (monomorphisms SSet.{u}).rlp (fiberSquare
   obtain ⟨H, h₀, h₁⟩ := exists_isom_factorization_of_isEquivalence e he
   rw [Equiv.apply_symm_apply] at h₀ h₁
   have h₂ : IsEqv (square.inclSnd 1 ≫ ρ) := by
-    have : square.inclSnd 1 ≫ ρ = const (σ.app _ (pt 1 0)) := by
+    have : square.inclSnd 1 ≫ ρ = const (σ.app _ (square.pt 1 0)) := by
       simp [ρ]
     rw [this]
     exact isEqv_const _
@@ -193,12 +189,12 @@ private lemma isPushoutSquare_edges (T : Δ[3] ⟶ C) : IsPushoutSquare (edges T
   refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
   · have h : lift (const (stdSimplex.const 1 0 _)) (𝟙 (Δ[1] ⊗ Δ[1] : SSet.{u})) ≫ stair =
         snd _ _ ≫ lift (const (stdSimplex.const 1 0 _)) (square.inclSnd 0) ≫ stair := by
-      exact hom_ext_stdSimplex fun _ _ ↦ rfl
+      exact stdSimplex.hom_ext_vertices fun _ _ ↦ rfl
     rw [reassoc_of% h]
     exact square.isPushoutSquare_snd_comp _
   · have h : lift (const (stdSimplex.const 1 1 _)) (𝟙 (Δ[1] ⊗ Δ[1] : SSet.{u})) ≫ stair =
         fst _ _ ≫ lift (const (stdSimplex.const 1 1 _)) (square.inclFst 0) ≫ stair := by
-      refine hom_ext_stdSimplex fun x i ↦ ?_
+      refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
       change (if (1 : Fin 2) = 0 then 0 else (x.1 i).natAdd 2) ⊔ (x.2 i).castLE _ =
         (if (1 : Fin 2) = 0 then 0 else (x.1 i).natAdd 2) ⊔ (0 : Fin 2).castLE _
       generalize x.1 i = a
@@ -222,43 +218,43 @@ private lemma exists_family (h₀ : C.HasZeroVertex)
     ∃ (U : (Δ[1] ⊗ Δ[1]) ⊗ (Δ[1] ⊗ Δ[1]) ⟶ C) (T : Δ[3] ⟶ C), stdSimplex.δ 0 ≫ T = s ∧
       C.IsZeroVertex (T.app _ (stdSimplex.const _ 0 _)) ∧
       (∀ k, IsFiberSq (lift (𝟙 _) (const k) ≫ U)) ∧
-      lift (𝟙 _) (const (pt 0 1)) ≫ U = q ∧
+      lift (𝟙 _) (const (square.pt 0 1)) ≫ U = q ∧
       square.inclFst 0 ▷ (Δ[1] ⊗ Δ[1]) ≫ U = stair ≫ T ∧
-      IsPushoutSquare (lift (const (pt 1 1)) (𝟙 _) ≫ U) := by
+      IsPushoutSquare (lift (const (square.pt 1 1)) (𝟙 _) ≫ U) := by
   obtain ⟨T, hT, hT₀⟩ := exists_cone h₀ s
   let y : (fiberSquares C : SSet) _⦋0⦌ :=
     ⟨(ihomObj₀Equiv _ C).symm q, (fiberSquares.mem_iff _).2 (by rwa [Equiv.apply_symm_apply])⟩
-  have hy : (fiberSquares.fiber C).app _ y = (edges T).app _ (pt 0 1) := by
+  have hy : (fiberSquares.fiber C).app _ y = (edges T).app _ (square.pt 0 1) := by
     refine Eq.trans ?_ ((ihomObj₀Equiv _ C).symm_apply_apply _)
     rw [ihomObj₀Equiv_app, edges, uncurry_curry, fiberSquares.fiber_def]
     change ((pre (square.inclFst 0)).app C).app _ ((ihomObj₀Equiv _ C).symm q) = _
     rw [pre_app_app_ihomObj₀Equiv_symm, hqs, ← hT]
-    have h : lift (𝟙 (Δ[1] : SSet.{u})) (const (pt 0 1)) ≫ stair =
+    have h : lift (𝟙 (Δ[1] : SSet.{u})) (const (square.pt 0 1)) ≫ stair =
         stdSimplex.δ 2 ≫ stdSimplex.δ 0 := by
-      refine hom_ext_stdSimplex fun x i ↦ ?_
+      refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
       change (if x i = 0 then 0 else (0 : Fin 2).natAdd 2) ⊔ (1 : Fin 2).castLE _ =
         (0 : Fin 4).succAbove ((2 : Fin 3).succAbove (x i))
       generalize x i = a
       revert a
       decide
     rw [reassoc_of% h]
-  have : Mono (const (pt 0 1) : Δ[0] ⟶ (Δ[1] ⊗ Δ[1] : SSet.{u})) :=
+  have : Mono (const (square.pt 0 1) : Δ[0] ⟶ (Δ[1] ⊗ Δ[1] : SSet.{u})) :=
     stdSimplex.isTerminalObj₀.mono_from _
-  have sq : CommSq (const y : Δ[0] ⟶ _) (const (pt 0 1) : Δ[0] ⟶ (Δ[1] ⊗ Δ[1] : SSet.{u}))
+  have sq : CommSq (const y : Δ[0] ⟶ _) (const (square.pt 0 1) : Δ[0] ⟶ (Δ[1] ⊗ Δ[1] : SSet.{u}))
       (fiberSquares.fiber C) (edges T) := ⟨by rw [const_comp, const_comp, hy]⟩
   have := hf _ (MorphismProperty.monomorphisms.infer_property
-    (const (pt 0 1) : Δ[0] ⟶ (Δ[1] ⊗ Δ[1] : SSet.{u})))
+    (const (square.pt 0 1) : Δ[0] ⟶ (Δ[1] ⊗ Δ[1] : SSet.{u})))
   let G := sq.lift
-  have hG : (const (pt 0 1) : Δ[0] ⟶ (Δ[1] ⊗ Δ[1] : SSet.{u})) ≫ G = const y := sq.fac_left
+  have hG : (const (square.pt 0 1) : Δ[0] ⟶ (Δ[1] ⊗ Δ[1] : SSet.{u})) ≫ G = const y := sq.fac_left
   have hG' : G ≫ fiberSquares.fiber C = edges T := sq.fac_right
   refine ⟨uncurry (G ≫ (fiberSquares C).ι), T, hT, hT₀, fun k ↦ ?_, ?_, ?_, ?_⟩
   · rw [← ihomObj₀Equiv_app]
     exact (fiberSquares.mem_iff _).1 (G.app _ k).property
   · rw [← ihomObj₀Equiv_app]
-    have h : G.app _ (pt 0 1) = y := by
+    have h : G.app _ (square.pt 0 1) = y := by
       have h := congrArg yonedaEquiv hG
       rwa [const_comp, yonedaEquiv_const, yonedaEquiv_const] at h
-    change ihomObj₀Equiv _ _ (G.app _ (pt 0 1)).val = q
+    change ihomObj₀Equiv _ _ (G.app _ (square.pt 0 1)).val = q
     rw [h]
     exact Equiv.apply_symm_apply _ _
   · rw [← uncurry_pre_app, Category.assoc, ← fiberSquares.fiber_def, hG', edges, uncurry_curry]
@@ -271,11 +267,6 @@ private lemma exists_family (h₀ : C.HasZeroVertex)
     rwa [fiberSquares.base_def, Category.assoc, Category.assoc, pre_app_comp_evalAt,
       ← square.inclFst_app_const, ← Category.assoc] at h₂
 
-private lemma hom_ext_square {X : SSet.{u}} {f g : X ⟶ Δ[1] ⊗ Δ[1]}
-    (h₁ : ∀ {l : ℕ} (x : X _⦋l⦌) (i : Fin (l + 1)), (f.app _ x).1 i = (g.app _ x).1 i)
-    (h₂ : ∀ {l : ℕ} (x : X _⦋l⦌) (i : Fin (l + 1)), (f.app _ x).2 i = (g.app _ x).2 i) : f = g :=
-  CartesianMonoidalCategory.hom_ext _ _ (hom_ext_stdSimplex h₁) (hom_ext_stdSimplex h₂)
-
 private lemma comp_congr {X D : SSet.{u}} {f g : X ⟶ (Δ[1] ⊗ Δ[1]) ⊗ (Δ[1] ⊗ Δ[1])}
     (U : (Δ[1] ⊗ Δ[1]) ⊗ (Δ[1] ⊗ Δ[1]) ⟶ D)
     (h₁ : ∀ {l : ℕ} (x : X _⦋l⦌) (i : Fin (l + 1)), (f.app _ x).1.1 i = (g.app _ x).1.1 i)
@@ -283,8 +274,8 @@ private lemma comp_congr {X D : SSet.{u}} {f g : X ⟶ (Δ[1] ⊗ Δ[1]) ⊗ (Δ
     (h₃ : ∀ {l : ℕ} (x : X _⦋l⦌) (i : Fin (l + 1)), (f.app _ x).2.1 i = (g.app _ x).2.1 i)
     (h₄ : ∀ {l : ℕ} (x : X _⦋l⦌) (i : Fin (l + 1)), (f.app _ x).2.2 i = (g.app _ x).2.2 i) :
     f ≫ U = g ≫ U :=
-  congrArg (· ≫ U) (CartesianMonoidalCategory.hom_ext _ _ (hom_ext_square h₁ h₂)
-    (hom_ext_square h₃ h₄))
+  congrArg (· ≫ U) (CartesianMonoidalCategory.hom_ext _ _ (prodStdSimplex.hom_ext_vertices h₁ h₂)
+    (prodStdSimplex.hom_ext_vertices h₃ h₄))
 
 section
 
@@ -305,9 +296,9 @@ private lemma isPushoutSquare_mixed (hT₀ : C.IsZeroVertex (T.app _ (stdSimplex
     (hf : (monomorphisms SSet.{u}).rlp (fiberSquares.fiber C))
     (hU : ∀ k, IsFiberSq (lift (𝟙 _) (const k) ≫ U))
     (hUT : square.inclFst 0 ▷ (Δ[1] ⊗ Δ[1]) ≫ U = stair ≫ T)
-    (h : IsPushoutSquare (lift (const (pt 1 1)) (𝟙 _) ≫ U)) :
+    (h : IsPushoutSquare (lift (const (square.pt 1 1)) (𝟙 _) ≫ U)) :
     IsPushoutSquare (lift (snd _ _ ≫ square.inclSnd 1) (fst _ _ ≫ square.inclFst 1) ≫ U) := by
-  have h₁ : ι₁ ≫ homotopyTarget U = lift (const (pt 1 1)) (𝟙 _) ≫ U := by
+  have h₁ : ι₁ ≫ homotopyTarget U = lift (const (square.pt 1 1)) (𝟙 _) ≫ U := by
     rw [homotopyTarget]
     simp only [← Category.assoc]
     refine comp_congr U (fun x i ↦ ?_) (fun x i ↦ ?_) (fun x i ↦ ?_) fun x i ↦ ?_
@@ -349,8 +340,8 @@ private lemma isPushoutSquare_mixed (hT₀ : C.IsZeroVertex (T.app _ (stdSimplex
   · intro a
     refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
     · -- The square at `(a, 0)` has a zero fibre.
-      have := isEqv_of_isFiberSq hf (hU (pt a 0)) (by
-        have h := congrArg (fun f ↦ f.app _ (stdSimplex.const 1 0 (op ⦋0⦌), pt a 0)) hUT
+      have := isEqv_of_isFiberSq hf (hU (square.pt a 0)) (by
+        have h := congrArg (fun f ↦ f.app _ (stdSimplex.const 1 0 (op ⦋0⦌), square.pt a 0)) hUT
         convert hT₀ using 1
         exact h)
       convert this using 1
@@ -364,7 +355,7 @@ private lemma isPushoutSquare_mixed (hT₀ : C.IsZeroVertex (T.app _ (stdSimplex
         decide
       · rfl
       · rfl
-    · have : lift (const (pt a 1)) (𝟙 _) ≫ homotopyTarget U = const (U.app _ (pt 1 1, pt a 1)) := by
+    · have : lift (const (square.pt a 1)) (𝟙 _) ≫ homotopyTarget U = const (U.app _ (square.pt 1 1, square.pt a 1)) := by
         refine Eq.trans ?_ (const_comp _ U)
         rw [homotopyTarget]
         simp only [← Category.assoc]
@@ -381,9 +372,9 @@ private lemma isPushoutSquare_mixed (hT₀ : C.IsZeroVertex (T.app _ (stdSimplex
   · intro a
     refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
     · -- The family of fibres is constant at the target.
-      have h : lift (const (pt a 0)) (𝟙 _) ≫ homotopyParameter U =
-          const ((stair ≫ T).app _ (stdSimplex.const 1 1 _, pt a 0)) := by
-        have h' : lift (const (pt a 0)) (𝟙 _) ≫ homotopyParameter U =
+      have h : lift (const (square.pt a 0)) (𝟙 _) ≫ homotopyParameter U =
+          const ((stair ≫ T).app _ (stdSimplex.const 1 1 _, square.pt a 0)) := by
+        have h' : lift (const (square.pt a 0)) (𝟙 _) ≫ homotopyParameter U =
             lift (const (stdSimplex.const 1 1 _)) (square.inclSnd a) ≫ stair ≫ T := by
           rw [homotopyParameter, ← hUT]
           simp only [← Category.assoc]
@@ -397,7 +388,7 @@ private lemma isPushoutSquare_mixed (hT₀ : C.IsZeroVertex (T.app _ (stdSimplex
             decide
         rw [h', ← const_comp, ← Category.assoc, ← Category.assoc]
         congr 1
-        refine hom_ext_stdSimplex fun x i ↦ ?_
+        refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
         change (if (1 : Fin 2) = 0 then 0 else a.natAdd 2) ⊔ (x i).castLE _ =
           (if (1 : Fin 2) = 0 then 0 else a.natAdd 2) ⊔ (0 : Fin 2).castLE _
         generalize x i = b
@@ -406,8 +397,8 @@ private lemma isPushoutSquare_mixed (hT₀ : C.IsZeroVertex (T.app _ (stdSimplex
         decide
       rw [h]
       exact isEqv_const _
-    · have : lift (const (pt a 1)) (𝟙 _) ≫ homotopyParameter U =
-          const (U.app _ (pt 1 1, pt a 1)) := by
+    · have : lift (const (square.pt a 1)) (𝟙 _) ≫ homotopyParameter U =
+          const (U.app _ (square.pt 1 1, square.pt a 1)) := by
         refine Eq.trans ?_ (const_comp _ U)
         rw [homotopyParameter]
         simp only [← Category.assoc]
@@ -436,9 +427,9 @@ private noncomputable def homotopyCorner (U : (Δ[1] ⊗ Δ[1]) ⊗ (Δ[1] ⊗ �
 private lemma isPushoutSquare_corner
     (hU : ∀ k, IsFiberSq (lift (𝟙 _) (const k) ≫ U))
     (hUT : square.inclFst 0 ▷ (Δ[1] ⊗ Δ[1]) ≫ U = stair ≫ T)
-    (hU₀ : ∀ b, IsEqv (square.inclFst b ≫ lift (𝟙 _) (const (pt 0 1)) ≫ U))
+    (hU₀ : ∀ b, IsEqv (square.inclFst b ≫ lift (𝟙 _) (const (square.pt 0 1)) ≫ U))
     (h : IsPushoutSquare (lift (snd _ _ ≫ square.inclSnd 1) (fst _ _ ≫ square.inclFst 1) ≫ U)) :
-    IsPushoutSquare (lift (𝟙 _) (const (pt 1 1)) ≫ U) := by
+    IsPushoutSquare (lift (𝟙 _) (const (square.pt 1 1)) ≫ U) := by
   have h₁ : ι₁ ≫ homotopySource U =
       lift (snd _ _ ≫ square.inclSnd 1) (fst _ _ ≫ square.inclFst 1) ≫ U := by
     rw [homotopySource]
@@ -465,7 +456,7 @@ private lemma isPushoutSquare_corner
       revert a
       decide
     · rfl
-  have h₃ : ι₁ ≫ homotopyCorner U = lift (𝟙 _) (const (pt 1 1)) ≫ U := by
+  have h₃ : ι₁ ≫ homotopyCorner U = lift (𝟙 _) (const (square.pt 1 1)) ≫ U := by
     rw [homotopyCorner]
     simp only [← Category.assoc]
     refine comp_congr U (fun x i ↦ ?_) (fun x i ↦ ?_) (fun x i ↦ ?_) fun x i ↦ ?_
@@ -490,7 +481,7 @@ private lemma isPushoutSquare_corner
       · rfl
       · rfl
       · rfl
-    · have : lift (const (pt 1 b)) (𝟙 _) ≫ homotopySource U = const (U.app _ (pt 1 b, pt 1 1)) := by
+    · have : lift (const (square.pt 1 b)) (𝟙 _) ≫ homotopySource U = const (U.app _ (square.pt 1 b, square.pt 1 1)) := by
         refine Eq.trans ?_ (const_comp _ U)
         rw [homotopySource]
         simp only [← Category.assoc]
@@ -506,9 +497,9 @@ private lemma isPushoutSquare_corner
       exact isEqv_const _
   · refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, fun b ↦ ?_⟩
     · -- The family of fibres is constant at the source.
-      have h : lift (const (pt 0 0)) (𝟙 _) ≫ homotopyCorner U =
+      have h : lift (const (square.pt 0 0)) (𝟙 _) ≫ homotopyCorner U =
           const (T.app _ (stdSimplex.const 3 1 _)) := by
-        have h' : lift (const (pt 0 0)) (𝟙 _) ≫ homotopyCorner U =
+        have h' : lift (const (square.pt 0 0)) (𝟙 _) ≫ homotopyCorner U =
             lift (const (stdSimplex.const 1 0 _)) (square.inclFst 1) ≫ stair ≫ T := by
           rw [homotopyCorner, ← hUT]
           simp only [← Category.assoc]
@@ -526,11 +517,11 @@ private lemma isPushoutSquare_corner
       exact isEqv_const _
     · -- The vertices `(0, 1)` of the fibre squares are zero vertices.
       refine isEqv_of_isZeroVertex fun a ↦ ?_
-      have := (hU (pt a 1)).isZeroVertex
-      rw [vertex_eq] at this
+      have := (hU (square.pt a 1)).isZeroVertex
+      rw [square.vertex_eq_app] at this
       convert this using 1
-      have h : lift (const (pt 0 1)) (𝟙 _) ≫ homotopyCorner U =
-          lift (const (pt 0 1)) (square.inclFst 1) ≫ U := by
+      have h : lift (const (square.pt 0 1)) (𝟙 _) ≫ homotopyCorner U =
+          lift (const (square.pt 0 1)) (square.inclFst 1) ≫ U := by
         rw [homotopyCorner]
         simp only [← Category.assoc]
         refine comp_congr U (fun x i ↦ ?_) (fun x i ↦ ?_) (fun x i ↦ ?_) fun x i ↦ ?_
@@ -543,7 +534,7 @@ private lemma isPushoutSquare_corner
         · rfl
       rw [h]
       rfl
-    · have : lift (const (pt 1 b)) (𝟙 _) ≫ homotopyCorner U = const (U.app _ (pt 1 b, pt 1 1)) := by
+    · have : lift (const (square.pt 1 b)) (𝟙 _) ≫ homotopyCorner U = const (U.app _ (square.pt 1 b, square.pt 1 1)) := by
         refine Eq.trans ?_ (const_comp _ U)
         rw [homotopyCorner]
         simp only [← Category.assoc]
@@ -560,21 +551,12 @@ private lemma isPushoutSquare_corner
 
 end
 
-/-- Two composable maps out of the interval extend to the `2`-simplex. -/
-private lemma exists_two_simplex {f g : Δ[1] ⟶ C} (h : stdSimplex.δ 0 ≫ f = stdSimplex.δ 1 ≫ g) :
-    ∃ s : Δ[2] ⟶ C, stdSimplex.δ 2 ≫ s = f ∧ stdSimplex.δ 0 ≫ s = g := by
-  obtain ⟨s, hs⟩ := Quasicategory.hornFilling (n := 2) (i := 1) (by decide) (by decide)
-    (horn₂₁.isPushout.desc f g h)
-  refine ⟨s, ?_, ?_⟩
-  · rw [← horn₂₁.isPushout.inl_desc f g h, hs, horn.ι_ι_assoc]
-  · rw [← horn₂₁.isPushout.inr_desc f g h, hs, horn.ι_ι_assoc]
-
 omit [Quasicategory C] in
 private lemma δ_zero_comp (f : Δ[1] ⟶ C) :
     stdSimplex.δ 0 ≫ f = const (f.app _ (stdSimplex.const 1 1 _)) := by
   rw [← const_comp]
   congr 1
-  refine hom_ext_stdSimplex fun x i ↦ ?_
+  refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
   change (0 : Fin 2).succAbove (x i) = 1
   generalize x i = a
   revert a
@@ -585,7 +567,7 @@ private lemma δ_one_comp (f : Δ[1] ⟶ C) :
     stdSimplex.δ 1 ≫ f = const (f.app _ (stdSimplex.const 1 0 _)) := by
   rw [← const_comp]
   congr 1
-  refine hom_ext_stdSimplex fun x i ↦ ?_
+  refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
   change (1 : Fin 2).succAbove (x i) = 0
   generalize x i = a
   revert a
@@ -641,7 +623,7 @@ private lemma exists_isColimit (h₀ : C.HasZeroVertex)
       exact comp_congr U (fun x i ↦ rfl) (fun x i ↦ rfl) (fun x i ↦ rfl) fun x i ↦ rfl
     rw [h, ← hs₀, ← hT, ← Category.assoc, ← Category.assoc]
     congr 1
-    refine hom_ext_stdSimplex fun x i ↦ ?_
+    refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
     change (if (1 : Fin 2) = 0 then 0 else (x i).natAdd 2) ⊔ (1 : Fin 2).castLE _ =
         (0 : Fin 4).succAbove ((0 : Fin 3).succAbove (x i))
     generalize x i = a
@@ -668,11 +650,11 @@ private lemma isPushoutSquare_of_isFiberSq (h₀ : C.HasZeroVertex)
   have hD : IsFiberSq D := by
     refine ⟨?_, square.isPullbackSquare_snd_comp _⟩
     have := hq.isZeroVertex
-    rw [vertex_eq] at this ⊢
+    rw [square.vertex_eq_app] at this ⊢
     convert this using 1
     change q.app _ _ = q.app _ _
     congr 1
-  have hD' (b : Fin 2) : square.inclFst b ≫ D = const (q.app _ (pt 0 b)) := by
+  have hD' (b : Fin 2) : square.inclFst b ≫ D = const (q.app _ (square.pt 0 b)) := by
     rw [← const_comp]
     change square.inclFst b ≫ snd _ _ ≫ square.inclSnd 0 ≫ q = _
     simp only [← Category.assoc]
@@ -681,7 +663,7 @@ private lemma isPushoutSquare_of_isFiberSq (h₀ : C.HasZeroVertex)
     (stdSimplex.σ 0 ≫ square.inclFst 0 ≫ q) hD (by
       rw [hD', ← const_comp, ← Category.assoc, ← Category.assoc]
       congr 1
-      refine hom_ext_square (fun x i ↦ ?_) fun x i ↦ rfl
+      refine prodStdSimplex.hom_ext_vertices (fun x i ↦ ?_) fun x i ↦ rfl
       change (0 : Fin 2) = (0 : Fin 2).predAbove ((2 : Fin 3).succAbove (x i))
       generalize x i = a
       revert a
@@ -689,9 +671,9 @@ private lemma isPushoutSquare_of_isFiberSq (h₀ : C.HasZeroVertex)
   have hA := isPushoutSquare_corner hU hUT (fun b ↦ by
     rw [hUq, hD']
     exact isEqv_const _) (isPushoutSquare_mixed hT₀ hf hU hUT hUp)
-  obtain ⟨e, he⟩ := exists_isEquivalence_of_inclFst_eq hf (hU (pt 1 1)) hq (by
-    have h : square.inclFst 0 ≫ lift (𝟙 _) (const (pt 1 1)) ≫ U =
-        lift (𝟙 _) (const (pt 1 1)) ≫ stair ≫ T := by
+  obtain ⟨e, he⟩ := exists_isEquivalence_of_inclFst_eq hf (hU (square.pt 1 1)) hq (by
+    have h : square.inclFst 0 ≫ lift (𝟙 _) (const (square.pt 1 1)) ≫ U =
+        lift (𝟙 _) (const (square.pt 1 1)) ≫ stair ≫ T := by
       rw [← hUT]
       simp only [← Category.assoc]
       exact comp_congr U (fun x i ↦ rfl) (fun x i ↦ rfl) (fun x i ↦ rfl) fun x i ↦ rfl
@@ -699,14 +681,14 @@ private lemma isPushoutSquare_of_isFiberSq (h₀ : C.HasZeroVertex)
       rw [← Category.assoc]
       refine Eq.trans ?_ (Category.id_comp _)
       congr 1
-      refine hom_ext_stdSimplex fun x i ↦ ?_
+      refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
       change (0 : Fin 2).predAbove ((1 : Fin 3).succAbove (x i)) = x i
       generalize x i = a
       revert a
       decide
     rw [h, ← h', ← hT, ← Category.assoc, ← Category.assoc]
     congr 1
-    refine hom_ext_stdSimplex fun x i ↦ ?_
+    refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
     change (if x i = 0 then 0 else (1 : Fin 2).natAdd 2) ⊔ (1 : Fin 2).castLE _ =
         (0 : Fin 4).succAbove ((1 : Fin 3).succAbove (x i))
     generalize x i = a
@@ -742,12 +724,12 @@ omit [Quasicategory C] in
 private lemma isFiberSq_opSq {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsPushoutSquare σ)
     (h₀ : C.IsZeroVertex (square.vertex σ 0 1)) : IsFiberSq (opSq σ) where
   isZeroVertex := by
-    rw [vertex_eq] at h₀ ⊢
-    have h : (opSq σ).app _ (pt 0 1) = C.opObjEquiv.symm (σ.app _ (pt 0 1)) := by
-      have h' : (prodStdSimplex.opIso 1 1).inv.app (op ⦋0⦌) (pt 1 0) =
-          opObjEquiv.symm (pt.{u} 0 1) := by
-        have h'' : (prodStdSimplex.opIso 1 1).hom.app (op ⦋0⦌) (opObjEquiv.symm (pt.{u} 0 1)) =
-            pt 1 0 := by
+    rw [square.vertex_eq_app] at h₀ ⊢
+    have h : (opSq σ).app _ (square.pt 0 1) = C.opObjEquiv.symm (σ.app _ (square.pt 0 1)) := by
+      have h' : (prodStdSimplex.opIso 1 1).inv.app (op ⦋0⦌) (square.pt 1 0) =
+          opObjEquiv.symm (square.pt.{u} 0 1) := by
+        have h'' : (prodStdSimplex.opIso 1 1).hom.app (op ⦋0⦌) (opObjEquiv.symm (square.pt.{u} 0 1)) =
+            square.pt 1 0 := by
           rw [prodStdSimplex.opIso_hom_app_apply]
           refine Prod.ext ?_ ?_ <;> refine stdSimplex.ext _ _ fun t ↦ ?_ <;> fin_cases t <;> rfl
         rw [← h'', ← NatTrans.comp_app_apply, Iso.hom_inv_id]

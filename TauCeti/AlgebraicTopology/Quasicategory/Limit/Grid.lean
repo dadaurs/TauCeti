@@ -46,18 +46,14 @@ private lemma exists_square {f g : Δ[1] ⟶ C} (h : stdSimplex.δ 0 ≫ f = std
       lift (𝟙 _) (const (stdSimplex.const 1 1 _)) ≫ σ = g := by
   obtain ⟨s, rfl, rfl⟩ := exists_two_simplex h
   refine ⟨prodStdSimplex.ofMonotone ⟨fun x ↦ if x.2 = 0 then 0 else x.1.succ, by decide⟩ ≫ s,
-    ?_, ?_⟩ <;> rw [← Category.assoc] <;> congr 1 <;>
-    refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
-  · refine (prodStdSimplex.ofMonotone_app_apply _ _ _).trans ?_
-    change (if x i = 0 then 0 else (0 : Fin 2).succ) = (2 : Fin 3).succAbove (x i)
-    generalize x i = a
-    revert a
-    decide
-  · refine (prodStdSimplex.ofMonotone_app_apply _ _ _).trans ?_
-    change (if (1 : Fin 2) = 0 then 0 else (x i).succ) = (0 : Fin 3).succAbove (x i)
-    generalize x i = a
-    revert a
-    decide
+    ?_, ?_⟩ <;> rw [← Category.assoc] <;> congr 1
+  refine stdSimplex.hom_ext_vertices fun x i ↦ ?_
+  -- The second equality holds by definition.
+  refine (prodStdSimplex.ofMonotone_app_apply _ _ _).trans ?_
+  change (if x i = 0 then 0 else (0 : Fin 2).succ) = (2 : Fin 3).succAbove (x i)
+  generalize x i = a
+  revert a
+  decide
 
 private lemma exists_rectangle {σ τ : Δ[1] ⊗ Δ[1] ⟶ C}
     (h : lift (const (stdSimplex.const 1 1 _)) (𝟙 _) ≫ σ =

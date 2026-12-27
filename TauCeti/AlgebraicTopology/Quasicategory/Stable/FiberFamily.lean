@@ -11,7 +11,35 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Stable.Fiber
 public import TauCeti.CategoryTheory.Monoidal.Closed.Pushout
 
 /-!
-# Families of fibre squares
+# Families of fibre squares and of loop squares
+
+A *fibre square* in a simplicial set `C` is a pullback square whose vertex `(0, 1)` is a zero
+vertex. It exhibits its edge from `(0, 0)` to `(1, 0)` as the fibre of its edge from `(1, 0)` to
+`(1, 1)`. A *loop square* is a fibre square whose vertex `(1, 0)` is a zero vertex as well. It
+exhibits its vertex `(0, 0)` as a loop object of its vertex `(1, 1)`.
+
+If `C` is a quasicategory with a zero vertex and pullbacks, then fibres and loop objects are
+functorial: families of fibre squares with prescribed bases extend along monomorphisms. Equivalently
+the functor taking a fibre square to its base is a trivial fibration, and so is the functor taking
+a loop square to its vertex `(1, 1)`.
+
+## Main definitions
+
+* `SSet.IsFiberSq`, `SSet.IsLoopSq`: fibre squares and loop squares.
+* `SSet.fiberSquares C`, `SSet.loopSquares C`: the quasicategories that they form, with the functors
+  `SSet.fiberSquares.base`, `SSet.fiberSquares.fiber`, `SSet.loopSquares.base` and
+  `SSet.loopSquares.loop`.
+
+## Main results
+
+* `SSet.exists_extension_of_isPullbackSquare`: families of pullback squares extend along
+  monomorphisms.
+* `SSet.fiberSquares.rlp_base`, `SSet.loopSquares.rlp_base`: the functors taking a fibre square to
+  its base, and a loop square to its vertex `(1, 1)`, are trivial fibrations.
+
+## References
+
+* J. Lurie, *Higher Algebra*, Sections 1.1.1 and 1.1.2.
 -/
 
 public section
@@ -137,11 +165,25 @@ lemma inclFst_app_const (a b : Fin 2) : (inclFst.{u} b).app _ (stdSimplex.const 
     (inclSnd a).app (op ⦋0⦌) (stdSimplex.const 1 b _) := by
   refine Prod.ext ?_ ?_ <;> refine stdSimplex.ext _ _ fun t ↦ ?_ <;> fin_cases t <;> rfl
 
+/-- The vertex `(a, b)` of the square. -/
+noncomputable abbrev pt (a b : Fin 2) : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌ :=
+  (inclFst b).app _ (stdSimplex.const 1 a _)
+
+/-- Every vertex of the square is one of the four vertices `(a, b)`. -/
+lemma exists_eq_pt (x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : ∃ a b, x = pt a b := by
+  refine ⟨x.1 0, x.2 0, Prod.ext (stdSimplex.ext _ _ fun t ↦ ?_) (stdSimplex.ext _ _ fun t ↦ ?_)⟩ <;>
+    fin_cases t <;> rfl
+
+/-- The vertex `(a, b)` of the square, as a pair of face maps. -/
 lemma yonedaEquiv_lift_δ_δ (a b : Fin 2) :
     yonedaEquiv (lift (stdSimplex.δ a.rev) (stdSimplex.δ b.rev)) =
       (inclFst.{u} b).app _ (stdSimplex.const 1 a _) := by
   refine Prod.ext ?_ ?_ <;> refine stdSimplex.ext _ _ fun t ↦ ?_ <;> fin_cases t <;>
     fin_cases a <;> fin_cases b <;> rfl
+
+/-- The vertices of a square are its values at the vertices `(a, b)`. -/
+lemma vertex_eq_app (τ : Δ[1] ⊗ Δ[1] ⟶ C) (a b : Fin 2) : vertex τ a b = τ.app _ (pt a b) := by
+  rw [vertex_def, yonedaEquiv_comp, yonedaEquiv_lift_δ_δ]
 
 end square
 
@@ -282,6 +324,7 @@ variable (C) in
 noncomputable def loopSquares : ((ihom (Δ[1] ⊗ Δ[1])).obj C).Subcomplex :=
   fullEnhancedSubcategory _ fun σ ↦ IsLoopSq (ihomObj₀Equiv _ C σ)
 
+/-- The definition of `SSet.fiberSquares` as a full subcategory. -/
 lemma fiberSquares_def : fiberSquares C =
     fullEnhancedSubcategory _ fun σ ↦ IsFiberSq (ihomObj₀Equiv _ C σ) := (rfl)
 
@@ -313,6 +356,7 @@ variable (C) in
 noncomputable def base : (fiberSquares C : SSet) ⟶ (ihom Δ[1]).obj C :=
   (fiberSquares C).ι ≫ (pre (square.inclSnd 1)).app C
 
+/-- The definition of `SSet.fiberSquares.base`. -/
 lemma base_def : base C = (fiberSquares C).ι ≫ (pre (square.inclSnd 1)).app C := (rfl)
 
 variable (C) in
@@ -320,6 +364,7 @@ variable (C) in
 noncomputable def fiber : (fiberSquares C : SSet) ⟶ (ihom Δ[1]).obj C :=
   (fiberSquares C).ι ≫ (pre (square.inclFst 0)).app C
 
+/-- The definition of `SSet.fiberSquares.fiber`. -/
 lemma fiber_def : fiber C = (fiberSquares C).ι ≫ (pre (square.inclFst 0)).app C := (rfl)
 
 /-- **Fibres are functorial**: if `C` has a zero vertex and pullbacks, then sending a fibre square
@@ -367,6 +412,7 @@ variable (C) in
 noncomputable def base : (loopSquares C : SSet) ⟶ C :=
   (loopSquares C).ι ≫ evalAt ((square.inclFst 1).app _ (stdSimplex.const 1 1 _)) C
 
+/-- The definition of `SSet.loopSquares.base`. -/
 lemma base_def : base C =
     (loopSquares C).ι ≫ evalAt ((square.inclFst 1).app _ (stdSimplex.const 1 1 _)) C := (rfl)
 
@@ -375,6 +421,7 @@ variable (C) in
 noncomputable def loop : (loopSquares C : SSet) ⟶ C :=
   (loopSquares C).ι ≫ evalAt ((square.inclFst 0).app _ (stdSimplex.const 1 0 _)) C
 
+/-- The definition of `SSet.loopSquares.loop`. -/
 lemma loop_def : loop C =
     (loopSquares C).ι ≫ evalAt ((square.inclFst 0).app _ (stdSimplex.const 1 0 _)) C := (rfl)
 

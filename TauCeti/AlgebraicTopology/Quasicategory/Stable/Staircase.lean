@@ -34,10 +34,6 @@ open Opposite
 
 namespace SSet
 
-/-- The vertex `(a, b)` of the square. -/
-noncomputable abbrev square.pt (a b : Fin 2) : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌ :=
-  (square.inclFst b).app _ (stdSimplex.const 1 a _)
-
 namespace staircase
 
 /-- A sequence of squares. -/

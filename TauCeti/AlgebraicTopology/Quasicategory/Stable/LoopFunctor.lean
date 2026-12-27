@@ -11,6 +11,21 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Exchange
 
 /-!
 # Loop squares in functor quasicategories
+
+Fibre squares and loop squares in a functor quasicategory `Fun(K, C)` are detected pointwise. Hence
+a family of loop squares in `C` parametrized by `K` is a loop square in `Fun(K, C)`, and if looping
+is an equivalence of `C`, then it is an equivalence of `Fun(K, C)`.
+
+## Main definitions
+
+* `SSet.IsCatEquiv`: categorical equivalences of quasicategories, for maps of simplicial sets.
+* `SSet.loopSquares.ofIhom`: the functor from families of loop squares to loop squares of families.
+
+## Main results
+
+* `SSet.IsFiberSq.of_forall_evalAt`, `SSet.IsLoopSq.of_forall_evalAt`: pointwise detection.
+* `SSet.loopSquares.isCatEquiv_loop_ihom`: looping is an equivalence of `Fun(K, C)` if it is one
+  of `C`.
 -/
 
 public section
@@ -36,23 +51,28 @@ namespace IsCatEquiv
 variable {E : SSet.{u}} [Quasicategory C] [Quasicategory D] [Quasicategory E] {f : C ⟶ D}
   {g : D ⟶ E}
 
+/-- Trivial fibrations are categorical equivalences. -/
 lemma of_rlp (hf : (monomorphisms SSet.{u}).rlp f) : IsCatEquiv f :=
   QCat.IsCategoricalEquivalence.of_rlp_monomorphisms (X := ⟨C, inferInstance⟩)
     (Y := ⟨D, inferInstance⟩) (p := ObjectProperty.homMk f) hf
 
+/-- Categorical equivalences compose. -/
 lemma comp (hf : IsCatEquiv f) (hg : IsCatEquiv g) : IsCatEquiv (f ≫ g) :=
   QCat.IsCategoricalEquivalence.comp hf hg
 
+/-- If `f` and `f ≫ g` are categorical equivalences, then so is `g`. -/
 lemma of_comp_left (hf : IsCatEquiv f) (hfg : IsCatEquiv (f ≫ g)) : IsCatEquiv g :=
   QCat.IsCategoricalEquivalence.of_comp_left (X := ⟨C, inferInstance⟩) (Y := ⟨D, inferInstance⟩)
     (Z := ⟨E, inferInstance⟩) (f := ObjectProperty.homMk f)
     (g := ObjectProperty.homMk g) hf hfg
 
+/-- If `g` and `f ≫ g` are categorical equivalences, then so is `f`. -/
 lemma of_comp_right (hg : IsCatEquiv g) (hfg : IsCatEquiv (f ≫ g)) : IsCatEquiv f :=
   QCat.IsCategoricalEquivalence.of_comp_right (X := ⟨C, inferInstance⟩) (Y := ⟨D, inferInstance⟩)
     (Z := ⟨E, inferInstance⟩) (f := ObjectProperty.homMk f)
     (g := ObjectProperty.homMk g) hg hfg
 
+/-- Postcomposition with a categorical equivalence is one of functor quasicategories. -/
 lemma ihom_map (hf : IsCatEquiv f) (K : SSet.{u}) : IsCatEquiv ((ihom K).map f) :=
   QCat.IsCategoricalEquivalence.ihom_map hf K
 
@@ -61,6 +81,7 @@ variable (C) in
 lemma id : IsCatEquiv (𝟙 C) :=
   QCat.IsCategoricalEquivalence.id ⟨C, inferInstance⟩
 
+/-- Categorical equivalences have the two-out-of-six property. -/
 lemma of_comp_of_comp {F : SSet.{u}} [Quasicategory F] {h : E ⟶ F}
     (hfg : IsCatEquiv (f ≫ g)) (hgh : IsCatEquiv (g ≫ h)) : IsCatEquiv g :=
   QCat.IsCategoricalEquivalence.of_comp_of_comp (W := ⟨C, inferInstance⟩) (X := ⟨D, inferInstance⟩)

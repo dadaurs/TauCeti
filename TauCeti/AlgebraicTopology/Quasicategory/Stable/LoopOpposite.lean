@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Stable.FiberFamily
 public import TauCeti.AlgebraicTopology.Quasicategory.Stable.LoopFunctor
-public import TauCeti.AlgebraicTopology.Quasicategory.Stable.Staircase
 import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Op
 
 /-!
@@ -59,10 +58,7 @@ private lemma opIso_inv_app_pt (a b : Fin 2) :
 /-- The vertices of the opposite of a square. -/
 lemma vertex_opSquare (σ : Δ[1] ⊗ Δ[1] ⟶ C) (a b : Fin 2) :
     square.vertex (opSquare σ) a b = opObjEquiv.symm (square.vertex σ a.rev b.rev) := by
-  have h {D : SSet.{u}} (τ : Δ[1] ⊗ Δ[1] ⟶ D) (a b : Fin 2) :
-      square.vertex τ a b = τ.app _ (square.pt a b) := by
-    rw [square.vertex_def, yonedaEquiv_comp, square.yonedaEquiv_lift_δ_δ]
-  rw [h, h]
+  rw [square.vertex_eq_app, square.vertex_eq_app]
   exact congrArg ((opFunctor.map σ).app (op ⦋0⦌)) (opIso_inv_app_pt a b)
 
 /-- The zero vertices of the opposite are the zero vertices. -/
@@ -71,6 +67,7 @@ lemma isZeroVertex_op_iff (x : C _⦋0⦌) :
   rw [isZeroVertex_iff, isZeroVertex_iff, isInitialVertex_op_iff,
     ← isInitialVertex_iff_isTerminalVertex_op, and_comm]
 
+/-- The opposite of a simplicial set with a zero vertex has a zero vertex. -/
 lemma HasZeroVertex.op (h : C.HasZeroVertex) : C.op.HasZeroVertex := by
   obtain ⟨o, ho⟩ := hasZeroVertex_iff.1 h
   exact hasZeroVertex_iff.2 ⟨_, (isZeroVertex_op_iff o).2 ho⟩

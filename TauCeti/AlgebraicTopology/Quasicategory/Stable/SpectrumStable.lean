@@ -154,11 +154,6 @@ private lemma outer_one : outer (square.pt.{u} 1 1) = stdSimplex.δ 0 ⊗ₘ std
     generalize z.2 i = b
     decide +revert
 
-/-- Every vertex of the square is one of the four vertices `(a, b)`. -/
-private lemma exists_eq_pt (x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : ∃ a b, x = square.pt a b := by
-  refine ⟨x.1 0, x.2 0, Prod.ext (stdSimplex.ext _ _ fun t ↦ ?_) (stdSimplex.ext _ _ fun t ↦ ?_)⟩ <;>
-    fin_cases t <;> rfl
-
 /-- The vertex `(a, b)` of the grid. -/
 private noncomputable abbrev gridPt (a b : Fin 3) : (Δ[2] ⊗ Δ[2] : SSet.{u}) _⦋0⦌ :=
   (stdSimplex.const 2 a _, stdSimplex.const 2 b _)
@@ -222,12 +217,12 @@ private lemma isZeroVertex_grid : C.IsZeroVertex (g.app _ (gridPt 0 1)) ∧
 
 private lemma isLoopSq_inner (s : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : IsLoopSq (inner s ≫ g) := by
   obtain ⟨z₁, z₂, z₃, z₄⟩ := isZeroVertex_grid h₁ h₂
-  obtain ⟨a, b, rfl⟩ := exists_eq_pt s
+  obtain ⟨a, b, rfl⟩ := square.exists_eq_pt s
   revert a b
   refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩
   · rwa [inner_zero]
   · refine isLoopSq_of_forall_isZeroVertex fun y ↦ ?_
-    obtain ⟨c, d, rfl⟩ := exists_eq_pt y
+    obtain ⟨c, d, rfl⟩ := square.exists_eq_pt y
     change C.IsZeroVertex (g.app _ ((inner (square.pt 0 1)).app _ _))
     revert c d
     refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩
@@ -236,7 +231,7 @@ private lemma isLoopSq_inner (s : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : IsLoo
     · rwa [eq_gridPt (inner_fst _ _ _ _) (inner_snd _ _ _ _)]
     · rwa [eq_gridPt (inner_fst _ _ _ _) (inner_snd _ _ _ _)]
   · refine isLoopSq_of_forall_isZeroVertex fun y ↦ ?_
-    obtain ⟨c, d, rfl⟩ := exists_eq_pt y
+    obtain ⟨c, d, rfl⟩ := square.exists_eq_pt y
     change C.IsZeroVertex (g.app _ ((inner (square.pt 1 0)).app _ _))
     revert c d
     refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩
@@ -249,12 +244,12 @@ private lemma isLoopSq_inner (s : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : IsLoo
 
 private lemma isLoopSq_outer (s : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : IsLoopSq (outer s ≫ g) := by
   obtain ⟨z₁, z₂, z₃, z₄⟩ := isZeroVertex_grid h₁ h₂
-  obtain ⟨a, b, rfl⟩ := exists_eq_pt s
+  obtain ⟨a, b, rfl⟩ := square.exists_eq_pt s
   revert a b
   refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩
   · rwa [outer_zero]
   · refine isLoopSq_of_forall_isZeroVertex fun y ↦ ?_
-    obtain ⟨c, d, rfl⟩ := exists_eq_pt y
+    obtain ⟨c, d, rfl⟩ := square.exists_eq_pt y
     change C.IsZeroVertex (g.app _ ((outer (square.pt 0 1)).app _ _))
     revert c d
     refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩
@@ -263,7 +258,7 @@ private lemma isLoopSq_outer (s : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : IsLoo
     · rwa [eq_gridPt (outer_fst _ _ _ _) (outer_snd _ _ _ _)]
     · rwa [eq_gridPt (outer_fst _ _ _ _) (outer_snd _ _ _ _)]
   · refine isLoopSq_of_forall_isZeroVertex fun y ↦ ?_
-    obtain ⟨c, d, rfl⟩ := exists_eq_pt y
+    obtain ⟨c, d, rfl⟩ := square.exists_eq_pt y
     change C.IsZeroVertex (g.app _ ((outer (square.pt 1 0)).app _ _))
     revert c d
     refine Fin.forall_fin_two.2 ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩

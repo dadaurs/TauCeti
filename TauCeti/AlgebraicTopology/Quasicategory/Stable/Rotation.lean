@@ -8,9 +8,26 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Stable.LoopFunctor
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Pasting
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
+import TauCeti.AlgebraicTopology.SimplicialSet.ProdStdSimplex.Monotone
 
 /-!
 # Taking fibres three times is looping
+
+Let `C` be a quasicategory with a zero vertex and pullbacks. The fibre of the edge from the fibre of
+`g : y ⟶ z` to `y` is a loop object of `z`. Hence taking the fibre of an edge three times is looping
+in the quasicategory of edges of `C`, up to a transposition. If looping is an equivalence of `C`,
+then it is one of the edges of `C`, and by the two-out-of-six property taking fibres is an
+equivalence.
+
+## Main results
+
+* `SSet.IsLoopSq.flip`: the transpose of a loop square is a loop square.
+* `SSet.fiberSquares.isCatEquiv_fiber`: if looping is an equivalence, then the functor taking a
+  fibre square to its edge from `(0, 0)` to `(1, 0)` is an equivalence.
+
+## References
+
+* J. Lurie, *Higher Algebra*, Section 1.1.2 and Corollary 1.4.2.27.
 -/
 
 public section
@@ -24,13 +41,7 @@ namespace SSet
 
 namespace rectangle
 
-/-- The map `Δ[1] ⊗ Δ[1] ⟶ Δ[2]` given by a monotone map on vertices. -/
-private noncomputable def ofMonotone (f : Fin 2 × Fin 2 →o Fin 3) :
-    (Δ[1] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[2] :=
-  (prodStdSimplex.isoNerve 1 1).hom ≫
-    nerveMap (Monotone.functor
-      (f := fun x : ULift.{u} (Fin 2 × Fin 2) ↦ ULift.up (f x.down))
-      fun _ _ h ↦ f.monotone h) ≫ (stdSimplex.isoNerve 2).inv
+open prodStdSimplex
 
 private lemma yonedaEquiv_lift_ofMonotone {n : ℕ} (f : Fin 2 × Fin 2 →o Fin 3)
     (a b : Δ[n] ⟶ (Δ[1] : SSet.{u})) (t : Fin (n + 1)) :

@@ -90,6 +90,8 @@ noncomputable def opCocone {q : K ⟶ C} (c : (slice q) _⦋0⦌) :
       have h := (objEquiv c).property
       rw [inl_map_opIso_assoc, ← Functor.map_comp, h]⟩
 
+/-- The map underlying the cocone opposite to a cone is the opposite of the map underlying the
+cone. -/
 lemma objEquiv_opCocone_coe {q : K ⟶ C} (c : (slice q) _⦋0⦌) :
     (coslice.objEquiv (opCocone c)).val =
       join.map (𝟙 _) (stdSimplex.opIso ⦋0⦌).inv ≫ (join.opIso Δ[0] K).inv ≫
