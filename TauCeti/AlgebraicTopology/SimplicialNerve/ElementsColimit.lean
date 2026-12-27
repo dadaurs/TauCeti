@@ -7,7 +7,13 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialNerve.ElementsTransport
 public import TauCeti.AlgebraicTopology.Quasicategory.CardinalFiltered.NerveFiberColimit
+public import TauCeti.AlgebraicTopology.Quasicategory.Comma
+public import Mathlib.CategoryTheory.WithTerminal.Basic
 import Mathlib.CategoryTheory.EssentiallySmall
+import TauCeti.AlgebraicTopology.Quasicategory.InitialVertex
+import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.BaseChange
+import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Join
+import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.WeakHomotopyEquivalence
 
 /-!
 # Elements of simplicial copresheaves over filtered diagrams
@@ -22,7 +28,9 @@ sends the cocone to a colimit cocone.
 
 ## Main results
 
-* `CategoryTheory.SimplicialCopresheaf.isWeakHomotopyEquivalence_transport_of_isColimit`
+* `CategoryTheory.SimplicialCopresheaf.isWeakHomotopyEquivalence_transport_of_isColimit`.
+* `CategoryTheory.SimplicialCopresheaf.isWeakHomotopyEquivalence_comma_map`: mapping spaces commute
+  with strict filtered colimits.
 
 ## References
 
@@ -33,7 +41,7 @@ public section
 
 open CategoryTheory EnrichedCategory Simplicial Opposite Limits
 
-universe v u
+universe w v u
 
 namespace CategoryTheory.SimplicialCopresheaf
 
@@ -136,19 +144,13 @@ private lemma isIso_fiberToOverPart_comp (x : D) :
 
 end
 
-/-- **The elements of a copresheaf over a filtered diagram.** If `M` sends a cocone on a filtered
-diagram to a colimit cocone, then the elements of `M` over the diagram are weakly equivalent to the
-model for the fibre over the cone point. -/
-theorem isWeakHomotopyEquivalence_transport_of_isColimit [IsFiltered D] [EssentiallySmall.{v} D]
-    [LeftFibration M.elementsπ] (s : G ⟶ (Functor.const D).obj X)
-    (hs : IsColimit (M.toFunctor.mapCocone ⟨X, s⟩)) :
+private theorem isWeakHomotopyEquivalence_transport [IsFiltered D] [LeftFibration M.elementsπ]
+    (s : G ⟶ (Functor.const D).obj X)
+    (hs : IsColimit ((M.toFunctor ⋙ fiberModel.{u, v}).mapCocone ⟨X, s⟩)) :
     IsWeakHomotopyEquivalence (M.elementsOverTransport s) := by
   have : LeftFibration (M.elementsOverSnd G) := .of_isPullback (M.isPullback_elementsOver G)
-  have : IsFiltered (SmallModel.{v} D) := .of_equivalence (equivSmallModel.{v} D)
-  have : PreservesColimitsOfShape D fiberModel.{u, v} :=
-    preservesColimitsOfShape_of_equiv (equivSmallModel.{v} D).symm _
-  refine isWeakHomotopyEquivalence_of_overPart (M.elementsOverSnd G)
-    (isColimitOfPreserves fiberModel.{u, v} hs) (M.overPartTransport G) (fun x ↦ ?_) _ fun x ↦ ?_
+  refine isWeakHomotopyEquivalence_of_overPart (M.elementsOverSnd G) hs (M.overPartTransport G)
+    (fun x ↦ ?_) _ fun x ↦ ?_
   · have := M.isIso_fiberToOverPart_comp G x
     exact .of_isIso _
   · let p := M.elementsOverSnd G
@@ -160,5 +162,126 @@ theorem isWeakHomotopyEquivalence_transport_of_isColimit [IsFiltered D] [Essenti
       (transport_postcomp _ _ _ _ _)
     ext i
     exact ((s.naturality i.hom).trans (Category.comp_id _)).symm
+
+/-- **The elements of a copresheaf over a filtered diagram.** If `M` sends a cocone on a filtered
+diagram to a colimit cocone, then the elements of `M` over the diagram are weakly equivalent to the
+model for the fibre over the cone point. -/
+theorem isWeakHomotopyEquivalence_transport_of_isColimit [IsFiltered D] [EssentiallySmall.{v} D]
+    [LeftFibration M.elementsπ] (s : G ⟶ (Functor.const D).obj X)
+    (hs : IsColimit (M.toFunctor.mapCocone ⟨X, s⟩)) :
+    IsWeakHomotopyEquivalence (M.elementsOverTransport s) := by
+  have : IsFiltered (SmallModel.{v} D) := .of_equivalence (equivSmallModel.{v} D)
+  have : PreservesColimitsOfShape D fiberModel.{u, v} :=
+    preservesColimitsOfShape_of_equiv (equivSmallModel.{v} D).symm _
+  exact M.isWeakHomotopyEquivalence_transport s (isColimitOfPreserves fiberModel.{u, v} hs)
+
+section WithTerminal
+
+/-- The cocone on the nerve of `D` in the nerve of the category obtained from `D` by adding a
+terminal object, as a map from the join. -/
+lemma exists_join_nerve_withTerminal (D : Type w) [SmallCategory D] :
+    ∃ φ : join (nerve D) Δ[0] ⟶ nerve (WithTerminal D),
+    join.inl _ _ ≫ φ = nerveMap WithTerminal.incl ∧
+      join.inr _ _ ≫ φ = const (nerveEquiv.symm WithTerminal.star) := by
+  have h : (nerve (WithTerminal D)).IsTerminalVertex (nerveEquiv.symm WithTerminal.star) :=
+    (nerve.isTerminalVertex_iff _).2 ⟨WithTerminal.starTerminal⟩
+  obtain ⟨c, hc⟩ := h.exists_coslice_π_app_eq (nerveMap (WithTerminal.incl (C := D)))
+  refine ⟨(coslice.objEquiv c).val, (coslice.objEquiv c).property, ?_⟩
+  rw [eq_const_yonedaEquiv (join.inr _ _ ≫ _), ← coslice.π_app, hc]
+
+variable (H : WithTerminal D ⥤ C)
+
+/-- The cocone on `H` given by its value at the terminal object. -/
+@[expose]
+def starCocone : H ⟶ (Functor.const _).obj (H.obj .star) where
+  app i := H.map (WithTerminal.starTerminal.from i)
+  naturality i j f := by
+    refine (H.map_comp _ _).symm.trans ?_
+    exact (congrArg H.map (WithTerminal.starTerminal.hom_ext _ _)).trans (Category.comp_id _).symm
+
+private lemma isWeakHomotopyEquivalence_transport_starCocone [LeftFibration M.elementsπ] :
+    IsWeakHomotopyEquivalence (M.elementsOverTransport (starCocone H)) := by
+  have : HasTerminal (WithTerminal D) := WithTerminal.starTerminal.hasTerminal
+  have : IsFiltered (WithTerminal D) := .of_hasTerminal _
+  let F := H ⋙ M.toFunctor ⋙ fiberModel.{u, v}
+  exact M.isWeakHomotopyEquivalence_transport _
+    ((colimitOfDiagramTerminal WithTerminal.starTerminal F).ofIsoColimit
+      (Cocone.ext (Iso.refl _) fun i ↦ Category.comp_id _))
+
+/-- **Mapping spaces commute with strict filtered colimits.** Let `H` be a functor from the
+category obtained from a filtered category `D` by adding a terminal object to the simplicial
+category `C`, and let `x` be an object of the simplicial nerve whose mapping spaces are given by a
+Kan-valued copresheaf `M`, in the sense that `x` is the image of an initial vertex of the elements
+of `M`. If `M` sends the cocone given by `H` to a colimit cocone of simplicial sets, then the
+objects of `D` under `x` are weakly equivalent to the objects of `D ⋆ Δ[0]` under `x`. -/
+theorem isWeakHomotopyEquivalence_comma_map [IsFiltered D] [EssentiallySmall.{v} D]
+    [LeftFibration M.elementsπ] {e : M.elements _⦋0⦌} (he : M.elements.IsInitialVertex e)
+    (hH : IsColimit (M.toFunctor.mapCocone
+      ⟨H.obj .star, Functor.whiskerLeft WithTerminal.incl (starCocone H)⟩))
+    {φ : join (nerve D) Δ[0] ⟶ nerve (WithTerminal D)}
+    (hφ : join.inl _ _ ≫ φ = nerveMap WithTerminal.incl)
+    (hφ' : join.inr _ _ ≫ φ = const (nerveEquiv.symm WithTerminal.star)) :
+    IsWeakHomotopyEquivalence (comma.map (i := φ ≫ nerveToSimplicialNerve H)
+      (b := M.elementsπ.app _ e) (join.inl (nerve D) Δ[0]) rfl) := by
+  rw [comma.isWeakHomotopyEquivalence_map_iff_of_leftFibration M.elementsπ he]
+  let ρ := M.elementsπ
+  let i := φ ≫ nerveToSimplicialNerve H
+  let G := WithTerminal.incl ⋙ H
+  have hG : join.inl (nerve D) Δ[0] ≫ i = nerveToSimplicialNerve G := by
+    rw [reassoc_of% hφ]
+    rfl
+  let P₁ := M.isPullback_elementsOver G
+  let P₂ := M.isPullback_elementsOver H
+  let Q := IsPullback.of_hasPullback i ρ
+  let t₂ : pullback i ρ ⟶ M.elementsOver H := P₂.lift (pullback.snd _ _) (pullback.fst _ _ ≫ φ)
+    (by rw [Category.assoc]; exact pullback.condition.symm)
+  -- Both inclusions of the cone point are right anodyne.
+  have ht₂ : IsWeakHomotopyEquivalence t₂ := by
+    have : LeftFibration (M.elementsOverSnd H) := .of_isPullback P₂
+    have : LeftFibration (pullback.fst i ρ) := .of_isPullback Q.flip
+    have sq : IsPullback (pullback.fst i ρ) t₂ φ (M.elementsOverSnd H) :=
+      .of_bot (by rw [P₂.lift_fst]; exact Q) (P₂.lift_snd _ _ _).symm P₂.flip
+    have sq' := IsPullback.of_hasPullback (join.inr (nerve D) Δ[0]) (pullback.fst i ρ)
+    have hs : (nerve (WithTerminal D)).IsTerminalVertex (nerveEquiv.symm WithTerminal.star) :=
+      (nerve.isTerminalVertex_iff _).2 ⟨WithTerminal.starTerminal⟩
+    have h₁ := anodyneExtensions.isWeakHomotopyEquivalence
+      (rightAnodyneExtensions_le_anodyneExtensions _
+        ((join.rightAnodyneExtensions_inr (nerve D)).of_isPullback sq'))
+    have h₂ := anodyneExtensions.isWeakHomotopyEquivalence
+      (rightAnodyneExtensions_le_anodyneExtensions _
+        ((hφ' ▸ hs.rightAnodyneExtensions_const).of_isPullback (sq'.paste_vert sq)))
+    exact .of_precomp (pullback.snd (join.inr (nerve D) Δ[0]) (pullback.fst i ρ)) _
+  -- The two maps to the model for the fibre are weak homotopy equivalences.
+  let s := Functor.whiskerLeft WithTerminal.incl (starCocone H)
+  have h₁ : IsWeakHomotopyEquivalence (M.elementsOverTransport s) :=
+    M.isWeakHomotopyEquivalence_transport_of_isColimit s hH
+  have h₂ := M.isWeakHomotopyEquivalence_transport_starCocone H
+  let m := pullback.map (join.inl _ _ ≫ i) ρ i ρ (join.inl (nerve D) Δ[0]) (𝟙 _) (𝟙 _)
+    (by simp) (by simp)
+  let t₁ : pullback (join.inl _ _ ≫ i) ρ ≅ M.elementsOver G :=
+    (IsPullback.of_hasPullback _ ρ).flip.isoIsPullback _ _ (hG.symm ▸ P₁)
+  have hm : t₁.hom ≫ M.elementsOverTransport s =
+      m ≫ t₂ ≫ M.elementsOverTransport (starCocone H) := by
+    have w : pullback.snd (join.inl _ _ ≫ i) ρ ≫ M.elementsπ =
+        pullback.fst _ _ ≫ nerveToSimplicialNerve G := by
+      rw [← hG]
+      exact pullback.condition.symm
+    refine ((comp_transport _ _ _ _ _).trans (M.transport_congr (a' := pullback.snd _ _)
+      (b' := pullback.fst _ _) ?_ ?_ rfl _ w)).trans (.trans ?_ (congrArg (m ≫ ·)
+        (comp_transport _ _ _ _ _)).symm)
+    · exact IsPullback.isoIsPullback_hom_fst _ _ _ _
+    · exact IsPullback.isoIsPullback_hom_snd _ _ _ _
+    refine .trans ?_ (comp_transport _ _ _ _ _).symm
+    refine (transport_whiskerLeft _ _ WithTerminal.incl w (starCocone H)).trans
+      (M.transport_congr ?_ ?_ rfl _ _)
+    · rw [P₂.lift_fst]
+      simp [m]
+    · rw [P₂.lift_snd, pullback.lift_fst_assoc, Category.assoc, hφ]
+  have := IsWeakHomotopyEquivalence.of_isIso t₁.hom
+  have : IsWeakHomotopyEquivalence (m ≫ t₂ ≫ M.elementsOverTransport (starCocone H)) :=
+    hm ▸ inferInstance
+  exact .of_postcomp m (t₂ ≫ M.elementsOverTransport (starCocone H))
+
+end WithTerminal
 
 end CategoryTheory.SimplicialCopresheaf
