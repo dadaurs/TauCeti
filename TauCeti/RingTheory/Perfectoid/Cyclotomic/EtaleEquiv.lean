@@ -120,4 +120,25 @@ theorem muEtaleEquiv_unique :
   apply (muEtaleSpanEquiv f hf hε M).injective
   exact Subtype.ext ((he x).trans (muEtaleEquiv_commutes f hf v hv hε M x).symm)
 
+@[simp]
+theorem muOriginalSpanEquiv_oneTmul (x : M.carrier) :
+    let j := xiTildeWittMap p f hε
+    let c := j.comp (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε)))
+    let a := algebraMap (WittVector p S) (Localization.Away (mu p ε))
+    (muOriginalSpanEquiv f hf hε M (ExtendScalars.oneTmul a M.carrier x)).val =
+      ExtendScalars.oneTmul c M.carrier x := by
+  simp only [muOriginalSpanEquiv, ExtendScalars.spanRangeEquiv_oneTmul]
+
+@[simp]
+theorem muEtaleSpanEquiv_oneTmul :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let a := algebraMap (WittVector p S) (Localization.Away (mu p ε))
+    ∀ x, (muEtaleSpanEquiv f hf hε M (ExtendScalars.oneTmul
+      (a.comp (padicConstants p S)) ((etaleRealization j hj).obj M) x)).val =
+      etaleRealizationι j hj M x := by
+  intro j hj a x
+  unfold muEtaleSpanEquiv
+  erw [ExtendScalars.spanRangeEquiv_oneTmul]
+
 end TauCeti.Perfectoid
