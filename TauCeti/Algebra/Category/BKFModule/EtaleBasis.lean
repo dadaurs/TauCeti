@@ -112,6 +112,6 @@ theorem frobenius_etaleRealizationBasis (i : κ) :
     ((etaleModule j hj).obj M).frobenius (etaleRealizationBasis M j hj t i) =
       etaleRealizationBasis M j hj t i := by
   erw [etaleRealizationBasis_apply]
-  exact ((etaleModule j hj).obj M).frobenius_fixedVectorsι _ frobenius_padicConstants _
+  exact ((etaleModule j hj).obj M).frobenius_fixedVectorsι _ frobenius_padicConstants (t i)
 
 end TauCeti.BKFModule
