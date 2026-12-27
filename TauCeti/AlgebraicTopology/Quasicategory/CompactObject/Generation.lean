@@ -96,7 +96,8 @@ theorem IsCardinalCompact.exists_homMk_comp_homMk_leg_eq (κ : Cardinal.{w})
     let t : (coslice (join.inl K Δ[0])) _⦋0⦌ := coslice.objEquiv.symm ⟨𝟙 _, Category.comp_id _⟩
     have ht : (coslice.π _).app _ t = j₀ := by
       rw [coslice.π_app, Equiv.apply_symm_apply, Category.comp_id]
-    refine homMk_comp_homMk_eq_of_edge_eq (g := coslice.leg d _) ?_ ?_ (Edge.ofEq_edge _ hpk rfl).symm
+    refine homMk_comp_homMk_eq_of_edge_eq (g := coslice.leg d _) ?_ ?_
+      (Edge.ofEq_edge _ hpk rfl).symm
       (homMk_comp_homMk (coslice.legMapCompStruct d (coslice.leg t k)))
     · rw [Edge.map_edge, coslice.leg_edge, coslice.leg_edge, Equiv.apply_symm_apply,
         Category.comp_id, ← yonedaEquiv_comp, Category.assoc]

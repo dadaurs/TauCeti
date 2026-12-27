@@ -18,8 +18,8 @@ is a colimit cocone is a colimit cocone (`SSet.slice.isColimit_of_isColimit_map`
 cocone in `C` under the image of a diagram of `C_{/p}` lifts to a colimit cocone
 (`SSet.slice.exists_isColimit`). Hence `C_{/p}` has all colimits of size `w` when `C` does
 (`SSet.slice.hasColimitsOfSize`), and the projection to `C` preserves them
-(`SSet.slice.preservesColimitsOfSize_π`). When `C` is a quasicategory the lift can be chosen with any
-prescribed apex over the apex in `C`, after changing the lift of the diagram
+(`SSet.slice.preservesColimitsOfSize_π`). When `C` is a quasicategory the lift can be chosen with
+any prescribed apex over the apex in `C`, after changing the lift of the diagram
 (`SSet.slice.exists_isColimit_of_π_app_eq`).
 
 A family of cocones in the slice, indexed by `M`, is by associativity of the join a family of

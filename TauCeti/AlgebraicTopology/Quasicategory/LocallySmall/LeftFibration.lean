@@ -20,8 +20,9 @@ import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFi
 
 The source of a left fibration `p : E ⟶ A` over a locally small quasicategory is locally small as
 soon as the fibres of `p` have small models (`SSet.IsLocallySmall.of_leftFibration`), and
-similarly for right fibrations (`SSet.IsLocallySmall.of_rightFibration`). In particular the comma quasicategory `A ×_B B_{b/}` of a functor between locally small quasicategories
-is locally small (`SSet.comma.isLocallySmall`).
+similarly for right fibrations (`SSet.IsLocallySmall.of_rightFibration`). In particular the comma
+quasicategory `A ×_B B_{b/}` of a functor between locally small quasicategories is locally small
+(`SSet.comma.isLocallySmall`).
 
 For vertices `x` and `y` of `E`, the map `E_{x/} ⟶ A_{p x/}` is a trivial fibration, so the fibre
 `W` of `E_{x/} ⟶ A` over `p y` is weakly equivalent to the left mapping space from `p x` to `p y`.

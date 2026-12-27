@@ -25,8 +25,8 @@ with first edge `e`, then transport along `e` is a weak homotopy equivalence
 (`SSet.RightFibration.isWeakHomotopyEquivalence_transport_of_hasLift_horn_zero`). Under this
 hypothesis the base change `Q ⟶ Δ[1]` of `p` along `e` is a left fibration as well: the remaining
 horns `Λ[n + 1, 0] ⟶ Q` have a first edge over a degenerate edge of `Δ[1]`, hence an equivalence,
-and lift by Joyal's theorem on special outer horns. So the inclusions into `Q` of the fibres over both
-vertices of `Δ[1]` are weak homotopy equivalences, and transport is a homotopy between them.
+and lift by Joyal's theorem on special outer horns. So the inclusions into `Q` of the fibres over
+both vertices of `Δ[1]` are weak homotopy equivalences, and transport is a homotopy between them.
 
 The second compares two right fibrations. A square from `p` to a right fibration `q` inducing weak
 homotopy equivalences on the fibres over `x` and `y` identifies transport along `e` with transport

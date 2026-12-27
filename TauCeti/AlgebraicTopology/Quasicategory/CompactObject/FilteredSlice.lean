@@ -70,8 +70,8 @@ theorem coslice.IsColimit.exists_lift_sliceModel [Small.{w} (Σ n : ℕ, K _⦋n
     rw [← eq_const_yonedaEquiv]
     exact join.rightAnodyneExtensions_inr K
   have hqv : q.app _ v = t := coslice.objEquiv_coe_app_inr c
-  have sq : CommSq (const (sliceModelVertex t)) (const v : Δ[0] ⟶ join K Δ[0]) (sliceModelπ C t) q :=
-    ⟨by rw [const_comp, const_comp, sliceModelπ_app_sliceModelVertex, hqv]⟩
+  have sq : CommSq (const (sliceModelVertex t)) (const v : Δ[0] ⟶ join K Δ[0])
+      (sliceModelπ C t) q := ⟨by rw [const_comp, const_comp, sliceModelπ_app_sliceModelVertex, hqv]⟩
   have := hv.hasLiftingProperty (sliceModelπ C t)
   have hk : sq.lift.app _ v = sliceModelVertex t := by
     have h := congrArg yonedaEquiv sq.fac_left
@@ -90,8 +90,8 @@ theorem coslice.IsColimit.exists_lift_sliceModel [Small.{w} (Σ n : ℕ, K _⦋n
   have h₄ : IsWeakHomotopyEquivalence
       (leftMappingSpace.toComma (sliceModelπ C t) x (sliceModelπ_app_sliceModelVertex t)) :=
     (rightAnodyneExtensions_le_anodyneExtensions _
-      (leftMappingSpace.rightAnodyneExtensions_toComma _ _ _
-        (isTerminalVertex_sliceModelVertex t).rightAnodyneExtensions_const)).isWeakHomotopyEquivalence
+      (leftMappingSpace.rightAnodyneExtensions_toComma _ _ _ (isTerminalVertex_sliceModelVertex
+        t).rightAnodyneExtensions_const)).isWeakHomotopyEquivalence
   have : IsWeakHomotopyEquivalence (leftMappingSpace.toComma q x hqv ≫
       comma.map sq.lift sq.fac_right) := h₂ ▸ h₄
   have := IsWeakHomotopyEquivalence.of_precomp (leftMappingSpace.toComma q x hqv)
