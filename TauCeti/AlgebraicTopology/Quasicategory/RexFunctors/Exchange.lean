@@ -40,7 +40,7 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite Simplicial
 namespace SSet
 
 /-- A family of maps `A ⟶ Y` with values in a full subcategory of `Y` factors through it. -/
-private lemma exists_comp_ihom_map_fullEnhancedSubcategory_ι_eq {A K Y : SSet.{u}}
+lemma exists_comp_ihom_map_fullEnhancedSubcategory_ι_eq {A K Y : SSet.{u}}
     {P : Y _⦋0⦌ → Prop} (F : K ⟶ (ihom A).obj Y)
     (h : ∀ k a, P ((ihomObj₀Equiv A Y (F.app _ k)).app _ a)) :
     ∃ G : K ⟶ (ihom A).obj (Y.fullEnhancedSubcategory P : SSet),
