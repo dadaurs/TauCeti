@@ -9,13 +9,16 @@ public import TauCeti.AlgebraicTopology.SimplicialObject.MatchingLifts
 import TauCeti.AlgebraicTopology.SimplicialObject.LatchingAgreement
 import TauCeti.AlgebraicTopology.SimplicialObject.RelativeLatching
 import TauCeti.AlgebraicTopology.SimplicialObject.ExtendByDegree
+import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Pushout
 
 /-!
 # Extending maps of simplicial spaces
 
 The matching lifts of a simplicial space allow maps into it to be extended along
 any monomorphism that is a weak homotopy equivalence at each level. Relative
-matching lifts give the same extension property over a fixed base.
+matching lifts give the same extension property over a fixed base, for every class
+of maps whose monomorphisms are stable under pushouts and which satisfies the
+usual cancellation property.
 -/
 
 open CategoryTheory Limits Opposite Simplicial SSet
@@ -26,19 +29,20 @@ namespace CategoryTheory.SimplicialObject
 
 variable {X Y Z W : SimplicialObject SSet.{u}}
 
-/-- Relative matching lifts give extensions over the base along monomorphisms
-which are weak homotopy equivalences in each degree. -/
-public theorem HasRelativeMatchingLifts.exists_extension {p : Z ⟶ W}
-    (hp : HasRelativeMatchingLifts p) (f : X ⟶ Y) [Mono f]
-    (h : ∀ a, IsWeakHomotopyEquivalence (f.app a)) (g : X ⟶ Z) (w : Y ⟶ W)
+/-- Relative matching lifts for a class `V` give extensions over the base along monomorphisms
+which belong to `V` in each degree. -/
+public theorem HasRelativeMatchingLifts.exists_extension {V : MorphismProperty SSet.{u}}
+    [V.RespectsIso] [V.HasOfPrecompProperty V]
+    [(MorphismProperty.monomorphisms SSet.{u} ⊓ V).IsStableUnderCobaseChange] {p : Z ⟶ W}
+    (hp : HasRelativeMatchingLifts V p) (f : X ⟶ Y) [Mono f]
+    (h : ∀ a, V (f.app a)) (g : X ⟶ Z) (w : Y ⟶ W)
     (e : g ≫ p = f ≫ w) : ∃ t : Y ⟶ Z, f ≫ t = g ∧ t ≫ p = w := by
-  have := h (op ⦋0⦌)
   refine (exists_natTrans_of_degreewise (Y := Y) (Z := Z)
     (fun k a ↦ f.app (op ⦋k⦌) ≫ a = g.app (op ⦋k⦌) ∧ a ≫ p.app _ = w.app _)
-    (hp.zero (f.app (op ⦋0⦌)) (g.app _) (w.app _) (NatTrans.congr_app e _)) ?_).imp ?_
+    (hp.zero (f.app (op ⦋0⦌)) (h _) (g.app _) (w.app _) (NatTrans.congr_app e _)) ?_).imp ?_
   · intro n a ha hn
     refine hp.extend_degree f g w e (a n le_rfl) (ha n le_rfl).1 (ha n le_rfl).2
-      ?_ ?_ (isWeakHomotopyEquivalence_relativeLatching f h n)
+      ?_ ?_ (relativeLatching_mem f h n)
     · intro i j
       have e := hn n n le_rfl le_rfl (SimplexCategory.δ j ≫ SimplexCategory.σ i)
       rw [op_comp, Y.map_comp, Z.map_comp, Category.assoc] at e
@@ -54,7 +58,8 @@ levelwise weak homotopy equivalence that is a monomorphism. -/
 public theorem HasMatchingLifts.exists_extension (hz : HasMatchingLifts Z)
     (f : X ⟶ Y) [Mono f] (h : ∀ a, IsWeakHomotopyEquivalence (f.app a)) (g : X ⟶ Z) :
     ∃ t : Y ⟶ Z, f ≫ t = g := by
-  obtain ⟨t, ht, _⟩ := hz.toRelative.exists_extension f h g (terminal.from Y) (terminal.hom_ext _ _)
+  obtain ⟨t, ht, _⟩ := hz.toRelative.exists_extension f
+    (fun a ↦ (weakHomotopyEquivalences_iff _).mpr (h a)) g (terminal.from Y) (terminal.hom_ext _ _)
   exact ⟨t, ht⟩
 
 end CategoryTheory.SimplicialObject

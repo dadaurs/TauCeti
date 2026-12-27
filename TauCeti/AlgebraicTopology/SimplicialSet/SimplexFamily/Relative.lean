@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialSet.SimplexFamily.Extension
 import TauCeti.AlgebraicTopology.SimplicialSet.MappingCylinder.Diagram
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Coproduct
+import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Pushout
 
 /-!
 # Descent over a prescribed family
@@ -39,7 +40,7 @@ public lemma simplexFamilyHomEquiv_postcomp (q : A ⟶ B) (g : simplexFamily N �
 
 /-- Extend over a fixed base when the map of families is monic. -/
 public theorem exists_extension_simplexFamily_over
-    (hq : SimplicialObject.HasRelativeMatchingLifts q) (i : N ⟶ M)
+    (hq : SimplicialObject.HasRelativeMatchingLifts weakHomotopyEquivalences q) (i : N ⟶ M)
     [Mono i] (hi : ∀ x, IsWeakHomotopyEquivalence (i.app x))
     (g : N ⟶ Functor.Elements.π K ⋙ A) (w : M ⟶ Functor.Elements.π K ⋙ B)
     (e : g ≫ Functor.whiskerLeft (Functor.Elements.π K) q = i ≫ w) :
@@ -48,7 +49,8 @@ public theorem exists_extension_simplexFamily_over
   have h (n : SimplexCategoryᵒᵖ) : IsWeakHomotopyEquivalence ((simplexFamilyMap i).app n) :=
     isWeakHomotopyEquivalence_sigma_map (fun x : K.obj n ↦ i.app (K.elementsMk n x))
       (fun _ ↦ hi _)
-  obtain ⟨t, ht, ht'⟩ := hq.exists_extension (simplexFamilyMap i) h
+  obtain ⟨t, ht, ht'⟩ := hq.exists_extension (simplexFamilyMap i)
+    (fun n ↦ (weakHomotopyEquivalences_iff _).mpr (h n))
     ((simplexFamilyHomEquiv N A).symm g) ((simplexFamilyHomEquiv M B).symm w) (by
       apply (simplexFamilyHomEquiv N B).injective
       rw [simplexFamilyHomEquiv_naturality, simplexFamilyHomEquiv_postcomp,
@@ -62,7 +64,7 @@ open mappingCylinder
 /-- Descend over a fixed base. The path between the original family and the restriction
 of its descent is constant upon projection to the base. -/
 public theorem exists_descent_path_simplexFamily_over
-    (hq : SimplicialObject.HasRelativeMatchingLifts q) (p : N ⟶ M)
+    (hq : SimplicialObject.HasRelativeMatchingLifts weakHomotopyEquivalences q) (p : N ⟶ M)
     (hp : ∀ x, IsWeakHomotopyEquivalence (p.app x))
     (g : N ⟶ Functor.Elements.π K ⋙ A) (w : M ⟶ Functor.Elements.π K ⋙ B)
     (e : g ≫ Functor.whiskerLeft (Functor.Elements.π K) q = p ≫ w) :

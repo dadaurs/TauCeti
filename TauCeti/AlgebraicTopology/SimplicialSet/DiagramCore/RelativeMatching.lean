@@ -31,9 +31,13 @@ namespace SSet.diagramCore
 /-- Restriction along a monomorphism has relative matching lifts for diagrams in `Q`. -/
 public theorem hasRelativeMatchingLifts_pre {A B Q : SSet.{u}} [Q.Quasicategory]
     (j : A ⟶ B) [Mono j] :
-    SimplicialObject.HasRelativeMatchingLifts (mapTarget ((pre j).app Q)) where
-  zero i _ _ u w h := exists_lift_pre_zero (Q := Q) i j u w h
-  lift {X Y} i _ _ n u b h e w hw hb := by
+    SimplicialObject.HasRelativeMatchingLifts weakHomotopyEquivalences
+      (mapTarget ((pre j).app Q)) where
+  zero i _ hi u w h :=
+    have := (weakHomotopyEquivalences_iff i).mp hi
+    exists_lift_pre_zero (Q := Q) i j u w h
+  lift {X Y} i _ hi n u b h e w hw hb := by
+    have := (weakHomotopyEquivalences_iff i).mp hi
     obtain ⟨v, huv, hv⟩ := exists_boundary i u b h e
     change X ⟶ ((ihom Δ[n + 1]).obj ((ihom B).obj Q)).core at u
     change Y ⟶ ((ihom Δ[n + 1]).obj ((ihom A).obj Q)).core at w

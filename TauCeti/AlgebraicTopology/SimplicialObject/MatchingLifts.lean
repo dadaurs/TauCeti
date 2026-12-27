@@ -16,7 +16,8 @@ complex when compatible extensions of its faces are given. This is the lifting
 condition for the matching maps written without a choice of matching objects.
 
 The relative condition on a map of simplicial spaces also prescribes the image
-of the extension. Both conditions allow diagrams over the simplices of a
+of the extension. It is stated for an arbitrary class `V` of maps of simplicial sets in place
+of the weak homotopy equivalences. Both conditions allow diagrams over the simplices of a
 simplicial set to be assembled.
 
 ## References
@@ -44,15 +45,16 @@ public structure HasMatchingLifts (A : SimplicialObject SSet.{u}) : Prop where
       (e : ∀ j, i ≫ b j = u ≫ A.δ j) :
       ∃ v : Y ⟶ A _⦋n + 1⦌, i ≫ v = u ∧ ∀ j, v ≫ A.δ j = b j
 
-/-- The matching lift conditions for a map, with the image of each lift prescribed. -/
-public structure HasRelativeMatchingLifts {Z W : SimplicialObject SSet.{u}} (p : Z ⟶ W) :
-    Prop where
+/-- The matching lift conditions for a map and a class `V` of maps of simplicial sets, with the
+image of each lift prescribed. Lifts are only required along the monomorphisms in `V`. -/
+public structure HasRelativeMatchingLifts (V : MorphismProperty SSet.{u})
+    {Z W : SimplicialObject SSet.{u}} (p : Z ⟶ W) : Prop where
   /-- In degree zero there are no boundary conditions. -/
-  zero {X Y : SSet.{u}} (i : X ⟶ Y) [Mono i] [SSet.IsWeakHomotopyEquivalence i]
+  zero {X Y : SSet.{u}} (i : X ⟶ Y) [Mono i] (hi : V i)
       (u : X ⟶ Z _⦋0⦌) (w : Y ⟶ W _⦋0⦌) (h : u ≫ p.app (op ⦋0⦌) = i ≫ w) :
       ∃ v : Y ⟶ Z _⦋0⦌, i ≫ v = u ∧ v ≫ p.app (op ⦋0⦌) = w
   /-- In positive degrees prescribe a compatible family of faces over the base. -/
-  lift {X Y : SSet.{u}} (i : X ⟶ Y) [Mono i] [SSet.IsWeakHomotopyEquivalence i]
+  lift {X Y : SSet.{u}} (i : X ⟶ Y) [Mono i] (hi : V i)
       (n : ℕ) (u : X ⟶ Z _⦋n + 1⦌) (b : Fin (n + 2) → (Y ⟶ Z _⦋n⦌))
       (h : ∀ k : ℕ, k ≤ n → ∀ (s t : ⦋k⦌ ⟶ ⦋n⦌) (j l : Fin (n + 2)),
         s ≫ SimplexCategory.δ j = t ≫ SimplexCategory.δ l →
@@ -88,17 +90,20 @@ open Limits
 
 /-- Absolute matching lifts give relative matching lifts over the terminal simplicial space. -/
 public theorem HasMatchingLifts.toRelative {Z : SimplicialObject SSet.{u}}
-    (hz : HasMatchingLifts Z) : HasRelativeMatchingLifts (terminal.from Z) := by
+    (hz : HasMatchingLifts Z) :
+    HasRelativeMatchingLifts weakHomotopyEquivalences (terminal.from Z) := by
   have ht (a : SimplexCategoryᵒᵖ) : IsTerminal ((⊤_ (SimplicialObject SSet.{u})).obj a) :=
     IsTerminal.isTerminalObj ((evaluation _ _).obj a) _ terminalIsTerminal
   constructor
-  · intro X Y i _ _ u w _
+  · intro X Y i _ hi u w _
+    have := (weakHomotopyEquivalences_iff i).mp hi
     have := hz.kan
     have := kanComplex_of_isTerminal (terminalIsTerminal (C := SSet.{u}))
     have := hasLiftingProperty_of_weakHomotopyEquivalence i (terminal.from (Z _⦋0⦌))
     have sq : CommSq u i (terminal.from _) (terminal.from _) := ⟨by simp⟩
     exact ⟨sq.lift, sq.fac_left, (ht _).hom_ext _ _⟩
-  · intro X Y i _ _ n u b h e w _ _
+  · intro X Y i _ hi n u b h e w _ _
+    have := (weakHomotopyEquivalences_iff i).mp hi
     obtain ⟨v, hv, hb⟩ := hz.lift i n u b h e
     exact ⟨v, hv, hb, (ht _).hom_ext _ _⟩
 

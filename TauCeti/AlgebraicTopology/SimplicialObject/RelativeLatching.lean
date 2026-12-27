@@ -5,16 +5,18 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence
-import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Pushout
+public import Mathlib.AlgebraicTopology.SimplicialSet.Subcomplex
+public import Mathlib.CategoryTheory.MorphismProperty.Limits
 import TauCeti.CategoryTheory.Subfunctor.Pushout
 
 /-!
 # Relative latching maps of bisimplicial sets
 
-For a levelwise weak homotopy equivalence that is a monomorphism, the union of its
-image and the degenerate simplices includes into the target by a weak homotopy
-equivalence. We filter this union by adjoining the degeneracy images in order.
+Let `V` be a class of maps of simplicial sets which has the cancellation property for a
+map followed by one of `V` and whose monomorphisms are stable under pushouts. The weak
+homotopy equivalences form such a class. For a monomorphism of bisimplicial sets which
+belongs to `V` in each degree, the inclusion of the union of its image and the degenerate
+simplices into the target belongs to `V` as well. We filter this union by adjoining the degeneracy images in order.
 The preimage of the first `k` stages under the next degeneracy is the corresponding
 union one dimension lower, so induction on `k` and a pushout suffice.
 -/
@@ -51,17 +53,18 @@ private lemma preimage_range_σ_of_lt (Y : SimplicialObject SSet.{u}) {n : ℕ}
     Y.δ_comp_σ_succ ?_ (Y.δ_comp_σ_of_gt h).symm
   simpa only [Fin.succ_pred] using Y.σ_comp_σ hj
 
-private lemma weak_sup_range {A B : SSet.{u}} (U : B.Subcomplex) (i : A ⟶ B) [Mono i]
-    (hU : IsWeakHomotopyEquivalence U.ι) (hpre : IsWeakHomotopyEquivalence (U.preimage i).ι) :
-    IsWeakHomotopyEquivalence (Subcomplex.range i ⊔ U).ι := by
+variable {V : MorphismProperty SSet.{u}} [V.HasOfPrecompProperty V]
+
+private lemma mem_sup_range [(MorphismProperty.monomorphisms SSet.{u} ⊓ V).IsStableUnderCobaseChange]
+    {A B : SSet.{u}} (U : B.Subcomplex) (i : A ⟶ B) [Mono i]
+    (hU : V U.ι) (hpre : V (U.preimage i).ι) : V (Subcomplex.range i ⊔ U).ι := by
   have hs := Subfunctor.isPushout_preimage U i fun a ↦
     ((mono_iff_injective (i.app a)).mp inferInstance).injOn
   have : Mono (Subfunctor.fromPreimage U i) :=
     mono_of_mono_fac (Subfunctor.fromPreimage_ι U i)
-  have : IsWeakHomotopyEquivalence (Subfunctor.preimage U i).ι := hpre
-  have h := isWeakHomotopyEquivalence_inl_of_isPushout hs.flip
-  exact @IsWeakHomotopyEquivalence.of_precomp _ _ _
-    (Subfunctor.homOfLe (le_sup_right : U ≤ Subcomplex.range i ⊔ U)) _ h hU
+  have h := (MorphismProperty.monomorphisms SSet.{u} ⊓ V).of_isPushout hs.flip
+    ⟨inferInstanceAs (Mono (Subcomplex.ι _)), hpre⟩
+  exact V.of_precomp (Subfunctor.homOfLe (le_sup_right : U ≤ Subcomplex.range i ⊔ U)) _ h.2 hU
 
 private lemma iSup_fin_last {α : Type*} [CompleteLattice α] {k : ℕ} (p : Fin (k + 1) → α) :
     (⨆ j, p j) = p (Fin.last k) ⊔ ⨆ j : Fin k, p j.castSucc := by
@@ -109,13 +112,16 @@ private lemma stage_preimage_σ {m k : ℕ} (hk : k ≤ m) :
     intro j
     exact preimage_range_σ_of_lt Y ⟨k, by omega⟩ (j.castLE hk) j.isLt
 
-private lemma stage_weak [Mono f] (h : ∀ a, IsWeakHomotopyEquivalence (f.app a))
-    (m k : ℕ) (hk : k ≤ m) : IsWeakHomotopyEquivalence (stage f m k hk).ι := by
+variable [V.RespectsIso]
+  [(MorphismProperty.monomorphisms SSet.{u} ⊓ V).IsStableUnderCobaseChange]
+
+private lemma stage_mem [Mono f] (h : ∀ a, V (f.app a)) (m k : ℕ) (hk : k ≤ m) :
+    V (stage f m k hk).ι := by
   induction k generalizing m with
   | zero =>
     rw [stage_zero]
-    exact @IsWeakHomotopyEquivalence.of_precomp _ _ _
-      (Subcomplex.toRange (f.app (op ⦋m⦌))) _ inferInstance (h _)
+    rw [← V.cancel_left_of_respectsIso (Subcomplex.toRange (f.app (op ⦋m⦌)))]
+    simpa using h _
   | succ k ih =>
     cases m with
     | zero => omega
@@ -124,16 +130,15 @@ private lemma stage_weak [Mono f] (h : ∀ a, IsWeakHomotopyEquivalence (f.app a
       rw [stage_succ f hkm]
       have : Mono (Y.σ (⟨k, by omega⟩ : Fin (m + 1))) :=
         mono_of_mono_fac Y.δ_comp_σ_succ
-      refine weak_sup_range _ _ (ih (m + 1) (by omega)) ?_
+      refine mem_sup_range _ _ (ih (m + 1) (by omega)) ?_
       rw [stage_preimage_σ f hkm]
       exact ih m hkm
 
-/-- The relative latching map in each positive degree of a levelwise weak homotopy
-equivalence of bisimplicial sets that is a monomorphism is a weak homotopy equivalence. -/
-public theorem isWeakHomotopyEquivalence_relativeLatching [Mono f]
-    (h : ∀ a, IsWeakHomotopyEquivalence (f.app a)) (n : ℕ) :
-    IsWeakHomotopyEquivalence ((Subcomplex.range (f.app (op ⦋n + 1⦌)) ⊔
+/-- If a monomorphism of bisimplicial sets belongs to `V` in each degree, then so does its
+relative latching map in each positive degree. -/
+public theorem relativeLatching_mem [Mono f] (h : ∀ a, V (f.app a)) (n : ℕ) :
+    V ((Subcomplex.range (f.app (op ⦋n + 1⦌)) ⊔
       ⨆ i : Fin (n + 1), Subcomplex.range (Y.σ i)).ι) :=
-  stage_weak f h (n + 1) (n + 1) le_rfl
+  stage_mem f h (n + 1) (n + 1) le_rfl
 
 end CategoryTheory.SimplicialObject

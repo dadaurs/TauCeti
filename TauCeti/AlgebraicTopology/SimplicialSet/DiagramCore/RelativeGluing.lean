@@ -35,7 +35,7 @@ variable {K Q U : SSet.{u}} [Q.Quasicategory] [U.Quasicategory] {N : K.Elements 
 /-- Glue over a map having relative matching lifts. A single choice of the glued
 diagram works for every change of base and every section over that base. -/
 public theorem exists_gluing_over (q : Q ⟶ U)
-    (hq : SimplicialObject.HasRelativeMatchingLifts (mapTarget q))
+    (hq : SimplicialObject.HasRelativeMatchingLifts weakHomotopyEquivalences (mapTarget q))
     (hN : ∀ x, IsWeaklyContractible (N.obj x))
     (Φ : N ⟶ Functor.Elements.π K ⋙ diagramCore Q) (a : K ⟶ U)
     (ha : ∀ x, Φ.app x ≫ (mapTarget q).app x.obj =
