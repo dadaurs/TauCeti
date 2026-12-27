@@ -52,7 +52,7 @@ quasicategory `S` with fewer than `κ` simplices and fewer than `κ` relations `
 preserve `κ`-small colimits is `κ`-accessible, and its `κ`-compact objects are the functors with
 `κ`-compact values. -/
 theorem IsColimitPresentation.isCardinalAccessible_rexFunctors {κ : Cardinal.{w}}
-    (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ) {ι : Type (w + 1)} {K : ι → SSet.{w + 1}}
+    (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ) {ι : Type w} {K : ι → SSet.{w + 1}}
     (hK : IsCardinalShapeFamily κ K) {S B : SSet.{w + 1}} [Quasicategory S]
     (hS : HasCardinalLT S.N κ) {L : ι → Type (w + 1)} (hL : HasCardinalLT (Σ i, L i) κ)
     {φ : ∀ i, L i → (join (K i) Δ[0] ⟶ S)} {k : S ⟶ B}
