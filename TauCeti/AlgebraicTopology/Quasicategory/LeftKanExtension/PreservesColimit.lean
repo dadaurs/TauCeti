@@ -62,13 +62,26 @@ instance quasicategory [Quasicategory A] [Quasicategory C] (i : A ⟶ C) (x : C 
 
 variable {i : S ⟶ C} {σ : E ⟶ C} {s : A ⟶ S} {j : A ⟶ E}
 
-/-- The map of comma simplicial sets induced by a commutative square. -/
-private noncomputable def baseChange (sq : IsPullback s j i σ) (e : E _⦋0⦌) :
+/-- The map `A ×_E E_{/e} ⟶ S ×_C C_{/σ e}` of comma simplicial sets induced by a cartesian square
+expressing `j : A ⟶ E` as the base change of `i : S ⟶ C` along `σ : E ⟶ C`. -/
+noncomputable def baseChange (sq : IsPullback s j i σ) (e : E _⦋0⦌) :
     leftComma j e ⟶ leftComma i (σ.app _ e) :=
   lift (π j e ≫ s) (coconeMap j e ≫ σ) (by rw [inr_coconeMap_assoc, const_comp])
     (by rw [inl_coconeMap_assoc, Category.assoc, sq.w])
 
-private lemma rlp_baseChange (sq : IsPullback s j i σ) [RightFibration σ] (e : E _⦋0⦌) :
+@[reassoc (attr := simp)]
+lemma baseChange_π (sq : IsPullback s j i σ) (e : E _⦋0⦌) :
+    baseChange sq e ≫ π i (σ.app _ e) = π j e ≫ s :=
+  lift_π _ _ _ _
+
+@[reassoc (attr := simp)]
+lemma map_baseChange_coconeMap (sq : IsPullback s j i σ) (e : E _⦋0⦌) :
+    join.map (baseChange sq e) (𝟙 _) ≫ coconeMap i (σ.app _ e) = coconeMap j e ≫ σ :=
+  map_lift_coconeMap _ _ _ _
+
+/-- Along a right fibration `σ`, the map of comma simplicial sets of a cartesian square is a trivial
+fibration. -/
+theorem rlp_baseChange (sq : IsPullback s j i σ) [RightFibration σ] (e : E _⦋0⦌) :
     (monomorphisms SSet.{u}).rlp (baseChange sq e) := by
   have h : 𝟙 _ ≫ const e ≫ σ = (const (σ.app _ e) : Δ[0] ⟶ C) := by
     rw [Category.id_comp, const_comp]

@@ -110,6 +110,31 @@ lemma hom_ext {f g : X ⟶ leftComma i b} (hπ : f ≫ π i b = g ≫ π i b)
   apply slice.hom_ext
   simpa only [slice.homEquiv_comp_coe, coconeMap] using hc
 
+section precomp
+
+variable {A' : SSet.{u}} (i' : A' ⟶ A) (i : A ⟶ B) (b : B _⦋0⦌)
+
+/-- The map `A' ×_B B_{/b} ⟶ A ×_B B_{/b}` induced by `i' : A' ⟶ A`. -/
+noncomputable def precomp : leftComma (i' ≫ i) b ⟶ leftComma i b :=
+  lift (π _ b ≫ i') (coconeMap _ b) (inr_coconeMap _ _)
+    ((inl_coconeMap _ _).trans (Category.assoc _ _ _).symm)
+
+@[reassoc (attr := simp)]
+lemma precomp_π : precomp i' i b ≫ π i b = π (i' ≫ i) b ≫ i' :=
+  lift_π _ _ _ _
+
+@[reassoc (attr := simp)]
+lemma precomp_toSlice : precomp i' i b ≫ toSlice i b = toSlice (i' ≫ i) b :=
+  (lift_toSlice _ _ _ _).trans (slice.homEquiv.symm_apply_eq.2 (homEquiv_toSlice _ _).symm)
+
+/-- The map `A' ×_B B_{/b} ⟶ A ×_B B_{/b}` is the base change of `A' ⟶ A`. -/
+theorem isPullback_precomp :
+    IsPullback (π (i' ≫ i) b) (precomp i' i b) i' (π i b) :=
+  .of_bot (by rw [precomp_toSlice]; exact isPullback (i' ≫ i) b) (precomp_π i' i b).symm
+    (isPullback i b)
+
+end precomp
+
 variable (i b)
 
 /-- The point is its own opposite. -/

@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.CompactObject
 import TauCeti.AlgebraicTopology.Quasicategory.CardinalFiltered.PullbackCoslice
 import TauCeti.AlgebraicTopology.Quasicategory.CardinalFiltered.WeaklyContractible
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Slice
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.TerminalVertex
 import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.CommaComparison
 import TauCeti.AlgebraicTopology.Quasicategory.Slice.IdVertex
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Join
@@ -88,40 +89,6 @@ theorem isCardinalCompact_iff_isWeaklyContractible_comma [Quasicategory C]
     exact (comma.isWeakHomotopyEquivalence_map_inl_iff ht q hqt (coslice.objEquiv a).property
       hq x).2 (h ha hq ht hqt)
 
-/-- Trivial fibrations over `D` induce weak homotopy equivalences on base changes. -/
-private lemma isWeaklyContractible_pullback_iff_of_rlp {A B D : SSet.{u}} {t : A ⟶ B}
-    (ht : (monomorphisms SSet.{u}).rlp t) {α : A ⟶ D} {β : B ⟶ D} (h : t ≫ β = α) (q : K ⟶ D) :
-    IsWeaklyContractible (pullback q α) ↔ IsWeaklyContractible (pullback q β) := by
-  subst h
-  have sq := IsPullback.of_right' (IsPullback.of_hasPullback q (t ≫ β))
-    (IsPullback.of_hasPullback q β)
-  exact @isWeaklyContractible_iff_of_isWeakHomotopyEquivalence _ _ _
-    (isWeakHomotopyEquivalence_of_rlp_monomorphisms
-      ((monomorphisms SSet.{u}).rlp.of_isPullback sq.flip ht))
-
-/-- For a colimit cocone `c` of a diagram `d : Y ⟶ D` in a quasicategory and a map `q : K ⟶ D`,
-the simplicial sets `K ×_D D_{x/}`, where `x` is the vertex of `c`, and `K ×_D D_{d/}` are
-simultaneously weakly contractible. -/
-private lemma isWeaklyContractible_comma_iff_of_isColimit {D : SSet.{u}} [Quasicategory D]
-    {d : Y ⟶ D} {c : (coslice d) _⦋0⦌} (hc : coslice.IsColimit d c) (q : K ⟶ D) :
-    IsWeaklyContractible (comma q ((coslice.π d).app _ c)) ↔
-      IsWeaklyContractible (pullback q (coslice.π d)) := by
-  let v := (coslice.objEquiv c).val
-  have hx : join.inr Y Δ[0] ≫ v = const ((coslice.π d).app _ c) := by
-    rw [coslice.π_app, ← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
-  -- Restriction of cocones under `v` to `d` and to the cone point are trivial fibrations.
-  have h₁ := (coslice.isColimit_iff_rlp_map_inl c).1 hc
-  have h₂ := coslice.rlp_map_of_rightAnodyneExtensions v (join.rightAnodyneExtensions_inr Y)
-  have e₁ := isWeaklyContractible_pullback_iff_of_rlp h₁
-    ((coslice.map_π _ _ _).trans (Category.comp_id _)) q
-  have e₂ := isWeaklyContractible_pullback_iff_of_rlp h₂
-    ((coslice.map_π _ _ _).trans (Category.comp_id _)) q
-  rw [← e₁, e₂]
-  generalize join.inr Y Δ[0] ≫ v = z at hx
-  subst hx
-  exact ⟨fun _ ↦ .of_iso (comma.isPullback _ _).isoPullback,
-    fun _ ↦ .of_iso (comma.isPullback _ _).isoPullback.symm⟩
-
 /-- **`κ`-small colimits of `κ`-compact objects are `κ`-compact.** Let `C` be a quasicategory with
 `κ`-filtered colimits, for a regular cardinal `κ`, and let `d : Y ⟶ C` be a `κ`-small diagram whose
 values on vertices are `κ`-compact. Then the vertex of any colimit cocone of `d` is `κ`-compact. -/
@@ -133,7 +100,7 @@ theorem IsCardinalCompact.of_isColimit [Quasicategory C] [Fact κ.IsRegular]
     fun K _ _ p a ha c q hq t ht hqt x hx ↦ ?_
   -- Lift the colimit cocone to `C_{/c}`, with vertex `x`.
   obtain ⟨d', b', rfl, hb', rfl⟩ := slice.exists_isColimit_of_π_app_eq hb x hx
-  rw [isWeaklyContractible_comma_iff_of_isColimit hb']
+  rw [coslice.IsColimit.isWeaklyContractible_comma_iff hb']
   have hκ : Cardinal.aleph0 ≤ κ := (Fact.out : κ.IsRegular).aleph0_le
   have : Fact Cardinal.aleph0.{w}.IsRegular := ⟨Cardinal.isRegular_aleph0⟩
   have := IsCardinalFiltered.of_le K hκ
