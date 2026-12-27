@@ -61,7 +61,8 @@ lemma isCardinalFiltered_nerve_asSmall (D : Type w) [Preorder D]
   have hD := (isCardinalFiltered_preorder_iff D κ).1 ‹CategoryTheory.IsCardinalFiltered D κ›
   have : (nerve (ULift.{max w u} D)).IsCardinalFiltered κ :=
     isCardinalFiltered_nerve_iff.2 fun s hs ↦ by
-      obtain ⟨b, hb⟩ := hD (ULift.down '' s) (hs.of_surjective (fun x ↦ ⟨x.val.down, x, x.2, rfl⟩)
+      obtain ⟨b, hb⟩ := hD (ULift.down '' s) (hs.of_surjective
+        (fun x ↦ ⟨x.val.down, x, x.property, rfl⟩)
         (by rintro ⟨_, x, hx, rfl⟩; exact ⟨⟨x, hx⟩, rfl⟩))
       exact ⟨⟨b⟩, fun x hx ↦ hb ⟨x, hx, rfl⟩⟩
   exact .of_iso (K := nerve (ULift.{max w u} D))
@@ -132,9 +133,9 @@ lemma nonempty_iso_saturatedVertex {M N : (saturated e).FullSubcategory} (f : M 
 include hη in
 /-- **Generators of `RexCardinal κ`.** Let `R` be a cellular saturated replacement. There is a class
 `P` of objects of `RexCardinal κ`, with a small set `S` of representatives, which is closed under
-equivalences and `κ`-small colimits, contains the replacements of the `κ`-presentable simplicial sets
-with marked cocones, and consists of objects out of which the mapping spaces commute with strict
-`κ`-directed colimits. -/
+equivalences and `κ`-small colimits and contains the replacements of the `κ`-presentable simplicial
+sets with marked cocones. The mapping spaces out of its objects commute with strict `κ`-directed
+colimits. -/
 theorem exists_rexGenerators :
     ∃ (P : RexCardinal.{w, max w u} κ _⦋0⦌ → Prop) (S : Set (RexCardinal.{w, max w u} κ _⦋0⦌)),
       Small.{w} S ∧ (∀ x ∈ S, P x) ∧ (∀ x, P x → ∃ y ∈ S, Nonempty (mk x ≅ mk y)) ∧
