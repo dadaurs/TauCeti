@@ -54,6 +54,12 @@ def laurentAction (hζ : ∀ n, IsPrimitiveRoot (ζ n) (p ^ n)) (hc : ∀ n, ζ 
     rw [e]
     exact (charTwistAlgHom_comp _ _).symm
 
+theorem laurentEvaluation_apply (g : Multiplicative (ι → ℤ_[p])) (x : ι → L[p]) :
+    laurentEvaluation hζ hc g (ofAdd x) = laurentWeightCharacter hζ x g := (rfl)
+
+theorem laurentAction_apply (g : Multiplicative (ι → ℤ_[p])) :
+    laurentAction hζ hc g = charTwistAlgHom (laurentEvaluation hζ hc g) := (rfl)
+
 /-- Formula on a single Laurent monomial. -/
 theorem laurentAction_single (g : Multiplicative (ι → ℤ_[p])) (x : ι → L[p]) (r : R) :
     laurentAction hζ hc g (single x r) = single x (laurentWeightCharacter hζ x g * r) :=
