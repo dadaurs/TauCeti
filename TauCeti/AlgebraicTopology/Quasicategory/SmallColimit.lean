@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.AccessibleFunctor
 public import TauCeti.AlgebraicTopology.Quasicategory.HasLimits
-import Mathlib.CategoryTheory.ShrinkYoneda
+public import TauCeti.AlgebraicTopology.SimplicialSet.Shrink
 
 /-!
 # Small indexing shapes and accessibility
@@ -28,23 +28,6 @@ open CategoryTheory Simplicial
 namespace SSet
 
 variable {K C D : SSet.{max w u}}
-
-/-- A simplicial set whose simplices form a small type is isomorphic to the universe lift
-of a simplicial set in that smaller universe. -/
-theorem exists_iso_uliftFunctor_obj (K : SSet.{max w u}) [Small.{w} (Σ n : ℕ, K _⦋n⦌)] :
-    ∃ L : SSet.{w}, Nonempty (uliftFunctor.{u}.obj L ≅ K) := by
-  have : FunctorToTypes.Small.{w} K := by
-    rintro ⟨⟨n⟩⟩
-    exact small_of_injective (f := Sigma.mk (β := fun m : ℕ ↦ K _⦋m⦌) n)
-      (sigma_mk_injective)
-  refine ⟨FunctorToTypes.shrink.{w} K, ⟨NatIso.ofComponents
-    (fun i ↦ Equiv.toIso (Equiv.ulift.trans (equivShrink.{w} (K.obj i)).symm)) ?_⟩⟩
-  intro i j f
-  ext x
-  change (equivShrink.{w} (K.obj j)).symm (equivShrink.{w} (K.obj j)
-      (K.map f ((equivShrink.{w} (K.obj i)).symm x.down))) = _
-  rw [Equiv.symm_apply_apply]
-  rfl
 
 /-- A cocomplete simplicial set admits colimits of diagrams indexed by any simplicial set
 with a small type of simplices. -/
