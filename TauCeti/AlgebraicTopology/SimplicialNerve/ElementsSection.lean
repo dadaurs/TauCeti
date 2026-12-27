@@ -36,6 +36,12 @@ open SSet SimplicialNerve
 
 variable {C : Type u} [Category.{v} C] [SimplicialCategory C]
 
+/-- Precomposition with `f` on the vertices of a mapping simplicial set. -/
+lemma eHomEquiv_comp_eHomWhiskerRight {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    eHomEquiv SSet g ≫ eHomWhiskerRight SSet f Z = eHomEquiv SSet (f ≫ g) := by
+  rw [eHomEquiv_comp, eHomWhiskerRight, leftUnitor_inv_naturality_assoc, tensorHom_def',
+    Category.assoc]
+
 lemma nerveMap_comp_nerveToSimplicialNerve {L L' : Type (max u v)} [SmallCategory L]
     [SmallCategory L'] (G : L' ⥤ L) (T : L ⥤ C) :
     nerveMap G ≫ nerveToSimplicialNerve T = nerveToSimplicialNerve (G ⋙ T) :=
@@ -77,14 +83,6 @@ namespace SimplicialCopresheaf
 
 variable {M N : SimplicialCopresheaf C} {L : Type (max u v)} [SmallCategory L] (T : L ⥤ C)
 
-/-- The morphism of the collage from the cone point to `X` given by a vertex of `M X`. -/
-noncomputable def coneHom {X : C} (x : 𝟙_ SSet.{v} ⟶ M.obj X) :
-    Collage.conePt M ⟶ Collage.incl M X :=
-  (eHomEquiv SSet).symm x
-
-lemma eHomEquiv_coneHom {X : C} (x : 𝟙_ SSet.{v} ⟶ M.obj X) : eHomEquiv SSet (coneHom x) = x :=
-  Equiv.apply_symm_apply _ _
-
 private lemma coneHom_comp {X Y : C} (x : 𝟙_ SSet.{v} ⟶ M.obj X) (f : X ⟶ Y) :
     coneHom x ≫ (underlyingFunctor M.collageι).map f = coneHom (x ≫ M.toFunctor.map f) := by
   apply (eHomEquiv SSet).injective
@@ -97,6 +95,7 @@ private lemma coneHom_comp {X Y : C} (x : 𝟙_ SSet.{v} ⟶ M.obj X) (f : X ⟶
   rfl
 
 /-- A compatible family of vertices of the simplicial sets `M (T l)`. -/
+@[ext]
 structure CompatibleVertices (M : SimplicialCopresheaf C) where
   /-- The vertices. -/
   app (l : L) : 𝟙_ SSet.{v} ⟶ M.obj (T.obj l)
@@ -320,6 +319,19 @@ lemma toElements_app_vertex (m : CompatibleVertices T M) (l : L) :
     refine (SSet.yonedaEquiv_symm_comp l' _).trans (.trans (congrArg SSet.yonedaEquiv.symm ?_)
       (SSet.yonedaEquiv_symm_comp _ _).symm)
     exact (nerveToSimplicialNerve_app_vertex T l).trans (elementsπ_app_elementsVertex _).symm
+
+/-- For an object `X = T a` given by an initial object `a`, the morphisms `X ⟶ T l` form a
+compatible family of vertices of `Hom(X, T l)`. -/
+@[expose, simps]
+noncomputable def ofIsInitial {a : L} (ha : IsInitial a) (T : L ⥤ C) :
+    CompatibleVertices T (corepresentable (T.obj a)) where
+  app l := eHomEquiv SSet (T.map (ha.to l))
+  comp_map {l l'} f := by
+    refine .trans ?_ (congrArg (eHomEquiv SSet) ((T.map_comp _ _).symm.trans
+      (congrArg T.map (ha.hom_ext (ha.to l ≫ f) (ha.to l')))))
+    refine .trans ?_ (eHomEquiv_comp SSet _ _).symm
+    ext n y
+    rfl
 
 end CompatibleVertices
 

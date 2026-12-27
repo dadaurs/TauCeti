@@ -173,6 +173,19 @@ noncomputable def Hom.mapHomCone (φ : Hom M N) (m : Collage.conePt M ⟶ Collag
     Collage.conePt N ⟶ Collage.incl N X :=
   (eHomEquiv SSet).symm (eHomEquiv SSet m ≫ φ.collageMap.map (Collage.conePt M) (Collage.incl M X))
 
+/-- The morphism of the collage from the cone point to `X` given by a vertex of `M X`. -/
+noncomputable def coneHom {X : C} (x : 𝟙_ SSet.{v} ⟶ M.obj X) :
+    Collage.conePt M ⟶ Collage.incl M X :=
+  (eHomEquiv SSet).symm x
+
+lemma eHomEquiv_coneHom {X : C} (x : 𝟙_ SSet.{v} ⟶ M.obj X) : eHomEquiv SSet (coneHom x) = x :=
+  Equiv.apply_symm_apply _ _
+
+lemma Hom.mapHomCone_coneHom (φ : Hom M N) (x : 𝟙_ SSet.{v} ⟶ M.obj X) :
+    φ.mapHomCone (coneHom x) = coneHom (x ≫ φ.app X) := by
+  let g (y : 𝟙_ SSet.{v} ⟶ M.obj X) : Collage.conePt N ⟶ Collage.incl N X := coneHom (y ≫ φ.app X)
+  exact congrArg g (eHomEquiv_coneHom x)
+
 lemma elementsMap_app_elementsVertex (φ : Hom M N) (m : Collage.conePt M ⟶ Collage.incl M X) :
     φ.elementsMap.app _ (elementsVertex m) = elementsVertex (φ.mapHomCone m) := by
   rw [elementsVertex, ← SSet.yonedaEquiv_comp, elementsSimplex_map]
@@ -225,6 +238,9 @@ variable (X : C)
 noncomputable def Collage.idHom :
     Collage.conePt (corepresentable X) ⟶ Collage.incl (corepresentable X) X :=
   (eHomEquiv SSet).symm (eId SSet X)
+
+lemma Collage.idHom_eq : Collage.idHom X = coneHom (eHomEquiv SSet (𝟙 X)) :=
+  congrArg (eHomEquiv SSet).symm (eHomEquiv_id SSet X).symm
 
 lemma collageι_comp_collageDesc :
     (corepresentable X).collageι.comp SSet (collageDesc X) = .id SSet C := rfl

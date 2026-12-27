@@ -177,18 +177,6 @@ theorem isWeakHomotopyEquivalence_transport_of_isColimit [IsFiltered D] [Essenti
 
 section WithTerminal
 
-/-- The cocone on the nerve of `D` in the nerve of the category obtained from `D` by adding a
-terminal object, as a map from the join. -/
-lemma exists_join_nerve_withTerminal (D : Type w) [SmallCategory D] :
-    ∃ φ : join (nerve D) Δ[0] ⟶ nerve (WithTerminal D),
-    join.inl _ _ ≫ φ = nerveMap WithTerminal.incl ∧
-      join.inr _ _ ≫ φ = const (nerveEquiv.symm WithTerminal.star) := by
-  have h : (nerve (WithTerminal D)).IsTerminalVertex (nerveEquiv.symm WithTerminal.star) :=
-    (nerve.isTerminalVertex_iff _).2 ⟨WithTerminal.starTerminal⟩
-  obtain ⟨c, hc⟩ := h.exists_coslice_π_app_eq (nerveMap (WithTerminal.incl (C := D)))
-  refine ⟨(coslice.objEquiv c).val, (coslice.objEquiv c).property, ?_⟩
-  rw [eq_const_yonedaEquiv (join.inr _ _ ≫ _), ← coslice.π_app, hc]
-
 variable (H : WithTerminal D ⥤ C)
 
 /-- The cocone on `H` given by its value at the terminal object. -/
