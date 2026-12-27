@@ -121,7 +121,8 @@ private lemma hom_ext_of_parity {f g : infiniteSpine.{u} ⟶ X}
     obtain ⟨m, rfl | rfl⟩ := n.even_or_odd'
     exacts [h m, h' m]
 
-/-- The interleaved sequence of a sequence of triangles, each starting where the previous one ends. -/
+/-- The interleaved sequence of a sequence of triangles, each starting where the previous one
+ends. -/
 private lemma exists_interleaved (t : ℕ → (Δ[2] ⟶ X))
     (ht : ∀ n, join.inr _ _ ≫ face 1 ≫ t n = join.inl _ _ ≫ face 1 ≫ t (n + 1)) :
     ∃ z : infiniteSpine.{u} ⟶ X, (∀ n, edge (2 * n) ≫ z = face 2 ≫ t n) ∧
@@ -283,6 +284,13 @@ noncomputable def ofEdges {x : ℕ → X _⦋0⦌} (e : ∀ n, Edge (x n) (x (n 
 lemma edge_ofEdges {x : ℕ → X _⦋0⦌} (e : ∀ n, Edge (x n) (x (n + 1))) (n : ℕ) :
     edge n ≫ ofEdges e = (join.coneIso 0).hom ≫ yonedaEquiv.symm (e n).edge :=
   edge_desc _ _ _
+
+/-- The image of a sequence of edges. -/
+lemma ofEdges_comp {Y : SSet.{u}} {x : ℕ → X _⦋0⦌} (e : ∀ n, Edge (x n) (x (n + 1)))
+    (f : X ⟶ Y) : ofEdges e ≫ f = ofEdges fun n ↦ (e n).map f :=
+  hom_ext fun n ↦ by
+    rw [← Category.assoc, edge_ofEdges, edge_ofEdges, Category.assoc, yonedaEquiv_symm_comp,
+      Edge.map_edge]
 
 /-- The initial vertex of the infinite spine. -/
 noncomputable def initialVertex : infiniteSpine.{u} _⦋0⦌ :=
