@@ -22,8 +22,8 @@ namespace TauCeti.IntegerLattice
 
 open CategoryTheory Limits TopRep HomologicalComplex
 
-variable (p : ℕ) [Fact p.Prime] (d : ℕ)
-  {X : ℕᵒᵖ ⥤ TopRep.{0} ℤ (Multiplicative (Fin d → ℤ_[p]))}
+variable (p : ℕ) [Fact p.Prime] (d : ℕ) {k : Type} [CommRing k] [TopologicalSpace k]
+  {X : ℕᵒᵖ ⥤ TopRep.{0} k (Multiplicative (Fin d → ℤ_[p]))}
   {s : Cone X} (hs : IsLimit s)
   [∀ i, DiscreteTopology (X.obj i).V]
   (hX : ∀ i, Continuous fun q : Multiplicative (Fin d → ℤ_[p]) × (X.obj i).V ↦
@@ -41,7 +41,7 @@ theorem quasiIso_restrictDiscreteSource_of_isLimit :
 /-- The underlying module of continuous cohomology is ordinary group
 cohomology of the integer lattice, via the actual restriction of cochains. -/
 def continuousToOrdinary (n : ℕ) :
-    (forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).obj (continuousCohomology n s.pt) ≅
+    (forget₂ (TopModuleCat k) (ModuleCat k)).obj (continuousCohomology n s.pt) ≅
       groupCohomology (discreteRestrictionRep (toPadic p d) s.pt) n := by
   have := quasiIso_restrictDiscreteSource_of_isLimit p d hs hX hp
   exact (continuousInhomogeneousCochainsHomologyIso s.pt (hM) n).symm ≪≫

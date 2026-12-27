@@ -29,7 +29,8 @@ variable (p : ℕ) [Fact p.Prime] (d : ℕ)
 local notation "Γ" => Multiplicative (Fin d → ℤ_[p])
 local notation "L" => Multiplicative (Fin d → ℤ)
 
-variable {X : ℕᵒᵖ ⥤ TopRep.{0} ℤ (Multiplicative (Fin d → ℤ_[p]))} {s : Cone X} (hs : IsLimit s)
+variable {k : Type} [Ring k] [TopologicalSpace k]
+  {X : ℕᵒᵖ ⥤ TopRep.{0} k (Multiplicative (Fin d → ℤ_[p]))} {s : Cone X} (hs : IsLimit s)
   [∀ i, DiscreteTopology (X.obj i).V]
   (hX : ∀ i, Continuous fun q : Multiplicative (Fin d → ℤ_[p]) × (X.obj i).V ↦
     (X.obj i).ρ q.1 q.2)
@@ -50,7 +51,7 @@ theorem quasiIso_toPadic_of_isLimit :
 
 include hs hX hp in
 theorem isIso_resMap_toPadic (n : ℕ) :
-    IsIso ((forget₂ (TopModuleCat ℤ) (ModuleCat ℤ)).map
+    IsIso ((forget₂ (TopModuleCat k) (ModuleCat k)).map
       (_root_.ContinuousCohomology.resMap (toPadic p d)
         (𝟙 (res (toPadic p d : (L) →* Γ) s.pt)) n)) :=
   (quasiIsoAt_restrictHomogeneous_iff _ _ n).mp

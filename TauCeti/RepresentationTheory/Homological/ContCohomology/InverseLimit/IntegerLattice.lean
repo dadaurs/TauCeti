@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RepresentationTheory.Homological.ContCohomology.InverseLimit.Restriction
 public import TauCeti.RepresentationTheory.Homological.ContCohomology.DimensionShifting.IntegerLattice
+public import TauCeti.RepresentationTheory.Homological.ContCohomology.DimensionShifting.Scalars
 
 /-!
 # Integer lattice restriction on limits of discrete p-primary modules
@@ -26,7 +27,7 @@ variable (p : ℕ) [Fact p.Prime] (d : ℕ)
 
 local notation "Γ" => Multiplicative (Fin d → ℤ_[p])
 
-theorem quasiIso_toPadic_discrete (M : TopRep.{0} ℤ Γ) [DiscreteTopology M.V]
+private theorem quasiIso_toPadic_discrete_int (M : TopRep.{0} ℤ Γ) [DiscreteTopology M.V]
     (hM : Continuous fun q : Γ × M.V ↦ M.ρ q.1 q.2) (hp : IsAddPGroup p M.V) :
     QuasiIso (restrictHomogeneous (toPadic p d) M) := by
   let := M.distribMulAction
@@ -38,8 +39,21 @@ theorem quasiIso_toPadic_discrete (M : TopRep.{0} ℤ Γ) [DiscreteTopology M.V]
     rfl
   exact e ▸ quasiIso_toPadic p d M.V hp
 
+variable {k : Type} [Ring k] [TopologicalSpace k]
+
+theorem quasiIso_toPadic_discrete (M : TopRep.{0} k Γ) [DiscreteTopology M.V]
+    (hM : Continuous fun q : Γ × M.V ↦ M.ρ q.1 q.2) (hp : IsAddPGroup p M.V) :
+    QuasiIso (restrictHomogeneous (toPadic p d) M) := by
+  rw [← quasiIso_restrictHomogeneous_scalars_iff]
+  have : DiscreteTopology (restrictScalarsInt.obj M).V :=
+    inferInstanceAs (DiscreteTopology M.V)
+  refine quasiIso_toPadic_discrete_int p d _ ?_ hp
+  apply hM.congr
+  intro q
+  exact (restrictScalarsInt_obj_ρ_apply M q.1 q.2).symm
+
 theorem quasiIso_toPadic_of_surjective
-    {X : ℕᵒᵖ ⥤ TopRep.{0} ℤ Γ} {s : Cone X} (hs : IsLimit s)
+    {X : ℕᵒᵖ ⥤ TopRep.{0} k Γ} {s : Cone X} (hs : IsLimit s)
     [∀ i, DiscreteTopology (X.obj i).V]
     (hX : ∀ i, Continuous fun q : Γ × (X.obj i).V ↦ (X.obj i).ρ q.1 q.2)
     (hπ : ∀ i : ℕ, Function.Surjective (X.map (homOfLE (Nat.le_succ i)).op).hom)
