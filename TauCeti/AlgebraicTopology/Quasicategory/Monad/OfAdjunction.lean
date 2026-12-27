@@ -13,8 +13,36 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Slice.IdVertex
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Op
 
 /-!
-# The coherent monad of an adjunction
+# Coherent monads from terminal arrows to a functor
 
+Let `G : D ⟶ C` be a functor of quasicategories. The endofunctors `U` of `C` together with a natural
+transformation `G ≫ U ⟶ G` form a quasicategory, the comma quasicategory `SSet.leftComma` of the
+precomposition functor `U ↦ G ≫ U` over `G`. If `z` is a terminal object of it, then the underlying
+endofunctor of `z` is an endomorphism object of `G`, and it carries a homotopy coherent monad `T`
+that acts on `G`. Hence `G` factors strictly through a functor `K : D ⟶ T.algebras`. This is
+`SSet.exists_coherentMonad`. If `G` has a left adjoint `F`, then a terminal object exists and its
+underlying endofunctor is `F ≫ G`; see `TauCeti.AlgebraicTopology.Quasicategory.Monad.Comparison`.
+
+The proof applies the extension theorem `SSet.MonadShape.exists_hom` for maps out of the nerve of
+the category of finite ordinals to a simplicial monoid of pairs: an endofunctor `U` of `C` with a
+lift of `V ↦ V ≫ U` to an endofunctor of the slice of `Fun(D, C)` over `G`. Such a pair amounts to
+an object `U` with a natural transformation `G ≫ U ⟶ G`, so that the monoid has a terminal vertex.
+
+## Main definitions and results
+
+* `SSet.CoherentMonad.algebras.ofEquivariant`: the functor to the algebras over `T` given by an
+  equivariant family of functors.
+* `SSet.exists_coherentMonad`: the coherent monad of a terminal arrow to `G`, and the lift of `G` to
+  its algebras.
+
+## References
+
+* J. Lurie, *Higher Algebra*, §4.7.1 and §4.7.3, for endomorphism objects.
+* E. Riehl and D. Verity, *Homotopy coherent adjunctions and the formal theory of monads*,
+  Adv. Math. 286 (2016), 802–888.
+* The Golden Library (`formal-math-library/quantum-topology`), `Canon/Lemmas/InfinityCat/Monadicity`
+  (Apache 2.0), obtains the monad of an adjunction from a terminal object in the same way, for
+  algebra objects of a monoidal quasicategory.
 -/
 
 public section

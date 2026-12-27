@@ -13,6 +13,27 @@ import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Op
 /-!
 # The coherent monad of an adjunction and the comparison functor
 
+Let `F ⊣ G` be an adjunction of quasicategories, with `F : C ⟶ D`. This file constructs a homotopy
+coherent monad `T` on `C` whose underlying endofunctor is `F ≫ G`, and a functor `K` from `D` to the
+algebras over `T` whose composite with the forgetful functor is `G`; both equalities are strict. The
+functor `K` sends `F c` to the free algebra on `c`, and induces weak homotopy equivalences
+`Hom(F c, d) ⟶ Hom(K (F c), K d)`.
+
+The monad and `K` come from `SSet.exists_coherentMonad`. The map from the free algebra on `c` to
+`K (F c)` is the adjunct of the unit `c ⟶ G (F c)`. Its underlying map is the composite
+`G (F c) ⟶ G (F (G (F c))) ⟶ G (F c)` of the unit and the action, which is invertible because the
+action is a terminal arrow.
+
+## Main results
+
+* `CategoryTheory.Bicategory.Adjunction.exists_coherentMonad`: the coherent monad of an adjunction
+  and the comparison functor.
+
+## References
+
+* J. Lurie, *Higher Algebra*, §4.7.3.
+* E. Riehl and D. Verity, *Homotopy coherent adjunctions and the formal theory of monads*,
+  Adv. Math. 286 (2016), 802–888.
 -/
 
 public section
@@ -125,7 +146,8 @@ private lemma component_counitHomotopy_edge {X : SSet.{u}} (T : CoherentMonad X)
   rw [component_edge, counitHomotopy_h, σ_zero_eq_yonedaEquiv_const, SSet.yonedaEquiv_comp]
   exact (simplexFamily_app (algebras.glueRight (T := T)) AlgebraShape.counitEdge
     (SSet.yonedaEquiv (const B)) (SSet.yonedaEquiv (𝟙 Δ[1]))).trans
-      (congrArg (fun s ↦ algebras.glueRight.app _ (s, _)) (Functor.map_id_apply (AlgebraShape.pointed.{u} : SSet) _ _))
+      (congrArg (fun s ↦ algebras.glueRight.app _ (s, _))
+        (Functor.map_id_apply (AlgebraShape.pointed.{u} : SSet) _ _))
 
 private lemma isIso_mapClass_comp_precompClass (c : C.obj _⦋0⦌) (d : D.obj _⦋0⦌)
     (η : Edge c (G.hom.app _ (F.hom.app _ c)))

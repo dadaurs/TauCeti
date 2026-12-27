@@ -21,6 +21,8 @@ positive dimension.
 * `SSet.rlp_monomorphisms_of_isWeakHomotopyEquivalence_rightMappingSpace_map`: an inner fibration
   to a quasicategory is a trivial fibration when it is surjective on vertices and induces weak
   homotopy equivalences of right mapping spaces.
+* `SSet.isWeakHomotopyEquivalence_map_pathTarget`, `SSet.exists_pathTarget_app_eq`: mapping spaces
+  and vertices of the path fibration.
 * `SSet.QCat.isCategoricalEquivalence_of_rlp_pathTarget`: a map is a categorical equivalence if its
   path fibration is a trivial fibration.
 * `SSet.QCat.isCategoricalEquivalence_iff`: the characterization of categorical equivalences.
@@ -149,49 +151,64 @@ instance [X.Quasicategory] [Y.Quasicategory] (f : X ⟶ Y) :
     fac_left := by ext1 <;> simp [ha, hl]
     fac_right := by rw [← Category.assoc, pullback.lift_snd, hl₁] }⟩⟩
 
+/-- The path fibration of `f` induces weak homotopy equivalences of right mapping spaces between
+vertices over `x` and `y` if `f` does so between `x` and `y`. -/
+theorem isWeakHomotopyEquivalence_map_pathTarget [Y.Quasicategory] (f : X ⟶ Y)
+    (x y : (pullback f (isomSource Y)) _⦋0⦌)
+    (h : IsWeakHomotopyEquivalence (rightMappingSpace.map ((pullback.fst f (isomSource Y)).app _ x)
+      ((pullback.fst f (isomSource Y)).app _ y) f)) :
+    IsWeakHomotopyEquivalence (rightMappingSpace.map x y (pathTarget f)) := by
+  have h₀ := isom.rlp_evalAt (C := Y) 0
+  have h₁ := isom.rlp_evalAt (C := Y) 1
+  have hw {A B : SSet.{u}} {g : A ⟶ B} (hg : (monomorphisms SSet.{u}).rlp g) (a b : A _⦋0⦌) :
+      IsWeakHomotopyEquivalence (rightMappingSpace.map a b g) :=
+    isWeakHomotopyEquivalence_of_rlp_monomorphisms (rightMappingSpace.rlp_map hg a b)
+  have := hw (MorphismProperty.pullback_fst f (isomSource Y) h₀) x y
+  have h₂ : IsWeakHomotopyEquivalence
+      (rightMappingSpace.map x y (pullback.fst f (isomSource Y) ≫ f)) := by
+    rw [rightMappingSpace.map_comp]
+    infer_instance
+  rw [pullback.condition, rightMappingSpace.map_comp] at h₂
+  let H := pullback.snd f (isomSource Y)
+  have := hw h₀ (H.app _ x) (H.app _ y)
+  have := hw h₁ (H.app _ x) (H.app _ y)
+  have := IsWeakHomotopyEquivalence.of_postcomp (rightMappingSpace.map x y H)
+    (rightMappingSpace.map _ _ (isomSource Y))
+  rw [rightMappingSpace.map_comp]
+  infer_instance
+
+/-- An equivalence `f x ⟶ y` is a vertex of the path fibration of `f` over `y`. -/
+theorem exists_pathTarget_app_eq (f : X ⟶ Y) {x : X _⦋0⦌} {y : Y _⦋0⦌} (e : Edge (f.app _ x) y)
+    (he : e.IsEquivalence) : ∃ z : (pullback f (isomSource Y)) _⦋0⦌,
+      (pullback.fst f (isomSource Y)).app _ z = x ∧ (pathTarget f).app _ z = y := by
+  let w : (isom Y : SSet.{u}) _⦋0⦌ := ⟨(ihomObj₀Equiv _ Y).symm (yonedaEquiv.symm e.edge), by
+    rw [mem_isom_obj_zero_iff, Equiv.apply_symm_apply]
+    have h : stdSimplex.edge 1 0 1 (Fin.zero_le _) = yonedaEquiv (𝟙 Δ[1]) := by
+      ext i
+      fin_cases i <;> rfl
+    refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 he
+    rw [Edge.mk'_edge, h, ← yonedaEquiv_comp, Category.id_comp, Equiv.apply_symm_apply]⟩
+  have hw₀ : (isomSource Y).app _ w = f.app _ x :=
+    (evalAt_app_ihomObj₀Equiv_symm _ _).trans e.yonedaEquiv_symm_edge_app_zero
+  have hw₁ : (isomTarget Y).app _ w = y :=
+    (evalAt_app_ihomObj₀Equiv_symm _ _).trans e.yonedaEquiv_symm_edge_app_one
+  refine ⟨yonedaEquiv (pullback.lift (yonedaEquiv.symm x) (yonedaEquiv.symm w) (by
+    rw [yonedaEquiv_symm_comp, yonedaEquiv_symm_comp, hw₀])), ?_, ?_⟩
+  · rw [← yonedaEquiv_comp, pullback.lift_fst, Equiv.apply_symm_apply]
+  · rw [← yonedaEquiv_comp, pullback.lift_snd_assoc, yonedaEquiv_symm_comp, hw₁,
+      Equiv.apply_symm_apply]
+
 /-- The path fibration of a map which is surjective up to equivalence and induces weak homotopy
 equivalences of right mapping spaces is a trivial fibration. -/
 private lemma rlp_pathTarget [X.Quasicategory] [Y.Quasicategory] (f : X ⟶ Y)
     (h : ∀ x y : X _⦋0⦌, IsWeakHomotopyEquivalence (rightMappingSpace.map x y f))
     (hf : ∀ y : Y _⦋0⦌, ∃ (x : X _⦋0⦌) (e : Edge (f.app _ x) y), e.IsEquivalence) :
     (monomorphisms SSet.{u}).rlp (pathTarget f) := by
-  have h₀ := isom.rlp_evalAt (C := Y) 0
-  have h₁ := isom.rlp_evalAt (C := Y) 1
-  refine rlp_monomorphisms_of_isWeakHomotopyEquivalence_rightMappingSpace_map _ (fun x y ↦ ?_)
-    fun y ↦ ?_
-  · have hw {A B : SSet.{u}} {g : A ⟶ B} (hg : (monomorphisms SSet.{u}).rlp g) (a b : A _⦋0⦌) :
-        IsWeakHomotopyEquivalence (rightMappingSpace.map a b g) :=
-      isWeakHomotopyEquivalence_of_rlp_monomorphisms (rightMappingSpace.rlp_map hg a b)
-    have := hw (MorphismProperty.pullback_fst f (isomSource Y) h₀) x y
-    have h₂ : IsWeakHomotopyEquivalence
-        (rightMappingSpace.map x y (pullback.fst f (isomSource Y) ≫ f)) := by
-      rw [rightMappingSpace.map_comp]
-      infer_instance
-    rw [pullback.condition, rightMappingSpace.map_comp] at h₂
-    let H := pullback.snd f (isomSource Y)
-    have := hw h₀ (H.app _ x) (H.app _ y)
-    have := hw h₁ (H.app _ x) (H.app _ y)
-    have := IsWeakHomotopyEquivalence.of_postcomp (rightMappingSpace.map x y H)
-      (rightMappingSpace.map _ _ (isomSource Y))
-    rw [rightMappingSpace.map_comp]
-    infer_instance
-  · obtain ⟨x, e, he⟩ := hf y
-    -- The equivalence `e`, as a vertex of `isom Y`, gives a vertex of the path fibration over `y`.
-    let w : (isom Y : SSet.{u}) _⦋0⦌ := ⟨(ihomObj₀Equiv _ Y).symm (yonedaEquiv.symm e.edge), by
-      rw [mem_isom_obj_zero_iff, Equiv.apply_symm_apply]
-      have h : stdSimplex.edge 1 0 1 (Fin.zero_le _) = yonedaEquiv (𝟙 Δ[1]) := by
-        ext i
-        fin_cases i <;> rfl
-      refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 he
-      rw [Edge.mk'_edge, h, ← yonedaEquiv_comp, Category.id_comp, Equiv.apply_symm_apply]⟩
-    have hw₀ : (isomSource Y).app _ w = f.app _ x :=
-      (evalAt_app_ihomObj₀Equiv_symm _ _).trans e.yonedaEquiv_symm_edge_app_zero
-    have hw₁ : (isomTarget Y).app _ w = y :=
-      (evalAt_app_ihomObj₀Equiv_symm _ _).trans e.yonedaEquiv_symm_edge_app_one
-    refine ⟨yonedaEquiv (pullback.lift (yonedaEquiv.symm x) (yonedaEquiv.symm w) (by
-      rw [yonedaEquiv_symm_comp, yonedaEquiv_symm_comp, hw₀])), ?_⟩
-    rw [← yonedaEquiv_comp, pullback.lift_snd_assoc, yonedaEquiv_symm_comp, hw₁,
-      Equiv.apply_symm_apply]
+  refine rlp_monomorphisms_of_isWeakHomotopyEquivalence_rightMappingSpace_map _
+    (fun x y ↦ isWeakHomotopyEquivalence_map_pathTarget f x y (h _ _)) fun y ↦ ?_
+  obtain ⟨x, e, he⟩ := hf y
+  obtain ⟨z, -, hz⟩ := exists_pathTarget_app_eq f e he
+  exact ⟨z, hz⟩
 
 namespace QCat
 
