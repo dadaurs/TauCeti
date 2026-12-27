@@ -130,6 +130,7 @@ end
 /-- A triangular grid is a compactification of its diagonal, relative to classes `E` and `E'` of
 edges, if its maps in the first coordinate lie in `E` and its elementary maps in the second
 coordinate lie in `E'`. -/
+@[expose]
 def IsCompactification (E E' : Set (C _⦋1⦌)) (L : nerve (Triangle.{u} n) ⟶ C) : Prop :=
   (∀ (x y : Triangle.{u} n) (h : x ≤ y), x.col = y.col → L.app _ (leEdge h).edge ∈ E) ∧
     ∀ (x y : Triangle.{u} n) (h : x ≤ y), x.row = y.row → y.col = x.col + 1 →
