@@ -111,12 +111,12 @@ abbrev transportInclusion (K : Ideal A) : (transportH0 F).obj (.of A K) →ₗ[B
   ((transportH0 F).map (ModuleCat.ofHom K.subtype) ≫ e.hom).hom
 
 /-- The ideal cut out by the image of the transported inclusion. -/
-def transportIdeal (K : Ideal A) : Ideal B :=
+@[expose] def transportIdeal (K : Ideal A) : Ideal B :=
   LinearMap.range (transportInclusion F e K)
 
 include hzero hanti hgr in
 /-- The map to the ring identifies degree-zero cohomology with its image ideal. -/
-def transportIdealEquiv (n : ℕ) :
+@[expose] def transportIdealEquiv (n : ℕ) :
     (transportH0 F).obj (.of A (M n)) ≃ₗ[B] transportIdeal F e (M n) :=
   LinearEquiv.ofInjective (transportInclusion F e (M n))
     (e.toLinearEquiv.injective.comp
