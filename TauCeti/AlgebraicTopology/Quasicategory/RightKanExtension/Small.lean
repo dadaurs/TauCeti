@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.RightKanExtension.Restriction
 public import TauCeti.AlgebraicTopology.Quasicategory.SmallColimit
+public import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 import TauCeti.AlgebraicTopology.SimplicialSet.Slice.Model
 
 /-!
@@ -28,11 +29,6 @@ open CategoryTheory Simplicial
 namespace SSet
 
 variable {A B : SSet.{u}}
-
-/-- A small indexing simplicial set has small sets of simplices in each degree. -/
-lemma small_obj_of_small_sigma (A : SSet.{u}) [Small.{w} (Σ n : ℕ, A _⦋n⦌)] (n : ℕ) :
-    Small.{w} (A _⦋n⦌) :=
-  small_of_injective (f := Sigma.mk (β := fun m : ℕ ↦ A _⦋m⦌) n) sigma_mk_injective
 
 /-- Comma diagrams of maps between small simplicial sets are small. -/
 theorem comma.small_sigma (i : A ⟶ B) (b : B _⦋0⦌)

@@ -16,6 +16,7 @@ import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallFactorization
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 
 /-!
 # Reflections by the small object argument over compact objects
@@ -60,26 +61,6 @@ universe w u
 
 namespace SSet
 
-private lemma small_sigma_stdSimplex (m : ℕ) :
-    Small.{w} (Σ n : ℕ, (Δ[m] : SSet.{max w u}) _⦋n⦌) := by
-  have (n : ℕ) : Small.{w} ((Δ[m] : SSet.{max w u}) _⦋n⦌) :=
-    small_of_injective stdSimplex.objEquiv.injective
-  infer_instance
-
-private lemma small_sigma_subcomplex {X : SSet.{u}} [Small.{w} (Σ n : ℕ, X _⦋n⦌)]
-    (A : X.Subcomplex) : Small.{w} (Σ n : ℕ, (A : SSet) _⦋n⦌) :=
-  small_of_injective (f := fun x ↦ (⟨x.1, x.2.val⟩ : Σ n : ℕ, X _⦋n⦌)) (by
-    rintro ⟨n, x⟩ ⟨m, y⟩ h
-    obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
-    exact Sigma.ext rfl (heq_of_eq (Subtype.ext (eq_of_heq h))))
-
-private lemma small_sigma_uliftFunctor (X : SSet.{w}) :
-    Small.{w} (Σ n : ℕ, (uliftFunctor.{u}.obj X) _⦋n⦌) :=
-  small_of_injective (f := fun x ↦ (⟨x.1, x.2.down⟩ : Σ n : ℕ, X _⦋n⦌)) (by
-    rintro ⟨n, x⟩ ⟨m, y⟩ h
-    obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
-    exact Sigma.ext rfl (heq_of_eq (ULift.ext (eq_of_heq h))))
-
 /-- The maps of the small object argument: the horns `Λ[n + 1, i]` with `0 < i`, the horns
 `Λ[n + 1, 0]`, and the inclusions of the members of a family of simplicial sets in their cones. -/
 private inductive Cell (ι : Type w) : Type w where
@@ -117,16 +98,16 @@ private lemma small_tgt (a : Cell ι) : Small.{w} (Σ n : ℕ, (tgt.{w, u} Y a) 
   | rightHorn n i hi => exact small_sigma_stdSimplex _
   | leftHorn n => exact small_sigma_stdSimplex _
   | cone a =>
-    have := small_sigma_stdSimplex.{w, u} 0
-    have := small_sigma_uliftFunctor.{w, u} (Y a)
+    have := small_sigma_stdSimplex.{w, max w u} 0
+    have := small_sigma_uliftFunctor.{w, w, u} (Y a)
     exact join.small_sigma _ _
 
 private lemma small_src (a : Cell ι) : Small.{w} (Σ n : ℕ, (src.{w, u} Y a) _⦋n⦌) := by
-  have := small_sigma_stdSimplex.{w, u}
+  have := small_sigma_stdSimplex.{w, max w u}
   cases a with
   | rightHorn n i hi => exact small_sigma_subcomplex _
   | leftHorn n => exact small_sigma_subcomplex _
-  | cone a => exact small_sigma_uliftFunctor.{w, u} _
+  | cone a => exact small_sigma_uliftFunctor.{w, w, u} _
 
 end Cell
 
@@ -166,7 +147,7 @@ theorem exists_isInitialVertex_comma_localObjects_of_small
     · fin_cases i
       exact absurd hi (lt_irrefl _)
     · exact ⟨fun {s b} sq ↦ hp (.rightHorn n i hi) b trivial s sq⟩
-  have := small_sigma_uliftFunctor.{w, u} E
+  have := small_sigma_uliftFunctor.{w, w, u} E
   have : (uliftFunctor.{u}.obj E).IsCardinalFiltered κ := ⟨fun Z hZ g ↦ by
     obtain ⟨a, ⟨e⟩⟩ := hY Z hZ
     obtain ⟨b, hb, hb'⟩ := hcolim ((hasCardinalLT_N_iff_of_iso e).2 hZ) (e.hom ≫ g ≫ p')

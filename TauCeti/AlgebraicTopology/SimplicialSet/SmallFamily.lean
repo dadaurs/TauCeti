@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialSet.NonDegenerateSimplices
 public import Mathlib.SetTheory.Cardinal.HasCardinalLT
 public import TauCeti.AlgebraicTopology.SimplicialSet.ULift
+import TauCeti.AlgebraicTopology.SimplicialSet.Cofree
 import TauCeti.AlgebraicTopology.SimplicialSet.Shrink
 
 /-!
@@ -30,32 +31,6 @@ open CategoryTheory Opposite Simplicial
 universe w u
 
 namespace SSet
-
-/-- The simplicial set whose `n`-simplices are the families of elements of `T` indexed by the maps
-to `⦋n⦌` in the simplex category. -/
-private def cofree (T : Type w) : SSet.{w} where
-  obj n := (Σ m : ℕ, (⦋m⦌ ⟶ n.unop)) → T
-  map f := ↾fun g z ↦ g ⟨z.1, z.2 ≫ f.unop⟩
-  map_id n := by ext g ⟨m, h⟩; exact congrArg (fun h ↦ g ⟨m, h⟩) (Category.comp_id h)
-  map_comp f f' := by
-    ext g ⟨m, h⟩
-    exact congrArg (fun h ↦ g ⟨m, h⟩) (Category.assoc h f'.unop f.unop).symm
-
-/-- A family of injections of the simplices of `X` into `T` embeds `X` into the cofree simplicial
-set. -/
-private lemma exists_mono_cofree {X : SSet.{w}} {T : Type w} (φ : ∀ n : ℕ, X _⦋n⦌ → T)
-    (hφ : ∀ n, Function.Injective (φ n)) : ∃ f : X ⟶ cofree T, Mono f := by
-  let f : X ⟶ cofree T :=
-    { app n := ↾fun x z ↦ φ z.1 (X.map z.2.op x)
-      naturality n m g := by
-        ext x
-        funext ⟨k, h⟩
-        change φ k (X.map h.op (X.map g x)) = φ k (X.map (h ≫ g.unop).op x)
-        rw [op_comp, Quiver.Hom.op_unop, Functor.map_comp]
-        rfl }
-  refine ⟨f, (NatTrans.mono_iff_mono_app f).2 fun ⟨⟨n⟩⟩ ↦ (mono_iff_injective _).2 fun x y h ↦ ?_⟩
-  have := hφ n (congrFun h ⟨n, 𝟙 _⟩)
-  simpa using this
 
 private lemma map_simplex_eq {X : SSet.{u}} {n : ℕ} {a b : X.N} (hab : a = b) (f : ⦋n⦌ ⟶ ⦋a.dim⦌)
     (g : ⦋n⦌ ⟶ ⦋b.dim⦌) (h : (⟨n, a.dim, f⟩ : Σ m n : ℕ, (⦋m⦌ ⟶ ⦋n⦌)) = ⟨n, b.dim, g⟩) :
@@ -87,9 +62,9 @@ theorem exists_small_family_of_hasCardinalLT (κ : Cardinal.{w}) :
       obtain rfl : n = m := congrArg Sigma.fst h
       exact congrArg _ (hψ n (by simpa using h))
   obtain ⟨L, ⟨eL⟩⟩ := exists_iso_uliftFunctor_obj.{w, u} X
-  obtain ⟨f, _⟩ := exists_mono_cofree (X := L)
-    (fun n x ↦ ψ n (eL.hom.app _ (L.uliftFunctorObjEquiv _ x))) fun n ↦
-      (hψ n).comp (((mono_iff_injective _).1 inferInstance).comp (Equiv.injective _))
+  let f : L ⟶ cofree T := cofree.lift fun n x ↦ ψ n (eL.hom.app _ (L.uliftFunctorObjEquiv _ x))
+  have : Mono f := cofree.mono_lift _ fun n ↦
+    (hψ n).comp (((mono_iff_injective _).1 inferInstance).comp (Equiv.injective _))
   exact ⟨Subcomplex.range f, ⟨uliftFunctor.{u}.mapIso (asIso (Subcomplex.toRange f)).symm ≪≫ eL⟩⟩
 
 /-- A simplicial set with fewer than `κ` nondegenerate simplices is small. -/
