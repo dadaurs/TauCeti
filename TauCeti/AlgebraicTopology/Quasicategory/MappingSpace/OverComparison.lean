@@ -207,11 +207,12 @@ private lemma obj₀Equiv_map_eq_of_π₀_mk_eq [S.IsStrictSegal]
   exact congrArg _ (mappingSpace.eq_of_π₀_mk_eq_of_isStrictSegal
     (by simpa using congrArg (mapπ₀ (mappingSpace.map x y p)) h))
 
-/-- **The comparison of the two models of mapping spaces over an edge is a weak homotopy
-equivalence** when the base satisfies the strict Segal condition, for instance for the nerve of a
-category. -/
-theorem isWeakHomotopyEquivalence_toMappingSpaceOver [X.Quasicategory] [S.IsStrictSegal] :
-    IsWeakHomotopyEquivalence (toMappingSpaceOver e hσ) := by
+/-- The comparison of the two models of mapping spaces over an edge has a homotopy inverse when the
+base satisfies the strict Segal condition. -/
+theorem exists_homotopy_inverse_toMappingSpaceOver [X.Quasicategory] [S.IsStrictSegal] :
+    ∃ g : (mappingSpaceOver p σ x y : SSet.{u}) ⟶ (rightMappingSpaceOver p e : SSet.{u}),
+      Nonempty (Homotopy (toMappingSpaceOver e hσ ≫ g) (𝟙 _)) ∧
+        Nonempty (Homotopy (g ≫ toMappingSpaceOver e hσ) (𝟙 _)) := by
   obtain ⟨g, ⟨H₁⟩, ⟨H₂⟩⟩ := (isWeakHomotopyEquivalence_iff_exists_homotopy_inverse
     (rightMappingSpace.toMappingSpace x y)).1 inferInstance
   let i := (rightMappingSpaceOver p e).ι
@@ -238,7 +239,7 @@ theorem isWeakHomotopyEquivalence_toMappingSpaceOver [X.Quasicategory] [S.IsStri
   have hT : T ≫ j = i ≫ rightMappingSpace.toMappingSpace x y := by
     rw [← cancel_mono (X.mappingSpace x y).ι, Category.assoc, hj, toMappingSpaceOver_ι,
       Category.assoc]
-  refine .of_homotopy (g := G) T ?_ ?_
+  refine ⟨G, ⟨?_⟩, ⟨?_⟩⟩
   · refine Homotopy.mk' (Subcomplex.lift (i ▷ Δ[1] ≫ H₁.h) ((range_le_iff _ _).2 fun k ↦ ?_)) ?_ ?_
     · rw [← rightMappingSpace.obj₀Equiv_toMappingSpace_app,
         obj₀Equiv_map_eq_of_π₀_mk_eq (t := (rightMappingSpace.toMappingSpace x y).app _
@@ -262,6 +263,14 @@ theorem isWeakHomotopyEquivalence_toMappingSpaceOver [X.Quasicategory] [S.IsStri
         reassoc_of% hG]
     · rw [← cancel_mono (mappingSpaceOver p σ x y).ι, Category.assoc, Subcomplex.lift_ι,
         Category.assoc, ι₁_comp_assoc, reassoc_of% H₂.h₁, Category.id_comp, hj]
+
+/-- **The comparison of the two models of mapping spaces over an edge is a weak homotopy
+equivalence** when the base satisfies the strict Segal condition, for instance for the nerve of a
+category. -/
+theorem isWeakHomotopyEquivalence_toMappingSpaceOver [X.Quasicategory] [S.IsStrictSegal] :
+    IsWeakHomotopyEquivalence (toMappingSpaceOver e hσ) := by
+  obtain ⟨g, ⟨H₁⟩, ⟨H₂⟩⟩ := exists_homotopy_inverse_toMappingSpaceOver e hσ
+  exact .of_homotopy _ H₁ H₂
 
 end rightMappingSpaceOver
 
