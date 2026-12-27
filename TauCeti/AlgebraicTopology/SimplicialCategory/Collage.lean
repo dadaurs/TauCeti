@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialCategory.Basic
-public import Mathlib.AlgebraicTopology.SimplicialSet.KanComplex
+public import TauCeti.AlgebraicTopology.SimplicialSet.Discrete
 
 /-!
 # Copresheaves on a simplicial category and their collages
@@ -157,7 +157,83 @@ lemma sHom_cone_of (X : C) : ((cone : Collage M) ⟶[SSet] of X) = M.obj X := rf
 
 lemma sHom_of_of (X Y : C) : ((of X : Collage M) ⟶[SSet] of Y) = (X ⟶[SSet] Y) := rfl
 
+variable {M} in
+/-- The mapping simplicial sets of the collage of a copresheaf of Kan complexes on a locally Kan
+simplicial category are Kan complexes. -/
+theorem kanComplex_sHom [∀ X Y : C, SSet.KanComplex (X ⟶[SSet] Y)]
+    (hM : ∀ X, SSet.KanComplex (M.obj X)) (x y : Collage M) : SSet.KanComplex (x ⟶[SSet] y) := by
+  rcases x with _ | X <;> rcases y with _ | Y
+  · exact inferInstanceAs (SSet.KanComplex ((Functor.const _).obj PUnit))
+  · exact hM Y
+  · exact inferInstanceAs (SSet.KanComplex ((Functor.const _).obj PEmpty))
+  · exact inferInstanceAs (SSet.KanComplex (X ⟶[SSet] Y))
+
 end Collage
+
+/-- The inclusion of a simplicial category into the collage of a copresheaf on it. -/
+def collageι (M : SimplicialCopresheaf C) : EnrichedFunctor SSet.{v} C (Collage M) where
+  obj := .of
+  map X Y := 𝟙 (X ⟶[SSet] Y)
+  map_id X := Category.comp_id _
+  map_comp X Y Z := by
+    ext n x
+    rfl
+
+open Collage in
+/-- The simplicial functor between collages given by a morphism of copresheaves. -/
+def Hom.collageMap {M N : SimplicialCopresheaf C} (φ : Hom M N) :
+    EnrichedFunctor SSet.{v} (Collage M) (Collage N) where
+  obj
+    | cone => cone
+    | of X => of X
+  map
+    | cone, cone => 𝟙 (𝟙_ SSet)
+    | cone, of X => φ.app X
+    | of _, cone => 𝟙 Collage.empty
+    | of X, of Y => 𝟙 (X ⟶[SSet] Y)
+  map_id
+    | cone => Category.comp_id _
+    | of _ => Category.comp_id _
+  map_comp
+    | cone, cone, cone => by ext n x; rfl
+    | cone, cone, of X => by ext n x; rfl
+    | cone, of _, cone => by ext n x; exact x.2.elim
+    | cone, of X, of Y => by
+      refine (φ.naturality X Y).trans ?_
+      rw [← tensorHom_id]
+      rfl
+    | of _, cone, _ => by ext n x; exact x.1.elim
+    | of _, of _, cone => by ext n x; exact x.2.elim
+    | of X, of Y, of Z => by ext n x; rfl
+
+private lemma leftUnitor_hom_comp {X Y : C} (K : SSet.{v}) (f : K ⟶ (X ⟶[SSet] Y)) :
+    (λ_ K).hom ≫ f = (eId SSet X ⊗ₘ f) ≫ eComp SSet X X Y := by
+  rw [← cancel_epi (λ_ K).inv, Iso.inv_hom_id_assoc, tensorHom_def', Category.assoc,
+    ← leftUnitor_inv_naturality_assoc, e_id_comp, Category.comp_id]
+
+open Collage in
+/-- The simplicial functor from the collage of `Hom(X, -)` to `C` that is the identity on `C` and
+sends the cone point to `X`. -/
+def collageDesc (X : C) : EnrichedFunctor SSet.{v} (Collage (corepresentable X)) C where
+  obj
+    | cone => X
+    | of Y => Y
+  map
+    | cone, cone => eId SSet X
+    | cone, of Y => 𝟙 (X ⟶[SSet] Y)
+    | of Y, cone => { app _ := ↾fun x ↦ x.elim, naturality _ _ _ := by ext x; exact x.elim }
+    | of Y, of Z => 𝟙 (Y ⟶[SSet] Z)
+  map_id
+    | cone => Category.id_comp _
+    | of _ => Category.comp_id _
+  map_comp
+    | cone, cone, cone => by exact leftUnitor_hom_comp _ _
+    | cone, cone, of Y => by exact leftUnitor_hom_comp _ _
+    | cone, of _, cone => by ext n x; exact x.2.elim
+    | cone, of Y, of Z => by ext n x; rfl
+    | of _, cone, _ => by ext n x; exact x.1.elim
+    | of _, of _, cone => by ext n x; exact x.2.elim
+    | of X, of Y, of Z => by ext n x; rfl
 
 end SimplicialCopresheaf
 

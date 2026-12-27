@@ -13,8 +13,9 @@ import TauCeti.AlgebraicTopology.Quasicategory.Limit.ShapePushout
 /-!
 # Coproducts and pushouts from left fibrations
 
-A vertex `x` of a quasicategory `S` corepresents a left fibration `q : F ⟶ S` when `F` has an initial
-vertex over `x`. Limits of left fibrations detect colimits of the vertices that corepresent them:
+A vertex `x` of a quasicategory `S` corepresents a left fibration `q : F ⟶ S` when `F` has an
+initial vertex over `x`. Limits of left fibrations detect colimits of the vertices that corepresent
+them:
 
 * let `F i ⟶ S` be left fibrations with initial vertices over `x i`; if their fibre product over `S`
   has an initial vertex, then the vertices `x i` have a coproduct in `S`;
@@ -64,7 +65,8 @@ private lemma rlp_of_isPullback {P P' E₁ E₂ V₁ V₂ T : SSet.{u}} {f₁ : 
   have sq₂ : CommSq (a ≫ f₂) i n₂ (b ≫ g₂) := ⟨by
     rw [Category.assoc, ← hr₂, sq.w_assoc]⟩
   refine { l := h.lift sq₁.lift sq₂.lift ?_, fac_left := ?_, fac_right := ?_ }
-  · rw [← hw₁, ← hw₂, sq₁.fac_right_assoc, sq₂.fac_right_assoc, Category.assoc, Category.assoc, h'.w]
+  · rw [← hw₁, ← hw₂, sq₁.fac_right_assoc, sq₂.fac_right_assoc, Category.assoc, Category.assoc,
+      h'.w]
   · apply h.hom_ext <;> simp
   · apply h'.hom_ext <;> simp [hr₁, hr₂]
 
@@ -190,7 +192,8 @@ theorem exists_isColimit_horn₂₀_of_leftFibration (q : F ⟶ S) [LeftFibratio
       ((isInitialVertex_iff_rlp_monomorphisms_π b).1 hb)
       ((isInitialVertex_iff_rlp_monomorphisms_π c).1 hc) rfl rfl (sq.lift_fst _ _ _)
       (sq.lift_snd _ _ _)
-  let v : W ⟶ pullback (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ s)) (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₂ ≫ s)) :=
+  let v : W ⟶ pullback (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ s))
+      (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₂ ≫ s)) :=
     pullback.lift (pullback.fst _ _ ≫ map (𝟙 _) g hb') (pullback.snd _ _ ≫ map (𝟙 _) h hc') (by
       rw [Category.assoc, Category.assoc, map_π, map_π, pullback.condition])
   have hv : (monomorphisms SSet.{u}).rlp v :=
