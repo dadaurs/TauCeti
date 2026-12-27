@@ -40,7 +40,7 @@ with `f` is a weak homotopy equivalence on the mapping spaces to its last vertex
 public section
 
 open CategoryTheory EnrichedCategory SimplicialCategory MappingSubcomplexes Opposite Simplicial SSet
-MorphismProperty
+  MorphismProperty
 
 universe v u u' v'
 
