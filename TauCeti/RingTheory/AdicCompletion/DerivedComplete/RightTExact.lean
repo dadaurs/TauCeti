@@ -74,17 +74,21 @@ variable (f : A →+* B)
 abbrev derivedCompletedBaseChange :=
   derivedExtendScalars.{u, w, w'} f ⋙ derivedCompletion I hI
 
+/-- Derived extension of scalars preserves every upper bound. -/
+theorem isLE_derivedExtendScalars (X : DerivedCategory (ModuleCat.{u} A)) (q : ℤ)
+    (hX : X.IsLE q) : ((derivedExtendScalars f).obj X).IsLE q := by
+  apply (t.isLE_iff_orthogonal q (q + 1) rfl _).mpr
+  intro Y g hY
+  apply ((derivedExtendScalarsAdj f).homEquiv X Y).injective
+  have := (ModuleCat.restrictScalars.{u} f).mapDerivedCategory.isGE_obj t t Y (q + 1)
+  exact (t.zero _ q (q + 1) (by lia)).trans (t.zero _ q (q + 1) (by lia)).symm
+
 /-- Right t-exactness of completed extension of scalars. -/
 instance derivedCompletedBaseChangeRightTExact :
     (derivedCompletedBaseChange I hI f).RightTExact t t := by
   apply Functor.RightTExact.mk
   intro X hX
-  have : ((derivedExtendScalars f).obj X).IsLE 0 := by
-    apply (t.isLE_iff_orthogonal 0 1 rfl _).mpr
-    intro Y g hY
-    apply ((derivedExtendScalarsAdj f).homEquiv X Y).injective
-    have := (ModuleCat.restrictScalars.{u} f).mapDerivedCategory.isGE_obj t t Y 1
-    exact (t.zero _ 0 1 (by decide)).trans (t.zero _ 0 1 (by decide)).symm
+  have := isLE_derivedExtendScalars f X 0 hX
   exact (derivedCompletion I hI).isLE_obj t t _ 0
 
 /-- On the unit, completed base change recovers the target ring if it is
