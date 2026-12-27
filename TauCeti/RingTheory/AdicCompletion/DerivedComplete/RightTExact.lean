@@ -97,4 +97,12 @@ def derivedCompletedBaseChangeUnitIso (hB : IsDerivedComplete I B) :
   (derivedCompletion I hI).mapIso (f.derivedExtendScalarsUnitIso 0) ≪≫
     (asIso ((derivedCompletionUnit I hI).app _)).symm
 
+theorem derivedCompletedBaseChangeUnitIso_hom (hB : IsDerivedComplete I B) :
+    have := (isIso_derivedCompletionUnit_app_iff I hI
+      ((singleFunctor _ 0).obj (ModuleCat.of B B))).2 (derivedComplete_singleFunctor_iff.mpr hB)
+    (derivedCompletedBaseChangeUnitIso I hI f hB).hom =
+      (derivedCompletion I hI).map (f.derivedExtendScalarsUnitIso 0).hom ≫
+        inv ((derivedCompletionUnit I hI).app _) := by
+  rfl
+
 end TauCeti
