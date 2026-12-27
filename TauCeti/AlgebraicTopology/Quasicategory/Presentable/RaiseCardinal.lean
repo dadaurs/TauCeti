@@ -34,8 +34,8 @@ subcategory on `T`. Every object of `C` is the colimit of a small diagram `A ⟶
 `A`, by a small object argument over `L`, cones on all `μ`-small diagrams, over the colimit cocones
 in `L`. This gives a `μ`-filtered simplicial set over `L`
 (`SSet.exists_isCardinalFiltered_isColimit`). It has the same colimit in `C`, because the
-restriction of cones along `Y ⟶ Y ⋆ Δ[0]` over a colimit cocone has all lifts against restrictions of
-cones.
+restriction of cones along `Y ⟶ Y ⋆ Δ[0]` over a colimit cocone has all lifts against
+restrictions of cones.
 
 ## References
 
