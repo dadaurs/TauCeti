@@ -26,7 +26,7 @@ variable {p : ℕ} [hp : Fact p.Prime] {C D : Type*} [CommRing C] [CommRing D]
   [DeltaRing p C] [DeltaRing p D] (f : C →+* D)
 
 /-- The subring where a given ring map respects δ. -/
-def deltaLocus (p : ℕ) [Fact p.Prime] [DeltaRing p C] [DeltaRing p D] (f : C →+* D) :
+def deltaLocus (p : ℕ) [DeltaRing p C] [DeltaRing p D] (f : C →+* D) :
     Subring C where
   carrier := {x | f (delta p x) = delta p (f x)}
   zero_mem' := by simp
@@ -44,6 +44,7 @@ def deltaLocus (p : ℕ) [Fact p.Prime] [DeltaRing p C] [DeltaRing p D] (f : C �
     simp only [Set.mem_ofPred_eq] at *
     simp [delta_mul, hx, hy]
 
+omit hp in
 theorem mem_deltaLocus {x : C} :
     x ∈ deltaLocus p f ↔ f (delta p x) = delta p (f x) := Iff.rfl
 
@@ -61,6 +62,7 @@ theorem mem_deltaLocus_of_mul_mem {x y : C} (hu : IsUnit x)
     hx, map_mul, delta_prod, add_left_inj, ← frobenius_apply] at hy
   exact ((hu.map f).map (frobenius p D)).isRegular.left hy
 
+omit hp in
 /-- Test commutation with δ on elements approximating all elements modulo
 each power of the source ideal. -/
 theorem isDeltaMap_of_dense {I : Ideal C} {J : Ideal D} [hs : IsHausdorff J D]
