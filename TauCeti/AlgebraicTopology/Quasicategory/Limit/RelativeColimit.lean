@@ -138,7 +138,7 @@ theorem isColimitCocone_of_exists_extension {φ : join K Δ[0] ⟶ X}
 of the same diagram. There is an edge between the cone points such that the image of `φ'` under a
 map that preserves the colimit cocone `φ` is a colimit cocone if and only if the image of the edge
 is an equivalence. -/
-theorem IsColimitCocone.exists_isColimitCocone_comp_iff [Quasicategory X] {φ φ' : join K Δ[0] ⟶ X}
+theorem IsColimitCocone.exists_isColimitCocone_comp_iff {φ φ' : join K Δ[0] ⟶ X}
     (hφ : IsColimitCocone φ) (h : join.inl K Δ[0] ≫ φ = join.inl K Δ[0] ≫ φ') :
     ∃ s : X _⦋1⦌, ∀ ⦃S : SSet.{u}⦄ [Quasicategory S] (p : X ⟶ S), IsColimitCocone (φ ≫ p) →
       (IsColimitCocone (φ' ≫ p) ↔ (Edge.mk' (p.app _ s)).IsEquivalence) := by

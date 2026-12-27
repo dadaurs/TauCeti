@@ -40,7 +40,7 @@ namespace SSet
 /-- **Lifts relative to a monomorphism.** The path fibration of `f : X ⟶ Y` has the right lifting
 property with respect to a monomorphism `i : K ⟶ L` if every square from `i` to `f` has a filler
 that commutes strictly on `K` and up to an equivalence relative to `K` on `L`. -/
-theorem hasLiftingProperty_pathTarget {X Y K L : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+theorem hasLiftingProperty_pathTarget {X Y K L : SSet.{u}} [Y.Quasicategory]
     (f : X ⟶ Y) (i : K ⟶ L) [Mono i]
     (H : ∀ (a : K ⟶ X) (b : L ⟶ Y), a ≫ f = i ≫ b →
       ∃ (l : L ⟶ X) (e : Edge ((ihomObj₀Equiv L Y).symm (l ≫ f)) ((ihomObj₀Equiv L Y).symm b)),

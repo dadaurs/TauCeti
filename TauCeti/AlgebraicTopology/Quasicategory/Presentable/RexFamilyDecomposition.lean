@@ -112,10 +112,11 @@ theorem isColimitCocone_familyCellularDiagram (X : Discrete I₀ ⥤ ShapeMarked
     (isColimitColimitCoconeAt e η hR _ _ X) (η.app _) (hη _)
     (cellularDiagram_map_homFrom e η hR _ _ X) b hρ
 
+omit [Fact κ.IsRegular] in
 include hη in
 /-- The replacement of an initial simplicial set with marked cocones is an initial object of
 `RexCardinal κ`. -/
-theorem isInitialVertex_saturatedVertex [∀ i, IsCardinalPresentable (T i) κ] {A : ShapeMarked T}
+theorem isInitialVertex_saturatedVertex {A : ShapeMarked T}
     (hA : IsInitial A) : (RexCardinal.{w, max w u} κ : SSet).IsInitialVertex
       (saturatedVertex e hκ hK ⟨R.obj A, (hR A).saturated⟩) := by
   let X : Discrete PEmpty.{w + 1} ⥤ ShapeMarked T := Functor.empty _

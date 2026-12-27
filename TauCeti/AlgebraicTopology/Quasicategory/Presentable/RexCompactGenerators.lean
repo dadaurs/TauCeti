@@ -91,11 +91,6 @@ lemma IsExactAt.of_isColimit {Y : SSet.{max w u + 1}} (hY : HasCardinalLT Y.N κ
     (hd : ∀ y, IsExactAt e hκ hK (d.app _ y)) (hb : coslice.IsColimit d b) :
     IsExactAt e hκ hK ((coslice.π d).app _ b) := fun D _ _ G hG ↦ by
   have := isCardinalFiltered_nerve_asSmall.{w, max w u + 1} (κ := κ) D
-  have : Small.{w} (AsSmall.{max w u + 1} D) := small_of_injective (β := D) ULift.down_injective
-  have : LocallySmall.{w} (AsSmall.{max w u + 1} D) :=
-    ⟨fun X Y ↦ small_of_injective (β := AsSmall.down.obj X ⟶ AsSmall.down.obj Y)
-      AsSmall.equiv.symm.functor.map_injective⟩
-  have := nerve.small_sigma_of_locallySmall.{w} (AsSmall.{max w u + 1} D)
   exact isWeakHomotopyEquivalence_comma_map_of_isColimit _ hY (fun y ↦ hd y D G hG) hb
 
 variable {R : ShapeMarked T ⥤ ShapeMarked T} (η : 𝟭 _ ⟶ R)
@@ -130,10 +125,11 @@ lemma nonempty_iso_saturatedVertex {M N : (saturated e).FullSubcategory} (f : M 
   nonempty_iso_mk_iff.2 ⟨_, isEquivalence_edgeEquiv_rexCardinal hf
     (isRexObject_saturatedQCat hκ hK M) (isRexObject_saturatedQCat hκ hK N)⟩
 
+omit [Fact κ.IsRegular] in
 /-- Two saturated objects with cellular morphisms from the same object are equivalent: they are
 presented by the same generators and relations. -/
 lemma nonempty_iso_saturatedVertex_of_cellular {A : ShapeMarked T}
-    [∀ i, IsCardinalPresentable (T i) κ] {M N : (saturated e).FullSubcategory}
+    {M N : (saturated e).FullSubcategory}
     {q : A ⟶ M.obj} (hq : IsColimitCellular e q) {q' : A ⟶ N.obj} (hq' : IsColimitCellular e q') :
     Nonempty (mk (saturatedVertex e hκ hK M) ≅ mk (saturatedVertex e hκ hK N)) := by
   let U := ShapeMarked.uliftFunctor.{w, u} e

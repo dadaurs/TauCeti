@@ -93,7 +93,7 @@ theorem isCardinalCompact_iff_isWeaklyContractible_comma [Quasicategory C]
 mapping spaces out of the values of a `κ`-small diagram `d` commute with the cocone `q`, so do the
 mapping spaces out of the vertex of any colimit cocone of `d`. -/
 theorem isWeakHomotopyEquivalence_comma_map_of_isColimit [Quasicategory C] [Fact κ.IsRegular]
-    [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ] {q : join K Δ[0] ⟶ C}
+    [K.IsCardinalFiltered κ] {q : join K Δ[0] ⟶ C}
     {p : K ⟶ C} (hp : join.inl _ _ ≫ q = p) (hY : HasCardinalLT Y.N κ) {d : Y ⟶ C}
     (hd : ∀ y : Y _⦋0⦌, IsWeakHomotopyEquivalence
       (comma.map (i := q) (b := d.app _ y) (join.inl _ Δ[0]) hp))

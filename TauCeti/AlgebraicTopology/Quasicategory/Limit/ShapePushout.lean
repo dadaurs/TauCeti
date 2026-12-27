@@ -478,7 +478,6 @@ lemma map_span : (F.map G).span =
 
 /-- The span of cone points of the image of a comparison span is the image of its span of cone
 points. -/
-@[simp]
 lemma map_pointSpan : (F.map G).pointSpan = F.pointSpan ≫ G := by
   rw [pointSpan, pointSpan, map_span, Category.assoc, Category.assoc, map_π]
 
