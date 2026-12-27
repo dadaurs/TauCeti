@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.RingTheory.Prismatic.NygaardPowerComparison
+import TauCeti.RingTheory.Prismatic.NygaardSaturatedDensity
 
 /-!
 # Recognizing the steps from the graded divided-power law
@@ -13,7 +14,8 @@ public import TauCeti.RingTheory.Prismatic.NygaardPowerComparison
 When an integral divided-power generator is available in each grade,
 the comparison requires saturation only on the Nygaard side. Cancel the
 factorial modulo the preceding divided image, already identified by
-induction. This avoids assuming saturation of the conjugate filtration.
+induction. Derived completeness then upgrades generation on the special
+fibre. Closedness and saturation of the conjugate steps follow.
 -/
 
 public noncomputable section
@@ -39,10 +41,9 @@ local notation "V" => twist ψ (A ⧸ span (singleton (Orientation.gen δ)))
 local notation "q" => Ideal.Quotient.mk (span (singleton (Orientation.gen δ)))
 
 include b hR ht in
-/-- Compare with closed increasing steps whose successive quotients are
+/-- Compare with increasing steps whose successive quotients are
 cyclic on the divided powers of a degree-one element. -/
-theorem good_of_divided_powers (W : ℕ → Submodule A V) (hm : Monotone W)
-    (hc : ∀ n, (⨅ m : ℕ, W n ⊔ (p : A) ^ m • (⊤ : Submodule A V)) ≤ W n)
+theorem good_of_divided_powers (W : ℕ → Submodule A V)
     {x y : A} (hy : ψ y = (δ).gen * x)
     (hzero : W 0 = Submodule.span A {(show V from q 1)})
     (g : ℕ → V) (hgen : ∀ n, W (n + 1) = W n ⊔ Submodule.span A {g n})
@@ -50,6 +51,11 @@ theorem good_of_divided_powers (W : ℕ → Submodule A V) (hm : Monotone W)
     (hfac : ∀ a, ∃ r z : A, r * u a = z * y ^ w a ∧
       q (ψ r) = q ((w a).factorial : A)) :
     GoodForSteps (δ).isRegular (fil ψ Q.ideal) W := by
+  have hm : Monotone W := monotone_nat_of_le_succ fun n ↦ by rw [hgen]; exact le_sup_left
+  have hfg (n : ℕ) : (W n).FG := by
+    induction n with
+    | zero => rw [hzero]; exact Submodule.fg_span_singleton _
+    | succ n ih => rw [hgen]; exact ih.sup (Submodule.fg_span_singleton _)
   have hgood := goodForSteps_iff.mp (b.good hR ht)
   have hd : (δ).dividedImage = closedWeightedStep (δ) w U := funext hgood.2
   have hmono : Monotone (δ).dividedImage := by rw [hd]; exact closedWeightedStep_mono _ _ _
@@ -71,6 +77,13 @@ theorem good_of_divided_powers (W : ℕ → Submodule A V) (hm : Monotone W)
   have hG : GeneratesAfterInverting W (fun n ↦ q (x ^ n)) :=
     .of_divided hx (by rw [pow_zero, hzero]) g (fun n ↦ (hgen n).le) hpow
   have hl := hG.le Q.natCast_mem_jacobson hmono hreg (power_mem_dividedImage (δ).isRegular hy)
+  have cover (n : ℕ) (h : weightSpan ψ (δ).gen w U n ≤ W n) :
+      (δ).dividedImage n ≤ W n := by
+    refine le_of_dense_of_fg (r := (p : A)) (mem_sup_left (mem_span_singleton_self _))
+      Q.isDerivedComplete (isDerivedComplete_twist_quotient Q.isDerivedComplete
+        Q.le_comap_frobenius (δ).gen) (hfg n) (hreg n) (hl n) ?_
+    rw [hd, closedWeightedStep]
+    exact iInf_le_of_le 1 (by rw [pow_one]; exact sup_le_sup h le_rfl)
   have hU (a : ι) : (show V from q (U a)) ∈ (δ).dividedImage (w a) := by
     rw [hd, closedWeightedStep, Submodule.mem_iInf]
     exact fun _ ↦ Submodule.mem_sup_left (Submodule.subset_span ⟨⟨a, le_rfl⟩, rfl⟩)
@@ -78,8 +91,7 @@ theorem good_of_divided_powers (W : ℕ → Submodule A V) (hm : Monotone W)
   change (δ).dividedImage n ≤ W n
   induction n with
   | zero =>
-    rw [hd, closedWeightedStep]
-    refine le_trans (iInf_mono fun m ↦ sup_le_sup ?_ le_rfl) (hc 0)
+    apply cover
     apply Submodule.span_le.mpr
     rintro _ ⟨⟨a, ha⟩, rfl⟩
     obtain ⟨r, z, hr, hf⟩ := hfac a
@@ -89,8 +101,7 @@ theorem good_of_divided_powers (W : ℕ → Submodule A V) (hm : Monotone W)
     rw [he]
     exact (W 0).smul_mem _ (hx 0)
   | succ n ih =>
-    rw [hd, closedWeightedStep]
-    refine le_trans (iInf_mono fun m ↦ sup_le_sup ?_ le_rfl) (hc (n + 1))
+    apply cover
     apply Submodule.span_le.mpr
     rintro _ ⟨⟨a, ha⟩, rfl⟩
     rcases Nat.eq_or_lt_of_le ha with he | he

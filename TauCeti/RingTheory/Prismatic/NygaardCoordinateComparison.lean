@@ -15,7 +15,7 @@ public import TauCeti.Algebra.Ring.QInteger
 For the basis in Bhatt–Scholze, Lemma 12.7, use the raw monomial
 relations and the cyclotomic parameter to deduce the factorial identities
 needed for the comparison. The independent filtration is specified by
-its initial step, closedness, and the cyclic divided powers on its grades.
+its initial step and the cyclic divided powers on its grades.
 -/
 
 public noncomputable section
@@ -80,18 +80,17 @@ theorem coordinate_image (n : ℕ) :
 
 include b hR ht
 
-/-- A closed filtration with the indicated cyclic associated grades is good. -/
+/-- A filtration with the indicated cyclic associated grades is good. -/
 theorem coordinate_good
     (Y : Perfection A p) {q x : A}
     (hq : ψ q = q ^ p) (hd : (δ).gen = QCrys.qInteger q p)
     (hu : ∀ i, qFactorial q (weight i) * u i = value Y i) (hy : ψ (Y.val 0) = (δ).gen * x)
-    (W : ℕ → Submodule A V) (hm : Monotone W)
-    (hc : ∀ n, (⨅ m : ℕ, W n ⊔ (p : A) ^ m • (⊤ : Submodule A V)) ≤ W n)
+    (W : ℕ → Submodule A V)
     (hzero : W 0 = Submodule.span A {(show V from π 1)})
     (g : ℕ → V) (hgen : ∀ n, W (n + 1) = W n ⊔ Submodule.span A {g n})
     (hpow : ∀ n, ((n + 1).factorial : A) • g n - (show V from π (x ^ (n + 1))) ∈ W n) :
     GoodForSteps (δ).isRegular (fil ψ Q.ideal) W :=
-  b.presentation.good_of_divided_powers hR ht W hm hc hy hzero g hgen hpow
+  b.presentation.good_of_divided_powers hR ht W hy hzero g hgen hpow
     (coordinate_factorial hq hd Y hu)
 
 /-- The entire step, including the preceding grades, has the strict cutoff. -/
@@ -99,13 +98,12 @@ theorem coordinate_step
     (Y : Perfection A p) {q x : A}
     (hq : ψ q = q ^ p) (hd : (δ).gen = QCrys.qInteger q p)
     (hu : ∀ i, qFactorial q (weight i) * u i = value Y i) (hy : ψ (Y.val 0) = (δ).gen * x)
-    (W : ℕ → Submodule A V) (hm : Monotone W)
-    (hc : ∀ n, (⨅ m : ℕ, W n ⊔ (p : A) ^ m • (⊤ : Submodule A V)) ≤ W n)
+    (W : ℕ → Submodule A V)
     (hzero : W 0 = Submodule.span A {(show V from π 1)})
     (g : ℕ → V) (hgen : ∀ n, W (n + 1) = W n ⊔ Submodule.span A {g n})
     (hpow : ∀ n, ((n + 1).factorial : A) • g n - (show V from π (x ^ (n + 1))) ∈ W n) (n : ℕ) :
     W n = ⨅ m : ℕ, cutoff ψ (δ).gen u n ⊔ (p : A) ^ m • (⊤ : Submodule A V) := by
-  have h := b.coordinate_good hR ht Y hq hd hu hy W hm hc hzero g hgen hpow
+  have h := b.coordinate_good hR ht Y hq hd hu hy W hzero g hgen hpow
   exact ((goodForSteps_iff.mp h).2 n).symm.trans (b.coordinate_image hR ht n)
 
 end TauCeti.Prism.Hom.DiagonalBasis
