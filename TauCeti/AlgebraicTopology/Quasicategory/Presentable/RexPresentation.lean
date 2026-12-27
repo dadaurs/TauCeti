@@ -88,6 +88,12 @@ lemma rexHom_comp (F : X ⟶ Y) (hF : PreservesCardinalSmallColimits F.hom κ) (
     rexHom hX hY F hF ≫ rexHom hY hZ G hG = rexHom hX hZ (F ≫ G) h := by
   rfl
 
+lemma edgeEquiv_symm_eq_edgeMk_rexHom (F : X ⟶ Y)
+    (hF : PreservesCardinalSmallColimits F.hom κ) :
+    (CatInftyΔ.edgeEquiv (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY).symm
+      ⟨F, hF⟩ = SimplicialNerve.edgeMk (rexHom hX hY F hF) :=
+  (Equiv.symm_apply_eq _).2 (CatInftyΔ.edgeEquiv_edgeMk _ _ hX hY (rexHom hX hY F hF)).symm
+
 /-- The edges of `RexCardinal κ` between vertices given by quasicategories are the functors that
 preserve `κ`-small colimits. -/
 lemma exists_edgeMk_rexHom_eq (e : Edge ((SimplicialNerve.vertexEquiv _).symm (rexMk X hX))
@@ -225,7 +231,8 @@ theorem exists_rexPresentation (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J �
     (ha : ∀ n (x : (uliftFunctor.{u, w}.obj A).obj n), ∃ j y, (a j).app _ y = x) :
     ∃ (B : QCat.{max w u}) (hB : IsRexObject κ B) (k : uliftFunctor.{u, w}.obj A ⟶ B.obj)
       (f : ∀ j, X j ⟶ B) (hf : ∀ j, PreservesCardinalSmallColimits (f j).hom κ),
-      (∀ j, (f j).hom = a j ≫ k) ∧ ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y) ⦃S T : SSet.{max w u}⦄ (i : S ⟶ T) [Mono i]
+      (∀ j, (f j).hom = a j ≫ k) ∧ ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y)
+        ⦃S T : SSet.{max w u}⦄ (i : S ⟶ T) [Mono i]
         (u : ∀ j, T ⟶ sHom (rexMk (X j) (hX j)) (rexMk Y hY))
         (s : uliftFunctor.{u, w}.obj A ⟶ (ihom T).obj Y.obj)
         (v : S ⟶ sHom (rexMk B hB) (rexMk Y hY)),

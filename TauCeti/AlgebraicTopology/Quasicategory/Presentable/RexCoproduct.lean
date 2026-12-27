@@ -77,7 +77,8 @@ private theorem exists_isColimit_rexSigma (hκ : Cardinal.aleph0 < κ)
     obtain ⟨⟨i⟩, y, hy⟩ := Types.jointly_surjective_of_isColimit
       (isColimitOfPreserves ((CategoryTheory.evaluation _ _).obj n) ha) x
     exact ⟨i, y, hy⟩
-  refine exists_isColimit_sigma (S := rexMk B hB) (fun i ↦ rexHom (hX i) hB (f i) (hf i)) (fun Y S T i hi ↦ ⟨fun {t b} sq ↦ ?_⟩) hp
+  refine exists_isColimit_sigma (S := rexMk B hB) (fun i ↦ rexHom (hX i) hB (f i) (hf i))
+    (fun Y S T i hi ↦ ⟨fun {t b} sq ↦ ?_⟩) hp
   have : Mono i := hi
   obtain ⟨Y, hY⟩ : ∃ (Y' : QCat.{max w u}) (hY : IsRexObject κ Y'), Y = rexMk Y' hY :=
     ⟨_, Y.property, rfl⟩

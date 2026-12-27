@@ -102,7 +102,8 @@ theorem fibration_eHomWhiskerRight_rexHom (F : X ⟶ Y)
       Edge.mk (stdSimplex.edge.{u} (n + 1) a c h) (stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl)
         (stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl)
     have he' (a c h) : ((e a c h).map (sq'.lift ≫ (core _).ι)).IsEquivalence :=
-      (Edge.isEquivalence_iff_of_edge_eq (by rw [Edge.map_edge, Edge.mk'_edge])).2 (he (e a c h).edge)
+      (Edge.isEquivalence_iff_of_edge_eq (by rw [Edge.map_edge, Edge.mk'_edge])).2
+        (he (e a c h).edge)
     obtain h | h := le_total a c
     · exact (preservesCardinalSmallColimits_iff_of_isEquivalence _ (he' a c h)).1 hv
     · exact (preservesCardinalSmallColimits_iff_of_isEquivalence _ (he' c a h)).2 hv
