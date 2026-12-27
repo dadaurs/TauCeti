@@ -234,12 +234,20 @@ private lemma rlp_of_rlp_pullbackLift {A B : SSet.{v}} {E : Bool → SSet.{v}} (
 
 open HomotopicalAlgebra SSet.modelCategoryQuillen
 
+omit [∀ X Y : C, SSet.KanComplex (X ⟶[SSet] Y)] in
+/-- A commutative square gives commutative squares of simplicial mapping spaces. -/
+lemma eHomWhiskerRight_comp_eq {A B D S : C} {f : A ⟶ B} {g : A ⟶ D} {k : B ⟶ S} {l : D ⟶ S}
+    (w : f ≫ k = g ≫ l) (Y : C) :
+    eHomWhiskerRight SSet k Y ≫ eHomWhiskerRight SSet f Y =
+      eHomWhiskerRight SSet l Y ≫ eHomWhiskerRight SSet g Y := by
+  rw [← eHomWhiskerRight_comp, ← eHomWhiskerRight_comp, w]
+
 section
 
 variable {A B D S : C} (f : A ⟶ B) (g : A ⟶ D) (k : B ⟶ S) (l : D ⟶ S) (w : f ≫ k = g ≫ l)
   (h : ∀ Y, (monomorphisms SSet.{v}).rlp
-    (pullback.lift (eHomWhiskerRight SSet k Y) (eHomWhiskerRight SSet l Y) (by
-      rw [← eHomWhiskerRight_comp, ← eHomWhiskerRight_comp, w]) :
+    (pullback.lift (eHomWhiskerRight SSet k Y) (eHomWhiskerRight SSet l Y)
+        (eHomWhiskerRight_comp_eq w Y) :
       (S ⟶[SSet] Y) ⟶ pullback (eHomWhiskerRight SSet f Y) (eHomWhiskerRight SSet g Y)))
 
 include h in
@@ -282,10 +290,16 @@ private theorem exists_isPullback_elements : ∃ (T : SSet.{max u v})
   · exact (Category.assoc _ _ _).trans (yonedaEquiv_symm_elementsVertex_idHom_comp θ
       (widePullback.proj ψ false) l (WidePullback.lift_π _ _ _ _ false))
 
-include h in
+end
+
 /-- **Pushouts in the simplicial nerve.** -/
-theorem exists_isColimit_horn₂₀ (hf : ∀ Y, Fibration (eHomWhiskerRight SSet f Y))
+theorem exists_isColimit_horn₂₀ {A B D S : C} (f : A ⟶ B) (g : A ⟶ D) (k : B ⟶ S) (l : D ⟶ S)
+    (w : f ≫ k = g ≫ l) (hf : ∀ Y, Fibration (eHomWhiskerRight SSet f Y))
     (hg : ∀ Y, Fibration (eHomWhiskerRight SSet g Y))
+    (h : ∀ Y, (monomorphisms SSet.{v}).rlp
+      (pullback.lift (eHomWhiskerRight SSet k Y) (eHomWhiskerRight SSet l Y)
+        (eHomWhiskerRight_comp_eq w Y) :
+        (S ⟶[SSet] Y) ⟶ pullback (eHomWhiskerRight SSet f Y) (eHomWhiskerRight SSet g Y)))
     {p : (Λ[2, 0] : SSet.{max u v}) ⟶ SimplicialNerve C}
     (hp₁ : horn₂₀.ι₀₁ ≫ p = SSet.yonedaEquiv.symm (edgeMk f).edge)
     (hp₂ : horn₂₀.ι₀₂ ≫ p = SSet.yonedaEquiv.symm (edgeMk g).edge) :
@@ -302,8 +316,6 @@ theorem exists_isColimit_horn₂₀ (hf : ∀ Y, Fibration (eHomWhiskerRight SSe
     (isInitialVertex_elementsVertex_idHom A) (isInitialVertex_elementsVertex_idHom B)
     (isInitialVertex_elementsVertex_idHom D) sq ⟨_, ht⟩ e₁ e₂ (by rw [he₁, hp₁])
       (by rw [he₂, hp₂])
-
-end
 
 end Pushout
 
@@ -466,8 +478,8 @@ theorem isColimitCocone_horn₂₀ {a b d : W} (ha : IsInitial a)
     (hg : ∀ Y, Fibration (eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to d))) Y))
     (h : ∀ Y, (monomorphisms SSet.{v}).rlp
       (pullback.lift (eHomWhiskerRight SSet (T.map (WithTerminal.homFrom b)) Y)
-        (eHomWhiskerRight SSet (T.map (WithTerminal.homFrom d)) Y) (by
-          rw [← eHomWhiskerRight_comp, ← eHomWhiskerRight_comp, strict_square T ha b d]) :
+        (eHomWhiskerRight SSet (T.map (WithTerminal.homFrom d)) Y)
+        (eHomWhiskerRight_comp_eq (strict_square T ha b d) Y) :
         (T.obj .star ⟶[SSet] Y) ⟶ pullback
           (eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to b))) Y)
           (eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to d))) Y))) :
@@ -475,8 +487,10 @@ theorem isColimitCocone_horn₂₀ {a b d : W} (ha : IsInitial a)
   let A := T.obj (.of a)
   have : LeftFibration (corepresentable A).elementsπ :=
     leftFibration_elementsπ _ fun Y ↦ inferInstanceAs (SSet.KanComplex (A ⟶[SSet] Y))
-  have := (corepresentableMap (T.map (WithTerminal.incl.map (ha.to b)))).leftFibration_elementsMap hf
-  have := (corepresentableMap (T.map (WithTerminal.incl.map (ha.to d)))).leftFibration_elementsMap hg
+  have := (corepresentableMap (T.map (WithTerminal.incl.map (ha.to b)))).leftFibration_elementsMap
+    hf
+  have := (corepresentableMap (T.map (WithTerminal.incl.map (ha.to d)))).leftFibration_elementsMap
+    hg
   obtain ⟨P, t₁, t₂, t, sq, ht, ht₁, ht₂⟩ := exists_isPullback_elements _ _ _ _
     (strict_square T ha b d) h
   let σ : join (Λ[2, 0] : SSet.{max u v}) Δ[0] ⟶ (corepresentable A).elements :=
