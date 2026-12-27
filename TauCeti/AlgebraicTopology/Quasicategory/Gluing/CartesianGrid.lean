@@ -122,6 +122,13 @@ variable (E₁ E₂ P) in
 def cartesianSquaresOn : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :=
   (commutingSquares E₁ E₂ ∩ {σ | IsPullbackSquare σ}) ∩ squaresOn P
 
+omit [Quasicategory C] in
+lemma mem_cartesianSquaresOn_iff {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} :
+    σ ∈ cartesianSquaresOn E₁ E₂ P ↔ (((∀ b, (square.edgeFst σ b).edge ∈ E₁) ∧
+      ∀ a, (square.edgeSnd σ a).edge ∈ E₂) ∧ IsPullbackSquare σ) ∧
+      ∀ a b, P (square.vertex σ a b) :=
+  Iff.rfl
+
 lemma cartesianSquaresOn_eq_levelSquares :
     cartesianSquaresOn E₁ E₂ P = levelSquares E₁ E₂ P 0 :=
   congrArg (commutingSquares E₁ E₂ ∩ · ∩ squaresOn P)

@@ -155,6 +155,22 @@ lemma square_comp_sliceDiagram_evalAt {t x y z : W} (htx : t ≤ x) (hty : t ≤
     exact nerveEquiv_const_vert_app a (square.vertex (square htx hty hxz hyz) i j)
   exact congrArg (· ≫ F) (eq_square _ _ _ _ (h 0 0) (h 1 0) (h 0 1) (h 1 1))
 
+/-- Families of diagrams are natural in the partial orders. -/
+lemma sliceDiagram_nerveMap {A' W' B' : Type u} [PartialOrder A'] [PartialOrder W']
+    [PartialOrder B'] (f : A × W →o B) (f' : A' × W' →o B') {a : A → A'} {w : W → W'} {b : B → B'}
+    (ha : Monotone a) (hw : Monotone w) (hb : Monotone b)
+    (h : ∀ x y, b (f (x, y)) = f' (a x, w y)) (F : nerve B' ⟶ C) :
+    sliceDiagram f (nerveMap hb.functor ≫ F) =
+      nerveMap hw.functor ≫ sliceDiagram f' F ≫ (pre (nerveMap ha.functor)).app C := by
+  have e : pairing f ≫ nerveMap hb.functor =
+      nerveMap ha.functor ▷ _ ≫ _ ◁ nerveMap hw.functor ≫ pairing f' := by
+    refine hom_ext_of_preorder fun x ↦ ?_
+    refine Eq.trans ?_ (nerveEquiv_pairing_app f' _).symm
+    exact (congrArg b (nerveEquiv_pairing_app f x)).trans (h _ _)
+  rw [sliceDiagram, sliceDiagram, curry_pre_app, ← curry_natural_left, ← Category.assoc, e,
+    whisker_exchange_assoc]
+  simp only [Category.assoc]
+
 end
 
 /-- The product of the nerves of two partial orders is the nerve of any partial order isomorphic to

@@ -30,6 +30,7 @@ and a multi-index for `κ`.
 * `TauCeti.MultiIndex L n`: the partially ordered set of multi-indices.
 * `TauCeti.MultiIndex.le_induction`: induction along changes of one coordinate.
 * `TauCeti.MultiIndex.cons`, `TauCeti.MultiIndex.split`: adding and splitting off a direction.
+* `TauCeti.MultiIndex.duplicate`: repeating the coordinate in the first direction.
 -/
 
 public section
@@ -186,6 +187,24 @@ lemma forall_ne_some_iff {x y : MultiIndex (some '' L) n} {k : κ} :
     cases i with
     | none => exact h.1
     | some j => exact h.2 j (by simpa using hi)⟩
+
+/-- Repeat the coordinate in the first direction. -/
+@[expose]
+def duplicate (L : Set κ) (n : ℕ) :
+    MultiIndex (some '' L) n ⥤ MultiIndex (some '' (some '' L)) n where
+  obj x i := i.elim (x none) x
+  map {x y} f := homOfLE fun i ↦ by
+    cases i with
+    | none => exact ⟨fun _ ↦ (leOfHom f none).1 (by simp), fun h ↦ by simp at h⟩
+    | some k => exact ⟨fun h ↦ (leOfHom f k).1 (by simpa using h),
+        fun h ↦ (leOfHom f k).2 (by simpa using h)⟩
+
+/-- Repeating the first coordinate is compatible with monotone maps acting on all coordinates. -/
+lemma duplicate_comp_map (L : Set κ) (θ : Fin (m + 1) →o Fin (n + 1)) :
+    duplicate L m ⋙ (map (some '' (some '' L)) θ).monotone.functor =
+      (map (some '' L) θ).monotone.functor ⋙ duplicate L n :=
+  CategoryTheory.Functor.ext (fun _ ↦ funext fun i ↦ by cases i <;> rfl)
+    fun _ _ _ ↦ Subsingleton.elim _ _
 
 end Option
 

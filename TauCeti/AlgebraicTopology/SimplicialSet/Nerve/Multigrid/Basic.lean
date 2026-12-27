@@ -98,24 +98,6 @@ section Diagonal
 
 variable {κ : Type} {L : Set κ}
 
-/-- Repeat the coordinate in the first direction. -/
-@[expose]
-def MultiIndex.duplicate (L : Set κ) (n : ℕ) :
-    MultiIndex (some '' L) n ⥤ MultiIndex (some '' (some '' L)) n where
-  obj x i := i.elim (x none) x
-  map {x y} f := homOfLE fun i ↦ by
-    cases i with
-    | none => exact ⟨fun _ ↦ (leOfHom f none).1 (by simp), fun h ↦ by simp at h⟩
-    | some k => exact ⟨fun h ↦ (leOfHom f k).1 (by simpa using h),
-        fun h ↦ (leOfHom f k).2 (by simpa using h)⟩
-
-/-- Repeating the first coordinate is compatible with monotone maps acting on all coordinates. -/
-lemma MultiIndex.duplicate_comp_map (L : Set κ) (θ : Fin (m + 1) →o Fin (n + 1)) :
-    MultiIndex.duplicate L m ⋙ (MultiIndex.map (some '' (some '' L)) θ).monotone.functor =
-      (MultiIndex.map (some '' L) θ).monotone.functor ⋙ MultiIndex.duplicate L n :=
-  CategoryTheory.Functor.ext (fun _ ↦ funext fun i ↦ by cases i <;> rfl)
-    fun _ _ _ ↦ Subsingleton.elim _ _
-
 /-- The multi-index with first two coordinates `x none` and `y none`, and the others as in `x`. -/
 private def between (x y : MultiIndex (some '' L) n) : MultiIndex (some '' (some '' L)) n :=
   fun i ↦ i.elim (y none) x
