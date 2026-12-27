@@ -176,7 +176,8 @@ their size. -/
 theorem exists_isPresentableTensor_const : ∃ x : smallSpaces.{w} _⦋0⦌,
     IsIso (fibration (const x : Δ[0] ⟶ smallSpaces.{w})).proj ∧
       (∀ κ : Cardinal.{w}, IsCardinalCompact x κ) ∧ IsGeneratingPoint x ∧
-        ∀ C : Empty → SSet.{w + 1}, IsPresentableTensor C (const x : piObj C ⟶ smallSpaces.{w}) := by
+        ∀ C : Empty → SSet.{w + 1},
+          IsPresentableTensor C (const x : piObj C ⟶ smallSpaces.{w}) := by
   let C : Empty → SSet.{w + 1} := isEmptyElim
   have hC (n) : Unique ((piObj C).obj n) := inferInstanceAs (Unique (∀ j : Empty, (C j).obj n))
   have : ∀ j, Quasicategory (C j) := isEmptyElim
