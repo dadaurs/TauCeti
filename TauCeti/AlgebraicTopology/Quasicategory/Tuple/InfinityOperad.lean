@@ -81,12 +81,20 @@ theorem exists_inertProjectionLifts (hE : IsGeometricSetup C E) (k : FinPointed.
     exact (entry_base_congr hb _ hF (congrArg (fun B ↦ lastElement B (i + 1)) hb) _ _).trans (hFG i)
   exact key y.val hyF (isLocal_base y) (isEntryAt_of_app_eq hy i)
 
+/-- The Segal maps of `Corr(C, E)^⊗ ⟶ N(Fin_*)` are weak homotopy equivalences. -/
+theorem hasSegalEquivalences_proj (hE : IsGeometricSetup C E) :
+    haveI := innerFibration_proj hE
+    HasSegalEquivalences (proj C E) :=
+  haveI := innerFibration_proj hE
+  .of_exists _ fun _ _ hy ↦
+    ⟨inertProjectionLifts hE hy, fun _ e ↦ isWeakHomotopyEquivalence_segalMap hE hy e⟩
+
 /-- **Correspondences form an `∞`-operad**: for a geometric setup `(C, E)`, the projection
 `Corr(C, E)^⊗ ⟶ N(Fin_*)` is an `∞`-operad (Heyer–Mann, Proposition 2.3.3). -/
 theorem infinityOperad (hE : IsGeometricSetup C E) : InfinityOperad (proj C E) :=
   haveI := innerFibration_proj hE
   haveI := hasInertCoCartesianLifts_proj hE
-  InfinityOperad.of_exists_isWeakHomotopyEquivalence_segalMap _ (exists_inertProjectionLifts hE)
-    fun _ _ hy ↦ ⟨inertProjectionLifts hE hy, fun _ e ↦ isWeakHomotopyEquivalence_segalMap hE hy e⟩
+  haveI := hasSegalEquivalences_proj hE
+  .of_hasSegalEquivalences _ (exists_inertProjectionLifts hE)
 
 end SSet.corrOperad

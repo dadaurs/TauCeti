@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.OverPostcomposition
-public import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence
+public import TauCeti.AlgebraicTopology.SimplicialSet.WeakEquivalence
 public import TauCeti.CategoryTheory.Category.Pointed.Fin
 
 /-!
@@ -23,9 +23,8 @@ finite pointed sets `⟨n⟩ = Fin (n + 1)` such that
 3. every family `c₁, …, cₙ` of *colors*, vertices over `⟨1⟩`, is reached from a single vertex `y`
    over `⟨n⟩` by `p`-coCartesian lifts `y ⟶ cᵢ` of the inert projections `ρ i : ⟨n⟩ ⟶ ⟨1⟩`;
 4. for such lifts, every vertex `x` and every edge `e : p x ⟶ p y` of `N(Fin_*)`, postcomposition
-   with the lifts is a weak homotopy equivalence
-   `Hom^R(x, y)_e ⟶ ∏ᵢ Hom^R(x, cᵢ)_{ρ i ∘ e}` from the space of maps lying over `e` to the
-   product of the spaces of maps lying over the composites.
+   with the lifts is a weak equivalence `Hom^R(x, y)_e ⟶ ∏ᵢ Hom^R(x, cᵢ)_{ρ i ∘ e}` from the
+   space of maps lying over `e` to the product of the spaces of maps lying over the composites.
 
 Here `Hom^R_X(x, y)_e`, the fiber over `e` of the map of right mapping spaces
 `Hom^R_X(x, y) ⟶ Hom^R_S(p x, p y)` induced by `p : X ⟶ S`, is the space of maps from `x` to `y`
@@ -35,9 +34,9 @@ spaces (`SSet.rightMappingSpaceOver.postcomp`), since the right mapping spaces o
 discrete.
 
 Condition 4 is asked for every choice of the lifts in condition 3. Lifts of `ρ i` with the same
-source are unique up to equivalence, so asking it for one choice amounts to the same condition
-(`SSet.InertProjectionLifts.isWeakHomotopyEquivalence_segalMap_iff`, in the module
-`InfinityOperad.SegalMap`). The map in condition 4 is built from the postcomposition
+source are unique up to equivalence, so asking it for one choice amounts to the same condition;
+this is proved for weak homotopy equivalences tested against Kan complexes in
+`SSet.InertProjectionLifts.isWeakHomotopyEquivalence_segalMap_iff`. The map in condition 4 is built from the postcomposition
 maps `SSet.rightMappingSpace.postcomp`, which are well defined up to homotopy.
 
 The vertex `y` of condition 3 represents the tuple `(c₁, …, cₙ)`, and the multi-operations from
@@ -207,18 +206,17 @@ instance CoCartesianFibration.hasInertCoCartesianLifts (p : X ⟶ nerve FinPoint
 /-- An `∞`-operad: a map `p : O^⊗ ⟶ N(Fin_*)` which is an inner fibration, along which inert
 maps have coCartesian lifts with specified source, such that every family of colors is the
 family of targets of coCartesian lifts of the inert projections `ρ i` from a single vertex, and
-such that postcomposition with such lifts gives weak homotopy equivalences
+such that postcomposition with such lifts gives weak equivalences
 `Hom^R(x, y)_e ⟶ ∏ᵢ Hom^R(x, cᵢ)_{ρ i ∘ e}` (`SSet.InertProjectionLifts.segalMap`). -/
 class InfinityOperad (p : X ⟶ nerve FinPointed.{u}) : Prop extends InnerFibration p,
     HasInertCoCartesianLifts p where
   exists_inertProjectionLifts (n : FinPointed.{u}) (c : Fin n.len → X _⦋0⦌)
     (hc : ∀ i, p.app _ (c i) = (FinPointed.mk 1).vertex) :
     ∃ (y : X _⦋0⦌) (L : InertProjectionLifts p n y), L.color = c
-  isWeakHomotopyEquivalence_segalMap {n : FinPointed.{u}} {y : X _⦋0⦌}
-    (L : InertProjectionLifts p n y) (x : X _⦋0⦌) (e : Edge (p.app _ x) (p.app _ y)) :
-    IsWeakHomotopyEquivalence (L.segalMap x e)
+  weakEquivalence_segalMap {n : FinPointed.{u}} {y : X _⦋0⦌} (L : InertProjectionLifts p n y)
+    (x : X _⦋0⦌) (e : Edge (p.app _ x) (p.app _ y)) : WeakEquivalence (L.segalMap x e)
 
-attribute [instance] InfinityOperad.isWeakHomotopyEquivalence_segalMap
+attribute [instance] InfinityOperad.weakEquivalence_segalMap
 
 namespace InfinityOperad
 
@@ -238,7 +236,7 @@ instance of_isIso (p : X ⟶ nerve FinPointed.{u}) [IsIso p] : InfinityOperad p 
         -- The edge is the image of the edge of `N(Fin_*)` under the inverse of `p`.
         map_edge _ := ConcreteCategory.congr_hom (NatTrans.congr_app (IsIso.inv_hom_id p) _) _ },
       rfl⟩
-  isWeakHomotopyEquivalence_segalMap {n y} L x e := by
+  weakEquivalence_segalMap {n y} L x e := by
     -- The spaces of maps lying over an edge are fibers of isomorphisms, hence terminal.
     have hT : IsTerminal (∏ᶜ fun i : Fin n.len ↦ (rightMappingSpaceOver p
         (nerve.homEquiv.symm (nerve.homEquiv e ≫ nerve.homEquiv ((L.edge i).map p))) : SSet.{u})) :=

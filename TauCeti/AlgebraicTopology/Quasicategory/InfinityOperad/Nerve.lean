@@ -159,7 +159,7 @@ theorem of_nerveMap
             rfl
         map_edge i := (Edge.map_edge _ _).trans ((nerveMap_app_mk₁ F (φ i)).trans
           (ComposableArrows.mk₁_eq_mk₁_iff.2 (isHomLift_iff_arrow_mk_eq.1 inferInstance))) }, rfl⟩
-  isWeakHomotopyEquivalence_segalMap {n y} L x e := by
+  weakEquivalence_segalMap {n y} L x e := by
     -- The vertex `y` lies over `⟨n⟩`.
     obtain rfl : F.obj (nerveEquiv y) = n :=
       (congrArg nerveEquiv L.app_eq).trans (Equiv.apply_symm_apply _ _)

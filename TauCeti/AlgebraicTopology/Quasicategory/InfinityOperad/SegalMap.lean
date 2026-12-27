@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.InfinityOperad.Basic
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Uniqueness
 import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.PostcompositionComposition
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.HomotopyInvariance
+import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Realization
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFibration
 
 /-!
@@ -18,9 +19,10 @@ Let `p : X ⟶ N(Fin_*)` be an inner fibration and let `y` be a vertex over `⟨
 `p`-coCartesian lifts of the inert projections `ρ i` starting at `y` differ by equivalences between
 their targets. Postcomposition with these equivalences identifies the two Segal maps up to
 homotopy, so that one is a weak homotopy equivalence as soon as the other one is
-(`SSet.InertProjectionLifts.isWeakHomotopyEquivalence_segalMap_iff`). Hence the Segal condition in
-the definition of an `∞`-operad may be checked on one family of lifts
-(`SSet.InfinityOperad.of_exists_isWeakHomotopyEquivalence_segalMap`).
+(`SSet.InertProjectionLifts.isWeakHomotopyEquivalence_segalMap_iff`). Hence the Segal condition,
+in the form `SSet.HasSegalEquivalences`, may be checked on one family of lifts
+(`SSet.HasSegalEquivalences.of_exists`). It implies the Segal condition in the definition of an
+`∞`-operad (`SSet.InfinityOperad.of_hasSegalEquivalences`).
 
 ## References
 
@@ -127,21 +129,38 @@ theorem isWeakHomotopyEquivalence_segalMap_iff (L L' : InertProjectionLifts p n 
 
 end InertProjectionLifts
 
-/-- To check that an inner fibration with coCartesian lifts of inert maps is an `∞`-operad, it
-suffices to exhibit, for every vertex over `⟨n⟩`, one family of lifts of the inert projections whose
-Segal maps are weak homotopy equivalences. -/
-theorem InfinityOperad.of_exists_isWeakHomotopyEquivalence_segalMap (p : X ⟶ nerve FinPointed.{u})
-    [InnerFibration p] [HasInertCoCartesianLifts p]
-    (h₁ : ∀ (n : FinPointed.{u}) (c : Fin n.len → X _⦋0⦌),
-      (∀ i, p.app _ (c i) = (FinPointed.mk 1).vertex) →
-        ∃ (y : X _⦋0⦌) (L : InertProjectionLifts p n y), L.color = c)
-    (h₂ : ∀ (n : FinPointed.{u}) (y : X _⦋0⦌), p.app _ y = n.vertex →
+/-- The Segal condition of an `∞`-operad, up to homotopy equivalence: the Segal maps of `p` are weak
+homotopy equivalences tested against Kan complexes. As these maps are between Kan complexes, this is
+the same as the condition in `SSet.InfinityOperad` that they are weak equivalences, by a theorem of
+Milnor and Quillen which is not available here; one direction is
+`SSet.modelCategoryQuillen.weakEquivalence_of_isWeakHomotopyEquivalence`. -/
+class HasSegalEquivalences (p : X ⟶ nerve FinPointed.{u}) [InnerFibration p] : Prop where
+  isWeakHomotopyEquivalence_segalMap {n : FinPointed.{u}} {y : X _⦋0⦌}
+    (L : InertProjectionLifts p n y) (x : X _⦋0⦌) (e : Edge (p.app _ x) (p.app _ y)) :
+    IsWeakHomotopyEquivalence (L.segalMap x e)
+
+/-- To check the Segal condition, it suffices to exhibit, for every vertex over `⟨n⟩`, one family of
+lifts of the inert projections whose Segal maps are weak homotopy equivalences. -/
+theorem HasSegalEquivalences.of_exists (p : X ⟶ nerve FinPointed.{u}) [InnerFibration p]
+    (h : ∀ (n : FinPointed.{u}) (y : X _⦋0⦌), p.app _ y = n.vertex →
       ∃ L : InertProjectionLifts p n y, ∀ (x : X _⦋0⦌) (e : Edge (p.app _ x) (p.app _ y)),
         IsWeakHomotopyEquivalence (L.segalMap x e)) :
-    InfinityOperad p where
-  exists_inertProjectionLifts := h₁
+    HasSegalEquivalences p where
   isWeakHomotopyEquivalence_segalMap {n y} L x e := by
-    obtain ⟨L', h⟩ := h₂ n y L.app_eq
+    obtain ⟨L', h⟩ := h n y L.app_eq
     exact (L'.isWeakHomotopyEquivalence_segalMap_iff L x e).1 (h x e)
+
+/-- An inner fibration with coCartesian lifts of inert maps, representing vertices for all families
+of colors, and Segal maps which are weak homotopy equivalences is an `∞`-operad. -/
+theorem InfinityOperad.of_hasSegalEquivalences (p : X ⟶ nerve FinPointed.{u})
+    [InnerFibration p] [HasInertCoCartesianLifts p] [HasSegalEquivalences p]
+    (h : ∀ (n : FinPointed.{u}) (c : Fin n.len → X _⦋0⦌),
+      (∀ i, p.app _ (c i) = (FinPointed.mk 1).vertex) →
+        ∃ (y : X _⦋0⦌) (L : InertProjectionLifts p n y), L.color = c) :
+    InfinityOperad p where
+  exists_inertProjectionLifts := h
+  weakEquivalence_segalMap L x e :=
+    have := HasSegalEquivalences.isWeakHomotopyEquivalence_segalMap L x e
+    modelCategoryQuillen.weakEquivalence_of_isWeakHomotopyEquivalence _
 
 end SSet

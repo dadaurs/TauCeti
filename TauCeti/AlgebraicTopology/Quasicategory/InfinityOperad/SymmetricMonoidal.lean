@@ -30,6 +30,10 @@ over the identity of `⟨n⟩`, says that postcomposition with these edges is an
 `Hom_{O_⟨n⟩}(x, y) ⟶ ∏ᵢ Hom(x, T i y)_{ρ i}`. Its components are the diagonal maps of the
 transports, so the functors `T i` are jointly fully faithful.
 
+The equivalence criterion for functors is stated with weak homotopy equivalences tested against Kan
+complexes, so we assume the Segal condition on mapping spaces in this form
+(`SSet.HasSegalEquivalences`).
+
 ## Main results
 
 * `SSet.InfinityOperad.symmetricMonoidal`: an `∞`-operad that is a coCartesian fibration is a
@@ -181,7 +185,7 @@ private lemma homEquiv_ofEq_comp {a b c d : (nerve FinPointed.{u}) _⦋0⦌} (hb
   exact (congrArg (· ≫ _) (nerve.homEquiv_id _)).trans (Category.id_comp _)
 
 /-- **The transports along the inert projections of an `∞`-operad are jointly fully faithful.** -/
-theorem isWeakHomotopyEquivalence_diagonal [InfinityOperad p]
+theorem isWeakHomotopyEquivalence_diagonal [InnerFibration p] [HasSegalEquivalences p]
     (T : ∀ i : Fin n.len, CoCartesianTransport p (nerve.edgeMk (FinPointed.ρ i)))
     (x y : (fiber p n.vertex : SSet.{u}) _⦋0⦌) :
     IsWeakHomotopyEquivalence (Pi.lift fun i ↦ (T i).diagonal x y) := by
@@ -212,7 +216,7 @@ theorem isWeakHomotopyEquivalence_diagonal [InfinityOperad p]
   obtain ⟨H⟩ := L.exists_homotopy_segalMap x.val e s fun i ↦
     rightMappingSpaceOver.postcompSpace.lift_src _ _ _ _ _
   have hs := (isWeakHomotopyEquivalence_iff_of_homotopy H).2
-    (InfinityOperad.isWeakHomotopyEquivalence_segalMap L x.val e)
+    (HasSegalEquivalences.isWeakHomotopyEquivalence_segalMap L x.val e)
   -- Compare the two models of mapping spaces over the edges of the base.
   have hσ (i : Fin n.len) : yonedaEquiv (yonedaEquiv.symm (nerve.edgeMk (FinPointed.ρ i)).edge) =
       (nerve.homEquiv.symm (nerve.homEquiv e ≫ nerve.homEquiv ((L.edge i).map p))).edge := by
@@ -244,7 +248,8 @@ theorem isWeakHomotopyEquivalence_diagonal [InfinityOperad p]
   exact .of_precomp (rightMappingSpace.toMappingSpace x y) _
 
 /-- **An `∞`-operad that is a coCartesian fibration satisfies the Segal condition on fibres.** -/
-theorem isSegal [InfinityOperad p] [CoCartesianFibration p] : IsSegal p := by
+theorem isSegal [InfinityOperad p] [HasSegalEquivalences p] [CoCartesianFibration p] :
+    IsSegal p := by
   have := quasicategory_of_innerFibration p
   refine (isSegal_iff p).2 fun n ↦ ?_
   have hT := fun i : Fin n.len ↦
@@ -283,7 +288,8 @@ theorem isSegal [InfinityOperad p] [CoCartesianFibration p] : IsSegal p := by
       exact (Edge.isEquivalence_ofEq_iff _ _).2 (hg i)⟩
 
 /-- **An `∞`-operad that is a coCartesian fibration is a symmetric monoidal quasicategory.** -/
-theorem symmetricMonoidal [InfinityOperad p] [CoCartesianFibration p] : SymmetricMonoidal p where
+theorem symmetricMonoidal [InfinityOperad p] [HasSegalEquivalences p] [CoCartesianFibration p] :
+    SymmetricMonoidal p where
   isSegal := isSegal
 
 end InfinityOperad

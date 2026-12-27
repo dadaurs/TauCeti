@@ -39,6 +39,7 @@ quasicategory (Heyer–Mann, Proposition 2.3.3). -/
 theorem symmetricMonoidal_proj [HasFiniteProducts C] (hE : IsGeometricSetup C E) :
     SymmetricMonoidal (proj C E) :=
   haveI := infinityOperad hE
+  haveI := hasSegalEquivalences_proj hE
   haveI := coCartesianFibration_proj hE
   InfinityOperad.symmetricMonoidal
 
