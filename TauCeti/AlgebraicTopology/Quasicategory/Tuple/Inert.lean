@@ -58,11 +58,15 @@ namespace corrOperad
 
 variable {C : SSet.{u}} {E : Set (C _⦋1⦌)} [Quasicategory C]
 
-/-- **coCartesian lifts of inert maps to correspondences of tuples.** The lift is a span whose
-first leg is Cartesian and whose second leg is an identity. -/
-theorem exists_isCoCartesian_lift (hE : IsGeometricSetup C E) {x : (corrOperad C E) _⦋0⦌}
-    {t : (nerve FinPointed.{u}) _⦋0⦌} (e : Edge ((proj C E).app _ x) t)
-    (he : FinPointed.inert e.edge.hom) :
+/-- Cartesian lifts of a map of pointed sets to tuples give coCartesian lifts to correspondences of
+tuples. The lift is a span whose first leg is Cartesian and whose second leg is an identity. -/
+theorem exists_isCoCartesian_lift_of_exists_isCartesian_lift (hE : IsGeometricSetup C E)
+    {x : (corrOperad C E) _⦋0⦌} {t : (nerve FinPointed.{u}) _⦋0⦌}
+    (e : Edge ((proj C E).app _ x) t)
+    (h : ∀ e' : finPointedOp.Edge (ComposableArrows.mk₀ (op e.edge.right))
+      ((tuple.proj C).app _ (corr.obj x)), e'.edge = ComposableArrows.mk₁ e.edge.hom.op →
+        ∃ (w : (tuple C) _⦋0⦌) (f : (tuple C).Edge w (corr.obj x)),
+          f.IsCartesian (tuple.proj C) ∧ (tuple.proj C).app _ f.edge = e'.edge) :
     ∃ (y : (corrOperad C E) _⦋0⦌) (f : (corrOperad C E).Edge x y),
       f.IsCoCartesian (proj C E) ∧ (f.map (proj C E)).edge = e.edge := by
   let e' : finPointedOp.Edge (ComposableArrows.mk₀ (op e.edge.right))
@@ -72,19 +76,28 @@ theorem exists_isCoCartesian_lift (hE : IsGeometricSetup C E) {x : (corrOperad C
       (fun _ he ↦ he.1) x).symm
     refine ComposableArrows.ext₀ ?_
     exact congrArg (fun F : ComposableArrows FinPointed.{u} 0 ↦ op (F.obj 0)) e.src_eq
-  obtain ⟨w, f, hf, hfe⟩ := tuple.exists_isCartesian_lift_of_existsUnique (corr.obj x) e'
-    fun a ha ha₀ ↦ by
-      rw [finPointedOp.isValid_mk₀_iff] at ha
-      obtain ⟨b, hb, hb'⟩ := FinPointed.Hom.IsInert.existsUnique_act
-        ((FinPointed.inert_iff _).1 he) ha ha₀
-      have H (c : ℕ) : tuple.IsValid ((tuple.proj C).app _ (corr.obj x)) c ↔
-          c < e.edge.left.len + 1 := by
-        rw [← e'.tgt_eq]
-        exact finPointedOp.isValid_mk₀_iff (X := op e.edge.left)
-      exact ⟨b, ⟨(H b).2 hb.1, hb.2⟩, fun c hc ↦ hb' c ⟨(H c).1 hc.1, hc.2⟩⟩
+  obtain ⟨w, f, hf, hfe⟩ := h e' rfl
   obtain ⟨y, g, hg, hge, -⟩ := corr.exists_isCoCartesian_lift (tuple.proj C)
     (tuple.isGeometricSetup_edges hE) (fun _ he ↦ he.1) e f hf hfe
   exact ⟨y, g, hg, hge⟩
+
+/-- **coCartesian lifts of inert maps to correspondences of tuples.** -/
+theorem exists_isCoCartesian_lift (hE : IsGeometricSetup C E) {x : (corrOperad C E) _⦋0⦌}
+    {t : (nerve FinPointed.{u}) _⦋0⦌} (e : Edge ((proj C E).app _ x) t)
+    (he : FinPointed.inert e.edge.hom) :
+    ∃ (y : (corrOperad C E) _⦋0⦌) (f : (corrOperad C E).Edge x y),
+      f.IsCoCartesian (proj C E) ∧ (f.map (proj C E)).edge = e.edge := by
+  refine exists_isCoCartesian_lift_of_exists_isCartesian_lift hE e fun e' he' ↦
+    tuple.exists_isCartesian_lift_of_existsUnique (corr.obj x) e' fun a ha ha₀ ↦ ?_
+  rw [finPointedOp.isValid_mk₀_iff] at ha
+  obtain ⟨b, hb, hb'⟩ := FinPointed.Hom.IsInert.existsUnique_act
+    ((FinPointed.inert_iff _).1 he) ha ha₀
+  have H (c : ℕ) : tuple.IsValid ((tuple.proj C).app _ (corr.obj x)) c ↔
+      c < e.edge.left.len + 1 := by
+    rw [← e'.tgt_eq, he']
+    exact finPointedOp.isValid_mk₀_iff (X := op e.edge.left)
+  rw [he']
+  exact ⟨b, ⟨(H b).2 hb.1, hb.2⟩, fun c hc ↦ hb' c ⟨(H c).1 hc.1, hc.2⟩⟩
 
 /-- Inert maps have coCartesian lifts to correspondences of tuples. -/
 theorem hasInertCoCartesianLifts_proj (hE : IsGeometricSetup C E) :
