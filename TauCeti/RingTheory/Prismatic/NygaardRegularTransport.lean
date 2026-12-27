@@ -44,6 +44,7 @@ theorem act_naturality {X X' : ModuleCat.{u} A} (g : X ⟶ X') (a : A) :
   exact map_smul g.hom a x
 
 /-- Multiplication followed by projection. -/
+@[expose]
 def actComplex (X : ModuleCat.{u} A) (a : A) : ShortComplex (ModuleCat.{u} A) :=
   ShortComplex.mk (act X a) (modAct X a) (by
     ext x
