@@ -333,6 +333,7 @@ omit [∀ X Y : C, SSet.KanComplex (X ⟶[SSet] Y)]
 
 /-- The cocone in the simplicial nerve given by a strict cocone, that is, by a functor on a category
 with an added terminal object. -/
+@[expose]
 noncomputable def strictCocone (ρ : Λ ⟶ nerve W) (T : WithTerminal W ⥤ C) :
     join Λ Δ[0] ⟶ SimplicialNerve C :=
   join.map ρ (𝟙 _) ≫ nerve.joinWithTerminal W ≫ nerveToSimplicialNerve T

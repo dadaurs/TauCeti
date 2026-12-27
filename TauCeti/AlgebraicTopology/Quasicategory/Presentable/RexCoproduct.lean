@@ -47,7 +47,8 @@ private lemma preservesColimitsOfShape_uliftFunctor_discrete (I : Type*) [Small.
     PreservesColimitsOfShape (Discrete I) SSet.uliftFunctor.{u, w} :=
   preservesColimitsOfShape_of_equiv (Discrete.equivalence (equivShrink.{w} I).symm) _
 
-private lemma hasLimitsOfShape_widePullbackShape (I : Type*) [Small.{w} I] :
+/-- Simplicial sets have wide pullbacks over small index types. -/
+lemma hasLimitsOfShape_widePullbackShape (I : Type*) [Small.{w} I] :
     HasLimitsOfShape (WidePullbackShape I) SSet.{w} :=
   hasLimitsOfShape_of_equivalence
     (WidePullbackShape.equivalenceOfEquiv (Shrink.{w} I) (equivShrink.{w} I)).symm
