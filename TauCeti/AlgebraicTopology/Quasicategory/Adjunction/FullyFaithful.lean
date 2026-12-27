@@ -65,10 +65,10 @@ theorem isIso_mapClass_right_of_isIso_unit_app (x : C.obj _⦋0⦌) (d : D.obj _
   rw [isIso_mapClass_iff]
   exact IsWeakHomotopyEquivalence.of_postcomp _ (rightMappingSpace.precomp _ η)
 
-/-- A left adjoint is fully faithful precisely when its unit is invertible. -/
-theorem isFullyFaithful_left_iff_isIso_unit :
-    SSet.IsFullyFaithful F.hom ↔ IsIso adj.unit := by
-  refine ⟨fun _ ↦ adj.isIso_unit_of_isFullyFaithful, fun h ↦ ⟨fun x y ↦ ?_⟩⟩
+/-- A left adjoint whose unit is invertible induces weak homotopy equivalences of mapping
+spaces. -/
+theorem isWeakHomotopyEquivalence_map_left_of_isIso_unit (h : IsIso adj.unit) (x y : C.obj _⦋0⦌) :
+    IsWeakHomotopyEquivalence (rightMappingSpace.map x y F.hom) := by
   have hu := adj.isIso_unit_iff.1 h
   have hg := adj.isIso_mapClass_right_of_isIso_unit_app x (F.hom.app _ y)
     (NatIso.isIso_app_of_isIso adj.mapHomotopyCategory.unit (HomotopyCategory.mk x))
@@ -80,8 +80,14 @@ theorem isFullyFaithful_left_iff_isIso_unit :
              rw [rightMappingSpace.map_id]; infer_instance)
   rw [rightMappingSpace.map_comp] at hc
   have := (isIso_mapClass_iff _ _ _).1 hg
-  have := IsWeakHomotopyEquivalence.of_postcomp (rightMappingSpace.map x y F.hom)
+  exact IsWeakHomotopyEquivalence.of_postcomp (rightMappingSpace.map x y F.hom)
     (rightMappingSpace.map _ _ G.hom)
+
+/-- A left adjoint is fully faithful precisely when its unit is invertible. -/
+theorem isFullyFaithful_left_iff_isIso_unit :
+    SSet.IsFullyFaithful F.hom ↔ IsIso adj.unit := by
+  refine ⟨fun _ ↦ adj.isIso_unit_of_isFullyFaithful, fun h ↦ ⟨fun x y ↦ ?_⟩⟩
+  have := adj.isWeakHomotopyEquivalence_map_left_of_isIso_unit h x y
   exact weakEquivalence_of_isWeakHomotopyEquivalence _
 
 /-- A right adjoint is fully faithful precisely when its counit is invertible. -/
