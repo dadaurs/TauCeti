@@ -22,9 +22,9 @@ namespace TauCeti
 
 open CategoryTheory groupCohomology
 
-universe u
+universe u v
 
-variable {ι : Type u} [LinearOrder ι] {k G : Type u} [CommRing k] [Group G]
+variable {ι : Type v} [LinearOrder ι] {k G : Type (max u v)} [CommRing k] [Group G]
   (A : Rep k G) (g : ι → G) (hg : Pairwise fun i j ↦ Commute (g i) (g j))
 
 omit [LinearOrder ι] in
