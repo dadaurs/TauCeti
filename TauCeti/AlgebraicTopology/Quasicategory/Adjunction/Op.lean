@@ -17,10 +17,11 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Op
 
 Passing to opposites exchanges left and right adjoints: if `F ⊣ G` then `Gᵒᵖ ⊣ Fᵒᵖ`
 (`SSet.QCat.nonempty_adjunction_op`), and `F` has a right adjoint as soon as `Fᵒᵖ` has a left
-adjoint (`SSet.QCat.exists_adjunction_of_op`). The unit and the counit are represented by homotopies, and
-reversing these gives the counit and the unit of the opposite adjunction. In particular the opposite
-of a categorical equivalence is final (`SSet.QCat.IsCategoricalEquivalence.isFinal_op`), so that
-restriction along a categorical equivalence preserves limits.
+adjoint (`SSet.QCat.exists_adjunction_of_op`). The unit and the counit are represented by
+homotopies, and reversing these gives the counit and the unit of the opposite adjunction. In
+particular the opposite of a categorical equivalence is final
+(`SSet.QCat.IsCategoricalEquivalence.isFinal_op`), so that restriction along a categorical
+equivalence preserves limits.
 
 ## References
 

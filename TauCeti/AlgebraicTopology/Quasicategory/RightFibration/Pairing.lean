@@ -29,14 +29,6 @@ namespace SSet
 
 variable {E R B : SSet.{u}}
 
-/-- The inclusion of a terminal vertex is right anodyne. -/
-theorem IsTerminalVertex.rightAnodyneExtensions_const {r : R _⦋0⦌} (hr : R.IsTerminalVertex r) :
-    rightAnodyneExtensions (const r : Δ[0] ⟶ R) := by
-  rw [← leftAnodyneExtensions_opFunctor_map_iff, opFunctor_map_const,
-    ← MorphismProperty.cancel_left_of_respectsIso leftAnodyneExtensions
-      (stdSimplex.opIso ⦋0⦌).inv, comp_const]
-  exact ((isInitialVertex_op_iff r).2 hr).leftAnodyneExtensions_const
-
 namespace fiber
 
 variable (p : E ⟶ B) (q : R ⟶ B) {x y : B _⦋0⦌} {a : E _⦋0⦌} {r : R _⦋0⦌}
