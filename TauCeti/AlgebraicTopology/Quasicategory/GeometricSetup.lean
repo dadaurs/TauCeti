@@ -119,8 +119,8 @@ variable {C : SSet.{u}} {E E' : Set (C _⦋1⦌)}
 
 namespace IsBaseChangeStable
 
-/-- For a stable class of edges of a quasicategory, membership in `E` only depends on the class of an edge
-in the homotopy category. -/
+/-- For a stable class of edges of a quasicategory, membership in `E` only depends on the class of
+an edge in the homotopy category. -/
 lemma mem_of_homMk_eq [Quasicategory C] (hE : IsBaseChangeStable E) {x y : C _⦋0⦌}
     {e e' : C.Edge x y} (h : HomotopyCategory.homMk e = HomotopyCategory.homMk e')
     (he : e.edge ∈ E) : e'.edge ∈ E :=
@@ -231,6 +231,44 @@ theorem isGeometricSetup_core [Quasicategory C] :
     -- So the diagonal is a morphism between limit cones, an equivalence.
     exact (Edge.edge_mem_core_iff _).2
       ((((isPullbackSquare_iff _).1 hD).isEquivalence hc η).map _)
+
+/-- A stable class of edges of a quasicategory with pullbacks which satisfies right cancellation is a
+geometric setup: the diagonal of an edge `f` of `E` is a section of a base change of `f`. -/
+theorem IsBaseChangeStable.isGeometricSetup_of_postcomp [Quasicategory C]
+    (hE : IsBaseChangeStable E) (hC : IsGeometricSetup C Set.univ)
+    (hE' : ∀ {x y z : C _⦋0⦌} {g : C.Edge z y} {f : C.Edge y x} {h : C.Edge z x},
+      Edge.CompStruct g f h → f.edge ∈ E → h.edge ∈ E → g.edge ∈ E) :
+    IsGeometricSetup C E where
+  toIsBaseChangeStable := hE
+  exists_isPullbackSquare q _ := hC.exists_isPullbackSquare q (Set.mem_univ _)
+  diagonal_mem {f} hf c hc η := by
+    let D := square.diagonal (yonedaEquiv.symm f)
+    -- The limit cone `c` is a pullback square `σ` on the cospan of the diagonal square.
+    let σ : Δ[1] ⊗ Δ[1] ⟶ C := square.coneIso.inv ≫ (slice.objEquiv c).val
+    have hσc : (slice.objEquiv c).val = square.coneIso.hom ≫ σ := by simp [σ]
+    have hσ : square.cospan σ = square.cospan D := by
+      rw [square.cospan_def, ← hσc, (slice.objEquiv c).property]
+    have hP : IsPullbackSquare σ := (isPullbackSquare_iff_isLimit hσ).2 (by
+      convert hc
+      exact (Equiv.symm_apply_eq _).2 (Subtype.ext hσc.symm))
+    have h₁ : (square.edgeFst σ 1).edge = f := by
+      rw [square.edgeFst_edge, ← square.ι_zero_comp_cospan, hσ, square.ι_zero_comp_cospan,
+        ← square.edgeFst_edge]
+      simp [D]
+    have h₂ : (square.edgeSnd σ 1).edge = f := by
+      rw [square.edgeSnd_edge, ← square.ι_one_comp_cospan, hσ, square.ι_one_comp_cospan,
+        ← square.edgeSnd_edge]
+      simp [D]
+    let t : C.Edge _ (C.δ 1 f) :=
+      (square.edgeFst σ 0).ofEq rfl (by rw [← (square.edgeSnd σ 1).src_eq, h₂])
+    let l : C.Edge _ (C.δ 1 f) :=
+      (square.edgeSnd σ 0).ofEq rfl (by rw [← (square.edgeFst σ 1).src_eq, h₁])
+    obtain ⟨δ, hδ, ⟨s⟩, -⟩ := square.exists_compStruct_of_edge η hσc (square.objEquiv_cone D)
+      (u := Edge.id (C.δ 1 f)) (u' := Edge.id (C.δ 1 f)) (p := t) (p' := l)
+      (by simp [D]) (by simp [D]) rfl rfl
+    rw [← hδ]
+    exact hE' s (hE.mem_of_isPullbackSquare hP (h₁ ▸ hf))
+      (hE.mem_of_isEquivalence _ (Edge.isEquivalence_id _))
 
 /-! ### Base change and right cancellation -/
 
