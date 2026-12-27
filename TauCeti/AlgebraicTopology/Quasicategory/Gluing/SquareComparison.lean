@@ -88,6 +88,24 @@ lemma slice.exists_edge_of_join (t : join Δ[1] K ⟶ C) (ht : join.inr _ _ ≫ 
 
 end Slice
 
+/-- A diagram on the nerve of a preorder sends identities to `E`. -/
+lemma IsBaseChangeStable.app_leEdge_mem_of_eq (hE : IsBaseChangeStable E) {P : Type u}
+    [PartialOrder P] (F : nerve P ⟶ C) {x y : P} (h : x ≤ y) (hxy : x = y) :
+    F.app _ (leEdge h).edge ∈ E := by
+  subst hxy
+  have : (leEdge h).edge = ((Edge.id (vert x)).edge) := edge_eq_of_eq _ _ rfl rfl
+  rw [this, ← Edge.map_edge, Edge.map_id]
+  exact hE.mem_of_isEquivalence _ (Edge.isEquivalence_id _)
+
+/-- `E` is closed under the composites of a diagram on the nerve of a preorder. -/
+lemma IsBaseChangeStable.app_leEdge_mem_of_le (hE : IsBaseChangeStable E) {P : Type u}
+    [Preorder P] (F : nerve P ⟶ C) {x y z : P} (h : x ≤ y) (h' : y ≤ z)
+    (hF : F.app _ (leEdge h).edge ∈ E) (hF' : F.app _ (leEdge h').edge ∈ E) :
+    F.app _ (leEdge (h.trans h')).edge ∈ E := by
+  obtain ⟨k⟩ := (nerve.nonempty_compStruct_iff (homOfLE h) (homOfLE h')
+    (homOfLE (h.trans h'))).2 rfl
+  exact hE.mem_of_compStruct (k.map F) hF hF'
+
 /-- The comparison map of a square belongs to `E` if there is a morphism of cones over its cospan,
 from the square to a limit cone, whose underlying edge belongs to `E`. -/
 def HasComparisonIn (E : Set (C _⦋1⦌)) (σ : Δ[1] ⊗ Δ[1] ⟶ C) : Prop :=

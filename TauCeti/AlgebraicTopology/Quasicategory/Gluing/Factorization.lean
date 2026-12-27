@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Gluing.Triangle
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.InsertionPullback
 public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup
+import TauCeti.AlgebraicTopology.Quasicategory.Gluing.SquareComparison
 import Mathlib.Data.Set.Card
 
 /-!
@@ -77,24 +78,6 @@ private lemma Partial.app_leEdge {F₀ : nerve (Prism.{u} n) ⟶ C} {S : Set (Pr
 variable [Quasicategory C] (hE : IsGeometricSetup C E)
 include hE
 
-omit [Quasicategory C] in
-/-- A diagram on the nerve of a preorder sends identities to `E`. -/
-lemma app_leEdge_mem_of_eq {P : Type u} [PartialOrder P] (F : nerve P ⟶ C) {x y : P}
-    (h : x ≤ y) (hxy : x = y) : F.app _ (leEdge h).edge ∈ E := by
-  subst hxy
-  have : (leEdge h).edge = ((Edge.id (vert x)).edge) := edge_eq_of_eq _ _ rfl rfl
-  rw [this, ← Edge.map_edge, Edge.map_id]
-  exact hE.mem_of_isEquivalence _ (Edge.isEquivalence_id _)
-
-omit [Quasicategory C] in
-/-- `E` is closed under the composites of a diagram on the nerve of a preorder. -/
-lemma app_leEdge_mem_of_le {P : Type u} [PartialOrder P] (F : nerve P ⟶ C) {x y z : P}
-    (h : x ≤ y) (h' : y ≤ z) (hF : F.app _ (leEdge h).edge ∈ E)
-    (hF' : F.app _ (leEdge h').edge ∈ E) : F.app _ (leEdge (h.trans h')).edge ∈ E := by
-  obtain ⟨k⟩ := (nerve.nonempty_compStruct_iff (homOfLE h) (homOfLE h')
-    (homOfLE (h.trans h'))).2 rfl
-  exact hE.mem_of_compStruct (k.map F) hF hF'
-
 private lemma exists_partial
     (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), ∃ (y : C _⦋0⦌) (q : C.Edge x y) (p : C.Edge y z),
       Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
@@ -118,7 +101,7 @@ private lemma exists_partial
     let F := nerveMap (Subtype.val_monotone (· ∈ S)).functor ≫ F₀
     refine ⟨F, fun _ ↦ rfl, fun x y h hx hy hc ↦ ?_, fun x y h hx hy hr hc ↦ ?_,
       fun x y h hx hy hr hc ↦ ?_⟩
-    · refine hE.app_leEdge_mem_of_eq F h (Subtype.ext (Prism.ext_iff'.2 ?_))
+    · refine hE.isBaseChangeStable.app_leEdge_mem_of_eq F h (Subtype.ext (Prism.ext_iff'.2 ?_))
       have := hSb x
       have := hSb y
       simp only [base, Set.mem_ofPred_eq] at *
@@ -254,14 +237,14 @@ private lemma exists_partial
     refine ⟨G, fun h ↦ ?_, ?_, ?_, ?_⟩
     · rw [← hF.restrict hbT, ← hG, setMap_comp_assoc]
     · rintro ⟨x, rfl | hx⟩ ⟨z, rfl | hz⟩ h hx₀ hz₀ hc
-      · exact hE.app_leEdge_mem_of_eq G h rfl
+      · exact hE.isBaseChangeStable.app_leEdge_mem_of_eq G h rfl
       · have hbz : b' ≤ z := by
           refine Prism.le_iff.2 ?_
           have h₁ := Prism.le_iff.1 h
           have h₂ := habove ⟨z, hz, lt_of_le_of_ne h fun h' ↦ hyT (h' ▸ hz)⟩ hz₀
           simp only [b', Prism.bot_fst, row_mk, col_mk, Prism.level_bot]
           lia
-        refine hE.app_leEdge_mem_of_le G
+        refine hE.isBaseChangeStable.app_leEdge_mem_of_le G
           (x := ⟨x, .inl rfl⟩) (y := ⟨b', .inr b.property.1⟩) (z := ⟨z, .inr hz⟩) hyb'.le hbz hGb ?_
         exact hold ⟨b', b.property.1⟩ ⟨z, hz⟩ hbz ▸ hF.vert _ _ hbz rfl hz₀ hc
       · -- The other elements of the same column in earlier rows are longer.

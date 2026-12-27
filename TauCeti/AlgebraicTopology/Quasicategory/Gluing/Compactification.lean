@@ -17,6 +17,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.Basic
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Join
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.FiniteFactorization
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
+import TauCeti.AlgebraicTopology.Quasicategory.Gluing.SquareComparison
 
 /-!
 # Compactifications of a chain
@@ -230,7 +231,7 @@ private lemma app_mem_of_edge (hE : IsGeometricSetup C E) {τ : ((ihom R).obj C)
   have h₁ : ((s ≫ j).app _ (leEdge h).edge) = (leEdge hd.le).edge :=
     edge_eq_of_eq ((leEdge h).map (s ≫ j)) _ (nerveEquiv.injective (hs _))
       (nerveEquiv.injective (hs _))
-  have h₂ := hE.app_leEdge_mem_of_eq (s ≫ t) hd.le hd
+  have h₂ := hE.isBaseChangeStable.app_leEdge_mem_of_eq (s ≫ t) hd.le hd
   rwa [← h₁, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Category.assoc,
     reassoc_of% hjs] at h₂
 
