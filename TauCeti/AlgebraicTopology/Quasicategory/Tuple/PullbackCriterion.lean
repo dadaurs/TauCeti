@@ -58,7 +58,8 @@ lemma square.exists_compStruct_diagonal {X : SSet.{u}} (s : Δ[1] ⊗ Δ[1] ⟶ 
         Nonempty (Edge.CompStruct (square.edgeSnd s 0) (square.edgeFst s 1) k) := by
   let p (i : Fin 2) : (Δ[1] : SSet.{u}) _⦋2⦌ := stdSimplex.objEquiv.symm (SimplexCategory.σ i)
   have key (i j : Fin 2) (l : Fin 3) (f g : Δ[1] ⟶ (Δ[1] : SSet.{u}))
-      (hf : ∀ a, Δ[1].δ l (p i) a = yonedaEquiv f a) (hg : ∀ a, Δ[1].δ l (p j) a = yonedaEquiv g a) :
+      (hf : ∀ a, Δ[1].δ l (p i) a = yonedaEquiv f a)
+      (hg : ∀ a, Δ[1].δ l (p j) a = yonedaEquiv g a) :
       X.δ l (s.app _ (p i, p j)) = yonedaEquiv (CartesianMonoidalCategory.lift f g ≫ s) := by
     rw [← δ_naturality_apply, yonedaEquiv_comp]
     exact congrArg (s.app _) (Prod.ext (stdSimplex.ext _ _ hf) (stdSimplex.ext _ _ hg))

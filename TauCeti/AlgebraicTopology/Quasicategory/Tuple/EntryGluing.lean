@@ -173,7 +173,7 @@ lemma entry_eq_mk (H : IsEntryCover B U x) (F : nerve P ⟶ tuple C)
         (entryMap U (x i))),
       reindex h =
         mk (K := nerve P) (nerveMap (H.isEntry i).functor) (h'.elements ≫ evalOver F hb) := by
-    rintro b rfl h h'
+    rintro b rfl h _
     rfl
   exact this _ hF _ _
 
