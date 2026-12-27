@@ -45,7 +45,8 @@ variable [E₁.ContainsIdentities] [E₂.ContainsIdentities]
 /-- The comparison sends the canonical triangle to the string of two arrows
 representing the edge. -/
 public lemma restrictedCartesianNerveToNerve_app_triangle :
-    (GridClass.cartesian E₁ E₂).restrictedDiagonalToNerve.app (op ⦋2⦌) (restrictedDiagonal.triangle e) =
+    (GridClass.cartesian E₁ E₂).restrictedDiagonalToNerve.app (op ⦋2⦌)
+        (restrictedDiagonal.triangle e) =
       (GridClass.cartesian.edgeEquiv C E₁ E₂ e).val := by
   apply ext₂_of_arrow
   · apply congrArg (arrowEquiv (C := C))

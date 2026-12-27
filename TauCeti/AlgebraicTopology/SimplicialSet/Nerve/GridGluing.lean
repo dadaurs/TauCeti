@@ -120,7 +120,7 @@ private lemma axes_ext {F G : Fin (n + 1) × Fin (n + 1) ⥤ P × P} (h : ∀ a,
 
 omit [OrderBot P] in
 /-- The projected coordinates commute with a change of the indexing chain. -/
-lemma axes_map {R : Type} [LinearOrder R] [OrderTop R] [OrderBot R] [Finite R] (d : P →o R)
+lemma axes_map {R : Type} [LinearOrder R] [OrderTop R] [Finite R] (d : P →o R)
     (z : GridParameters P n) :
     (z.map d).axes = z.axes ⋙ d.monotone.functor.prod d.monotone.functor := by
   have h (x : Shape (P × P)) : π _ (Shape.map (d.prodMap d) x) = d.prodMap d (π _ x) :=

@@ -311,7 +311,8 @@ theorem exists_extension (hF : F.HasExtensions) (hM : ∀ x, IsWeaklyContractibl
 
 /-- **Gluing by interpolation.** In the situation of `exists_extension`, if restriction along
 `j` induces equivalences of homotopy categories of diagrams, so does restriction along `f`. -/
-theorem isEquivalence_hoFunctor_map_pre (hF : F.HasExtensions) (hM : ∀ x, IsWeaklyContractible (F.M.obj x))
+theorem isEquivalence_hoFunctor_map_pre (hF : F.HasExtensions)
+    (hM : ∀ x, IsWeaklyContractible (F.M.obj x))
     {A₀ : SSet.{u}} (j : A₀ ⟶ A)
     (m : (Functor.const A₀.Elements).obj Δ[0] ⟶ (j ≫ f).mapElements ⋙ F.M)
     (p : ∀ y : A₀.Elements, F.S.obj (op ((j ≫ f).mapElements.obj y)) ⟶ A)
