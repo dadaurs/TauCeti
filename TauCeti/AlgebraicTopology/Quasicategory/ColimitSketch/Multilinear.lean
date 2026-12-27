@@ -74,6 +74,16 @@ def multiComp : (piObj fun j ↦ (ihom (piObj fun i ↦ A (ρ j i))).obj (B j)) 
         refine congrArg (x.2.app _ _) (funext fun j ↦ ?_)
         exact ConcreteCategory.congr_hom ((x.1 j).naturality f a) _ }
 
+/-- Composition of simplices is natural. -/
+lemma map_multiComp_app {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m)
+    (x : (piObj fun j ↦ (ihom (piObj fun i ↦ A (ρ j i))).obj (B j)).obj n)
+    (y : ((ihom (piObj B)).obj C).obj n) :
+    ((ihom (piObj A)).obj C).map f ((multiComp ρ A B C).app n (x, y)) =
+      (multiComp ρ A B C).app _
+        (fun j ↦ ((ihom (piObj fun i ↦ A (ρ j i))).obj (B j)).map f (x j),
+          ((ihom (piObj B)).obj C).map f y) :=
+  (NatTrans.naturality_apply (multiComp ρ A B C) f _).symm
+
 /-- On vertices, `multiComp` is composition of maps. -/
 lemma ihomObj₀Equiv_multiComp (x : (piObj fun j ↦ (ihom (piObj fun i ↦ A (ρ j i))).obj (B j)) _⦋0⦌)
     (y : ((ihom (piObj B)).obj C) _⦋0⦌) :
@@ -130,19 +140,13 @@ lemma multiComp_mem (hρ : Function.Bijective fun p : Σ j, R j ↦ ρ p.1 p.2) 
     (hx : ∀ j, x j ∈ (multilinear K (fun i ↦ A (ρ j i)) (B j)).obj n)
     (hy : y ∈ (multilinear K B C).obj n) :
     (multiComp ρ A B C).app n (x, y) ∈ (multilinear K A C).obj n := by
-  have h {m : SimplexCategoryᵒᵖ} (f : n ⟶ m) :
-      ((ihom (piObj A)).obj C).map f ((multiComp ρ A B C).app n (x, y)) =
-        (multiComp ρ A B C).app _
-          (fun j ↦ ((ihom (piObj fun i ↦ A (ρ j i))).obj (B j)).map f (x j),
-            ((ihom (piObj B)).obj C).map f y) :=
-    (NatTrans.naturality_apply (multiComp ρ A B C) f _).symm
   refine ⟨(mem_fullEnhancedSubcategory_obj_iff _ _).2 fun v ↦ ?_, (mem_core_iff _).2 fun f ↦ ?_⟩
   · refine (congrArg (ColimitSketch.IsContinuous _)
-      ((congrArg _ (h v.op)).trans (ihomObj₀Equiv_multiComp ρ A B C _ _))).mpr ?_
+      ((congrArg _ (map_multiComp_app ρ A B C v.op _ _)).trans (ihomObj₀Equiv_multiComp ρ A B C _ _))).mpr ?_
     exact isContinuous_multiComp ρ hρ
       (fun j ↦ (mem_fullEnhancedSubcategory_obj_iff _ _).1 (hx j).1 v)
         ((mem_fullEnhancedSubcategory_obj_iff _ _).1 hy.1 v)
-  · rw [h]
+  · rw [map_multiComp_app]
     refine Edge.IsEquivalence.mk'_app ?_ _
     exact (Edge.isEquivalence_tensor_iff _).2
       ⟨(Edge.isEquivalence_iff_of_edge_eq rfl).1 (piObj.isEquivalence_of_forall _ fun j ↦
@@ -155,10 +159,10 @@ instance {D : SSet.{u}} [D.Quasicategory] : KanComplex (multilinear K A D : SSet
   let P (F : ((ihom (piObj A)).obj D) _⦋0⦌) : Prop :=
     (ColimitSketch.pi fun i ↦ .ofSSet K (A i)).IsContinuous (ihomObj₀Equiv _ _ F)
   obtain ⟨e⟩ : Nonempty ((multilinear K A D : SSet) ≅ fullEnhancedSubcategory.inCore P) := ⟨
-    { hom := { app n := ↾fun x ↦ ⟨⟨x.1, x.2.2⟩, (mem_fullEnhancedSubcategory_obj_iff _ _).2
-                  ((mem_fullEnhancedSubcategory_obj_iff _ _).1 x.2.1)⟩ }
-      inv := { app n := ↾fun x ↦ ⟨x.1.1, (mem_fullEnhancedSubcategory_obj_iff _ _).2
-                  ((mem_fullEnhancedSubcategory_obj_iff _ _).1 x.2), x.1.2⟩ } }⟩
+    { hom := { app n := ↾fun x ↦ ⟨⟨x.val, x.property.2⟩, (mem_fullEnhancedSubcategory_obj_iff _ _).2
+                  ((mem_fullEnhancedSubcategory_obj_iff _ _).1 x.property.1)⟩ }
+      inv := { app n := ↾fun x ↦ ⟨x.val.val, (mem_fullEnhancedSubcategory_obj_iff _ _).2
+                  ((mem_fullEnhancedSubcategory_obj_iff _ _).1 x.property), x.val.property⟩ } }⟩
   exact HomotopicalAlgebra.isFibrant_of_fibration e.hom
 
 /-- A map to the function complex takes values in the multilinear functors if and only if it does
