@@ -74,4 +74,8 @@ theorem decalageCoord_cast {m n : ℕ} (e : m = n) (x : (E).X (m : ℤ)) :
   subst n
   rfl
 
+theorem decalageCoord_apply (n : ℕ) (x : decalageSubmodule (L) a n) :
+    decalageCoord h n x = (K.extendXIso embeddingUpNat (i := n) rfl).hom x.val := by
+  rw [decalageCoord, ModuleCat.comp_apply, principalDecalageι_apply]
+
 end CochainComplex

@@ -91,4 +91,21 @@ theorem toDecalage_naturality (u : X ⟶ Y) (n : ℕ) (x : continuousCohomology 
     (regular_continuousCochains_extend hY hy) φ] at he'
   exact congrArg (fun f ↦ f.hom x) he'
 
+/-- Compute the quotient map on the class represented by an extended cocycle. -/
+theorem toDecalage_extended_cycle (n : ℕ) (x : (continuousDecalage hX hx).cycles (n : ℤ)) :
+    toDecalage hX hx n ((extendedContinuousHomologyIso hX n).hom
+      (((K).extend embeddingUpNat).homologyπ (n : ℤ)
+        ((principalDecalageCyclesIso a (regular_continuousCochains_extend hX hx) n).hom x))) =
+      (continuousDecalage hX hx).homologyπ (n : ℤ) x := by
+  change ((extendedContinuousHomologyIso hX n).inv ≫
+    homologyToPrincipalDecalage a (regular_continuousCochains_extend hX hx) n) _ = _
+  rw [ModuleCat.comp_apply, Iso.hom_inv_id_apply, homologyToPrincipalDecalage_homologyπ_apply,
+    Iso.hom_inv_id_apply]
+
+theorem extendedContinuousHomologyIso_hom (n : ℕ) :
+    (extendedContinuousHomologyIso hX n).hom =
+      ((K).extendHomologyIso embeddingUpNat (j := n) (j' := n) rfl).hom ≫
+        (continuousInhomogeneousCochainsHomologyIso X hX n).hom :=
+  (rfl)
+
 end TopRep
