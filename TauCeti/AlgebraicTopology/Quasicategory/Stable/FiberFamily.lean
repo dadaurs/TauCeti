@@ -72,6 +72,25 @@ lemma hom_ext_ihom_boundary_one {Y X : SSet.{u}} {f g : Y ⟶ (ihom (∂Δ[1] : 
   · rw [yonedaEquiv_boundary_ι_zero]
     exact h 1
 
+/-- Two families of vertices, as a family of maps out of `∂Δ[1]`. -/
+noncomputable def ihomBoundaryOne {Y X : SSet.{u}} (f g : Y ⟶ X) :
+    Y ⟶ (ihom (∂Δ[1] : SSet.{u})).obj X :=
+  ihomSwapEquiv _ _ _ (boundary.descOne ((ihomObj₀Equiv Y X).symm f) ((ihomObj₀Equiv Y X).symm g))
+
+@[reassoc (attr := simp)]
+lemma ihomBoundaryOne_evalAt_zero {Y X : SSet.{u}} (f g : Y ⟶ X) :
+    ihomBoundaryOne f g ≫ evalAt (boundary.vertex 0 0) X = f := by
+  rw [ihomBoundaryOne, ← ihomObj₀Equiv_ihomSwapEquiv_app, ← ihomSwapEquiv_symm,
+    Equiv.symm_apply_apply, ← yonedaEquiv_boundary_ι_one, ← yonedaEquiv_comp,
+    boundary.ι_one_comp_descOne, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+
+@[reassoc (attr := simp)]
+lemma ihomBoundaryOne_evalAt_one {Y X : SSet.{u}} (f g : Y ⟶ X) :
+    ihomBoundaryOne f g ≫ evalAt (boundary.vertex 0 1) X = g := by
+  rw [ihomBoundaryOne, ← ihomObj₀Equiv_ihomSwapEquiv_app, ← ihomSwapEquiv_symm,
+    Equiv.symm_apply_apply, ← yonedaEquiv_boundary_ι_zero, ← yonedaEquiv_comp,
+    boundary.ι_zero_comp_descOne, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+
 /-- Families of edges whose source is a zero vertex extend along monomorphisms, with a prescribed
 extension of the family of targets. -/
 lemma exists_edge_extension_of_isZeroVertex (h₀ : C.HasZeroVertex)
@@ -82,16 +101,9 @@ lemma exists_edge_extension_of_isZeroVertex (h₀ : C.HasZeroVertex)
       ∀ z : Z _⦋0⦌, C.IsZeroVertex ((l ≫ evalAt (stdSimplex.const 1 0 _) C).app _ z) := by
   -- Extend the family of sources, and then the family of edges, whose sources are initial.
   obtain ⟨x, hx, hx₀⟩ := exists_extension_of_isZeroVertex i h₀ _ ht
-  let b : Z ⟶ (ihom (∂Δ[1] : SSet.{u})).obj C := ihomSwapEquiv _ _ _
-    (boundary.descOne ((ihomObj₀Equiv Z C).symm x) ((ihomObj₀Equiv Z C).symm y))
-  have hb₀ : b ≫ evalAt (boundary.vertex 0 0) C = x := by
-    rw [← ihomObj₀Equiv_ihomSwapEquiv_app, ← ihomSwapEquiv_symm, Equiv.symm_apply_apply,
-      ← yonedaEquiv_boundary_ι_one, ← yonedaEquiv_comp, boundary.ι_one_comp_descOne,
-      Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  have hb₁ : b ≫ evalAt (boundary.vertex 0 1) C = y := by
-    rw [← ihomObj₀Equiv_ihomSwapEquiv_app, ← ihomSwapEquiv_symm, Equiv.symm_apply_apply,
-      ← yonedaEquiv_boundary_ι_zero, ← yonedaEquiv_comp, boundary.ι_zero_comp_descOne,
-      Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  let b := ihomBoundaryOne x y
+  have hb₀ : b ≫ evalAt (boundary.vertex 0 0) C = x := ihomBoundaryOne_evalAt_zero _ _
+  have hb₁ : b ≫ evalAt (boundary.vertex 0 1) C = y := ihomBoundaryOne_evalAt_one _ _
   have hv (j : Fin 2) : ∂Δ[1].ι.app _ (boundary.vertex.{u} 0 j) = stdSimplex.const 1 j _ :=
     boundary.vertex_val _ _
   obtain ⟨l, hl₁, hl₂⟩ := exists_lift_pre_boundary_of_isInitialVertex i t b (by

@@ -56,6 +56,17 @@ lemma of_comp_right (hg : IsCatEquiv g) (hfg : IsCatEquiv (f ≫ g)) : IsCatEqui
 lemma ihom_map (hf : IsCatEquiv f) (K : SSet.{u}) : IsCatEquiv ((ihom K).map f) :=
   QCat.IsCategoricalEquivalence.ihom_map hf K
 
+omit [Quasicategory D] [Quasicategory E] in
+variable (C) in
+lemma id : IsCatEquiv (𝟙 C) :=
+  QCat.IsCategoricalEquivalence.id ⟨C, inferInstance⟩
+
+lemma of_comp_of_comp {F : SSet.{u}} [Quasicategory F] {h : E ⟶ F}
+    (hfg : IsCatEquiv (f ≫ g)) (hgh : IsCatEquiv (g ≫ h)) : IsCatEquiv g :=
+  QCat.IsCategoricalEquivalence.of_comp_of_comp (W := ⟨C, inferInstance⟩) (X := ⟨D, inferInstance⟩)
+    (Y := ⟨E, inferInstance⟩) (Z := ⟨F, inferInstance⟩) (f := ObjectProperty.homMk f)
+    (g := ObjectProperty.homMk g) (h := ObjectProperty.homMk h) hfg hgh
+
 end IsCatEquiv
 
 /-- The vertices of the image of a square. -/
