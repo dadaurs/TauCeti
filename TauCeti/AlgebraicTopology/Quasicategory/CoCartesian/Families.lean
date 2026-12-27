@@ -26,6 +26,7 @@ against this comparison map can be solved if the edges at the vertices are coCar
 ## Main results
 
 * `SSet.CoCartesianFibration.exists_lift_homotopy`: the existence of coCartesian lifts.
+* `SSet.CoCartesianFibration.exists_lift_homotopy_extension`: the relative form.
 * `SSet.CoCartesianFibration.exists_transport`: the existence of transports of the fibres.
 
 ## References
@@ -90,12 +91,15 @@ private lemma exists_lift_boundary (p : X ⟶ S) [InnerFibration p] {n : ℕ}
     rwa [lift_whiskerRight_assoc, horn_one_ι_eq_const, comp_const, lift_snd_assoc,
       Category.id_comp] at h₅
 
-/-- **CoCartesian lifts of homotopies.** Let `p : X ⟶ S` be a coCartesian fibration. A homotopy
-`h : K × Δ[1] ⟶ S` whose initial map lifts to `f : K ⟶ X` lifts to a homotopy with initial map `f`
-whose edges `{x} × Δ[1]` are all `p`-coCartesian. -/
-theorem CoCartesianFibration.exists_lift_homotopy (p : X ⟶ S) [CoCartesianFibration p]
-    {K : SSet.{u}} (f : K ⟶ X) (h : K ⊗ Δ[1] ⟶ S) (hf : ι₀ ≫ h = f ≫ p) :
-    ∃ H : K ⊗ Δ[1] ⟶ X, ι₀ ≫ H = f ∧ H ≫ p = h ∧
+/-- **CoCartesian lifts of homotopies, relative form.** Let `p : X ⟶ S` be a coCartesian fibration
+and `h : K × Δ[1] ⟶ S` a homotopy whose initial map lifts to `f : K ⟶ X`. A lift of the restriction
+of `h` to `A × Δ[1]`, for `A ⟶ K` a monomorphism, whose edges `{a} × Δ[1]` are all `p`-coCartesian,
+extends to such a lift of `h` with initial map `f`. -/
+theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCartesianFibration p]
+    {A K : SSet.{u}} (i : A ⟶ K) [Mono i] (f : K ⟶ X) (h : K ⊗ Δ[1] ⟶ S) (hf : ι₀ ≫ h = f ≫ p)
+    (H₀ : A ⊗ Δ[1] ⟶ X) (h₀ : ι₀ ≫ H₀ = i ≫ f) (h₀' : H₀ ≫ p = i ▷ _ ≫ h)
+    (hH₀ : ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H₀))).IsCoCartesian p) :
+    ∃ H : K ⊗ Δ[1] ⟶ X, i ▷ _ ≫ H = H₀ ∧ ι₀ ≫ H = f ∧ H ≫ p = h ∧
       ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H))).IsCoCartesian p := by
   let z : (Δ[1] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
   let ρ : (ihom Δ[1]).obj X ⟶ pullback p (evalAt z S) :=
@@ -154,24 +158,52 @@ theorem CoCartesianFibration.exists_lift_homotopy (p : X ⟶ S) [CoCartesianFibr
         refine h₁.trans ((Equiv.symm_apply_apply _ _).trans ?_)
         rw [← Category.assoc]
         congr 1
-  have h₀ {n} (y : ((⊥ : K.Subcomplex) : SSet).obj n) : False := y.property
-  obtain ⟨l, -, hl, hl'⟩ := exists_lift_of_forall_boundary_succ ρ Q hρ (⊥ : K.Subcomplex).ι
-    { app _ := ↾fun y ↦ (h₀ y).elim, naturality _ _ _ := by ext y; exact (h₀ y).elim } b
-    (NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun y ↦ (h₀ y).elim))
-    (fun y ↦ (h₀ y).elim) hb
+  have hQ {T : SSet.{u}} (l : T ⟶ (ihom Δ[1]).obj X) (x : T _⦋0⦌) :
+      yonedaEquiv (ihomObj₀Equiv _ _ (l.app _ x)) =
+        yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ (β_ _ _).hom ≫ uncurry l) := by
+    rw [ihomObj₀Equiv_app, ← Category.assoc (lift _ _)]
+    congr 2
+  have hw : curry ((β_ _ _).hom ≫ H₀) ≫ ρ = i ≫ b := by
+    refine pullback.hom_ext ?_ ?_
+    · rw [Category.assoc, Category.assoc, pullback.lift_fst, pullback.lift_fst, curry_evalAt, ← h₀,
+        ← Category.assoc]
+      congr 1
+    · rw [Category.assoc, Category.assoc, pullback.lift_snd, pullback.lift_snd,
+        ← curry_natural_right, ← curry_natural_left, Category.assoc, h₀',
+        BraidedCategory.braiding_naturality_right_assoc]
+  have hq (x : A _⦋0⦌) : Q ((curry ((β_ _ _).hom ≫ H₀)).app _ x) := (hH₀ x).of_edge_eq (by
+    rw [Edge.mk'_edge, Edge.mk'_edge, hQ, uncurry_curry, SymmetricCategory.symmetry_assoc])
+  obtain ⟨l, hi, hl, hl'⟩ := exists_lift_of_forall_boundary_succ ρ Q hρ i
+    (curry ((β_ _ _).hom ≫ H₀)) b hw hq hb
   have h₁ : l ≫ evalAt z X = f := by
     have := congrArg (· ≫ pullback.fst _ _) hl
     simpa [ρ, b] using this
   have h₂ : l ≫ (ihom Δ[1]).map p = curry ((β_ _ _).hom ≫ h) := by
     have := congrArg (· ≫ pullback.snd _ _) hl
     simpa [ρ, b] using this
-  refine ⟨(β_ _ _).hom ≫ uncurry l, ?_, ?_, fun x ↦ (hl' x).of_edge_eq ?_⟩
+  refine ⟨(β_ _ _).hom ≫ uncurry l, ?_, ?_, ?_, fun x ↦ (hl' x).of_edge_eq (hQ l x)⟩
+  · rw [BraidedCategory.braiding_naturality_left_assoc, ← uncurry_natural_left, hi, uncurry_curry,
+      SymmetricCategory.symmetry_assoc]
   · rw [← h₁, ← curry_uncurry l, curry_evalAt, uncurry_curry, ← Category.assoc]
     congr 1
   · rw [Category.assoc, ← uncurry_natural_right, h₂, uncurry_curry,
       SymmetricCategory.symmetry_assoc]
-  · rw [ihomObj₀Equiv_app, ← Category.assoc]
-    congr 2
+
+/-- **CoCartesian lifts of homotopies.** Let `p : X ⟶ S` be a coCartesian fibration. A homotopy
+`h : K × Δ[1] ⟶ S` whose initial map lifts to `f : K ⟶ X` lifts to a homotopy with initial map `f`
+whose edges `{x} × Δ[1]` are all `p`-coCartesian. -/
+theorem CoCartesianFibration.exists_lift_homotopy (p : X ⟶ S) [CoCartesianFibration p]
+    {K : SSet.{u}} (f : K ⟶ X) (h : K ⊗ Δ[1] ⟶ S) (hf : ι₀ ≫ h = f ≫ p) :
+    ∃ H : K ⊗ Δ[1] ⟶ X, ι₀ ≫ H = f ∧ H ≫ p = h ∧
+      ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H))).IsCoCartesian p := by
+  have h₀ {n} (y : ((⊥ : K.Subcomplex) : SSet).obj n) : False := y.property
+  have hT {T : SSet.{u}} (a b : ((⊥ : K.Subcomplex) : SSet) ⊗ Δ[1] ⟶ T) : a = b :=
+    NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun y ↦ (h₀ y.1).elim)
+  obtain ⟨H, -, hH⟩ := exists_lift_homotopy_extension p (⊥ : K.Subcomplex).ι f h hf
+    { app _ := ↾fun y ↦ (h₀ y.1).elim, naturality _ _ _ := by ext y; exact (h₀ y.1).elim }
+    (NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun y ↦ (h₀ y).elim)) (hT _ _)
+    (fun y ↦ (h₀ y).elim)
+  exact ⟨H, hH⟩
 
 /-- **Transport of fibres.** Along every edge of the base of a coCartesian fibration there is a
 coCartesian transport of the fibres. -/
