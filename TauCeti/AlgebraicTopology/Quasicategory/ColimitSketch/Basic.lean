@@ -100,6 +100,28 @@ private lemma isContinuous_apex {p : L ⟶ (X.functors D : SSet)}
   · rw [← isColimitCocone_comp_iff, Equiv.apply_symm_apply]
     exact isContinuous_functors (p.app _ k) i φ hφ
 
+/-- **Objectwise colimits of continuous functors are continuous.** Let `φ` be a cocone of functors
+which is a colimit cocone at every vertex. If the functors in the diagram are continuous, then so is
+the vertex of the cocone. -/
+theorem isContinuous_of_isColimitCocone (φ : join L Δ[0] ⟶ (ihom X.carrier).obj D)
+    (h : ∀ s, IsColimitCocone (φ ≫ evalAt s D))
+    (hφ : ∀ l : L _⦋0⦌, X.IsContinuous (ihomObj₀Equiv _ D ((join.inl _ _ ≫ φ).app _ l)))
+    {F : ((ihom X.carrier).obj D) _⦋0⦌} (hF : join.inr _ _ ≫ φ = const F) :
+    X.IsContinuous (ihomObj₀Equiv _ D F) := by
+  let p : L ⟶ (X.functors D : SSet) := Subcomplex.lift (join.inl _ _ ≫ φ)
+    ((range_le_fullEnhancedSubcategory_iff _ _).2 hφ)
+  have hp : join.inl _ _ ≫ φ = p ≫ (X.functors D).ι := (Subcomplex.lift_ι _ _).symm
+  let t : (coslice (p ≫ (X.functors D).ι)) _⦋0⦌ := coslice.objEquiv.symm ⟨φ, hp⟩
+  have ht : (coslice.objEquiv t).val = φ := congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+  have := isContinuous_apex t fun s ↦ by
+    rw [← isColimitCocone_comp_iff, ht]
+    exact h s
+  have hF' : φ.app (op ⦋0⦌) (SSet.yonedaEquiv (join.inr L Δ[0])) = F :=
+    (yonedaEquiv_comp _ _).symm.trans ((congrArg SSet.yonedaEquiv hF).trans
+      (yonedaEquiv_const F))
+  rw [← coslice.objEquiv_coe_app_inr, ht] at this
+  exact hF' ▸ this
+
 /-- **Objectwise colimits of continuous functors.** If a diagram of continuous functors has a
 colimit at every vertex, then a cocone under it is a colimit cocone exactly when it is one at every
 vertex. -/

@@ -37,20 +37,34 @@ open QCat
 
 variable {ι : Type w'} {K : ι → SSet.{u}} {X Y : ColimitSketch K} {k : X.carrier ⟶ Y.carrier}
 
-/-- Restriction of continuous functors along a local equivalence. -/
-noncomputable def IsLocalEquivalence.restrict (hk : IsLocalEquivalence k) {D : SSet.{u}}
-    [D.Quasicategory] (hD : HasColimitsOfShapes K D) :
+/-- Restriction of continuous functors along a map which preserves continuity. The two sketches may
+have distinguished cocones of different shapes. -/
+noncomputable def restrictFunctors {ι' : Type*} {K' : ι' → SSet.{u}} {X : ColimitSketch K}
+    {Y : ColimitSketch K'} (k : X.carrier ⟶ Y.carrier) {D : SSet.{u}}
+    (hk : ∀ f : Y.carrier ⟶ D, Y.IsContinuous f → X.IsContinuous (k ≫ f)) :
     (Y.functors D : SSet) ⟶ (X.functors D : SSet) :=
   fullEnhancedSubcategory.map ((pre k).app D) fun F hF ↦ by
     obtain ⟨f, rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F
     rw [Equiv.apply_symm_apply] at hF
     rw [pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply]
-    exact hk.isContinuous_comp hD hF
+    exact hk _ hF
+
+lemma restrictFunctors_ι {ι' : Type*} {K' : ι' → SSet.{u}} {X : ColimitSketch K}
+    {Y : ColimitSketch K'} (k : X.carrier ⟶ Y.carrier) {D : SSet.{u}}
+    (hk : ∀ f : Y.carrier ⟶ D, Y.IsContinuous f → X.IsContinuous (k ≫ f)) :
+    restrictFunctors k hk ≫ (X.functors D).ι = (Y.functors D).ι ≫ (pre k).app D :=
+  fullEnhancedSubcategory.map_ι _ _
+
+/-- Restriction of continuous functors along a local equivalence. -/
+noncomputable abbrev IsLocalEquivalence.restrict (hk : IsLocalEquivalence k) {D : SSet.{u}}
+    [D.Quasicategory] (hD : HasColimitsOfShapes K D) :
+    (Y.functors D : SSet) ⟶ (X.functors D : SSet) :=
+  restrictFunctors k fun _ ↦ hk.isContinuous_comp hD
 
 lemma IsLocalEquivalence.restrict_ι (hk : IsLocalEquivalence k) {D : SSet.{u}}
     [D.Quasicategory] (hD : HasColimitsOfShapes K D) :
     hk.restrict hD ≫ (X.functors D).ι = (Y.functors D).ι ≫ (pre k).app D :=
-  fullEnhancedSubcategory.map_ι _ _
+  restrictFunctors_ι _ _
 
 private lemma isContinuous_uncurry {T D : SSet.{u}} (b : T ⟶ (X.functors D : SSet)) (t : T _⦋0⦌) :
     X.IsContinuous (lift (𝟙 _) (const t) ≫ uncurry (b ≫ (X.functors D).ι)) :=
