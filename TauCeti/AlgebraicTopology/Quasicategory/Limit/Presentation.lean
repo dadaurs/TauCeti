@@ -39,6 +39,7 @@ cocones colimit cocones.
 * `SSet.exists_isColimitPresentation`: the construction.
 * `SSet.IsColimitPresentation.exists_extension`: the universal property for quasicategories of
   functors.
+* `SSet.IsColimitPresentation.exists_isCategoricalEquivalence`: the same, as an equivalence.
 
 ## References
 
@@ -214,6 +215,45 @@ theorem IsColimitPresentation.exists_extension (h : IsColimitPresentation K R k)
   · rw [← ihomSwapEquiv_evalAt]
     exact (hY.preservesColimitsOfShapes_iff_forall_evalAt _).1 hl₃ x
 
+/-- **The universal property as an equivalence.** Let `k : A ⟶ B` be the universal map that sends the
+cocones in `R` to colimit cocones, and `Y` a quasicategory with colimits of the given shapes.
+Restriction along `k` is an equivalence from the quasicategory of colimit preserving functors
+`B ⟶ Y` to the quasicategory of maps `A ⟶ Y` that send the cocones in `R` to colimit cocones. -/
+theorem IsColimitPresentation.exists_isCategoricalEquivalence (h : IsColimitPresentation K R k)
+    {Y : SSet.{u}} [Quasicategory Y] (hY : HasColimitsOfShapes K Y) :
+    ∃ q : (((ihom B).obj Y).fullEnhancedSubcategory fun F ↦
+          PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ F) : SSet) ⟶
+        ((ihom A).obj Y).fullEnhancedSubcategory fun F ↦
+          ∀ (i) (φ : join (K i) Δ[0] ⟶ A), R i φ → IsColimitCocone (φ ≫ ihomObj₀Equiv _ _ F),
+      q ≫ Subcomplex.ι _ = Subcomplex.ι _ ≫ (pre k).app Y ∧
+        QCat.IsCategoricalEquivalence
+          (X := ⟨((ihom B).obj Y).fullEnhancedSubcategory _, inferInstance⟩)
+          (Y := ⟨((ihom A).obj Y).fullEnhancedSubcategory _, inferInstance⟩)
+          (ObjectProperty.homMk q) := by
+  let P (F : ((ihom B).obj Y) _⦋0⦌) : Prop := PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ F)
+  let Q (F : ((ihom A).obj Y) _⦋0⦌) : Prop := ∀ (i) (φ : join (K i) Δ[0] ⟶ A), R i φ →
+    IsColimitCocone (φ ≫ ihomObj₀Equiv _ _ F)
+  have hPQ (F) (hF : P F) : Q (((pre k).app Y).app _ F) := fun i φ hφ ↦ by
+    have : ihomObj₀Equiv _ _ (((pre k).app Y).app _ F) = k ≫ ihomObj₀Equiv _ _ F := by
+      obtain ⟨f, rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F
+      rw [pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    rw [this, ← Category.assoc]
+    exact hF i _ (h.isColimitCocone φ hφ)
+  refine ⟨fullEnhancedSubcategory.map ((pre k).app Y) hPQ, fullEnhancedSubcategory.map_ι _ _,
+    .of_rlp_monomorphisms fun S T j hj ↦ ⟨fun {t s} sq ↦ ?_⟩⟩
+  have : Mono j := hj
+  obtain ⟨l, hl₁, hl₂, hl₃⟩ := h.exists_extension hY j (s ≫ Subcomplex.ι _)
+    (t ≫ Subcomplex.ι _) (by
+      rw [← Category.assoc, ← sq.w, Category.assoc, Category.assoc]
+      exact congrArg (t ≫ ·) (fullEnhancedSubcategory.map_ι _ hPQ))
+    (fun x ↦ (mem_fullEnhancedSubcategory_obj_zero_iff Q _).1 (s.app _ x).property)
+    fun x ↦ (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (t.app _ x).property
+  refine ⟨⟨Subcomplex.lift l ((range_le_fullEnhancedSubcategory_iff P l).2 hl₃), ?_, ?_⟩⟩
+  · rw [← cancel_mono (Subcomplex.ι _), Category.assoc, Subcomplex.lift_ι, hl₁]
+  · rw [← cancel_mono (Subcomplex.ι _), Category.assoc]
+    refine (congrArg (_ ≫ ·) (fullEnhancedSubcategory.map_ι _ hPQ)).trans ?_
+    rw [Subcomplex.lift_ι_assoc, hl₂]
+
 /-- An edge between colimit preserving functors `B ⟶ Y` is an equivalence if its restriction along
 the universal map `k : A ⟶ B` is one. -/
 theorem IsColimitPresentation.isEquivalence_map_pre_iff (h : IsColimitPresentation K R k)
@@ -224,29 +264,7 @@ theorem IsColimitPresentation.isEquivalence_map_pre_iff (h : IsColimitPresentati
   let P (F : ((ihom B).obj Y) _⦋0⦌) : Prop := PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ F)
   let Q (F : ((ihom A).obj Y) _⦋0⦌) : Prop := ∀ (i) (φ : join (K i) Δ[0] ⟶ A), R i φ →
     IsColimitCocone (φ ≫ ihomObj₀Equiv _ _ F)
-  have hPQ (F) (hF : P F) : Q (((pre k).app Y).app _ F) := fun i φ hφ ↦ by
-    have : ihomObj₀Equiv _ _ (((pre k).app Y).app _ F) = k ≫ ihomObj₀Equiv _ _ F := by
-      obtain ⟨f, rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F
-      rw [pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    rw [this, ← Category.assoc]
-    exact hF i _ (h.isColimitCocone φ hφ)
-  let q := fullEnhancedSubcategory.map ((pre k).app Y) hPQ
-  have hq : (monomorphisms SSet.{u}).rlp q := fun S T j hj ↦ ⟨fun {t s} sq ↦ by
-    have : Mono j := hj
-    obtain ⟨l, hl₁, hl₂, hl₃⟩ := h.exists_extension hY j (s ≫ Subcomplex.ι _)
-      (t ≫ Subcomplex.ι _) (by
-        rw [← Category.assoc, ← sq.w, Category.assoc, Category.assoc,
-          fullEnhancedSubcategory.map_ι])
-      (fun x ↦ (mem_fullEnhancedSubcategory_obj_zero_iff Q _).1 (s.app _ x).property)
-      fun x ↦ (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (t.app _ x).property
-    refine ⟨⟨Subcomplex.lift l ((range_le_fullEnhancedSubcategory_iff P l).2 hl₃), ?_, ?_⟩⟩
-    · rw [← cancel_mono (Subcomplex.ι _), Category.assoc, Subcomplex.lift_ι, hl₁]
-    · rw [← cancel_mono (Subcomplex.ι _), Category.assoc, fullEnhancedSubcategory.map_ι,
-        Subcomplex.lift_ι_assoc, hl₂]⟩
-  have hq' := QCat.IsCategoricalEquivalence.of_rlp_monomorphisms
-    (X := ⟨((ihom B).obj Y).fullEnhancedSubcategory P, inferInstance⟩)
-    (Y := ⟨((ihom A).obj Y).fullEnhancedSubcategory Q, inferInstance⟩)
-    (p := ObjectProperty.homMk q) hq
+  obtain ⟨q, hq, hq'⟩ := h.exists_isCategoricalEquivalence hY
   have hPe : e.edge ∈ (((ihom B).obj Y).fullEnhancedSubcategory P).obj _ :=
     (Edge.mem_fullEnhancedSubcategory_obj_iff P e).2 ⟨hF, hG⟩
   let e' : Edge (X := (((ihom B).obj Y).fullEnhancedSubcategory P : SSet))
@@ -257,7 +275,7 @@ theorem IsColimitPresentation.isEquivalence_map_pre_iff (h : IsColimitPresentati
   have h₂ := Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff Q (e'.map q)
   have h₃ : (((e'.map q).map (Subcomplex.ι _)).edge : _) = (e.map ((pre k).app Y)).edge :=
     congrArg (fun f : (((ihom B).obj Y).fullEnhancedSubcategory P : SSet) ⟶ (ihom A).obj Y ↦
-      f.app _ e'.edge) (fullEnhancedSubcategory.map_ι _ hPQ)
+      f.app _ e'.edge) hq
   rw [← Edge.isEquivalence_iff_of_edge_eq h₃]
   exact h₂.trans ((hq'.isEquivalence_map_iff e').trans h₁.symm)
 
