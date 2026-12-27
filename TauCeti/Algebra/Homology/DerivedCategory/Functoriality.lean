@@ -29,8 +29,8 @@ These comparisons satisfy the associativity and unit laws of a pseudofunctor
 `CategoryTheory.Functor.mapDerivedCategoryCompIso_left_unitality`,
 `CategoryTheory.Functor.mapDerivedCategoryCompIso_right_unitality`), and they are natural in both
 functors (`CategoryTheory.Functor.mapDerivedCategoryCompIso_hom_comp_whiskerRight`,
-`CategoryTheory.Functor.mapDerivedCategoryCompIso_hom_comp_whiskerLeft`): if two comparisons agree on
-the abelian level, so do the induced comparisons on derived categories, where an identification
+`CategoryTheory.Functor.mapDerivedCategoryCompIso_hom_comp_whiskerLeft`): if two comparisons agree
+on the abelian level, so do the induced comparisons on derived categories, where an identification
 of an exact functor with the identity induces one of its derived functor with the identity
 by `CategoryTheory.NatIso.mapDerivedCategoryToId`. On objects placed in a single degree, the
 comparison is induced by the original identification in that degree. Mathlib's identification of

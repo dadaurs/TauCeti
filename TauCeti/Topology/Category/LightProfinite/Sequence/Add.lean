@@ -151,7 +151,8 @@ lemma natShift_whiskerRight_comp_mul :
   apply ConcreteCategory.hom_ext
   intro p
   induction p using LightProfinite.prodMk_induction with | h x y
-  simp only [liftedSequence_mul_def, ConcreteCategory.comp_apply, LightProfinite.whiskerRight_prodMk]
+  simp only [liftedSequence_mul_def, ConcreteCategory.comp_apply,
+    LightProfinite.whiskerRight_prodMk]
   induction x using liftedSequence_cases <;> induction y using liftedSequence_cases <;>
     simp [add_right_comm]
 

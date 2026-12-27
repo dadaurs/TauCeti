@@ -117,7 +117,8 @@ theorem isLocal_telescope [P.IsStableUnderShift ℤ]
   intro Y hY
   have hp : D.telescopeMap ≫ p = 0 := comp_distTriang_mor_zero₁₂ _ hT
   constructor
-  · refine (injective_iff_map_eq_zero (Preadditive.leftComp Y (Sigma.ι D.obj 0 ≫ p))).2 fun f hf ↦ ?_
+  · refine (injective_iff_map_eq_zero (Preadditive.leftComp Y (Sigma.ι D.obj 0 ≫ p))).2
+      fun f hf ↦ ?_
     have hf₀ : Sigma.ι D.obj 0 ≫ p ≫ f = 0 := by simpa [Preadditive.leftComp] using hf
     -- The morphism `f` vanishes on every stage, hence factors through the connecting morphism.
     have hf' : p ≫ f = 0 := Sigma.hom_ext _ _ fun n ↦ by
@@ -216,12 +217,13 @@ theorem isIso_app_telescope (hT : Triangle.mk D.telescopeMap p d ∈ distTriang 
   have i₁ : IsIso (δ.app L ≫ l) := key _
     (by rw [δ.naturality_assoc, hl₁, reassoc_of% h₁', Preadditive.sub_comp, hp]; simp)
     (by
-      rw [Category.assoc, ← hl₂, ← Category.assoc (δ.app L), hδd, Category.assoc, ← Functor.map_comp,
-        h₁', hd'])
+      rw [Category.assoc, ← hl₂, ← Category.assoc (δ.app L), hδd, Category.assoc,
+        ← Functor.map_comp, h₁', hd'])
   have i₂ : IsIso (l ≫ δ.app L) := key _
     (by rw [reassoc_of% hl₁, δ.naturality, reassoc_of% h₂', Preadditive.sub_comp, hp]; simp)
     (by
-      rw [Category.assoc, hδd, ← Category.assoc l, ← hl₂, Category.assoc, ← Functor.map_comp, h₂', hd'])
+      rw [Category.assoc, hδd, ← Category.assoc l, ← hl₂, Category.assoc, ← Functor.map_comp,
+        h₂', hd'])
   have : IsSplitMono (δ.app L) := .mk' ⟨l ≫ inv (δ.app L ≫ l), by simp [← Category.assoc]⟩
   have : IsSplitEpi (δ.app L) := .mk' ⟨inv (l ≫ δ.app L) ≫ l, by simp⟩
   exact isIso_of_epi_of_isSplitMono _

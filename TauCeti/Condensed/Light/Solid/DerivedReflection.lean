@@ -24,9 +24,9 @@ The null-sequence module `nullSeq R` is a monoid object, with the products `eᵢ
 generators. Internal Hom out of it is an exact functor that preserves coproducts, and it is a
 comonad by the unit and the multiplication. An object is derived solid if the difference `1 - σ*`
 is invertible on it, where the shift `σ : eₙ ↦ eₙ₊₁` commutes with the multiplications. Hence the
-theorem is an instance of `TauCeti.isRightAdjoint_ι_isoLocus_mapDerivedCategory`, which inverts such an
-endomorphism by a countable telescope. In particular the proof does not use that the free modules on light profinite
-sets are compact in the derived category.
+theorem is an instance of `TauCeti.isRightAdjoint_ι_isoLocus_mapDerivedCategory`, which inverts
+such an endomorphism by a countable telescope. In particular the proof does not use that the free
+modules on light profinite sets are compact in the derived category.
 
 ## Main results
 

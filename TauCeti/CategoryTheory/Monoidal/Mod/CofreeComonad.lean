@@ -61,8 +61,8 @@ noncomputable def ihomComul : ihom A ⟶ ihom A ⋙ ihom A where
     have h : A ◁ (ihom A).map f ≫ cofreeModAction A Y = cofreeModAction A X ≫ (ihom A).map f := by
       apply uncurry_injective
       rw [uncurry_cofreeModAction, uncurry_natural_right]
-      rw [uncurry_ihom_map, uncurry_cofreeModAction_eq, freeMod_smul, Category.assoc, Category.assoc,
-        Category.assoc]
+      rw [uncurry_ihom_map, uncurry_cofreeModAction_eq, freeMod_smul, Category.assoc,
+        Category.assoc, Category.assoc]
     rw [← curry_natural_left, h, curry_natural_right, Functor.comp_map]
 
 @[simp]
@@ -97,8 +97,8 @@ theorem ihomComul_app_comp_pre_app (hs : A ◁ s ≫ μ[A] = μ[A] ≫ s) (X : C
   apply uncurry_injective
   apply uncurry_injective
   rw [uncurry_uncurry_comp_ihomComul_app, uncurry_pre, uncurry_pre_app, uncurry_natural_left,
-    ihomComul_app, uncurry_curry, uncurry_cofreeModAction_eq, associator_inv_naturality_middle_assoc,
-    ← comp_whiskerRight_assoc, hs, comp_whiskerRight_assoc]
+    ihomComul_app, uncurry_curry, uncurry_cofreeModAction_eq,
+    associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc, hs, comp_whiskerRight_assoc]
 
 /-- The comultiplication is compatible with precomposition by `s` in the inner variable, if `s`
 commutes with the multiplications on the right. -/
@@ -107,7 +107,7 @@ theorem ihomComul_app_comp_map_pre_app (hs : s ▷ A ≫ μ[A] = μ[A] ≫ s) (X
   apply uncurry_injective
   apply uncurry_injective
   rw [uncurry_uncurry_comp_ihomComul_app, uncurry_pre, uncurry_natural_right, ihomComul_app,
-    uncurry_curry, uncurry_pre_app, uncurry_cofreeModAction_eq, associator_inv_naturality_left_assoc,
-    ← comp_whiskerRight_assoc, hs, comp_whiskerRight_assoc]
+    uncurry_curry, uncurry_pre_app, uncurry_cofreeModAction_eq,
+    associator_inv_naturality_left_assoc, ← comp_whiskerRight_assoc, hs, comp_whiskerRight_assoc]
 
 end TauCeti
