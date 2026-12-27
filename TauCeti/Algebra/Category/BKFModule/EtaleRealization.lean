@@ -65,7 +65,7 @@ instance free_etaleRealization [Module.Free A M.carrier] :
   (free_etaleRealization_iff g hg M).mpr inferInstance
 
 /-- The inclusion of the invariant vectors into the Witt specialization. -/
-def etaleRealizationι :
+@[expose] def etaleRealizationι :
     (etaleRealization g hg).obj M →ₛₗ[padicConstants p k]
       (ModuleCat.extendScalars (g.comp (algebraMap A L))).obj M.carrier :=
   ((etaleModule g hg).obj M).fixedVectorsι _ frobenius_padicConstants
