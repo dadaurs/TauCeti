@@ -86,7 +86,8 @@ def conePath {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2))} (ha :
   map f := ⟨⟨⟨Set.insert_subset_insert (Set.image_mono (leOfHom f))⟩⟩⟩
 
 /-- The map to `M Y` given by the mapping simplicial sets of a simplicial functor `H` from
-`C[Δ^{n+1}]` to the collage of `M`, if `H` sends `a = 0` to the cone point and `b = i + 1` to `Y`. -/
+`C[Δ^{n+1}]` to the collage of `M`, if `H` sends `a = 0` to the cone point and `b = i + 1` to
+`Y`. -/
 @[expose]
 def coneValue (H : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 2))))
     (Collage M)) {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2))} (ha : a.down = 0)
@@ -217,7 +218,8 @@ private lemma pathCone_conePath {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (
   refine nerve.ext_of_isThin (C := SimplicialThickening.Path a b)
     (funext fun t ↦ SimplicialThickening.Path.ext ?_)
   let y : ComposableArrows (SimplicialThickening.Path a b) k.unop.len := x
-  change insert a (_ '' {l : ULift.{v} (Fin (n + 1)) | ULift.up l.down.succ ∈ (y.obj t).I}) = (y.obj t).I
+  change insert a (_ '' {l : ULift.{v} (Fin (n + 1)) | ULift.up l.down.succ ∈ (y.obj t).I}) =
+    (y.obj t).I
   ext ⟨l⟩
   constructor
   · rintro (h | ⟨l, hl, h⟩)
