@@ -34,7 +34,7 @@ pullback of the square. The component of `f` at `w` admits base changes because 
 one component send every component to at most one component, hence so does `P ⟶ Z`. The map
 `X ⟶ P` is an equivalence at `w` and has the same components as `f` elsewhere, so we conclude by
 induction on the number of components of `f` which are not equivalences
-(`SSet.tuple.admitsBaseChange_of_finset`).
+(`SSet.tuple.edges_induction`).
 
 ## References
 
@@ -118,7 +118,9 @@ lemma exists_isPullbackSquare_of_edge (hE : IsGeometricSetup C E) {x y z : (tupl
           edgeAct (finPointedOp.σ 0 ((proj C).app _ x)) a) →
         (Edge.mk' (component (square.edgeFst s 0).edge a h)).IsEquivalence) ∧
       ((∀ a h, (Edge.mk' (component g.edge a h)).IsEquivalence) →
-        ∀ a h, (Edge.mk' (component (square.edgeSnd s 0).edge a h)).IsEquivalence) := by
+        ∀ a h, (Edge.mk' (component (square.edgeSnd s 0).edge a h)).IsEquivalence) ∧
+      ∀ {D : SSet.{u}} [Quasicategory D] {F : Set (D _⦋1⦌)} (φ : C ⟶ D),
+        IsGeometricSetupHom E F φ → IsPullbackSquare (s ≫ map φ) := by
   have w : stdSimplex.δ 0 ≫ yonedaEquiv.symm g.edge = stdSimplex.δ 0 ≫ yonedaEquiv.symm f.edge := by
     refine yonedaEquiv.injective ?_
     rw [stdSimplex.yonedaEquiv_δ_comp, stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply,
@@ -132,11 +134,11 @@ lemma exists_isPullbackSquare_of_edge (hE : IsGeometricSetup C E) {x y z : (tupl
     rw [← horn₂₂.δ_zero_yonedaEquiv_ι₀₂, δ_naturality_apply, ← yonedaEquiv_comp, h₁, g.tgt_eq]
   have hx : q.app _ (horn.const 0 2 0 _) = x := by
     rw [← horn₂₂.δ_one_yonedaEquiv_ι₀₂, δ_naturality_apply, ← yonedaEquiv_comp, h₁, g.src_eq]
-  obtain ⟨s, hs, hp, hsE, h₃, h₄⟩ := exists_isPullbackSquare_of_injective hE q (h₂ ▸ hf)
+  obtain ⟨s, hs, hp, hsE, h₃, h₄, h₅⟩ := exists_isPullbackSquare_of_injective hE q (h₂ ▸ hf)
     (by rwa [hz, h₁])
   rw [h₁, hx] at h₃
   rw [h₁] at h₄
-  refine ⟨s, ?_, ?_, hsE, hp, h₃, h₄⟩
+  refine ⟨s, ?_, ?_, hsE, hp, h₃, h₄, h₅⟩
   · rw [square.edgeSnd_edge, ← square.ι_one_comp_cospan, hs, h₁]
   · rw [square.edgeFst_edge, ← square.ι_zero_comp_cospan, hs, h₂]
 
@@ -206,20 +208,36 @@ lemma isEquivalence_component_left {x y z : (tuple C) _⦋0⦌} {f : (tuple C).E
   rw [component_congr rfl hab, component_edgeAct_id f b _ hb] at hs₂
   exact (Edge.isEquivalence_iff_of_edge_eq hs₂).1 this
 
-/-- Maps of tuples with components in a geometric setup admit base changes, by induction on a
-finite set `S` containing the elements of the source at which the component is not an
-equivalence. -/
-theorem admitsBaseChange_of_finset (hE : IsGeometricSetup C E) (S : Finset ℕ) :
+omit [Quasicategory C] in
+/-- If the target of a map of tuples has at most one component, then at most one component of the
+target is sent to a given component of the source. -/
+lemma eq_of_forall_eq_one {y z : (tuple C) _⦋0⦌} (hz : ∀ a, IsValid ((proj C).app _ z) a → a ≠ 0 →
+      a = 1) (g : (tuple C).Edge y z) (v v' : ℕ) (hv : IsValid ((proj C).app _ z) v)
+    (hv' : IsValid ((proj C).app _ z) v')
+    (e : edgeAct ((proj C).app _ g.edge) v = edgeAct ((proj C).app _ g.edge) v')
+    (e0 : edgeAct ((proj C).app _ g.edge) v ≠ 0) : v = v' :=
+  (hz v hv fun h ↦ e0 (by rw [h, edgeAct_zero])).trans
+    (hz v' hv' fun h ↦ e0 (by rw [e, h, edgeAct_zero])).symm
+
+/-- The induction step for `SSet.tuple.edges_induction`, by induction on a finite set `S`
+containing the elements of the source at which the component is not an equivalence. -/
+private theorem edges_induction_of_finset (hE : IsGeometricSetup C E) {P : (tuple C) _⦋1⦌ → Prop}
+    (equivalence : ∀ {x y : (tuple C) _⦋0⦌} (e : (tuple C).Edge x y), e.IsEquivalence → P e.edge)
+    (comp : ∀ {x y z : (tuple C) _⦋0⦌} {f : (tuple C).Edge x y} {g : (tuple C).Edge y z}
+      {h : (tuple C).Edge x z}, Edge.CompStruct f g h → f.edge ∈ edges E → g.edge ∈ edges E →
+        P f.edge → P g.edge → P h.edge)
+    (pullback : ∀ {s : Δ[1] ⊗ Δ[1] ⟶ tuple C}, IsPullbackSquare s →
+      (square.edgeFst s 1).edge ∈ edges E → P (square.edgeFst s 1).edge →
+        P (square.edgeFst s 0).edge)
+    (single : ∀ {x z : (tuple C) _⦋0⦌} (f : (tuple C).Edge x z), f.edge ∈ edges E →
+      (∀ a, IsValid ((proj C).app _ z) a → a ≠ 0 → a = 1) → P f.edge) (S : Finset ℕ) :
     ∀ {x z : (tuple C) _⦋0⦌} (f : (tuple C).Edge x z), f.edge ∈ edges E →
       (∀ a h, edgeAct ((proj C).app _ f.edge) a ∉ S →
-        (Edge.mk' (component f.edge a h)).IsEquivalence) →
-      AdmitsBaseChange (edges E) f.edge := by
-  have he {x y : (tuple C) _⦋0⦌} (e : (tuple C).Edge x y) (h : e.IsEquivalence) :
-      e.edge ∈ edges E := mem_edges_of_isEquivalence hE.mem_of_isEquivalence h
+        (Edge.mk' (component f.edge a h)).IsEquivalence) → P f.edge := by
   induction S using Finset.induction_on with
   | empty =>
     intro x z f hf h
-    exact AdmitsBaseChange.of_isEquivalence he ((Edge.isEquivalence_mk'_edge_iff f).1
+    exact equivalence f ((Edge.isEquivalence_mk'_edge_iff f).1
       (isEquivalence_of_component hf.1 fun a ha ↦ h a ha (Finset.notMem_empty _)))
   | insert y₀ S _ ih =>
     intro x z f hf h
@@ -236,20 +254,10 @@ theorem admitsBaseChange_of_finset (hE : IsGeometricSetup C E) (S : Finset ℕ) 
     obtain ⟨x₀, z₀, π, ρ, f₀, k, ⟨tA⟩, ⟨tB⟩, hπ, hz₀, hπe, hρ, hρe, hf₀, hf₀c⟩ :=
       exists_square_factorization f hw hfw'
     have hf₀E : f₀.edge ∈ edges E := ⟨hf₀, fun a ha ↦ hf₀c a ha ▸ hf.2 _ _⟩
-    have hinj {y : (tuple C) _⦋0⦌} (g : (tuple C).Edge y z₀) (v v' : ℕ)
-        (hv : IsValid ((proj C).app _ z₀) v) (hv' : IsValid ((proj C).app _ z₀) v')
-        (e : edgeAct ((proj C).app _ g.edge) v = edgeAct ((proj C).app _ g.edge) v')
-        (e0 : edgeAct ((proj C).app _ g.edge) v ≠ 0) : v = v' :=
-      (hz₀ v hv fun h ↦ e0 (by rw [h, edgeAct_zero])).trans
-        (hz₀ v' hv' fun h ↦ e0 (by rw [e, h, edgeAct_zero])).symm
-    -- The component of `f` at `w` admits base changes, and so does its pullback along `π`.
-    have hf₀b : AdmitsBaseChange (edges E) f₀.edge := by
-      intro g hg
-      obtain ⟨s, h₁, h₂, h₃, hs, -⟩ := exists_isPullbackSquare_of_edge hE
-        (Edge.mk g rfl (hg.trans f₀.tgt_eq)) f₀ hf₀E (hinj _)
-      exact ⟨s, h₁, h₂, h₃, hs⟩
-    obtain ⟨s, h₁, h₂, h₃, hs, h₄, h₅⟩ := exists_isPullbackSquare_of_edge hE π f₀ hf₀E (hinj π)
-    have hpb := AdmitsBaseChange.of_isPullbackSquare hs (h₂ ▸ hf₀b)
+    -- The component of `f` at `w` has the property, and so does its pullback along `π`.
+    obtain ⟨s, h₁, h₂, h₃, hs, h₄, h₅, -⟩ := exists_isPullbackSquare_of_edge hE π f₀ hf₀E
+      (eq_of_forall_eq_one hz₀ π)
+    have hpb := pullback hs (h₂ ▸ hf₀E) (h₂ ▸ single f₀ hf₀E hz₀)
     let p : (tuple C).Edge (square.vertex s 0 0) z := (square.edgeFst s 0).ofEq rfl
       (by rw [← (square.edgeSnd s 1).src_eq, h₁, π.src_eq])
     let t : (tuple C).Edge (square.vertex s 0 0) x₀ := (square.edgeSnd s 0).ofEq rfl
@@ -261,8 +269,7 @@ theorem admitsBaseChange_of_finset (hE : IsGeometricSetup C E) (S : Finset ℕ) 
     obtain ⟨e, ⟨T⟩, ⟨T'⟩⟩ := hs.exists_compStruct (hτ₄.trans h₂.symm) (hτ₂.trans h₁.symm)
       hτ₁ hτ₃ hp.symm ht.symm
     have heE : e.edge ∈ edges E := edges_cancel hE.mem_of_postcomp T h₃ hf
-    refine AdmitsBaseChange.comp (edges_comp hE.mem_of_compStruct) T
-      (ih e heE fun b hb hbS ↦ ?_) hpb
+    refine comp T heE h₃ (ih e heE fun b hb hbS ↦ ?_) hpb
     have hid : edgeAct ((proj C).app _ e.edge)
         (edgeAct ((proj C).app _ (Edge.id (square.vertex s 0 0)).edge) b) =
         edgeAct ((proj C).app _ e.edge) b :=
@@ -303,6 +310,26 @@ theorem admitsBaseChange_of_finset (hE : IsGeometricSetup C E) (S : Finset ℕ) 
       · rw [hfa, Finset.mem_insert, not_or]
         exact ⟨hb₀, hbS⟩
 
+/-- **Induction on maps of tuples.** A property of the maps of tuples with components in a geometric
+setup holds for all of them if it holds for the equivalences and for the maps whose target has at
+most one component, and if it is stable under composition and base change. -/
+theorem edges_induction (hE : IsGeometricSetup C E) {P : (tuple C) _⦋1⦌ → Prop}
+    (equivalence : ∀ {x y : (tuple C) _⦋0⦌} (e : (tuple C).Edge x y), e.IsEquivalence → P e.edge)
+    (comp : ∀ {x y z : (tuple C) _⦋0⦌} {f : (tuple C).Edge x y} {g : (tuple C).Edge y z}
+      {h : (tuple C).Edge x z}, Edge.CompStruct f g h → f.edge ∈ edges E → g.edge ∈ edges E →
+        P f.edge → P g.edge → P h.edge)
+    (pullback : ∀ {s : Δ[1] ⊗ Δ[1] ⟶ tuple C}, IsPullbackSquare s →
+      (square.edgeFst s 1).edge ∈ edges E → P (square.edgeFst s 1).edge →
+        P (square.edgeFst s 0).edge)
+    (single : ∀ {x z : (tuple C) _⦋0⦌} (f : (tuple C).Edge x z), f.edge ∈ edges E →
+      (∀ a, IsValid ((proj C).app _ z) a → a ≠ 0 → a = 1) → P f.edge)
+    {f : (tuple C) _⦋1⦌} (hf : f ∈ edges E) : P f := by
+  obtain ⟨S, hS⟩ : ∃ S : Finset ℕ, ∀ a, edgeAct ((proj C).app _ f) a ∈ S :=
+    ⟨Finset.range _, fun a ↦ Finset.mem_range.2
+      (FinPointed.Hom.act_lt (transition (n := op ⦋1⦌) ((proj C).app _ f) (Fin.zero_le 1)) a)⟩
+  exact edges_induction_of_finset hE equivalence comp pullback single S (Edge.mk' f) hf
+    fun a _ h ↦ (h (hS a)).elim
+
 /-- **The geometric setup on tuples**: if `E` is a geometric setup on a quasicategory `C`, the maps
 of finite tuples of objects of `C` which lie over isomorphisms of finite pointed sets and whose
 components lie in `E` form a geometric setup. -/
@@ -310,10 +337,15 @@ theorem isGeometricSetup_edges (hE : IsGeometricSetup C E) :
     IsGeometricSetup (tuple C) (edges E) := by
   refine .of_admitsBaseChange (fun _ ↦ mem_edges_of_isEquivalence hE.mem_of_isEquivalence)
     (edges_comp hE.mem_of_compStruct) (edges_cancel hE.mem_of_postcomp) fun f hf ↦ ?_
-  obtain ⟨S, hS⟩ : ∃ S : Finset ℕ, ∀ a, edgeAct ((proj C).app _ f) a ∈ S :=
-    ⟨Finset.range _, fun a ↦ Finset.mem_range.2
-      (FinPointed.Hom.act_lt (transition (n := op ⦋1⦌) ((proj C).app _ f) (Fin.zero_le 1)) a)⟩
-  exact admitsBaseChange_of_finset hE S (Edge.mk' f) hf fun a _ h ↦ (h (hS a)).elim
+  have he {x y : (tuple C) _⦋0⦌} (e : (tuple C).Edge x y) (h : e.IsEquivalence) :
+      e.edge ∈ edges E := mem_edges_of_isEquivalence hE.mem_of_isEquivalence h
+  refine edges_induction hE (P := AdmitsBaseChange (edges E))
+    (fun e h ↦ AdmitsBaseChange.of_isEquivalence he h)
+    (fun t _ _ ↦ AdmitsBaseChange.comp (edges_comp hE.mem_of_compStruct) t)
+    (fun hs _ ↦ AdmitsBaseChange.of_isPullbackSquare hs) (fun f₀ hf₀ hz g hg ↦ ?_) hf
+  obtain ⟨s, h₁, h₂, h₃, hs, -⟩ := exists_isPullbackSquare_of_edge hE
+    (Edge.mk g rfl (hg.trans f₀.tgt_eq)) f₀ hf₀ (eq_of_forall_eq_one hz _)
+  exact ⟨s, h₁, h₂, h₃, hs⟩
 
 end tuple
 

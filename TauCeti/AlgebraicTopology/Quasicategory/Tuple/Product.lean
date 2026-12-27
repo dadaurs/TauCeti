@@ -31,6 +31,15 @@ open CategoryTheory Opposite Simplicial TauCeti
 
 namespace SSet
 
+/-- A map which preserves finite products sends the limit cones over finite sets to limit cones. -/
+lemma PreservesFiniteProducts.isLimitCone_comp {C D : SSet.{u}} (F : C ⟶ D)
+    [PreservesFiniteProducts F] {J : Type u} [Finite J]
+    {p : (Functor.const SimplexCategoryᵒᵖ).obj J ⟶ C} {c : (slice p) _⦋0⦌}
+    (hc : slice.IsLimit p c) : IsLimitCone ((slice.objEquiv c).val ≫ F) := by
+  have h := (slice.isLimit_iff_isLimitCone _).1 (isLimit_map (F := F) rfl hc)
+  rw [slice.objEquiv_map_app_coe] at h
+  simpa using h
+
 namespace tuple
 
 open finPointedOp
@@ -102,19 +111,24 @@ noncomputable def coordinateOfPreimages {k k' : finPointedOp.{u} _⦋0⦌} (e : 
       rw [Equiv.apply_symm_apply, homConstEquiv_apply_mk]
       exact ULift.ext (Subtype.ext (hs.2 v))
 
-/-- If `C` has finite products, then every map of pointed sets has Cartesian lifts to tuples. -/
+/-- If `C` has finite products, then every map of pointed sets has Cartesian lifts to tuples. These
+lifts are preserved by the maps `C ⟶ D` which preserve finite products. -/
 theorem exists_isCartesian_lift_of_hasFiniteProducts [HasFiniteProducts C]
     {k : finPointedOp.{u} _⦋0⦌} (y : (tuple C) _⦋0⦌) (e : finPointedOp.Edge k ((proj C).app _ y)) :
     ∃ (w : (tuple C) _⦋0⦌) (f : (tuple C).Edge w y), f.IsCartesian (proj C) ∧
-      (proj C).app _ f.edge = e.edge := by
+      (proj C).app _ f.edge = e.edge ∧ ∀ {D : SSet.{u}} (φ : C ⟶ D) [PreservesFiniteProducts φ],
+        (f.map (map φ)).IsCartesian (proj D) := by
   have hq : yonedaEquiv.symm y ≫ proj C = join.inr _ _ ≫ edgeCone e.edge := by
     rw [inr_edgeCone, yonedaEquiv_symm_comp]
   choose γ hγ using fun (x : ℕ) (hx : IsElement (edgeCone e.edge) x) ↦
     HasFiniteProducts.exists_isLimit (J := Preimage e x)
       ((coordinateOfPreimages e hx).diagram _ hq)
-  exact exists_isCartesian_lift y e hq (fun x hx ↦ coordinateOfPreimages e hx)
-    (fun x hx ↦ (slice.objEquiv (γ x hx)).val) (fun x hx ↦ (slice.objEquiv (γ x hx)).property)
+  obtain ⟨w, f, hf, hfe, hf'⟩ := exists_isCartesian_lift y e hq
+    (fun x hx ↦ coordinateOfPreimages e hx) (fun x hx ↦ (slice.objEquiv (γ x hx)).val)
+    (fun x hx ↦ (slice.objEquiv (γ x hx)).property)
     fun x hx ↦ (slice.isLimit_iff_isLimitCone _).1 (hγ x hx)
+  exact ⟨w, f, hf, hfe, fun φ _ ↦ hf' φ fun x hx ↦
+    PreservesFiniteProducts.isLimitCone_comp (J := Preimage e x) φ (hγ x hx)⟩
 
 end tuple
 
@@ -127,8 +141,11 @@ correspondences of tuples to finite pointed sets is a coCartesian fibration. -/
 theorem coCartesianFibration_proj [HasFiniteProducts C] (hE : IsGeometricSetup C E) :
     CoCartesianFibration (proj C E) :=
   haveI := innerFibration_proj hE
-  { exists_isCoCartesian_lift := fun e ↦ exists_isCoCartesian_lift_of_exists_isCartesian_lift hE e
-      fun e' _ ↦ tuple.exists_isCartesian_lift_of_hasFiniteProducts _ e' }
+  { exists_isCoCartesian_lift := fun {x _} e ↦ by
+      obtain ⟨w, f, hf, hfe, -⟩ :=
+        tuple.exists_isCartesian_lift_of_hasFiniteProducts (corr.obj x) (edgeOp e)
+      obtain ⟨y, g, hg, hge, -⟩ := exists_isCoCartesian_lift_of_isCartesian hE e f hf hfe
+      exact ⟨y, g, hg, hge⟩ }
 
 end corrOperad
 

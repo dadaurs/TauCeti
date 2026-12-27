@@ -311,8 +311,8 @@ theorem chain_entryDiagram {B : Index.{u} (joinVertex.obj m) ⥤ FinPointed.{u}�
       (v : ⦋0⦌ ⟶ m) : (nerve FinPointed.{u}).map (joinVertex.map v).op
         ((nerve FinPointed.{u}).map (joinVertex.map κ).op f.edge) = f.edge := by
     have h₁ : (joinVertex.map κ).op ≫ (joinVertex.map v).op = 𝟙 _ := by
-      rw [← op_comp, ← Functor.map_comp, Subsingleton.elim (v ≫ κ) (𝟙 _), CategoryTheory.Functor.map_id,
-        op_id]
+      rw [← op_comp, ← Functor.map_comp, Subsingleton.elim (v ≫ κ) (𝟙 _),
+        CategoryTheory.Functor.map_id, op_id]
     refine (ConcreteCategory.congr_hom ((nerve FinPointed.{u}).map_comp _ _) f.edge).symm.trans ?_
     exact (congrArg (fun φ ↦ (nerve FinPointed.{u}).map φ f.edge) h₁).trans
       (ConcreteCategory.congr_hom ((nerve FinPointed.{u}).map_id _) _)

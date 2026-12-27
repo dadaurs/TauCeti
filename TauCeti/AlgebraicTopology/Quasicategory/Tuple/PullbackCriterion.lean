@@ -107,7 +107,7 @@ theorem isPullbackSquare_of_component (hE : IsGeometricSetup C E) {τ : Δ[1] �
     (hc₁ : ∀ a h, (Edge.mk' (component (square.edgeSnd τ 1).edge a h)).IsEquivalence)
     (hc₀ : ∀ a h, (Edge.mk' (component (square.edgeSnd τ 0).edge a h)).IsEquivalence) :
     IsPullbackSquare τ := by
-  obtain ⟨s, h₂, h₃, h₄, hs', -, h₅⟩ := exists_isPullbackSquare_of_edge hE (square.edgeSnd τ 1)
+  obtain ⟨s, h₂, h₃, h₄, hs', -, h₅, -⟩ := exists_isPullbackSquare_of_edge hE (square.edgeSnd τ 1)
     (square.edgeFst τ 1) h₁ hg
   let p : (tuple C).Edge (square.vertex s 0 0) (square.vertex τ 1 0) :=
     (square.edgeFst s 0).ofEq rfl

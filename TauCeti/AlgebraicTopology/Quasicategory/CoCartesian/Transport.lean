@@ -14,8 +14,8 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.OfEdge
 Let `p : X ⟶ S` be a coCartesian fibration, `β` an edge of `S` and `g : K ⟶ X` a family of vertices
 of `X` over the source of `β`. Then the coCartesian lifts of `β` with sources `g k` can be chosen
 compatibly: there is a homotopy `K ⊗ Δ[1] ⟶ X` over `β`, starting at `g`, whose edge at every vertex
-of `K` is `p`-coCartesian. Over the vertices of `K` these are coCartesian lifts. A cell `Δ[n + 1]` of
-`K` is treated by lifting along a prism whose edge at the vertex `0` is coCartesian
+of `K` is `p`-coCartesian. Over the vertices of `K` these are coCartesian lifts. A cell `Δ[n + 1]`
+of `K` is treated by lifting along a prism whose edge at the vertex `0` is coCartesian
 (`SSet.prodStdSimplex.exists_lift_unionProd_horn_zero`).
 
 For the inclusion of the fibre over the source of `β`, this is the existence of a functor of fibres

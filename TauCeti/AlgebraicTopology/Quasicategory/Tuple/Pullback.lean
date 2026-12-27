@@ -5,7 +5,8 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Coordinate
+public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.Morphism
+public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Functoriality
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.PullbackEquivalence
 
 /-!
@@ -141,6 +142,8 @@ private structure CoordinateLimit (E : Set (C _⦋1⦌)) (x : ℕ) where
   leg_zero' (l) (hl : coord.map.app _ l = horn.const 0 2 0 _)
     (h : ∀ a, edgeAct ((proj C).app _ (yonedaEquiv (horn₂₂.ι₀₂ ≫ q))) a ≠ coord.num l) :
     (Edge.mk' (cone.app _ (join.mixed conePoint l))).IsEquivalence
+  isLimitCone_map {D : SSet.{u}} [Quasicategory D] {F : Set (D _⦋1⦌)} (f : C ⟶ D)
+    (hf : IsGeometricSetupHom E F f) : IsLimitCone (cone ≫ f)
   leg_one (l) (hl : coord.map.app _ l = horn.const 0 2 1 _)
     (h : ∀ a ha, (Edge.mk' (component (yonedaEquiv (horn₂₂.ι₀₂ ≫ q)) a ha)).IsEquivalence) :
     (Edge.mk' (cone.app _ (join.mixed conePoint l))).IsEquivalence
@@ -249,6 +252,9 @@ private lemma nonempty_coordinateLimit_of_forall_ne (hE : IsGeometricSetup C E) 
     exists_vertex := huniq conePoint
     leg_zero := fun l _ ↦ hE.mem_of_isEquivalence _ (heq l)
     leg_zero' := fun l _ _ ↦ heq l
+    isLimitCone_map := fun f _ ↦ (isLimitCone_iff_of_point _ conePoint).2
+      ((Edge.isEquivalence_iff_of_edge_eq (e := (Edge.mk' _).map f) (e' := Edge.mk' _) rfl).1
+        ((heq conePoint).map f))
     leg_one := fun l hl _ ↦ (horn₂₂.const_ne hl).elim }⟩
 
 /-- The coordinate at an element which comes from the vertex `2` of the cospan. -/
@@ -350,6 +356,8 @@ private lemma nonempty_coordinateLimit_of_eq (hE : IsGeometricSetup C E) {x w : 
       refine (h w ?_).elim
       rw [proj_app_eq hq]
       exact num₀.symm
+    isLimitCone_map := fun f hf ↦ by
+      exact (isLimitCone_coneIso_hom_comp_iff (σ ≫ f)).2 (hf.isPullbackSquare hσ hσ₁)
     leg_one := fun l hl h ↦ by
       obtain rfl : l = horn.const 0 2 1 _ := hl
       have := isGeometricSetup_core.edgeSnd_mem_of_isPullbackSquare hσ
@@ -374,7 +382,8 @@ tuples over an isomorphism with components in `E`, and `g : X ⟶ Z` a map such 
 component of `X` maps to at most one component of `Z`. Then the pullback of `f` along `g` exists,
 its projection to `X` lies over an isomorphism with components in `E`, and it is an equivalence
 in the components which do not map to a component of `Z`. If the components of `g` are
-equivalences, so are those of the projection to `Y`. -/
+equivalences, so are those of the projection to `Y`. This pullback is preserved by the maps of
+tuples induced by the morphisms of geometric setups. -/
 theorem exists_isPullbackSquare_of_injective (hE : IsGeometricSetup C E)
     (q : (Λ[2, 2] : SSet.{u}) ⟶ tuple C) (hf : yonedaEquiv (horn₂₂.ι₁₂ ≫ q) ∈ edges E)
     (hg : ∀ w w', IsValid ((proj C).app _ (q.app _ (horn.const 0 2 2 _))) w →
@@ -388,7 +397,9 @@ theorem exists_isPullbackSquare_of_injective (hE : IsGeometricSetup C E)
           edgeAct (finPointedOp.σ 0 ((proj C).app _ (q.app _ (horn.const 0 2 0 _)))) a) →
         (Edge.mk' (component (square.edgeFst s 0).edge a h)).IsEquivalence) ∧
       ((∀ a h, (Edge.mk' (component (yonedaEquiv (horn₂₂.ι₀₂ ≫ q)) a h)).IsEquivalence) →
-        ∀ a h, (Edge.mk' (component (square.edgeSnd s 0).edge a h)).IsEquivalence) := by
+        ∀ a h, (Edge.mk' (component (square.edgeSnd s 0).edge a h)).IsEquivalence) ∧
+      ∀ {D : SSet.{u}} [Quasicategory D] {F : Set (D _⦋1⦌)} (f : C ⟶ D),
+        IsGeometricSetupHom E F f → IsPullbackSquare (s ≫ map f) := by
   have hf₁ : (Edge.mk' (yonedaEquiv (horn₂₂.ι₁₂ ≫ q ≫ proj C))).IsEquivalence := by
     rw [← Category.assoc, yonedaEquiv_comp]
     exact hf.1
@@ -456,7 +467,7 @@ theorem exists_isPullbackSquare_of_injective (hE : IsGeometricSetup C E)
       rw [Edge.id_edge, σ_naturality_apply, δ_naturality_apply, Edge.mk'_edge, hcb, δ_zero_leg]
     refine ((component_congr (congrArg (fun k ↦ c.app _ (join.mixed conePoint k)) hl)
       (hl'.trans e₁) hn).trans (component_edgeAct_id f a _ h)).symm
-  refine ⟨square.coneIso.inv ≫ c, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨square.coneIso.inv ≫ c, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [square.cospan_def, Iso.hom_inv_id_assoc, hcq]
   · rw [← isLimitCone_coneIso_hom_comp_iff, Iso.hom_inv_id_assoc]
     exact hcl
@@ -480,6 +491,12 @@ theorem exists_isPullbackSquare_of_injective (hE : IsGeometricSetup C E)
     obtain ⟨x, hx, l, hl, -, h'⟩ := key _ a h
     rw [h']
     exact (D x hx).leg_one l hl hg'
+  · intro B _ F f hf
+    rw [← isLimitCone_coneIso_hom_comp_iff, ← Category.assoc, Iso.hom_inv_id_assoc]
+    refine isLimitCone_of_coordinate hb (fun x hx ↦ (D x hx).coord) (c ≫ map f)
+      (by rw [Category.assoc, map_proj, hc]) fun x hx ↦ ?_
+    rw [cone_comp_map (D x hx).coord f c hc, hcone x hx]
+    exact (D x hx).isLimitCone_map f hf
 
 end Coordinate
 
