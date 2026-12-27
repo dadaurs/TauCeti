@@ -97,6 +97,15 @@ noncomputable def edgeEquiv {X Y : QCat.{u}} (hx : P X) (hy : P Y) :
       left_inv _ := rfl
       right_inv _ := rfl }
 
+/-- The edge of a morphism of the restricted simplicial category corresponds to its underlying
+functor. -/
+lemma edgeEquiv_edgeMk {X Y : QCat.{u}} (hx : P X) (hy : P Y)
+    (f : objMk P W X hx ⟶ objMk P W Y hy) :
+    edgeEquiv P W hx hy (edgeMk f) = ⟨toQCat.map f.hom.hom, f.hom.property⟩ :=
+  Subtype.ext (congrArg
+    (fun g : {g : ofQCat X ⟶ ofQCat Y // W.inverseImage toQCat g} ↦ toQCat.map g.val)
+    (restrictedEdgeEquiv_edgeMk _ _ f))
+
 /-- On edges, the inclusion into Cat∞ retains the underlying functor. -/
 lemma edgeEquiv_val {X Y : QCat.{u}} (hx : P X) (hy : P Y)
     (e : Edge (vertex P W X hx) (vertex P W Y hy)) :
