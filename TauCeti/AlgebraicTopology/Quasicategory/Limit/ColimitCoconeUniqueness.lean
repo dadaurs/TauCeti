@@ -10,6 +10,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
 import TauCeti.AlgebraicTopology.Quasicategory.CoherentIso
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Objectwise
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
+import TauCeti.AlgebraicTopology.Quasicategory.PointwiseEquivalence
 import TauCeti.AlgebraicTopology.SimplicialSet.BoundaryColimits
 
 /-!
@@ -21,7 +22,8 @@ equivalence between the diagrams extends to an equivalence in the quasicategory 
 
 ## Main results
 
-* `SSet.IsColimitCocone.exists_isEquivalence`.
+* `SSet.IsColimitCocone.exists_isEquivalence`,
+  `SSet.IsColimitCocone.exists_isEquivalence_of_homotopy`.
 
 ## References
 
@@ -44,9 +46,11 @@ private lemma forall_boundary_one {P : (∂Δ[1] : SSet.{u}) _⦋0⦌ → Prop}
     (h₀ : P (yonedaEquiv (boundary.ι 1))) (h₁ : P (yonedaEquiv (boundary.ι 0))) (x) : P x := by
   obtain ⟨y, rfl⟩ | ⟨y, rfl⟩ := Limits.Types.eq_or_eq_of_isPushout
     (boundary.isPushout_ι_one_ι_zero.app (.op ⦋0⦌)) x
-  · obtain rfl : y = yonedaEquiv (𝟙 _) := yonedaEquiv.symm.injective (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  · obtain rfl : y = yonedaEquiv (𝟙 _) :=
+      yonedaEquiv.symm.injective (stdSimplex.isTerminalObj₀.hom_ext _ _)
     rwa [← yonedaEquiv_comp, Category.id_comp]
-  · obtain rfl : y = yonedaEquiv (𝟙 _) := yonedaEquiv.symm.injective (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  · obtain rfl : y = yonedaEquiv (𝟙 _) :=
+      yonedaEquiv.symm.injective (stdSimplex.isTerminalObj₀.hom_ext _ _)
     rwa [← yonedaEquiv_comp, Category.id_comp]
 
 /-- **Uniqueness of colimit cocones.** An equivalence between two diagrams extends to an equivalence
@@ -114,15 +118,28 @@ theorem IsColimitCocone.exists_isEquivalence {φ ψ : join K Δ[0] ⟶ Y} (hφ :
   have hL : i ≫ L = t := by
     rw [← ihomSwapEquiv_comp_pre_app, hl, ← ihomSwapEquiv_symm, Equiv.symm_apply_apply]
   have hL' := isEquivalence_of_extension_coherentIso (g := L) rfl
-  have hs : ((ihom (join K Δ[0])).obj Y).δ 1 (yonedaEquiv (coherentIso.edgeInclusion ≫ L)) = (ihomObj₀Equiv _ _).symm φ := by
+  have hs : ((ihom (join K Δ[0])).obj Y).δ 1 (yonedaEquiv (coherentIso.edgeInclusion ≫ L)) =
+      (ihomObj₀Equiv _ _).symm φ := by
     rw [← ht₀, ← hL, NatTrans.comp_app_apply, hi₀, yonedaEquiv_comp,
       coherentIso.yonedaEquiv_edgeInclusion]
     exact (δ_naturality_apply L 1 _).symm.trans (congrArg _ coherentIso.hom.src_eq)
-  have ht : ((ihom (join K Δ[0])).obj Y).δ 0 (yonedaEquiv (coherentIso.edgeInclusion ≫ L)) = (ihomObj₀Equiv _ _).symm ψ := by
+  have ht : ((ihom (join K Δ[0])).obj Y).δ 0 (yonedaEquiv (coherentIso.edgeInclusion ≫ L)) =
+      (ihomObj₀Equiv _ _).symm ψ := by
     rw [← ht₁, ← hL, NatTrans.comp_app_apply, hi₁, yonedaEquiv_comp,
       coherentIso.yonedaEquiv_edgeInclusion]
     exact (δ_naturality_apply L 0 _).symm.trans (congrArg _ coherentIso.hom.tgt_eq)
   let b : Edge ((ihomObj₀Equiv _ _).symm φ) ((ihomObj₀Equiv _ _).symm ψ) := ⟨_, hs, ht⟩
-  exact ⟨b, (Edge.isEquivalence_iff_of_edge_eq (e' := b) rfl).1 hL'⟩
+  exact ⟨b, (Edge.isEquivalence_iff_of_edge_eq (e := b) (e' := Edge.mk' _) rfl).2 hL'⟩
+
+/-- Two colimit cocones over diagrams that are related by a pointwise equivalence are equivalent. -/
+theorem IsColimitCocone.exists_isEquivalence_of_homotopy {φ ψ : join K Δ[0] ⟶ Y}
+    (hφ : IsColimitCocone φ) (hψ : IsColimitCocone ψ)
+    (h : ∃ H : Homotopy (join.inl _ _ ≫ φ) (join.inl _ _ ≫ ψ),
+      ∀ k, (H.component k).IsEquivalence) :
+    ∃ b : Edge ((ihomObj₀Equiv _ _).symm φ) ((ihomObj₀Equiv _ _).symm ψ), b.IsEquivalence := by
+  obtain ⟨H, hH⟩ := h
+  refine hφ.exists_isEquivalence hψ (a := (ihomEdgeEquiv _ _).symm H)
+    ((Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).2 fun k ↦ ?_)
+  simpa only [Homotopy.component_eq_ofEq_map_evalAt, Edge.isEquivalence_ofEq_iff] using hH k
 
 end SSet

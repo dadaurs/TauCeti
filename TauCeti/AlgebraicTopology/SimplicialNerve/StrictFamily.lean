@@ -150,15 +150,18 @@ lemma strictCocone_app_vertex (S : WithTerminal W ⥤ C) (v : (join Λ Δ[0]) _�
   refine Eq.trans ?_ (nerveToSimplicialNerve_app_vertex S _)
   exact congrArg ((nerveToSimplicialNerve S).app _) (nerveEquiv.symm_apply_apply _).symm
 
+/-- The diagram underlying a strict cocone. -/
+lemma inl_comp_strictCocone (S : WithTerminal W ⥤ C) :
+    join.inl Λ Δ[0] ≫ strictCocone ρ S =
+      ρ ≫ nerveToSimplicialNerve (WithTerminal.incl ⋙ S) := by
+  rw [strictCocone, join.inl_map_assoc, nerve.inl_joinWithTerminal_assoc,
+    nerveMap_comp_nerveToSimplicialNerve]
+
 /-- The vertices of the diagram underlying a strict cocone. -/
 lemma inl_comp_strictCocone_app_vertex (S : WithTerminal W ⥤ C) (v : Λ _⦋0⦌) :
     (join.inl Λ Δ[0] ≫ strictCocone ρ S).app _ v =
       (vertexEquiv C).symm (S.obj (.of (nerveEquiv (ρ.app _ v)))) := by
-  have h : join.inl Λ Δ[0] ≫ strictCocone ρ S =
-      ρ ≫ nerveToSimplicialNerve (WithTerminal.incl ⋙ S) := by
-    rw [strictCocone, join.inl_map_assoc, nerve.inl_joinWithTerminal_assoc,
-      nerveMap_comp_nerveToSimplicialNerve]
-  rw [h]
+  rw [inl_comp_strictCocone]
   refine Eq.trans ?_ (nerveToSimplicialNerve_app_vertex (WithTerminal.incl ⋙ S) _)
   exact congrArg ((nerveToSimplicialNerve _).app _) (nerveEquiv.symm_apply_apply _).symm
 

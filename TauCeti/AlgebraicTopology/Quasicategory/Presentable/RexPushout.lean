@@ -133,7 +133,7 @@ private theorem exists_isColimit_of_mono (hκ : Cardinal.aleph0 < κ) {A B D : S
 /-- **Replacement by monomorphisms.** Let `A` be a small quasicategory, `a` an equivalence from `A`
 to a vertex `x` of `RexCardinal κ`, and `e` an edge from `x` to `y`. Then `e` can be replaced by a
 monomorphism from `A` to a small quasicategory. -/
-private theorem exists_mono_model {A : SSet.{w}} [Quasicategory (uliftFunctor.{u}.obj A)]
+theorem exists_mono_model {A : SSet.{w}} [Quasicategory (uliftFunctor.{u}.obj A)]
     (hA : IsRexObject κ (⟨uliftFunctor.{u}.obj A, inferInstance⟩ : QCat.{max w u}))
     {x y : RexCardinal.{w, max w u} κ _⦋0⦌} (a : Edge (CatInftyΔ.vertex _ _ _ hA) x)
     (e : Edge x y) :
