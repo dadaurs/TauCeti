@@ -35,8 +35,8 @@ is a trivial fibration by the universal property of `C ≃ Ind_κ(C^κ)`.
 
 public section
 
-open CategoryTheory Limits MonoidalCategory MonoidalClosed MorphismProperty Opposite SimplicialCategory
-  Simplicial
+open CategoryTheory Limits MonoidalCategory MonoidalClosed MorphismProperty Opposite
+  SimplicialCategory Simplicial
 
 universe w u
 
@@ -158,7 +158,8 @@ noncomputable def restrictToCompact :
         have hF := ((mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 F.property).2 a.val
           ((mem_compactObjects_obj_zero_iff _).1 a.property)
         rw [homEquiv'_symm_hom] at hF
-        rw [NatTrans.comp_app_apply, ← (ihomObj₀Equiv _ _).symm_apply_apply (Subfunctor.ι _ |>.app _ F),
+        rw [NatTrans.comp_app_apply,
+          ← (ihomObj₀Equiv _ _).symm_apply_apply (Subfunctor.ι _ |>.app _ F),
           pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply]
         exact hF) (by
     refine (range_le_functorsOfProperty_iff _ _).2 fun F ↦ ?_

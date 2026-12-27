@@ -1096,8 +1096,9 @@ theorem exists_extension_of_boundary {D : Type*} [EnrichedCategory SSet.{u} D]
           (SimplexCategory.δ (j.castPred (Fin.ne_last_of_lt hjk))).toOrderHom.uliftMap).comp SSet
             (σ k))
     (T : EnrichedFunctor SSet.{u} (SimplicialThickening (ULift.{u} (Fin (n + 3)))) E)
-    (hT : ∀ j, (SimplicialThickening.functor (SimplexCategory.δ j).toOrderHom.uliftMap).comp SSet T =
-      (σ j).comp SSet F) :
+    (hT : ∀ j,
+      (SimplicialThickening.functor (SimplexCategory.δ j).toOrderHom.uliftMap).comp SSet T =
+        (σ j).comp SSet F) :
     ∃ H : EnrichedFunctor SSet.{u} (SimplicialThickening (ULift.{u} (Fin (n + 3)))) D,
       (∀ j, (SimplicialThickening.functor (SimplexCategory.δ j).toOrderHom.uliftMap).comp SSet H =
         σ j) ∧ H.comp SSet F = T :=

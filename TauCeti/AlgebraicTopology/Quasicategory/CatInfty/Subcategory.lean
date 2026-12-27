@@ -123,4 +123,22 @@ noncomputable def sHomIso {X Y : QCat.{u}} (hx : P X) (hy : P Y) :
     sHom (objMk P W X hx) (objMk P W Y hy) ≅ ((functorsOfProperty W X Y : SSet).core : SSet) :=
   eqToIso (sHom_objMk_eq P W hx hy) ≪≫ (fullEnhancedSubcategory.coreIso _).symm
 
+/-- The identification of the mapping space with a core is compatible with the inclusions into the
+quasicategory of all functors. -/
+lemma sHomIso_hom_comp_ι_ι {X Y : QCat.{u}} (hx : P X) (hy : P Y) :
+    (sHomIso P W hx hy).hom ≫ (functorsOfProperty W X Y : SSet).core.ι ≫
+      (functorsOfProperty W X Y).ι =
+      (inclusion (fun X ↦ P (toQCat.obj X)) (W.inverseImage toQCat)).map
+        (objMk P W X hx) (objMk P W Y hy) ≫ ((ihom X.obj).obj Y.obj).core.ι := by
+  have h₁ {A : SSet.{u}} {S T : A.Subcomplex} (h : S = T)
+      (h' : (S : SSet) = (T : SSet)) : eqToHom h' ≫ T.ι = S.ι := by
+    subst h
+    exact Category.id_comp _
+  have h₂ := fullEnhancedSubcategory.coreIso_inv_ι_ι (X := (ihom X.obj).obj Y.obj)
+    fun x ↦ W ((homEquiv' X Y).symm x)
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₂).trans ?_)
+  refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (h₁ ?_ (sHom_objMk_eq P W hx hy)))
+  refine congrArg (fullEnhancedSubcategory _) (funext fun x ↦ ?_)
+  exact congrArg (fun f ↦ W f) (toQCat_map_symm_homEquiv' _ _ x)
+
 end SSet.CatInftyΔ
