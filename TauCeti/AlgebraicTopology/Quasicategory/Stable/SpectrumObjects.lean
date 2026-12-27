@@ -124,10 +124,24 @@ lemma isLoopSq_const {o : C _⦋0⦌} (ho : C.IsZeroVertex o) :
   rw [← comp_const (snd Δ[1] Δ[1])]
   exact square.isPullbackSquare_snd_comp _
 
+omit [Quasicategory C] in
+/-- A square in a full subcategory is a loop square if it is one in the ambient quasicategory. -/
+lemma IsLoopSq.of_comp_fullEnhancedSubcategory_ι {P : C _⦋0⦌ → Prop}
+    {σ : Δ[1] ⊗ Δ[1] ⟶ (C.fullEnhancedSubcategory P : SSet)}
+    (h : IsLoopSq (σ ≫ (C.fullEnhancedSubcategory P).ι)) : IsLoopSq σ := by
+  refine ⟨⟨fullEnhancedSubcategory.isZeroVertex_of_app P _ ?_, ?_⟩,
+    fullEnhancedSubcategory.isZeroVertex_of_app P _ ?_⟩
+  · have := h.isZeroVertex
+    rwa [square.vertex_comp] at this
+  · exact (isPullbackSquare_iff _).2 (slice.isLimit_of_map_fullEnhancedSubcategory_ι P _ _
+      ((isPullbackSquare_comp_iff_isLimit _ _).1 h.isPullbackSquare))
+  · have := h.isZeroVertex'
+    rwa [square.vertex_comp] at this
+
 end Limit
 
 /-- Restriction along `g` sends the vertex given by a map `f` to the vertex given by `g ≫ f`. -/
-private lemma ihomObj₀Equiv_pre_app_app (g : K ⟶ S) (F : ((ihom S).obj C) _⦋0⦌) :
+lemma ihomObj₀Equiv_pre_app_app (g : K ⟶ S) (F : ((ihom S).obj C) _⦋0⦌) :
     ihomObj₀Equiv K C (((pre g).app C).app _ F) = g ≫ ihomObj₀Equiv S C F := by
   rw [← Equiv.eq_symm_apply, ← pre_app_app_ihomObj₀Equiv_symm, Equiv.symm_apply_apply]
 
@@ -198,6 +212,33 @@ theorem exists_isLimit [Quasicategory C] (h₀ : C.HasZeroVertex)
     (slice.isLimit_of_forall_evalAt c hc) fun n ↦
       .of_forall_isLimit h₀ c hc _ fun k ↦ (mem_iff _).1 (q.app _ k).property n
   exact ⟨d, hd⟩
+
+variable (C) in
+/-- The functor `Sp(C) ⟶ Sp(C)` which forgets the first loop square of a spectrum object and
+transposes the others. -/
+noncomputable def shift : (spectrumObjects C : SSet) ⟶ (spectrumObjects C : SSet) :=
+  lift ((spectrumObjects C).ι ≫ (pre staircase.shift).app C) fun z n ↦ by
+    have h := ((mem_iff _).1 z.property (n + 1)).flip
+    rw [← Category.assoc, ← staircase.square_shift, Category.assoc,
+      ← ihomObj₀Equiv_pre_app_app] at h
+    exact h
+
+@[reassoc (attr := simp)]
+lemma shift_ι : shift C ≫ (spectrumObjects C).ι =
+    (spectrumObjects C).ι ≫ (pre staircase.shift).app C :=
+  lift_ι _ _
+
+/-- A square of spectrum objects is a loop square if it is one in the diagrams. -/
+lemma isLoopSq_of_comp_ι {σ : Δ[1] ⊗ Δ[1] ⟶ (spectrumObjects C : SSet)}
+    (h : IsLoopSq (σ ≫ (spectrumObjects C).ι)) : IsLoopSq σ :=
+  .of_comp_fullEnhancedSubcategory_ι h
+
+/-- Families of spectrum objects are equal when their families of loop squares are. -/
+lemma hom_ext {f g : Z ⟶ (spectrumObjects C : SSet)}
+    (h : ∀ n, f ≫ (spectrumObjects C).ι ≫ (pre (staircase.square n)).app C =
+      g ≫ (spectrumObjects C).ι ≫ (pre (staircase.square n)).app C) : f = g := by
+  rw [← cancel_mono (spectrumObjects C).ι]
+  exact staircase.ihom_hom_ext fun n ↦ by simpa using h n
 
 end spectrumObjects
 
