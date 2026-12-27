@@ -130,6 +130,19 @@ lemma hom_ext {f g : A ⟶ markedDiagrams W Q}
     (h : f ≫ (markedDiagrams W Q).ι = g ≫ (markedDiagrams W Q).ι) : f = g :=
   (cancel_mono _).mp h
 
+/-- Restriction along an isomorphism which preserves and reflects the markings is an
+isomorphism. -/
+lemma isIso_pre (b : S' ⟶ S) [IsIso b] (hb : ∀ w ∈ W', b.app _ w ∈ W)
+    (hb' : ∀ w, b.app _ w ∈ W → w ∈ W') : IsIso (pre Q b hb) := by
+  have h (w : S _⦋1⦌) (hw : w ∈ W) : (inv b).app _ w ∈ W' := by
+    refine hb' _ ?_
+    rwa [← NatTrans.comp_app_apply, IsIso.inv_hom_id]
+  refine ⟨pre Q (inv b) h, hom_ext ?_, hom_ext ?_⟩
+  · rw [Category.assoc, pre_ι, pre_ι_assoc, ← NatTrans.comp_app, ← MonoidalClosed.pre_map,
+      IsIso.inv_hom_id, MonoidalClosed.pre_id, NatTrans.id_app, Category.comp_id, Category.id_comp]
+  · rw [Category.assoc, pre_ι, pre_ι_assoc, ← NatTrans.comp_app, ← MonoidalClosed.pre_map,
+      IsIso.hom_inv_id, MonoidalClosed.pre_id, NatTrans.id_app, Category.comp_id, Category.id_comp]
+
 section Core
 
 variable (Q) [Q.Quasicategory] (d : K ⟶ S)

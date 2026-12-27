@@ -95,6 +95,13 @@ def HasExtensions : Prop :=
       (markedDiagrams.pre (W := F.W x) (W' := {w | (F.ι.app (op x)).app _ w ∈ F.W x}) Q
         (F.ι.app (op x)) (fun _ h ↦ h))
 
+/-- If the diagrams lift over all the parameters, there is nothing to extend. -/
+lemma hasExtensions_of_isIso [IsIso F.ι] : F.HasExtensions := by
+  intro x Q _
+  have := markedDiagrams.isIso_pre (Q := Q) (W := F.W x)
+    (W' := {w | (F.ι.app (op x)).app _ w ∈ F.W x}) (F.ι.app (op x)) (fun _ h ↦ h) (fun _ h ↦ h)
+  exact MorphismProperty.rlp_of_isIso _ _
+
 variable (Q : SSet.{u}) {Q' : SSet.{u}}
 
 /-- Marked diagrams on all the parameters. -/
