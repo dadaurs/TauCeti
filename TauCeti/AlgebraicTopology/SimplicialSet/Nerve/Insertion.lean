@@ -64,9 +64,28 @@ theorem SSet.isPushout_of_exists_comp {W X Y Z : SSet.{u}} {t : W ⟶ X} {l : W 
     · intro x y _ _ h
       exact hb h)⟩
 
+/-- The value of a constant map of simplicial sets at a vertex. -/
+lemma SSet.const_app_zero_apply {X Y : SSet.{u}} (y : Y _⦋0⦌) (x : X _⦋0⦌) :
+    (const y : X ⟶ Y).app _ x = y := by
+  simp
+
 namespace CategoryTheory.nerve
 
 variable {P : Type u} [PartialOrder P]
+
+/-- The vertex of the nerve of a preorder given by an element. -/
+abbrev vert {A : Type u} [Preorder A] (x : A) : (nerve A) _⦋0⦌ := nerveEquiv.symm x
+
+/-- The edge of the nerve of a preorder given by an inequality. -/
+abbrev leEdge {A : Type u} [Preorder A] {x y : A} (h : x ≤ y) : (nerve A).Edge (vert x) (vert y) :=
+  nerve.edgeMk (homOfLE h)
+
+/-- Edges of the nerve of a preorder are determined by their endpoints. -/
+lemma edge_eq_of_eq {A : Type u} [Preorder A] {x y x' y' : (nerve A) _⦋0⦌}
+    (e : (nerve A).Edge x y) (e' : (nerve A).Edge x' y') (hx : x = x') (hy : y = y') :
+    e.edge = e'.edge := by
+  subst hx hy
+  exact congrArg SSet.Edge.edge (nerve.homEquiv.injective (Subsingleton.elim _ _))
 
 /-- The inclusion of the nerves of two subsets of a partially ordered set. -/
 def setMap {A B : Set P} (h : A ⊆ B) : nerve A ⟶ nerve B :=
@@ -150,6 +169,25 @@ noncomputable def starMap :
     join (join (nerve (below S y)) Δ[0]) (nerve (above S y)) ⟶ nerve (insert y S : Set P) :=
   joinDesc (lowerStarMap S y) (setMap (above_subset_insert S y))
     (star_le S y)
+
+/-- The value of the star at an element below the new vertex. -/
+lemma starMap_app_inl_inl {n : SimplexCategoryᵒᵖ} (k : (nerve (below S y)).obj n) :
+    (starMap S y).app n ((join.inl _ _).app n ((join.inl _ _).app n k)) =
+      (setMap (below_subset_insert S y)).app n k := by
+  rw [starMap, joinDesc_app_inl_app, lowerStarMap, joinDesc_app_inl_app]
+
+/-- The value of the star at the new vertex. -/
+lemma starMap_app_inl_inr (k : (Δ[0] : SSet.{u}) _⦋0⦌) :
+    (starMap S y).app _ ((join.inl _ _).app _ ((join.inr _ _).app _ k)) =
+      vert ⟨y, Set.mem_insert y S⟩ := by
+  rw [starMap, joinDesc_app_inl_app, lowerStarMap, joinDesc_app_inr_app]
+  exact SSet.const_app_zero_apply _ _
+
+/-- The value of the star at an element above the new vertex. -/
+lemma starMap_app_inr {n : SimplexCategoryᵒᵖ} (k : (nerve (above S y)).obj n) :
+    (starMap S y).app n ((join.inr _ _).app n k) =
+      (setMap (above_subset_insert S y)).app n k := by
+  rw [starMap, joinDesc_app_inr_app]
 
 open Classical in
 /-- The cut of `S` separating the elements below `y` from the others. -/
