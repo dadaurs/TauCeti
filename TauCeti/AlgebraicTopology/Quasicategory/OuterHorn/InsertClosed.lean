@@ -28,9 +28,9 @@ open CategoryTheory Simplicial Opposite
 namespace SSet.Quasicategory
 
 /-- Let `A` be a subcomplex of `Δ[n]` which contains all vertices and, with every face, the face
-spanned by it and the vertex `0`, and let `f` be a map from `A` to a quasicategory. Suppose that `f` sends
-the edge from `0` to `k` to an equivalence whenever `k` is the first vertex of a face which does not
-belong to `A`. Then `f` extends to `Δ[n]`. -/
+spanned by it and the vertex `0`, and let `f` be a map from `A` to a quasicategory. Suppose that
+`f` sends the edge from `0` to `k` to an equivalence whenever `k` is the first vertex of a face
+which does not belong to `A`. Then `f` extends to `Δ[n]`. -/
 theorem exists_ext_of_insert_zero {C : SSet.{u}} [Quasicategory C] {n : ℕ}
     {A : (Δ[n] : SSet.{u}).Subcomplex} (f : (A : SSet.{u}) ⟶ C)
     (h : ∀ I, I.Nonempty → stdSimplex.face I ≤ A → stdSimplex.face (insert 0 I) ≤ A)

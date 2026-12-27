@@ -202,7 +202,7 @@ theorem exists_isColimit [Small.{w} (Σ n : ℕ, K _⦋n⦌)] (p : K ⟶ smallSp
       le_antisymm ((stdSimplex.monotone_apply _ (Fin.le_last j)).trans h) (Fin.zero_le _)⟩
   have : RightFibration (Subcomplex.range (join.inl K Δ[0])).ι := by
     rw [hU]
-    exact .of_isPullback (Subcomplex.isPullback_fromPreimage _ _).flip
+    exact .of_isPullback (Subcomplex.isPullback_preimage _ _).flip
   exact LeftFibration.isWeakHomotopyEquivalence_fiber_map_of_sieve _ hi r hir _ le_rfl s hs
 
 /-- The quasicategory of spaces has small colimits. -/

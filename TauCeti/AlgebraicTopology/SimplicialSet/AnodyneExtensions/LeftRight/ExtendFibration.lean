@@ -89,7 +89,7 @@ lemma relativeCore_inf_eq {D E : X.Subcomplex} (h : E ≤ D) : relativeCore D E 
   le_antisymm (relativeCore_inf_le D E) (le_inf (le_relativeCore D E) h)
 
 /-- The restriction of a map to the preimage of a subcomplex is a pullback. -/
-lemma isPullback_fromPreimage {Y : SSet.{u}} (K : X.Subcomplex) (p : Y ⟶ X) :
+lemma isPullback_preimage {Y : SSet.{u}} (K : X.Subcomplex) (p : Y ⟶ X) :
     IsPullback (K.preimage p).ι (K.fromPreimage p) p K.ι :=
   (NatTrans.isPullback_of_preimage_range _ _ _ _ (K.fromPreimage_ι p) (by ext; simp)).flip
 
@@ -165,7 +165,7 @@ theorem exists_retraction_relativeCore [LeftFibration p] (h : E ≤ K.preimage p
   set G := Subcomplex.relativeCore D E
   let j : (E : SSet.{u}) ⟶ D := Subcomplex.homOfLE h
   let q : (D : SSet.{u}) ⟶ K := K.fromPreimage p
-  have : LeftFibration q := .of_isPullback (Subcomplex.isPullback_fromPreimage K p)
+  have : LeftFibration q := .of_isPullback (Subcomplex.isPullback_preimage K p)
   have : LeftFibration (j ≫ q) := ‹_›
   -- The deformation of `D` onto `E`.
   have sq : CommSq (𝟙 _) j (j ≫ q) q := ⟨by simp⟩

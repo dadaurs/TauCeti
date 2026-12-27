@@ -81,7 +81,7 @@ instance (E : SmallLeftFibration.{w} K) : HasSmallFibers.{w} E.proj := E.hasSmal
 /-- The preimage of a subcomplex of `L ⊗ N` in `K ⊗ N` is the pullback of its projection to `L`. -/
 lemma isPullback_preimage {N : SSet.{u}} {K L : SSet.{u}} (E : (L ⊗ N).Subcomplex) (f : K ⟶ L) :
     IsPullback (E.fromPreimage (f ▷ N)) ((E.preimage (f ▷ N)).ι ≫ fst _ _) (E.ι ≫ fst _ _) f := by
-  exact (Subcomplex.isPullback_fromPreimage E (f ▷ N)).flip.paste_vert
+  exact (Subcomplex.isPullback_preimage E (f ▷ N)).flip.paste_vert
     (TauCeti.isPullback_fst_whiskerRight f N).flip
 
 /-- The pullback of a small left fibration. -/

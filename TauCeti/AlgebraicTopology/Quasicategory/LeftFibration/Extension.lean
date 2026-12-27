@@ -133,13 +133,13 @@ theorem isWeakHomotopyEquivalence_toPullback_of_subcomplex {K : L.Subcomplex} (q
     (ht : rightAnodyneExtensions (const t : Δ[0] ⟶ (K.preimage ρ : SSet.{u}))) :
     IsWeakHomotopyEquivalence (fiber.toPullback (q ≫ K.ι) ρ t.val) := by
   let r : pullback (q ≫ K.ι) ρ ⟶ K.preimage ρ :=
-    (Subcomplex.isPullback_fromPreimage K ρ).lift (pullback.snd _ _) (pullback.fst _ _ ≫ q)
+    (Subcomplex.isPullback_preimage K ρ).lift (pullback.snd _ _) (pullback.fst _ _ ≫ q)
       (by simp [pullback.condition])
   have hr₁ : r ≫ (K.preimage ρ).ι = pullback.snd _ _ := IsPullback.lift_fst _ _ _ _
   have hr₂ : r ≫ K.fromPreimage ρ = pullback.fst _ _ ≫ q := IsPullback.lift_snd _ _ _ _
   have sq : IsPullback r (pullback.fst _ _) (K.fromPreimage ρ) q :=
     .of_right (by rw [hr₁]; exact (IsPullback.of_hasPullback (q ≫ K.ι) ρ).flip) hr₂
-      (Subcomplex.isPullback_fromPreimage K ρ)
+      (Subcomplex.isPullback_preimage K ρ)
   have : LeftFibration r := .of_isPullback sq.flip
   have hc : (const t : Δ[0] ⟶ (K.preimage ρ : SSet.{u})) ≫ (K.preimage ρ).ι = const t.val :=
     const_comp _ _

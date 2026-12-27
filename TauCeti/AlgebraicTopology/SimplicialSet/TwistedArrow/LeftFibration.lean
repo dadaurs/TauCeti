@@ -140,7 +140,8 @@ private lemma innerAnodyneExtensions_domain_horn_ι (hi : i < Fin.last m) :
         obtain ⟨j, hj⟩ := h _ h'
         exact twistRight_ne_twistLeft _ _ hj
       · exact le_trans ((face_le_domain_horn_iff (Finset.insert_nonempty _ _)).2
-          (.inr (.inr fun k hk ↦ (Finset.mem_insert.1 hk).elim (fun hk ↦ ⟨i, hk⟩) (h k)))) le_sup_left
+          (.inr (.inr fun k hk ↦ (Finset.mem_insert.1 hk).elim (fun hk ↦ ⟨i, hk⟩) (h k))))
+          le_sup_left
   have hsq : Subcomplex.BicartSq (domain Λ[m, i] True ⊓ B) (domain Λ[m, i] True) B
       (domain Λ[m, i] True ⊔ B) :=
     ⟨rfl, rfl⟩

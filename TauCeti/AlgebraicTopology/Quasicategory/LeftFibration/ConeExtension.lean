@@ -81,7 +81,7 @@ theorem isWeakHomotopyEquivalence_homOfLE_fiber {Z : L.Subcomplex} (hZ : Z ≤ B
   revert h
   rw [← hv]
   intro h
-  let e := (Subcomplex.isPullback_fromPreimage Z (q ≫ B.ι)).isoPullback
+  let e := (Subcomplex.isPullback_preimage Z (q ≫ B.ι)).isoPullback
   have he : Subcomplex.homOfLE h = fiber.toPullback (q ≫ B.ι) Z.ι z ≫ e.inv := by
     rw [← cancel_mono (Z.preimage (q ≫ B.ι)).ι, Category.assoc,
       IsPullback.isoPullback_inv_fst, fiber.toPullback_fst]
@@ -305,7 +305,7 @@ theorem isWeakHomotopyEquivalence_fiber_map_of_cone
   · -- The other vertices lie in the preimage of an initial face.
     have : RightFibration ((stdSimplex.initialFace k).preimage
         (join.leftCollapse K (n + 1))).ι :=
-      .of_isPullback (Subcomplex.isPullback_fromPreimage _ _).flip
+      .of_isPullback (Subcomplex.isPullback_preimage _ _).flip
     refine isWeakHomotopyEquivalence_fiber_map_of_sieve q hi p hip
       ((stdSimplex.initialFace k).preimage (join.leftCollapse K (n + 1)))
       (preimage_mono ?_ _) s ?_
