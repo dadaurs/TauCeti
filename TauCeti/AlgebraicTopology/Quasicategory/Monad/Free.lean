@@ -82,7 +82,24 @@ lemma nerve_map_mul {Δ Δ' : SimplexCategoryᵒᵖ} (α : Δ ⟶ Δ') (x y : (n
       (nerve MonadShape.{u}).map α x * (nerve MonadShape.{u}).map α y := rfl
 
 /-- The vertex of the nerve given by the ordinal with `c` elements. -/
+@[expose]
 def vertex (c : ℕ) : (nerve MonadShape.{u}) _⦋0⦌ := nerveEquiv.symm ⟨c⟩
+
+private lemma map_id_fn {J : Type*} [Category* J] (F : J ⥤ MonadShape.{u}) (j : J) (x : ℕ) :
+    (F.map (𝟙 j)).fn x = x := by
+  rw [CategoryTheory.Functor.map_id, id_fn]
+
+lemma vertex_zero : vertex.{u} 0 = 1 :=
+  functor_ext (fun _ ↦ rfl) fun i j f x ↦ by
+    obtain rfl := Subsingleton.elim (α := Fin 1) i j
+    obtain rfl := Subsingleton.elim f (𝟙 _)
+    exact (map_id_fn _ i x).trans (map_id_fn _ i x).symm
+
+lemma vertex_add (c d : ℕ) : vertex.{u} (c + d) = vertex c * vertex d :=
+  functor_ext (fun _ ↦ rfl) fun i j f x ↦ by
+    obtain rfl := Subsingleton.elim (α := Fin 1) i j
+    obtain rfl := Subsingleton.elim f (𝟙 _)
+    exact (map_id_fn _ i x).trans (map_id_fn _ i x).symm
 
 end MonadShape
 
@@ -95,6 +112,7 @@ lemma nerve_map_smul {Δ Δ' : SimplexCategoryᵒᵖ} (α : Δ ⟶ Δ') (x : (ne
       (nerve MonadShape.{u}).map α x • (nerve AlgebraShape.{u}).map α y := rfl
 
 /-- The vertex of the nerve given by the ordinal with `c` elements and a top element. -/
+@[expose]
 def vertex (c : ℕ) : (nerve AlgebraShape.{u}) _⦋0⦌ := nerveEquiv.symm ⟨c⟩
 
 end AlgebraShape
@@ -114,6 +132,7 @@ namespace CoherentMonad
 variable {X Z Z' : SSet.{u}}
 
 /-- The action of a coherent monad on simplices. -/
+@[expose]
 def smul (T : CoherentMonad X) {Δ : SimplexCategoryᵒᵖ} (a : (nerve MonadShape.{u}).obj Δ)
     (x : X.obj Δ) : X.obj Δ := T.act.app Δ (a, x)
 
@@ -142,6 +161,7 @@ def terminal : CoherentMonad (𝟙_ SSet.{u}) where
 
 /-- A map from the nerve of `SSet.AlgebraShape` is equivariant if it commutes with the actions of
 the nerve of `SSet.MonadShape`. -/
+@[expose]
 def IsEquivariant (φ : nerve AlgebraShape.{u} ⟶ X) : Prop :=
   ∀ ⦃Δ : SimplexCategoryᵒᵖ⦄ (a : (nerve MonadShape.{u}).obj Δ)
     (w : (nerve AlgebraShape.{u}).obj Δ), φ.app Δ (a • w) = T.smul a (φ.app Δ w)
