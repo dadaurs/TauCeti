@@ -146,4 +146,24 @@ theorem isGE_transport_of_mono {S : ShortComplex (ModuleCat.{u} A)} (hs : S.Shor
   · exact (HomologySequence.mono_homologyMap_mor₁_iff _ h i (i + 1)).mp (by rw [he]; exact hm)
   · exact (isZero_of_isGE ((transport F).obj S.X₁) 0 (i + 1) (by lia)).eq_of_tgt _ _
 
+include hzero hanti hgr in
+/-- The identification with the image ideal induces the original inclusion
+after projection to the ring on H⁰. -/
+theorem transportIdealIso_inclusion (hu : ((transport F).obj (.of A A)).IsGE 0) (n : ℕ) :
+    have := isLE_transport F (.of A (M n))
+    homAddEquivOfIsLE (Y := (transport F).obj (.of A (M n))) (q := 0)
+      (ModuleCat.of B B)
+      ((transportIdealIso F M hzero hanti hgr e hu n).hom ≫
+        (singleFunctor _ 0).map (ModuleCat.ofHom (transportIdeal F e (M n)).subtype)) =
+      (transportH0 F).map (ModuleCat.ofHom (M n).subtype) ≫ e.hom := by
+  have := isGE_transport_step F M hzero hanti hgr hu n
+  have := isLE_transport F (.of A (M n))
+  dsimp only
+  rw [homAddEquivOfIsLE_comp, homAddEquivOfIsLE_apply]
+  unfold transportIdealIso
+  simp only [Iso.trans_hom, Functor.mapIso_hom,
+    homologyFunctor_map_isoSingleFunctorHomology_hom_comp]
+  ext x
+  rfl
+
 end TauCeti.Prismatic.Nygaard

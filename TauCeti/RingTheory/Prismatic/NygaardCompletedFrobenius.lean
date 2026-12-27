@@ -110,4 +110,51 @@ def canonicalFrobeniusTransport (d : A)
   comm := homology_square (completedRelativeFrobenius_comm hf hI hB hψ)
   mul := homology_square (completedRelativeFrobenius_mul hf hI hB hψ d)
 
+section Ideals
+
+variable [IsIso ((homologyFunctor (ModuleCat B) 0).map
+    (completedRelativeFrobenius hf hI hB hψ))]
+  {d : A} (hd : IsRegular d) (hb : IsRegular (f d))
+  (C : ℕ → Submodule A (twist φ (A ⧸ span {d})))
+  (hC : ∀ i, (gradeToTwist φ hd i).hom.range = C i)
+  (hc : ∀ i, ((transport (derivedCompletedBaseChange I hI f)).obj (.of A (C i))).IsGE 0)
+  (hq : ∀ i, ((transport (derivedCompletedBaseChange I hI f)).obj
+    (.of A (twist φ (A ⧸ span {d}) ⧸ C i))).IsGE 0)
+
+local notation "E" => completedFilIso hd C hC f I hI
+  (canonicalFrobeniusTransport hf hI hB hψ d) hb hc hq hB
+
+/-- The derived step comparison is compatible with inclusion into the ring. -/
+theorem completedFilIso_subtype (n : ℕ) :
+    (E n).hom ≫ (S).map (ModuleCat.ofHom (fil ψ (span {f d}) n).subtype) =
+      (transport T).map (ModuleCat.ofHom (fil φ (span {d}) n).subtype) ≫
+        (derivedCompletedBaseChangeUnitIso I hI f hB).hom := by
+  have := isLE_transport T (.of A (fil φ (span {d}) n))
+  apply (homAddEquivOfIsLE (Y := (transport T).obj (.of A (fil φ (span {d}) n)))
+    (q := 0) (ModuleCat.of B B)).injective
+  refine (completedFilIso_inclusion hd C hC f I hI
+    (canonicalFrobeniusTransport hf hI hB hψ d) hb hc hq hB n).trans ?_
+  rw [homAddEquivOfIsLE_apply, Functor.map_comp, Category.assoc]
+  rfl
+
+/-- The step isomorphisms commute with every inclusion in the filtration. -/
+theorem completedFilIso_naturality {m n : ℕ} (h : m ≤ n) :
+    (transport T).map (ModuleCat.ofHom (Submodule.inclusion
+      (show fil φ (span {d}) n ≤ fil φ (span {d}) m from fil_antitone h))) ≫ (E m).hom =
+      (E n).hom ≫ (S).map (ModuleCat.ofHom (Submodule.inclusion
+        (show fil ψ (span {f d}) n ≤ fil ψ (span {f d}) m from fil_antitone h))) := by
+  have := isLE_transport T (.of A (fil φ (span {d}) n))
+  let j := ModuleCat.ofHom (fil ψ (span {f d}) m).subtype
+  have : Mono j := (ModuleCat.mono_iff_injective _).mpr (Submodule.subtype_injective _)
+  apply (homAddEquivOfIsLE _).injective
+  apply (cancel_mono j).mp
+  rw [← homAddEquivOfIsLE_comp, ← homAddEquivOfIsLE_comp]
+  congr 1
+  dsimp only [j]
+  rw [Category.assoc, completedFilIso_subtype, Category.assoc, ← Functor.map_comp,
+    ← Category.assoc, ← Functor.map_comp]
+  exact (completedFilIso_subtype hf hI hB hψ hd hb C hC hc hq n).symm
+
+end Ideals
+
 end TauCeti.Prismatic.Nygaard

@@ -155,6 +155,28 @@ def completedFilIso (hB : IsDerivedComplete I B) (n : ℕ) :
     (isGE_transport_gr hd C hC hc) a.unit hu n ≪≫
       (singleFunctor _ 0).mapIso (LinearEquiv.ofEq _ _ he).toModuleIso
 
+/-- The comparison on the step has exactly the transported inclusion on H⁰. -/
+theorem completedFilIso_inclusion (hB : IsDerivedComplete I B) (n : ℕ) :
+    have := isLE_transport T (.of A (fil φ (span {d}) n))
+    homAddEquivOfIsLE (Y := (transport T).obj (.of A (fil φ (span {d}) n))) (q := 0)
+      (ModuleCat.of B B)
+      ((completedFilIso hd C hC f I hI a hb hc hq hB n).hom ≫
+        (singleFunctor _ 0).map (ModuleCat.ofHom (fil ψ (span {b}) n).subtype)) =
+      (transportH0 T).map (ModuleCat.ofHom (fil φ (span {d}) n).subtype) ≫ a.unit.hom := by
+  have hu : ((transport T).obj (.of A A)).IsGE 0 :=
+    t.isGE_of_iso (derivedCompletedBaseChangeUnitIso I hI f hB).symm 0
+  have he : transportIdeal T a.unit (fil φ (span {d}) n) = fil ψ (span {b}) n :=
+    congrFun (transportIdeal_eq_fil hd C hC a hb hc hq) n
+  have eq : (LinearEquiv.ofEq _ _ he).toModuleIso.hom ≫
+      ModuleCat.ofHom (fil ψ (span {b}) n).subtype =
+      ModuleCat.ofHom (transportIdeal T a.unit (fil φ (span {d}) n)).subtype := by
+    ext
+    rfl
+  dsimp only [completedFilIso, Iso.trans_hom, Functor.mapIso_hom]
+  rw [Category.assoc, ← Functor.map_comp, eq]
+  exact transportIdealIso_inclusion T (fil φ (span {d})) fil_zero fil_antitone
+    (isGE_transport_gr hd C hC hc) a.unit hu n
+
 /-- The derived completed tensor of a grade is discrete and identifies
 with the target grade by the quotient comparison. -/
 def completedGrIso (n : ℕ) :
