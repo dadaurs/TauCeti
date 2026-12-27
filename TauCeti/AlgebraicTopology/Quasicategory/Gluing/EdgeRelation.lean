@@ -181,6 +181,16 @@ variable {P : Type u} [Preorder P] {θ : ULift.{u} S → P} (hθ : Monotone θ) 
       fun _ _ h ↦ (Shape.principal S).monotone h).functor ≫ F = nerveMap hθ.functor ≫ D)
 include hf
 
+omit [Quasicategory C] in
+/-- The relation between principal upper sets, in terms of the image of an inequality under a
+monotone map from the points. -/
+lemma edgeRel_principal_iff_map {x y : S} (h : x ≤ y) :
+    edgeRel F E (Shape.principal S x) (Shape.principal S y) ↔
+      D.app _ (leEdge (hθ (show (⟨x⟩ : ULift.{u} S) ≤ ⟨y⟩ from h))).edge ∈ E := by
+  refine (edgeRel_principal_iff hf h).trans (iff_of_eq (congrArg (fun e ↦ D.app _ e ∈ E) ?_))
+  exact edge_eq_of_eq ((leEdge (show (⟨x⟩ : ULift.{u} S) ≤ ⟨y⟩ from h)).map
+    (nerveMap hθ.functor)) _ rfl rfl
+
 /-- The comparison map of the image of a square under a monotone map from the points. -/
 lemma IsExact.hasComparisonIn_square_map_iff (hF : IsExact F) (hE : IsBaseChangeStable E)
     {t x y w : S} (hx : t ≤ x) (hy : t ≤ y) (hxw : x ≤ w) (hyw : y ≤ w)
