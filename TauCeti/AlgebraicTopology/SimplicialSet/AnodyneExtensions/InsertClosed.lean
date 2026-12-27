@@ -5,8 +5,8 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.Basic
+public import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Basic
 public import TauCeti.AlgebraicTopology.SimplicialSet.Join.LeftCollapse
 
 /-!
@@ -16,7 +16,8 @@ Let `v` be a vertex of `Δ[n]` and let `A ≤ C` be subcomplexes of `Δ[n]` such
 `A`, the face spanned by it and `v` belongs to `A`, and likewise for `C`. Suppose that `A` contains
 the faces of `C` whose vertices are all at most `v`, and those whose vertices are all at least `v`.
 Then the inclusion of `A` in `C` is inner anodyne
-(`SSet.innerAnodyneExtensions_homOfLE_of_insert`).
+(`SSet.innerAnodyneExtensions_homOfLE_of_insert`). Without the last condition it is left anodyne
+(`SSet.leftAnodyneExtensions_homOfLE_of_insert`).
 
 Indeed the faces of `C` which do not belong to `A` come in pairs `(τ, τ ∪ {v})` with `v ∉ τ`, and
 `v` is an inner vertex of `τ ∪ {v}`. One attaches the faces `τ ∪ {v}` in the order of their
@@ -141,24 +142,26 @@ lemma exists_isPushout_insert (v : Fin (n + 1)) {A : (Δ[n] : SSet.{u}).Subcompl
   exact ⟨d, g, i, e₁ ≫ Subcomplex.homOfLE inf_le_left, e₂ ≫ Subcomplex.homOfLE le_sup_right,
     hg, hg', hi, sq.paste_horiz hsq.isPushout.flip.flip, rfl⟩
 
-/-- **Subcomplexes closed under joining an inner vertex.** Let `A ≤ C` be subcomplexes of `Δ[n]`
-such that, with every face, `A` and `C` contain the face spanned by it and the vertex `v`. Suppose
-that every face of `C` all of whose vertices are at most `v`, or all of whose vertices are at least
-`v`, belongs to `A`. Then the inclusion of `A` in `C` is inner anodyne. -/
-theorem innerAnodyneExtensions_homOfLE_of_insert (v : Fin (n + 1))
+/-- The common form of the two criteria below, for a class of maps `Q` which contains the horns
+that occur. The horn `Λ[d, 0]` does not occur if `A` contains the faces of `C` whose vertices are
+all at least `v`. -/
+private lemma homOfLE_mem_of_insert (Q : MorphismProperty SSet.{u}) [Q.IsMultiplicative]
+    [Q.IsStableUnderCobaseChange] (v : Fin (n + 1))
+    (hQ : ∀ (d : ℕ) (i : Fin (d + 1)), 0 < i → i < Fin.last d → Q Λ[d, i].ι)
     {A C : (Δ[n] : SSet.{u}).Subcomplex} (hAC : A ≤ C)
     (h₁ : ∀ I, (∀ i ∈ I, i ≤ v) → stdSimplex.face I ≤ C → stdSimplex.face I ≤ A)
-    (h₂ : ∀ I, (∀ i ∈ I, v ≤ i) → stdSimplex.face I ≤ C → stdSimplex.face I ≤ A)
+    (h₂ : (∀ (d : ℕ), 0 < Fin.last d → Q Λ[d, 0].ι) ∨
+      ∀ I, (∀ i ∈ I, v ≤ i) → stdSimplex.face I ≤ C → stdSimplex.face I ≤ A)
     (h : ∀ I, I.Nonempty → stdSimplex.face I ≤ A → stdSimplex.face (insert v I) ≤ A)
     (hC : ∀ I, I.Nonempty → stdSimplex.face I ≤ C → stdSimplex.face (insert v I) ≤ C) :
-    innerAnodyneExtensions (Subcomplex.homOfLE hAC) := by
+    Q (Subcomplex.homOfLE hAC) := by
   classical
   induction hk : (Finset.univ.filter fun I ↦ ¬ stdSimplex.face I ≤ A).card using
     Nat.strong_induction_on generalizing A with
   | _ k ih =>
   by_cases hA : A = C
   · subst hA
-    exact .of_isIso (𝟙 _)
+    exact Q.id_mem _
   -- A face `τ` of minimal dimension which does not belong to `A`.
   obtain ⟨τ, hτ, hmin⟩ := (Finset.univ.filter fun I ↦ stdSimplex.face I ≤ C ∧
     ¬ stdSimplex.face I ≤ A).exists_min_image Finset.card (by
@@ -193,15 +196,8 @@ theorem innerAnodyneExtensions_homOfLE_of_insert (v : Fin (n + 1))
     simpa [Finset.insert_erase hv] using hτ'' (Finset.erase_ssubset hv))
   have hτ₀ : τ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h ↦ hτ (by simp [h])
   let B : (Δ[n] : SSet.{u}).Subcomplex := stdSimplex.face (insert v τ)
-  have hAB : innerAnodyneExtensions (Subcomplex.homOfLE (le_sup_left : A ≤ A ⊔ B)) := by
+  have hAB : Q (Subcomplex.homOfLE (le_sup_left : A ≤ A ⊔ B)) := by
     obtain ⟨d, g, i, a, b, hg, hg', hi, sq, -⟩ := exists_isPushout_insert v hτ hv fun I hI ↦ hτ'' hI
-    have hi₀ : 0 < i := by
-      by_contra h'
-      obtain rfl : i = 0 := le_antisymm (not_lt.1 h') (Fin.zero_le _)
-      refine hτ (h₂ τ (fun j hj ↦ ?_) hτC)
-      obtain ⟨j, rfl⟩ := (hg' j).1 (Finset.mem_insert_of_mem hj)
-      rw [← hi]
-      exact hg.monotone (Fin.zero_le _)
     have hi₁ : i < Fin.last d := by
       by_contra h'
       obtain rfl : i = Fin.last d := le_antisymm (Fin.le_last _) (not_lt.1 h')
@@ -209,11 +205,18 @@ theorem innerAnodyneExtensions_homOfLE_of_insert (v : Fin (n + 1))
       obtain ⟨j, rfl⟩ := (hg' j).1 (Finset.mem_insert_of_mem hj)
       rw [← hi]
       exact hg.monotone (Fin.le_last _)
-    exact innerAnodyneExtensions.of_isPushout sq (.horn_ι hi₀ hi₁)
+    refine Q.of_isPushout sq ?_
+    by_cases hi₀ : 0 < i
+    · exact hQ d i hi₀ hi₁
+    obtain rfl : i = 0 := le_antisymm (not_lt.1 hi₀) (Fin.zero_le _)
+    refine h₂.elim (fun h₂ ↦ h₂ d hi₁) fun h₂ ↦ (hτ (h₂ τ (fun j hj ↦ ?_) hτC)).elim
+    obtain ⟨j, rfl⟩ := (hg' j).1 (Finset.mem_insert_of_mem hj)
+    rw [← hi]
+    exact hg.monotone (Fin.zero_le _)
   have hBC : A ⊔ B ≤ C := sup_le hAC (hC τ hτ₀ hτC)
-  have hB : innerAnodyneExtensions (Subcomplex.homOfLE hBC) := by
+  have hB : Q (Subcomplex.homOfLE hBC) := by
     refine ih _ ?_ hBC (fun I hI hI' ↦ (h₁ I hI hI').trans le_sup_left)
-      (fun I hI hI' ↦ (h₂ I hI hI').trans le_sup_left) ?_ rfl
+      (h₂.imp_right fun h₂ I hI hI' ↦ (h₂ I hI hI').trans le_sup_left) ?_ rfl
     · rw [← hk]
       refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨fun I hI ↦ ?_, fun h' ↦ ?_⟩)
       · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hI ⊢
@@ -227,6 +230,31 @@ theorem innerAnodyneExtensions_homOfLE_of_insert (v : Fin (n + 1))
       · exact (h I hI₀ hI).trans le_sup_left
       · exact ((stdSimplex.face_le_face_iff _ _).2 (Finset.insert_subset
           (Finset.mem_insert_self _ _) ((stdSimplex.face_le_face_iff _ _).1 hI))).trans le_sup_right
-  exact innerAnodyneExtensions.comp_mem _ _ hAB hB
+  exact Q.comp_mem _ _ hAB hB
+
+/-- **Subcomplexes closed under joining an inner vertex.** Let `A ≤ C` be subcomplexes of `Δ[n]`
+such that, with every face, `A` and `C` contain the face spanned by it and the vertex `v`. Suppose
+that every face of `C` all of whose vertices are at most `v`, or all of whose vertices are at least
+`v`, belongs to `A`. Then the inclusion of `A` in `C` is inner anodyne. -/
+theorem innerAnodyneExtensions_homOfLE_of_insert (v : Fin (n + 1))
+    {A C : (Δ[n] : SSet.{u}).Subcomplex} (hAC : A ≤ C)
+    (h₁ : ∀ I, (∀ i ∈ I, i ≤ v) → stdSimplex.face I ≤ C → stdSimplex.face I ≤ A)
+    (h₂ : ∀ I, (∀ i ∈ I, v ≤ i) → stdSimplex.face I ≤ C → stdSimplex.face I ≤ A)
+    (h : ∀ I, I.Nonempty → stdSimplex.face I ≤ A → stdSimplex.face (insert v I) ≤ A)
+    (hC : ∀ I, I.Nonempty → stdSimplex.face I ≤ C → stdSimplex.face (insert v I) ≤ C) :
+    innerAnodyneExtensions (Subcomplex.homOfLE hAC) :=
+  homOfLE_mem_of_insert _ v (fun _ _ ↦ .horn_ι) hAC h₁ (.inr h₂) h hC
+
+/-- **Subcomplexes closed under joining a vertex.** Let `A ≤ C` be subcomplexes of `Δ[n]` such that,
+with every face, `A` and `C` contain the face spanned by it and the vertex `v`. Suppose that every
+face of `C` all of whose vertices are at most `v` belongs to `A`. Then the inclusion of `A` in `C`
+is left anodyne. -/
+theorem leftAnodyneExtensions_homOfLE_of_insert (v : Fin (n + 1))
+    {A C : (Δ[n] : SSet.{u}).Subcomplex} (hAC : A ≤ C)
+    (h₁ : ∀ I, (∀ i ∈ I, i ≤ v) → stdSimplex.face I ≤ C → stdSimplex.face I ≤ A)
+    (h : ∀ I, I.Nonempty → stdSimplex.face I ≤ A → stdSimplex.face (insert v I) ≤ A)
+    (hC : ∀ I, I.Nonempty → stdSimplex.face I ≤ C → stdSimplex.face (insert v I) ≤ C) :
+    leftAnodyneExtensions (Subcomplex.homOfLE hAC) :=
+  homOfLE_mem_of_insert _ v (fun _ _ _ hi ↦ .horn_ι hi) hAC h₁ (.inl fun _ hd ↦ .horn_ι hd) h hC
 
 end SSet

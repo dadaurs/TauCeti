@@ -5,13 +5,13 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Basic
 public import TauCeti.AlgebraicTopology.SimplicialSet.BoundaryColimits
-public import TauCeti.AlgebraicTopology.SimplicialSet.TwistedArrow.Basic
+public import TauCeti.AlgebraicTopology.SimplicialSet.TwistedArrow.Domain
 public import Mathlib.AlgebraicTopology.Quasicategory.InnerFibration
 
 import TauCeti.AlgebraicTopology.Quasicategory.OuterHorn.InsertClosed
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.InsertClosed
-import TauCeti.AlgebraicTopology.SimplicialSet.TwistedArrow.Domain
 
 /-!
 # Identities are initial in the twisted arrow simplicial set
@@ -181,6 +181,58 @@ private lemma innerAnodyneExtensions_face (c : ℕ) (hc : c ≤ m) :
   | succ c ih =>
     exact innerAnodyneExtensions.comp_mem _ _ (ih (by omega)) (innerAnodyneExtensions_step hc)
 
+private lemma face_le_domain_sup_face_iff {I : Finset (Fin (2 * m + 1 + 1))} (hI : I.Nonempty) :
+    stdSimplex.face.{u} I ≤ domain ∂Δ[m] False ⊔ face m m ↔
+      (∃ j, twistLeft j ∉ I ∧ twistRight j ∉ I) ∨ twistRight (Fin.last _) ∉ I := by
+  rw [stdSimplex.face_le_sup_iff hI, face_le_domain_boundary_iff hI, face_le_face_iff]
+  constructor
+  · rintro ((h | h) | h)
+    · exact .inl h
+    · refine .inr fun h' ↦ ?_
+      obtain ⟨j, hj⟩ := h _ h'
+      exact twistRight_ne_twistLeft _ _ hj
+    · exact .inr fun h' ↦ (h _ h').ne rfl
+  · rintro (h | h)
+    · exact .inl (.inl h)
+    · refine .inr fun j hj ↦ Fin.val_lt_last ?_
+      rintro rfl
+      exact h hj
+
+private lemma face_insert_zero_le {I : Finset (Fin (2 * m + 1 + 1))} (hI₀ : I.Nonempty)
+    (hI : stdSimplex.face.{u} I ≤ domain ∂Δ[m] False ⊔ face m m) :
+    stdSimplex.face.{u} (insert 0 I) ≤ domain ∂Δ[m] False ⊔ face m m := by
+  rw [face_le_domain_sup_face_iff (Finset.insert_nonempty _ _)]
+  have h0 (j) : twistRight j ≠ (0 : Fin (2 * m + 1 + 1)) := by
+    rw [← twistLeft_last]
+    exact twistRight_ne_twistLeft _ _
+  by_cases h : twistRight (Fin.last _) ∈ I
+  · obtain ⟨j, hj₁, hj₂⟩ | h' := (face_le_domain_sup_face_iff hI₀).1 hI
+    · refine .inl ⟨j, ?_, by simp [hj₂, h0]⟩
+      rw [Finset.mem_insert, not_or]
+      refine ⟨fun h' ↦ ?_, hj₁⟩
+      rw [← twistLeft_last, twistLeft_inj] at h'
+      exact hj₂ (h' ▸ h)
+    · exact absurd h h'
+  · exact .inr (by simp [h, h0])
+
+/-- The inclusion in `Δ[2 m + 1]` of the subcomplex given by the boundary of `Δ[m]` and the first
+copy of `Δ[m]` is left anodyne. -/
+theorem leftAnodyneExtensions_domain_boundary_ι (m : ℕ) :
+    leftAnodyneExtensions (domain.{u} ∂Δ[m] False).ι := by
+  have h : leftAnodyneExtensions
+      (Subcomplex.homOfLE (le_top : domain.{u} ∂Δ[m] False ⊔ face m m ≤ ⊤)) := by
+    refine leftAnodyneExtensions_homOfLE_of_insert 0 _ (fun I hI _ ↦ ?_)
+      (fun I ↦ face_insert_zero_le) fun _ _ _ ↦ le_top
+    obtain rfl | hI₀ := I.eq_empty_or_nonempty
+    · simp
+    · refine (face_le_domain_sup_face_iff hI₀).2 (.inr fun h ↦ ?_)
+      have h' := (hI _ h).trans (Fin.zero_le (twistLeft (Fin.last m)))
+      exact absurd (twistLeft_lt_twistRight _ _) h'.not_gt
+  have h' := leftAnodyneExtensions.comp_mem _ _
+    (innerAnodyneExtensions_le_leftAnodyneExtensions _ (innerAnodyneExtensions_face.{u} m le_rfl)) h
+  exact leftAnodyneExtensions.comp_mem _ (⊤ : (Δ[2 * m + 1] : SSet.{u}).Subcomplex).ι h'
+    (MorphismProperty.of_isIso _ _)
+
 /-- **Identities are initial in the twisted arrow simplicial set.** Let `a` be a vertex of a
 quasicategory `A`. A map `s : ∂Δ[n + 1] ⟶ twistedArrow A` over `{a} × A` which sends the vertex `0`
 to the identity of `a` extends to `Δ[n + 1]` over `{a} × A`. -/
@@ -208,41 +260,16 @@ theorem exists_ext_boundary {A : SSet.{u}} [Quasicategory A] (a : A _⦋0⦌) {n
       ψ.app _ ⟨x, .inl hx⟩ = φ.app _ ⟨x, hx⟩ :=
     congr($(sq.fac_left).app _ ⟨x, hx⟩)
   have hD {I : Finset (Fin (2 * (n + 1) + 1 + 1))} (hI : I.Nonempty) : stdSimplex.face I ≤ D ↔
-      (∃ j, twistLeft j ∉ I ∧ twistRight j ∉ I) ∨ twistRight (Fin.last _) ∉ I := by
-    rw [stdSimplex.face_le_sup_iff hI, face_le_domain_boundary_iff hI, face_le_face_iff]
-    constructor
-    · rintro ((h | h) | h)
-      · exact .inl h
-      · refine .inr fun h' ↦ ?_
-        obtain ⟨j, hj⟩ := h _ h'
-        exact twistRight_ne_twistLeft _ _ hj
-      · exact .inr fun h' ↦ (h _ h').ne rfl
-    · rintro (h | h)
-      · exact .inl (.inl h)
-      · refine .inr fun j hj ↦ Fin.val_lt_last ?_
-        rintro rfl
-        exact h hj
+      (∃ j, twistLeft j ∉ I ∧ twistRight j ∉ I) ∨ twistRight (Fin.last _) ∉ I :=
+    face_le_domain_sup_face_iff hI
   suffices h : ∃ c : Δ[2 * (n + 1) + 1] ⟶ A, D.ι ≫ c = ψ by
     obtain ⟨c, hc⟩ := h
     obtain ⟨h, h', -⟩ := hφ c (by
       have := Subcomplex.homOfLE (le_sup_left : domain.{u} ∂Δ[n + 1] False ≤ D) ≫= hc
       exact this.trans sq.fac_left)
     exact ⟨_, h, h'⟩
-  refine Quasicategory.exists_ext_of_insert_zero ψ (fun I hI₀ hI ↦ ?_) (fun k ↦ ?_)
+  refine Quasicategory.exists_ext_of_insert_zero ψ (fun I ↦ face_insert_zero_le) (fun k ↦ ?_)
     fun x hx I hx₀ hI hx₁ hx₂ ↦ ?_
-  · rw [hD (Finset.insert_nonempty _ _)]
-    have h0 (j) : twistRight j ≠ (0 : Fin (2 * (n + 1) + 1 + 1)) := by
-      rw [← twistLeft_last]
-      exact twistRight_ne_twistLeft _ _
-    by_cases h : twistRight (Fin.last _) ∈ I
-    · obtain ⟨j, hj₁, hj₂⟩ | h' := (hD hI₀).1 hI
-      · refine .inl ⟨j, ?_, by simp [hj₂, h0]⟩
-        rw [Finset.mem_insert, not_or]
-        refine ⟨fun h' ↦ ?_, hj₁⟩
-        rw [← twistLeft_last, twistLeft_inj] at h'
-        exact hj₂ (h' ▸ h)
-      · exact absurd h h'
-    · exact .inr (by simp [h, h0])
   · rw [hD (Finset.singleton_nonempty _)]
     obtain ⟨j, rfl⟩ | ⟨j, rfl⟩ := eq_twistLeft_or_eq_twistRight k
     · exact .inr (by simp)

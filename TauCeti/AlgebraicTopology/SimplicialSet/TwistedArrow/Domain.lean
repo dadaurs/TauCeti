@@ -25,6 +25,8 @@ extending a map from `domain P r` to `Δ[2 m + 1]` (`SSet.twistedArrow.exists_do
 * `SSet.twistedArrow.domain`: the subcomplex described above.
 * `SSet.twistedArrow.face_le_domain_iff`: the faces of `Δ[2 m + 1]` contained in it.
 * `SSet.twistedArrow.exists_domain_map`: the description of extensions.
+* `SSet.twistedArrow.domain_hom_ext`: maps from `domain P False` are determined by their values on
+  the generating simplices.
 -/
 
 public section
@@ -313,9 +315,51 @@ private lemma exists_map (h₁ : ∀ (k : ℕ) (σ : ⦋k⦌ ⟶ ⦋m⦌)
 
 end
 
+/-- Two maps from `domain P False` are equal if they agree on the first copy of `Δ[m]` and on the
+simplices coming from `P`. -/
+lemma domain_hom_ext {P : (Δ[m] : SSet.{u}).Subcomplex} {f g : (domain P False : SSet.{u}) ⟶ A}
+    (h₁ : f.app _ ⟨_, twistInl_mem_domain P False⟩ = g.app _ ⟨_, twistInl_mem_domain P False⟩)
+    (h₂ : ∀ (k : ℕ) (σ : ⦋k⦌ ⟶ ⦋m⦌) (_ : Mono σ) (h : stdSimplex.objEquiv.symm σ ∈ P.obj (op ⦋k⦌)),
+      f.app _ ⟨_, twistMap_mem_domain False σ h⟩ = g.app _ ⟨_, twistMap_mem_domain False σ h⟩) :
+    f = g := by
+  have key {d e : ℕ} (y : ⦋d⦌ ⟶ ⦋e⦌) (x : ⦋e⦌ ⟶ ⦋2 * m + 1⦌) (hx)
+      (h : f.app (op ⦋e⦌) ⟨stdSimplex.objEquiv.symm x, hx⟩ = g.app _ ⟨_, hx⟩) (hx') :
+      f.app (op ⦋d⦌) ⟨stdSimplex.objEquiv.symm (y ≫ x), hx'⟩ = g.app _ ⟨_, hx'⟩ :=
+    (NatTrans.naturality_apply f y.op ⟨_, hx⟩).trans
+      ((congrArg (A.map y.op) h).trans (NatTrans.naturality_apply g y.op ⟨_, hx⟩).symm)
+  ext ⟨⟨d⟩⟩ ⟨x, hx⟩
+  obtain ⟨x, rfl⟩ := stdSimplex.objEquiv.symm.surjective x
+  obtain ⟨k, σ, hσ, h, y, rfl⟩ | ⟨y, rfl⟩ | ⟨h, -⟩ := id hx
+  · exact key y _ _ (h₂ k σ hσ h) hx
+  · exact key y _ _ h₁ hx
+  · exact h.elim
+
 /-- The map to `twistedArrow A` given by a map `Δ[2 m + 1] ⟶ A`. -/
 def ofMap (c : (Δ[2 * m + 1] : SSet.{u}) ⟶ A) : Δ[m] ⟶ twistedArrow A :=
   yonedaEquiv.symm (objEquiv.symm (yonedaEquiv c))
+
+lemma ofMap_comp {B : SSet.{u}} (c : (Δ[2 * m + 1] : SSet.{u}) ⟶ A) (f : A ⟶ B) :
+    ofMap (c ≫ f) = ofMap c ≫ map f := by
+  apply yonedaEquiv.injective
+  rw [yonedaEquiv_comp, ofMap, ofMap, Equiv.apply_symm_apply, Equiv.apply_symm_apply,
+    yonedaEquiv_comp]
+  rfl
+
+/-- Every map `Δ[m] ⟶ twistedArrow A` is given by a map `Δ[2 m + 1] ⟶ A`. The values of this map
+on the two kinds of simplices which generate `domain P False` are as stated. -/
+lemma exists_ofMap_eq (t : Δ[m] ⟶ twistedArrow A) : ∃ c, ofMap c = t ∧
+    c.app _ (stdSimplex.objEquiv.symm (twistInl m)) = opObjEquiv ((left A).app _ (yonedaEquiv t)) ∧
+    ∀ (k : ℕ) (σ : ⦋k⦌ ⟶ ⦋m⦌), c.app _ (stdSimplex.objEquiv.symm (twistMap σ)) =
+      objEquiv (t.app _ (stdSimplex.objEquiv.symm σ)) := by
+  let c : Δ[2 * m + 1] ⟶ A := yonedaEquiv.symm (objEquiv (yonedaEquiv t))
+  have hc {k : ℕ} (x : ⦋k⦌ ⟶ ⦋2 * m + 1⦌) :
+      c.app _ (stdSimplex.objEquiv.symm x) = A.map x.op (objEquiv (yonedaEquiv t)) :=
+    yonedaEquiv_symm_app_objEquiv_symm _ _
+  refine ⟨c, by simp [c, ofMap], (hc _).trans (left_app _).symm, fun k σ ↦ (hc _).trans ?_⟩
+  rw [← objEquiv_map]
+  refine congrArg objEquiv ?_
+  refine (NatTrans.naturality_apply t σ.op (stdSimplex.objEquiv.symm (𝟙 _))).symm.trans ?_
+  exact congrArg _ (congrArg stdSimplex.objEquiv.symm (Category.comp_id σ))
 
 /-- Let `P` be a subcomplex of `Δ[m]` and let `a : P ⟶ twistedArrow A` be a map whose first
 projection is the restriction of `b₁`, and whose second projection is that of `b₂` if `r` holds.

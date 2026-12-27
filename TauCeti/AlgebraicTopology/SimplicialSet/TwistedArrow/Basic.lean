@@ -94,6 +94,26 @@ lemma right_app {n : ℕ} (x : (twistedArrow A) _⦋n⦌) :
 /-- The map from the twisted arrow simplicial set of `A` to `Aᵒᵖ ⊗ A`. -/
 abbrev proj : twistedArrow A ⟶ A.op ⊗ A := lift (left A) (right A)
 
+variable {A}
+
+/-- The map of twisted arrow simplicial sets induced by a map of simplicial sets. -/
+@[expose]
+def map {B : SSet.{u}} (f : A ⟶ B) : twistedArrow A ⟶ twistedArrow B :=
+  Functor.whiskerLeft twist.op f
+
+lemma objEquiv_map_app {B : SSet.{u}} (f : A ⟶ B) {n : ℕ} (x : (twistedArrow A) _⦋n⦌) :
+    objEquiv ((map f).app _ x) = f.app _ (objEquiv x) := rfl
+
+@[reassoc]
+lemma map_left {B : SSet.{u}} (f : A ⟶ B) : map f ≫ left B = left A ≫ opFunctor.map f := by
+  ext ⟨⟨n⟩⟩ x
+  exact congrArg opObjEquiv.symm (NatTrans.naturality_apply f (twistInl n).op (objEquiv x)).symm
+
+@[reassoc]
+lemma map_right {B : SSet.{u}} (f : A ⟶ B) : map f ≫ right B = right A ≫ f := by
+  ext ⟨⟨n⟩⟩ x
+  exact (NatTrans.naturality_apply f (twistInr n).op (objEquiv x)).symm
+
 end twistedArrow
 
 end SSet
