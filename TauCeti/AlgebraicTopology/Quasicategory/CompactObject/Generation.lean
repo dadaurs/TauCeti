@@ -9,15 +9,18 @@ public import Mathlib.CategoryTheory.Retract
 public import TauCeti.AlgebraicTopology.Quasicategory.CompactObject
 public import TauCeti.AlgebraicTopology.Quasicategory.HomotopyCategory
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Leg
+import TauCeti.AlgebraicTopology.Quasicategory.Comma.Edge
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Associator
 
 /-!
 # A compact colimit is a retract of a term
 
-If a filtered diagram presents a compact object, the identity class of the colimit comes
-from a component of the comma simplicial set over the base diagram. Composing the arrows
-in that component with the legs of the cocone gives a splitting in the homotopy category.
-Only surjectivity on connected components is needed for this implication.
+An edge from a compact object to the colimit of a filtered diagram factors up to homotopy through a
+leg of the colimit cocone (`SSet.IsCardinalCompact.exists_homMk_comp_homMk_leg_eq`). Indeed, it
+comes from a component of the comma simplicial set over the base diagram, and composing the arrows
+in this component with the legs of the cocone gives the factorization. Only surjectivity on
+connected components is needed. If the colimit is itself compact, factoring the identity shows that
+it is a retract of a term in the homotopy category (`SSet.IsCardinalCompact.exists_retract`).
 -/
 
 public section
@@ -31,61 +34,6 @@ namespace SSet
 open HomotopyCategory
 
 variable {K L C : SSet.{u}} {p : K ⟶ C} {q : L ⟶ C}
-
-namespace comma
-
--- Compose the two legs at a vertex of the comma simplicial set. A commuting triangle
--- for each leg shows that the composite is constant along every edge.
-private noncomputable def homToApex (q : L ⟶ C) (d : (coslice q) _⦋0⦌) (x : C _⦋0⦌) :
-    π₀ (comma q x) → (mk ((slice.π _).app _ (cone q x)) ⟶ mk ((coslice.π q).app _ d)) :=
-  π₀.lift (fun v ↦ homMk (slice.leg (cone q x) v) ≫ homMk (coslice.leg d ((π q x).app _ v)))
-    fun v w e ↦ by
-      have h := homMk_comp_homMk (slice.legMapCompStruct (cone q x) e)
-      rw [← h, Category.assoc]
-      exact congrArg (homMk _ ≫ ·) (homMk_comp_homMk (coslice.legMapCompStruct d
-        (e.map (π q x)))).symm
-
-private theorem isIso_homToApex_idVertex (q : L ⟶ C) (d : (coslice q) _⦋0⦌) (l : L _⦋0⦌)
-    [IsIso (homMk (coslice.leg d l))] :
-    IsIso (homToApex q d _ (π₀.mk (idVertex q l))) := by
-  have : IsIso (homMk (slice.leg (cone q _) (idVertex q l))) := by
-    refine (Edge.isIso_homotopyCategoryHomMk_iff_of_edge_eq (e' := Edge.id (q.app _ l)) ?_).2
-      (by rw [homMk_id]; infer_instance)
-    rw [slice.leg_edge, objEquiv_cone_coe, yonedaEquiv_symm_zero,
-      map_const_idVertex_coneMap, comp_const, yonedaEquiv_const_one]
-  have : IsIso (homMk (coslice.leg d ((π q _).app _ (idVertex q l)))) := by
-    rw [π_app_idVertex]
-    infer_instance
-  change IsIso (homMk (slice.leg (cone q _) (idVertex q l)) ≫
-    homMk (coslice.leg d ((π q _).app _ (idVertex q l))))
-  infer_instance
-
-/-- Suppose a cocone under `q` has an invertible leg at `l`. If every component of the
-comma simplicial set under `q l` meets the restriction to `p`, then `q l` is a retract
-of some `p k` in the homotopy category. -/
-theorem exists_retract_of_surjective_mapπ₀ (a : K ⟶ L) (h : a ≫ q = p)
-    (d : (coslice q) _⦋0⦌) (l : L _⦋0⦌) [IsIso (homMk (coslice.leg d l))]
-    (hs : Function.Surjective (mapπ₀ (map a h (b := q.app _ l)))) :
-    ∃ k : K _⦋0⦌, Nonempty (Retract (mk (q.app _ l)) (mk (p.app _ k))) := by
-  obtain ⟨u, hu⟩ := hs (π₀.mk (idVertex q l))
-  obtain ⟨v, rfl⟩ := π₀.mk_surjective u
-  let w := (map a h (b := q.app _ l)).app _ v
-  let f := homMk (slice.leg (cone q _) w)
-  let g := homMk (coslice.leg d ((π q _).app _ w))
-  have : IsIso (f ≫ g) := by
-    have H := isIso_homToApex_idVertex q d l
-    rw [← hu, mapπ₀_mk] at H
-    exact H
-  have hr : Nonempty (Retract (mk ((slice.π _).app _ (cone q (q.app _ l))))
-      (mk ((π q (q.app _ l) ≫ q).app _ w))) :=
-    ⟨⟨f, g ≫ inv (f ≫ g), by rw [← Category.assoc, IsIso.hom_inv_id]⟩⟩
-  refine ⟨(π p _).app _ v, ?_⟩
-  unfold w at hr
-  rw [π_cone, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, map_π_assoc, h,
-    NatTrans.comp_app, ConcreteCategory.comp_apply] at hr
-  exact hr
-
-end comma
 
 namespace coslice
 
@@ -112,6 +60,56 @@ theorem exists_isIso_homMk_leg_inr (q : join K Δ[0] ⟶ C) :
 
 end coslice
 
+/-- **Factorization through a term of a filtered diagram.** An edge from a `κ`-compact vertex to the
+colimit of a small `κ`-filtered diagram factors, up to homotopy, through the leg of the colimit
+cocone at some vertex. -/
+theorem IsCardinalCompact.exists_homMk_comp_homMk_leg_eq (κ : Cardinal.{w})
+    [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ]
+    {c : (coslice p) _⦋0⦌} (hc : coslice.IsColimit p c) {x : C _⦋0⦌} [IsCardinalCompact x κ]
+    (e : C.Edge x ((coslice.π p).app _ c)) :
+    ∃ (k : K _⦋0⦌) (u : C.Edge x (p.app _ k)),
+      homMk u ≫ homMk (coslice.leg c k) = homMk e := by
+  let q := (coslice.objEquiv c).val
+  let j₀ := yonedaEquiv (join.inr K Δ[0])
+  have hj : q.app _ j₀ = (coslice.π p).app _ c := coslice.objEquiv_coe_app_inr c
+  obtain ⟨d, hd⟩ := coslice.exists_isIso_homMk_leg_inr q
+  -- The edge `e` is a vertex `v` of the comma simplicial set of `q`, whose component meets the
+  -- comma simplicial set of `p`.
+  obtain ⟨v, hv, hve⟩ := comma.exists_leg_edge_eq (i := q) j₀ (e.ofEq rfl hj.symm)
+  have := isWeakHomotopyEquivalence_map (x := x) κ hc
+  obtain ⟨w, hw⟩ := (IsWeakHomotopyEquivalence.bijective_mapπ₀ (comma.map (b := x)
+    (join.inl K Δ[0]) (coslice.objEquiv c).property)).surjective (π₀.mk v)
+  obtain ⟨w, rfl⟩ := π₀.mk_surjective w
+  rw [mapπ₀_mk] at hw
+  let k := (comma.π p x).app _ w
+  have hk : (comma.π q x).app _ ((comma.map (join.inl K Δ[0]) (coslice.objEquiv c).property).app _
+      w) = (join.inl K Δ[0]).app _ k := by
+    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, comma.map_π]
+    rfl
+  have hpk : q.app _ ((join.inl K Δ[0]).app _ k) = p.app _ k := by
+    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, (coslice.objEquiv c).property]
+  let l : C.Edge ((coslice.π p).app _ c) _ := (coslice.leg d j₀).ofEq hj rfl
+  let m : C.Edge (p.app _ k) _ := (coslice.leg d ((join.inl K Δ[0]).app _ k)).ofEq hpk rfl
+  have : IsIso (homMk l) := 
+    (Edge.isIso_homotopyCategoryHomMk_iff_of_edge_eq (Edge.ofEq_edge _ hj rfl).symm).1 hd
+  have hm : homMk (coslice.leg c k) ≫ homMk l = homMk m := by
+    let t : (coslice (join.inl K Δ[0])) _⦋0⦌ := coslice.objEquiv.symm ⟨𝟙 _, Category.comp_id _⟩
+    have ht : (coslice.π _).app _ t = j₀ := by
+      rw [coslice.π_app, Equiv.apply_symm_apply, Category.comp_id]
+    refine homMk_comp_homMk_eq_of_edge_eq (g := coslice.leg d _) ?_ ?_ (Edge.ofEq_edge _ hpk rfl).symm
+      (homMk_comp_homMk (coslice.legMapCompStruct d (coslice.leg t k)))
+    · rw [Edge.map_edge, coslice.leg_edge, coslice.leg_edge, Equiv.apply_symm_apply,
+        Category.comp_id, ← yonedaEquiv_comp, Category.assoc]
+    · exact (congrArg (fun a ↦ (coslice.leg d a).edge) ht).trans (Edge.ofEq_edge _ hj rfl).symm
+  have hu : homMk (comma.leg w) ≫ homMk m = homMk e ≫ homMk l :=
+    homMk_comp_homMk_eq_comp_of_edge_eq (comma.leg_map_edge _ _ _)
+      ((congrArg (fun a ↦ (coslice.leg d a).edge) hk).trans (Edge.ofEq_edge _ hpk rfl).symm)
+      (hve.trans (Edge.ofEq_edge _ rfl hj.symm))
+      ((congrArg (fun a ↦ (coslice.leg d a).edge) hv).trans (Edge.ofEq_edge _ hj rfl).symm)
+      (comma.homMk_leg_comp_homMk_leg_eq d hw)
+  refine ⟨k, comma.leg w, ?_⟩
+  rw [← cancel_mono (homMk l), Category.assoc, hm, hu]
+
 /-- If the colimit of a small `κ`-filtered diagram is `κ`-compact, it is a retract of one
 of the terms of the diagram in the homotopy category. The terms need not be compact. -/
 theorem IsCardinalCompact.exists_retract (κ : Cardinal.{w})
@@ -120,11 +118,7 @@ theorem IsCardinalCompact.exists_retract (κ : Cardinal.{w})
     [IsCardinalCompact ((coslice.π p).app _ c) κ] :
     ∃ k : K _⦋0⦌, Nonempty (Retract (HomotopyCategory.mk ((coslice.π p).app _ c))
       (HomotopyCategory.mk (p.app _ k))) := by
-  obtain ⟨d, hd⟩ := coslice.exists_isIso_homMk_leg_inr (coslice.objEquiv c).val
-  rw [← coslice.objEquiv_coe_app_inr c]
-  refine comma.exists_retract_of_surjective_mapπ₀ _ (coslice.objEquiv c).property d _ ?_
-  rw [coslice.objEquiv_coe_app_inr]
-  have := isWeakHomotopyEquivalence_map (x := (coslice.π p).app _ c) κ hc
-  exact (IsWeakHomotopyEquivalence.bijective_mapπ₀ _).surjective
+  obtain ⟨k, u, hu⟩ := exists_homMk_comp_homMk_leg_eq κ hc (.id _)
+  exact ⟨k, ⟨⟨homMk u, homMk (coslice.leg c k), hu.trans (homMk_id _)⟩⟩⟩
 
 end SSet
