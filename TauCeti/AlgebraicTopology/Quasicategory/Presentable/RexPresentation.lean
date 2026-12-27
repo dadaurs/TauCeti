@@ -1,0 +1,193 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.MappingSpace
+public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Cardinal
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.EssentiallySmall
+import TauCeti.AlgebraicTopology.Quasicategory.IdempotentComplete.Colimit
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.Presentation
+
+/-!
+# Presentations of quasicategories with `κ`-small colimits
+
+Let `κ` be an uncountable cardinal. Let `X j` be a family of essentially small quasicategories with
+`κ`-small colimits and `a j : X j ⟶ A` maps to a small simplicial set that are jointly surjective on
+vertices. We construct a quasicategory `B` with `κ`-small colimits and a map `k : A ⟶ B` that is
+universal among the maps such that all the composites `a j ≫ k` preserve `κ`-small colimits. The
+universal property is a lifting property for the mapping spaces of the simplicial category
+presenting `SSet.RexCardinal κ`. For suitable `A` it says that `B` is the coproduct of the `X j`, or
+a pushout.
+
+## Main results
+
+* `SSet.exists_rexPresentation`: the construction.
+-/
+
+public section
+
+open CategoryTheory SimplicialCategory MonoidalClosed Simplicial
+
+universe w u
+
+namespace SSet
+
+open CatInftyΔ QCat
+
+variable {κ : Cardinal.{w}}
+
+/-- For an uncountable cardinal `κ`, the universe lift of a small quasicategory with `κ`-small
+colimits is an object of `RexCardinal κ`. -/
+theorem isRexObject_uliftFunctor (hκ : Cardinal.aleph0 < κ) (B : SSet.{w})
+    [Quasicategory (uliftFunctor.{u, w}.obj B)]
+    [(uliftFunctor.{u, w}.obj B).HasCardinalSmallColimits κ] :
+    IsRexObject.{w, max w u} κ ⟨uliftFunctor.{u, w}.obj B, inferInstance⟩ := by
+  have : Quasicategory B := (quasicategory_uliftFunctor_obj_iff B).1 inferInstance
+  have (n : ℕ) : Small.{w} ((uliftFunctor.{u, w}.obj B) _⦋n⦌) :=
+    inferInstanceAs (Small.{w} (ULift.{u} (B _⦋n⦌)))
+  have h : IsLocallySmall.{w} (uliftFunctor.{u, w}.obj B) := inferInstance
+  have := IsLocallySmall.locallySmall_homotopyCategory (uliftFunctor.{u, w}.obj B)
+  have : Small.{w} (uliftFunctor.{u, w}.obj B).HomotopyCategory :=
+    small_of_surjective (f := HomotopyCategory.mk) fun X ↦ by
+      induction X with | mk x => exact ⟨x, rfl⟩
+  exact ⟨h, inferInstance, HasCardinalSmallColimits.isIdempotentComplete _ hκ, inferInstance⟩
+
+section MappingSpaces
+
+variable (κ)
+
+/-- The simplicial category whose nerve is `RexCardinal κ`. -/
+abbrev RexSimplicial : Type (u + 1) :=
+  CatInftyΔ.subcategory (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ)
+
+variable {κ}
+
+/-- The object of `RexSimplicial κ` given by a quasicategory. -/
+abbrev rexMk (X : QCat.{u}) (hX : IsRexObject.{w, u} κ X) : RexSimplicial.{w, u} κ :=
+  objMk (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) X hX
+
+variable {X Y Z : QCat.{u}} (hX : IsRexObject.{w, u} κ X) (hY : IsRexObject.{w, u} κ Y)
+  (hZ : IsRexObject.{w, u} κ Z)
+
+/-- The morphism of `RexSimplicial κ` given by a functor that preserves `κ`-small colimits. -/
+noncomputable def rexHom (F : X ⟶ Y) (hF : PreservesCardinalSmallColimits F.hom κ) :
+    rexMk X hX ⟶ rexMk Y hY :=
+  CatInftyΔ.homMk _ (preservesCardinalSmallColimits κ) hX hY F hF
+
+/-- The inclusion of a mapping space of `RexSimplicial κ` into the quasicategory of functors. -/
+noncomputable def rexι : sHom (rexMk X hX) (rexMk Y hY) ⟶ (ihom X.obj).obj Y.obj :=
+  (toSSet (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ)).map (rexMk X hX) (rexMk Y hY)
+
+instance : Mono (rexι hX hY) := inferInstanceAs (Mono
+  ((toSSet (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ)).map (rexMk X hX) (rexMk Y hY)))
+
+lemma preservesCardinalSmallColimits_rexι (x : (sHom (rexMk X hX) (rexMk Y hY)) _⦋0⦌) :
+    PreservesCardinalSmallColimits (ihomObj₀Equiv _ _ ((rexι hX hY).app _ x)) κ := by
+  have h := property_toSSet_map_app (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY x
+  obtain ⟨F, hF⟩ := (homEquiv' X Y).surjective ((rexι hX hY).app _ x)
+  have h' : preservesCardinalSmallColimits κ F := by
+    rw [← (homEquiv' X Y).symm_apply_apply F, hF]
+    exact h
+  rw [← hF, homEquiv'_eq, Equiv.apply_symm_apply]
+  exact h'
+
+lemma isEquivalence_rexι (x : (sHom (rexMk X hX) (rexMk Y hY)) _⦋1⦌) :
+    (Edge.mk' ((rexι hX hY).app _ x)).IsEquivalence :=
+  isEquivalence_toSSet_map_app (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY x
+
+/-- A family of functors that preserve `κ`-small colimits, with edges sent to equivalences, is a
+family in the mapping space of `RexSimplicial κ`. -/
+lemma exists_comp_rexι_eq {T : SSet.{u}} (f : T ⟶ (ihom X.obj).obj Y.obj)
+    (hf : ∀ x : T _⦋0⦌, PreservesCardinalSmallColimits (ihomObj₀Equiv _ _ (f.app _ x)) κ)
+    (hf' : ∀ x : T _⦋1⦌, (Edge.mk' (f.app _ x)).IsEquivalence) :
+    ∃ g : T ⟶ sHom (rexMk X hX) (rexMk Y hY), g ≫ rexι hX hY = f := by
+  refine exists_comp_toSSet_map_eq (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY f (fun x ↦ ?_) hf'
+  obtain ⟨F, hF⟩ := (homEquiv' X Y).surjective (f.app _ x)
+  have h := hf x
+  rw [← hF, homEquiv'_eq, Equiv.apply_symm_apply] at h
+  rw [← hF, Equiv.symm_apply_apply]
+  exact h
+
+@[reassoc]
+lemma eHomWhiskerRight_rexHom_rexι (F : X ⟶ Y) (hF : PreservesCardinalSmallColimits F.hom κ) :
+    eHomWhiskerRight SSet (rexHom hX hY F hF) (rexMk Z hZ) ≫ rexι hX hZ =
+      rexι hY hZ ≫ (pre F.hom).app Z.obj :=
+  eHomWhiskerRight_homMk_toSSet_map (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ) hX hY F hF (rexMk Z hZ)
+
+end MappingSpaces
+
+/-- **Quasicategories with `κ`-small colimits presented by generators.** Let `κ` be an uncountable
+cardinal. Let `X j` be objects of `RexCardinal κ` and `a j : X j ⟶ A` maps to a small simplicial set
+that are jointly surjective on vertices. There are an object `B` of `RexCardinal κ` and a map
+`k : A ⟶ B` such that the composites `f j = a j ≫ k` preserve `κ`-small colimits, and such that
+families of functors `A ⟶ Y` whose restrictions along the maps `a j` lie in the mapping spaces of
+`RexCardinal κ` extend along `k`, relative to a given extension over a simplicial subset of the
+parameters. -/
+theorem exists_rexPresentation (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J → QCat.{max w u})
+    (hX : ∀ j, IsRexObject κ (X j)) (A : SSet.{w})
+    (a : ∀ j, (X j).obj ⟶ uliftFunctor.{u, w}.obj A)
+    (ha : ∀ x : (uliftFunctor.{u, w}.obj A) _⦋0⦌, ∃ j y, (a j).app _ y = x) :
+    ∃ (B : QCat.{max w u}) (hB : IsRexObject κ B) (k : uliftFunctor.{u, w}.obj A ⟶ B.obj)
+      (f : ∀ j, X j ⟶ B) (hf : ∀ j, PreservesCardinalSmallColimits (f j).hom κ),
+      (∀ j, (f j).hom = a j ≫ k) ∧
+      ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y) ⦃S T : SSet.{max w u}⦄ (i : S ⟶ T) [Mono i]
+        (u : ∀ j, T ⟶ sHom (rexMk (X j) (hX j)) (rexMk Y hY))
+        (u' : T ⟶ (ihom (uliftFunctor.{u, w}.obj A)).obj Y.obj)
+        (v : S ⟶ sHom (rexMk B hB) (rexMk Y hY)),
+        (∀ j, u j ≫ rexι (hX j) hY = u' ≫ (pre (a j)).app Y.obj) →
+        i ≫ u' = v ≫ rexι hB hY ≫ (pre k).app Y.obj →
+        ∃ l : T ⟶ sHom (rexMk B hB) (rexMk Y hY),
+          i ≫ l = v ∧ ∀ j, l ≫ eHomWhiskerRight SSet (rexHom (hX j) hB (f j) (hf j)) _ = u j := by
+  obtain ⟨ι, K, hK, hKc, hKp⟩ := exists_shapes_hasCardinalLT.{w, u} κ
+  let R (i : ι) (φ : join (K i) Δ[0] ⟶ uliftFunctor.{u, w}.obj A) : Prop :=
+    ∃ j ψ, IsColimitCocone ψ ∧ ψ ≫ a j = φ
+  obtain ⟨B, k, hk⟩ := exists_isColimitPresentation.{w, u} K A R
+  have := hk.quasicategory
+  have := (hKc _).1 hk.hasColimitsOfShapes
+  let B' : QCat.{max w u} := ⟨uliftFunctor.{u, w}.obj B, inferInstance⟩
+  have hB : IsRexObject κ B' := isRexObject_uliftFunctor hκ B
+  let f (j) : X j ⟶ B' := ObjectProperty.homMk (a j ≫ uliftFunctor.{u, w}.map k)
+  have hf (j) : PreservesCardinalSmallColimits (f j).hom κ := (hKp _).1 fun i ψ hψ ↦ by
+    have := hk.isColimitCocone _ ⟨j, ψ, hψ, rfl⟩
+    rwa [Category.assoc] at this
+  refine ⟨B', hB, uliftFunctor.{u, w}.map k, f, hf, fun _ ↦ rfl,
+    fun Y hY S T i _ u u' v hu huv ↦ ?_⟩
+  have hYK : HasColimitsOfShapes K Y.obj := (hKc _).2 hY.hasCardinalSmallColimits
+  have hpre {C D : SSet.{max w u}} (h : C ⟶ D) (F : ((ihom D).obj Y.obj) _⦋0⦌) :
+      ihomObj₀Equiv _ _ (((pre h).app Y.obj).app _ F) = h ≫ ihomObj₀Equiv _ _ F := by
+    obtain ⟨g, rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F
+    rw [pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  obtain ⟨l, hl₁, hl₂, hl₃⟩ := hk.exists_extension hYK i u' (v ≫ rexι hB hY)
+    (huv.trans (Category.assoc _ _ _).symm) (by
+      rintro x n _ ⟨j, ψ, hψ, rfl⟩
+      rw [Category.assoc, ← hpre, ← NatTrans.comp_app_apply, ← hu j]
+      exact (hKp _).2 (preservesCardinalSmallColimits_rexι (hX j) hY _) n ψ hψ)
+    fun x ↦ (hKp _).2 (preservesCardinalSmallColimits_rexι hB hY _)
+  obtain ⟨g, hg⟩ := exists_comp_rexι_eq hB hY l (fun x ↦ (hKp _).1 (hl₃ x)) fun x ↦ by
+    -- Equivalences are detected on `A`, and there on the vertices, which come from the `X j`.
+    have hδ (n : Fin 2) : PreservesColimitsOfShapes K
+        (ihomObj₀Equiv _ _ (((ihom _).obj Y.obj).δ n (l.app _ x))) := by
+      rw [← δ_naturality_apply]
+      exact hl₃ _
+    refine (hk.isEquivalence_map_pre_iff hYK (hδ 1) (hδ 0) (Edge.mk' (l.app _ x))).1
+      ((Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).2 fun z ↦ ?_)
+    obtain ⟨j, y, rfl⟩ := ha z
+    have h : u j ≫ rexι (hX j) hY ≫ evalAt y Y.obj =
+        l ≫ (pre (uliftFunctor.{u, w}.map k)).app Y.obj ≫ evalAt ((a j).app _ y) Y.obj := by
+      rw [reassoc_of% hu j, pre_app_comp_evalAt, reassoc_of% hl₂]
+    exact (Edge.isEquivalence_iff_of_edge_eq
+      (e := (Edge.mk' ((rexι (hX j) hY).app _ ((u j).app _ x))).map (evalAt y Y.obj))
+      (e' := ((Edge.mk' (l.app _ x)).map ((pre (uliftFunctor.{u, w}.map k)).app Y.obj)).map
+        (evalAt ((a j).app _ y) Y.obj))
+      (congrArg (fun f : T ⟶ Y.obj ↦ f.app _ x) h)).1
+      ((isEquivalence_rexι (hX j) hY ((u j).app _ x)).map (evalAt y Y.obj))
+  refine ⟨g, ?_, fun j ↦ ?_⟩
+  · rw [← cancel_mono (rexι hB hY), Category.assoc, hg, hl₁]
+  · rw [← cancel_mono (rexι (hX j) hY), Category.assoc, eHomWhiskerRight_rexHom_rexι,
+      reassoc_of% hg, hu j, ← hl₂, Category.assoc]
+    exact congrArg (l ≫ ·) (NatTrans.congr_app (pre_map (a j) (uliftFunctor.{u, w}.map k)) Y.obj)
+
+end SSet
