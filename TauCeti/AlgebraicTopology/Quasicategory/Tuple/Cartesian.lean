@@ -1,0 +1,212 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Pullback
+public import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.JoinCriterion
+public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration
+import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
+
+/-!
+# Cartesian maps of tuples
+
+Let `α : ⟨n⟩ ⟶ ⟨m⟩` be a map of finite pointed sets. A map of tuples `(Xᵢ) ⟶ (Yⱼ)` over `α` is
+Cartesian for the projection to `N(Fin_*ᵒᵖ)` if for every `i` the maps `Xᵢ ⟶ Yⱼ` with `α(j) = i`
+exhibit `Xᵢ` as a product (`SSet.tuple.isCartesian_proj_of_coordinate`). In particular, there are
+Cartesian lifts of `α` if every element of `⟨m⟩` other than the basepoint has exactly one preimage
+(`SSet.tuple.exists_isCartesian_lift_of_existsUnique`), and the projection is a categorical
+fibration.
+
+## References
+
+* J. Lurie, *Higher Algebra*, Proposition 2.4.3.3.
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Opposite Simplicial
+
+namespace SSet
+
+variable {X C : SSet.{u}}
+
+/-- An edge as a cone over a point. -/
+noncomputable def edgeCone (e : X _⦋1⦌) : join Δ[0] Δ[0] ⟶ X :=
+  (join.stdSimplexIso 0 0).hom ≫ yonedaEquiv.symm e
+
+lemma edgeCone_app_mixed (e : X _⦋1⦌) (p l : Δ[0] _⦋0⦌) :
+    (edgeCone e).app _ (join.mixed p l) = e := by
+  rw [join.mixed, ← yonedaEquiv_comp, edgeCone,
+    stdSimplex.isTerminalObj₀.hom_ext (yonedaEquiv.symm p) (𝟙 _),
+    stdSimplex.isTerminalObj₀.hom_ext (yonedaEquiv.symm l) (𝟙 _), join.map_id, Category.comp_id,
+    Iso.inv_hom_id_assoc, Equiv.apply_symm_apply]
+
+lemma edgeCone_comp {Y : SSet.{u}} (e : X _⦋1⦌) (p : X ⟶ Y) :
+    edgeCone e ≫ p = edgeCone (p.app _ e) := by
+  rw [edgeCone, Category.assoc, yonedaEquiv_symm_comp, edgeCone]
+
+lemma eq_edgeCone (c : join Δ[0] Δ[0] ⟶ X) (p l : Δ[0] _⦋0⦌) :
+    c = edgeCone (c.app _ (join.mixed p l)) := by
+  rw [← edgeCone_comp]
+  have : edgeCone (join.mixed p l) = 𝟙 _ := by
+    rw [edgeCone, join.mixed, stdSimplex.isTerminalObj₀.hom_ext (yonedaEquiv.symm p) (𝟙 _),
+      stdSimplex.isTerminalObj₀.hom_ext (yonedaEquiv.symm l) (𝟙 _), join.map_id, Category.comp_id,
+      Equiv.symm_apply_apply, Iso.hom_inv_id]
+  rw [this, Category.id_comp]
+
+lemma edgeCone_app_inr {x y : X _⦋0⦌} (e : Edge x y) (l : Δ[0] _⦋0⦌) :
+    (edgeCone e.edge).app _ ((join.inr _ _).app _ l) = y := by
+  have := δ_naturality_apply (edgeCone e.edge) (n := 0) 0 (join.mixed conePoint l)
+  rw [edgeCone_app_mixed, join.δ_zero_mixed, e.tgt_eq] at this
+  exact this
+
+lemma edgeCone_app_inl {x y : X _⦋0⦌} (e : Edge x y) (l : Δ[0] _⦋0⦌) :
+    (edgeCone e.edge).app _ ((join.inl _ _).app _ l) = x := by
+  have := δ_naturality_apply (edgeCone e.edge) (n := 0) 1 (join.mixed l conePoint)
+  rw [edgeCone_app_mixed, join.δ_one_mixed, e.src_eq] at this
+  exact this
+
+lemma inr_edgeCone {x y : X _⦋0⦌} (e : Edge x y) :
+    join.inr _ _ ≫ edgeCone e.edge = yonedaEquiv.symm y := by
+  apply yonedaEquiv.injective
+  rw [Equiv.apply_symm_apply, yonedaEquiv_comp]
+  exact edgeCone_app_inr e _
+
+/-- The edges which factor through a point are equivalences. -/
+lemma isEquivalence_app_of_point [Quasicategory C] (f : Δ[0] ⟶ C) (e : (Δ[0] : SSet.{u}) _⦋1⦌) :
+    (Edge.mk' (f.app _ e)).IsEquivalence := by
+  refine (Edge.isEquivalence_iff_of_edge_eq ?_).1
+    ((Edge.isEquivalence_id (conePoint.{u})).map f)
+  rw [Edge.map_edge, Edge.mk'_edge]
+  exact congrArg (f.app _) (stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _)
+
+/-- In the nerve of a category, a left inverse and a right inverse of a morphism agree. -/
+lemma nerve.edge_eq_of_compStruct {B : Type*} [Category* B] {x y : (nerve B) _⦋0⦌}
+    {e e' : (nerve B).Edge x y} {g : (nerve B).Edge y x} (h : Edge.CompStruct e g (.id x))
+    (h' : Edge.CompStruct g e' (.id y)) : e = e' := by
+  have h₁ := (nerve.homEquiv_comp h).trans (nerve.homEquiv_id x)
+  have h₂ := (nerve.homEquiv_comp h').trans (nerve.homEquiv_id y)
+  refine nerve.homEquiv.injective ?_
+  rw [← Category.comp_id (nerve.homEquiv e), ← h₂, ← Category.assoc, h₁, Category.id_comp]
+
+namespace tuple
+
+open finPointedOp
+
+/-- A map of tuples is Cartesian over the pointed sets if its coordinates are limit cones. -/
+theorem isCartesian_proj_of_coordinate {x y : (tuple C) _⦋0⦌} (f : (tuple C).Edge x y)
+    (S : ∀ x, IsElement (edgeCone f.edge ≫ proj C) x → Coordinate (edgeCone f.edge ≫ proj C) x)
+    (hS : ∀ x hx, IsLimitCone ((S x hx).cone (edgeCone f.edge) rfl)) :
+    f.IsCartesian (proj C) :=
+  f.isCartesian_of_join _ fun _ g b hg hb ↦ exists_extension_of_coordinate g hg b hb S hS
+
+/-- The edge given by a cone of tuples over a point is Cartesian over the pointed sets if the
+coordinates of the cone are limit cones. -/
+theorem isCartesian_proj_of_cone (c : join Δ[0] Δ[0] ⟶ tuple C)
+    (S : ∀ x, IsElement (c ≫ proj C) x → Coordinate (c ≫ proj C) x)
+    (hS : ∀ x hx, IsLimitCone ((S x hx).cone c rfl)) :
+    (Edge.mk' (c.app _ (join.mixed conePoint conePoint))).IsCartesian (proj C) := by
+  obtain ⟨f, rfl⟩ : ∃ f, c = edgeCone f := ⟨_, eq_edgeCone c conePoint conePoint⟩
+  exact (isCartesian_proj_of_coordinate (.mk' f) S hS).of_edge_eq (edgeCone_app_mixed _ _ _).symm
+
+/-- Cartesian lifts of maps of pointed sets are given by limit cones in `C`. -/
+theorem exists_isCartesian_lift {k : finPointedOp.{u} _⦋0⦌} (y : (tuple C) _⦋0⦌)
+    (e : finPointedOp.Edge k ((proj C).app _ y))
+    (hq : yonedaEquiv.symm y ≫ proj C = join.inr _ _ ≫ edgeCone e.edge)
+    (S : ∀ x, IsElement (edgeCone e.edge) x → Coordinate (edgeCone e.edge) x)
+    (γ : ∀ x hx, join Δ[0] (S x hx).shape ⟶ C)
+    (hγ : ∀ x hx, join.inr _ _ ≫ γ x hx = (S x hx).diagram _ hq)
+    (hγ' : ∀ x hx, IsLimitCone (γ x hx)) :
+    ∃ (w : (tuple C) _⦋0⦌) (f : (tuple C).Edge w y), f.IsCartesian (proj C) ∧
+      (proj C).app _ f.edge = e.edge := by
+  generalize hb : edgeCone e.edge = b at *
+  obtain ⟨c, hc, hcq, hcone⟩ := exists_cone _ hq S γ hγ
+  have hf : (tuple C).δ 0 (c.app _ (join.mixed conePoint conePoint)) = y := by
+    rw [← δ_naturality_apply, join.δ_zero_mixed, ← ConcreteCategory.comp_apply,
+      ← NatTrans.comp_app, hcq]
+    refine .trans ?_ (yonedaEquiv.apply_symm_apply y)
+    exact congrArg ((yonedaEquiv.symm y).app _)
+      (stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _)
+  have hfe : (proj C).app _ (c.app _ (join.mixed conePoint conePoint)) = e.edge := by
+    rw [← edgeCone_app_mixed e.edge conePoint conePoint, hb, ← hc]
+    rfl
+  subst hc
+  refine ⟨_, .mk _ rfl hf, ?_, hfe⟩
+  refine (isCartesian_proj_of_cone c S fun x hx ↦ ?_).of_edge_eq rfl
+  rw [hcone]
+  exact hγ' x hx
+
+/-- There are Cartesian lifts of the maps of pointed sets for which every element other than the
+basepoint has exactly one preimage. -/
+theorem exists_isCartesian_lift_of_existsUnique [Quasicategory C] {k : finPointedOp.{u} _⦋0⦌}
+    (y : (tuple C) _⦋0⦌) (e : finPointedOp.Edge k ((proj C).app _ y))
+    (he : ∀ x, IsValid k x → x ≠ 0 →
+      ∃! a, IsValid ((proj C).app _ y) a ∧ edgeAct e.edge a = x) :
+    ∃ (w : (tuple C) _⦋0⦌) (f : (tuple C).Edge w y), f.IsCartesian (proj C) ∧
+      (proj C).app _ f.edge = e.edge := by
+  have hq : yonedaEquiv.symm y ≫ proj C = join.inr _ _ ≫ edgeCone e.edge := by
+    rw [inr_edgeCone, yonedaEquiv_symm_comp]
+  have hel {x : ℕ} (hx : IsElement (edgeCone e.edge) x) : IsValid k x ∧ x ≠ 0 := by
+    refine ⟨?_, hx.2⟩
+    refine .trans (congrArg (edgeAct · x) ?_) hx.1
+    rw [NatTrans.comp_app, ConcreteCategory.comp_apply]
+    have h := congrArg (fun v ↦ finPointedOp.σ 0 v) (edgeCone_app_inl e conePoint)
+    refine h.symm.trans ?_
+    beta_reduce
+    rw [← σ_naturality_apply, ← σ_naturality_apply]
+    refine congrArg ((edgeCone e.edge).app _) (congrArg ((join.inl _ _).app _) ?_)
+    exact stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _
+  choose a ha ha' using fun x (hx : IsElement (edgeCone e.edge) x) ↦
+    he x (hel hx).1 (hel hx).2
+  have hinr (l : Δ[0] _⦋0⦌) : (edgeCone e.edge).app _ ((join.inr _ _).app _ l) =
+      (proj C).app _ y := edgeCone_app_inr e l
+  let S (x : ℕ) (hx : IsElement (edgeCone e.edge) x) : Coordinate (edgeCone e.edge) x :=
+    .ofMono (𝟙 _) (fun _ s _ ↦ ⟨s, rfl⟩) (fun _ ↦ a x hx) hx
+      (fun p l ↦ by rw [edgeCone_app_mixed]; exact (ha x hx).2)
+      (fun p l b hb hb' ↦ ⟨l, rfl, by
+        rw [edgeCone_app_mixed] at hb'
+        rw [hinr] at hb
+        exact (ha' x hx b ⟨hb, hb'⟩).symm⟩)
+  let D (x : ℕ) (hx : IsElement (edgeCone e.edge) x) : Δ[0] ⟶ C := (S x hx).diagram _ hq
+  refine exists_isCartesian_lift y e hq S
+    (fun x hx ↦ stdSimplex.isTerminalObj₀.from _ ≫ D x hx) (fun x hx ↦ ?_)
+    fun x hx ↦ ?_
+  · refine (Category.assoc _ _ _).symm.trans ?_
+    exact (congrArg (· ≫ _) (stdSimplex.isTerminalObj₀.hom_ext _ (𝟙 _))).trans
+      (Category.id_comp _)
+  · refine (isLimitCone_iff_of_point _ conePoint).2 ?_
+    exact isEquivalence_app_of_point (D x hx) _
+
+/-- The projection from tuples to finite pointed sets is a categorical fibration. -/
+instance categoricalFibration_proj [Quasicategory C] : CategoricalFibration (proj C) where
+  mem := (inferInstance : InnerFibration (proj C)).mem
+  exists_isEquivalence_lift x y e he := by
+    let I := he.invStruct
+    have hI : (Edge.mk' I.inv.edge).IsEquivalence :=
+      (Edge.isEquivalence_mk'_edge_iff _).2 I.invStructInv.isEquivalence
+    obtain ⟨w, f, hf, hfe⟩ := exists_isCartesian_lift_of_existsUnique x I.inv fun a ha _ ↦ by
+      obtain ⟨b, hb, hb'⟩ := exists_isValid_edgeAct_eq hI (a := a) (by rwa [I.inv.src_eq])
+      rw [I.inv.tgt_eq] at hb
+      refine ⟨b, ⟨hb, hb'⟩, fun c hc ↦ eq_of_edgeAct_eq hI ?_ ?_ (hc.2.trans hb'.symm)⟩
+      · rw [I.inv.tgt_eq]
+        exact hc.1
+      · rwa [I.inv.tgt_eq]
+    obtain rfl : (proj C).app _ w = y := by
+      rw [← f.src_eq, δ_naturality_apply, hfe, I.inv.src_eq]
+    have hfI : f.map (proj C) = I.inv := Edge.ext hfe
+    have hf' : f.IsEquivalence := by
+      rw [Edge.isEquivalence_iff_isCartesian_and_isEquivalence_map f (proj C), hfI]
+      exact ⟨hf, I.invStructInv.isEquivalence⟩
+    let J := hf'.invStruct
+    refine ⟨w, J.inv, J.invStructInv.isEquivalence, ?_⟩
+    exact congrArg Edge.edge (nerve.edge_eq_of_compStruct (J.map (proj C)).invHomId
+      (by rw [hfI]; exact I.invHomId))
+
+end tuple
+
+end SSet

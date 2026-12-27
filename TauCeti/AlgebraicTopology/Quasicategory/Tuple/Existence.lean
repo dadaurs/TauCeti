@@ -93,13 +93,12 @@ lemma Coordinate.inr_cone {x : ℕ} (S : Coordinate b x) (c : join Δ[0] K ⟶ t
   rw [Coordinate.cone, reassoc_of% e, map_evalOver]
   rfl
 
-/-- **Existence of limits of tuples.** -/
-theorem exists_isLimitCone (hb : IsLimitCone b) (S : ∀ x, IsElement b x → Coordinate b x)
+/-- There is a cone of tuples with a prescribed base, projection and coordinates. -/
+theorem exists_cone (S : ∀ x, IsElement b x → Coordinate b x)
     (γ : ∀ x hx, join Δ[0] (S x hx).shape ⟶ C)
-    (hγ : ∀ x hx, join.inr _ _ ≫ γ x hx = (S x hx).diagram q hq)
-    (hγ' : ∀ x hx, IsLimitCone (γ x hx)) :
+    (hγ : ∀ x hx, join.inr _ _ ≫ γ x hx = (S x hx).diagram q hq) :
     ∃ (c : join Δ[0] K ⟶ tuple C) (hc : c ≫ proj C = b), join.inr _ _ ≫ c = q ∧
-      IsLimitCone c ∧ ∀ x hx, (S x hx).cone c hc = γ x hx := by
+      ∀ x hx, (S x hx).cone c hc = γ x hx := by
   let i := join.inr Δ[0] K
   let g : (Subcomplex.range i : SSet) ⟶ tuple C := inv (Subcomplex.toRange i) ≫ q
   have hg : Subcomplex.toRange i ≫ g = q := IsIso.hom_inv_id_assoc _ _
@@ -139,11 +138,21 @@ theorem exists_isLimitCone (hb : IsLimitCone b) (S : ∀ x, IsElement b x → Co
     refine congrArg (· ≫ evalOver c hcb) (elements.hom_ext rfl fun v ↦ ?_)
     refine (num_lift_cone hc (S x hx) hx.descend_ne_zero v).symm.trans ?_
     rw [hid, join.map_id, Category.id_comp]
-  refine ⟨c, hcb, ?_, isLimitCone_of_coordinate hb S c hcb fun x hx ↦ ?_, hcone⟩
-  · rw [← hg, ← hcq]
-    rfl
-  · rw [hcone]
-    exact hγ' x hx
+  refine ⟨c, hcb, ?_, hcone⟩
+  rw [← hg, ← hcq]
+  rfl
+
+/-- **Existence of limits of tuples.** -/
+theorem exists_isLimitCone (hb : IsLimitCone b) (S : ∀ x, IsElement b x → Coordinate b x)
+    (γ : ∀ x hx, join Δ[0] (S x hx).shape ⟶ C)
+    (hγ : ∀ x hx, join.inr _ _ ≫ γ x hx = (S x hx).diagram q hq)
+    (hγ' : ∀ x hx, IsLimitCone (γ x hx)) :
+    ∃ (c : join Δ[0] K ⟶ tuple C) (hc : c ≫ proj C = b), join.inr _ _ ≫ c = q ∧
+      IsLimitCone c ∧ ∀ x hx, (S x hx).cone c hc = γ x hx := by
+  obtain ⟨c, hc, hcq, hcone⟩ := exists_cone q hq S γ hγ
+  refine ⟨c, hc, hcq, isLimitCone_of_coordinate hb S c hc fun x hx ↦ ?_, hcone⟩
+  rw [hcone]
+  exact hγ' x hx
 
 end tuple
 

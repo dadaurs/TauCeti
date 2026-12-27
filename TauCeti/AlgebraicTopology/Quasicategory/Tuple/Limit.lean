@@ -531,6 +531,40 @@ private lemma exists_extension_lift {n : ℕ} {c : join Δ[0] K ⟶ tuple C}
   obtain ⟨q, rfl⟩ := mem_range_of_map ∂Δ[n + 1] S.map p hp
   exact ConcreteCategory.congr_hom (NatTrans.congr_app hG k) q
 
+/-- A map from `∂Δ[n + 1] ⋆ K` to tuples, with a prescribed extension to `Δ[n + 1] ⋆ K` of its
+projection to the pointed sets, extends to `Δ[n + 1] ⋆ K` if all the coordinates of the cone at its
+last vertex are limit cones. -/
+theorem exists_extension_of_coordinate {c : join Δ[0] K ⟶ tuple C} {n : ℕ}
+    (g : join (∂Δ[n + 1] : SSet) K ⟶ tuple C) (hg : join.map (boundary.last n) (𝟙 K) ≫ g = c)
+    (b : join Δ[n + 1] K ⟶ finPointedOp.{u}) (hb : join.map ∂Δ[n + 1].ι (𝟙 K) ≫ b = g ≫ proj C)
+    (S : ∀ x, IsElement (c ≫ proj C) x → Coordinate (c ≫ proj C) x)
+    (hS : ∀ x hx, IsLimitCone ((S x hx).cone c rfl)) :
+    ∃ G : join Δ[n + 1] K ⟶ tuple C, join.map ∂Δ[n + 1].ι (𝟙 K) ≫ G = g ∧ G ≫ proj C = b := by
+  have hc : join.map (const (stdSimplex.obj₀Equiv.symm (Fin.last (n + 1)))) (𝟙 K) ≫ b =
+      c ≫ proj C := by
+    rw [const_last, ← Category.id_comp (𝟙 K), join.map_comp, Category.assoc, hb,
+      ← Category.assoc, hg]
+  let i : join (∂Δ[n + 1] : SSet) K ⟶ join Δ[n + 1] K := join.map ∂Δ[n + 1].ι (𝟙 K)
+  let g' : (Subcomplex.range i : SSet) ⟶ tuple C := inv (Subcomplex.toRange i) ≫ g
+  have hg' : Subcomplex.toRange i ≫ g' = g := IsIso.hom_inv_id_assoc _ _
+  have hbA : (Subcomplex.range i).ι ≫ b = g' ≫ proj C := by
+    rw [← cancel_epi (Subcomplex.toRange i), ← Category.assoc, ← Category.assoc, hg']
+    exact hb
+  let S' (x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}) : Coordinate (c ≫ proj C) x :=
+    S x (isElement_of_ne_zero hc x.property)
+  have H (x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}) :=
+    exists_extension_lift g' hbA hc hg' hg (S' x) x.property (hS x _)
+  choose F hF using H
+  obtain ⟨G, hG', hG, -⟩ := exists_extension_of_existsUnique g' hbA
+    (fun x ↦ join Δ[n + 1] (S' x).shape)
+    (fun x ↦ (S' x).lift hc x.property) (fun m s hs ↦ by
+      induction m using Opposite.rec with | op m
+      induction m using SimplexCategory.rec with | _ m
+      exact existsUnique_lift hc S' s hs) F hF
+  refine ⟨G, ?_, hG'⟩
+  rw [← hg', ← hG]
+  rfl
+
 /-- **Limits of tuples are computed coordinate by coordinate.** A cone of tuples is a limit cone
 if its projection to the pointed sets is a limit cone and if all of its coordinates are. -/
 theorem isLimitCone_of_coordinate {b₀ : join Δ[0] K ⟶ finPointedOp.{u}} (hb : IsLimitCone b₀)
@@ -541,30 +575,8 @@ theorem isLimitCone_of_coordinate {b₀ : join Δ[0] K ⟶ finPointedOp.{u}} (hb
   rw [isLimitCone_iff_exists_extension] at hb ⊢
   intro n g hg
   obtain ⟨b, hb'⟩ := hb n (g ≫ proj C) (by rw [← Category.assoc, hg])
-  have hc : join.map (const (stdSimplex.obj₀Equiv.symm (Fin.last (n + 1)))) (𝟙 K) ≫ b =
-      c ≫ proj C := by
-    rw [const_last, ← Category.id_comp (𝟙 K), join.map_comp, Category.assoc, hb',
-      ← Category.assoc, hg]
-  let i : join (∂Δ[n + 1] : SSet) K ⟶ join Δ[n + 1] K := join.map ∂Δ[n + 1].ι (𝟙 K)
-  let g' : (Subcomplex.range i : SSet) ⟶ tuple C := inv (Subcomplex.toRange i) ≫ g
-  have hg' : Subcomplex.toRange i ≫ g' = g := IsIso.hom_inv_id_assoc _ _
-  have hbA : (Subcomplex.range i).ι ≫ b = g' ≫ proj C := by
-    rw [← cancel_epi (Subcomplex.toRange i), ← Category.assoc, ← Category.assoc, hg']
-    exact hb'
-  let S' (x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}) : Coordinate (c ≫ proj C) x :=
-    S x (isElement_of_ne_zero hc x.property)
-  have H (x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}) :=
-    exists_extension_lift g' hbA hc hg' hg (S' x) x.property (hS x _)
-  choose F hF using H
-  obtain ⟨G, -, hG, -⟩ := exists_extension_of_existsUnique g' hbA
-    (fun x ↦ join Δ[n + 1] (S' x).shape)
-    (fun x ↦ (S' x).lift hc x.property) (fun m s hs ↦ by
-      induction m using Opposite.rec with | op m
-      induction m using SimplexCategory.rec with | _ m
-      exact existsUnique_lift hc S' s hs) F hF
-  refine ⟨G, ?_⟩
-  rw [← hg', ← hG]
-  rfl
+  obtain ⟨G, hG, -⟩ := exists_extension_of_coordinate g hg b hb' S hS
+  exact ⟨G, hG⟩
 
 end tuple
 

@@ -13,9 +13,9 @@ import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.HornCriterion
 # coCartesian edges of correspondences over the nerve of a category
 
 Let `q : D ⟶ N(Bᵒᵖ)` be a categorical fibration and `(D, F)` a geometric setup such that `q` sends
-the edges in `F` to isomorphisms. A span `x ⟵ w ⟶ y` whose first leg is `q`-Cartesian and whose second
-leg is an equivalence is a coCartesian edge of the projection `SSet.corr.toNerve : corr D F ⟶ N(B)`
-(`SSet.corr.isCoCartesian_toNerve`).
+the edges in `F` to isomorphisms. A span `x ⟵ w ⟶ y` whose first leg is `q`-Cartesian and whose
+second leg is an equivalence is a coCartesian edge of the projection `SSet.corr.toNerve : corr D F ⟶
+N(B)` (`SSet.corr.isCoCartesian_toNerve`).
 
 ## References
 

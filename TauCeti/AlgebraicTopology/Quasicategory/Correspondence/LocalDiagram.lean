@@ -12,16 +12,15 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Correspondence.Base
 
 Let `B` be a category. The spans `x ⟵ w ⟶ y` in `Bᵒᵖ` whose second leg is invertible, that is, the
 correspondences for the class of isomorphisms, form a simplicial set `SSet.corr.localDiagram B`.
-Such a span is a morphism `x ⟶ y` of `B` together with an object `w` isomorphic to `y`. We prove that the
-projection `SSet.corr.localDiagram.chain : localDiagram B ⟶ N(B)` is a trivial fibration
+Such a span is a morphism `x ⟶ y` of `B` together with an object `w` isomorphic to `y`. We prove
+that the projection `SSet.corr.localDiagram.chain : localDiagram B ⟶ N(B)` is a trivial fibration
 (`SSet.corr.localDiagram.rlp_monomorphisms_chain`).
 
 A simplex over a chain `τ` is given by the values at the intervals `[i, j]` together with
-isomorphisms with `τ j`, which are identities if `i = j` (`SSet.corr.Marking`). So a simplex is determined by its
-chain and its edges (`SSet.corr.localDiagram.ext_of_edges`), and the edges can be prescribed
-arbitrarily, provided that degenerate edges are sent to identities
-(`SSet.corr.localDiagram.exists_of_edges`).
--/
+isomorphisms with `τ j`, which are identities if `i = j` (`SSet.corr.Marking`). So a simplex is
+determined by its chain and its edges (`SSet.corr.localDiagram.ext_of_edges`), and the edges can be
+prescribed arbitrarily, provided that degenerate edges are sent to identities
+(`SSet.corr.localDiagram.exists_of_edges`). -/
 
 @[expose] public section
 
@@ -265,8 +264,8 @@ private lemma map_mkOfLe_comp {X : SSet.{u}} {k l : ℕ} (θ : ⦋k⦌ ⟶ ⦋l�
   exact congrArg (fun φ : ⦋1⦌ ⟶ ⦋l⦌ ↦ X.map φ.op x) (SimplexCategory.Hom.ext_one_left _ _ rfl rfl)
 
 /-- The projection from diagrams of spans with one invertible leg to chains of morphisms is a
-trivial fibration: a simplex is given by its chain of morphisms and by its edges, which can be prescribed
-independently. -/
+trivial fibration: a simplex is given by its chain of morphisms and by its edges, which can be
+prescribed independently. -/
 theorem rlp_monomorphisms_chain :
     (MorphismProperty.monomorphisms SSet.{u}).rlp (chain.{u} B) := by
   classical
