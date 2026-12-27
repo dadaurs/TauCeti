@@ -82,6 +82,12 @@ def laurentTowerForms (q : ℕ) :
   laurentTowerZeroOperators d hR hζ hc hξ q ≪≫
     zeroOperatorExterior (Pi.basisFun R (Fin d)) q
 
+theorem laurentTowerForms_hom (q : ℕ) :
+    (laurentTowerForms d hR hζ hc hξ q).hom =
+      homologyMap (laurentAlternating d hR hζ hc hξ) (q : ℤ) ≫
+        (zeroOperatorExterior (Pi.basisFun R (Fin d)) q).hom := by
+  rw [laurentTowerForms, Iso.trans_hom, laurentTowerZeroOperators_hom]
+
 local notation "T" => laurentTower (Fin d) hR hζ hc
 local notation "U" => continuousInhomogeneousCochains (T) (continuous_laurentTower (Fin d) hR hζ hc)
 
