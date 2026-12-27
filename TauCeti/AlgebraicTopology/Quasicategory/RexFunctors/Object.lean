@@ -107,7 +107,7 @@ private lemma isLocallySmall_and_essentiallySmall_ihom :
       EssentiallySmall.{w} ((ihom A).obj B).HomotopyCategory := by
   obtain ⟨L, _, f, hf⟩ := exists_isCategoricalEquivalence_of_essentiallySmall.{w, u} A
   obtain ⟨M, _, g, hg⟩ := exists_isCategoricalEquivalence_of_essentiallySmall.{w, u} B
-  obtain ⟨e, he⟩ := (isCategoricalEquivalence_iff_exists_equivalence _).1 hg
+  obtain ⟨e, -⟩ := (isCategoricalEquivalence_iff_exists_equivalence _).1 hg
   have hg' : IsCategoricalEquivalence e.inv :=
     (isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩
   have := small_sigma_uliftFunctor.{w, w, u} L

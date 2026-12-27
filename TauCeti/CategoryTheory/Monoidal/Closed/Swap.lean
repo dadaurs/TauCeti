@@ -34,7 +34,8 @@ tensoring with `A` and `B`, in the two orders, and the braiding relates these le
 * `MonoidalClosed.ihomSwapEquiv_comp_pre_app`, `MonoidalClosed.ihomSwapEquiv_comp`: its
   naturality in the exponent and in the source.
 * `MonoidalClosed.ihomCompIhomIso A B : ihom A ⋙ ihom B ≅ ihom B ⋙ ihom A`, the internal form
-  of the exchange, with components `MonoidalClosed.ihomCompIhomIso_hom_app`.
+  of the exchange, with components `MonoidalClosed.ihomCompIhomIso_hom_app`. In a symmetric monoidal
+  category its inverse is `ihomCompIhomIso B A` (`MonoidalClosed.ihomCompIhomIso_symm`).
 -/
 
 public section
@@ -131,6 +132,19 @@ lemma comp_ihomSwapEquiv_eq_of_comp_pre {A A' B X : C} [Closed A] [Closed A'] [C
     (hl : l ≫ (pre f).app X = ihomSwapEquiv _ _ _ g) :
     f ≫ ihomSwapEquiv _ _ _ l = g := by
   rw [← ihomSwapEquiv_comp_pre_app, hl, ← ihomSwapEquiv_symm, Equiv.symm_apply_apply]
+
+/-- In a symmetric monoidal category, exchanging twice is the identity. -/
+lemma ihomCompIhomIso_symm (A B : C) [Closed A] [Closed B] :
+    (ihomCompIhomIso A B).symm = ihomCompIhomIso B A := by
+  ext1
+  have : ((tensorLeftTensor B A).symm ≪≫ (tensoringLeft C).mapIso (β_ B A) ≪≫
+      tensorLeftTensor A B).symm = (tensorLeftTensor A B).symm ≪≫
+        (tensoringLeft C).mapIso (β_ A B) ≪≫ tensorLeftTensor B A := by
+    ext : 3
+    simp [SymmetricCategory.braiding_swap_eq_inv_braiding B A]
+  unfold ihomCompIhomIso
+  rw [← this]
+  rfl
 
 end Symmetric
 
