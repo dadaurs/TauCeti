@@ -53,7 +53,6 @@ variable {F : I → C} (S : MappingSubcomplexes F)
 
 /-- The type of objects of the simplicial category defined by subcomplexes of mapping simplicial
 sets. -/
-@[nolint unusedArguments]
 structure Obj (_ : MappingSubcomplexes F) where
   /-- The object with the given index. -/
   of ::
@@ -159,7 +158,7 @@ noncomputable def incl : EnrichedFunctor SSet.{v} S.Obj C where
 instance (X Y : S.Obj) : Mono (S.incl.map X Y) :=
   inferInstanceAs (Mono (S.sub X.idx Y.idx).ι)
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma eHomEquiv_incl {X Y : S.Obj} (f : X ⟶ Y) :
     eHomEquiv SSet f ≫ S.incl.map X Y = eHomEquiv SSet f.hom :=
   vertexEquiv_ι f

@@ -51,7 +51,6 @@ class IsColimitClass (K : ι → SSet.{u}) (P : SSet.{u} → Prop) : Prop where
   hasColimitsOfShapes {X : SSet.{u}} (hX : P X) : HasColimitsOfShapes K X
 
 /-- Finite sequences of simplicial sets in the class `P`. -/
-@[nolint unusedArguments]
 structure MultilinearOperators (_ : ι → SSet.{u}) (P : SSet.{u} → Prop) : Type (u + 1) where
   /-- The length of the sequence, as a finite pointed set. -/
   idx : FinPointed.{u}

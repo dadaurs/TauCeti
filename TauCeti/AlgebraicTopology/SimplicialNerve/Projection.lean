@@ -141,7 +141,6 @@ lemma projection_app_vertexEquiv_symm (X : C) :
   exact (projection_app_fromNerve π _ _).trans (ComposableArrows.ext₀ rfl)
 
 /-- The projection on edges. -/
-@[simp]
 lemma projection_app_edgeMk_edge {X Y : C} (f : X ⟶ Y) :
     (projection π).app _ (edgeMk f).edge = (nerve.edgeMk (π.map f)).edge := by
   rw [edgeMk_edge, nerve.edgeMk_edge]
