@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Quasicategory.Limit.RelativeColimit
+public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
 import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.Single
 
@@ -21,18 +21,13 @@ The universal property is formulated as a lifting property. Let `p : X ⟶ S` be
 fibration of quasicategories such that `X` has colimits of the diagrams indexed by the `K i` and `p`
 preserves them. Then `k` lifts against `p`, for maps `A ⟶ X` that send the given cocones to colimit
 cocones and maps `B ⟶ S` that preserve the colimits. For the restriction
-`Fun(L, Y) ⟶ Fun(L', Y)` along a monomorphism `L' ⟶ L`, this says that the restriction along `k` from
+`Fun(L, Y) ⟶ Fun(L', Y)` along a monomorphism `L' ⟶ L`, this says that restriction along `k` from
 colimit preserving functors `B ⟶ Y` to functors `A ⟶ Y` that send the given cocones to colimit
 cocones is a trivial fibration.
 
 The construction is the small object argument for simplicial sets with marked cocones. We attach
 fillers of inner horns, marked cocones under all diagrams, and the simplices that make the marked
 cocones colimit cocones.
-
-## Main definitions
-
-* `SSet.HasColimitsOfShapes K X`: every diagram `K i ⟶ X` has a colimit cocone.
-* `SSet.PreservesColimitsOfShapes K p`: the map `p` preserves colimit cocones of shape `K i`.
 
 ## Main results
 
@@ -50,28 +45,6 @@ open CategoryTheory Limits MorphismProperty Simplicial
 universe w u w'
 
 namespace SSet
-
-section
-
-variable {ι : Type w'} (K : ι → SSet.{u}) {X Y Z : SSet.{u}}
-
-/-- Every diagram indexed by one of the simplicial sets `K i` has a colimit cocone. -/
-def HasColimitsOfShapes (X : SSet.{u}) : Prop :=
-  ∀ (i : ι) (f : K i ⟶ X), ∃ φ : join (K i) Δ[0] ⟶ X, join.inl _ _ ≫ φ = f ∧ IsColimitCocone φ
-
-/-- The map `p` preserves colimits of diagrams indexed by the simplicial sets `K i`. -/
-def PreservesColimitsOfShapes (p : X ⟶ Y) : Prop :=
-  ∀ (i : ι) (φ : join (K i) Δ[0] ⟶ X), IsColimitCocone φ → IsColimitCocone (φ ≫ p)
-
-variable {K}
-
-lemma hasColimitsOfShapes_iff : HasColimitsOfShapes K X ↔ ∀ (i : ι) (f : K i ⟶ X),
-    ∃ φ : join (K i) Δ[0] ⟶ X, join.inl _ _ ≫ φ = f ∧ IsColimitCocone φ := Iff.rfl
-
-lemma preservesColimitsOfShapes_iff {p : X ⟶ Y} : PreservesColimitsOfShapes K p ↔
-    ∀ (i : ι) (φ : join (K i) Δ[0] ⟶ X), IsColimitCocone φ → IsColimitCocone (φ ≫ p) := Iff.rfl
-
-end
 
 section
 
@@ -212,39 +185,38 @@ private abbrev Cell (ι : Type w') : Type w' :=
   ULift {x : Σ n : ℕ, Fin (n + 3) // 0 < x.2 ∧ x.2 < Fin.last _} ⊕ ι ⊕ ι × ℕ
 
 /-- The sources of the generating maps. -/
-private noncomputable def cellSrc (K : ι → SSet.{u}) :
-    Cell ι → ShapeMarked fun i ↦ join (K i) Δ[0]
-  | .inl x => .unmarked _ Λ[x.down.val.1 + 2, x.down.val.2]
-  | .inr (.inl i) => .unmarked _ (K i)
-  | .inr (.inr x) => .single (T := fun i ↦ join (K i) Δ[0]) (i := x.1)
-      (join.inl _ _ ≫ pushoutJoinInl (K x.1) x.2)
+private noncomputable def cellSrc (K : ι → SSet.{u}) (z : Cell ι) :
+    ShapeMarked fun i ↦ join (K i) Δ[0] :=
+  Sum.casesOn z (fun x ↦ .unmarked _ Λ[x.down.val.1 + 2, x.down.val.2]) fun z ↦
+    Sum.casesOn z (fun i ↦ .unmarked _ (K i)) fun x ↦
+      .single (T := fun i ↦ join (K i) Δ[0]) (i := x.1)
+        (join.inl _ _ ≫ pushoutJoinInl (K x.1) x.2)
 
 /-- The targets of the generating maps. -/
-private noncomputable def cellTgt (K : ι → SSet.{u}) :
-    Cell ι → ShapeMarked fun i ↦ join (K i) Δ[0]
-  | .inl x => .unmarked _ Δ[x.down.val.1 + 2]
-  | .inr (.inl i) => .single (T := fun i ↦ join (K i) Δ[0]) (i := i) (𝟙 _)
-  | .inr (.inr x) => .single (T := fun i ↦ join (K i) Δ[0]) (i := x.1)
-      (join.inl (join (K x.1) Δ[0]) Δ[x.2])
+private noncomputable def cellTgt (K : ι → SSet.{u}) (z : Cell ι) :
+    ShapeMarked fun i ↦ join (K i) Δ[0] :=
+  Sum.casesOn z (fun x ↦ .unmarked _ Δ[x.down.val.1 + 2]) fun z ↦
+    Sum.casesOn z (fun i ↦ .single (T := fun i ↦ join (K i) Δ[0]) (i := i) (𝟙 _)) fun x ↦
+      .single (T := fun i ↦ join (K i) Δ[0]) (i := x.1) (join.inl (join (K x.1) Δ[0]) Δ[x.2])
 
 /-- The generating maps: inner horn inclusions, the inclusions of the `K i` into the marked cocones,
 and the pushout-joins of the inclusions of the `K i` into the marked cocones and `∂Δ[n] ⟶ Δ[n]`. -/
-private noncomputable def cellMap (K : ι → SSet.{u}) : ∀ z, cellSrc K z ⟶ cellTgt K z
-  | .inl x => ShapeMarked.unmarkedDesc (A := .unmarked _ _) Λ[x.down.val.1 + 2, x.down.val.2].ι
-  | .inr (.inl i) => coneCell K i
-  | .inr (.inr x) => colimitCell K x.1 x.2
+private noncomputable def cellMap (K : ι → SSet.{u}) (z : Cell ι) : cellSrc K z ⟶ cellTgt K z :=
+  Sum.casesOn z
+    (fun x ↦ ShapeMarked.unmarkedDesc (A := .unmarked _ _) Λ[x.down.val.1 + 2, x.down.val.2].ι)
+    fun z ↦ Sum.casesOn z (fun i ↦ coneCell K i) fun x ↦ colimitCell K x.1 x.2
 
 /-- The generating maps lift against a categorical fibration that preserves colimits. -/
 private lemma hasLiftingProperty_cellMap {X S : SSet.{u}} [Quasicategory X] [Quasicategory S]
     {p : X ⟶ S} [CategoricalFibration p] (hX : HasColimitsOfShapes K X)
-    (hp : PreservesColimitsOfShapes K p) : ∀ z : Cell ι,
-    HasLiftingProperty (cellMap K z) (markColimitsMap hp)
-  | .inl x => by
-    have : HasLiftingProperty Λ[x.down.val.1 + 2, x.down.val.2].ι p :=
+    (hp : PreservesColimitsOfShapes K p) (z : Cell ι) :
+    HasLiftingProperty (cellMap K z) (markColimitsMap hp) := by
+  obtain x | i | x := z
+  · have : HasLiftingProperty Λ[x.down.val.1 + 2, x.down.val.2].ι p :=
       mem_innerFibrations p _ (horn_ι_mem_innerHornInclusions x.down.property.1 x.down.property.2)
     exact hasLiftingProperty_unmarked hp _
-  | .inr (.inl i) => hasLiftingProperty_coneCell hp hX i
-  | .inr (.inr x) => hasLiftingProperty_colimitCell hp x.1 x.2
+  · exact hasLiftingProperty_coneCell hp hX i
+  · exact hasLiftingProperty_colimitCell hp x.1 x.2
 
 end
 
