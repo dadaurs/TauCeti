@@ -31,7 +31,7 @@ universe u
 
 namespace TauCeti.Perfectoid
 
-open BKFModule TauCeti.WittVector
+open CategoryTheory BKFModule TauCeti.WittVector
 
 variable {p : ℕ} [Fact p.Prime] {C : Type u} [Field C] [CharZero C] [IsAlgClosed C]
   {R : ValuationSubring C} [Fact ¬IsUnit (p : R)] [IsAdicComplete (span {(p : R)}) R]
@@ -109,5 +109,24 @@ def bDeRhamEtaleLatticeEquiv :
     (ValuationRing.valuation (PreTilt R p) k)
     (fun z ↦ (ValuationRing.mem_integer_iff (PreTilt R p) k z).symm) hε M
     (BDeRhamPlus R p) (BDeRham R p) (isUnit_mu_deRham hker) deRham_comp_constants
+
+/-- A BKF morphism induces a lattice-preserving map on the de Rham realization. -/
+theorem bDeRhamEtaleLattice_map
+    {N : TauCeti.BKFModule WittVector.frobenius (Localization.Away (xiTilde p ε))
+      (p : WittVector p (PreTilt R p))} [Module.Free (WittVector p (PreTilt R p)) N.carrier]
+    (u : M ⟶ N) :
+    let f := algebraMap (PreTilt R p) k
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    ∀ x ∈ bDeRhamEtaleLattice hε hker M,
+      ((etaleRealization j hj).map u).hom.baseChange (BDeRham R p) x ∈
+        bDeRhamEtaleLattice hε hker N :=
+  letI := (TauCeti.toBDeRhamPlus R p).toAlgebra
+  haveI : IsScalarTower (WittVector p (PreTilt R p)) (BDeRhamPlus R p) (BDeRham R p) :=
+    IsScalarTower.of_algebraMap_eq BDeRham.algebraMap_ainf_apply
+  etaleComparisonLattice_map (algebraMap (PreTilt R p) k) (IsFractionRing.injective _ _)
+    (ValuationRing.valuation (PreTilt R p) k)
+    (fun z ↦ (ValuationRing.mem_integer_iff (PreTilt R p) k z).symm) hε M
+    (BDeRhamPlus R p) (BDeRham R p) (isUnit_mu_deRham hker) deRham_comp_constants u
 
 end TauCeti.Perfectoid

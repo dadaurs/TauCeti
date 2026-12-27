@@ -27,7 +27,7 @@ universe u
 
 namespace TauCeti.Perfectoid
 
-open BKFModule TauCeti.WittVector
+open CategoryTheory BKFModule TauCeti.WittVector
 
 variable {p : ℕ} [Fact p.Prime] {S k : Type u} [CommRing S] [CharP S p] [PerfectRing S p]
   [Field k] [CharP k p] [IsAlgClosed k] {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
@@ -66,5 +66,28 @@ def etaleComparisonLatticeEquiv :
 instance free_etaleComparisonLattice :
     Module.Free A (etaleComparisonLattice f hf v hv hε M A B hB hc) :=
   Module.Free.of_equiv (etaleComparisonLatticeEquiv f hf v hv hε M A B hB hc)
+
+omit [IsFractionRing A B] in
+/-- The map on realizations transports the comparison lattice into the target lattice. -/
+theorem etaleComparisonLattice_map
+    {N : TauCeti.BKFModule WittVector.frobenius (Localization.Away (xiTilde p ε))
+      (p : WittVector p S)} [Module.Free (WittVector p S) N.carrier] (u : M ⟶ N) :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    ∀ x ∈ etaleComparisonLattice f hf v hv hε M A B hB hc,
+      ((etaleRealization j hj).map u).hom.baseChange B x ∈
+        etaleComparisonLattice f hf v hv hε N A B hB hc := by
+  intro j hj x hx
+  obtain ⟨y, hy, rfl⟩ := hx
+  refine ⟨u.hom.hom.hom.baseChange B y, ?_,
+    etaleComparisonBaseChange_naturality f hf v hv hε M u B hB hc y⟩
+  rw [standardLattice_eq_span] at hy
+  refine (Submodule.span_le (p := (standardLattice (WittVector p S) A B N.carrier).comap
+    ((u.hom.hom.hom.baseChange B).restrictScalars A))).2 ?_ hy
+  rintro _ ⟨m, rfl⟩
+  change u.hom.hom.hom.baseChange B ((1 : B) ⊗ₜ[WittVector p S] m) ∈
+    standardLattice (WittVector p S) A B N.carrier
+  rw [LinearMap.baseChange_tmul]
+  exact one_tmul_mem_standardLattice _ _ _ _
 
 end TauCeti.Perfectoid
