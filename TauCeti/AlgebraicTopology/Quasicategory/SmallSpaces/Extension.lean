@@ -88,7 +88,8 @@ theorem exists_classify_extension (i : K ⟶ L) [Mono i] (φ : K ⟶ smallSpaces
       obtain ⟨y', rfl, hy'⟩ := (hg (op ⦋n⦌)).2.2 y k (h₁.symm.trans hk.symm)
       refine congrArg (g.app _) (Subtype.ext (Prod.ext ?_ ?_))
       · exact hx'.trans hy'.symm
-      · have (z : ((fibration φ).total : SSet) _⦋n⦌) : (cofree.lift α).app _ (g.app _ z) = z.val.2 :=
+      · have (z : ((fibration φ).total : SSet) _⦋n⦌) :
+            (cofree.lift α).app _ (g.app _ z) = z.val.2 :=
           congr($(hgα).app _ z)
         exact (this x').symm.trans (h₂.trans (this y'))
     · have hx : ¬ ∃ z, g.app _ z = x := by
