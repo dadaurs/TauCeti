@@ -140,7 +140,7 @@ private lemma right_app (s : shape.obj ⦋1⦌ ⊗ twistedArrow.obj X ⟶ C)
   exact congrArg (fun f : ⦋1⦌ ⟶ ⦋0⦌ ↦ (twistedArrow.obj X).map f.op k) (Subsingleton.elim _ _)
 
 /-- An invertible family sends the right leg over any parameter edge to an admissible edge. -/
-private lemma right_mem [Quasicategory C] (hE : IsGeometricSetup C E) (hs : IsInvertible s)
+private lemma right_mem (hE : IsGeometricSetup C E) (hs : IsInvertible s)
     (h : ∀ k : (twistedArrow.obj X) _⦋0⦌,
       yonedaEquiv (right ≫ lift (𝟙 _) (const k) ≫ s) ∈ E)
     (k : (twistedArrow.obj X) _⦋1⦌) : s.app (op ⦋1⦌) (yonedaEquiv right, k) ∈ E := by
