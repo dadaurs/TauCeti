@@ -8,6 +8,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction
 public import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Density
+public import TauCeti.AlgebraicTopology.Quasicategory.EquivalenceFrom
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalArrow
 import TauCeti.AlgebraicTopology.Quasicategory.CardinalFiltered.LeftFibration
 import TauCeti.AlgebraicTopology.Quasicategory.Comma
@@ -41,14 +42,6 @@ open modelCategoryQuillen
 
 variable {C D K : SSet.{u}} {κ : Cardinal.{w}}
 
-/-- A restriction map of comma simplicial sets only depends on the diagram up to equality. -/
-private lemma isWeakHomotopyEquivalence_map_of_eq {A B : SSet.{u}} {a : A ⟶ B} {i j : B ⟶ D}
-    {i' j' : A ⟶ D} {x : D _⦋0⦌} (hi : a ≫ i = i') (hj : a ≫ j = j') (h : i = j)
-    (hw : IsWeakHomotopyEquivalence (comma.map (b := x) a hi)) :
-    IsWeakHomotopyEquivalence (comma.map (b := x) a hj) := by
-  subst hi hj h
-  exact hw
-
 /-- The inclusion of `Δ[1]` into `K ⋆ Δ[1]` is right anodyne. -/
 private lemma rightAnodyneExtensions_inr_stdSimplex_one (K : SSet.{u}) :
     rightAnodyneExtensions (join.inr K Δ[1]) := by
@@ -73,8 +66,7 @@ private lemma isWeakHomotopyEquivalence_map_inl_iff_of_join [Quasicategory D]
   -- Restrictions along right anodyne maps are weak homotopy equivalences.
   have hr {A B : SSet.{u}} {a : A ⟶ B} (ha : rightAnodyneExtensions a) (i : B ⟶ D) {i' : A ⟶ D}
       (h : a ≫ i = i') : IsWeakHomotopyEquivalence (comma.map (b := x) a h) :=
-    (rightAnodyneExtensions_le_anodyneExtensions _
-      (comma.rightAnodyneExtensions_map x ha h)).isWeakHomotopyEquivalence
+    comma.isWeakHomotopyEquivalence_map_of_rightAnodyneExtensions ha h x
   -- Two factorizations of the restriction along a composite.
   have hc {A B B' E : SSet.{u}} {a : A ⟶ B} {b : B ⟶ E} {a' : A ⟶ B'} {b' : B' ⟶ E}
       (h : a ≫ b = a' ≫ b') (i : E ⟶ D) (i₁ : B ⟶ D) (hi₁ : b ≫ i = i₁) (i₂ : B' ⟶ D)
@@ -128,22 +120,21 @@ private lemma isWeakHomotopyEquivalence_map_inl_iff_of_join [Quasicategory D]
 namespace coslice
 
 /-- Let `e : c ⟶ c'` be an edge between cocones under `p`. If `Hom_D(x, -)` takes `c` to a colimit
-cocone of spaces, then it does so for `c'` exactly when it takes the edge between the cone points
-to an equivalence. -/
+cocone of spaces, then it does so for `c'` exactly when it sees the edge between the cone
+points as an equivalence. -/
 theorem isWeakHomotopyEquivalence_map_iff_of_edge [Quasicategory D] {p : K ⟶ D}
     {c c' : (coslice p) _⦋0⦌} (e : Edge c c') (x : D _⦋0⦌)
     (h₀ : IsWeakHomotopyEquivalence
       (comma.map (b := x) (join.inl K Δ[0]) (objEquiv c).property)) :
     IsWeakHomotopyEquivalence (comma.map (b := x) (join.inl K Δ[0]) (objEquiv c').property) ↔
-      IsWeakHomotopyEquivalence (comma.map (b := x)
-        (i := yonedaEquiv.symm ((coslice.π p).app _ e.edge)) (stdSimplex.δ (1 : Fin 2)) rfl) := by
+      (e.map (coslice.π p)).IsEquivalenceFrom x := by
   refine isWeakHomotopyEquivalence_map_inl_iff_of_join (homEquiv (yonedaEquiv.symm e.edge)).val x
     ?_ ?_ _ _ ?_ _ h₀
   · rw [← homEquiv_comp_coe, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq]
     exact congrArg Subtype.val (objEquiv_apply c).symm
   · rw [← homEquiv_comp_coe, stdSimplex.δ_comp_yonedaEquiv_symm, e.tgt_eq]
     exact congrArg Subtype.val (objEquiv_apply c').symm
-  · rw [← comp_π, yonedaEquiv_symm_comp]
+  · rw [← comp_π, yonedaEquiv_symm_comp, Edge.map_edge]
 
 end coslice
 
@@ -151,10 +142,9 @@ namespace IsCardinalAccessible
 
 variable [Quasicategory D] [IsCardinalAccessible D κ]
 
-/-- **Compact objects detect equivalences**, in the form of the functors which they corepresent. -/
-theorem isEquivalence_of_isWeakHomotopyEquivalence_comma {y z : D _⦋0⦌} (e : Edge y z)
-    (h : ∀ x : D _⦋0⦌, IsCardinalCompact x κ → IsWeakHomotopyEquivalence
-      (comma.map (b := x) (i := yonedaEquiv.symm e.edge) (stdSimplex.δ (1 : Fin 2)) rfl)) :
+/-- **Compact objects detect equivalences** in a `κ`-accessible quasicategory. -/
+theorem isEquivalence_of_isEquivalenceFrom {y z : D _⦋0⦌} (e : Edge y z)
+    (h : ∀ x : D _⦋0⦌, IsCardinalCompact x κ → e.IsEquivalenceFrom x) :
     e.IsEquivalence := by
   -- Write `y` as a filtered colimit of compact objects. Its cocone, composed with `e`, is a colimit
   -- cocone.
@@ -167,7 +157,7 @@ theorem isEquivalence_of_isWeakHomotopyEquivalence_comma {y z : D _⦋0⦌} (e :
   refine isColimit_of_isWeakHomotopyEquivalence (κ := κ) q fun x hx ↦ ?_
   refine (coslice.isWeakHomotopyEquivalence_map_iff_of_edge e' x
     (IsCardinalCompact.isWeakHomotopyEquivalence_map (x := x) κ ha)).2 ?_
-  exact isWeakHomotopyEquivalence_map_of_eq rfl rfl (congrArg yonedaEquiv.symm he').symm (h x hx)
+  exact (Edge.isEquivalenceFrom_iff_of_edge_eq (e := e'.map (coslice.π _)) he' x).2 (h x hx)
 
 /-- **Compact objects detect filtered colimits.** In a `κ`-accessible quasicategory, a cocone under
 a `κ`-filtered diagram is a colimit cocone as soon as the functors corepresented by the `κ`-compact
@@ -181,7 +171,7 @@ theorem isColimit_of_isCardinalFiltered [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.
   obtain ⟨a, ha⟩ := HasCardinalFilteredColimits.exists_isColimit (κ := κ) p
   obtain ⟨e⟩ := ((coslice.isColimit_iff a).1 ha).nonempty_edge c
   refine (ha.isColimit_iff_isEquivalence_map_π e).2
-    (isEquivalence_of_isWeakHomotopyEquivalence_comma (κ := κ) _ fun x hx ↦ ?_)
+    (isEquivalence_of_isEquivalenceFrom (κ := κ) _ fun x hx ↦ ?_)
   exact (coslice.isWeakHomotopyEquivalence_map_iff_of_edge e x
     (IsCardinalCompact.isWeakHomotopyEquivalence_map (x := x) κ ha)).1 (h x hx)
 
@@ -207,7 +197,7 @@ theorem preservesCardinalFilteredColimits_right {C D : QCat.{u}} {F : C ⟶ D} {
         (join.inl K Δ[0]) (coslice.objEquiv c).property) := by
       rw [he]
       exact IsCardinalCompact.isWeakHomotopyEquivalence_map κ hc
-    refine isWeakHomotopyEquivalence_map_of_eq _ _ ?_
+    refine comma.isWeakHomotopyEquivalence_map_of_eq _ _ ?_
       ((comma.isWeakHomotopyEquivalence_map_iff_of_isInitialVertex G.hom hu _ _).1 h₁)
     rw [coslice.objEquiv_map_app_coe, join.map_id, Category.id_comp]
 

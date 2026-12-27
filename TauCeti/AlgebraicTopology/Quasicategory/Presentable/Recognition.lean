@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Comma
+public import TauCeti.AlgebraicTopology.Quasicategory.EquivalenceFrom
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.RelativeColimit
 public import TauCeti.AlgebraicTopology.Quasicategory.Postcomposition
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Cardinal
@@ -435,15 +436,14 @@ lemma isIso_unit_app_of_forall_isCardinalCompact (adj : Bicategory.Adjunction L 
 /-- **The comparison is an equivalence.** Let `C` be a locally small quasicategory with small
 colimits and `S ⊆ C` a full subcategory which is equivalent to the `κ`-compact objects of a
 `κ`-accessible quasicategory `D` with small colimits. If the right adjoint of the extension
-`L : D ⟶ C` of `D^κ ≃ S ⊆ C` preserves `κ`-filtered colimits, and `S` detects equivalences in
-`C`, then `L` is an equivalence. -/
+`L : D ⟶ C` of `D^κ ≃ S ⊆ C` preserves `κ`-filtered colimits and detects equivalences, then `L` is
+an equivalence. -/
 lemma isCategoricalEquivalence_of_preservesCardinalFilteredColimits_rightAdjoint
     (hg : IsCategoricalEquivalence g)
     (adj : Bicategory.Adjunction L N) [PreservesCardinalFilteredColimits L.hom κ]
     [PreservesCardinalFilteredColimits N.hom κ]
     (hL : compactPartι D κ ≫ L = g ≫ partι P)
-    (hP : ∀ ⦃y z : C.obj _⦋0⦌⦄ (e : Edge y z), (∀ x, P x →
-      IsWeakHomotopyEquivalence (rightMappingSpace.postcomp x e)) → e.IsEquivalence) :
+    (hN : ∀ ⦃y z : C.obj _⦋0⦌⦄ (e : Edge y z), (e.map N.hom).IsEquivalence → e.IsEquivalence) :
     IsCategoricalEquivalence L := by
   have hu := isIso_unit_app_of_forall_isCardinalCompact adj fun d hd ↦
     isIso_unit_app_of_isCardinalCompact hg adj hL d hd
@@ -452,7 +452,7 @@ lemma isCategoricalEquivalence_of_preservesCardinalFilteredColimits_rightAdjoint
   obtain ⟨H, hH⟩ := adj.exists_homotopy_counit
   refine (isCategoricalEquivalence_iff _).2 ⟨hfl, fun y ↦ ?_⟩
   obtain ⟨e, -, h⟩ := hH y
-  refine ⟨N.hom.app _ y, e, isEquivalence_of_isEquivalence_map_rightAdjoint hg adj hL hP e ?_⟩
+  refine ⟨N.hom.app _ y, e, hN e ?_⟩
   rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
   have ht := adj.mapHomotopyCategory.right_triangle_components (mk y)
   have : IsIso (adj.mapHomotopyCategory.unit.app ((mapHomotopyCategory N.hom).obj (mk y))) :=
@@ -566,7 +566,8 @@ public theorem exists_isCategoricalEquivalence_of_isColimitOfCocones {D : QCat.{
         (h.isColimitCocone k) (h.prop k) (hI k)
   have := PreservesColimitsOfSize.preservesCardinalFilteredColimits.{w, u} N.hom κ
   have hL' :=
-    isCategoricalEquivalence_of_preservesCardinalFilteredColimits_rightAdjoint hg adj hL hP
+    isCategoricalEquivalence_of_preservesCardinalFilteredColimits_rightAdjoint hg adj hL
+      fun _ _ ↦ isEquivalence_of_isEquivalence_map_rightAdjoint hg adj hL hP
   refine ⟨L, hL', fun x hx ↦ ?_⟩
   let s : (part P).obj _⦋0⦌ := ⟨x, (mem_fullEnhancedSubcategory_obj_zero_iff P _).2 hx⟩
   obtain ⟨a, b, hb⟩ := hg.exists_isEquivalence s
@@ -685,16 +686,15 @@ public theorem isCardinalAccessible_of_isColimitOfCocones (hκ : κ.IsRegular)
 
 /-- **Compact generation.** Let `κ` be an uncountable regular cardinal, `C` a locally small
 quasicategory with small colimits and `S` a small set of `κ`-compact objects of `C` such that an
-edge of `C` is an equivalence if postcomposition with it is a weak homotopy equivalence on the
-mapping spaces out of all members of `S`. Then `C` is `κ`-accessible, and a property of vertices
+edge of `C` is an equivalence if it is one as seen from all members of `S`. Then `C` is `κ`-accessible, and a property of vertices
 which holds on `S` and is closed under isomorphism in the homotopy category and under `κ`-small
 colimits holds for all `κ`-compact objects. -/
 public theorem isCardinalAccessible_of_isCardinalCompact_generators (hκ : κ.IsRegular)
     (hκ' : Cardinal.aleph0 < κ) {C : SSet.{max (w + 1) v}} [Quasicategory C]
     [IsLocallySmall.{w} C] [HasColimitsOfSize.{w, max (w + 1) v} C]
     (S : Set (C _⦋0⦌)) [Small.{w} S] (hS : ∀ x ∈ S, IsCardinalCompact x κ)
-    (hS' : ∀ ⦃y z : C _⦋0⦌⦄ (e : Edge y z), (∀ x ∈ S,
-      IsWeakHomotopyEquivalence (rightMappingSpace.postcomp x e)) → e.IsEquivalence) :
+    (hS' : ∀ ⦃y z : C _⦋0⦌⦄ (e : Edge y z), (∀ x ∈ S, e.IsEquivalenceFrom x) →
+      e.IsEquivalence) :
     IsCardinalAccessible C κ ∧ ∀ Q : C _⦋0⦌ → Prop, (∀ x ∈ S, Q x) →
       (∀ x y, Nonempty (mk x ≅ mk y) → Q y → Q x) →
       (∀ ⦃K : SSet.{max (w + 1) v}⦄, HasCardinalLT K.N κ → ∀ (p : K ⟶ C) (c : (coslice p) _⦋0⦌),
@@ -724,7 +724,14 @@ public theorem isCardinalAccessible_of_isCardinalCompact_generators (hκ : κ.Is
   have := adj.preservesCardinalFilteredColimits_right (κ := κ) fun d hd ↦ hPc _ (hLP d hd)
   have hL' := isCategoricalEquivalence_of_preservesCardinalFilteredColimits_rightAdjoint.{
     w, max (w + 1) v} hg adj hL
-    fun y z e he ↦ hS' e fun x hx ↦ he x (hSP x hx)
+    fun y z e he ↦ hS' e fun x hx ↦ by
+      obtain ⟨a, b, hb⟩ :=
+        hg.exists_isEquivalence ⟨x, (mem_fullEnhancedSubcategory_obj_zero_iff P _).2 (hSP x hx)⟩
+      have h : L.hom.app _ a.val = (g.hom.app _ a).val := congr(($(hL).hom).app _ a)
+      have := (Edge.isEquivalenceFrom_iff_of_adjunction adj e a.val).2 (he.isEquivalenceFrom _)
+      rw [h] at this
+      exact (Edge.isEquivalenceFrom_iff_of_iso e (nonempty_iso_mk_iff.2
+        ⟨_, hb.map (C.fullEnhancedSubcategory P).ι⟩).some).1 this
   refine ⟨(hL'.isCardinalAccessible_iff κ).1 inferInstance, fun Q hQ hQ' hQ'' x hx ↦
     hPmin Q hQ hQ' hQ'' x ?_⟩
   obtain ⟨d, e, he⟩ := hL'.exists_isEquivalence x
