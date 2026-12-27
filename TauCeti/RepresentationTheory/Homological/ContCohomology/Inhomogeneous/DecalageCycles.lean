@@ -70,4 +70,21 @@ def continuousDecalageOneIso (h : ∀ g x, X.ρ g x = x) :
   rw [continuousInhomogeneousCochains_d_zero_apply, h, sub_self]
   rfl
 
+/-- A divided one-cocycle maps back to the classifying ordinary one-cocycle. -/
+theorem continuousDecalageOneIso_inv_π (ht : ∀ g x, X.ρ g x = x)
+    (x : (continuousDecalage hX ha).cycles 1) :
+    (continuousDecalageOneIso hX ha ht).inv ((continuousDecalage hX ha).homologyπ 1 x) =
+      ((K).extendCyclesIso embeddingUpNat (j := 1) (j' := 1) rfl).hom
+        ((principalDecalageCyclesIso a (regular_continuousCochains_extend hX ha) 1).hom x) := by
+  apply (ModuleCat.mono_iff_injective (continuousDecalageOneIso hX ha ht).hom).mp inferInstance
+  rw [Iso.inv_hom_id_apply]
+  have he : (continuousDecalageOneIso hX ha ht).hom = (K).homologyπ 1 ≫
+      ((K).extendHomologyIso embeddingUpNat (j := 1) (j' := 1) rfl).inv ≫
+        homologyToPrincipalDecalage a (regular_continuousCochains_extend hX ha) 1 := by
+    rw [← Category.assoc]
+    rfl
+  rw [he, ← Category.assoc, homologyπ_extendHomologyIso_inv, Category.assoc,
+    ModuleCat.comp_apply, Iso.hom_inv_id_apply, ModuleCat.comp_apply,
+    homologyToPrincipalDecalage_homologyπ_apply, Iso.hom_inv_id_apply]
+
 end TopRep

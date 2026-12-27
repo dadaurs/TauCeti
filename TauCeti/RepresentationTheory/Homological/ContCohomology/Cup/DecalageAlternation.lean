@@ -69,6 +69,10 @@ def decalageOneValue (s : G) : (A).cycles 1 →ₗ[k] X.V where
   map_add' x y := by simp only [map_add, add_apply]
   map_smul' r x := by simp only [map_smul, smul_apply, RingHom.id_apply]
 
+theorem decalageOneValue_apply (s : G) (x : (A).cycles 1) :
+    decalageOneValue hX hx s x = decalageCoord (regular_continuousCochains_extend hX hx) 1
+      ((A).iCycles 1 x) (fun _ ↦ s) := (rfl)
+
 variable [LocallyCompactSpace G] (P : TauCeti.TopPairing X X X)
 
 /-- Alternation of a cup of divided one-cocycles is the signed two-term product. -/

@@ -112,4 +112,10 @@ def continuousDecalageOneEquiv [T2Space X.V] (ht : ∀ g x, X.ρ g x = x)
     (LinearEquiv.ofBijective (oneCycleEval hX)
       ⟨oneCycleEval_injective hX ht, oneCycleEval_surjective hX ht hR⟩)
 
+theorem continuousDecalageOneEquiv_apply [T2Space X.V] {a : R} (ha : IsSMulRegular X.V a)
+    (x : (continuousDecalage hX ha).homology 1) (i : ι) :
+    continuousDecalageOneEquiv hX ht hR ha x i =
+      (K).iCycles 1 ((continuousDecalageOneIso hX ha ht).inv x)
+        (fun _ ↦ ofAdd (Pi.single i 1)) := (rfl)
+
 end TopRep

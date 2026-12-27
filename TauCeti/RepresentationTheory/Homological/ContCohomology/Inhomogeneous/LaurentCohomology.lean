@@ -73,4 +73,16 @@ def laurentTowerDecalageOne :
     (continuousDecalageOneEquiv (continuous_integralLaurent ι hR)
       (integralLaurent_action ι hR) hR (integralLaurent_regular ι hR hξ))
 
+theorem laurentTowerDecalageOne_apply [DecidableEq ι]
+    [T2Space (integralLaurent ι hR).V]
+    (x : (laurentTowerDecalage ι hR hζ hc hξ).homology 1) (i : ι) :
+    laurentTowerDecalageOne ι hR hζ hc hξ x i =
+      continuousDecalageOneEquiv (continuous_integralLaurent ι hR)
+        (integralLaurent_action ι hR) hR (integralLaurent_regular ι hR hξ)
+          ((laurentTowerDecalageIso ι hR hζ hc hξ 1).hom x) i := by
+  classical
+  have he : (inferInstance : DecidableEq ι) = Classical.typeDecidableEq ι := Subsingleton.elim _ _
+  cases he
+  rfl
+
 end TopRep
