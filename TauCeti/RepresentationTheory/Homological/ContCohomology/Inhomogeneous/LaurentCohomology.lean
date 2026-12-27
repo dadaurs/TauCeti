@@ -48,6 +48,12 @@ def laurentTowerDecalageIso (n : ℤ) :
     (continuous_integralLaurent ι hR) (laurentTower_regular ι hR hζ hc hξ)
     (integralLaurent_regular ι hR hξ) (laurentTowerProjection ι hR hζ hc)) n
 
+theorem laurentTowerDecalageIso_hom (n : ℤ) :
+    (laurentTowerDecalageIso ι hR hζ hc hξ n).hom =
+      HomologicalComplex.homologyMap (continuousDecalageMap (continuous_laurentTower ι hR hζ hc)
+        (continuous_integralLaurent ι hR) (laurentTower_regular ι hR hζ hc hξ)
+        (integralLaurent_regular ι hR hξ) (laurentTowerProjection ι hR hζ hc)) n := (rfl)
+
 /-- Degree zero is the p-completed algebra of integral Laurent polynomials. -/
 def laurentTowerDecalageZero :
     (laurentTowerDecalage ι hR hζ hc hξ).homology 0 ≃ₗ[R] A :=
