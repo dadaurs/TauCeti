@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.RingTheory.QCalculus.Framing.AdicDilationPower
-public import TauCeti.Algebra.Homology.ModuleCat.Decalage.Connective
+public import TauCeti.Algebra.Homology.ModuleCat.Decalage.Transition
 
 /-!
 # Composition of the logarithmic Frobenius maps
@@ -100,5 +100,34 @@ theorem adicLogFrobenius_one (h : IsSMulRegular R (laurentQInteger q (↑(1 : �
     show qInteger (q : R) 1 = 1 by simp [qInteger_eq_sum],
     one_pow, one_smul]
   rfl
+
+theorem laurentQInteger_dvd_mul :
+    laurentQInteger q m ∣ laurentQInteger q (↑(m * n) : ℤ) := by
+  rw [Nat.cast_mul, laurentQInteger_mul]
+  exact dvd_mul_right _ _
+
+@[reassoc]
+theorem adicDilationMap_comparison :
+    adicDilationMap I q m ι ha hm ≫
+      principalDecalageComparison _ (isZero_completedLogComplex_X I ι q) =
+        adicLogFrobenius I ι q m hm ha rfl := by
+  simp [adicLogFrobenius]
+
+@[reassoc]
+theorem adicDilationMap_transition (hn : n ≠ 0)
+    (hb : IsSMulRegular R (laurentQInteger (q ^ m) n))
+    (hc : IsSMulRegular R (laurentQInteger q (↑(m * n) : ℤ))) :
+    adicDilationMap I q (m * n) ι hc (mul_ne_zero hm hn) ≫
+      principalDecalageTransition
+        (isSMulRegular_koszulCochainComplex_X (adicLogDerivative I q (ι := ι))
+          (fun i j _ ↦ adicLogDerivative_commute I q i j) (isSMulRegular_completed I ha))
+        _ (isZero_completedLogComplex_X I ι q) (laurentQInteger_dvd_mul q m n) =
+    adicLogFrobenius I ι (q ^ m) n hn hb (pow_mul q m n) ≫ adicDilationMap I q m ι ha hm := by
+  rw [← cancel_mono (principalDecalageComparison
+    (isSMulRegular_koszulCochainComplex_X (adicLogDerivative I q (ι := ι))
+      (fun i j _ ↦ adicLogDerivative_commute I q i j) (isSMulRegular_completed I ha))
+    (isZero_completedLogComplex_X I ι q)), Category.assoc, Category.assoc,
+    principalDecalageTransition_comparison, adicDilationMap_comparison,
+    adicDilationMap_comparison, adicLogFrobenius_comp I ι q m n hm ha hn rfl _ hb hc]
 
 end TauCeti.QTorus
