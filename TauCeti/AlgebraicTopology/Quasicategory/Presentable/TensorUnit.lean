@@ -63,6 +63,17 @@ private lemma isUniversal_pi_of_isEmpty {J : Type} [IsEmpty J] {ι : Type*} {K :
 
 namespace smallSpaces
 
+/-- A vertex `x` of the quasicategory of spaces *generates* it if every property of spaces which
+holds for `x` and is closed under `κ`-small colimits holds for the spaces with fewer than `κ`
+nondegenerate simplices, for all `κ`. -/
+@[expose] def IsGeneratingPoint (x : smallSpaces.{w} _⦋0⦌) : Prop :=
+  ∀ ⦃κ : Cardinal.{w}⦄ (y : smallSpaces.{w} _⦋0⦌),
+    HasCardinalLT ((fibration (const y : Δ[0] ⟶ smallSpaces.{w})).total : SSet).N κ →
+    ∀ Q : smallSpaces.{w} _⦋0⦌ → Prop, Q x →
+      (∀ ⦃K : SSet.{w + 1}⦄, HasCardinalLT K.N κ → ∀ (p : K ⟶ smallSpaces.{w})
+        (c : (coslice p) _⦋0⦌), (∀ k, Q (p.app _ k)) → coslice.IsColimit p c →
+          Q ((coslice.π p).app _ c)) → Q y
+
 section
 
 variable (A : SSet.{w + 1}) [∀ n, Unique (A.obj n)]
@@ -97,10 +108,35 @@ private lemma isCategoricalEquivalence_evalAt (hA : IsTerminal A.op) (a : A.op _
       ObjectProperty.hom_ext _ (IsIso.inv_hom_id (evalAt a smallSpaces.{w}))⟩
   exact .of_isIso _
 
+private lemma isGeneratingPoint [Quasicategory A] (hA : IsTerminal A.op) :
+    IsGeneratingPoint ((evalAt (opObjEquiv.symm default) smallSpaces.{w}).app _
+      ((yonedaEmbedding A).app _ (default : A _⦋0⦌))) := by
+  intro κ y hy Q hQ hQ'
+  have := small_sigma A
+  -- Write the space as the colimit of a constant diagram with value the point.
+  let a : A.op _⦋0⦌ := opObjEquiv.symm default
+  let f : A.op ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
+  have hf : f ≫ const y = (const y : A.op ⟶ smallSpaces.{w}) := comp_const _ _
+  have : IsIso f := isIso_of_isTerminal hA stdSimplex.isTerminalObj₀ f
+  have := (isPullback_totalMap f (const y) hf).isIso_fst_of_isIso
+  obtain ⟨r, c, _, hc, h'⟩ := yonedaEmbedding.exists_isColimit_of_total (const y : A.op ⟶ _)
+  have hc' := (coslice.isColimit_iff_forall_evalAt
+    (fun _ ↦ (smallSpaces.exists_isColimit _).imp fun _ h ↦ h.1) c).1 hc a
+  have := hQ' (by
+    rw [hasCardinalLT_N_op_iff, hasCardinalLT_N_iff_of_iso (asIso (totalMap f (const y) hf))]
+    exact hy) _ _ (fun k ↦ by
+      rw [NatTrans.comp_app_apply, NatTrans.comp_app_apply, Subsingleton.elim (r.app _ k) default]
+      exact hQ) hc'
+  have h₀ : (evalAt a smallSpaces.{w}).app _ ((ihomObj₀Equiv A.op smallSpaces.{w}).symm
+      (const y)) = y := by
+    rw [evalAt_app_ihomObj₀Equiv_symm]
+    simp [SSet.const]
+  rwa [← NatTrans.comp_app_apply, coslice.map_π, NatTrans.comp_app_apply, h', h₀] at this
+
 private lemma exists_isUniversal_const [Quasicategory A] (hA : IsTerminal A)
     (hA' : IsTerminal A.op) (hA'' : IsTerminal (twistedArrow A)) : ∃ x : smallSpaces.{w} _⦋0⦌,
       IsIso (fibration (const x : Δ[0] ⟶ smallSpaces.{w})).proj ∧
-        (∀ κ : Cardinal.{w}, IsCardinalCompact x κ) ∧
+        (∀ κ : Cardinal.{w}, IsCardinalCompact x κ) ∧ IsGeneratingPoint x ∧
           IsUniversal (X := .discrete smallShape.{w, w + 1} A) cocompleteObjects.{w}
             (const x : A ⟶ smallSpaces.{w}) := by
   have := small_sigma A
@@ -111,7 +147,7 @@ private lemma exists_isUniversal_const [Quasicategory A] (hA : IsTerminal A)
   let m : A ⟶ smallSpaces.{w} := yonedaEmbedding A ≫ evalAt (opObjEquiv.symm a) smallSpaces.{w}
   have hm : m = const (m.app _ a) := by
     rw [← const_comp, hA.hom_ext (const a) (𝟙 A), Category.id_comp]
-  refine ⟨m.app _ a, ?_, fun κ ↦ ?_, ?_⟩
+  refine ⟨m.app _ a, ?_, fun κ ↦ ?_, isGeneratingPoint A hA', ?_⟩
   · have h₁ : (const a ≫ lift (const (opObjEquiv.symm a)) (𝟙 A)) ≫ homFunctor A =
         (const (m.app _ a) : Δ[0] ⟶ smallSpaces.{w}) := by
       rw [Category.assoc, ← yonedaEmbedding.comp_evalAt, const_comp]
@@ -129,43 +165,17 @@ private lemma exists_isUniversal_const [Quasicategory A] (hA : IsTerminal A)
     exact (yonedaEmbedding.isUniversal A (Q := cocompleteObjects.{w}) fun D hD ↦ hD.2).comp
       (B := ⟨presheaves A, inferInstance⟩) he
 
-private lemma isCardinalCompact_of_isTerminal [Quasicategory A] (hA : IsTerminal A.op)
-    {κ : Cardinal.{w}} (hκ : κ.IsRegular) (x : smallSpaces.{w} _⦋0⦌)
-    (hx : HasCardinalLT ((fibration (const x : Δ[0] ⟶ smallSpaces.{w})).total : SSet).N κ) :
-    IsCardinalCompact x κ := by
-  have : Fact κ.IsRegular := ⟨hκ⟩
-  have := small_sigma A
-  -- Write the space as the colimit of a constant diagram with value the point.
-  let a : A.op _⦋0⦌ := opObjEquiv.symm default
-  let f : A.op ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
-  have hf : f ≫ const x = (const x : A.op ⟶ smallSpaces.{w}) := comp_const _ _
-  have : IsIso f := isIso_of_isTerminal hA stdSimplex.isTerminalObj₀ f
-  have := (isPullback_totalMap f (const x) hf).isIso_fst_of_isIso
-  obtain ⟨r, c, -, hc, h'⟩ := yonedaEmbedding.exists_isColimit_of_total (const x : A.op ⟶ _)
-  have := presheaves.isCardinalAccessible A hκ
-  have : HasCardinalFilteredColimits (presheaves A) κ :=
-    IsCardinalAccessible.hasCardinalFilteredColimits
-  have hc' := IsCardinalCompact.of_isColimit (κ := κ) (by
-    rw [hasCardinalLT_N_op_iff,
-      hasCardinalLT_N_iff_of_iso (asIso (totalMap f (const x) hf))]
-    exact hx) (fun k ↦ yonedaEmbedding.isCardinalCompact (r.app _ k) κ) hc
-  rw [h', ← (isCategoricalEquivalence_evalAt A hA a).isCardinalCompact_iff _ κ] at hc'
-  have h₀ : (evalAt a smallSpaces.{w}).app _ ((ihomObj₀Equiv A.op smallSpaces.{w}).symm
-      (const x)) = x := by
-    rw [evalAt_app_ihomObj₀Equiv_symm]
-    simp [SSet.const]
-  exact h₀ ▸ hc'
-
 end
 
 /-- **The quasicategory of spaces is the unit.** There is a vertex `x` of the quasicategory of
 spaces, given by the point, which is `κ`-compact for every `κ` and exhibits the quasicategory of
 spaces as the tensor product of the empty family: evaluation at `x` is a categorical equivalence
 from the small colimit preserving functors `smallSpaces ⟶ D` to `D`, for every locally small
-quasicategory `D` with small colimits. -/
+quasicategory `D` with small colimits. Moreover small spaces are generated by `x` under colimits of
+their size. -/
 theorem exists_isPresentableTensor_const : ∃ x : smallSpaces.{w} _⦋0⦌,
     IsIso (fibration (const x : Δ[0] ⟶ smallSpaces.{w})).proj ∧
-      (∀ κ : Cardinal.{w}, IsCardinalCompact x κ) ∧ ∀ C : Empty → SSet.{w + 1},
+      (∀ κ : Cardinal.{w}, IsCardinalCompact x κ) ∧ IsGeneratingPoint x ∧ ∀ C : Empty → SSet.{w + 1},
         IsPresentableTensor C (const x : piObj C ⟶ smallSpaces.{w}) := by
   let C : Empty → SSet.{w + 1} := isEmptyElim
   have hC (n) : Unique ((piObj C).obj n) := inferInstanceAs (Unique (∀ j : Empty, (C j).obj n))
@@ -175,8 +185,8 @@ theorem exists_isPresentableTensor_const : ∃ x : smallSpaces.{w} _⦋0⦌,
     ⟨inferInstanceAs (Unique ((piObj C).obj _))⟩
   obtain ⟨h₃⟩ := nonempty_isTerminal (twistedArrow (piObj C)) fun n ↦
     ⟨inferInstanceAs (Unique ((piObj C).obj _))⟩
-  obtain ⟨x, hx, hx', h⟩ := exists_isUniversal_const (piObj C) h₁ h₂ h₃
-  refine ⟨x, hx, hx', fun C' ↦ ?_⟩
+  obtain ⟨x, hx, hx', hx'', h⟩ := exists_isUniversal_const (piObj C) h₁ h₂ h₃
+  refine ⟨x, hx, hx', hx'', fun C' ↦ ?_⟩
   obtain rfl : C = C' := Subsingleton.elim _ _
   exact isUniversal_pi_of_isEmpty (fun j ↦ .ofSSet smallShape.{w, w + 1} (C j)) h
 
@@ -199,12 +209,10 @@ theorem isCardinalCompact_of_hasCardinalLT {κ : Cardinal.{w}} (hκ : κ.IsRegul
     (x : smallSpaces.{w} _⦋0⦌)
     (hx : HasCardinalLT ((fibration (const x : Δ[0] ⟶ smallSpaces.{w})).total : SSet).N κ) :
     IsCardinalCompact x κ := by
-  let C : Empty → SSet.{w + 1} := isEmptyElim
-  have hC (n) : Unique ((piObj C).obj n) := inferInstanceAs (Unique (∀ j : Empty, (C j).obj n))
-  have : ∀ j, Quasicategory (C j) := isEmptyElim
-  obtain ⟨h⟩ := nonempty_isTerminal (piObj C).op fun n ↦
-    ⟨inferInstanceAs (Unique ((piObj C).obj _))⟩
-  exact isCardinalCompact_of_isTerminal (piObj C) h hκ x hx
+  have : Fact κ.IsRegular := ⟨hκ⟩
+  have := HasColimitsOfSize.hasCardinalFilteredColimits.{w, w + 1} smallSpaces.{w} κ
+  obtain ⟨p, -, hp, hp', -⟩ := exists_isPresentableTensor_const.{w}
+  exact hp' x hx (IsCardinalCompact · κ) (hp κ) fun _ hK _ _ h hc ↦ .of_isColimit hK h hc
 
 end smallSpaces
 
@@ -215,7 +223,7 @@ theorem IsPresentableTensor.exists_isCategoricalEquivalence_smallSpaces {C : Emp
     (hm : IsPresentableTensor C m) :
     ∃ f : (⟨smallSpaces.{w}, inferInstance⟩ : QCat.{w + 1}) ⟶ E, IsCategoricalEquivalence f ∧
       PreservesColimitsOfSize.{w, w + 1} f.hom := by
-  obtain ⟨x, -, -, hx⟩ := smallSpaces.exists_isPresentableTensor_const.{w}
+  obtain ⟨x, -, -, -, hx⟩ := smallSpaces.exists_isPresentableTensor_const.{w}
   have : ∀ j, Quasicategory (C j) := isEmptyElim
   obtain ⟨f, hf, hf', -⟩ := (hx C).exists_isCategoricalEquivalence
     (hX := piObj.quasicategory C) (B := ⟨smallSpaces.{w}, inferInstance⟩)
