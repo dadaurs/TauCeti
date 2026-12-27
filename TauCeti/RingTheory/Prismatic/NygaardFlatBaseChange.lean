@@ -52,7 +52,7 @@ variable {φ : A →+* A} {ψ : B →+* B}
 
 /-- A base change square for the endomorphisms. The second copy of A
 in the tensor product uses the algebra structure via φ. -/
-def IsFrobeniusPushout (φ : A →+* A) (ψ : B →+* B) : Prop :=
+@[expose] def IsFrobeniusPushout (φ : A →+* A) (ψ : B →+* B) : Prop :=
   letI := φ.toAlgebra
   letI : Module A A := @Algebra.toModule A A _ _ φ.toAlgebra
   ∃ e : B ⊗[A] A ≃+* B, ∀ b a, e (b ⊗ₜ[A] a) = ψ b * ι a
