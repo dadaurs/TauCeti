@@ -54,6 +54,15 @@ def mk (i j : ℕ) (hij : i ≤ j) (hj : j ≤ n) : Triangle.{u} n :=
 
 @[simp] lemma col_mk (i j : ℕ) (hij : i ≤ j) (hj : j ≤ n) : (mk i j hij hj).col = j := rfl
 
+/-- The point of the diagonal in the same column. -/
+def diag (t : Triangle.{u} n) : Triangle.{u} n := mk t.col t.col le_rfl t.col_le
+
+@[simp] lemma row_diag (t : Triangle.{u} n) : t.diag.row = t.col := rfl
+
+@[simp] lemma col_diag (t : Triangle.{u} n) : t.diag.col = t.col := rfl
+
+lemma le_diag (t : Triangle.{u} n) : t ≤ t.diag := le_iff.2 ⟨t.row_le_col, le_rfl⟩
+
 /-- The prism over the triangle, ordered componentwise. -/
 def Prism (n : ℕ) : Type u := Triangle.{u} n × ULift.{u} (Fin 2)
 

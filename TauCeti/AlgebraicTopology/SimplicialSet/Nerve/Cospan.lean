@@ -37,7 +37,8 @@ section
 variable (f g : X ⟶ nerve P) (h : ∀ x : X _⦋0⦌, nerveEquiv (f.app _ x) ≤ nerveEquiv (g.app _ x))
 
 /-- The value at the start of an edge of `Δ[1]` is at most the value at its end. -/
-private lemma le_of_edge_stdSimplex {s t : (Δ[1] : SSet.{u}) _⦋0⦌} (e : (Δ[1] : SSet.{u}).Edge s t) :
+private lemma le_of_edge_stdSimplex {s t : (Δ[1] : SSet.{u}) _⦋0⦌}
+    (e : (Δ[1] : SSet.{u}).Edge s t) :
     s 0 ≤ t 0 := by
   have h := stdSimplex.monotone_apply e.edge (Fin.zero_le 1)
   have hs := congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ z 0) e.src_eq
@@ -93,7 +94,8 @@ variable {a b c : P} (hac : a ≤ c) (hbc : b ≤ c)
 
 /-- The cospan `a ⟶ c ⟵ b` in the nerve of a preorder. -/
 noncomputable def cospan : (Λ[2, 2] : SSet.{u}) ⟶ nerve P :=
-  horn₂₂.isPushout.desc (SSet.yonedaEquiv.symm (leEdge hac).edge) (SSet.yonedaEquiv.symm (leEdge hbc).edge)
+  horn₂₂.isPushout.desc (SSet.yonedaEquiv.symm (leEdge hac).edge)
+    (SSet.yonedaEquiv.symm (leEdge hbc).edge)
     (by
       rw [stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm,
         (leEdge hac).tgt_eq, (leEdge hbc).tgt_eq])
@@ -164,7 +166,8 @@ theorem leftAnodyneExtensions_cospan (χ : P →o Fin 3) (ha : χ a = 0) (hb : �
       · exact hb
       · exact hc
   have hle (x : (nerve P) _⦋0⦌) :
-      nerveEquiv ((k ≫ cospan hac hbc).app _ x) ≤ nerveEquiv ((𝟙 (nerve P) : nerve P ⟶ nerve P).app _ x) := by
+      nerveEquiv ((k ≫ cospan hac hbc).app _ x) ≤
+        nerveEquiv ((𝟙 (nerve P) : nerve P ⟶ nerve P).app _ x) := by
     have hx : (k.app _ x).val 0 = χ (nerveEquiv x) :=
       (congrArg (fun f ↦ f.app _ x 0) hk).trans (toStdSimplex_app_apply χ.monotone.functor x 0)
     rw [NatTrans.comp_app, ConcreteCategory.comp_apply]
@@ -180,7 +183,8 @@ theorem leftAnodyneExtensions_cospan (χ : P →o Fin 3) (ha : χ a = 0) (hb : �
       rw [h]
       rfl
   refine leftAnodyneExtensions_of_homotopy hr (homotopyOfLE _ _ hle) ?_
-  rw [homotopyOfLE_h, whiskerRight_comp_cylinderOfLE _ _ _ _ (by rw [reassoc_of% hr, Category.comp_id]),
+  rw [homotopyOfLE_h,
+    whiskerRight_comp_cylinderOfLE _ _ _ _ (by rw [reassoc_of% hr, Category.comp_id]),
     Category.comp_id]
 
 end
