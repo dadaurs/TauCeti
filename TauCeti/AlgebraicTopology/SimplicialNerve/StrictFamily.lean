@@ -117,6 +117,39 @@ lemma ihomObj₀Equiv_strictFamily_app (x : (join (nerve D) Δ[0]) _⦋0⦌) :
     congrArg (fun z ↦ ihomObj₀Equiv _ _ ((nerveCurry T).app _ z))
     (nerveEquiv.symm_apply_apply y).symm).trans (ihomObj₀Equiv_nerveCurry_app T _))
 
+/-- The members of the family over the vertices of `N(D)`. -/
+lemma ihomObj₀Equiv_inl_strictFamily_app (d : D) :
+    ihomObj₀Equiv _ _ ((join.inl _ Δ[0] ≫ strictFamily ρ T).app _ (nerveEquiv.symm d)) =
+      strictCocone ρ (T.obj (.of d)) := by
+  let x : (nerve D) _⦋0⦌ := nerveEquiv.symm d
+  refine (ihomObj₀Equiv_strictFamily_app ρ T ((join.inl _ Δ[0]).app _ x)).trans ?_
+  have h : (nerve.joinWithTerminal D).app _ ((join.inl _ Δ[0]).app _ x) =
+      nerveEquiv.symm (.of d) :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app nerve.inl_joinWithTerminal (op ⦋0⦌)) x
+  exact congrArg (fun a ↦ strictCocone ρ (T.obj a))
+    ((congrArg nerveEquiv h).trans (nerveEquiv.apply_symm_apply _))
+
+/-- The member of the family over the cone point. -/
+lemma ihomObj₀Equiv_strictFamily_app_inr :
+    ihomObj₀Equiv _ _ ((strictFamily ρ T).app _ (SSet.yonedaEquiv (join.inr _ Δ[0]))) =
+      strictCocone ρ (T.obj .star) := by
+  refine (ihomObj₀Equiv_strictFamily_app ρ T _).trans ?_
+  have h : (nerve.joinWithTerminal D).app _ (SSet.yonedaEquiv (join.inr _ Δ[0])) =
+      nerveEquiv.symm .star := by
+    rw [← SSet.yonedaEquiv_comp, nerve.inr_joinWithTerminal]
+    exact (congrArg SSet.yonedaEquiv (SSet.yonedaEquiv_symm_zero _).symm).trans
+      (SSet.yonedaEquiv.apply_symm_apply _)
+  exact congrArg (fun a ↦ strictCocone ρ (T.obj a))
+    ((congrArg nerveEquiv h).trans (nerveEquiv.apply_symm_apply _))
+
+omit [SmallCategory D] in
+/-- The vertices of a strict cocone are the values of the functor. -/
+lemma strictCocone_app_vertex (S : WithTerminal W ⥤ C) (v : (join Λ Δ[0]) _⦋0⦌) :
+    (strictCocone ρ S).app _ v = (vertexEquiv C).symm (S.obj
+      (nerveEquiv ((join.map ρ (𝟙 _) ≫ nerve.joinWithTerminal W).app _ v))) := by
+  refine Eq.trans ?_ (nerveToSimplicialNerve_app_vertex S _)
+  exact congrArg ((nerveToSimplicialNerve S).app _) (nerveEquiv.symm_apply_apply _).symm
+
 end
 
 end CategoryTheory.SimplicialNerve

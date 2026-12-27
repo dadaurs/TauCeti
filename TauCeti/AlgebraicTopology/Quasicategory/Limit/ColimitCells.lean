@@ -208,6 +208,14 @@ noncomputable def colimitCellMap (K : ι → SSet.{u}) (z : ColimitCell ι) :
     (fun x ↦ ShapeMarked.unmarkedDesc (A := .unmarked _ _) Λ[x.down.val.1 + 2, x.down.val.2].ι)
     fun z ↦ Sum.casesOn z (fun i ↦ coneCell K i) fun x ↦ fillCell K x.1 x.2
 
+/-- The maps of simplicial sets underlying the generating maps are monomorphisms. -/
+lemma mono_colimitCellMap_right (K : ι → SSet.{u}) (z : ColimitCell ι) :
+    Mono (colimitCellMap K z).right := by
+  obtain x | i | x := z
+  · exact inferInstanceAs (Mono Λ[x.down.val.1 + 2, x.down.val.2].ι)
+  · exact inferInstanceAs (Mono (join.inl (K i) Δ[0]))
+  · exact inferInstanceAs (Mono (pushoutJoin (K x.1) x.2).ι)
+
 /-- The generating maps lift against a categorical fibration that preserves colimits. -/
 lemma hasLiftingProperty_colimitCellMap {X S : SSet.{u}} [Quasicategory X] [Quasicategory S]
     {p : X ⟶ S} [CategoricalFibration p] (hX : HasColimitsOfShapes K X)

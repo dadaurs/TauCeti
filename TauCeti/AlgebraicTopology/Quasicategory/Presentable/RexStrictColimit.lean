@@ -261,8 +261,8 @@ theorem hasLiftingProperty_pullbackLift_span (Y : RexSimplicial.{w, max w u} κ)
 
 include hc₀ hq hf in
 /-- **Strict homotopy pushouts are pushouts.** Let `H` be a cocone on a span of monomorphisms
-between saturated simplicial sets with marked cocones, whose cone point is a cellular saturated replacement
-of the pushout. Then `H` gives a colimit cocone in `RexCardinal κ`. -/
+between saturated simplicial sets with marked cocones, whose cone point is a cellular saturated
+replacement of the pushout. Then `H` gives a colimit cocone in `RexCardinal κ`. -/
 theorem isColimitCocone_strictCocone_span
     (hH : ∀ j, Mono (uliftFunctor.{u}.map (spanLeg e H j).hom.right))
     {ρ : (Λ[2, 0] : SSet.{max w u + 1}) ⟶ nerve (AsSmall.{max w u + 1} SpanShape.{w})}
