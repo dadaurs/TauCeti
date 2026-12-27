@@ -81,6 +81,21 @@ noncomputable def rexHom (F : X ⟶ Y) (hF : PreservesCardinalSmallColimits F.ho
     rexMk X hX ⟶ rexMk Y hY :=
   CatInftyΔ.homMk _ (preservesCardinalSmallColimits κ) hX hY F hF
 
+@[reassoc]
+lemma rexHom_comp (F : X ⟶ Y) (hF : PreservesCardinalSmallColimits F.hom κ) (G : Y ⟶ Z)
+    (hG : PreservesCardinalSmallColimits G.hom κ)
+    (h : PreservesCardinalSmallColimits (F ≫ G).hom κ) :
+    rexHom hX hY F hF ≫ rexHom hY hZ G hG = rexHom hX hZ (F ≫ G) h := by
+  rfl
+
+/-- The edges of `RexCardinal κ` between vertices given by quasicategories are the functors that
+preserve `κ`-small colimits. -/
+lemma exists_edgeMk_rexHom_eq (e : Edge ((SimplicialNerve.vertexEquiv _).symm (rexMk X hX))
+    ((SimplicialNerve.vertexEquiv _).symm (rexMk Y hY))) :
+    ∃ F hF, SimplicialNerve.edgeMk (rexHom hX hY F hF) = e := by
+  obtain ⟨f, rfl⟩ := SimplicialNerve.edgeMk_surjective e
+  exact ⟨toQCat.map f.hom.hom, f.hom.property, rfl⟩
+
 /-- The inclusion of a mapping space of `RexSimplicial κ` into the quasicategory of functors. -/
 noncomputable def rexι : sHom (rexMk X hX) (rexMk Y hY) ⟶ (ihom X.obj).obj Y.obj :=
   (toSSet (IsRexObject.{w, u} κ) (preservesCardinalSmallColimits κ)).map (rexMk X hX) (rexMk Y hY)
@@ -208,17 +223,18 @@ theorem exists_rexPresentation (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J �
     (hX : ∀ j, IsRexObject κ (X j)) (A : SSet.{w})
     (a : ∀ j, (X j).obj ⟶ uliftFunctor.{u, w}.obj A)
     (ha : ∀ n (x : (uliftFunctor.{u, w}.obj A).obj n), ∃ j y, (a j).app _ y = x) :
-    ∃ (B : QCat.{max w u}) (hB : IsRexObject κ B) (f : ∀ j, rexMk (X j) (hX j) ⟶ rexMk B hB),
-      ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y) ⦃S T : SSet.{max w u}⦄ (i : S ⟶ T) [Mono i]
+    ∃ (B : QCat.{max w u}) (hB : IsRexObject κ B) (k : uliftFunctor.{u, w}.obj A ⟶ B.obj)
+      (f : ∀ j, X j ⟶ B) (hf : ∀ j, PreservesCardinalSmallColimits (f j).hom κ),
+      (∀ j, (f j).hom = a j ≫ k) ∧ ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y) ⦃S T : SSet.{max w u}⦄ (i : S ⟶ T) [Mono i]
         (u : ∀ j, T ⟶ sHom (rexMk (X j) (hX j)) (rexMk Y hY))
         (s : uliftFunctor.{u, w}.obj A ⟶ (ihom T).obj Y.obj)
         (v : S ⟶ sHom (rexMk B hB) (rexMk Y hY)),
         (∀ j, a j ≫ s = ihomSwapEquiv _ T Y.obj (u j ≫ rexι (hX j) hY)) →
-        (∀ j, i ≫ u j = v ≫ eHomWhiskerRight SSet (f j) _) →
+        (∀ j, i ≫ u j = v ≫ eHomWhiskerRight SSet (rexHom (hX j) hB (f j) (hf j)) _) →
         ∃ l : T ⟶ sHom (rexMk B hB) (rexMk Y hY),
-          i ≫ l = v ∧ ∀ j, l ≫ eHomWhiskerRight SSet (f j) _ = u j := by
+          i ≫ l = v ∧ ∀ j, l ≫ eHomWhiskerRight SSet (rexHom (hX j) hB (f j) (hf j)) _ = u j := by
   obtain ⟨B, hB, k, f, hf, hfk, H⟩ := exists_rexPresentation_aux hκ X hX A a (ha _)
-  refine ⟨B, hB, fun j ↦ rexHom (hX j) hB (f j) (hf j), fun Y hY S T i _ u s v hs huv ↦ ?_⟩
+  refine ⟨B, hB, k, f, hf, hfk, fun Y hY S T i _ u s v hs huv ↦ ?_⟩
   obtain ⟨u', rfl⟩ := (ihomSwapEquiv _ T Y.obj).surjective s
   have hu j : u j ≫ rexι (hX j) hY = u' ≫ (pre (a j)).app Y.obj :=
     (ihomSwapEquiv _ T Y.obj).injective ((hs j).symm.trans (ihomSwapEquiv_comp_pre_app _ _).symm)

@@ -73,11 +73,11 @@ private theorem exists_isColimit_rexSigma (hκ : Cardinal.aleph0 < κ)
     uliftFunctor.{u, w}.map (Sigma.ι X i)
   let ha : IsColimit (Cofan.mk _ a) :=
     isColimitCofanMkObjOfIsColimit uliftFunctor.{u, w} X _ (coproductIsCoproduct X)
-  obtain ⟨B, hB, f, H⟩ := exists_rexPresentation hκ _ hX (∐ X) a fun n x ↦ by
+  obtain ⟨B, hB, k, f, hf, -, H⟩ := exists_rexPresentation hκ _ hX (∐ X) a fun n x ↦ by
     obtain ⟨⟨i⟩, y, hy⟩ := Types.jointly_surjective_of_isColimit
       (isColimitOfPreserves ((CategoryTheory.evaluation _ _).obj n) ha) x
     exact ⟨i, y, hy⟩
-  refine exists_isColimit_sigma (S := rexMk B hB) f (fun Y S T i hi ↦ ⟨fun {t b} sq ↦ ?_⟩) hp
+  refine exists_isColimit_sigma (S := rexMk B hB) (fun i ↦ rexHom (hX i) hB (f i) (hf i)) (fun Y S T i hi ↦ ⟨fun {t b} sq ↦ ?_⟩) hp
   have : Mono i := hi
   obtain ⟨Y, hY⟩ : ∃ (Y' : QCat.{max w u}) (hY : IsRexObject κ Y'), Y = rexMk Y' hY :=
     ⟨_, Y.property, rfl⟩
@@ -98,10 +98,12 @@ theorem exists_isColimit_rexCardinal_sigma (hκ : Cardinal.aleph0 < κ)
     (p : (∐ fun _ : I ↦ (Δ[0] : SSet.{max w u + 1})) ⟶ RexCardinal.{w, max w u} κ) :
     ∃ c, coslice.IsColimit p c := by
   choose L _ hL e he using fun i ↦
-    exists_isEquivalence_rexCardinal.{w, u} (SSet.yonedaEquiv (Sigma.ι (fun _ : I ↦ (Δ[0] : SSet.{max w u + 1})) i ≫ p))
+    exists_isEquivalence_rexCardinal.{w, u}
+      (SSet.yonedaEquiv (Sigma.ι (fun _ : I ↦ (Δ[0] : SSet.{max w u + 1})) i ≫ p))
   let q : (∐ fun _ : I ↦ (Δ[0] : SSet.{max w u + 1})) ⟶ RexCardinal.{w, max w u} κ :=
     Sigma.desc fun i ↦ SSet.yonedaEquiv.symm (CatInftyΔ.vertex _ _ _ (hL i))
-  have hq i : Sigma.ι (fun _ : I ↦ (Δ[0] : SSet.{max w u + 1})) i ≫ q = SSet.yonedaEquiv.symm (CatInftyΔ.vertex _ _ _ (hL i)) :=
+  have hq i : Sigma.ι (fun _ : I ↦ (Δ[0] : SSet.{max w u + 1})) i ≫ q =
+      SSet.yonedaEquiv.symm (CatInftyΔ.vertex _ _ _ (hL i)) :=
     Sigma.ι_comp_desc _ _
   exact (coslice.exists_isColimit_iff_of_sigma hq
     (fun i ↦ (SSet.yonedaEquiv.symm_apply_apply _).symm) e he).1

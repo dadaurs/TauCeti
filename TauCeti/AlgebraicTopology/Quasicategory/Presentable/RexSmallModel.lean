@@ -65,10 +65,12 @@ theorem IsRexObject.of_isCategoricalEquivalence {X Y : QCat.{u}} {f : X ⟶ Y}
   have := hY.essentiallySmall
   have := hY.hasCardinalSmallColimits
   have := hf.isEquivalence_mapHomotopyCategory
-  refine ⟨⟨fun a b ↦ ?_⟩, (essentiallySmall_congr (mapHomotopyCategory f.hom).asEquivalence).2 inferInstance,
+  refine ⟨⟨fun a b ↦ ?_⟩,
+    (essentiallySmall_congr (mapHomotopyCategory f.hom).asEquivalence).2 inferInstance,
     hf.isIdempotentComplete_iff.2 hY.isIdempotentComplete, hf.hasCardinalSmallColimits⟩
   have := ((isCategoricalEquivalence_iff f).1 hf).1 a b
-  exact (TauCeti.hasSmallSpaceModel_iff_of_isWeakHomotopyEquivalence (rightMappingSpace.map a b f.hom)).2
+  exact (TauCeti.hasSmallSpaceModel_iff_of_isWeakHomotopyEquivalence
+    (rightMappingSpace.map a b f.hom)).2
     (IsLocallySmall.hasSmallSpaceModel _ _)
 
 /-- **Small models.** An object of `RexCardinal κ` is categorically equivalent to the universe lift

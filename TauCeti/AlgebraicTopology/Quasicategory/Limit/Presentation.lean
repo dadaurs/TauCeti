@@ -56,7 +56,8 @@ namespace SSet
 /-- Let `R` be a class of cocones `K i ⋆ Δ[0] ⟶ A`. A map `k : A ⟶ B` *presents* the quasicategory
 `B` with colimits of the diagrams indexed by the `K i` by the generators `A` and the relations `R`
 if `k` sends the cocones in `R` to colimit cocones and is universal with this property. The
-universal property is a lifting property against the categorical fibrations that preserve colimits. -/
+universal property is a lifting property against the categorical fibrations that preserve
+colimits. -/
 structure IsColimitPresentation {ι : Type w'} (K : ι → SSet.{u}) {A B : SSet.{u}}
     (R : ∀ i, (join (K i) Δ[0] ⟶ A) → Prop) (k : A ⟶ B) : Prop where
   /-- The presented simplicial set is a quasicategory. -/

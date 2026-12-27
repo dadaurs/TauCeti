@@ -53,9 +53,11 @@ theorem exists_isColimit_iff_of_sigma {I : Type w} [HasCoproduct fun _ : I ↦ (
       snd _ _ ≫ yonedaEquiv.symm (e i).edge := Cofan.IsColimit.fac c _ i
   let H : Homotopy p q := Homotopy.mk' h
     (Sigma.hom_ext _ _ fun i ↦ by
-      rw [← ι₀_comp_assoc, hι, ι₀_snd_assoc, hp i, const_comp, yonedaEquiv_symm_zero, (e i).yonedaEquiv_symm_edge_app_zero])
+      rw [← ι₀_comp_assoc, hι, ι₀_snd_assoc, hp i, const_comp, yonedaEquiv_symm_zero,
+        (e i).yonedaEquiv_symm_edge_app_zero])
     (Sigma.hom_ext _ _ fun i ↦ by
-      rw [← ι₁_comp_assoc, hι, ι₁_snd_assoc, hq i, const_comp, yonedaEquiv_symm_zero, (e i).yonedaEquiv_symm_edge_app_one])
+      rw [← ι₁_comp_assoc, hι, ι₁_snd_assoc, hq i, const_comp, yonedaEquiv_symm_zero,
+        (e i).yonedaEquiv_symm_edge_app_one])
   refine exists_isColimit_iff_of_pointwiseEquivalence H fun k ↦ ?_
   obtain ⟨⟨i⟩, v, rfl⟩ := exists_ι_app_eq_of_isColimit
     (coproductIsCoproduct fun _ : I ↦ (Δ[0] : SSet.{u})) k
@@ -100,7 +102,8 @@ private lemma exists_homotopy_horn₂₀ {p q : (Λ[2, 0] : SSet.{u}) ⟶ C} (σ
     change _ ≫ h = _
     simp
   refine ⟨H, fun k ↦ ?_⟩
-  obtain ⟨v, rfl⟩ | ⟨v, rfl⟩ := Limits.Types.eq_or_eq_of_isPushout (horn₂₀.isPushout.app (.op ⦋0⦌)) k
+  obtain ⟨v, rfl⟩ | ⟨v, rfl⟩ := Limits.Types.eq_or_eq_of_isPushout
+    (horn₂₀.isPushout.app (.op ⦋0⦌)) k
   · exact key _ _ hσ h₁ v
   · exact key _ _ hτ h₂ v
 
