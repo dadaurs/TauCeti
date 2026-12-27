@@ -28,7 +28,8 @@ For a trivial fibration, both relative maps along a subcomplex are trivial fibra
 `SSet.coslice.rlp_restrictionMap_of_rlp_monomorphisms`). They lift families of cones and
 cocones while prescribing the family over the restricted diagram. In particular,
 `SSet.coslice.rlp_monomorphisms_lift` lifts families of cocones under a fixed diagram
-with a prescribed apex map in the source. The empty-diagram comparison is dual to the
+with a prescribed apex map in the source, and `SSet.coslice.leftFibration_lift` is its variant
+for inner fibrations. The empty-diagram comparison is dual to the
 point-specific slice argument from `Quasicategory/FullyFaithful.lean` for
 `SSet.rightMappingSpace.rlp_map`. The join description of slices and coslices is from
 HTT §1.2.9.
@@ -233,13 +234,10 @@ lemma rlp_restrictionMap_of_rlp_monomorphisms (Λ : K.Subcomplex) {p : X ⟶ S}
   exact hasLiftingProperty_restrictionMap_of_unionJoin Λ p
     (fun n ↦ hp _ (monomorphisms.infer_property _)) τ j
 
-/-- For a trivial fibration `p : X ⟶ Y`, the relative coslice map
-`X_{a/} ⟶ X ×_Y Y_{(a ≫ p)/}` is a trivial fibration. It lifts a cocone in `Y` with
-its apex diagram already prescribed in `X`. -/
-lemma rlp_monomorphisms_lift {Y : SSet.{u}} {p : X ⟶ Y}
-    (hp : (monomorphisms SSet.{u}).rlp p) (a : K ⟶ X) :
-    (monomorphisms SSet.{u}).rlp
-      (pullback.lift (π a) (map (q := a ≫ p) (𝟙 K) p (Category.id_comp _)) (map_π _ _ _).symm) := by
+/-- The map `X_{a/} ⟶ X ×_Y Y_{(a ≫ p)/}` is the relative coslice map along the empty diagram. -/
+private lemma exists_iso_restrictionMap_bot_comp {Y : SSet.{u}} (p : X ⟶ Y) (a : K ⟶ X) :
+    ∃ e : _ ≅ pullback p (π (a ≫ p)), restrictionMap (⊥ : K.Subcomplex).ι p a ≫ e.hom =
+      pullback.lift (π a) (map (q := a ≫ p) (𝟙 K) p (Category.id_comp _)) (map_π _ _ _).symm := by
   let j := (⊥ : K.Subcomplex).ι
   let m := map (p := j ≫ a) (q := j ≫ a ≫ p) (𝟙 _) p (Category.id_comp _)
   let r := map (p := a ≫ p) (q := j ≫ a ≫ p) j (𝟙 Y) (by simp)
@@ -248,21 +246,36 @@ lemma rlp_monomorphisms_lift {Y : SSet.{u}} {p : X ⟶ Y}
   have hs : IsPullback (pullback.fst m r ≫ π (j ≫ a)) (pullback.snd m r) p (π (a ≫ p)) := by
     rw [← Category.comp_id (π (a ≫ p)), ← map_π j (𝟙 Y) (q := j ≫ a ≫ p) (by simp)]
     exact (IsPullback.of_hasPullback m r).paste_horiz (.of_horiz_isIso ⟨(map_π _ _ _).symm⟩)
-  have heq : restrictionMap j p a ≫ hs.isoPullback.hom =
-      pullback.lift (π a) (map (q := a ≫ p) (𝟙 K) p (Category.id_comp _))
-        (map_π _ _ _).symm := by
-    apply pullback.hom_ext
-    · rw [pullback.lift_fst]
-      calc
-        _ = restrictionMap j p a ≫ pullback.fst m r ≫ π (j ≫ a) := by
-          rw [Category.assoc, hs.isoPullback_hom_fst]
-        _ = _ := (restrictionMap_fst_assoc j p a _).trans
-          ((map_π _ _ _).trans (Category.comp_id _))
-    · rw [Category.assoc, hs.isoPullback_hom_snd, pullback.lift_snd]
-      exact restrictionMap_snd j p a
-  rw [← heq]
+  refine ⟨hs.isoPullback, pullback.hom_ext ?_ ?_⟩
+  · rw [pullback.lift_fst]
+    calc
+      _ = restrictionMap j p a ≫ pullback.fst m r ≫ π (j ≫ a) := by
+        rw [Category.assoc, hs.isoPullback_hom_fst]
+      _ = _ := (restrictionMap_fst_assoc j p a _).trans
+        ((map_π _ _ _).trans (Category.comp_id _))
+  · rw [Category.assoc, hs.isoPullback_hom_snd, pullback.lift_snd]
+    exact restrictionMap_snd j p a
+
+/-- For a trivial fibration `p : X ⟶ Y`, the relative coslice map
+`X_{a/} ⟶ X ×_Y Y_{(a ≫ p)/}` is a trivial fibration. It lifts a cocone in `Y` with
+its apex diagram already prescribed in `X`. -/
+lemma rlp_monomorphisms_lift {Y : SSet.{u}} {p : X ⟶ Y}
+    (hp : (monomorphisms SSet.{u}).rlp p) (a : K ⟶ X) :
+    (monomorphisms SSet.{u}).rlp
+      (pullback.lift (π a) (map (q := a ≫ p) (𝟙 K) p (Category.id_comp _)) (map_π _ _ _).symm) := by
+  obtain ⟨e, he⟩ := exists_iso_restrictionMap_bot_comp p a
+  rw [← he]
   exact ((monomorphisms SSet.{u}).rlp).comp_mem _ _
     (rlp_restrictionMap_of_rlp_monomorphisms ⊥ hp a) (rlp_of_isIso _ _)
+
+/-- For an inner fibration `p : X ⟶ Y`, the relative coslice map
+`X_{a/} ⟶ X ×_Y Y_{(a ≫ p)/}` is a left fibration. -/
+lemma leftFibration_lift {Y : SSet.{u}} (p : X ⟶ Y) [InnerFibration p] (a : K ⟶ X) :
+    LeftFibration
+      (pullback.lift (π a) (map (q := a ≫ p) (𝟙 K) p (Category.id_comp _)) (map_π _ _ _).symm) := by
+  obtain ⟨e, he⟩ := exists_iso_restrictionMap_bot_comp p a
+  rw [← he]
+  infer_instance
 
 end coslice
 

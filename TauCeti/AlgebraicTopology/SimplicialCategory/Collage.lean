@@ -26,6 +26,7 @@ compare simplicial copresheaves with left fibrations over the simplicial nerve o
 * `CategoryTheory.SimplicialCopresheaf C`: simplicial copresheaves on `C`.
 * `CategoryTheory.SimplicialCopresheaf.Hom`: morphisms of simplicial copresheaves.
 * `CategoryTheory.SimplicialCopresheaf.corepresentable X`: the copresheaf `Hom(X, -)`.
+* `CategoryTheory.SimplicialCopresheaf.WithCone C`: the type `C` with a cone point added.
 * `CategoryTheory.SimplicialCopresheaf.Collage M`: the collage of `M`, a simplicial category.
 * `CategoryTheory.SimplicialCopresheaf.collageι M`: the inclusion of `C` into the collage.
 * `CategoryTheory.SimplicialCopresheaf.Hom.collageMap φ`: the simplicial functor between collages
@@ -76,13 +77,20 @@ def corepresentable (X : C) : SimplicialCopresheaf C where
   act_id Y := e_comp_id SSet X Y
   act_comp Y Z W := e_assoc SSet X Y Z W
 
-/-- The objects of the collage of a simplicial copresheaf: the objects of `C` and a cone point. -/
+/-- The type `C` with a cone point added. -/
+inductive WithCone (C : Type u) : Type u
+  /-- The cone point. -/
+  | cone : WithCone C
+  /-- An element of `C`. -/
+  | of (X : C) : WithCone C
+
+/-- The objects of the collage of a simplicial copresheaf: the objects of `C` and a cone point.
+They do not depend on the copresheaf, so that morphisms of copresheaves induce functors of collages
+that are the identity on objects. -/
 @[nolint unusedArguments]
-inductive Collage (M : SimplicialCopresheaf C) : Type u
-  /-- The cone point of a collage. -/
-  | cone : Collage M
-  /-- An object of `C`, as an object of a collage. -/
-  | of (X : C) : Collage M
+def Collage (_ : SimplicialCopresheaf C) : Type u := WithCone C
+
+open WithCone
 
 namespace Collage
 
@@ -92,7 +100,7 @@ variable (M : SimplicialCopresheaf C)
 abbrev empty : SSet.{v} := (Functor.const _).obj PEmpty
 
 /-- The mapping simplicial sets of a collage. -/
-def mapObj : Collage M → Collage M → SSet.{v}
+def mapObj : WithCone C → WithCone C → SSet.{v}
   | cone, cone => 𝟙_ SSet
   | cone, of X => M.obj X
   | of _, cone => empty
@@ -104,7 +112,7 @@ def elimLeft (A B : SSet.{v}) : empty ⊗ A ⟶ B where
   naturality _ _ _ := by ext x; exact x.1.elim
 
 /-- The composition of a collage. -/
-def comp : ∀ x y z : Collage M, mapObj M x y ⊗ mapObj M y z ⟶ mapObj M x z
+def comp : ∀ x y z : WithCone C, mapObj M x y ⊗ mapObj M y z ⟶ mapObj M x z
   | cone, cone, z => (λ_ (mapObj M cone z)).hom
   | cone, of _, cone => { app _ := ↾fun x ↦ x.2.elim, naturality _ _ _ := by ext x; exact x.2.elim }
   | cone, of X, of Y => M.act X Y
@@ -113,7 +121,7 @@ def comp : ∀ x y z : Collage M, mapObj M x y ⊗ mapObj M y z ⟶ mapObj M x z
   | of X, of Y, of Z => eComp SSet X Y Z
 
 /-- The identities of a collage. -/
-def id : ∀ x : Collage M, 𝟙_ SSet ⟶ mapObj M x x
+def id : ∀ x : WithCone C, 𝟙_ SSet ⟶ mapObj M x x
   | cone => 𝟙 _
   | of X => eId SSet X
 
@@ -153,9 +161,15 @@ instance : Category.{v} (Collage M) :=
 instance : SimplicialCategory (Collage M) :=
   inferInstanceAs (EnrichedOrdinaryCategory SSet.{v} (ForgetEnrichment SSet.{v} (Collage M)))
 
-lemma sHom_cone_of (X : C) : ((cone : Collage M) ⟶[SSet] of X) = M.obj X := rfl
+/-- The cone point of a collage. -/
+abbrev conePt : Collage M := cone
 
-lemma sHom_of_of (X Y : C) : ((of X : Collage M) ⟶[SSet] of Y) = (X ⟶[SSet] Y) := rfl
+/-- An object of `C`, as an object of a collage. -/
+abbrev incl (X : C) : Collage M := of X
+
+lemma sHom_conePt_incl (X : C) : (conePt M ⟶[SSet] incl M X) = M.obj X := rfl
+
+lemma sHom_incl_incl (X Y : C) : (incl M X ⟶[SSet] incl M Y) = (X ⟶[SSet] Y) := rfl
 
 variable {M} in
 /-- The mapping simplicial sets of the collage of a copresheaf of Kan complexes on a locally Kan
@@ -172,25 +186,31 @@ end Collage
 
 /-- The inclusion of a simplicial category into the collage of a copresheaf on it. -/
 def collageι (M : SimplicialCopresheaf C) : EnrichedFunctor SSet.{v} C (Collage M) where
-  obj := .of
+  obj := Collage.incl M
   map X Y := 𝟙 (X ⟶[SSet] Y)
   map_id X := Category.comp_id _
   map_comp X Y Z := by
     ext n x
     rfl
 
-open Collage in
-/-- The simplicial functor between collages given by a morphism of copresheaves. -/
-def Hom.collageMap {M N : SimplicialCopresheaf C} (φ : Hom M N) :
-    EnrichedFunctor SSet.{v} (Collage M) (Collage N) where
-  obj
-    | cone => cone
-    | of X => of X
-  map
-    | cone, cone => 𝟙 (𝟙_ SSet)
-    | cone, of X => φ.app X
-    | of _, cone => 𝟙 Collage.empty
-    | of X, of Y => 𝟙 (X ⟶[SSet] Y)
+namespace Hom
+
+variable {M N : SimplicialCopresheaf C}
+
+open WithCone in
+/-- The maps of mapping simplicial sets of the collages given by a morphism of copresheaves. -/
+def mapHom (φ : Hom M N) : ∀ x y : WithCone C, Collage.mapObj M x y ⟶ Collage.mapObj N x y
+  | cone, cone => 𝟙 (𝟙_ SSet)
+  | cone, of X => φ.app X
+  | of _, cone => 𝟙 Collage.empty
+  | of X, of Y => 𝟙 (X ⟶[SSet] Y)
+
+open WithCone in
+/-- The simplicial functor between collages given by a morphism of copresheaves. It is the identity
+on objects. -/
+def collageMap (φ : Hom M N) : EnrichedFunctor SSet.{v} (Collage M) (Collage N) where
+  obj x := x
+  map := φ.mapHom
   map_id
     | cone => Category.comp_id _
     | of _ => Category.comp_id _
@@ -206,12 +226,31 @@ def Hom.collageMap {M N : SimplicialCopresheaf C} (φ : Hom M N) :
     | of _, of _, cone => by ext n x; exact x.2.elim
     | of X, of Y, of Z => by ext n x; rfl
 
+@[simp]
+lemma collageMap_obj (φ : Hom M N) (x : Collage M) : φ.collageMap.obj x = x := rfl
+
+/-- The inclusions of `C` into the collages are compatible with the functors of collages. -/
+lemma collageι_comp_collageMap (φ : Hom M N) :
+    M.collageι.comp SSet φ.collageMap = N.collageι := rfl
+
+/-- A property of maps of simplicial sets containing the identities holds for the maps of mapping
+simplicial sets of `φ.collageMap` if it holds for the components of `φ`. -/
+theorem mem_collageMap_map (W : MorphismProperty SSet.{v}) [W.ContainsIdentities] {φ : Hom M N}
+    (h : ∀ X, W (φ.app X)) (x y : Collage M) : W (φ.collageMap.map x y) := by
+  rcases x with _ | X <;> rcases y with _ | Y
+  · exact W.id_mem _
+  · exact h Y
+  · exact W.id_mem _
+  · exact W.id_mem _
+
+end Hom
+
 private lemma leftUnitor_hom_comp {X Y : C} (K : SSet.{v}) (f : K ⟶ (X ⟶[SSet] Y)) :
     (λ_ K).hom ≫ f = (eId SSet X ⊗ₘ f) ≫ eComp SSet X X Y := by
   rw [← cancel_epi (λ_ K).inv, Iso.inv_hom_id_assoc, tensorHom_def', Category.assoc,
     ← leftUnitor_inv_naturality_assoc, e_id_comp, Category.comp_id]
 
-open Collage in
+open Collage WithCone in
 /-- The simplicial functor from the collage of `Hom(X, -)` to `C` that is the identity on `C` and
 sends the cone point to `X`. -/
 def collageDesc (X : C) : EnrichedFunctor SSet.{v} (Collage (corepresentable X)) C where
