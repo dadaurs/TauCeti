@@ -89,4 +89,43 @@ theorem laurentTowerProjection_inclusion (b : (integralLaurent ι hR).V) :
   rw [Iso.hom_inv_id]
   rfl
 
+omit [Fintype ι] [IsTopologicalRing R] [IsAdicComplete (Ideal.span {(p : R)}) R] in
+theorem continuous_integralLaurent :
+    Continuous fun q : Multiplicative (ι → ℤ_[p]) × (integralLaurent ι hR).V ↦
+      (integralLaurent ι hR).ρ q.1 q.2 := by
+  simp only [integralLaurent_action]
+  exact continuous_snd
+
+variable [IsDomain R] [CharZero R] {ξ : R}
+
+omit [IsTopologicalRing R] [Fintype ι] [CharZero R] in
+theorem integralLaurent_regular (hξ : IsPrimitiveRoot ξ p) :
+    IsSMulRegular (integralLaurent ι hR).V (ξ - 1) := by
+  intro x y h
+  apply completedCoeff_ext (M := ι → ℤ) P
+  intro m
+  apply mul_left_cancel₀ (sub_ne_zero.mpr (hξ.ne_one (Fact.out : p.Prime).one_lt))
+  change (ξ - 1) • x = (ξ - 1) • y at h
+  have e := congrArg (completedCoeff P m) h
+  exact (map_smul (completedCoeff P m) (ξ - 1) x).symm.trans
+    (e.trans (map_smul (completedCoeff P m) (ξ - 1) y))
+
+/-- For the p-completed Laurent torus the canonical inclusion into its root tower
+and the integral coefficient projection induce quasi-isomorphisms on continuous
+cochains after décalage by a primitive p-th root minus one. -/
+theorem quasiIso_laurentTower [T2Space R] (hξ : IsPrimitiveRoot ξ p) :
+    QuasiIso (continuousDecalageMap (continuous_integralLaurent ι hR)
+      (continuous_laurentTower ι hR hζ hc) (integralLaurent_regular ι hR hξ)
+      (laurentTower_regular ι hR hζ hc hξ) (laurentTowerInclusion ι hR hζ hc)) ∧
+    QuasiIso (continuousDecalageMap (continuous_laurentTower ι hR hζ hc)
+      (continuous_integralLaurent ι hR) (laurentTower_regular ι hR hζ hc hξ)
+      (integralLaurent_regular ι hR hξ) (laurentTowerProjection ι hR hζ hc)) := by
+  have h := quasiIso_integralLaurent ι hR hζ hc hξ
+  have hW := continuous_integralLaurentWeights ι hR hζ
+  have hw := integralLaurentWeights_regular ι hR hζ hξ
+  exact ⟨quasiIso_continuousDecalageMap_iso_comp _ hW _ _ hw _
+      (integralLaurentIso ι hR hζ) _ h.1,
+    quasiIso_continuousDecalageMap_comp_iso _ hW _ _ hw _ _
+      (integralLaurentIso ι hR hζ).symm h.2⟩
+
 end TopRep
