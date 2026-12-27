@@ -37,6 +37,15 @@ variable {A : Type u} [CommRing A] [HasDerivedCategory.{w} (ModuleCat.{u} A)]
 local notation "π" => Ideal.Quotient.mk I
 
 omit [HasDerivedCategory (ModuleCat (A ⧸ I))] in
+/-- Removing the highest cohomological degree. -/
+theorem isLE_pred_of_zero_top (q : ℤ) (hq : X.IsLE q)
+    (h : IsZero ((homologyFunctor _ q).obj X)) : X.IsLE (q - 1) := by
+  refine (isLE_iff _ _).mpr fun i hi ↦ ?_
+  by_cases he : i = q
+  · exact he.symm ▸ h
+  · exact X.isZero_of_isLE q i (by lia)
+
+omit [HasDerivedCategory (ModuleCat (A ⧸ I))] in
 /-- Descend from an upper bound when each potential highest cohomology vanishes. -/
 theorem isZero_of_zero_top_homology (q : ℤ) (hq : X.IsLE q)
     (h : ∀ i : ℤ, X.IsLE i → IsZero ((homologyFunctor _ i).obj X)) : IsZero X := by
@@ -57,7 +66,7 @@ omit [HasDerivedCategory (ModuleCat (A ⧸ I))] in
 /-- Testing top cohomology by the derived scalar extension adjunction. -/
 theorem hom_top_eq_zero_of_derivedExtendScalars {B : Type u} [CommRing B]
     [HasDerivedCategory.{w'} (ModuleCat.{u} B)] (f : A →+* B) (q : ℤ) [X.IsLE q]
-    (h : IsZero ((derivedExtendScalars f).obj X)) (N : ModuleCat.{u} B)
+    (h : ((derivedExtendScalars f).obj X).IsLE (q - 1)) (N : ModuleCat.{u} B)
     (k : (homologyFunctor _ q).obj X ⟶ (ModuleCat.restrictScalars f).obj N) : k = 0 := by
   let R := ModuleCat.restrictScalars f
   let e := (derivedExtendScalarsAdj f).homEquiv X ((singleFunctor _ q).obj N)
@@ -65,11 +74,12 @@ theorem hom_top_eq_zero_of_derivedExtendScalars {B : Type u} [CommRing B]
   apply (homAddEquivOfIsLE (Y := X) (q := q) (R.obj N)).symm.injective
   apply (cancel_mono i.inv).mp
   apply e.symm.injective
-  exact h.eq_of_src _ _
+  exact (t.zero _ (q - 1) q (by lia)).trans (t.zero _ (q - 1) q (by lia)).symm
 
 include hI in
-private theorem isZero_top_of_reduction (hX : derivedComplete I X) (q : ℤ) [X.IsLE q]
-    (h : IsZero ((derivedExtendScalars π).obj X)) :
+/-- If derived reduction lowers the upper bound, top cohomology vanishes already. -/
+theorem isZero_top_of_reduction (hX : derivedComplete I X) (q : ℤ) [X.IsLE q]
+    (h : ((derivedExtendScalars π).obj X).IsLE (q - 1)) :
     IsZero ((homologyFunctor _ q).obj X) := by
   let M := (homologyFunctor (ModuleCat A) q).obj X
   let P := I • (⊤ : Submodule A M)
@@ -90,7 +100,8 @@ include hI in
 theorem derivedComplete.isZero_of_reduction (hX : derivedComplete I X)
     (q : ℤ) (hq : X.IsLE q) (h : IsZero ((derivedExtendScalars π).obj X)) :
     IsZero X := by
-  exact isZero_of_zero_top_homology q hq fun i _ ↦ isZero_top_of_reduction hI hX i h
+  exact isZero_of_zero_top_homology q hq fun i _ ↦
+    isZero_top_of_reduction hI hX i (t.isLE_of_isZero h _)
 
 include hI in
 /-- A map between bounded above complete complexes is invertible as soon as

@@ -33,11 +33,15 @@ variable {A B : Type u} [CommRing A] [CommRing B]
   [HasDerivedCategory.{w} (ModuleCat.{u} A)] [HasDerivedCategory.{w'} (ModuleCat.{u} B)]
   {X Y : DerivedCategory (ModuleCat.{u} A)}
 
-/-- Faithfully flat extension detects vanishing by testing each top cohomology. -/
-theorem isZero_of_faithfullyFlat_extension [Algebra A B] [Module.FaithfullyFlat A B]
-    (q : ℤ) (hq : X.IsLE q) (h : IsZero ((derivedExtendScalars (algebraMap A B)).obj X)) :
-    IsZero X := by
-  refine isZero_of_zero_top_homology q hq fun i hi ↦ ?_
+omit [HasDerivedCategory (ModuleCat B)] in
+private theorem isLE_iso {q : ℤ} (e : X ≅ Y) (_h : X.IsLE q) : Y.IsLE q :=
+  t.isLE_of_iso e q
+
+/-- Faithfully flat extension detects a drop of the upper bound. -/
+theorem isLE_pred_of_faithfullyFlat_extension [Algebra A B] [Module.FaithfullyFlat A B]
+    (i : ℤ) (hi : X.IsLE i)
+    (h : ((derivedExtendScalars (algebraMap A B)).obj X).IsLE (i - 1)) : X.IsLE (i - 1) := by
+  refine isLE_pred_of_zero_top i hi ?_
   let M := (homologyFunctor (ModuleCat A) i).obj X
   let N := ModuleCat.of B (B ⊗[A] M)
   let k : M ⟶ (ModuleCat.restrictScalars (algebraMap A B)).obj N :=
@@ -55,6 +59,14 @@ theorem isZero_of_faithfullyFlat_extension [Algebra A B] [Module.FaithfullyFlat 
   rw [hk]
   rfl
 
+/-- Faithfully flat extension detects vanishing by testing each top cohomology. -/
+theorem isZero_of_faithfullyFlat_extension [Algebra A B] [Module.FaithfullyFlat A B]
+    (q : ℤ) (hq : X.IsLE q) (h : IsZero ((derivedExtendScalars (algebraMap A B)).obj X)) :
+    IsZero X := by
+  refine isZero_of_zero_top_homology q hq fun i hi ↦ ?_
+  have := isLE_pred_of_faithfullyFlat_extension (B := B) i hi (t.isLE_of_isZero h _)
+  exact X.isZero_of_isLE (i - 1) i (by lia)
+
 variable {I : Ideal A} {J : Ideal B} (hI : I.FG) (hJ : J.FG) (f : A →+* B)
   [HasDerivedCategory.{v} (ModuleCat.{u} (A ⧸ I))]
   [HasDerivedCategory.{v'} (ModuleCat.{u} (B ⧸ J))]
@@ -63,26 +75,48 @@ variable {I : Ideal A} {J : Ideal B} (hI : I.FG) (hJ : J.FG) (f : A →+* B)
     (Ideal.Quotient.mk J).comp f)
 
 include hI hsq in
-/-- If the map on special fibres is faithfully flat, completed derived extension
-detects vanishing of bounded above complete objects. -/
-theorem derivedComplete.isZero_of_completed_extension (hX : derivedComplete I X)
-    (q : ℤ) (hq : X.IsLE q) (h : IsZero ((derivedCompletedBaseChange J hJ f).obj X)) :
-    IsZero X := by
+/-- A drop of the upper bound after completed base change descends if the
+map on special fibres is faithfully flat. -/
+theorem derivedComplete.isLE_pred_of_completed_extension (hX : derivedComplete I X)
+    (q : ℤ) (hq : X.IsLE q)
+    (h : ((derivedCompletedBaseChange J hJ f).obj X).IsLE (q - 1)) : X.IsLE (q - 1) := by
   let a := Ideal.Quotient.mk I
   let b := Ideal.Quotient.mk J
   let g := algebraMap (A ⧸ I) (B ⧸ J)
   have hu := isIso_derivedExtendScalars_map_derivedCompletionUnit_app b hJ
     (k := 1) (by rw [pow_one, Ideal.mk_ker]) ((derivedExtendScalars f).obj X)
-  have hz : IsZero ((derivedExtendScalars b).obj ((derivedExtendScalars f).obj X)) :=
-    (asIso ((derivedExtendScalars b).map
-      ((derivedCompletionUnit J hJ).app ((derivedExtendScalars f).obj X)))).isZero_iff.mpr
-        ((derivedExtendScalars b).map_isZero h)
-  have he : IsZero ((derivedExtendScalars (g.comp a)).obj X) := by
+  have h₁ := isLE_derivedExtendScalars b _ _ h
+  have h₂ : ((derivedExtendScalars b).obj ((derivedExtendScalars f).obj X)).IsLE (q - 1) :=
+    isLE_iso (asIso ((derivedExtendScalars b).map
+      ((derivedCompletionUnit J hJ).app ((derivedExtendScalars f).obj X)))).symm h₁
+  have h₃ : ((derivedExtendScalars (g.comp a)).obj X).IsLE (q - 1) := by
     rw [show g.comp a = b.comp f from hsq]
-    exact ((derivedExtendScalarsComp f b).app X).isZero_iff.mpr hz
-  exact hX.isZero_of_reduction hI q hq
-    (isZero_of_faithfullyFlat_extension q (isLE_derivedExtendScalars a X q hq)
-      (((derivedExtendScalarsComp a g).app X).isZero_iff.mp he))
+    exact isLE_iso ((derivedExtendScalarsComp f b).app X).symm h₂
+  refine isLE_pred_of_zero_top q hq (isZero_top_of_reduction hI hX q ?_)
+  exact isLE_pred_of_faithfullyFlat_extension (B := B ⧸ J) q (isLE_derivedExtendScalars a X q hq)
+    (t.isLE_of_iso ((derivedExtendScalarsComp a g).app X) _)
+
+include hI hsq in
+/-- If the map on special fibres is faithfully flat, completed derived extension
+detects vanishing of bounded above complete objects. -/
+theorem derivedComplete.isZero_of_completed_extension (hX : derivedComplete I X)
+    (q : ℤ) (hq : X.IsLE q) (h : IsZero ((derivedCompletedBaseChange J hJ f).obj X)) :
+    IsZero X := by
+  refine isZero_of_zero_top_homology q hq fun i hi ↦ ?_
+  have := hX.isLE_pred_of_completed_extension hI hJ f hsq i hi (t.isLE_of_isZero h _)
+  exact X.isZero_of_isLE (i - 1) i (by lia)
+
+omit [HasDerivedCategory (ModuleCat B)] [HasDerivedCategory (ModuleCat (A ⧸ I))]
+    [HasDerivedCategory (ModuleCat (B ⧸ J))] [Algebra (A ⧸ I) (B ⧸ J)]
+    [Module.FaithfullyFlat (A ⧸ I) (B ⧸ J)] in
+private theorem isLE_cone {Z : DerivedCategory (ModuleCat.{u} A)}
+    {u : X ⟶ Y} {g : Y ⟶ Z} {k : Z ⟶ X⟦(1 : ℤ)⟧}
+    (ht : Triangle.mk u g k ∈ distTriang _) (q : ℤ) (hx : X.IsLE q) (hy : Y.IsLE q) :
+    Z.IsLE q := by
+  refine (isLE_iff _ _).mpr fun i hi ↦
+    (HomologySequence.exact₃ _ ht i (i + 1)).isZero_of_both_zeros
+      ((Y.isZero_of_isLE q i hi).eq_of_src _ _)
+      ((X.isZero_of_isLE q (i + 1) (by lia)).eq_of_tgt _ _)
 
 include hI hsq in
 /-- Descent of isomorphisms of bounded above derived complete complexes. -/
@@ -91,12 +125,38 @@ theorem isIso_of_completed_extension (u : X ⟶ Y) (hX : derivedComplete I X)
     (hu : IsIso ((derivedCompletedBaseChange J hJ f).map u)) : IsIso u := by
   obtain ⟨Z, g, k, ht⟩ := distinguished_cocone_triangle u
   have hZ := ObjectProperty.ext_of_isTriangulatedClosed₃ (derivedComplete I) _ ht hX hY
-  have hz : Z.IsLE q := by
-    refine (isLE_iff _ _).mpr fun i hi ↦
-      (HomologySequence.exact₃ _ ht i (i + 1)).isZero_of_both_zeros
-        ((Y.isZero_of_isLE q i hi).eq_of_src _ _)
-        ((X.isZero_of_isLE q (i + 1) (by lia)).eq_of_tgt _ _)
+  have hz := isLE_cone ht q hx hy
   exact (Triangle.isZero₃_iff_isIso₁ _ ht).mp (hZ.isZero_of_completed_extension hI hJ f hsq q hz
     (Triangle.isZero₃_of_isIso₁ _ ((derivedCompletedBaseChange J hJ f).map_distinguished _ ht) hu))
+
+include hI hsq in
+/-- Surjectivity in the highest degree descends without a Tor bound on the
+extension of the cokernel. -/
+theorem epi_top_of_completed_extension (u : X ⟶ Y) (hX : derivedComplete I X)
+    (hY : derivedComplete I Y) (q : ℤ) (hx : X.IsLE q) (hy : Y.IsLE q)
+    (hu : Epi ((homologyFunctor _ q).map ((derivedCompletedBaseChange J hJ f).map u))) :
+    Epi ((homologyFunctor _ q).map u) := by
+  obtain ⟨Z, g, k, ht⟩ := distinguished_cocone_triangle u
+  have hZ := ObjectProperty.ext_of_isTriangulatedClosed₃ (derivedComplete I) _ ht hX hY
+  let F := derivedCompletedBaseChange J hJ f
+  have h : (F.obj Z).IsLE (q - 1) := isLE_obj₃_of_epi _ (F.map_distinguished _ ht)
+    (by lia : q - 1 + 1 = q) (F.isLE_obj t t X q) (F.isLE_obj t t Y q) hu
+  have hz : Z.IsLE (q - 1) :=
+    hZ.isLE_pred_of_completed_extension hI hJ f hsq q (isLE_cone ht q hx hy) h
+  exact (HomologySequence.epi_homologyMap_mor₁_iff _ ht q).mpr
+    ((Z.isZero_of_isLE (q - 1) q (by lia)).eq_of_tgt _ _)
+
+include hI hsq in
+/-- Surjectivity of a map of derived complete modules is detected on H⁰ of
+its derived completed base change, even if that base change is not discrete. -/
+theorem epi_of_completed_extension {M N : ModuleCat.{u} A} (u : M ⟶ N)
+    (hM : IsDerivedComplete I M) (hN : IsDerivedComplete I N)
+    (hu : Epi ((homologyFunctor _ 0).map
+      ((derivedCompletedBaseChange J hJ f).map ((singleFunctor _ 0).map u)))) : Epi u := by
+  have h := epi_top_of_completed_extension hI hJ f hsq ((singleFunctor _ 0).map u)
+    (derivedComplete_singleFunctor_iff.mpr hM) (derivedComplete_singleFunctor_iff.mpr hN)
+    0 inferInstance inferInstance hu
+  have he : Epi (((singleFunctor _ 0) ⋙ (homologyFunctor (ModuleCat A) 0)).map u) := h
+  exact epi_of_epi_fac ((singleFunctorCompHomologyFunctorIso _ 0).hom.naturality u).symm
 
 end TauCeti
