@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Category.BKFModule.RankOneRealization
 public import TauCeti.RingTheory.Perfectoid.Cyclotomic.WittSpecialization
+public import TauCeti.RingTheory.Perfectoid.Cyclotomic.InvertedTwist
 
 /-!
 # Étale realization of cyclotomic Breuil–Kisin–Fargues twists
@@ -66,5 +67,52 @@ theorem exists_etaleRealization_twist_equiv (n : ℤ) :
   rw [frobenius_map_mu_zpow p f hε, map_twist_multiplier p f hε, zpow_neg, mul_comm,
     ← mul_assoc,
     Units.inv_mul, one_mul]
+
+/-- In the standard BKF coordinate, the image of the integral étale realization of
+the twist is precisely the corresponding scalar Frobenius eigenline. -/
+theorem range_etaleRealization_twist (n : ℤ) :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let M := twist WittVector.frobenius (Localization.Away (xiTilde p ε))
+      (p : WittVector p S) (xiTilde p ε) n
+    let t := rankOneSpecialization (j.comp (algebraMap (WittVector p S)
+      (Localization.Away (xiTilde p ε))))
+    Set.range (fun x ↦ t.symm (etaleRealizationι j hj M x)) =
+      {w : WittVector p k | WittVector.frobenius w =
+        (↑((isUnit_map_xiTilde p f hε).unit ^ n) : WittVector p k) * w} := by
+  intro j hj M t
+  obtain ⟨e, he⟩ := exists_etaleRealization_twist_equiv p f hε n
+  ext w
+  refine Iff.trans ?_ (frobenius_eq_map_xiTilde_zpow_mul_iff p f hε n w).symm
+  have h (z : ℤ_[p]) : t.symm (etaleRealizationι j hj M (e z)) =
+      (↑((isUnit_map_mu p f hε).unit ^ n) : WittVector p k) *
+        TauCeti.WittVector.padicConstants p k z :=
+    (congrArg t.symm (he z)).trans ((t.symm_apply_apply _).trans (mul_comm _ _))
+  constructor
+  · rintro ⟨x, rfl⟩
+    obtain ⟨z, rfl⟩ := e.surjective x
+    refine ⟨z, (h z).symm, fun y hy ↦ ?_⟩
+    exact e.injective (((etaleModule j hj).obj M).fixedVectorsι_injective _
+      TauCeti.WittVector.frobenius_padicConstants (t.symm.injective ((h y).trans hy)))
+  · rintro ⟨z, hz, -⟩
+    exact ⟨e z, (h z).trans hz⟩
+
+/-- Inverting `μ` identifies the span of the invariant lattice with the original
+rank-one lattice, inside the common integral Witt extension. -/
+theorem span_etaleRealization_twist (n : ℤ) :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let M := twist WittVector.frobenius (Localization.Away (xiTilde p ε))
+      (p : WittVector p S) (xiTilde p ε) n
+    let t := rankOneSpecialization (j.comp (algebraMap (WittVector p S)
+      (Localization.Away (xiTilde p ε))))
+    letI := (muWittMap p f hε).toAlgebra
+    Submodule.span (Localization.Away (mu p ε))
+        (Set.range (fun x ↦ t.symm (etaleRealizationι j hj M x))) =
+      LinearMap.range (Algebra.linearMap (Localization.Away (mu p ε)) (WittVector p k)) := by
+  let := (muWittMap p f hε).toAlgebra
+  exact (congrArg (Submodule.span (Localization.Away (mu p ε)))
+    (range_etaleRealization_twist p f hε n)).trans
+      (span_frobenius_eq_map_xiTilde_zpow_mul p f hε n)
 
 end TauCeti.Perfectoid
