@@ -70,6 +70,9 @@ def oneOperatorCoord {n : ℤ} (s : Finset (Fin 1)) (hs : (s.card : ℤ) = n) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+theorem oneOperatorCoord_apply {n : ℤ} (s : Finset (Fin 1)) (hs : (s.card : ℤ) = n)
+    (x : (oneOperatorKoszul D).X n) : oneOperatorCoord D s hs x = x.val s := (rfl)
+
 /-- The degree-zero coordinate. -/
 abbrev oneOperatorZero : (oneOperatorKoszul D).X 0 ≃ₗ[R] M :=
   oneOperatorCoord D ∅ (by simp)
