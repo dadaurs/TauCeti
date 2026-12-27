@@ -74,11 +74,9 @@ theorem SSet.isWeakHomotopyEquivalence_rightMappingSpace_map_of_forall_boundary_
     infer_instance
   rwa [hρ'] at h₃
 
-/-- A map of quasicategories with the right lifting property against the inclusions
-`∂Δ[n + 1] ⟶ Δ[n + 1]` is fully faithful: it is the composite of a trivial fibration and the
-inclusion of a full subcategory. -/
-theorem SSet.IsFullyFaithful.of_forall_boundary_succ {A B : SSet.{u}} [A.Quasicategory]
-    [B.Quasicategory] (ρ : A ⟶ B)
+/-- A map with the right lifting property against the inclusions `∂Δ[n + 1] ⟶ Δ[n + 1]` is fully
+faithful: it is the composite of a trivial fibration and the inclusion of a full subcategory. -/
+theorem SSet.IsFullyFaithful.of_forall_boundary_succ {A B : SSet.{u}} (ρ : A ⟶ B)
     (hρ : ∀ (n : ℕ) (t : (∂Δ[n + 1] : SSet.{u}) ⟶ A) (b : Δ[n + 1] ⟶ B),
       t ≫ ρ = ∂Δ[n + 1].ι ≫ b → ∃ l : Δ[n + 1] ⟶ A, ∂Δ[n + 1].ι ≫ l = t ∧ l ≫ ρ = b) :
     IsFullyFaithful ρ := by
@@ -250,11 +248,9 @@ theorem rlp_simplicialNerveMap (hobj : Function.Surjective F.obj) :
       rw [simplicialNerveMap_app_vertexEquiv_symm, hx, Equiv.symm_apply_apply]
   exact ⟨⟨⟨l, h₁, h₂⟩⟩⟩
 
-/-- If the maps of mapping simplicial sets of a simplicial functor `F` between locally Kan
-simplicial categories are trivial fibrations, then the functor of quasicategories induced by `F` is
-fully faithful. -/
-theorem isFullyFaithful_simplicialNerveMap [∀ a b : C, SSet.KanComplex (a ⟶[SSet] b)]
-    [∀ a b : D, SSet.KanComplex (a ⟶[SSet] b)] : IsFullyFaithful (simplicialNerveMap F) :=
+/-- If the maps of mapping simplicial sets of a simplicial functor `F` are trivial fibrations, then
+the map of simplicial nerves induced by `F` is fully faithful. -/
+theorem isFullyFaithful_simplicialNerveMap : IsFullyFaithful (simplicialNerveMap F) :=
   .of_forall_boundary_succ _ fun _ _ _ w ↦ exists_lift_boundary F hF w
 
 /-- If the maps of mapping simplicial sets of a simplicial functor `F` between locally Kan

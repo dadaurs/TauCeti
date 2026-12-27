@@ -81,7 +81,7 @@ theorem isTerminalVertex_fiber {y : Y _⦋0⦌} {z : (fiber p y : SSet) _⦋0⦌
 
 /-- Two vertices which are terminal over `Y` and have the same image in `Y` are joined by an
 equivalence whose image in `Y` is degenerate. -/
-theorem exists_edge_isEquivalence [InnerFibration p] (hx : IsTerminalVertexOver p x)
+theorem exists_edge_isEquivalence (hx : IsTerminalVertexOver p x)
     (hx' : IsTerminalVertexOver p x') (h : p.app _ x = p.app _ x') :
     ∃ e : X.Edge x x', e.IsEquivalence ∧ p.app _ e.edge = Y.σ 0 (p.app _ x') := by
   let z : (fiber p (p.app _ x') : SSet) _⦋0⦌ := ⟨x, (mem_fiber_iff _ _ _).2 (by simpa using h)⟩
