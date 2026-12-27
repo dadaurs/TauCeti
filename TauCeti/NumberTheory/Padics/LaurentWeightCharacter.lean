@@ -111,6 +111,12 @@ noncomputable def laurentWeightCharacter (x : ι → L[p]) :
     Multiplicative (ι → ℤ_[p]) →ₜ* R :=
   (LaurentWeightPresentation.choose x).character hζ
 
+include hc in
+/-- Compute a Laurent character using any common denominator for the exponent vector. -/
+theorem laurentWeightCharacter_eq {x : ι → L[p]} (a : LaurentWeightPresentation p x) :
+    laurentWeightCharacter hζ x = weightCharacter (hζ a.level).pow_eq_one a.residue :=
+  LaurentWeightPresentation.character_eq hζ hc (LaurentWeightPresentation.choose x) a
+
 theorem laurentWeightCharacter_trivial_iff (x : ι → L[p]) :
     (∀ g, laurentWeightCharacter hζ x g = 1) ↔
       ∃ z : ι → ℤ, ∀ i, algebraMap ℤ L[p] (z i) = x i :=
