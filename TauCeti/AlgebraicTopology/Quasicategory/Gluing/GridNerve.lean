@@ -193,6 +193,13 @@ noncomputable def squareNerveInclusion {R' : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] �
   app _ := TypeCat.ofHom fun φ ↦ ⟨φ.val, fun a b ↦ h (φ.property a b)⟩
   naturality _ _ _ := rfl
 
+instance mono_squareNerveInclusion {R' : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C)} (h : R ⊆ R') :
+    Mono (squareNerveInclusion h) := by
+  have (n : SimplexCategoryᵒᵖ) : Mono ((squareNerveInclusion h).app n) :=
+    (mono_iff_injective _).2 fun φ ψ e ↦ Subtype.ext
+      (congrArg (fun χ : (squareNerve R').obj n ↦ χ.val) e : φ.val = ψ.val)
+  exact NatTrans.mono_of_mono_app _
+
 /-- The simplicial set of triangular grids in `C` all of whose squares belong to `R`. -/
 noncomputable def upperNerve : SSet.{u} where
   obj n := {φ : triangleNerve.obj n.unop ⟶ C //
