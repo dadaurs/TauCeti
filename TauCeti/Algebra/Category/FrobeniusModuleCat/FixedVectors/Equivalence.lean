@@ -46,7 +46,7 @@ abbrev fixedVectorsFG : (isFG φ).FullSubcategory ⥤ (ModuleCat.isFG.{u} A).Ful
   (ModuleCat.isFG A).lift ((isFG φ).ι ⋙ fixedVectors c hc) fun M ↦
     (ModuleCat.isFG_iff _).mpr (M.obj.finite_fixedVectors_of_finite h𝔪 hf hφ hc hinj hfix)
 
-variable [PreservesFiniteLimits (ModuleCat.extendScalars.{u,u,u} φ)]
+variable [PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} φ)]
 
 include h𝔪 hf hφ hinj hfix in
 /-- The evaluation counit is an isomorphism on finite objects. -/
@@ -82,7 +82,7 @@ abbrev finiteAdjunction :
 
 /-- Integral descent along a faithfully flat inclusion of the fixed ring.
 The inverse functor takes Frobenius invariants. -/
-def finiteDescent (hflat : c.FaithfullyFlat) :
+@[expose] def finiteDescent (hflat : c.FaithfullyFlat) :
     (ModuleCat.isFG.{u} A).FullSubcategory ≌ (isFG φ).FullSubcategory := by
   let adj := finiteAdjunction c hc h𝔪 hf hφ hinj hfix
   have (X : (ModuleCat.isFG.{u} A).FullSubcategory) : IsIso (adj.unit.app X) := by
