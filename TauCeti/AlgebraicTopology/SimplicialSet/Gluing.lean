@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Basic
 public import TauCeti.AlgebraicTopology.SimplicialSet.Cofree
 
+import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.DeformationRetract
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.ExtendFibration
 
@@ -31,7 +32,8 @@ over `Z ⊗ Δ[1]` given by a map `U ⟶ E` of left fibrations over `Z`.
   its projection, and its maps to `E` and, over `K`, to `U`.
 * `SSet.gluing.exists_lift`, `SSet.gluing.hom_ext`: maps to `gluing`.
 * `SSet.gluing.leftFibration_π`: it is a left fibration.
-* `SSet.gluing.isPullback_left`, `SSet.gluing.isPullback_right`: its restrictions.
+* `SSet.gluing.isPullback_left`, `SSet.gluing.isPullback_right`,
+  `SSet.gluing.isPullback_of_isPullback`: its restrictions.
 -/
 
 public section
@@ -400,6 +402,62 @@ theorem isPullback_right {W E' : SSet.{u}} (w : W ⟶ B) (hw : K.preimage w = �
       exact h.elim
   · rw [sq.lift_fst, ← hg₂, reassoc_of% h₁]
   · rw [sq.lift_snd, h₂]
+
+/-- Let `β : T ⟶ B`, let `G ⟶ T` be the pullback of `E` along `β ≫ z`, and suppose that its part
+over the preimage of `K` is also the pullback of `U`, compatibly with `θ`. Then `G` is the pullback
+of `gluing` along `β`. -/
+lemma isPullback_of_isPullback {T G : SSet.{u}} (β : T ⟶ B) {e : G ⟶ E} {q' : G ⟶ T}
+    (sq : IsPullback e q' p (β ≫ z)) (u : ((K.preimage β).preimage q' : SSet) ⟶ U)
+    (hu : u ≫ θ = ((K.preimage β).preimage q').ι ≫ e)
+    (sq' : IsPullback u ((K.preimage β).fromPreimage q') q (K.fromPreimage β)) :
+    ∃ g : G ⟶ gluing z p q θ, g ≫ toRight z p q θ = e ∧ IsPullback g q' (π z p q θ) β := by
+  obtain ⟨g, hg₁, hg₂, hg⟩ := exists_lift (z := z) (p := p) (q := q) (θ := θ) (q' ≫ β) e
+    (by simpa using sq.w.symm) u sq'.w hu
+  have ev {A₁ A₂ A₃ A₄ : SSet.{u}} {f₁ : A₁ ⟶ A₂} {f₂ : A₁ ⟶ A₃} {f₃ : A₂ ⟶ A₄} {f₄ : A₃ ⟶ A₄}
+      (h : IsPullback f₁ f₂ f₃ f₄) (n) := (Limits.Types.isPullback_iff _ _ _ _).1
+    (h.map ((CategoryTheory.evaluation _ _).obj n))
+  refine ⟨g, hg₂, .of_forall_isPullback_app fun ⟨⟨n⟩⟩ ↦
+    (Limits.Types.isPullback_iff _ _ _ _).2 ⟨?_, fun x y ⟨h₁, h₂⟩ ↦ ?_, fun m t h ↦ ?_⟩⟩
+  · exact congr($(hg₁).app _).symm.symm
+  · refine (ev sq _).2.1 x y ⟨?_, h₂⟩
+    refine congr($(hg₂).app _ x).symm.trans (Eq.trans ?_ congr($(hg₂).app _ y))
+    exact congrArg ((toRight z p q θ).app _) h₁
+  · obtain ⟨x, hx, hx'⟩ := (ev sq (op ⦋n⦌)).2.2 ((toRight z p q θ).app _ m) t
+      (congr($(toRight_comp z p q θ).app _ m).trans (congrArg (z.app _) h))
+    refine ⟨x, ext_simplex z p q θ ?_ ?_ fun k f h₁ h₂ ↦ ?_, hx'⟩
+    · exact congr($(hg₁).app _ x).trans ((congrArg (β.app _) hx').trans h.symm)
+    · exact congr($(hg₂).app _ x).trans hx
+    · have h₂' : β.app _ (T.map f.op t) ∈ K.obj (op ⦋k⦌) := by
+        have := h₂
+        change (π z p q θ).app _ ((gluing z p q θ : SSet.{u}).map f.op m) ∈ K.obj _ at this
+        rw [NatTrans.naturality_apply] at this ⊢
+        rwa [← h]
+      let v := (toLeft z p q θ).app _ ⟨(gluing z p q θ : SSet.{u}).map f.op m, h₂⟩
+      obtain ⟨y, hy, hy'⟩ := (ev sq' (op ⦋k⦌)).2.2 v ⟨T.map f.op t, h₂'⟩ (by
+        refine congr($(toLeft_comp z p q θ).app _ ⟨_, h₂⟩).trans (Subtype.ext ?_)
+        change (π z p q θ).app _ ((gluing z p q θ : SSet.{u}).map f.op m) = β.app _ (T.map f.op t)
+        rw [NatTrans.naturality_apply, NatTrans.naturality_apply]
+        exact congrArg _ h)
+      have hyx : y.val = G.map f.op x := by
+        refine (ev sq _).2.1 _ _ ⟨?_, ?_⟩
+        · refine congr($(hu).app _ y).symm.trans ((congrArg (θ.app _) hy).trans ?_)
+          refine congr($(toLeft_comp_θ z p q θ).app _ ⟨_, h₂⟩).trans ?_
+          refine (NatTrans.naturality_apply (toRight z p q θ) f.op m).trans ?_
+          exact (congrArg (E.map f.op) hx).symm.trans (NatTrans.naturality_apply e f.op x).symm
+        · refine (congrArg Subtype.val hy').trans ?_
+          exact (congrArg (T.map f.op) hx').symm.trans (NatTrans.naturality_apply q' f.op x).symm
+      obtain ⟨y, hy₀⟩ := y
+      obtain rfl : y = G.map f.op x := hyx
+      have h₁' : (gluing z p q θ : SSet.{u}).map f.op (g.app _ x) = g.app _ (G.map f.op x) :=
+        (NatTrans.naturality_apply g f.op x).symm
+      have hy₁ : (q' ≫ β).app _ (G.map f.op x) ∈ K.obj (op ⦋k⦌) := hy₀
+      have hv : u.app _ ⟨G.map f.op x, hy₁⟩ = v := hy
+      refine Eq.trans ?_ hv
+      have key (m' : (gluing z p q θ : SSet.{u}) _⦋k⦌) (hm : m' = g.app _ (G.map f.op x)) (hm') :
+          (toLeft z p q θ).app _ ⟨m', hm'⟩ = u.app _ ⟨G.map f.op x, hy₁⟩ := by
+        subst hm
+        exact hg k _ hy₁ hm'
+      exact key _ h₁' _
 
 end gluing
 

@@ -52,7 +52,7 @@ lemma gluing.hasSmallFibers_π {B Z E U : SSet.{u}} (z : B ⟶ Z) (p : E ⟶ Z) 
   · refine (congr($(toLeft_comp z p q θ).app _ ⟨_, h i x⟩)).trans (Subtype.ext ?_)
     exact hb x i.val.2
   · refine Subtype.ext (ext_simplex z p q θ (x.property.trans y.property.symm)
-      (congrArg (fun a ↦ a.1.val) hxy) fun k f hx hy ↦ ?_)
+      (congrArg (fun a ↦ a.1.val) hxy) fun k f hx _ ↦ ?_)
     have hf : B.map f.op b ∈ K.obj (op ⦋k⦌) := by
       have hx' : (π z p q θ).app _ ((gluing z p q θ : SSet.{u}).map f.op x.val) ∈ K.obj _ := hx
       rwa [hb] at hx'
@@ -81,7 +81,8 @@ theorem exists_classify_gluing {B Z W : SSet.{w + 1}} (z : B ⟶ Z) (K : B.Subco
           (e.hom.app _ x).val.2 = ((gluing.toRight _ _ _ θ).app _ x).val.2 := by
   have := gluing.leftFibration_π z (fibration φ₁).proj (fibration φ₀).proj θ hθ
   have := gluing.hasSmallFibers_π.{w + 1, w} z (fibration φ₁).proj (fibration φ₀).proj θ
-  obtain ⟨g₀, hg₀, h₀, hg₀'⟩ := gluing.isPullback_left z (fibration φ₁).proj (fibration φ₀).proj θ hθ
+  obtain ⟨g₀, _, h₀, hg₀'⟩ :=
+    gluing.isPullback_left z (fibration φ₁).proj (fibration φ₀).proj θ hθ
   obtain ⟨g₁, hg₁, h₁⟩ := gluing.isPullback_right z (fibration φ₁).proj (fibration φ₀).proj θ w hw
     ((fibration φ₁).isPullback_pullbackMap (w ≫ z))
   have key (E : SmallLeftFibration.{w} W) (hE : fibration ((w ≫ z) ≫ φ₁) = E)
