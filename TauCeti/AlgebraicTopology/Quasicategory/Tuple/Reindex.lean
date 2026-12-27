@@ -9,6 +9,15 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Component
 
 /-!
 # Reindexing tuples
+
+Let `g : K ⟶ tuple C` be a family of tuples over `b : K ⟶ finPointedOp`. A map `h : P ⟶ K`, a map
+`b' : P ⟶ finPointedOp` and compatible maps from the pointed sets of `b'` to those of `b`
+(`SSet.tuple.IsReindexing`) give a family of tuples over `b'`, whose component at `a` is the
+component of `g` at the image of `a` (`SSet.tuple.reindex`, `SSet.tuple.component_reindex`).
+
+As an application, a map `f : X ⟶ Z` of tuples and an element `w` of `Z` are part of a commutative
+square whose other edges are the projections `Z ⟶ Z_w` and `X ⟶ X_w` to one component and the
+component `X_w ⟶ Z_w` of `f` (`SSet.tuple.exists_factorization`).
 -/
 
 @[expose] public section

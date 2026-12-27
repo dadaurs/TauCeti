@@ -265,7 +265,7 @@ theorem IsPullbackSquare.exists_isPullbackSquare_left {σ τ : Δ[1] ⊗ Δ[1] �
 
 /-- An edge `f` admits base changes in a class `F` of edges if every edge `g` with the same target
 has a pullback along `f`, and the base change of `f` along `g` lies in `F`. -/
-def AdmitsBaseChange (F : Set (C _⦋1⦌)) (f : C _⦋1⦌) : Prop :=
+@[expose] def AdmitsBaseChange (F : Set (C _⦋1⦌)) (f : C _⦋1⦌) : Prop :=
   ∀ g : C _⦋1⦌, C.δ 0 g = C.δ 0 f → ∃ s : Δ[1] ⊗ Δ[1] ⟶ C, (square.edgeSnd s 1).edge = g ∧
     (square.edgeFst s 1).edge = f ∧ (square.edgeFst s 0).edge ∈ F ∧ IsPullbackSquare s
 
