@@ -26,7 +26,7 @@ open Finset
 variable {A : Type*} [CommSemiring A] (q : A) (p : ℕ)
 
 /-- The factors of `[n]_q!` whose indices are not multiples of `p`. -/
-def qFactorialAway (n : ℕ) : A :=
+@[expose] def qFactorialAway (n : ℕ) : A :=
   ∏ i ∈ range n, if p ∣ i + 1 then 1 else qInteger q (i + 1)
 
 /-- Separate the multiples of `p` from the remaining factors exactly. -/

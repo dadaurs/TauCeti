@@ -23,7 +23,7 @@ variable {p : ℕ} [hp : Fact p.Prime] {A : Type*} [CommRing A] [DeltaRing p A]
   (t : RootDatum p A)
 
 /-- The first `k` factors of the denominator of the `n`-th power. -/
-def denominator (n k : ℕ) : A :=
+@[expose] def denominator (n k : ℕ) : A :=
   ∏ i ∈ Finset.range k, ((frobenius p A)^[i] t.d) ^ (n / p ^ (i + 1))
 
 /-- The monomial of the first `k` base-p digits of `n`. -/
