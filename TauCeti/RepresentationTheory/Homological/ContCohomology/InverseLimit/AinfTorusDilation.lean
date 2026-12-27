@@ -101,6 +101,10 @@ def toricLogPowerMap : h.toricLevelLogComplex d r ⟶ h.toricLogComplex d :=
   h.toricDilation d r ≫ CochainComplex.principalDecalageComparison
     (h.toricLogComplex_level_regular d r) (h.isZero_toricLogComplex_X d)
 
+theorem toricLogPowerMap_eq :
+    h.toricLogPowerMap d r = h.toricDilation d r ≫ CochainComplex.principalDecalageComparison
+      (h.toricLogComplex_level_regular d r) (h.isZero_toricLogComplex_X d) := (rfl)
+
 theorem toricLogPowerMap_apply (i : ℤ) (x : (h.toricLevelLogComplex d r).X i)
     (J : Finset (Fin d)) :
     ((h.toricLogPowerMap d r).f i x).val J =
