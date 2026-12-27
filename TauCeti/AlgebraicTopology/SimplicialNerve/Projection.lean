@@ -15,17 +15,17 @@ import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Basic
 /-!
 # The projection of a simplicial nerve to the nerve of a category
 
-Let `C` be a simplicial category and `π : C ⥤ B` a functor from its underlying category to a category
-`B`. Suppose that `π` is locally constant: morphisms of `C` which are joined by an edge of a mapping
-simplicial set have the same image in `B`. Then `π` induces a map from the simplicial nerve of `C` to
-the nerve of `B`.
+Let `C` be a simplicial category and `π : C ⥤ B` a functor from its underlying category to a
+category `B`. Suppose that `π` is locally constant: morphisms of `C` which are joined by an edge of
+a mapping simplicial set have the same image in `B`. Then `π` induces a map from the simplicial
+nerve of `C` to the nerve of `B`.
 
 ## Main definitions
 
 * `CategoryTheory.SimplicialNerve.IsLocallyConstant π`.
 * `CategoryTheory.SimplicialNerve.projection π`: the map of simplicial nerves.
-* `CategoryTheory.SimplicialNerve.sHomOver π β`: the morphisms of `C` over a morphism `β` of `B`, as a
-  subcomplex of the mapping simplicial set.
+* `CategoryTheory.SimplicialNerve.sHomOver π β`: the morphisms of `C` over a morphism `β` of `B`, as
+  a subcomplex of the mapping simplicial set.
 
 ## References
 
@@ -54,6 +54,7 @@ section
 variable {B : Type u'} [Category.{v'} B] (π : C ⥤ B)
 
 /-- The morphisms over a morphism `β` of `B`, as a subcomplex of the mapping simplicial set. -/
+@[expose]
 def sHomOver {X Y : C} (β : π.obj X ⟶ π.obj Y) : (sHom X Y).Subcomplex :=
   fullEnhancedSubcategory _ fun x ↦ π.map ((homEquiv' X Y).symm x) = β
 
@@ -89,7 +90,8 @@ lemma map_app_path (G : EnrichedFunctor SSet (SimplicialThickening J) C)
     {i j : SimplicialThickening J} (p : (i ⟶[SSet] j) _⦋0⦌) (h : i.as ⟶ j.as) :
     π.map ((homEquiv' _ _).symm ((G.map i j).app _ p)) = π.map ((toFunctor G).map h) := by
   let e : (nerve (Path i.as j.as)).Edge p (nerveEquiv.symm (Path.Icc (leOfHom h))) :=
-    (nerve.edgeMk (x := nerveEquiv p) (y := Path.Icc (leOfHom h)) (InducedCategory.homMk (homOfLE fun k hk ↦
+    (nerve.edgeMk (x := nerveEquiv p) (y := Path.Icc (leOfHom h)) 
+      (InducedCategory.homMk (homOfLE fun k hk ↦
         (Path.Icc_I (leOfHom h)).symm ▸
           ⟨(nerveEquiv p).left_le k hk, (nerveEquiv p).le_right k hk⟩))).ofEq
           (nerveEquiv.symm_apply_apply p) rfl
@@ -104,14 +106,12 @@ variable {B : Type (max u v)} [SmallCategory B] (π : C ⥤ B) [IsLocallyConstan
 
 open SimplicialThickening
 
-/-- The equivalence of a finite linear order with its universe lift, as a functor. -/
-private def up (n : ℕ) : Fin (n + 1) ⥤ ULift.{v} (Fin (n + 1)) :=
-  Monotone.functor (f := ULift.up) fun _ _ h ↦ h
-
 /-- The map from the simplicial nerve of `C` to the nerve of `B` given by a locally constant functor
 from `C` to `B`. -/
+@[expose]
 def projection : SimplicialNerve C ⟶ nerve B where
-  app n := ↾fun G ↦ up n.unop.len ⋙ toFunctor G ⋙ π
+  app n := ↾fun G ↦ Monotone.functor (f := (ULift.up : Fin (n.unop.len + 1) → ULift.{v} _))
+    (fun _ _ h ↦ h) ⋙ toFunctor G ⋙ π
   naturality m n f := by
     ext G
     refine Functor.ext (fun i ↦ rfl) fun i j h ↦ ?_
@@ -123,12 +123,12 @@ def projection : SimplicialNerve C ⟶ nerve B where
 lemma projection_app_obj {n : SimplexCategoryᵒᵖ} (G : (SimplicialNerve C).obj n)
     (i : Fin (n.unop.len + 1)) :
     ((projection π).app n G).obj i = π.obj (G.obj ⟨⟨i⟩⟩) :=
-  (rfl)
+  rfl
 
 /-- The projection to the nerve restricts to the map of nerves given by `π`. -/
 lemma projection_app_fromNerve (n : SimplexCategoryᵒᵖ) (G : (nerve C).obj n) :
     (projection π).app n ((fromNerve C).app n G) = (show Fin (n.unop.len + 1) ⥤ C from G) ⋙ π := by
-  change up n.unop.len ⋙ toFunctor ((fromNerve C).app n G) ⋙ π = _
+  change Monotone.functor _ ⋙ toFunctor ((fromNerve C).app n G) ⋙ π = _
   rw [fromNerve_app_apply, toFunctor_ofFunctor]
   exact Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦
     ((Category.id_comp _).trans (Category.comp_id _)).symm

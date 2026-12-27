@@ -21,15 +21,15 @@ precomposition with `f`, as a map of mapping simplicial sets `C(Y, Z) ⟶ C(X, Z
 fibration, then precomposition with the edge given by `f` is a weak homotopy equivalence of mapping
 spaces to `Z` in the simplicial nerve of `C`.
 
-The mapping spaces to `Z` are compared with the fibres over `Z` of the elements of the corepresentable
-copresheaves of `Y` and `X`. A lifting problem of a boundary against the map of fibres is one in the
-simplicial nerves of the collages, in which only the mapping simplicial set from the cone point to `Z`
-matters.
+The mapping spaces to `Z` are compared with the fibres over `Z` of the elements of the
+corepresentable copresheaves of `Y` and `X`. A lifting problem of a boundary against the map of
+fibres is one in the simplicial nerves of the collages, in which only the mapping simplicial set
+from the cone point to `Z` matters.
 
 ## Main results
 
-* `CategoryTheory.SimplicialCopresheaf.Hom.exists_lift_elementsMap`: lifting boundaries along the map
-  of elements of a morphism of copresheaves which is a trivial fibration at the last vertex.
+* `CategoryTheory.SimplicialCopresheaf.Hom.exists_lift_elementsMap`: lifting boundaries along the
+  map of elements of a morphism of copresheaves which is a trivial fibration at the last vertex.
 * `CategoryTheory.SimplicialNerve.isWeakHomotopyEquivalence_precomp_edgeMk`.
 
 ## References
@@ -39,7 +39,8 @@ matters.
 
 public section
 
-open CategoryTheory EnrichedCategory MonoidalCategory Simplicial Opposite SSet MorphismProperty Limits
+open CategoryTheory EnrichedCategory MonoidalCategory Simplicial Opposite SSet MorphismProperty
+  Limits
 
 universe v u
 
@@ -84,8 +85,8 @@ namespace SimplicialNerve
 variable [∀ X Y : C, SSet.KanComplex (X ⟶[SSet] Y)]
 
 /-- **Precomposition in the simplicial nerve.** If precomposition with `f : X ⟶ Y` is a trivial
-fibration of mapping simplicial sets to `Z`, then precomposition with the edge given by `f` is a weak
-homotopy equivalence of mapping spaces to `Z` in the simplicial nerve. -/
+fibration of mapping simplicial sets to `Z`, then precomposition with the edge given by `f` is a
+weak homotopy equivalence of mapping spaces to `Z` in the simplicial nerve. -/
 theorem isWeakHomotopyEquivalence_precomp_edgeMk {X Y : C} (f : X ⟶ Y) (Z : C)
     (hf : (monomorphisms SSet).rlp (eHomWhiskerRight SSet f Z)) :
     IsWeakHomotopyEquivalence
@@ -111,7 +112,8 @@ theorem isWeakHomotopyEquivalence_precomp_edgeMk {X Y : C} (f : X ⟶ Y) (Z : C)
   have hp := fiber.isPullback_map (corepresentableMap f).elementsMap
     (corepresentableMap f).elementsMap_π ((vertexEquiv C).symm Z)
   obtain ⟨l, hl₁, hl₂⟩ := (corepresentableMap f).exists_lift_elementsMap (a ≫ Subcomplex.ι _)
-    (b ≫ Subcomplex.ι _) (by rw [Category.assoc, ← fiber.map_ι _ (corepresentableMap f).elementsMap_π, sq.w_assoc]) (by
+    (b ≫ Subcomplex.ι _) (by
+      rw [Category.assoc, ← fiber.map_ι _ (corepresentableMap f).elementsMap_π, sq.w_assoc]) (by
       rw [hz, Equiv.apply_symm_apply]
       exact hf)
   exact ⟨⟨⟨hp.lift l b hl₂, by

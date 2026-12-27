@@ -168,6 +168,21 @@ lemma homEquiv'_val {X Y : S.Obj} (f : X ⟶ Y) :
     (S.incl.map X Y).app _ (homEquiv' X Y f) = homEquiv' _ _ f.hom :=
   congrArg (SSet.unitHomEquiv _) (eHomEquiv_incl f)
 
+private lemma precomp_aux {P P' Q Q' R R' : SSet.{v}} {u : 𝟙_ SSet.{v} ⟶ P} {u' : 𝟙_ SSet.{v} ⟶ P'}
+    {c : P ⊗ Q ⟶ R} {c' : P' ⊗ Q' ⟶ R'} {i : P ⟶ P'} {j : Q ⟶ Q'} {k : R ⟶ R'}
+    (h : c ≫ k = (i ⊗ₘ j) ≫ c') (hu : u ≫ i = u') :
+    ((λ_ _).inv ≫ u ▷ Q ≫ c) ≫ k = j ≫ (λ_ _).inv ≫ u' ▷ Q' ≫ c' := by
+  subst hu
+  rw [Category.assoc, Category.assoc, h, whiskerRight_comp_tensorHom_assoc, tensorHom_def',
+    leftUnitor_inv_naturality_assoc, Category.assoc]
+
+/-- Precomposition with a morphism is the restriction of precomposition in `C`. -/
+@[reassoc]
+lemma eHomWhiskerRight_incl {X Y : S.Obj} (f : X ⟶ Y) (Z : S.Obj) :
+    eHomWhiskerRight SSet f Z ≫ S.incl.map X Z =
+      S.incl.map Y Z ≫ eHomWhiskerRight SSet f.hom (F Z.idx) :=
+  precomp_aux (S.incl.map_comp X Y Z) (eHomEquiv_incl f)
+
 /-- A simplicial functor to `C` with values on objects in the family `F`, whose maps of mapping
 simplicial sets have values in the subcomplexes, defines a simplicial functor to the new
 category. -/

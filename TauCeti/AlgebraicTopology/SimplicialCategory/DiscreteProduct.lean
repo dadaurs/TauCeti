@@ -13,9 +13,9 @@ import TauCeti.AlgebraicTopology.SimplicialCategory.WideSubcategory
 # The product of a category and a simplicial category
 
 Let `B` be a category and `C` a simplicial category. We regard `B` as a simplicial category with
-discrete mapping simplicial sets and form its product with `C`. An object is a pair `(b, c)`, and the
-mapping simplicial set from `(b, c)` to `(b', c')` is the product of the discrete simplicial set on
-`b ⟶ b'` with the mapping simplicial set from `c` to `c'`.
+discrete mapping simplicial sets and form its product with `C`. An object is a pair `(b, c)`, and
+the mapping simplicial set from `(b, c)` to `(b', c')` is the product of the discrete simplicial set
+on `b ⟶ b'` with the mapping simplicial set from `c` to `c'`.
 
 ## Main definitions
 
