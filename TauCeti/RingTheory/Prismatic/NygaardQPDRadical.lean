@@ -68,7 +68,8 @@ theorem radical_nygaard_sup_natCast :
 
 theorem withNygaardIdeal_eq_of_isRadical (h : P.ideal.IsRadical) (hpD : (p : D) ∈ P.ideal) :
     P.withNygaardIdeal = P := by
-  refine QPDPair.ext P.withNygaardIdeal_q (le_antisymm ?_ (P.ideal_le_withNygaardIdeal (P' := P) rfl))
+  refine QPDPair.ext P.withNygaardIdeal_q
+    (le_antisymm ?_ (P.ideal_le_withNygaardIdeal (P' := P) rfl))
   intro x hx
   have H := P.pow_mem_sup_of_mem_nygaard hx
   rw [sup_eq_left.mpr ((span_singleton_le_iff_mem _).mpr hpD)] at H
