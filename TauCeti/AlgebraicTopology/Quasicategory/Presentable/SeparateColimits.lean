@@ -229,6 +229,68 @@ private lemma rlp_fullEnhancedSubcategory_map {A B : SSet.{u}} (f : A ⟶ B) {P 
   · rw [← cancel_mono (Subcomplex.ι _), Category.assoc, fullEnhancedSubcategory.map_ι,
       ← Category.assoc, Subcomplex.lift_ι, h₂]
 
+section Single
+
+variable (C : SSet.{max w u}) [Quasicategory C] (κ : Cardinal.{w}) [IsCardinalAccessible C κ]
+  [HasColimitsOfSize.{w, u} C] {D : SSet.{max w u}} [Quasicategory D] {ι : Type w'}
+  {K : ι → SSet.{max w u}} (hK : IsCardinalShapeFamily κ K)
+
+include hK in
+omit [Quasicategory D] in
+/-- Restriction to `κ`-compact objects takes functors that preserve small colimits to functors that
+preserve `κ`-small colimits. -/
+lemma isContinuous_ι_comp (f : C ⟶ D) (hf : (ofSSet smallShape.{w, u} C).IsContinuous f) :
+    (ofSSet K (C.compactObjects κ)).IsContinuous ((C.compactObjects κ).ι ≫ f) := by
+  refine (hK.preservesColimitsOfShapes_iff _).2 ?_
+  have : PreservesColimitsOfSize.{w, u} f := (preservesColimitsOfShapes_smallShape_iff _).1 hf
+  have := PreservesCardinalSmallColimits.of_preservesColimitsOfSize.{w, u} f κ
+  exact PreservesCardinalSmallColimits.comp (C.compactObjects κ).ι f
+
+omit [Quasicategory C] [IsCardinalAccessible C κ] [HasColimitsOfSize.{w, u} C] [Quasicategory D] in
+private lemma isContinuous_filteredShape (f : C ⟶ D)
+    (hf : (ofSSet smallShape.{w, u} C).IsContinuous f) :
+    (ofSSet (filteredShape κ) C).IsContinuous f := by
+  have : PreservesColimitsOfSize.{w, u} f := (preservesColimitsOfShapes_smallShape_iff _).1 hf
+  exact (preservesColimitsOfShapes_filteredShape_iff _).2
+    (PreservesColimitsOfSize.preservesCardinalFilteredColimits.{w, u} f κ)
+
+include hK in
+private lemma isContinuous_of_restrict_ι [IsLocallySmall.{w} D] (F : ((ihom C).obj D) _⦋0⦌)
+    (hF : (ofSSet (filteredShape κ) C).IsContinuous (ihomObj₀Equiv _ _ F))
+    (hF' : (ofSSet K (C.compactObjects κ)).IsContinuous
+      (ihomObj₀Equiv _ _ (((pre (C.compactObjects κ).ι).app D).app _ F))) :
+    (ofSSet smallShape.{w, u} C).IsContinuous (ihomObj₀Equiv _ _ F) := by
+  obtain ⟨f, rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F
+  rw [pre_app_app_ihomObj₀Equiv_symm] at hF'
+  have h₁ := Equiv.apply_symm_apply (ihomObj₀Equiv C D) f
+  refine (congrArg (ofSSet smallShape.{w, u} C).IsContinuous h₁).mpr ?_
+  let G : (⟨C, inferInstance⟩ : QCat) ⟶ ⟨D, inferInstance⟩ := ObjectProperty.homMk f
+  have : PreservesCardinalFilteredColimits G.hom κ :=
+    (preservesColimitsOfShapes_filteredShape_iff _).1
+      ((congrArg (ofSSet (filteredShape κ) C).IsContinuous h₁).mp hF)
+  have : PreservesCardinalSmallColimits ((C.compactObjects κ).ι ≫ G.hom) κ :=
+    (hK.preservesColimitsOfShapes_iff _).1 ((congrArg (ofSSet K (C.compactObjects κ)).IsContinuous
+      (Equiv.apply_symm_apply (ihomObj₀Equiv _ D) _)).mp hF')
+  exact (preservesColimitsOfShapes_smallShape_iff _).2
+    (QCat.preservesColimitsOfSize_of_preservesCardinalSmallColimits (κ := κ) G)
+
+/-- **Extension from compact objects.** Let `C` be a `κ`-accessible quasicategory with small
+colimits, and `D` a locally small quasicategory with small colimits. Restriction to `κ`-compact
+objects is a trivial fibration from the quasicategory of functors `C ⟶ D` that preserve small
+colimits to the quasicategory of functors `C^κ ⟶ D` that preserve `κ`-small colimits. -/
+theorem rlp_restrictFunctors_ι [IsLocallySmall.{w} D] [HasColimitsOfSize.{w, u} D] :
+    (MorphismProperty.monomorphisms SSet).rlp (restrictFunctors
+      (X := .ofSSet K (C.compactObjects κ)) (Y := .ofSSet smallShape.{w, u} C) (D := D)
+      (C.compactObjects κ).ι (isContinuous_ι_comp C κ hK)) := by
+  have hD : HasColimitsOfShapes (filteredShape κ) D :=
+    hasColimitsOfShapes_filteredShape_iff.2
+      (HasColimitsOfSize.hasCardinalFilteredColimits.{w, u} D κ)
+  exact rlp_fullEnhancedSubcategory_map _ _ _ (fun F ↦ isContinuous_filteredShape C κ _)
+    (fun F _ _ _ h ↦ h.elim) (isContinuous_of_restrict_ι C κ hK)
+      ((isLocalEquivalence_compactObjects C κ).rlp_restrict hD)
+
+end Single
+
 section Pi
 
 variable {J : Type} (C : J → SSet.{max w u}) [∀ j, Quasicategory (C j)] (κ : Cardinal.{w})

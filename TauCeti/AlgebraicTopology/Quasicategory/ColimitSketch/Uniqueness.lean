@@ -114,7 +114,7 @@ theorem IsLocalEquivalence.exists_comp_eq (hk : IsLocalEquivalence k) {D : SSet.
 
 /-- An equivalence between continuous functors is an isomorphism in the homotopy category of
 continuous functors. -/
-private lemma nonempty_iso_mk_functors_iff {X : ColimitSketch K} {D : SSet.{u}} [D.Quasicategory]
+lemma nonempty_iso_mk_functors_iff {X : ColimitSketch K} {D : SSet.{u}} [D.Quasicategory]
     (v w : (X.functors D : SSet) _⦋0⦌) :
     Nonempty (HomotopyCategory.mk v ≅ HomotopyCategory.mk w) ↔
       ∃ e : Edge v.val w.val, e.IsEquivalence := by
@@ -139,18 +139,20 @@ private lemma nonempty_iso_mk_of_rlp {A B : SSet.{u}} [A.Quasicategory] [B.Quasi
   have : (mapHomotopyCategory q).IsEquivalence := hq'.isEquivalence_mapHomotopyCategory
   exact ⟨(mapHomotopyCategory q).preimageIso h.some⟩
 
-private lemma exists_functors_vertex {X : ColimitSketch K} {D : SSet.{u}} (f : X.carrier ⟶ D)
+/-- Every continuous functor is a vertex of the quasicategory of continuous functors. -/
+lemma exists_functors_vertex {X : ColimitSketch K} {D : SSet.{u}} (f : X.carrier ⟶ D)
     (hf : X.IsContinuous f) :
     ∃ v : (X.functors D : SSet) _⦋0⦌, v.val = (ihomObj₀Equiv _ _).symm f :=
   ⟨⟨(ihomObj₀Equiv _ _).symm f, (mem_fullEnhancedSubcategory_obj_zero_iff _ _).2
     ((congrArg X.IsContinuous (Equiv.apply_symm_apply _ _)).mpr hf)⟩, rfl⟩
 
-private lemma IsLocalEquivalence.restrict_app_val {X Y : ColimitSketch K} {D : SSet.{u}}
-    [D.Quasicategory] {k : X.carrier ⟶ Y.carrier} (hk : IsLocalEquivalence k)
-    (hD : HasColimitsOfShapes K D) {f : Y.carrier ⟶ D} {v : (Y.functors D : SSet) _⦋0⦌}
-    (hv : v.val = (ihomObj₀Equiv _ _).symm f) :
-    ((hk.restrict hD).app _ v).val = (ihomObj₀Equiv _ _).symm (k ≫ f) :=
-  (congrArg (fun q ↦ q.app _ v) (hk.restrict_ι hD)).trans
+/-- Restriction of continuous functors on vertices is composition. -/
+lemma restrictFunctors_app_val {ι' : Type*} {K' : ι' → SSet.{u}} {X : ColimitSketch K}
+    {Y : ColimitSketch K'} {k : X.carrier ⟶ Y.carrier} {D : SSet.{u}}
+    (hk : ∀ f : Y.carrier ⟶ D, Y.IsContinuous f → X.IsContinuous (k ≫ f)) {f : Y.carrier ⟶ D}
+    {v : (Y.functors D : SSet) _⦋0⦌} (hv : v.val = (ihomObj₀Equiv _ _).symm f) :
+    ((restrictFunctors k hk).app _ v).val = (ihomObj₀Equiv _ _).symm (k ≫ f) :=
+  (congrArg (fun q ↦ q.app _ v) (restrictFunctors_ι k hk)).trans
     ((congrArg (((MonoidalClosed.pre k).app D).app _) hv).trans
       (pre_app_app_ihomObj₀Equiv_symm _ _))
 
@@ -166,7 +168,7 @@ theorem IsLocalEquivalence.nonempty_iso {X : ColimitSketch K} [hX : X.carrier.Qu
   obtain ⟨α, hα⟩ := exists_isEquivalence_of_iso h.some
   obtain ⟨e, he⟩ := (nonempty_iso_mk_functors_iff v w).1
     (nonempty_iso_mk_of_rlp (hk.rlp_restrict hD) ((nonempty_iso_mk_functors_iff _ _).2
-      ⟨α.ofEq (hk.restrict_app_val hD hv).symm (hk.restrict_app_val hD hw).symm,
+      ⟨α.ofEq (restrictFunctors_app_val _ hv).symm (restrictFunctors_app_val _ hw).symm,
         (Edge.isEquivalence_ofEq_iff _ _).2 hα⟩))
   exact nonempty_iso_of_isEquivalence (α := e.ofEq hv hw) ((Edge.isEquivalence_ofEq_iff _ _).2 he)
 
