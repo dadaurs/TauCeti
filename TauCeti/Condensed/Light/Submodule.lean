@@ -21,7 +21,8 @@ into `M` (`LightCondMod.ofSubmodulesι`) whose image on sections over `S` is `W 
 
 When `R` is a quotient of `ℤ`, additive maps between `R`-modules are linear, so a morphism of light
 condensed `R`-modules can be given by additive maps on sections which commute with restriction
-(`LightCondMod.homOfAddMonoidHom`).
+(`LightCondMod.homOfAddMonoidHom`), or by its graph
+(`LightCondMod.exists_hom_of_forall_existsUnique`).
 -/
 
 public section
@@ -120,5 +121,20 @@ lemma homOfAddMonoidHom_hom_app (hR : Function.Surjective (Int.cast : ℤ → R)
     (hφ : ∀ ⦃S T : LightProfinite.{u}⦄ (f : T ⟶ S) (x : M.obj.obj (op S)),
       φ T (M.obj.map f.op x) = N.obj.map f.op (φ S x)) (S : LightProfinite.{u})
     (x : M.obj.obj (op S)) : (homOfAddMonoidHom hR φ hφ).hom.app (op S) x = φ S x := (rfl)
+
+/-- For a quotient `R` of `ℤ`, a relation between the sections of `M` and `N`, which is compatible
+with addition and restriction and relates every section of `M` to exactly one section of `N`, is the
+graph of a morphism. -/
+lemma exists_hom_of_forall_existsUnique (hR : Function.Surjective (Int.cast : ℤ → R))
+    (ρ : ∀ S : LightProfinite.{u}, M.obj.obj (op S) → N.obj.obj (op S) → Prop)
+    (h : ∀ S x, ∃ y, ρ S x y) (h' : ∀ {S x y y'}, ρ S x y → ρ S x y' → y = y')
+    (hadd : ∀ {S x x' y y'}, ρ S x y → ρ S x' y' → ρ S (x + x') (y + y'))
+    (hmap : ∀ {S T : LightProfinite.{u}} (f : T ⟶ S) {x y}, ρ S x y →
+      ρ T (M.obj.map f.op x) (N.obj.map f.op y)) :
+    ∃ f : M ⟶ N, ∀ S x, ρ S x (f.hom.app (op S) x) := by
+  choose φ hφ using h
+  refine ⟨homOfAddMonoidHom hR (fun S ↦ AddMonoidHom.mk' (φ S) fun x x' ↦
+    h' (hφ _ _) (hadd (hφ _ _) (hφ _ _))) fun S T f x ↦ h' (hφ _ _) (hmap f (hφ _ _)), ?_⟩
+  exact hφ
 
 end LightCondMod

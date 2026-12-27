@@ -129,14 +129,21 @@ lemma map_inftyPoint_nullSeqSection :
     (nullSeq R).obj.map inftyPoint.op (nullSeqSection R) = 0 :=
   AddMonoidHom.mem_ker.mp (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) _ (𝟙 _)).property
 
+/-- The image of the universal null sequence under a morphism out of the null-sequence module is the
+section represented by the morphism. -/
+lemma hom_app_nullSeqSection {M : LightCondMod R} (f : nullSeq R ⟶ M) :
+    f.hom.app _ (nullSeqSection R) =
+      (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) M f).val := by
+  have h := reducedLightFreeHomEquiv_postcomp_val R (Under.mk inftyPoint.{u}) (𝟙 _) f
+  rw [Category.id_comp] at h
+  exact h.symm
+
 /-- Morphisms out of the null-sequence module are determined by the image of the universal null
 sequence. -/
 lemma nullSeq_hom_ext {M : LightCondMod R} {f g : nullSeq R ⟶ M}
     (h : f.hom.app _ (nullSeqSection R) = g.hom.app _ (nullSeqSection R)) : f = g := by
-  refine (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) M).injective (Subtype.ext ?_)
-  rw [← Category.id_comp f, ← Category.id_comp g, reducedLightFreeHomEquiv_postcomp_val,
-    reducedLightFreeHomEquiv_postcomp_val]
-  exact h
+  rw [hom_app_nullSeqSection, hom_app_nullSeqSection] at h
+  exact (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) M).injective (Subtype.ext h)
 
 /-- Every section over `ℕ∪{∞}` that vanishes at infinity is the image of the universal null
 sequence under a morphism out of the null-sequence module. -/
@@ -144,11 +151,8 @@ lemma exists_nullSeqSection_eq {M : LightCondMod R} (y : M.obj.obj (op liftedSeq
     (hy : M.obj.map inftyPoint.op y = 0) :
     ∃ f : nullSeq R ⟶ M, f.hom.app _ (nullSeqSection R) = y := by
   let e := reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) M
-  refine ⟨e.symm ⟨y, AddMonoidHom.mem_ker.mpr hy⟩, ?_⟩
-  have h := reducedLightFreeHomEquiv_postcomp_val R (Under.mk inftyPoint.{u}) (𝟙 _)
-    (e.symm ⟨y, AddMonoidHom.mem_ker.mpr hy⟩)
-  rw [Category.id_comp, AddEquiv.apply_symm_apply] at h
-  exact h.symm
+  exact ⟨e.symm ⟨y, AddMonoidHom.mem_ker.mpr hy⟩, by
+    rw [hom_app_nullSeqSection, AddEquiv.apply_symm_apply]⟩
 
 /-- For clopen subsets `Aₘ` of `S`, the family over `S` of null sequences in the null-sequence
 module with terms the generators `eₘ` on `Aₘ`, and zero outside of `Aₘ`. -/
@@ -198,8 +202,8 @@ lemma indicatorNullFamily_eq_add {A B C : ℕ → Clopens S}
   induction p using prodMk_induction with | h m s
   induction m using liftedSequence_cases with
   | hpoint m =>
-    have h₁ := h m s
-    have h₂ := h' m s
+    have _h₁ := h m s
+    have _h₂ := h' m s
     by_cases hB : s ∈ B m <;> by_cases hC : s ∈ C m <;> simp_all
   | hinfty => simp
 
@@ -251,7 +255,7 @@ lemma mem_fibreClopens {J : Type*} {ℓ : LocallyConstant S J} {i : J} {s : S} :
 `ℓ'` be sequences of locally constant labellings of `S` with labels in finite sets `I` and `I'`, and
 let `r` and `r'` be coefficients on the labels such that `r (ℓₘ s) = r' (ℓ'ₘ s)` for all `m` and
 `s`. Then the families `∑ᵢ r i • 1_{ℓₘ = i} eₘ` and `∑ᵢ r' i • 1_{ℓ'ₘ = i} eₘ` agree. -/
-theorem sum_smul_indicatorNullFamily_eq {J J' : Type*} {ℓ : ℕ → LocallyConstant S J}
+lemma sum_smul_indicatorNullFamily_eq {J J' : Type*} {ℓ : ℕ → LocallyConstant S J}
     {ℓ' : ℕ → LocallyConstant S J'} {I : Finset J} {I' : Finset J'}
     (hI : ∀ m s, ℓ m s ∈ I) (hI' : ∀ m s, ℓ' m s ∈ I') (r : J → R) (r' : J' → R)
     (h : ∀ m s, r (ℓ m s) = r' (ℓ' m s)) :
