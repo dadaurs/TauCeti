@@ -46,17 +46,6 @@ open CategoryTheory Simplicial Opposite
 
 namespace SSet
 
-/-- The apex of the cone in `Cᵒᵖ` opposite to a cocone in `C`. -/
-private lemma π_app_opSliceIso {C K : SSet.{u}} {p : K ⟶ C} (c : (coslice p) _⦋0⦌) :
-    (slice.π (opFunctor.map p)).app _
-      ((slice (opFunctor.map p)).opObjEquiv ((coslice.opSliceIso p).hom.app _ c)) =
-        C.opObjEquiv.symm ((coslice.π p).app _ c) := by
-  have := ConcreteCategory.congr_hom (NatTrans.congr_app (coslice.opSliceIso_inv_comp_π p) (op ⦋0⦌))
-    ((coslice.opSliceIso p).hom.app _ c)
-  rw [NatTrans.comp_app, ConcreteCategory.comp_apply, Iso.hom_inv_id_app_apply] at this
-  rw [this]
-  rfl
-
 variable {C D : SSet.{max w u}} [C.Quasicategory] [D.Quasicategory]
 
 /-- The comma quasicategory of the opposite of a colimit-preserving functor from a presentable
@@ -93,7 +82,7 @@ private lemma exists_isInitialVertex_comma_op [IsPresentable.{w, u} C] [IsLocall
     obtain ⟨g, hg⟩ := HomotopyCategory.nonempty_iso_mk_iff.1 ⟨j.symm⟩
     let c' := (slice (opFunctor.map p)).opObjEquiv ((coslice.opSliceIso p).hom.app _ c)
     have hc' : (slice.π (opFunctor.map p)).app _ c' =
-      C.opObjEquiv.symm ((coslice.π p).app _ c) := π_app_opSliceIso c
+      C.opObjEquiv.symm ((coslice.π p).app _ c) := coslice.π_app_opSliceIso c
     -- Transport `x` along the equivalence from its image to the apex of the limit cone.
     let g' : C.op.Edge (π.app _ x) ((slice.π (opFunctor.map p)).app _ c') :=
       (Edge.opEquiv g).ofEq (by simp) hc'.symm

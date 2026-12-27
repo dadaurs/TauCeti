@@ -28,7 +28,9 @@ vertex (`SSet.exists_isTerminalVertex_of_weaklyTerminal`). Dually, a locally sma
 with small limits and a small weakly initial family has an initial vertex
 (`SSet.exists_isInitialVertex_of_weaklyInitial`). It suffices that `E` is generated under limits,
 of diagrams of arbitrary size, by an essentially small full subcategory: a limit of the inclusion of
-this subcategory is weakly initial (`SSet.exists_isInitialVertex_of_generators`).
+this subcategory is weakly initial (`SSet.exists_isInitialVertex_of_generators`). Dually, `E` has a
+terminal vertex if it is generated under colimits by such a subcategory
+(`SSet.exists_isTerminalVertex_of_generators`).
 
 This is the general form of Freyd's initial object theorem. The colimit of a small diagram in `E`
 has an edge to a member of `S`, so the diagram has a cocone with apex in `S`. Hence the inclusion of
@@ -46,9 +48,20 @@ public section
 
 universe w u
 
-open CategoryTheory CartesianMonoidalCategory Simplicial
+open CategoryTheory CartesianMonoidalCategory Simplicial Opposite
 
 namespace SSet
+
+/-- The apex of the cone in `Cᵒᵖ` opposite to a cocone in `C`. -/
+lemma coslice.π_app_opSliceIso {C K : SSet.{u}} {p : K ⟶ C} (c : (coslice p) _⦋0⦌) :
+    (slice.π (opFunctor.map p)).app _
+      ((slice (opFunctor.map p)).opObjEquiv ((opSliceIso p).hom.app _ c)) =
+        C.opObjEquiv.symm ((π p).app _ c) := by
+  have := ConcreteCategory.congr_hom (NatTrans.congr_app (opSliceIso_inv_comp_π p) (op ⦋0⦌))
+    ((opSliceIso p).hom.app _ c)
+  rw [NatTrans.comp_app, ConcreteCategory.comp_apply, Iso.hom_inv_id_app_apply] at this
+  rw [this]
+  rfl
 
 /-- Cocones can be pushed forward along an edge starting at their apex. -/
 private lemma coslice.exists_π_app_eq_of_edge {E K : SSet.{u}} [E.Quasicategory] {p : K ⟶ E}
@@ -152,5 +165,32 @@ theorem exists_isInitialVertex_of_generators [HasLimitsOfSize.{w, u} E] (P : E _
     rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, slice.map_π, Category.comp_id]
   obtain ⟨g, -⟩ := Edge.exists_compStruct ((d.map (slice.π p)).ofEq hd rfl) e
   exact ⟨g⟩
+
+/-- **A locally small quasicategory with small colimits which is generated under colimits by an
+essentially small full subcategory has a terminal vertex.** The full subcategory is given by a
+predicate `P`, and `S` contains representatives of its equivalence classes. Every vertex has to
+map to the apex of some colimit cocone under a diagram with values in `P`. -/
+theorem exists_isTerminalVertex_of_generators [HasColimitsOfSize.{w, u} E] (P : E _⦋0⦌ → Prop)
+    (S : Set (E _⦋0⦌)) [Small.{w} S]
+    (hS : ∀ x, P x → ∃ s ∈ S, P s ∧ ∃ e : E.Edge x s, e.IsEquivalence)
+    (h : ∀ x, ∃ (K : SSet.{max w u}) (p : K ⟶ E) (c : (coslice p) _⦋0⦌),
+      (∀ k, P (p.app _ k)) ∧ coslice.IsColimit p c ∧
+        Nonempty (E.Edge x ((coslice.π p).app _ c))) :
+    ∃ x, E.IsTerminalVertex x := by
+  have : HasLimitsOfSize.{w, u} E.op := hasLimitsOfSize_op_iff.2 inferInstance
+  have : Small.{w} (E.opObjEquiv ⁻¹' S) :=
+    small_of_injective (E.opObjEquiv.injective.restrictPreimage S)
+  obtain ⟨x, hx⟩ := exists_isInitialVertex_of_generators.{w, u} E.op (fun x ↦ P (E.opObjEquiv x))
+    (E.opObjEquiv ⁻¹' S) (fun x hx ↦ by
+      obtain ⟨s, hs, hP, e, he⟩ := hS _ hx
+      refine ⟨E.opObjEquiv.symm s, by simpa using hs, by simpa using hP, ?_⟩
+      exact ⟨(Edge.opEquiv he.invStruct.inv).ofEq (by simp) rfl, by
+        rw [Edge.isEquivalence_ofEq_iff, Edge.isEquivalence_opEquiv_iff]
+        exact he.invStruct.invStructInv.isEquivalence⟩) fun x ↦ by
+      obtain ⟨K, p, c, hp, hc, ⟨e⟩⟩ := h (E.opObjEquiv x)
+      refine ⟨K.op, opFunctor.map p, _, fun k ↦ hp (K.opObjEquiv k),
+        (coslice.isColimit_iff_isLimit_op c).1 hc, ⟨?_⟩⟩
+      exact (Edge.opEquiv e).ofEq (coslice.π_app_opSliceIso c).symm (by simp)
+  exact ⟨E.opObjEquiv x, by rwa [← isInitialVertex_op_iff, Equiv.symm_apply_apply]⟩
 
 end SSet
