@@ -69,4 +69,10 @@ def discreteSourceCohomologyIso (n : ℕ) :
   (homologyFunctor _ _ n).mapIso (discreteSourceIso X A e he hX) ≪≫
     continuousInhomogeneousCochainsHomologyIso X hX n
 
+theorem discreteSourceCohomologyIso_inv (n : ℕ) :
+    (discreteSourceCohomologyIso X A e he hX n).inv =
+      (continuousInhomogeneousCochainsHomologyIso X hX n).inv ≫
+        homologyMap (discreteSourceIso X A e he hX).inv n := by
+  rfl
+
 end TopRep
