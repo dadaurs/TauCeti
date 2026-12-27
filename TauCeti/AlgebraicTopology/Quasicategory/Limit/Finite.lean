@@ -113,7 +113,8 @@ theorem exists_isColimit_of_finite_of_mem {P : C _⦋0⦌ → Prop} (hP : IsClos
     obtain ⟨c, hc⟩ := (exists_isColimit_iff_exists_isInitialVertex p hK).2 ⟨x, hx⟩
     have hc' := (isColimit_iff_isInitialVertex_π p hK c).1 hc
     obtain ⟨e⟩ := hx.nonempty_edge ((π p).app _ c)
-    exact ⟨c, hc, isClosedUnderEquivalences_iff.1 hP e (hx.nonempty_invStruct hc' e).some.isEquivalence hPx⟩
+    exact ⟨c, hc, isClosedUnderEquivalences_iff.1 hP e
+      (hx.nonempty_invStruct hc' e).some.isEquivalence hPx⟩
   | @of_isPushout n B K f r b sq hbdry hA =>
     obtain ⟨cB, hcB, hB⟩ := hA (r ≫ p) fun k ↦ hp _
     obtain ⟨cA, hcA, hA⟩ := hbdry (∂Δ[n].ι ≫ b ≫ p) fun k ↦ hp _

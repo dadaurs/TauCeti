@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.FiniteOver
 public import TauCeti.AlgebraicTopology.Quasicategory.Gluing.Factorization
 public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.Cone
-public import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Precomposition
+public import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.PrecompositionCylinder
 public import TauCeti.AlgebraicTopology.SimplicialSet.Fiber
 public import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Constant

@@ -193,7 +193,8 @@ private lemma exists_partial
       have h₃ := hmaxT w w.property.1 hw
       lia
     let χ : above T y →o Fin 3 :=
-      ⟨fun w ↦ if w.val.level = 0 then 1 else if w.val.1.row = y.1.row then 0 else 2, fun w w' h ↦ by
+      ⟨fun w ↦ if w.val.level = 0 then 1 else if w.val.1.row = y.1.row then 0 else 2,
+        fun w w' h ↦ by
         have h₁ := Prism.le_iff.1 h
         have h₂ := Prism.le_iff.1 w.property.2.le
         have h₃ := habove w

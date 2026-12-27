@@ -5,73 +5,84 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Basic
-public import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
+public import Mathlib.AlgebraicTopology.SimplicialSet.HomotopyCat
+public import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Component
+import TauCeti.AlgebraicTopology.Quasicategory.PointwiseEquivalence
+import TauCeti.AlgebraicTopology.SimplicialSet.HoFunctorIhom
 
 /-!
-# Precomposition with a homotopy
+# Precomposition along homotopic maps
 
-Let `h : S ⊗ Δ[1] ⟶ T` be a homotopy between maps `f` and `g`. For a family `u : Y ⟶ Fun(T, C)`
-the restrictions of `u` along `f` and `g` are joined by a homotopy `Y ⊗ Δ[1] ⟶ Fun(S, C)`
-(`SSet.precompCylinder`). It is constant where `h` is, and its value at vertices of `Y` and `S` is
-the image of an edge of `T`.
+Suppose a simplicial homotopy from `f` to `g` has components that become isomorphisms in
+the homotopy category. For each quasicategory `Q`, precomposition with `f` and `g` then induces
+naturally isomorphic functors on the homotopy categories of diagrams with values in `Q`.
+
+This gives a criterion for a retraction to induce equivalences on such homotopy categories.
+It suffices that the identity and the composite of the retraction with its section can be
+reached from a common map by two homotopies with invertible components.
 -/
 
-public section
+open CategoryTheory MonoidalClosed Simplicial
 
 universe u
 
-open CategoryTheory Simplicial MonoidalCategory CartesianMonoidalCategory MonoidalClosed
-
 namespace SSet
 
-variable {R S T Y C : SSet.{u}} (h : S ⊗ Δ[1] ⟶ T) (u : Y ⟶ (ihom T).obj C)
+variable {A B : SSet.{u}}
 
-/-- The homotopy between restrictions of a family `u : Y ⟶ Fun(T, C)` given by a homotopy
-between maps to `T`. -/
-noncomputable def precompCylinder : Y ⊗ Δ[1] ⟶ (ihom S).obj C :=
-  curry (lift (lift (fst _ _) (snd _ _ ≫ snd _ _) ≫ h) (snd _ _ ≫ fst _ _) ≫ uncurry u)
+/-- A homotopy constant at a vertex gives an isomorphism there in the homotopy category. -/
+public lemma Homotopy.isIso_homMk_component_of_verticalEdge {f g : A ⟶ B}
+    (H : Homotopy f g) (x : A _⦋0⦌) {y : B _⦋0⦌}
+    (h : H.h.app _ (verticalEdge x) = B.σ 0 y) :
+    IsIso (HomotopyCategory.homMk (H.component x)) := by
+  refine (Edge.isIso_homotopyCategoryHomMk_iff_of_edge_eq ?_).1
+    (Edge.isEquivalence_id y).isIso_homotopyCategoryHomMk
+  rw [Edge.id_edge, H.component_edge, yonedaEquiv_comp, yonedaEquiv_lift_const_id, h]
 
-lemma comp_precompCylinder {Z : SSet.{u}} (a : Z ⟶ Y ⊗ Δ[1]) :
-    a ≫ precompCylinder h u = curry (lift (lift (fst _ _) (snd _ _ ≫ a ≫ snd _ _) ≫ h)
-      (snd _ _ ≫ a ≫ fst _ _) ≫ uncurry u) := by
-  rw [precompCylinder, ← curry_natural_left, comp_lift_assoc, comp_lift_assoc]
-  simp
+/-- A homotopy with components invertible in `ho B` induces a natural isomorphism between
+precomposition functors `ho Fun(B, Q) ⥤ ho Fun(A, Q)`. The simplicial sets indexing the diagrams
+can be arbitrary. -/
+public lemma Homotopy.nonempty_iso_mapHomotopyCategory_pre_app {f g : A ⟶ B}
+    (H : Homotopy f g) (hH : ∀ x : A _⦋0⦌, IsIso (HomotopyCategory.homMk (H.component x)))
+    (Q : SSet.{u}) [Q.Quasicategory] :
+    Nonempty (mapHomotopyCategory ((pre f).app Q) ≅ mapHomotopyCategory ((pre g).app Q)) := by
+  -- The universal diagram carries the components of the homotopy to equivalences.
+  let d := ihomSwapEquiv B ((ihom B).obj Q) Q (𝟙 _)
+  have he : ((ihomEdgeEquiv _ _).symm (H.postcomp d)).IsEquivalence := by
+    rw [Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt]
+    intro x
+    have hx : ((H.postcomp d).component x).IsEquivalence := by
+      rw [Homotopy.component_postcomp, Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk,
+        ← mapHomotopyCategory_map_homMk]
+      have := hH x
+      exact (mapHomotopyCategory d).map_isIso _
+    rwa [Homotopy.component_eq_ofEq_map_evalAt, Edge.isEquivalence_ofEq_iff] at hx
+  -- Exchanging the arguments of the universal diagram gives precomposition itself.
+  have hs := (HomotopyCategory.nonempty_iso_mk_ihomSwapEquiv_iff (f ≫ d) (g ≫ d)).2
+    (HomotopyCategory.nonempty_iso_mk_iff.2 ⟨_, he⟩)
+  have hd : ihomSwapEquiv _ _ _ d = 𝟙 ((ihom B).obj Q) := by
+    rw [← ihomSwapEquiv_symm]
+    exact Equiv.symm_apply_apply _ _
+  rw [ihomSwapEquiv_comp, ihomSwapEquiv_comp, hd, Category.id_comp, Category.id_comp] at hs
+  have := hs.map (ihomHoFunctor _ _).mapIso
+  rwa [ihomHoFunctor_obj_mk_ihomObj₀Equiv_symm, ihomHoFunctor_obj_mk_ihomObj₀Equiv_symm] at this
 
-/-- Restricting the homotopy along a map `k` restricts the cylinder along `k`. -/
-lemma precompCylinder_pre_app (k : R ⟶ S) :
-    precompCylinder h u ≫ (pre k).app C = precompCylinder (k ▷ Δ[1] ≫ h) u := by
-  rw [precompCylinder, precompCylinder, curry_pre_app, comp_lift_assoc, comp_lift_assoc]
-  congr 3
-
-/-- Precomposition with a constant homotopy is constant. -/
-lemma precompCylinder_fst_comp (k : S ⟶ T) :
-    precompCylinder (fst _ _ ≫ k) u = fst _ _ ≫ u ≫ (pre k).app C := by
-  apply uncurry_injective
-  rw [← Category.assoc, uncurry_pre_app, uncurry_natural_left, precompCylinder, uncurry_curry,
-    lift_fst_assoc]
-  rw [← Category.assoc]
-  congr 1
-
-/-- The homotopy starts at the restriction along the start of `h`. -/
-lemma ι₀_precompCylinder : ι₀ ≫ precompCylinder h u = u ≫ (pre (ι₀ ≫ h)).app C := by
-  apply uncurry_injective
-  rw [uncurry_pre_app, comp_precompCylinder, uncurry_curry]
-  congr 1
-
-/-- The homotopy ends at the restriction along the end of `h`. -/
-lemma ι₁_precompCylinder : ι₁ ≫ precompCylinder h u = u ≫ (pre (ι₁ ≫ h)).app C := by
-  apply uncurry_injective
-  rw [uncurry_pre_app, comp_precompCylinder, uncurry_curry]
-  congr 1
-
-/-- The value of the homotopy at a vertex `y` of `Y` and a vertex `s` of `S` is the image under
-`u y` of the edge of `T` given by `h` at `s`. -/
-lemma precompCylinder_evalAt (y : Y _⦋0⦌) (s : S _⦋0⦌) :
-    lift (const y) (𝟙 Δ[1]) ≫ precompCylinder h u ≫ evalAt s C =
-      lift (const s) (𝟙 Δ[1]) ≫ h ≫ ihomObj₀Equiv T C (u.app _ y) := by
-  rw [← Category.assoc, comp_precompCylinder, curry_evalAt, ihomObj₀Equiv_app,
-    comp_lift_assoc, comp_lift_assoc, comp_lift_assoc]
-  simp [comp_lift_assoc]
+/-- If the identity and the composite with a section admit homotopies from a common map whose
+components are isomorphisms in the homotopy category, then precomposition with the retraction
+induces an equivalence of homotopy categories of diagrams with values in any quasicategory. -/
+public theorem isEquivalence_hoFunctor_map_pre_of_retraction (f : A ⟶ B) (s : B ⟶ A)
+    (hs : s ≫ f = 𝟙 B) (g : A ⟶ A) (H : Homotopy g (𝟙 A)) (K : Homotopy g (f ≫ s))
+    (hH : ∀ x : A _⦋0⦌, IsIso (HomotopyCategory.homMk (H.component x)))
+    (hK : ∀ x : A _⦋0⦌, IsIso (HomotopyCategory.homMk (K.component x)))
+    (Q : SSet.{u}) [Q.Quasicategory] :
+    (hoFunctor.map ((pre f).app Q)).toFunctor.IsEquivalence := by
+  obtain ⟨α⟩ := H.nonempty_iso_mapHomotopyCategory_pre_app hH Q
+  obtain ⟨β⟩ := K.nonempty_iso_mapHomotopyCategory_pre_app hK Q
+  rw [pre_id, NatTrans.id_app, mapHomotopyCategory_id] at α
+  rw [pre_map, NatTrans.comp_app, mapHomotopyCategory_comp] at β
+  refine (CategoryTheory.Equivalence.mk (mapHomotopyCategory ((pre f).app Q))
+    (mapHomotopyCategory ((pre s).app Q)) (eqToIso ?_) (β.symm ≪≫ α)).isEquivalence_functor
+  rw [← mapHomotopyCategory_comp, ← NatTrans.comp_app, ← pre_map, hs, pre_id, NatTrans.id_app,
+    mapHomotopyCategory_id]
 
 end SSet
