@@ -30,8 +30,8 @@ strictly associative.
 
 * `SSet.multiComp_mem`: composites of multilinear functors are multilinear, if every variable is
   used exactly once.
-* `SSet.exists_lift_multilinear_pre`: precomposition with a local equivalence is a trivial fibration on
-  spaces of multilinear functors.
+* `SSet.exists_lift_multilinear_pre`: precomposition with a local equivalence is a trivial fibration
+  on spaces of multilinear functors.
 
 ## References
 
