@@ -19,12 +19,12 @@ import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Sieve
 /-!
 # Natural transformations of functors to spaces
 
-Let `φ : X ⟶ smallSpaces` classify the left fibration `R ⟶ X`. The maps over `X` from `R` to the left
-fibration classified by a functor `F` form a left fibration over `Fun(X, smallSpaces)`, as `F`
+Let `φ : X ⟶ smallSpaces` classify the left fibration `R ⟶ X`. The maps over `X` from `R` to the
+left fibration classified by a functor `F` form a left fibration over `Fun(X, smallSpaces)`, as `F`
 varies; call it `L` (`SSet.smallSpaces.homTotal`). We prove that the identity of `R` is an initial
 vertex of `L` (`SSet.smallSpaces.isInitialVertex_homTotal`). Hence `L` is corepresented by `φ`, and
-the natural transformations from `φ` to `F` are the maps from `R` to the left fibration classified by
-`F`, over `X`.
+the natural transformations from `φ` to `F` are the maps over `X` from `R` to the left fibration
+classified by `F`.
 
 For the proof, let `E ⟶ X ⊗ L` be the left fibration classified by the evaluation map. There is a
 universal map `R ⊗ L ⟶ E` over `X ⊗ L`. Glueing along this map gives a left fibration over
@@ -141,8 +141,8 @@ lemma lift_const_ihomObj₀Equiv_symm_ev (φ : X ⟶ smallSpaces.{w}) :
     rw [← curry_fst_comp, ← uncurry_eq, uncurry_curry]
   simpa using lift (𝟙 X) (𝟙 X) ≫= h
 
-/-- **The identity is initial.** The vertex of `homTotal φ` given by the identity of the left fibration
-classified by `φ` is initial. -/
+/-- **The identity is initial.** The vertex of `homTotal φ` given by the identity of the left
+fibration classified by `φ` is initial. -/
 theorem isInitialVertex_homTotal (φ : X ⟶ smallSpaces.{w}) {x : (homTotal φ) _⦋0⦌}
     (hx : (homTotal.proj φ).app _ x = (ihomObj₀Equiv _ _).symm φ)
     (hxr : lift (𝟙 _) (const x) ≫ homTotal.ev φ = totalMap φ (𝟙 _) (Category.comp_id _)) :

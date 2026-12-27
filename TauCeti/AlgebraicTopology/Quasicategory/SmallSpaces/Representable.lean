@@ -8,13 +8,8 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.InitialVertex
 public import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Total
 public import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
-import TauCeti.AlgebraicTopology.Quasicategory.PointwiseEquivalence
-import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.NaturalTransformation
-import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Gluing
-import TauCeti.AlgebraicTopology.Quasicategory.VertexContraction
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.PushoutProduct
-import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Sieve
 
 /-!
 # The universal property of representable functors to spaces
@@ -26,11 +21,10 @@ which is classified by evaluation at `a`
 (`SSet.smallSpaces.isInitialVertex_of_isInitialVertex`). In other words, maps from `φ` to `F` are
 the points of `F a`, which is the Yoneda lemma.
 
-For the proof, let `L` be this left fibration over `Fun(X, smallSpaces)`, and let `E ⟶ X ⊗ L` be the
-left fibration classified by the evaluation map. It has a tautological section over `{a} ⊗ L`. Since
-the inclusion of `r` in `R` is left anodyne, the section extends to a map `R ⊗ L ⟶ E` over `X ⊗ L`,
-which can be chosen to be the identity over `(φ, r)`. Glueing along this map gives a left fibration
-over `X ⊗ L ⊗ Δ[1]`, whose classifying map is a contraction of `L` to `(φ, r)`.
+For the proof, let `L` be this left fibration over `Fun(X, smallSpaces)`. A point of `F a` extends to
+a map over `X` from `R` to the left fibration classified by `F`, since the inclusion of `r` in `R`
+is left anodyne. Carried out over `L`, this exhibits `L` as a retract of the left fibration
+`homTotal φ` of natural transformations out of `φ`, whose initial vertex is the identity.
 
 ## References
 

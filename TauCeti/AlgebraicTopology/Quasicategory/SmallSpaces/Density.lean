@@ -120,8 +120,8 @@ theorem exists_isColimit : ∃ (K : SSet.{w + 1}) (r : K ⟶ A)
     have h₂ : IsPullback (homFunctorIso A).inv (fibration (homFunctor A)).proj
         (twistedArrow.proj A) (𝟙 _) := .of_horiz_isIso ⟨by simp [← homFunctorIso_hom_proj]⟩
     have h₃ := h₁.paste_horiz h₂
-    refine h₃.of_iso (Iso.refl _) (Iso.refl _) ε.symm (Iso.refl _) (by simp [g]) (Category.id_comp _).symm
-      (by simp) (by simp)
+    refine h₃.of_iso (Iso.refl _) (Iso.refl _) ε.symm (Iso.refl _) (by simp [g])
+      (Category.id_comp _).symm (by simp) (by simp)
   obtain ⟨θ, hθ, hθ'⟩ := exists_transport ρ sq
   -- Glue along `θ`.
   have := rightFibration_range_inl_ι K

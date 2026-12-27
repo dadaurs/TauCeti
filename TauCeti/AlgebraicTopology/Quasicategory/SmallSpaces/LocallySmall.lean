@@ -98,7 +98,8 @@ theorem isLocallySmall_ihom (X : SSet.{w + 1}) [Small.{w} (Σ n : ℕ, X _⦋n�
     have : HasSmallFibers.{w} (homTotal.proj φ) := .of_isPullback (homTotal.isPullback φ)
     have := small_sigma_stdSimplex.{w, w + 1} 0
     have : Small.{w} (Σ n : ℕ, (fiber (homTotal.proj φ) F : SSet) _⦋n⦌) := by
-      have : HasSmallFibers.{w} (stdSimplex.isTerminalObj₀.from (fiber (homTotal.proj φ) F : SSet)) :=
+      have : HasSmallFibers.{w}
+          (stdSimplex.isTerminalObj₀.from (fiber (homTotal.proj φ) F : SSet)) :=
         .of_isPullback (fiber.isPullback (homTotal.proj φ) F)
       exact small_sigma_of_hasSmallFibers (stdSimplex.isTerminalObj₀.from _)
     have : KanComplex (fiber (homTotal.proj φ) F : SSet) := fiber.kanComplex_of_leftFibration _ _
