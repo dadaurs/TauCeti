@@ -37,7 +37,7 @@ local notation "T" => continuousCochainsIntTower F hF
 local notation "hcρ" => continuous_ρ_of_isLimit (F := F) hc hF
 
 /-- The explicit comparison from cochains of the limit to the homotopy limit. -/
-def continuousCochainsIntToHomotopyLimit :
+@[expose] def continuousCochainsIntToHomotopyLimit :
     continuousCochainsInt c.pt hcρ ⟶ (ModuleTower.homotopyLimitFunctor k).obj
       (T).complexOfTowers :=
   (continuousCochainsIntTowerIso hF hc).hom ≫ ModuleTower.homotopyLimitLift (T).complexOfTowers
