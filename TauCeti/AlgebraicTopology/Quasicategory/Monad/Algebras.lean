@@ -51,6 +51,11 @@ lemma map_app_prod {K Y Z : SSet.{u}} (f : K ⊗ Y ⟶ Z) {Δ Δ' : SimplexCateg
     Z.map α (f.app Δ (k, y)) = f.app Δ' (K.map α k, Y.map α y) :=
   (NatTrans.naturality_apply f α ((k, y) : (K ⊗ Y).obj Δ)).symm
 
+lemma hom_ext_app {X Y : SSet.{u}} {f g : X ⟶ Y}
+    (h : ∀ (Δ : SimplexCategoryᵒᵖ) (x : X.obj Δ), f.app Δ x = g.app Δ x) : f = g := by
+  ext Δ x
+  exact h Δ x
+
 lemma const_app_eq_map {X Y : SSet.{u}} (x : X _⦋0⦌) {Δ : SimplexCategoryᵒᵖ} (α : op ⦋0⦌ ⟶ Δ)
     (y : Y.obj Δ) : (const x : Y ⟶ X).app Δ y = X.map α x := by
   obtain rfl : α = (Δ.unop.const ⦋0⦌ 0).op := Quiver.Hom.unop_inj (Subsingleton.elim _ _)
@@ -167,6 +172,8 @@ lemma pre_app_cotensor_smul {A B : SSet.{u}} (i : A ⟶ B) {Δ : SimplexCategory
 noncomputable def pow (c : ℕ) : X ⟶ X :=
   lift (const (MonadShape.vertex c)) (𝟙 X) ≫ T.act
 
+lemma pow_def (c : ℕ) : T.pow c = lift (const (MonadShape.vertex c)) (𝟙 X) ≫ T.act := (rfl)
+
 lemma pow_app (c : ℕ) {Δ : SimplexCategoryᵒᵖ} (x : X.obj Δ) :
     (T.pow c).app Δ x =
       T.smul ((const (MonadShape.vertex c) : X ⟶ nerve MonadShape.{u}).app Δ x) x :=
@@ -224,6 +231,7 @@ variable {T}
 
 variable (T) in
 /-- A map `nerve AlgebraShape ⊗ K ⟶ X` is a family of algebras if it is equivariant. -/
+@[expose]
 def IsFamily {K : SSet.{u}} (g : nerve AlgebraShape.{u} ⊗ K ⟶ X) : Prop :=
   ∀ ⦃Δ : SimplexCategoryᵒᵖ⦄ (a : (nerve MonadShape.{u}).obj Δ)
     (w : (nerve AlgebraShape.{u}).obj Δ) (k : K.obj Δ),
