@@ -142,22 +142,36 @@ variable {C D : Type u} [Category.{v} C] [SimplicialCategory C] [Category.{v} D]
 
 include hF
 
-/-- Morphisms lift along a simplicial functor whose maps of mapping simplicial sets are trivial
-fibrations. -/
-private lemma exists_eHomEquiv_map_eq {x y : C} (g : F.obj x ⟶ F.obj y) :
+omit hF in
+/-- Morphisms from `x` to `y` lift along a simplicial functor whose map of mapping simplicial sets
+from `x` to `y` is a trivial fibration. -/
+private lemma exists_eHomEquiv_map_eq {x y : C}
+    (hF : (MorphismProperty.monomorphisms SSet).rlp (F.map x y)) (g : F.obj x ⟶ F.obj y) :
     ∃ f : x ⟶ y, (eHomEquiv SSet).symm (eHomEquiv SSet f ≫ F.map x y) = g := by
-  obtain ⟨s, hs⟩ := app_surjective_of_rlp_monomorphisms (hF x y) (op ⦋0⦌)
+  obtain ⟨s, hs⟩ := app_surjective_of_rlp_monomorphisms hF (op ⦋0⦌)
     (unitHomEquiv _ (eHomEquiv SSet g))
   refine ⟨(eHomEquiv SSet).symm ((unitHomEquiv _).symm s), ?_⟩
   rw [Equiv.symm_apply_eq, Equiv.apply_symm_apply]
   apply (unitHomEquiv _).injective
   rw [unitHomEquiv_comp, Equiv.apply_symm_apply, hs]
 
+omit hF in
+private lemma vertexEquiv_app_vertex {n : ℕ} (t : (∂Δ[n + 1] : SSet.{max u v}) ⟶ SimplicialNerve C)
+    (j : Fin (n + 2)) (k : Fin (n + 1)) :
+    vertexEquiv C (t.app _ (boundary.vertex n (j.succAbove k))) = (faceSimplex t j).obj ⟨⟨k⟩⟩ := by
+  rw [← boundary.map_const_yonedaEquiv_ι, NatTrans.naturality_apply, ← SSet.yonedaEquiv_comp,
+    vertexEquiv_apply, map_apply_obj]
+  rfl
+
+omit hF in
 private lemma exists_lift_boundary_one {t : (∂Δ[1] : SSet.{max u v}) ⟶ SimplicialNerve C}
-    {b : Δ[1] ⟶ SimplicialNerve D} (w : t ≫ simplicialNerveMap F = ∂Δ[1].ι ≫ b) :
+    {b : Δ[1] ⟶ SimplicialNerve D} (w : t ≫ simplicialNerveMap F = ∂Δ[1].ι ≫ b)
+    (hF : (MorphismProperty.monomorphisms SSet).rlp
+      (F.map (vertexEquiv C (faceSimplex t 1)) (vertexEquiv C (faceSimplex t 0)))) :
     ∃ l : Δ[1] ⟶ SimplicialNerve C, ∂Δ[1].ι ≫ l = t ∧ l ≫ simplicialNerveMap F = b := by
   obtain ⟨x, hx⟩ := (vertexEquiv C).symm.surjective (faceSimplex t 1)
   obtain ⟨y, hy⟩ := (vertexEquiv C).symm.surjective (faceSimplex t 0)
+  rw [← hx, ← hy, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at hF
   obtain ⟨b', rfl⟩ := SSet.yonedaEquiv.symm.surjective b
   have key (m : Fin 2) (z : C) (hz : (vertexEquiv C).symm z = faceSimplex t m) :
       (SimplicialNerve D).δ m b' = (vertexEquiv D).symm (F.obj z) := by
@@ -177,28 +191,48 @@ private lemma exists_lift_boundary_one {t : (∂Δ[1] : SSet.{max u v}) ⟶ Simp
     rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, ← Edge.map_edge, h]
     exact Edge.ofEq_edge _ _ _
 
-/-- **Lifting against boundaries.** If the maps of mapping simplicial sets of a simplicial functor
-`F` are trivial fibrations, then the map of simplicial nerves induced by `F` has the right lifting
-property against the inclusions `∂Δ[n + 1] ⟶ Δ[n + 1]`. -/
-theorem exists_lift_boundary {n : ℕ} {t : (∂Δ[n + 1] : SSet.{max u v}) ⟶ SimplicialNerve C}
-    {b : Δ[n + 1] ⟶ SimplicialNerve D} (w : t ≫ simplicialNerveMap F = ∂Δ[n + 1].ι ≫ b) :
+omit hF in
+/-- **Lifting against a boundary, in terms of its end points.** Let `F` be a simplicial functor and
+`t : ∂Δ[n + 1] ⟶ N(C)`. If the map of mapping simplicial sets induced by `F` from the first to the
+last vertex of `t` is a trivial fibration, then every lifting problem of `∂Δ[n + 1] ⟶ Δ[n + 1]`
+against `N(F)` that begins with `t` has a solution. -/
+theorem exists_lift_boundary_of_endpoints {n : ℕ}
+    {t : (∂Δ[n + 1] : SSet.{max u v}) ⟶ SimplicialNerve C}
+    {b : Δ[n + 1] ⟶ SimplicialNerve D} (w : t ≫ simplicialNerveMap F = ∂Δ[n + 1].ι ≫ b)
+    (hF : (MorphismProperty.monomorphisms SSet).rlp
+      (F.map (vertexEquiv C (t.app _ (boundary.vertex n 0)))
+        (vertexEquiv C (t.app _ (boundary.vertex n (Fin.last (n + 1))))))) :
     ∃ l : Δ[n + 1] ⟶ SimplicialNerve C, ∂Δ[n + 1].ι ≫ l = t ∧ l ≫ simplicialNerveMap F = b := by
+  have h₀ := vertexEquiv_app_vertex t (Fin.last _) 0
+  have h₁ := vertexEquiv_app_vertex t 0 (Fin.last _)
+  rw [Fin.succAbove_last, Fin.castSucc_zero] at h₀
+  rw [Fin.succAbove_zero, Fin.succ_last] at h₁
+  rw [h₀, h₁] at hF
   obtain _ | n := n
-  · exact exists_lift_boundary_one F hF w
+  · refine exists_lift_boundary_one F w ?_
+    rwa [vertexEquiv_apply, vertexEquiv_apply]
   obtain ⟨b', rfl⟩ := SSet.yonedaEquiv.symm.surjective b
   have hfaces (j : Fin (n + 3)) :
       (simplicialNerveMap F).app _ (faceSimplex t j) = (SimplicialNerve D).δ j b' := by
     rw [← SSet.yonedaEquiv.apply_symm_apply b', ← faceSimplex_ι_comp, ← w, faceSimplex_comp]
   obtain ⟨H, hH, hHF⟩ : ∃ H : (SimplicialNerve C) _⦋n + 2⦌,
       (∀ j, (SimplicialNerve C).δ j H = faceSimplex t j) ∧ (simplicialNerveMap F).app _ H = b' := by
-    obtain ⟨H, hH, hHF⟩ := HornThickening.exists_extension_of_boundary F hF (faceSimplex t)
-      (fun j k hjk ↦ δ_faceSimplex t hjk) b' fun j ↦
+    obtain ⟨H, hH, hHF⟩ := HornThickening.exists_extension_of_boundary F (faceSimplex t)
+      hF (fun j k hjk ↦ δ_faceSimplex t hjk) b' fun j ↦
         (hfaces j).symm.trans (simplicialNerveMap_app F _ _)
     exact ⟨H, hH, (simplicialNerveMap_app F (op ⦋n + 2⦌) H).trans hHF⟩
   refine ⟨SSet.yonedaEquiv.symm H, hom_ext_faceSimplex fun j ↦ ?_, ?_⟩
   · rw [faceSimplex_ι_comp, Equiv.apply_symm_apply, hH j]
   · apply SSet.yonedaEquiv.injective
     rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, hHF]
+
+/-- **Lifting against boundaries.** If the maps of mapping simplicial sets of a simplicial functor
+`F` are trivial fibrations, then the map of simplicial nerves induced by `F` has the right lifting
+property against the inclusions `∂Δ[n + 1] ⟶ Δ[n + 1]`. -/
+theorem exists_lift_boundary {n : ℕ} {t : (∂Δ[n + 1] : SSet.{max u v}) ⟶ SimplicialNerve C}
+    {b : Δ[n + 1] ⟶ SimplicialNerve D} (w : t ≫ simplicialNerveMap F = ∂Δ[n + 1].ι ≫ b) :
+    ∃ l : Δ[n + 1] ⟶ SimplicialNerve C, ∂Δ[n + 1].ι ≫ l = t ∧ l ≫ simplicialNerveMap F = b :=
+  exists_lift_boundary_of_endpoints F w (hF _ _)
 
 /-- If the maps of mapping simplicial sets of a simplicial functor `F` are trivial fibrations and
 `F` is surjective on objects, then the map of simplicial nerves induced by `F` is a trivial

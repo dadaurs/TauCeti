@@ -970,7 +970,8 @@ variable {σ} in
 /-- Relative extension of a simplicial functor from the boundary. -/
 private lemma exists_boundary_extension (hσ : IsCompatBoundary σ) (h₁ : i < Fin.last _)
     (F : EnrichedFunctor SSet.{v} D E)
-    (hF : ∀ x y, (MorphismProperty.monomorphisms SSet).rlp (F.map x y))
+    (hF : (MorphismProperty.monomorphisms SSet).rlp
+      (F.map ((σ (Fin.last _)).obj ⟨⟨0⟩⟩) ((σ 0).obj ⟨⟨Fin.last _⟩⟩)))
     (T : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 3)))) E)
     (hT : ∀ j, (δF j).comp SSet T = (σ j).comp SSet F) :
     ∃ H : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 3)))) D,
@@ -986,6 +987,8 @@ private lemma exists_boundary_extension (hσ : IsCompatBoundary σ) (h₁ : i < 
     rw [arrMap_id, boundaryVal_of_gluable h₀ hσ (hid x), glue_id _ h₀ (hσ.isCompat i) h₁,
       arrMap_id] at this
     exact (congrArg Sigma.fst this).symm
+  rw [obj_eq_glueObj (fun j _ ↦ σ j) h₀ (hσ.isCompat i) h₁.ne',
+    obj_eq_glueObj (fun j _ ↦ σ j) h₀ (hσ.isCompat i) h₀.ne] at hF
   have hℓ (x y : ULift.{v} (Fin (n + 3))) :
       ∃ ℓ : (SimplicialThickening.mk x ⟶[SSet] .mk y) ⟶ (G.obj ⟨x⟩ ⟶[SSet] G.obj ⟨y⟩),
         (boundaryHom i x y).ι ≫ ℓ = boundaryMap h₀ hσ h₁ x y ∧
@@ -997,9 +1000,21 @@ private lemma exists_boundary_extension (hσ : IsCompatBoundary σ) (h₁ : i < 
       refine (congrArg (arrMap F) (mk_boundaryMap_app h₀ hσ h₁ x y s)).trans
         ((arrMap_boundaryVal σ h₀ hσ hT s.property).trans ?_)
       exact (Arr.mk_eqToHom (hobj x) (hobj y) _ _).symm⟩
-    have : sq.HasLift := (hF _ _ _ (MorphismProperty.monomorphisms.infer_property
-      (boundaryHom i x y).ι)).sq_hasLift sq
-    exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
+    by_cases hxy : x = ⊥ ∧ y = ⊤
+    · -- The boundary condition leaves a lifting problem from the first to the last vertex.
+      obtain ⟨rfl, rfl⟩ := hxy
+      have : sq.HasLift := (hF _ (MorphismProperty.monomorphisms.infer_property
+        (boundaryHom i ⊥ ⊤).ι)).sq_hasLift sq
+      exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
+    · -- All other chains of paths lie in the boundary.
+      have htop : boundaryHom i x y = ⊤ := top_unique fun q s _ ↦ Or.inl
+        (gluable_of_mem h₀ h₁ (by rw [hornHom_eq_top _ hxy]; trivial))
+      have : IsIso (boundaryHom i x y).ι := by
+        rw [htop, ← SSet.Subcomplex.topIso_hom]
+        infer_instance
+      have : sq.HasLift :=
+        (HasLiftingProperty.of_left_iso (boundaryHom i x y).ι (F.map _ _)).sq_hasLift sq
+      exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
   choose ℓ hℓ₁ hℓ₂ using hℓ
   have hG (x y : ULift.{v} (Fin (n + 3))) :
       (hornHom (⟨i⟩ : ULift.{v} (Fin (n + 3))) x y).ι ≫ ℓ x y = G.map ⟨x⟩ ⟨y⟩ := by
@@ -1079,16 +1094,18 @@ theorem enrichedFunctor_ext (h₀ : 0 < i) (h₁ : i < Fin.last _)
     rw [← arrMap_ι_injective ((arrMap_comp _ h₁₂').trans hv), arrMap_comp _ h₁₂',
       arrMap_comp _ h₁₂', e₁, e₂]
 
-/-- **Relative extension from the boundary.** Let `F : D ⥤ E` be a simplicial functor all of whose
-maps of mapping simplicial sets are trivial fibrations. Let `σ j : C[Δ^{n+1}] ⥤ D` be simplicial
-functors that agree on the faces of codimension two, and let `T : C[Δ^{n+2}] ⥤ E` have the faces
-`F ∘ σ j`. Then there is a simplicial functor `H : C[Δ^{n+2}] ⥤ D` with faces `σ j` such that
+/-- **Relative extension from the boundary.** Let `F : D ⥤ E` be a simplicial functor, let
+`σ j : C[Δ^{n+1}] ⥤ D` be simplicial functors that agree on the faces of codimension two, and let
+`T : C[Δ^{n+2}] ⥤ E` have the faces `F ∘ σ j`. Suppose that the map that `F` induces on the mapping
+simplicial set from the image of the first vertex to the image of the last vertex is a trivial
+fibration. Then there is a simplicial functor `H : C[Δ^{n+2}] ⥤ D` with faces `σ j` such that
 `F ∘ H = T`. -/
 theorem exists_extension_of_boundary {D : Type*} [EnrichedCategory SSet.{u} D]
     {E : Type*} [EnrichedCategory SSet.{u} E] (F : EnrichedFunctor SSet.{u} D E)
-    (hF : ∀ x y, (MorphismProperty.monomorphisms SSet).rlp (F.map x y))
     (σ : ∀ _ : Fin (n + 3),
       EnrichedFunctor SSet.{u} (SimplicialThickening (ULift.{u} (Fin (n + 2)))) D)
+    (hF : (MorphismProperty.monomorphisms SSet).rlp
+      (F.map ((σ (Fin.last _)).obj ⟨⟨0⟩⟩) ((σ 0).obj ⟨⟨Fin.last _⟩⟩)))
     (hσ : ∀ (j k : Fin (n + 3)) (hjk : j < k),
       (SimplicialThickening.functor
         (SimplexCategory.δ (k.pred (Fin.ne_zero_of_lt hjk))).toOrderHom.uliftMap).comp SSet (σ j) =
@@ -1105,6 +1122,48 @@ theorem exists_extension_of_boundary {D : Type*} [EnrichedCategory SSet.{u} D]
   exists_boundary_extension (i := 1) Fin.zero_lt_one hσ (by
     rw [Fin.lt_def]
     simp) F hF T hT
+
+open SSet.modelCategoryQuillen in
+/-- **Relative extension from an inner horn.** Let `F : D ⥤ E` be a simplicial functor, let
+`G : C[Λ^{n+2}_i] ⥤ D` be a simplicial functor on an inner horn, and let `T : C[Δ^{n+2}] ⥤ E` extend
+`F ∘ G`. Suppose that the map that `F` induces on the mapping simplicial set from the image of the
+first vertex to the image of the last vertex is a Kan fibration. Then `G` extends to a simplicial
+functor `H : C[Δ^{n+2}] ⥤ D` with `F ∘ H = T`. -/
+theorem exists_relative_extension {J : Type u} [LinearOrder J] [BoundedOrder J] [Nontrivial J]
+    {c : J} (h₁ : ⊥ < c) (h₂ : c < ⊤) {D : Type*} [EnrichedCategory SSet.{u} D]
+    {E : Type*} [EnrichedCategory SSet.{u} E] (F : EnrichedFunctor SSet.{u} D E)
+    (G : EnrichedFunctor SSet.{u} (HornThickening J c) D)
+    (hF : HomotopicalAlgebra.Fibration (F.map (G.obj ⟨⊥⟩) (G.obj ⟨⊤⟩)))
+    (T : EnrichedFunctor SSet.{u} (SimplicialThickening J) E)
+    (hT : (ι J c).comp SSet T = G.comp SSet F) :
+    ∃ H : EnrichedFunctor SSet.{u} (SimplicialThickening J) D,
+      (ι J c).comp SSet H = G ∧ H.comp SSet F = T := by
+  have hobj (x : J) : T.obj ⟨x⟩ = F.obj (G.obj ⟨x⟩) :=
+    congrArg (fun K : EnrichedFunctor SSet.{u} (HornThickening J c) E ↦ K.obj ⟨x⟩) hT
+  have hg (x y : J) :
+      ∃ g : (SimplicialThickening.mk x ⟶[SSet] .mk y) ⟶ (G.obj ⟨x⟩ ⟶[SSet] G.obj ⟨y⟩),
+        (hornHom c x y).ι ≫ g = G.map ⟨x⟩ ⟨y⟩ ∧
+          g ≫ F.map _ _ = T.map _ _ ≫ eqToHom (by rw [hobj, hobj]) := by
+    have sq : CommSq (G.map ⟨x⟩ ⟨y⟩) (hornHom c x y).ι (F.map (G.obj ⟨x⟩) (G.obj ⟨y⟩))
+        (T.map _ _ ≫ eqToHom (by rw [hobj, hobj])) := ⟨by
+      ext q s
+      apply Arr.mk_injective (a := F.obj (G.obj ⟨x⟩)) (b := F.obj (G.obj ⟨y⟩))
+      refine Eq.trans ?_ (Arr.mk_eqToHom (hobj x) (hobj y) _ _).symm
+      exact congrArg (fun K : EnrichedFunctor SSet.{u} (HornThickening J c) E ↦
+        arrMap K ⟨⟨x⟩, ⟨y⟩, s⟩) hT.symm⟩
+    by_cases hxy : x = ⊥ ∧ y = ⊤
+    · obtain ⟨rfl, rfl⟩ := hxy
+      have : sq.HasLift := (anodyneExtensions_hornHom_ι h₁ h₂ ⊥ ⊤ _
+        (HomotopicalAlgebra.mem_fibrations _)).sq_hasLift sq
+      exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
+    · have := isIso_hornHom_ι c hxy
+      have : sq.HasLift := inferInstance
+      exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
+  choose g hg₁ hg₂ using hg
+  refine ⟨extend G g hg₁, ι_comp_extend G g hg₁, ext_arrMap fun q u ↦ ?_⟩
+  obtain ⟨⟨x⟩, ⟨y⟩, s⟩ := u
+  refine (congrArg (fun φ ↦ (⟨_, _, φ.app q s⟩ : Arr E q)) (hg₂ x y)).trans ?_
+  exact Arr.mk_eqToHom (hobj x) (hobj y) _ _
 
 end TauCeti.HornThickening
 
