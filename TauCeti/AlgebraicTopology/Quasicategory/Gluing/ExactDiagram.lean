@@ -66,6 +66,28 @@ def IsExact (F : nerve L ⟶ C) : Prop :=
   ∀ u v : L, IsPullbackSquare
     (square (inf_le_left : u ⊓ v ≤ u) (inf_le_right : u ⊓ v ≤ v) le_sup_left le_sup_right ≫ F)
 
+/-- The image of a square in the nerve of a preorder under a monotone map. -/
+lemma square_comp_nerveMap {A B : Type u} [Preorder A] [Preorder B] {f : A → B} (hf : Monotone f)
+    {a b c d : A} (hda : d ≤ a) (hdb : d ≤ b) (hac : a ≤ c) (hbc : b ≤ c) :
+    square hda hdb hac hbc ≫ nerveMap hf.functor =
+      square (hf hda) (hf hdb) (hf hac) (hf hbc) := by
+  have h (i j : Fin 2) : nerveEquiv (square.vertex (square hda hdb hac hbc ≫
+      nerveMap hf.functor) i j) = f (![![d, b], ![a, c]] i j) := by
+    rw [square.vertex_comp]
+    exact congrArg f (nerveEquiv_vertex_square ..)
+  exact eq_square _ _ _ _ (h 0 0) (h 1 0) (h 0 1) (h 1 1)
+
+/-- The restriction of an exact diagram along a morphism of lattices is exact. -/
+lemma IsExact.nerveMap_comp {L' : Type u} [Lattice L'] {F : nerve L' ⟶ C} (hF : IsExact F)
+    {f : L → L'} (hf : Monotone f) (hinf : ∀ u v, f (u ⊓ v) = f u ⊓ f v)
+    (hsup : ∀ u v, f (u ⊔ v) = f u ⊔ f v) : IsExact (nerveMap hf.functor ≫ F) := fun u v ↦ by
+  have key : ∀ (d c : L') (_ : d = f u ⊓ f v) (_ : c = f u ⊔ f v) (hda : d ≤ f u) (hdb : d ≤ f v)
+      (hac : f u ≤ c) (hbc : f v ≤ c), IsPullbackSquare (square hda hdb hac hbc ≫ F) := by
+    rintro _ _ rfl rfl _ _ _ _
+    exact hF _ _
+  rw [← Category.assoc, square_comp_nerveMap]
+  exact key _ _ (hinf u v) (hsup u v) _ _ _ _
+
 variable [Quasicategory C]
 
 /-- Let `T` contain `u`, `v` and `u ⊔ v` and consist of elements above `u` or above `v`. A diagram
