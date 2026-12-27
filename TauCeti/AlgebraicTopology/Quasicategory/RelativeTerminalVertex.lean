@@ -17,7 +17,8 @@ Let `p : X ⟶ Y` be a map of simplicial sets. A vertex `x` of `X` is terminal o
 is a terminal vertex. Relatively terminal vertices compose (`SSet.IsTerminalVertexOver.comp`), and a
 vertex terminal over `Y` is terminal in its fibre
 (`SSet.IsTerminalVertexOver.isTerminalVertex_fiber`). Hence two relatively
-terminal vertices over the same vertex of `Y` are joined by an equivalence in the fibre (`SSet.IsTerminalVertexOver.exists_edge_isEquivalence`).
+terminal vertices over the same vertex of `Y` are joined by an equivalence in the fibre
+(`SSet.IsTerminalVertexOver.exists_edge_isEquivalence`).
 
 ## References
 
