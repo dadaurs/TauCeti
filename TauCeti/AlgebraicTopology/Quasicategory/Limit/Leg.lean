@@ -62,6 +62,13 @@ lemma leg_edge (x : (slice p) _⦋0⦌) (k : K _⦋0⦌) : (leg x k).edge =
       (slice.objEquiv x).val) :=
   (rfl)
 
+/-- Postcomposition of a cone with a map applies this map to the legs. -/
+lemma leg_map_edge {D : SSet.{u}} {q : K ⟶ D} (f : C ⟶ D) (h : 𝟙 K ≫ p ≫ f = q)
+    (x : (slice p) _⦋0⦌) (k : K _⦋0⦌) :
+    (leg ((slice.map (𝟙 K) f h).app _ x) k).edge = ((leg x k).map f).edge := by
+  rw [Edge.map_edge, leg_edge, leg_edge, slice.objEquiv_map_app_coe, join.map_id,
+    Category.id_comp, ← yonedaEquiv_comp, Category.assoc, Category.assoc]
+
 /-- The restriction of a cone to a vertex is determined by the leg at this vertex. -/
 lemma map_id_comp_objEquiv (x : (slice p) _⦋0⦌) (k : K _⦋0⦌) :
     join.map (𝟙 _) (yonedaEquiv.symm k) ≫ (slice.objEquiv x).val =
