@@ -151,8 +151,8 @@ noncomputable def cotensor : CoherentMonad ((ihom B).obj X) where
   one_act {Δ} x := ihomEval_ext fun Δ' α b ↦ by
     rw [map_cotensorAct, ihomEval_cotensorAct, MonadShape.nerve_map_one, T.one_smul]
   mul_act {Δ} a a' x := ihomEval_ext fun Δ' α b ↦ by
-    rw [map_cotensorAct, ihomEval_cotensorAct, MonadShape.nerve_map_mul, T.mul_smul, map_cotensorAct,
-      map_cotensorAct, ihomEval_cotensorAct, ihomEval_cotensorAct]
+    rw [map_cotensorAct, ihomEval_cotensorAct, MonadShape.nerve_map_mul, T.mul_smul,
+      map_cotensorAct, map_cotensorAct, ihomEval_cotensorAct, ihomEval_cotensorAct]
 
 /-- The induced monad on `Fun(B, X)` acts pointwise. -/
 @[simp]

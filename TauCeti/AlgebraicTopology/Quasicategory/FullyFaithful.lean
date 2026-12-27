@@ -242,7 +242,8 @@ private lemma isWeaklyContractible_fiber_restrictionMap (p : X ⟶ Y) [InnerFibr
   let v : Δ[0] ⟶ (Y.rightMappingSpace (p.app _ x) (p.app _ y) : SSet.{u}) :=
     fiber.lift ((w' ≫ pullback.snd _ _) ≫ c) _ (p.app _ x)
       ((Category.assoc _ _ _).trans
-        ((congrArg _ ((slice.map_π _ _ _).trans (Category.comp_id _))).trans hw')) ≫ (sliceFiberIso _ _).hom
+        ((congrArg _ ((slice.map_π _ _ _).trans (Category.comp_id _))).trans hw')) ≫
+          (sliceFiberIso _ _).hom
   have hv : v ≫ slicePullbackMap p x y = w' := by
     apply pullback.hom_ext
     · rw [← cancel_mono (slice.π _)]

@@ -300,7 +300,8 @@ theorem exists_lift
       · exact ((hnext N _ (stage N).property).2 k hk').trans (ih hk')
       · rfl
   refine ⟨{ app := fun n ↦ ↾fun y ↦ (stage (n.unop.len + 1)).val n.unop.len (by lia) y
-            naturality := fun {n m} α ↦ ?_ }, ?_, fun n ↦ (stage (n + 1)).property.isHom n n.lt_succ_self,
+            naturality := fun {n m} α ↦ ?_ }, ?_,
+        fun n ↦ (stage (n + 1)).property.isHom n n.lt_succ_self,
     fun y ↦ (stage 1).property.rel _ y⟩
   · ext y
     have h := (stage (max m.unop.len n.unop.len + 1)).property.map α.unop (by lia) (by lia) y

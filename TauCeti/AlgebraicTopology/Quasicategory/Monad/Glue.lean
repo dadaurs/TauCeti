@@ -131,7 +131,8 @@ instance : toAlgebraShape.{u}.Faithful where
 lemma IsPointed.comp_toAlgebraShape {G : J ⥤ MonadShape.{u}} (hG : IsPointed G) :
     AlgebraShape.IsPointed (G ⋙ toAlgebraShape) := hG.2
 
-lemma isPointed_one : IsPointed (one J : J ⥤ MonadShape.{u}) := ⟨fun _ ↦ Nat.one_pos, fun _ _ _ ↦ rfl⟩
+lemma isPointed_one : IsPointed (one J : J ⥤ MonadShape.{u}) :=
+  ⟨fun _ ↦ Nat.one_pos, fun _ _ _ ↦ rfl⟩
 
 lemma IsPointed.sum {G : J ⥤ MonadShape.{u}} (hG : IsPointed G) (H : J ⥤ MonadShape.{u}) :
     IsPointed (sum G H) :=

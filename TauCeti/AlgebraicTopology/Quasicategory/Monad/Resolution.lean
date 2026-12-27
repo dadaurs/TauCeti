@@ -108,8 +108,8 @@ noncomputable def ofBotPreservingNerve :
   app _ := ↾fun x ↦ (x.down : Fin _ ⥤ _) ⋙ ofBotPreserving
   naturality _ _ _ := rfl
 
-/-- The restriction of `SSet.AlgebraShape.ofBotPreservingNerve` to augmented simplicial indices takes
-values in the pointed simplices. -/
+/-- The restriction of `SSet.AlgebraShape.ofBotPreservingNerve` to augmented simplicial indices
+takes values in the pointed simplices. -/
 noncomputable def ofAugmented :
     SSet.uliftFunctor.{u}.obj (nerve AugmentedSimplexCategoryᵒᵖ) ⟶ (pointed.{u} : SSet) :=
   Subcomplex.lift (SSet.uliftFunctor.{u}.map
@@ -149,7 +149,8 @@ simplicial object. -/
 theorem exists_isColimitCocone_free [X.Quasicategory] (φ : (T.algebras : SSet) _⦋0⦌) :
     ∃ Φ : join (SSet.uliftFunctor.{u}.obj (nerve SimplexCategoryᵒᵖ)) Δ[0] ⟶ T.algebras,
       IsColimitCocone Φ ∧ (join.inr _ _ ≫ Φ = yonedaEquiv.symm φ) ∧
-      (∀ k : SSet.uliftFunctor.{u}.obj (nerve SimplexCategoryᵒᵖ) _⦋0⦌, ∃ x, Φ.app _ ((join.inl _ _).app _ k) = T.free.app _ x) ∧
+      (∀ k : SSet.uliftFunctor.{u}.obj (nerve SimplexCategoryᵒᵖ) _⦋0⦌, ∃ x,
+        Φ.app _ ((join.inl _ _).app _ k) = T.free.app _ x) ∧
       ∃ S : SSet.uliftFunctor.{u}.obj (nerve BotPreservingᵒᵖ) ⟶ X,
         join.inl _ _ ≫ Φ ≫ T.forget = SSet.uliftFunctor.{u}.map (nerveMap
           (_root_.AugmentedSimplexCategory.inclusion ⋙
@@ -190,7 +191,8 @@ theorem exists_isColimitCocone_free [X.Quasicategory] (φ : (T.algebras : SSet) 
     congr 1
     refine (hR₀ t).trans (.trans ?_ (glueRight_pointedZero φ))
     congr 2
-    refine Subtype.ext (AlgebraShape.functor_ext_zero ((AlgebraShape.ofAugmented_app_obj_card t 0).trans ?_))
+    refine Subtype.ext (AlgebraShape.functor_ext_zero
+      ((AlgebraShape.ofAugmented_app_obj_card t 0).trans ?_))
     have h (y : Fin 1 ⥤ AugmentedSimplexCategoryᵒᵖ)
         (hy : y = nerveEquiv.symm (op WithInitial.star)) : (y.obj 0).unop.card = 0 := by
       subst hy

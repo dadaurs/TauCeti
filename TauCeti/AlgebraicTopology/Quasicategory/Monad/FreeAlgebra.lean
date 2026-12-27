@@ -131,7 +131,6 @@ noncomputable def ofFamily {K : SSet.{u}} (g : nerve AlgebraShape.{u} ⊗ K ⟶ 
     (hg : IsFamily T g) : K ⟶ T.algebras :=
   homEquiv.symm ⟨g, hg⟩
 
-@[simp]
 lemma eval_ofFamily {K : SSet.{u}} (g : nerve AlgebraShape.{u} ⊗ K ⟶ X) (hg : IsFamily T g)
     {Δ : SimplexCategoryᵒᵖ} (w : (nerve AlgebraShape.{u}).obj Δ) (k : K.obj Δ) :
     eval.app Δ (w, (ofFamily g hg).app Δ k) = g.app Δ (w, k) := by
@@ -155,7 +154,6 @@ noncomputable def glueRight :
     (congrArg (fun z ↦ eval.app Δ (z, k.2)) (AlgebraShape.smul_nerveGlue a w k.1)).trans
       (eval_smul _ _ _)
 
-@[simp]
 lemma eval_glueRight {Δ : SimplexCategoryᵒᵖ} (w : (nerve AlgebraShape.{u}).obj Δ)
     (s : (AlgebraShape.pointed.{u} : SSet).obj Δ) (φ : (T.algebras : SSet).obj Δ) :
     eval.app Δ (w, glueRight.app Δ (s, φ)) = eval.app Δ (AlgebraShape.nerveGlue w s, φ) :=
@@ -167,13 +165,11 @@ lemma map_glueRight {Δ Δ' : SimplexCategoryᵒᵖ} (α : Δ ⟶ Δ')
       ((AlgebraShape.pointed.{u} : SSet).map α s, (T.algebras : SSet).map α φ) :=
   map_app_prod _ _ _ _
 
-@[simp]
 lemma forget_glueRight {Δ : SimplexCategoryᵒᵖ}
     (s : (AlgebraShape.pointed.{u} : SSet).obj Δ) (φ : (T.algebras : SSet).obj Δ) :
     T.forget.app Δ (glueRight.app Δ (s, φ)) = eval.app Δ (s.val, φ) := by
   rw [forget_app, eval_glueRight, AlgebraShape.nerveZero_nerveGlue]
 
-@[simp]
 lemma glueRight_pointedZero {Δ : SimplexCategoryᵒᵖ} (φ : (T.algebras : SSet).obj Δ) :
     glueRight.app Δ (AlgebraShape.pointedZero Δ, φ) = φ :=
   ext_eval fun Δ' α w ↦ by
@@ -190,7 +186,6 @@ noncomputable def freeOn : (MonadShape.pointed.{u} : SSet) ⊗ X ⟶ T.algebras 
   ofFamily ((α_ _ _ _).inv ≫ MonadShape.glueHom ▷ _ ≫ T.act) fun _ a w k ↦
     (congrArg (fun z ↦ T.smul z k.2) (MonadShape.smul_nerveGlue a w k.1)).trans (T.mul_smul _ _ _)
 
-@[simp]
 lemma eval_freeOn {Δ : SimplexCategoryᵒᵖ} (w : (nerve AlgebraShape.{u}).obj Δ)
     (s : (MonadShape.pointed.{u} : SSet).obj Δ) (x : X.obj Δ) :
     eval.app Δ (w, T.freeOn.app Δ (s, x)) = T.smul (MonadShape.nerveGlue w s) x :=
@@ -202,7 +197,6 @@ lemma map_freeOn {Δ Δ' : SimplexCategoryᵒᵖ} (α : Δ ⟶ Δ')
       ((MonadShape.pointed.{u} : SSet).map α s, X.map α x) :=
   map_app_prod _ _ _ _
 
-@[simp]
 lemma forget_freeOn {Δ : SimplexCategoryᵒᵖ} (s : (MonadShape.pointed.{u} : SSet).obj Δ)
     (x : X.obj Δ) : T.forget.app Δ (T.freeOn.app Δ (s, x)) = T.smul s.val x := by
   rw [forget_app, eval_freeOn, MonadShape.nerveZero_nerveGlue]
@@ -253,10 +247,11 @@ lemma free_comp_forget : T.free ≫ T.forget = T.endofunctor := by
 noncomputable def unitHomotopy : Homotopy (𝟙 X) (T.free ≫ T.forget) :=
   .mk' (simplexFamily T.act MonadShape.unitEdge)
     (by rw [ι₀_simplexFamily, MonadShape.δ_one_unitEdge]; exact T.pow_def 0 ▸ T.pow_zero)
-    (by rw [ι₁_simplexFamily, MonadShape.δ_zero_unitEdge, free_comp_forget]; exact (T.pow_def 1).symm)
+    (by rw [ι₁_simplexFamily, MonadShape.δ_zero_unitEdge, free_comp_forget]
+        exact (T.pow_def 1).symm)
 
-/-- The counit of the free-forgetful adjunction as a homotopy. Its component at an algebra `φ` is the
-map `φ (w ∨ 1) ⟶ φ w` given by the edge `1 ⟶ 0`. -/
+/-- The counit of the free-forgetful adjunction as a homotopy. Its component at an algebra `φ` is
+the map `φ (w ∨ 1) ⟶ φ w` given by the edge `1 ⟶ 0`. -/
 noncomputable def counitHomotopy : Homotopy (T.forget ≫ T.free) (𝟙 (T.algebras : SSet)) :=
   .mk' (simplexFamily glueRight AlgebraShape.counitEdge)
     (by

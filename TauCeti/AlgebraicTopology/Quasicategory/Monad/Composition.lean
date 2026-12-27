@@ -41,7 +41,6 @@ noncomputable def ihomComp (B X Z : SSet.{u}) :
   curry (lift (lift (fst _ _) (snd _ _ ≫ snd _ _) ≫ (ihom.ev B).app X) (snd _ _ ≫ fst _ _) ≫
     (ihom.ev X).app Z)
 
-@[simp]
 lemma ihomEval_ihomComp {Δ : SimplexCategoryᵒᵖ} (b : B.obj Δ) (x : ((ihom X).obj Z).obj Δ)
     (y : ((ihom B).obj X).obj Δ) :
     ihomEval b ((ihomComp B X Z).app Δ (x, y)) = ihomEval (ihomEval b y) x :=
@@ -78,12 +77,10 @@ lemma map_ihomId {Δ Δ' : SimplexCategoryᵒᵖ} (α : Δ ⟶ Δ') :
     ((ihom X).obj X).map α (ihomId X Δ) = ihomId X Δ' :=
   (NatTrans.naturality_apply (curry (fst X (𝟙_ SSet.{u}))) α PUnit.unit).symm
 
-@[simp]
 lemma ihomComp_ihomId_left {Δ : SimplexCategoryᵒᵖ} (y : ((ihom B).obj X).obj Δ) :
     (ihomComp B X X).app Δ (ihomId X Δ, y) = y :=
   ihomEval_ext fun Δ' α b ↦ by rw [map_ihomComp, map_ihomId, ihomEval_ihomComp, ihomEval_ihomId]
 
-@[simp]
 lemma ihomComp_ihomId_right {Δ : SimplexCategoryᵒᵖ} (y : ((ihom B).obj X).obj Δ) :
     (ihomComp B B X).app Δ (y, ihomId B Δ) = y :=
   ihomEval_ext fun Δ' α b ↦ by rw [map_ihomComp, map_ihomId, ihomEval_ihomComp, ihomEval_ihomId]
@@ -133,8 +130,8 @@ lemma CoherentMonad.ofHom_pow (F : nerve MonadShape.{u} ⟶ (ihom X).obj X) (h�
       ihomObj₀Equiv X X (F.app _ (MonadShape.vertex c)) := by
   refine hom_ext_app fun Δ x ↦ ?_
   have α : op ⦋0⦌ ⟶ Δ := (Δ.unop.const ⦋0⦌ 0).op
-  rw [pow_app_eq _ c α, ofHom_smul, NatTrans.naturality_apply, ← ihomEval_map_ihomObj₀Equiv_symm _ α,
-    Equiv.symm_apply_apply]
+  rw [pow_app_eq _ c α, ofHom_smul, NatTrans.naturality_apply,
+    ← ihomEval_map_ihomObj₀Equiv_symm _ α, Equiv.symm_apply_apply]
 
 /-- Maps to `Fun(Δ[0], X)` are determined by their composites with evaluation. -/
 private lemma hom_ext_ihom_point {K : SSet.{u}} {f g : K ⟶ (ihom Δ[0]).obj X} (v : Δ[0] _⦋0⦌)

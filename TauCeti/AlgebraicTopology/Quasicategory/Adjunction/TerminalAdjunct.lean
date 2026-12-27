@@ -37,7 +37,8 @@ private lemma isIso_unit_comp_map {C D : Type*} [Category* C] [Category* D] {F :
     rw [← adj.homEquiv_naturality_left, hβ, adj.homEquiv_apply_eq, adj.homEquiv_counit,
       CategoryTheory.Functor.map_id, Category.id_comp]
   have h₂ : IsIso (adj.homEquiv _ _ l ≫ β) := H _ (by
-    rw [CategoryTheory.Functor.map_comp, Category.assoc, hβ, ← adj.homEquiv_counit, Equiv.symm_apply_apply])
+    rw [CategoryTheory.Functor.map_comp, Category.assoc, hβ, ← adj.homEquiv_counit,
+      Equiv.symm_apply_apply])
   have : IsSplitEpi (adj.homEquiv _ _ l) := .mk' ⟨_, h₁⟩
   have : Mono (adj.homEquiv _ _ l) := mono_of_mono _ β
   exact isIso_of_mono_of_isSplitEpi _

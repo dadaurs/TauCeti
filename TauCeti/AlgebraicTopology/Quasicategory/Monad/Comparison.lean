@@ -178,7 +178,8 @@ theorem exists_coherentMonad :
       T.endofunctor = F.hom ≫ G.hom ∧ K ≫ T.forget = G.hom ∧ ∀ c : C.obj _⦋0⦌,
         (∃ θ : (T.algebras : SSet).Edge (T.free.app _ c) (K.app _ (F.hom.app _ c)),
           θ.IsEquivalence) ∧
-        ∀ d : D.obj _⦋0⦌, IsWeakHomotopyEquivalence (rightMappingSpace.map (F.hom.app _ c) d K) := by
+        ∀ d : D.obj _⦋0⦌,
+          IsWeakHomotopyEquivalence (rightMappingSpace.map (F.hom.app _ c) d K) := by
   obtain ⟨z, hz, hz'⟩ := exists_isTerminalVertex_leftComma_of_adjunction (adj.precompose C)
     ((ihomObj₀Equiv _ _).symm G.hom)
   obtain ⟨T, K, hT, hK, a, ha, hKa⟩ := SSet.exists_coherentMonad hz

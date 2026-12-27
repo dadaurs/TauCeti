@@ -86,9 +86,9 @@ theorem rlp_monomorphisms_of_isInitialVertexOver (h : ∀ x, IsInitialVertexOver
     rw [yonedaEquiv_symm_comp, hx, Equiv.symm_apply_apply]
   · exact ⟨fun sq ↦ h _ sq rfl⟩
 
-/-- **Filling cones on relatively initial vertices.** Let `f : K ⟶ X` be a diagram whose vertices are
-initial over `S`. An extension of `f` to `K ⋆ ∂Δ[n]` extends to `K ⋆ Δ[n]` over `S`, with prescribed
-restriction `Δ[n] ⟶ X`. -/
+/-- **Filling cones on relatively initial vertices.** Let `f : K ⟶ X` be a diagram whose vertices
+are initial over `S`. An extension of `f` to `K ⋆ ∂Δ[n]` extends to `K ⋆ Δ[n]` over `S`, with
+prescribed restriction `Δ[n] ⟶ X`. -/
 theorem exists_lift_join_of_isInitialVertexOver {f : K ⟶ X}
     (hf : ∀ k, IsInitialVertexOver p (f.app _ k)) {n : ℕ} {a : join K ∂Δ[n] ⟶ X} {τ : Δ[n] ⟶ X}
     {c : join K Δ[n] ⟶ S} (ha : join.inl _ _ ≫ a = f) (hτ : join.inr _ _ ≫ a = ∂Δ[n].ι ≫ τ)
@@ -238,7 +238,8 @@ theorem IsColimitCocone.isInitialVertexOver [Quasicategory S] [InnerFibration p]
   have hU (u v : (∂Δ[0] : SSet.{u}) ⟶ slice σ) : u = v := by
     revert u v
     rw [boundary_zero]
-    exact fun u v ↦ NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ x.property.elim)
+    exact fun u v ↦ NatTrans.ext (funext fun _ ↦
+      ConcreteCategory.hom_ext _ _ fun x ↦ x.property.elim)
   refine ⟨⟨⟨slice.homEquiv.symm ⟨_, hM⟩, hU _ _, pullback.hom_ext ?_ ?_⟩⟩⟩
   · refine slice.hom_ext ?_
     rw [Category.assoc, slice.restrictionMap_fst, slice.homEquiv_comp_map_coe, Category.comp_id,

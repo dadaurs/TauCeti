@@ -181,7 +181,6 @@ noncomputable def CoherentMonad.algebras.ofEquivariant {T : CoherentMonad C}
     D ⟶ T.algebras :=
   ofFamily (uncurry (ihomSwapEquiv _ _ _ q)) (isFamily_uncurry_ihomSwapEquiv hq)
 
-@[simp]
 lemma CoherentMonad.algebras.eval_ofEquivariant {T : CoherentMonad C}
     (q : nerve AlgebraShape.{u} ⟶ (ihom D).obj C) (hq : (T.cotensor D).IsEquivariant q)
     {Δ : SimplexCategoryᵒᵖ} (w : (nerve AlgebraShape.{u}).obj Δ) (d : D.obj Δ) :
@@ -222,7 +221,8 @@ private lemma exists_monads {z : (leftComma ((pre G).app C) ((ihomObj₀Equiv D 
       (by rw [yonedaEquiv_symm_comp, h, yonedaEquiv_symm_comp])
       (by rw [yonedaEquiv_symm_comp, h', yonedaEquiv_symm_comp]))
   have sq := leftComma.isPullback ((pre G).app C) ((ihomObj₀Equiv D C).symm G)
-  obtain ⟨e, -, he, he'⟩ := endPairs.exists_extension (G := G) (initial.to (Δ[0] : SSet.{u})) (initial.to _)
+  obtain ⟨e, -, he, he'⟩ := endPairs.exists_extension (G := G)
+    (initial.to (Δ[0] : SSet.{u})) (initial.to _)
     (yonedaEquiv.symm z ≫ leftComma.π _ _) (yonedaEquiv.symm z ≫ leftComma.toSlice _ _)
     (by rw [Category.assoc, Category.assoc, sq.w]) (initial.hom_ext _ _) (initial.hom_ext _ _)
   have he₁ : endPairs.fst.app _ (yonedaEquiv e) = (leftComma.π _ _).app _ z := by
