@@ -169,7 +169,8 @@ section
 variable [Quasicategory C]
 
 /-- **Families of pullback squares extend**, with prescribed families of cospans. -/
-lemma exists_extension_of_isPullbackSquare (hC : ∀ q : (Λ[2, 2] : SSet.{u}) ⟶ C, ∃ c, slice.IsLimit q c)
+lemma exists_extension_of_isPullbackSquare
+    (hC : ∀ q : (Λ[2, 2] : SSet.{u}) ⟶ C, ∃ c, slice.IsLimit q c)
     (t : A ⟶ (ihom (Δ[1] ⊗ Δ[1])).obj C) (e f : Z ⟶ (ihom Δ[1]).obj C)
     (hef : e ≫ evalAt (stdSimplex.const 1 1 _) C = f ≫ evalAt (stdSimplex.const 1 1 _) C)
     (he : t ≫ (pre (square.inclSnd 1)).app C = i ≫ e)
@@ -280,6 +281,9 @@ variable (C) in
 /-- The quasicategory of loop squares in `C`. -/
 noncomputable def loopSquares : ((ihom (Δ[1] ⊗ Δ[1])).obj C).Subcomplex :=
   fullEnhancedSubcategory _ fun σ ↦ IsLoopSq (ihomObj₀Equiv _ C σ)
+
+lemma fiberSquares_def : fiberSquares C =
+    fullEnhancedSubcategory _ fun σ ↦ IsFiberSq (ihomObj₀Equiv _ C σ) := (rfl)
 
 namespace fiberSquares
 
