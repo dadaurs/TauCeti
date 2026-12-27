@@ -9,7 +9,9 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.PresentableTensor
 public import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Extension
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentable
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Compact
+import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Density
 import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Total
 import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.UniversalProperty
 import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
@@ -127,6 +129,33 @@ private lemma exists_isUniversal_const [Quasicategory A] (hA : IsTerminal A)
     exact (yonedaEmbedding.isUniversal A (Q := cocompleteObjects.{w}) fun D hD ↦ hD.2).comp
       (B := ⟨presheaves A, inferInstance⟩) he
 
+private lemma isCardinalCompact_of_isTerminal [Quasicategory A] (hA : IsTerminal A.op)
+    {κ : Cardinal.{w}} (hκ : κ.IsRegular) (x : smallSpaces.{w} _⦋0⦌)
+    (hx : HasCardinalLT ((fibration (const x : Δ[0] ⟶ smallSpaces.{w})).total : SSet).N κ) :
+    IsCardinalCompact x κ := by
+  have : Fact κ.IsRegular := ⟨hκ⟩
+  have := small_sigma A
+  -- Write the space as the colimit of a constant diagram with value the point.
+  let a : A.op _⦋0⦌ := opObjEquiv.symm default
+  let f : A.op ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
+  have hf : f ≫ const x = (const x : A.op ⟶ smallSpaces.{w}) := comp_const _ _
+  have : IsIso f := isIso_of_isTerminal hA stdSimplex.isTerminalObj₀ f
+  have := (isPullback_totalMap f (const x) hf).isIso_fst_of_isIso
+  obtain ⟨r, c, -, hc, h'⟩ := yonedaEmbedding.exists_isColimit_of_total (const x : A.op ⟶ _)
+  have := presheaves.isCardinalAccessible A hκ
+  have : HasCardinalFilteredColimits (presheaves A) κ :=
+    IsCardinalAccessible.hasCardinalFilteredColimits
+  have hc' := IsCardinalCompact.of_isColimit (κ := κ) (by
+    rw [hasCardinalLT_N_op_iff,
+      hasCardinalLT_N_iff_of_iso (asIso (totalMap f (const x) hf))]
+    exact hx) (fun k ↦ yonedaEmbedding.isCardinalCompact (r.app _ k) κ) hc
+  rw [h', ← (isCategoricalEquivalence_evalAt A hA a).isCardinalCompact_iff _ κ] at hc'
+  have h₀ : (evalAt a smallSpaces.{w}).app _ ((ihomObj₀Equiv A.op smallSpaces.{w}).symm
+      (const x)) = x := by
+    rw [evalAt_app_ihomObj₀Equiv_symm]
+    simp [SSet.const]
+  exact h₀ ▸ hc'
+
 end
 
 /-- **The quasicategory of spaces is the unit.** There is a vertex `x` of the quasicategory of
@@ -163,6 +192,19 @@ theorem cardinalPresentableObjects {κ : Cardinal.{w}} (hκ : κ.IsRegular) :
   have := presheaves.isCardinalAccessible (piObj C) hκ
   exact ⟨(isCategoricalEquivalence_evalAt (piObj C) h
     (opObjEquiv.symm default)).isCardinalAccessible κ, inferInstance⟩
+
+/-- **Small spaces are compact.** For a regular cardinal `κ`, a space with fewer than `κ`
+nondegenerate simplices is a `κ`-compact object of the quasicategory of spaces. -/
+theorem isCardinalCompact_of_hasCardinalLT {κ : Cardinal.{w}} (hκ : κ.IsRegular)
+    (x : smallSpaces.{w} _⦋0⦌)
+    (hx : HasCardinalLT ((fibration (const x : Δ[0] ⟶ smallSpaces.{w})).total : SSet).N κ) :
+    IsCardinalCompact x κ := by
+  let C : Empty → SSet.{w + 1} := isEmptyElim
+  have hC (n) : Unique ((piObj C).obj n) := inferInstanceAs (Unique (∀ j : Empty, (C j).obj n))
+  have : ∀ j, Quasicategory (C j) := isEmptyElim
+  obtain ⟨h⟩ := nonempty_isTerminal (piObj C).op fun n ↦
+    ⟨inferInstanceAs (Unique ((piObj C).obj _))⟩
+  exact isCardinalCompact_of_isTerminal (piObj C) h hκ x hx
 
 end smallSpaces
 
