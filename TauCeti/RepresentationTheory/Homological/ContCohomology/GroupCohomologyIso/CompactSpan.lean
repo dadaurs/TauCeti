@@ -53,6 +53,31 @@ theorem subgroupAction_continuous [TopologicalSpace G] [TopologicalSpace M] [Con
   ∀ K : Set M, IsCompact K → ∃ S : AddSubgroup M, K ⊆ S ∧ IsCompact (S : Set M) ∧
     IsProP p (Multiplicative S) ∧ ∀ (g : G) (m : M), m ∈ S → g • m ∈ S
 
+theorem hasCompactProPCover_of_generated {p : ℕ} [TopologicalSpace M] [IsTopologicalAddGroup M]
+    [TopologicalSpace G] [CompactSpace G] [ContinuousSMul G M]
+    (hcomp : ∀ K : Set M, IsCompact K →
+      IsCompact ((AddSubgroup.closure K).topologicalClosure : Set M))
+    (hpro : ∀ S : AddSubgroup M, IsProP p (Multiplicative S)) :
+    HasCompactProPCover p G M := by
+  intro K hK
+  let L := (fun q : G × M ↦ q.1 • q.2) '' (Set.univ ×ˢ K)
+  have hL : IsCompact L := (isCompact_univ.prod hK).image continuous_smul
+  let B := AddSubgroup.closure L
+  refine ⟨B.topologicalClosure, fun m hm ↦ B.le_topologicalClosure
+    (AddSubgroup.subset_closure ⟨(1, m), ⟨Set.mem_univ _, hm⟩, one_smul G m⟩),
+    hcomp L hL, hpro _, fun g ↦ ?_⟩
+  have h : Set.MapsTo (g • ·) (B : Set M) B := by
+    intro x hx
+    change g • x ∈ B
+    induction hx using AddSubgroup.closure_induction with
+    | mem x hx =>
+      obtain ⟨⟨a, m⟩, ⟨-, hm⟩, rfl⟩ := hx
+      exact AddSubgroup.subset_closure ⟨(g * a, m), ⟨Set.mem_univ _, hm⟩, mul_smul g a m⟩
+    | zero => rw [smul_zero]; exact B.zero_mem
+    | add x y _ _ hx hy => rw [smul_add]; exact B.add_mem hx hy
+    | neg x _ hx => rw [smul_neg]; exact B.neg_mem hx
+  exact fun _ hx ↦ h.closure (continuous_const.smul continuous_id) hx
+
 variable (p : ℕ) [Fact p.Prime] [UniformSpace M] [IsUniformAddGroup M]
   [Module ℤ_[p] M] [ContinuousSMul ℤ_[p] M]
 
@@ -72,27 +97,12 @@ variable (G M) [TopologicalSpace G] [CompactSpace G] [ContinuousSMul G M]
   [NonarchimedeanAddGroup M] [CompleteSpace M]
 
 theorem hasCompactProPCover_of_complete : HasCompactProPCover p G M := by
-  intro K hK
-  let L := (fun q : G × M ↦ q.1 • q.2) '' (Set.univ ×ˢ K)
-  have hL : IsCompact L := (isCompact_univ.prod hK).image continuous_smul
+  apply hasCompactProPCover_of_generated _ (isProP_addSubgroup_of_padic p)
+  intro L hL
   let B := AddSubgroup.closure L
-  refine ⟨B.topologicalClosure, fun m hm ↦ B.le_topologicalClosure
-    (AddSubgroup.subset_closure ⟨(1, m), ⟨Set.mem_univ _, hm⟩, one_smul G m⟩),
-    ?_, isProP_addSubgroup_of_padic p _, fun g ↦ ?_⟩
-  · have hB : B ≤ (Submodule.span ℤ_[p] L).toAddSubgroup :=
-      (AddSubgroup.closure_le _).mpr Submodule.subset_span
-    exact (hL.closure_span ℤ_[p]).of_isClosed_subset B.isClosed_topologicalClosure
-      (closure_mono hB)
-  · have h : Set.MapsTo (g • ·) (B : Set M) B := by
-      intro x hx
-      change g • x ∈ B
-      induction hx using AddSubgroup.closure_induction with
-      | mem x hx =>
-        obtain ⟨⟨a, m⟩, ⟨-, hm⟩, rfl⟩ := hx
-        exact AddSubgroup.subset_closure ⟨(g * a, m), ⟨Set.mem_univ _, hm⟩, mul_smul g a m⟩
-      | zero => rw [smul_zero]; exact B.zero_mem
-      | add x y _ _ hx hy => rw [smul_add]; exact B.add_mem hx hy
-      | neg x _ hx => rw [smul_neg]; exact B.neg_mem hx
-    exact fun _ hx ↦ h.closure (continuous_const.smul continuous_id) hx
+  have hB : B ≤ (Submodule.span ℤ_[p] L).toAddSubgroup :=
+    (AddSubgroup.closure_le _).mpr Submodule.subset_span
+  exact (hL.closure_span ℤ_[p]).of_isClosed_subset B.isClosed_topologicalClosure
+    (closure_mono hB)
 
 end TauCeti.ContCohomology
