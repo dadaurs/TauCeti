@@ -169,10 +169,10 @@ include hη hi hp hρ₁ hρ₂ in
 /-- **Decomposition of pushouts.** Every pushout cocone which is equivalent to a strict one is a
 colimit of pushouts of compact generators. -/
 theorem exists_isColimitOfCocones_span
-    [∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
-      PreservesColimitsOfShape J R]
-    [∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
-      PreservesColimitsOfShape J F]
+    (hR' : ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
+      PreservesColimitsOfShape J R)
+    (hF' : ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
+      PreservesColimitsOfShape J F)
     {P : RexCardinal.{w, max w u} κ _⦋0⦌ → Prop}
     (hPiso : ∀ x y, Nonempty (mk x ≅ mk y) → P y → P x)
     (hPcolim : ∀ ⦃Y : SSet.{max w u + 1}⦄, HasCardinalLT Y.N κ →

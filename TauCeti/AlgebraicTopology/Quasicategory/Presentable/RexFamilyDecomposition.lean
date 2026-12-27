@@ -146,8 +146,8 @@ include hη hρ in
 /-- **Decomposition of coproducts.** Every coproduct cocone which is equivalent to a strict one is a
 colimit of coproducts of compact generators, of which fewer than `κ` are not initial. -/
 theorem exists_isColimitOfCocones_family
-    [∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
-      PreservesColimitsOfShape J R]
+    (hR' : ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
+      PreservesColimitsOfShape J R)
     {P : RexCardinal.{w, max w u} κ _⦋0⦌ → Prop}
     (hPiso : ∀ x y, Nonempty (mk x ≅ mk y) → P y → P x)
     (hP : ∀ (A : ShapeMarked T) [IsCardinalPresentable A κ],
