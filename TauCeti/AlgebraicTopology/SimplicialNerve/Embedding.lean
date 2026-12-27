@@ -7,20 +7,20 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialNerve.Projection
 public import TauCeti.AlgebraicTopology.SimplicialSet.Fiber
+import TauCeti.AlgebraicTopology.SimplicialNerve.Subcategory
 
 /-!
 # Embeddings of simplicial categories
 
 Let `I : D ⥤ C` be a simplicial functor which is injective on objects and a monomorphism on mapping
 simplicial sets. Then a simplicial functor to `C` whose values on objects and on mapping simplicial
-sets lie in the image of `I` factors uniquely through `I`. In particular `I` induces a monomorphism
-of simplicial nerves.
+sets lie in the image of `I` factors through `I`. We deduce a description of the fibers of the
+projection of a simplicial nerve to the nerve of a category.
 
 ## Main results
 
 * `CategoryTheory.SimplicialNerve.exists_comp_eq`: the factorization.
-* `CategoryTheory.SimplicialNerve.comp_injective`: its uniqueness.
-* `CategoryTheory.SimplicialNerve.mono_simplicialNerveMap`.
+* `CategoryTheory.SimplicialNerve.exists_iso_fiber`: the fibers of the projection.
 -/
 
 public section
@@ -72,27 +72,6 @@ theorem exists_comp_eq (G : EnrichedFunctor SSet.{v} A C) (o : A → D)
   · obtain rfl : (fun a b ↦ m a b ≫ I.map (o a) (o b)) = map := funext fun a ↦ funext fun b ↦ hm a b
     rfl
 
-/-- The factorization through an embedding is unique. -/
-theorem comp_injective (hI : Function.Injective I.obj) {F G : EnrichedFunctor SSet.{v} A D}
-    (h : F.comp SSet I = G.comp SSet I) : F = G := by
-  obtain ⟨o, m, m_id, m_comp⟩ := F
-  obtain ⟨o', m', m'_id, m'_comp⟩ := G
-  obtain rfl : o = o' := funext fun a ↦ hI (congrArg (fun H ↦ H.obj a) h)
-  obtain rfl : m = m' := by
-    have h' := eq_of_heq (EnrichedFunctor.mk.inj h).2
-    funext a b
-    rw [← cancel_mono (I.map _ _)]
-    exact congrFun (congrFun h' a) b
-  rfl
-
-/-- An embedding of simplicial categories induces a monomorphism of simplicial nerves. -/
-theorem mono_simplicialNerveMap {D : Type u} [Category.{v} D] [SimplicialCategory D]
-    {C : Type u} [Category.{v} C] [SimplicialCategory C] (I : EnrichedFunctor SSet.{v} D C)
-    [∀ a b, Mono (I.map a b)] (hI : Function.Injective I.obj) : Mono (simplicialNerveMap I) := by
-  rw [NatTrans.mono_iff_mono_app]
-  refine fun n ↦ (mono_iff_injective _).2 fun F G h ↦ comp_injective I hI ?_
-  rwa [simplicialNerveMap_app, simplicialNerveMap_app] at h
-
 section Fiber
 
 private lemma eqToHom_eq_comp_map {B : Type w} [SmallCategory B]
@@ -140,7 +119,7 @@ theorem exists_iso_fiber (hI : Function.Injective I.obj)
     (simplicialNerveMap_projection π h₀ h₃)
   have hL : L ≫ (fiber (projection π) (nerveEquiv.symm b)).ι = simplicialNerveMap I :=
     fiber.lift_ι _ _ _ _
-  have := mono_simplicialNerveMap I hI
+  have := mono_simplicialNerveMap_of_mono I hI
   have : Mono L := mono_of_mono_fac hL
   have : Epi L := by
     rw [NatTrans.epi_iff_epi_app]

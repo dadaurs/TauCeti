@@ -85,7 +85,7 @@ variable {κ}
 
 /-- **Tensor products.** -/
 theorem hasTensors (hκ : Cardinal.aleph0 < κ) : HasTensors (shape κ) (objects κ) where
-  exists_isLocalEquivalence {J} _ A hA := by
+  exists_isLocalEquivalence {J} _ A _ := by
     let X : ColimitSketch (shape κ) := .pi fun j ↦ .ofSSet _ (A j)
     let i : uliftFunctor.{w, w}.obj (piObj A) ≅ X.carrier := uliftIso (piObj A)
     let X' : ColimitSketch (shape κ) := ⟨uliftFunctor.{w, w}.obj (piObj A), fun k φ ↦
