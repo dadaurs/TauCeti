@@ -51,10 +51,15 @@ structure Coordinate (c : join Δ[0] K ⟶ finPointedOp.{u}) (x : ℕ) where
       finPointedOp.edgeAct (c.app _ (join.mixed p (r.app _ v))) (z v) = x) :
     ∃! r' : Z ⟶ shape, r' ≫ map = r ∧ ∀ v, num (r'.app _ v) = z v
 
+/-- The number `x` is an element other than the basepoint of the pointed set at the cone point. -/
+def IsElement (c : join Δ[0] K ⟶ finPointedOp.{u}) (x : ℕ) : Prop :=
+  finPointedOp.edgeAct ((join.inl _ _ ≫ c).app _ (stdSimplex.edge 0 0 0 le_rfl)) x = x ∧ x ≠ 0
+
 /-- The cone on a coordinate of a cone of tuples. -/
-noncomputable def Coordinate.cone (c : join Δ[0] K ⟶ tuple C) {x : ℕ}
-    (S : Coordinate (c ≫ proj C) x) : join Δ[0] S.shape ⟶ C :=
-  elements.joinLift _ _ _ S.compatible ≫ eval c
+noncomputable def Coordinate.cone {b : join Δ[0] K ⟶ finPointedOp.{u}} {x : ℕ}
+    (S : Coordinate b x) (c : join Δ[0] K ⟶ tuple C) (hc : c ≫ proj C = b) :
+    join Δ[0] S.shape ⟶ C :=
+  elements.joinLift _ _ _ S.compatible ≫ evalOver c hc
 
 /-! ### Edges in a simplex -/
 
@@ -113,8 +118,8 @@ lemma Coordinate.joinCompatible {x : ℕ} (S : Coordinate c x)
     obtain ⟨t, h₂, h₀, h₁⟩ := join.exists_triangle (stdSimplex.edge n i _ (Fin.le_last i))
       (S.map.app _ l)
     have H := finPointedOp.edgeAct_δ (b.app _ t) (S.num l)
-    rw [← δ_naturality_apply, ← δ_naturality_apply, ← δ_naturality_apply, h₂, h₀, h₁, stdSimplex.δ_zero_edge,
-      stdSimplex.δ_one_edge, h] at H
+    rw [← δ_naturality_apply, ← δ_naturality_apply, ← δ_naturality_apply, h₂, h₀, h₁,
+      stdSimplex.δ_zero_edge, stdSimplex.δ_one_edge, h] at H
     rw [NatTrans.comp_app, ConcreteCategory.comp_apply, join.map_mixed]
     refine H.symm.trans ?_
     exact edgeAct_eq_descend (join.inl _ _ ≫ b) _ rfl x
@@ -193,7 +198,8 @@ private lemma exists_last {m : ℕ} (W : Δ[m] ⟶ elements b)
         elements.num (W.app _ (stdSimplex.obj₀Equiv.symm i)) ≠ 0 := by
     have he := left_edge d (hmax i hi) hj
     have H := elements.num_edge (W.app _ (stdSimplex.edge m i j (hmax i hi)))
-    rw [← δ_naturality_apply, ← δ_naturality_apply, stdSimplex.δ_zero_edge, stdSimplex.δ_one_edge] at H
+    rw [← δ_naturality_apply, ← δ_naturality_apply, stdSimplex.δ_zero_edge,
+      stdSimplex.δ_one_edge] at H
     refine ⟨H.1.symm.trans ?_, H.2⟩
     have h₁ : (W.app _ (stdSimplex.edge m i j (hmax i hi))).val.fst =
         (join.inl _ _).app _ (d.left.app _ ⟨_, he⟩) := by
@@ -364,11 +370,13 @@ private lemma exists_lift
       refine (num_lift_right hc S' hx ⟨d.p, d.left, r'⟩ v hv').trans ?_
       exact hz ⟨v, hv'⟩
 
-private lemma existsUnique_lift
+/-- Every element outside the boundary comes from exactly one coordinate. -/
+lemma existsUnique_lift
     (S : ∀ x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}, Coordinate c x) {m : ℕ}
     (s : (elements b) _⦋m⦌)
     (hs : s.val.fst ∉ (Subcomplex.range (join.map ∂Δ[n].ι (𝟙 K))).obj _) :
-    ∃! q : Σ x, (join Δ[n] (S x).shape) _⦋m⦌, ((S q.fst).lift hc q.fst.property).app _ q.snd = s := by
+    ∃! q : Σ x, (join Δ[n] (S x).shape) _⦋m⦌,
+      ((S q.fst).lift hc q.fst.property).app _ q.snd = s := by
   obtain ⟨W, rfl⟩ := yonedaEquiv.surjective s
   obtain ⟨j, hj, hlast, hnum, hx⟩ := exists_last b W (by rwa [yonedaEquiv_comp])
   obtain ⟨d', hW⟩ := exists_lift hc S W _ (Equiv.symm_apply_apply _ _).symm j hj hlast hnum hx
@@ -395,13 +403,30 @@ private lemma descend_last_of_ne_zero {n : ℕ} (T : finPointedOp.{u} _⦋n⦌) 
   rw [h] at hne ⊢
   exact TauCeti.FinPointed.act_id_of_lt (TauCeti.FinPointed.act_id_ne_zero_iff.1 hne).2
 
-private lemma ev_eq_of_eq {n : SimplexCategoryᵒᵖ} {s t : (tuple C).obj n} (hst : s = t)
+lemma IsElement.descend_ne_zero {b : join Δ[0] K ⟶ finPointedOp.{u}} {x : ℕ}
+    (hx : IsElement b x) : finPointedOp.descend (top b) x 0 ≠ 0 := by
+  have h := (edgeAct_eq_descend (join.inl _ _ ≫ b) (stdSimplex.edge 0 0 0 le_rfl) rfl x).symm.trans
+    hx.1
+  exact fun h' ↦ hx.2 (h.symm.trans h')
+
+lemma isElement_of_ne_zero {n : ℕ} {b : join Δ[n] K ⟶ finPointedOp.{u}}
+    {c : join Δ[0] K ⟶ finPointedOp.{u}}
+    (hc : join.map (const (stdSimplex.obj₀Equiv.symm (Fin.last n))) (𝟙 K) ≫ b = c) {x : ℕ}
+    (hx : finPointedOp.descend (top b) x 0 ≠ 0) : IsElement c x := by
+  refine ⟨?_, fun h ↦ hx ((congrArg (finPointedOp.descend _ · 0) h).trans
+    (finPointedOp.act_zero _ _))⟩
+  rw [← hc, join.inl_map_assoc]
+  exact (edgeAct_eq_descend (join.inl _ _ ≫ b)
+    ((const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : Δ[0] ⟶ Δ[n]).app _
+      (stdSimplex.edge 0 0 0 le_rfl)) rfl x).trans (descend_last_of_ne_zero _ hx)
+
+lemma ev_eq_of_eq {n : SimplexCategoryᵒᵖ} {s t : (tuple C).obj n} (hst : s = t)
     {x y : Fin (n.unop.len + 1) → ℕ} (hxy : x = y) (h : IsSection ((proj C).app n s) x)
     (h' : IsSection ((proj C).app n t) y) : ev s x h = ev t y h' := by
   subst hst hxy
   rfl
 
-private lemma snd_eq_of_num {P K₁ K₂ : SSet.{u}} {b₁ : K₁ ⟶ finPointedOp.{u}}
+lemma snd_eq_of_num {P K₁ K₂ : SSet.{u}} {b₁ : K₁ ⟶ finPointedOp.{u}}
     {b₂ : K₂ ⟶ finPointedOp.{u}} (f₁ : P ⟶ elements b₁) (f₂ : P ⟶ elements b₂)
     (h : ∀ v : P _⦋0⦌, elements.num (f₁.app _ v) = elements.num (f₂.app _ v))
     {n : SimplexCategoryᵒᵖ} (s : P.obj n) : (f₁.app n s).val.snd = (f₂.app n s).val.snd := by
@@ -430,7 +455,7 @@ private lemma const_last (n : ℕ) :
   exact congrArg const (boundary.vertex_val _ _).symm
 
 /-- At the last vertex, the elements determined by a coordinate are those of its cone. -/
-private lemma num_lift_cone {n : ℕ} {b : join Δ[n] K ⟶ finPointedOp.{u}}
+lemma num_lift_cone {n : ℕ} {b : join Δ[n] K ⟶ finPointedOp.{u}}
     {c : join Δ[0] K ⟶ finPointedOp.{u}}
     (hc : join.map (const (stdSimplex.obj₀Equiv.symm (Fin.last n))) (𝟙 K) ≫ b = c)
     {x : ℕ} (S : Coordinate c x) (hx : finPointedOp.descend (top b) x 0 ≠ 0)
@@ -458,7 +483,7 @@ private lemma exists_extension_lift {n : ℕ} {c : join Δ[0] K ⟶ tuple C}
     (hg' : Subcomplex.toRange (join.map ∂Δ[n + 1].ι (𝟙 K)) ≫ g' = g)
     (hg : join.map (boundary.last n) (𝟙 K) ≫ g = c)
     {x : ℕ} (S : Coordinate (c ≫ proj C) x) (hx : finPointedOp.descend (top b) x 0 ≠ 0)
-    (hS : IsLimitCone (S.cone c)) :
+    (hS : IsLimitCone (S.cone c rfl)) :
     ∃ G : join Δ[n + 1] S.shape ⟶ C,
       (((Subcomplex.range (join.map ∂Δ[n + 1].ι (𝟙 K))).preimage (elements.π b)).preimage
         (S.lift hc hx)).ι ≫ G =
@@ -508,10 +533,11 @@ private lemma exists_extension_lift {n : ℕ} {c : join Δ[0] K ⟶ tuple C}
 
 /-- **Limits of tuples are computed coordinate by coordinate.** A cone of tuples is a limit cone
 if its projection to the pointed sets is a limit cone and if all of its coordinates are. -/
-theorem isLimitCone_of_coordinate (c : join Δ[0] K ⟶ tuple C) (hb : IsLimitCone (c ≫ proj C))
-    (S : ∀ x : ℕ, x ≠ 0 → finPointedOp.edgeAct ((join.inl _ _ ≫ c ≫ proj C).app _
-      (stdSimplex.edge 0 0 0 le_rfl)) x = x → Coordinate (c ≫ proj C) x)
-    (hS : ∀ x hx hx', IsLimitCone ((S x hx hx').cone c)) : IsLimitCone c := by
+theorem isLimitCone_of_coordinate {b₀ : join Δ[0] K ⟶ finPointedOp.{u}} (hb : IsLimitCone b₀)
+    (S : ∀ x, IsElement b₀ x → Coordinate b₀ x) (c : join Δ[0] K ⟶ tuple C)
+    (hc₀ : c ≫ proj C = b₀) (hS : ∀ x hx, IsLimitCone ((S x hx).cone c hc₀)) :
+    IsLimitCone c := by
+  subst hc₀
   rw [isLimitCone_iff_exists_extension] at hb ⊢
   intro n g hg
   obtain ⟨b, hb'⟩ := hb n (g ≫ proj C) (by rw [← Category.assoc, hg])
@@ -525,25 +551,17 @@ theorem isLimitCone_of_coordinate (c : join Δ[0] K ⟶ tuple C) (hb : IsLimitCo
   have hbA : (Subcomplex.range i).ι ≫ b = g' ≫ proj C := by
     rw [← cancel_epi (Subcomplex.toRange i), ← Category.assoc, ← Category.assoc, hg']
     exact hb'
-  have hval (x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}) :
-      finPointedOp.edgeAct ((join.inl _ _ ≫ c ≫ proj C).app _
-        (stdSimplex.edge 0 0 0 le_rfl)) x.val = x.val := by
-    rw [← hc, join.inl_map_assoc]
-    exact (edgeAct_eq_descend (join.inl _ _ ≫ b)
-      ((const (stdSimplex.obj₀Equiv.symm (Fin.last (n + 1))) : Δ[0] ⟶ Δ[n + 1]).app _
-        (stdSimplex.edge 0 0 0 le_rfl)) rfl x.val).trans (descend_last_of_ne_zero _ x.property)
-  have hne (x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}) : x.val ≠ 0 := by
-    rintro h
-    exact x.property ((congrArg (finPointedOp.descend _ · 0) h).trans (finPointedOp.act_zero _ _))
   let S' (x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}) : Coordinate (c ≫ proj C) x :=
-    S x (hne x) (hval x)
-  obtain ⟨G, hG, -⟩ := exists_extension_of_existsUnique g' hbA (fun x ↦ join Δ[n + 1] (S' x).shape)
+    S x (isElement_of_ne_zero hc x.property)
+  have H (x : {x : ℕ // finPointedOp.descend (top b) x 0 ≠ 0}) :=
+    exists_extension_lift g' hbA hc hg' hg (S' x) x.property (hS x _)
+  choose F hF using H
+  obtain ⟨G, -, hG, -⟩ := exists_extension_of_existsUnique g' hbA
+    (fun x ↦ join Δ[n + 1] (S' x).shape)
     (fun x ↦ (S' x).lift hc x.property) (fun m s hs ↦ by
       induction m using Opposite.rec with | op m
       induction m using SimplexCategory.rec with | _ m
-      exact existsUnique_lift hc S' s hs) fun x ↦ by
-      have hx := hS x (hne x) (hval x)
-      exact exists_extension_lift g' hbA hc hg' hg (S' x) x.property hx
+      exact existsUnique_lift hc S' s hs) F hF
   refine ⟨G, ?_⟩
   rw [← hg', ← hG]
   rfl

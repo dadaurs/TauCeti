@@ -123,14 +123,15 @@ theorem exists_extension_of_existsUnique {ι : Type*} (P : ι → SSet.{u})
     (t : ∀ i, P i ⟶ elements b)
     (h : ∀ ⦃n : SimplexCategoryᵒᵖ⦄ (x : (elements b).obj n), x.val.fst ∉ A.obj n →
       ∃! p : Σ i, (P i).obj n, (t p.fst).app n p.snd = x)
-    (H : ∀ (i : ι), ∃ G : P i ⟶ C, ((A.preimage (elements.π b)).preimage (t i)).ι ≫ G =
+    (G : ∀ i, P i ⟶ C) (hG : ∀ i, ((A.preimage (elements.π b)).preimage (t i)).ι ≫ G i =
       (A.preimage (elements.π b)).fromPreimage (t i) ≫ evalOn g hb) :
-    ∃ G : K ⟶ tuple C, A.ι ≫ G = g ∧ G ≫ proj C = b := by
-  choose G hG using H
-  obtain ⟨F, hF, -⟩ := (A.preimage (elements.π b)).exists_extension_of_existsUnique P t h
+    ∃ (F : K ⟶ tuple C) (hF : F ≫ proj C = b), A.ι ≫ F = g ∧
+      ∀ i, t i ≫ evalOver F hF = G i := by
+  obtain ⟨F, hF, hF'⟩ := (A.preimage (elements.π b)).exists_extension_of_existsUnique P t h
     (evalOn g hb) G fun i n p hp ↦ ConcreteCategory.congr_hom (NatTrans.congr_app (hG i) n) ⟨p, hp⟩
-  exact exists_extension g b hb F fun n s x h _ ↦
-    ConcreteCategory.congr_hom (NatTrans.congr_app hF n) ⟨⟨(s.val, x), h⟩, s.property⟩
+  refine ⟨mk b F, mk_proj b F, mk_extension g b hb F fun n s x h _ ↦
+    ConcreteCategory.congr_hom (NatTrans.congr_app hF n) ⟨⟨(s.val, x), h⟩, s.property⟩, ?_⟩
+  simpa using hF'
 
 end tuple
 
@@ -198,32 +199,11 @@ instance tuple.quasicategory (C : SSet.{u}) [Quasicategory C] : Quasicategory (t
     suffices ∃ G, Λ[n + 2, i].ι ≫ G = q ∧ G ≫ proj C = yonedaEquiv.symm T by
       obtain ⟨G, hG, -⟩ := this
       exact ⟨G, hG.symm⟩
-    refine exists_extension_of_existsUnique q hb.symm (fun _ : ι ↦ Δ[n + 2]) t
-      (fun m x hx ↦ ?_) fun y ↦ ?_
-    · obtain ⟨⟨s, x⟩, hs⟩ := x
-      obtain ⟨θ, rfl⟩ := stdSimplex.objEquiv.symm.surjective s
-      have H (j : Fin (n + 3)) (hj : j ≠ i) : ∃ k, θ.toOrderHom k = j := by
-        by_contra hk
-        refine hx ((mem_horn_iff _ _).2 fun h ↦ ?_)
-        obtain h | h := (Set.eq_univ_iff_forall.1 h j)
-        · exact hk h
-        · exact hj h
-      obtain ⟨y, ⟨hy, hyx⟩, huniq⟩ := existsUnique_isSection T θ
-        (by
-          obtain ⟨k, hk⟩ := H 0 h0.ne
-          exact le_antisymm (hk ▸ θ.toOrderHom.monotone (Fin.zero_le k)) (Fin.zero_le _))
-        (by
-          obtain ⟨k, hk⟩ := H (Fin.last _) hn.ne'
-          exact le_antisymm (Fin.le_last _) (hk ▸ θ.toOrderHom.monotone (Fin.le_last k)))
-        hs
-      refine ⟨⟨⟨y, hy⟩, stdSimplex.objEquiv.symm θ⟩, Subtype.ext ((ht _ _).trans
-        (Prod.ext rfl hyx)), ?_⟩
-      rintro ⟨⟨y', hy'⟩, p⟩ hp
-      have hp' := (ht _ _).symm.trans (congrArg Subtype.val hp)
-      obtain rfl : p = stdSimplex.objEquiv.symm θ := congrArg Prod.fst hp'
-      obtain rfl : y' = y := huniq y' ⟨hy', congrArg Prod.snd hp'⟩
-      rfl
-    · have hA : (Λ[n + 2, i].preimage (elements.π (yonedaEquiv.symm T))).preimage (t y) =
+    have H (y : ι) : ∃ G : Δ[n + 2] ⟶ C,
+        ((Λ[n + 2, i].preimage (elements.π (yonedaEquiv.symm T))).preimage (t y)).ι ≫ G =
+          (Λ[n + 2, i].preimage (elements.π (yonedaEquiv.symm T))).fromPreimage (t y) ≫
+            evalOn q hb.symm := by
+      have hA : (Λ[n + 2, i].preimage (elements.π (yonedaEquiv.symm T))).preimage (t y) =
           Λ[n + 2, i] := by
         ext m p
         change ((t y).app m p).val.fst ∈ Λ[n + 2, i].obj m ↔ _
@@ -234,5 +214,32 @@ instance tuple.quasicategory (C : SSet.{u}) [Quasicategory C] : Quasicategory (t
       intro r
       obtain ⟨G, hG⟩ := Quasicategory.hornFilling h0 hn (r ≫ evalOn q hb.symm)
       exact ⟨G, hG.symm⟩
+    choose G hG using H
+    obtain ⟨F, hF, h, -⟩ := exists_extension_of_existsUnique q hb.symm
+      (fun _ : ι ↦ Δ[n + 2]) t (fun m x hx ↦ by
+        obtain ⟨⟨s, x⟩, hs⟩ := x
+        obtain ⟨θ, rfl⟩ := stdSimplex.objEquiv.symm.surjective s
+        have H (j : Fin (n + 3)) (hj : j ≠ i) : ∃ k, θ.toOrderHom k = j := by
+          by_contra hk
+          refine hx ((mem_horn_iff _ _).2 fun h ↦ ?_)
+          obtain h | h := (Set.eq_univ_iff_forall.1 h j)
+          · exact hk h
+          · exact hj h
+        obtain ⟨y, ⟨hy, hyx⟩, huniq⟩ := existsUnique_isSection T θ
+          (by
+            obtain ⟨k, hk⟩ := H 0 h0.ne
+            exact le_antisymm (hk ▸ θ.toOrderHom.monotone (Fin.zero_le k)) (Fin.zero_le _))
+          (by
+            obtain ⟨k, hk⟩ := H (Fin.last _) hn.ne'
+            exact le_antisymm (Fin.le_last _) (hk ▸ θ.toOrderHom.monotone (Fin.le_last k)))
+          hs
+        refine ⟨⟨⟨y, hy⟩, stdSimplex.objEquiv.symm θ⟩, Subtype.ext ((ht _ _).trans
+          (Prod.ext rfl hyx)), ?_⟩
+        rintro ⟨⟨y', hy'⟩, p⟩ hp
+        have hp' := (ht _ _).symm.trans (congrArg Subtype.val hp)
+        obtain rfl : p = stdSimplex.objEquiv.symm θ := congrArg Prod.fst hp'
+        obtain rfl : y' = y := huniq y' ⟨hy', congrArg Prod.snd hp'⟩
+        rfl) G hG
+    exact ⟨F, h, hF⟩
 
 end SSet

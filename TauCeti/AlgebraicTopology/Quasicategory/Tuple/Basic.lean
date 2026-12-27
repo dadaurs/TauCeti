@@ -249,6 +249,10 @@ lemma mk_proj (b : K ⟶ finPointedOp.{u}) (f : elements b ⟶ C) : mk b f ≫ p
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
   rfl
 
+/-- Equal families have the same elements. -/
+def mapOfEq {b b' : K ⟶ finPointedOp.{u}} (h : b' = b) : elements b ⟶ elements b' where
+  app n := ↾fun s ↦ ⟨s.val, h ▸ s.property⟩
+
 /-- The map from the elements of a family attached to a map to `tuple C`. -/
 def eval (g : K ⟶ tuple C) : elements (g ≫ proj C) ⟶ C where
   app n := ↾fun s ↦ ev (g.app n s.val.fst) s.val.snd s.property
@@ -314,15 +318,45 @@ lemma hom_ext {g g' : K ⟶ tuple C} (h : g ≫ proj C = g' ≫ proj C)
 lemma mk_eval (g : K ⟶ tuple C) : mk (g ≫ proj C) (eval g) = g :=
   hom_ext (mk_proj _ _) fun _ s x hs hs' ↦ ev_mk _ _ s x hs hs'
 
+/-- The map from the elements of a family attached to a map to `tuple C` over this family. -/
+def evalOver (g : K ⟶ tuple C) {b : K ⟶ finPointedOp.{u}} (h : g ≫ proj C = b) :
+    elements b ⟶ C :=
+  mapOfEq h ≫ eval g
+
+lemma evalOver_app (g : K ⟶ tuple C) {b : K ⟶ finPointedOp.{u}} (h : g ≫ proj C = b)
+    {n : SimplexCategoryᵒᵖ} (s : (elements b).obj n)
+    (hs : IsSection ((proj C).app n (g.app n s.val.fst)) s.val.snd) :
+    (evalOver g h).app n s = ev (g.app n s.val.fst) s.val.snd hs := rfl
+
+@[simp]
+lemma evalOver_mk (b : K ⟶ finPointedOp.{u}) (f : elements b ⟶ C) :
+    evalOver (mk b f) (mk_proj b f) = f := by
+  ext n s
+  exact ev_mk b f s.val.fst s.val.snd _ s.property
+
+@[simp]
+lemma mk_evalOver (g : K ⟶ tuple C) {b : K ⟶ finPointedOp.{u}} (h : g ≫ proj C = b) :
+    mk b (evalOver g h) = g := by
+  subst h
+  exact mk_eval g
+
+@[reassoc]
+lemma map_evalOver (f : L ⟶ K) (g : K ⟶ tuple C) {b : K ⟶ finPointedOp.{u}}
+    (h : g ≫ proj C = b) :
+    elements.map b f ≫ evalOver g h =
+      evalOver (f ≫ g) (b := f ≫ b) (by rw [Category.assoc, h]) := by
+  subst h
+  rfl
+
 /-- Extending a map to `tuple C` with a prescribed projection amounts to extending the map from
 the elements of the family. -/
-lemma exists_extension {A : K.Subcomplex} (g : (A : SSet) ⟶ tuple C) (b : K ⟶ finPointedOp.{u})
+lemma mk_extension {A : K.Subcomplex} (g : (A : SSet) ⟶ tuple C) (b : K ⟶ finPointedOp.{u})
     (hb : A.ι ≫ b = g ≫ proj C) (f : elements b ⟶ C)
     (hf : ∀ ⦃n : SimplexCategoryᵒᵖ⦄ (s : (A : SSet).obj n) (x : Fin (n.unop.len + 1) → ℕ)
       (h : IsSection (b.app n s.val) x) (h' : IsSection ((proj C).app n (g.app n s)) x),
       f.app n ⟨(s.val, x), h⟩ = ev (g.app n s) x h') :
-    ∃ G : K ⟶ tuple C, A.ι ≫ G = g ∧ G ≫ proj C = b := by
-  refine ⟨mk b f, hom_ext (by rw [Category.assoc, mk_proj, hb]) fun n s x hs hs' ↦ ?_, mk_proj b f⟩
+    A.ι ≫ mk b f = g := by
+  refine hom_ext (by rw [Category.assoc, mk_proj, hb]) fun n s x hs hs' ↦ ?_
   have h : IsSection (b.app n s.val) x := by
     have := ConcreteCategory.congr_hom (NatTrans.congr_app hb n) s
     exact this ▸ hs'

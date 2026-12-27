@@ -36,7 +36,8 @@ lemma finPointedOp.edgeAct_zero (e : finPointedOp.{u} _⦋1⦌) : edgeAct e 0 = 
 
 lemma finPointedOp.act_eq_edgeAct {n : SimplexCategoryᵒᵖ} (t : finPointedOp.{u}.obj n)
     {i j : Fin (n.unop.len + 1)} (h : i ≤ j) (a : ℕ) :
-    act t h a = edgeAct (finPointedOp.map (SimplexCategory.mkOfLe (n := n.unop.len) i j h).op t) a :=
+    act t h a =
+      edgeAct (finPointedOp.map (SimplexCategory.mkOfLe (n := n.unop.len) i j h).op t) a :=
   rfl
 
 lemma finPointedOp.edgeAct_δ (t : finPointedOp.{u} _⦋2⦌) (a : ℕ) :
