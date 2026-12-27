@@ -69,9 +69,10 @@ lemma isSimplex_one_iff [Quasicategory C] (hE : IsGeometricSetup C E)
 def obj (x : (corr C E) _⦋0⦌) : C _⦋0⦌ :=
   x.val.app _ (ComposableArrows.mk₀ (interval 0 0 le_rfl))
 
-/-- A vertex diagram is constant at its underlying object. -/
-lemma val_eq_const (x : (corr C E) _⦋0⦌) : x.val = const (obj x) := by
-  let v : (shape.obj ⦋0⦌) _⦋0⦌ := ComposableArrows.mk₀ (interval 0 0 le_rfl)
+/-- A diagram indexed by the intervals of `⦋0⦌` is constant. -/
+lemma shape_zero_hom_eq_const {D : SSet.{u}} (f : shape.{u}.obj ⦋0⦌ ⟶ D) :
+    f = const (f.app _ (ComposableArrows.mk₀ (interval 0 0 le_rfl))) := by
+  let v : (shape.{u}.obj ⦋0⦌) _⦋0⦌ := ComposableArrows.mk₀ (interval 0 0 le_rfl)
   have h : 𝟙 (shape.obj ⦋0⦌) = const v := by
     refine NatTrans.ext (funext fun d ↦ ConcreteCategory.hom_ext _ _ fun z ↦ ?_)
     have : Subsingleton (Index.{u} ⦋0⦌) := by
@@ -79,8 +80,12 @@ lemma val_eq_const (x : (corr C E) _⦋0⦌) : x.val = const (obj x) := by
       infer_instance
     exact CategoryTheory.Functor.ext (fun _ ↦ Subsingleton.elim _ _)
       (fun _ _ _ ↦ Subsingleton.elim _ _)
-  exact (Category.id_comp x.val).symm.trans
-    ((congrArg (fun f ↦ f ≫ x.val) h).trans (const_comp v x.val))
+  exact (Category.id_comp f).symm.trans
+    ((congrArg (fun g ↦ g ≫ f) h).trans (const_comp v f))
+
+/-- A vertex diagram is constant at its underlying object. -/
+lemma val_eq_const (x : (corr C E) _⦋0⦌) : x.val = const (obj x) :=
+  shape_zero_hom_eq_const x.val
 
 lemma obj_injective : Function.Injective (obj (E := E)) := by
   intro x y h
