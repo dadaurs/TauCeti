@@ -81,6 +81,23 @@ def completedLogChangeIso (e : R ≃+* S) (he : I ≤ J.radical.comap e.toRingHo
     isIso_koszulSemilinearMap _ _ _ _ (bijective_completedMapCoefficients I J hI e he hJ hi)
   exact asIso (completedLogChange e.toRingHom q t I J hI he ht ι)
 
+theorem completedLogChangeIso_inv_coeff (e : R ≃+* S) (he : I ≤ J.radical.comap e.toRingHom)
+    (hJ : J.FG) (hi : J ≤ I.radical.comap e.symm.toRingHom) (ht : e q = t)
+    (n : ℤ) (x : (completedLogComplex J t ι).X n) (s : Finset ι) (m : ι → ℤ) :
+    completedCoeff I m (((completedLogChangeIso q t I J hI ι e he hJ hi ht).inv.f n x).val s) =
+      e.symm (completedCoeff J m (x.val s)) := by
+  let E := completedLogChangeIso q t I J hI ι e he hJ hi ht
+  have h : E.inv.f n ≫ E.hom.f n = 𝟙 _ := by
+    rw [← HomologicalComplex.comp_f, E.inv_hom_id, HomologicalComplex.id_f]
+  have hf := completedLogChange_apply e.toRingHom q t I J hI he ht ι n (E.inv.f n x) s
+  change Subtype.val (show (completedLogComplex J t ι).X n from (E.inv.f n ≫ E.hom.f n) x) s =
+    _ at hf
+  rw [h] at hf
+  change x.val s = _ at hf
+  apply e.injective
+  rw [RingEquiv.apply_symm_apply, hf, completedCoeff_mapCoefficients]
+  rfl
+
 end QTorus
 
 end TauCeti
