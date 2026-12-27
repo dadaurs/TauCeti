@@ -37,7 +37,8 @@ special case applies to them.
 * Y. Liu, W. Zheng, *Gluing restricted nerves of ∞-categories*, arXiv:1211.5294, Section 1.
 -/
 
-open CategoryTheory MonoidalCategory CartesianMonoidalCategory MonoidalClosed Limits Opposite Simplicial
+open CategoryTheory MonoidalCategory CartesianMonoidalCategory MonoidalClosed Limits Opposite
+  Simplicial
 
 universe u
 
@@ -248,7 +249,8 @@ private lemma diag_map_of_mono [Mono f] (h : ∀ a, weakCategoricalEquivalences 
   · rw [← simplexDiagrams.toDiag_comp, ht', simplexDiagrams.toDiag_ofDiag]
 
 /-- The product of each degree of `Y` with the hull of the same degree of `X`. -/
-private noncomputable def prodHull (X Y : SimplicialObject SSet.{u}) : SimplicialObject SSet.{u} where
+private noncomputable def prodHull (X Y : SimplicialObject SSet.{u}) :
+    SimplicialObject SSet.{u} where
   obj a := Y.obj a ⊗ pointedHull.obj (X.obj a)
   map φ := Y.map φ ⊗ₘ pointedHull.map (X.map φ)
 

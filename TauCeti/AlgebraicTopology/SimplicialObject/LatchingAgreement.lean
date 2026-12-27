@@ -144,7 +144,8 @@ private lemma value_face (a : Y _⦋n⦌ ⟶ Z _⦋n⦌)
 /-- Extend the map over a fixed base by one degree, imposing the prescribed values on the given
 subspace and on all degenerate simplices before applying the matching condition. -/
 public theorem HasRelativeMatchingLifts.extend_degree {V : MorphismProperty SSet.{u}}
-    {W : SimplicialObject SSet.{u}} {p : Z ⟶ W} (hp : HasRelativeMatchingLifts V p) (w : Y ⟶ W) (e : g ≫ p = f ≫ w)
+    {W : SimplicialObject SSet.{u}} {p : Z ⟶ W} (hp : HasRelativeMatchingLifts V p) (w : Y ⟶ W)
+    (e : g ≫ p = f ≫ w)
     (a : Y _⦋n⦌ ⟶ Z _⦋n⦌) (ha : f.app (op ⦋n⦌) ≫ a = g.app (op ⦋n⦌))
     (ha' : a ≫ p.app (op ⦋n⦌) = w.app (op ⦋n⦌))
     (h : ∀ (i : Fin (n + 1)) (j : Fin (n + 2)),

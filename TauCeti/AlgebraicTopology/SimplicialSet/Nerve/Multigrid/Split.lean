@@ -145,13 +145,15 @@ lemma isCartesianMultigrid_split_comp_iff [Finite κ] (G : Fin (n + 1) × MultiI
 @[expose]
 def MultiIndex.split₂ (L : Set κ) (n : ℕ) :
     MultiIndex (some '' (some '' L)) n ⥤ (Fin (n + 1) × Fin (n + 1)) × MultiIndex L n :=
-  MultiIndex.split (some '' L) n ⋙ (𝟭 _).prod (MultiIndex.split L n) ⋙ CategoryTheory.prod.inverseAssociator _ _ _
+  MultiIndex.split (some '' L) n ⋙ (𝟭 _).prod (MultiIndex.split L n) ⋙
+    CategoryTheory.prod.inverseAssociator _ _ _
 
 /-- Add two coordinates in new directions, which are not reversed. -/
 @[expose]
 def MultiIndex.cons₂ (L : Set κ) (n : ℕ) :
     (Fin (n + 1) × Fin (n + 1)) × MultiIndex L n ⥤ MultiIndex (some '' (some '' L)) n :=
-  CategoryTheory.prod.associator _ _ _ ⋙ (𝟭 _).prod (MultiIndex.cons L n) ⋙ MultiIndex.cons (some '' L) n
+  CategoryTheory.prod.associator _ _ _ ⋙ (𝟭 _).prod (MultiIndex.cons L n) ⋙
+    MultiIndex.cons (some '' L) n
 
 @[simp]
 lemma MultiIndex.cons₂_comp_split₂ : MultiIndex.cons₂ L n ⋙ MultiIndex.split₂ L n = 𝟭 _ :=
@@ -163,10 +165,10 @@ lemma MultiIndex.split₂_comp_cons₂ : MultiIndex.split₂ L n ⋙ MultiIndex.
   CategoryTheory.Functor.ext (fun _ ↦ funext fun i ↦ by rcases i with _ | _ | _ <;> rfl)
     fun _ _ _ ↦ Subsingleton.elim _ _
 
-/-- **Splitting off two directions.** A functor `G : ([n] × [n]) × MultiIndex L n ⥤ C` is a cartesian
-multigrid if and only if each `G ((a, b), -)` is a cartesian multigrid, the transformations in the
-first two directions have components in the first two classes and pullback squares as naturality
-squares, and the squares in the first two directions are pullback squares. -/
+/-- **Splitting off two directions.** A functor `G : ([n] × [n]) × MultiIndex L n ⥤ C` is a
+cartesian multigrid if and only if each `G ((a, b), -)` is a cartesian multigrid, the
+transformations in the first two directions have components in the first two classes and pullback
+squares as naturality squares, and the squares in the first two directions are pullback squares. -/
 lemma isCartesianMultigrid_split₂_comp_iff [Finite κ] {E₁ E₂ : MorphismProperty C}
     (G : (Fin (n + 1) × Fin (n + 1)) × MultiIndex L n ⥤ C) :
     IsCartesianMultigrid (fun i ↦ i.elim E₁ fun j ↦ j.elim E₂ E) (MultiIndex.split₂ L n ⋙ G) ↔

@@ -94,7 +94,8 @@ private lemma toDiagApp_naturality (t : Y ⟶ simplexDiagrams.obj P) {m k : Simp
     stdSimplex.obj k.unop ◁ Y.map f ≫ toDiagApp t k =
       stdSimplex.map f.unop ▷ Y.obj m ≫ toDiagApp t m := by
   exact (uncurry_natural_left (Y.map f) _).symm.trans
-    ((congrArg uncurry (t.naturality f)).trans (uncurry_pre_app (A := stdSimplex.obj m.unop) (X := P) (t.app m) _))
+    ((congrArg uncurry (t.naturality f)).trans
+      (uncurry_pre_app (A := stdSimplex.obj m.unop) (X := P) (t.app m) _))
 
 private def universal (n : SimplexCategoryᵒᵖ) (y : (Y.obj n).obj n) :
     (stdSimplex.obj n.unop ⊗ Y.obj n).obj n :=

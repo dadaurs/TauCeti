@@ -16,7 +16,8 @@ Let `V` be a class of maps of simplicial sets which has the cancellation propert
 map followed by one of `V` and whose monomorphisms are stable under pushouts. The weak
 homotopy equivalences form such a class. For a monomorphism of bisimplicial sets which
 belongs to `V` in each degree, the inclusion of the union of its image and the degenerate
-simplices into the target belongs to `V` as well. We filter this union by adjoining the degeneracy images in order.
+simplices into the target belongs to `V` as well. We filter this union by adjoining the degeneracy
+images in order.
 The preimage of the first `k` stages under the next degeneracy is the corresponding
 union one dimension lower, so induction on `k` and a pushout suffice.
 -/
@@ -55,7 +56,8 @@ private lemma preimage_range_σ_of_lt (Y : SimplicialObject SSet.{u}) {n : ℕ}
 
 variable {V : MorphismProperty SSet.{u}} [V.HasOfPrecompProperty V]
 
-private lemma mem_sup_range [(MorphismProperty.monomorphisms SSet.{u} ⊓ V).IsStableUnderCobaseChange]
+private lemma mem_sup_range
+    [(MorphismProperty.monomorphisms SSet.{u} ⊓ V).IsStableUnderCobaseChange]
     {A B : SSet.{u}} (U : B.Subcomplex) (i : A ⟶ B) [Mono i]
     (hU : V U.ι) (hpre : V (U.preimage i).ι) : V (Subcomplex.range i ⊔ U).ι := by
   have hs := Subfunctor.isPushout_preimage U i fun a ↦

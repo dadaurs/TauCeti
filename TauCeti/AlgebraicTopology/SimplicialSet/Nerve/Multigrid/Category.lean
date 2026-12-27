@@ -75,7 +75,8 @@ namespace CartesianMultigridCat
 
 /-- The class of morphisms of cartesian multigrids with components in `E₁`. -/
 abbrev components (E₀ : MorphismProperty C) [E₀.IsMultiplicative] (E : κ → MorphismProperty C)
-    (L : Set κ) (n : ℕ) (E₁ : MorphismProperty C) : MorphismProperty (CartesianMultigridCat E₀ E L n) :=
+    (L : Set κ) (n : ℕ) (E₁ : MorphismProperty C) :
+    MorphismProperty (CartesianMultigridCat E₀ E L n) :=
   ((E₁.equifibered (MultiIndex L n)).inverseImage (ObjectProperty.ι _)).inverseImage
     (wideSubcategoryInclusion _)
 

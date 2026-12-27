@@ -40,7 +40,7 @@ namespace TauCeti
 
 /-- The multi-indices `ι → {0, …, n}`, ordered coordinatewise with the directions in `L`
 reversed. -/
-@[expose, nolint unusedArguments]
+@[expose]
 def MultiIndex {ι : Type*} (_L : Set ι) (n : ℕ) : Type _ := ι → Fin (n + 1)
 
 namespace MultiIndex
@@ -160,11 +160,13 @@ lemma split_obj (x : MultiIndex (some '' L) n) :
 
 @[simp]
 lemma cons_comp_split : cons L n ⋙ split L n = 𝟭 _ :=
-  CategoryTheory.Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦ Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _)
+  CategoryTheory.Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦
+    Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _)
 
 @[simp]
 lemma split_comp_cons : split L n ⋙ cons L n = 𝟭 _ :=
-  CategoryTheory.Functor.ext (fun _ ↦ funext fun i ↦ by cases i <;> rfl) fun _ _ _ ↦ Subsingleton.elim _ _
+  CategoryTheory.Functor.ext (fun _ ↦ funext fun i ↦ by cases i <;> rfl)
+    fun _ _ _ ↦ Subsingleton.elim _ _
 
 /-- Two multi-indices agree outside of the new direction exactly when their splittings have the
 same second component. -/
