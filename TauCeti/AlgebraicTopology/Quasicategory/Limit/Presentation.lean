@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCells
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 
 /-!
 # Quasicategories with colimits presented by generators and relations
@@ -123,7 +124,7 @@ private theorem exists_colimitPresentation (A : SSet.{w}) (R : ι → Type w)
           ∃ l : SSet.uliftFunctor.{u, w}.obj B ⟶ X,
             SSet.uliftFunctor.{u, w}.map k ≫ l = s ∧ l ≫ p = t ∧
               PreservesColimitsOfShapes K l := by
-  have hΔ (n : ℕ) := small_sigma_stdSimplex.{w, u} n
+  have hΔ (n : ℕ) := small_sigma_stdSimplex.{w, max w u} n
   choose T eT using fun i ↦ SSet.exists_iso_uliftFunctor_obj.{w, u} (join (K i) Δ[0])
   let e (i : ι) := (eT i).some.symm
   let A' : ShapeMarked T := .mk A R fun i m ↦
@@ -156,7 +157,7 @@ theorem exists_isColimitPresentation (A : SSet.{w})
     (R : ∀ i, (join (K i) Δ[0] ⟶ SSet.uliftFunctor.{u, w}.obj A) → Prop) :
     ∃ (B : SSet.{w}) (k : A ⟶ B),
       IsColimitPresentation K R (SSet.uliftFunctor.{u, w}.map k) := by
-  have hΔ := small_sigma_stdSimplex.{w, u} 0
+  have hΔ := small_sigma_stdSimplex.{w, max w u} 0
   choose T eT using fun i ↦ SSet.exists_iso_uliftFunctor_obj.{w, u} (join (K i) Δ[0])
   let e (i : ι) := (eT i).some.symm
   obtain ⟨B, k, h₁, h₂, h₃, h₄⟩ := exists_colimitPresentation.{w, u} K A

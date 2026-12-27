@@ -45,10 +45,6 @@ private lemma hasColimitsOfShape_discrete (I : Type*) [Small.{w} I] :
 
 private lemma preservesColimitsOfShape_uliftFunctor_discrete (I : Type*) [Small.{w} I] :
     PreservesColimitsOfShape (Discrete I) SSet.uliftFunctor.{u, w} :=
-  have : PreservesColimitsOfShape (Discrete (Shrink.{w} I)) SSet.uliftFunctor.{u, w} :=
-    inferInstanceAs (PreservesColimitsOfShape _
-      ((Functor.whiskeringRight SimplexCategoryᵒᵖ (Type w) (Type max w u)).obj
-        CategoryTheory.uliftFunctor.{u, w}))
   preservesColimitsOfShape_of_equiv (Discrete.equivalence (equivShrink.{w} I).symm) _
 
 private lemma hasLimitsOfShape_widePullbackShape (I : Type*) [Small.{w} I] :

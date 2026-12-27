@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
 public import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.Single
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 
 /-!
 # Attaching colimit cocones to simplicial sets
@@ -359,35 +360,21 @@ end Small
 
 section UniverseSmall
 
-/-- Standard simplices are small. -/
-lemma small_sigma_stdSimplex (n : ℕ) : Small.{w} (Σ m : ℕ, (Δ[n] : SSet.{max w u}) _⦋m⦌) :=
-  have (m : ℕ) : Small.{w} ((Δ[n] : SSet.{max w u}) _⦋m⦌) :=
-    small_of_injective stdSimplex.objEquiv.injective
-  inferInstance
-
-private lemma small_subcomplex {X : SSet.{max w u}} [Small.{w} (Σ m : ℕ, X _⦋m⦌)]
-    (A : X.Subcomplex) : Small.{w} (Σ m : ℕ, (A : SSet.{max w u}) _⦋m⦌) :=
-  small_of_injective (f := fun x : Σ m : ℕ, (A : SSet.{max w u}) _⦋m⦌ ↦
-    (⟨x.1, x.2.val⟩ : Σ m : ℕ, X _⦋m⦌)) (by
-      rintro ⟨m, x⟩ ⟨m', x'⟩ h
-      obtain rfl : m = m' := congrArg Sigma.fst h
-      exact congrArg (Sigma.mk m) (Subtype.ext (eq_of_heq (Sigma.mk.inj h).2)))
-
 variable {ι : Type w'} (K : ι → SSet.{max w u}) [∀ i, Small.{w} (Σ n : ℕ, K i _⦋n⦌)]
 
 /-- The sources of the colimit cells are small if the `K i` are. -/
 instance small_sigma_colimitCellSrc (z : ColimitCell ι) :
     Small.{w} (Σ m : ℕ, (colimitCellSrc K z).right _⦋m⦌) := by
-  have hΔ (n : ℕ) := small_sigma_stdSimplex.{w, u} n
+  have hΔ (n : ℕ) := small_sigma_stdSimplex.{w, max w u} n
   obtain x | i | x := z
-  · exact small_subcomplex.{w, u} Λ[x.down.val.1 + 2, x.down.val.2]
+  · exact small_sigma_subcomplex.{w} Λ[x.down.val.1 + 2, x.down.val.2]
   · exact inferInstanceAs (Small.{w} (Σ m : ℕ, K i _⦋m⦌))
-  · exact small_subcomplex.{w, u} (pushoutJoin (K x.1) x.2)
+  · exact small_sigma_subcomplex.{w} (pushoutJoin (K x.1) x.2)
 
 /-- The targets of the colimit cells are small if the `K i` are. -/
 instance small_sigma_colimitCellTgt (z : ColimitCell ι) :
     Small.{w} (Σ m : ℕ, (colimitCellTgt K z).right _⦋m⦌) := by
-  have hΔ (n : ℕ) := small_sigma_stdSimplex.{w, u} n
+  have hΔ (n : ℕ) := small_sigma_stdSimplex.{w, max w u} n
   obtain x | i | x := z
   · exact hΔ _
   · exact inferInstanceAs (Small.{w} (Σ m : ℕ, (join (K i) Δ[0]) _⦋m⦌))

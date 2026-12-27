@@ -30,7 +30,7 @@ object of the category of simplicial sets.
 
 public section
 
-open CategoryTheory Limits Opposite Simplicial
+open CategoryTheory Limits MonoidalCategory Opposite Simplicial
 
 universe w u v
 
@@ -155,5 +155,19 @@ theorem isCardinalPresentable_iff {κ : Cardinal.{w}} [Fact κ.IsRegular] (hκ :
   rw [← CategoryTheory.Types.isCardinalPresentable_iff]
   have := isCardinalAccessible_evaluationRightAdjoint (κ := κ) (op ⦋n⦌)
   exact (evaluationAdjunctionLeft (Type w) (op ⦋n⦌)).isCardinalPresentable_leftAdjoint_obj κ X
+
+/-- The product with a standard simplex of a `κ`-small simplicial set is `κ`-small. -/
+lemma hasCardinalLT_N_tensor_stdSimplex [Fact κ.IsRegular] (hκ : Cardinal.aleph0 < κ)
+    {X : SSet.{u}} (hX : HasCardinalLT X.N κ) (n : ℕ) :
+    HasCardinalLT (X ⊗ Δ[n] : SSet.{u}).N κ := by
+  have hn : HasCardinalLT (Δ[n] : SSet.{u}).N κ := hasCardinalLT_of_finite _ κ hκ.le
+  rw [hasCardinalLT_N_iff hκ] at hX hn ⊢
+  refine (hasCardinalLT_prod hκ.le hX hn).of_injective
+    (fun x : Σ m : ℕ, (X ⊗ Δ[n] : SSet.{u}) _⦋m⦌ ↦
+      ((⟨x.1, x.2.1⟩, ⟨x.1, x.2.2⟩) : (Σ m : ℕ, X _⦋m⦌) × Σ m : ℕ, (Δ[n] : SSet.{u}) _⦋m⦌)) ?_
+  rintro ⟨m, x, y⟩ ⟨m', x', y'⟩ h
+  simp only [Prod.mk.injEq, Sigma.mk.injEq] at h
+  obtain ⟨⟨rfl, h₁⟩, -, h₂⟩ := h
+  rw [eq_of_heq h₁, eq_of_heq h₂]
 
 end SSet

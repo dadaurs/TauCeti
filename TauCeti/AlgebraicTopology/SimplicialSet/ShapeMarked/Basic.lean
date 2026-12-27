@@ -261,10 +261,6 @@ theorem preservesColimitsOfShape_uliftFunctor (J : Type*) [Category* J]
   preservesColimit {F} := by
     refine preservesColimit_of_preserves_colimit_cocone
       (Comma.coconeOfPreservesIsColimit F (colimit.isColimit _) (colimit.isColimit _)) ?_
-    have : PreservesColimitsOfShape J SSet.uliftFunctor.{u, w} :=
-      inferInstanceAs (PreservesColimitsOfShape J
-        ((Functor.whiskeringRight SimplexCategoryᵒᵖ (Type w) (Type max w u)).obj
-          CategoryTheory.uliftFunctor.{u, w}))
     refine Comma.fstSndJointlyReflectColimit ?_ ?_
     · exact isColimitOfPreserves ((Functor.whiskeringRight (Discrete ι) _ _).obj
         CategoryTheory.uliftFunctor.{u, w}) (colimit.isColimit (F ⋙ Comma.fst _ _))

@@ -155,7 +155,7 @@ theorem exists_functorial_factorization (hκ : Cardinal.aleph0 < κ)
         HasLiftingProperty ((uliftFunctor.{w, u} e).map (i.app φ)) q) ∧
       ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
         PreservesColimitsOfShape J F := by
-  obtain ⟨I, _, hI, hI', hI''⟩ := exists_small_family e f hκ hX hX' hY hY'
+  obtain ⟨I, _, hI, hI', _⟩ := exists_small_family e f hκ hX hX' hY hY'
   have : Nonempty κ.ord.ToType := Cardinal.nonempty_ord_toType (Fact.out : κ.IsRegular).ne_zero
   have := WellFoundedLT.toOrderBot κ.ord.ToType
   have := MorphismProperty.isCardinalForSmallObjectArgument_of_isCardinalPresentable I κ

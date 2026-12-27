@@ -49,10 +49,6 @@ private lemma isPushout_uliftFunctor_map {A B D P : SSet.{w}} {f : A ⟶ B} {g :
     {l : D ⟶ P} (h : IsPushout f g k l) :
     IsPushout (uliftFunctor.{u}.map f) (uliftFunctor.{u}.map g) (uliftFunctor.{u}.map k)
       (uliftFunctor.{u}.map l) :=
-  have : PreservesColimitsOfShape WalkingSpan SSet.uliftFunctor.{u, w} :=
-    inferInstanceAs (PreservesColimitsOfShape _
-      ((Functor.whiskeringRight SimplexCategoryᵒᵖ (Type w) (Type max w u)).obj
-        CategoryTheory.uliftFunctor.{u, w}))
   h.map _
 
 /-- Pushouts in `RexCardinal κ` of monomorphisms between small quasicategories. -/
