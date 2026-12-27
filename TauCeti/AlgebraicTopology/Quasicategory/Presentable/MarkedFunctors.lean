@@ -13,24 +13,27 @@ import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SliceFactorization
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Interchange
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Objectwise
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.Slice
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.AccessibleFullSubcategory
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CocomparisonCompact
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.FunctorCategoryPointwise
 import TauCeti.AlgebraicTopology.Quasicategory.SmallColimit
+import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.InfiniteSpine
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
 
 /-!
 # Functors sending marked cocones to colimit cocones
 
 Let `κ` be an uncountable regular cardinal, `S` a quasicategory with fewer than `κ` simplices and
-`φ r : K r ⋆ Δ[0] ⟶ S` fewer than `κ` cocones of `κ`-small shapes. For a `κ`-accessible quasicategory
-`D` with small colimits, the functors `S ⟶ D` which send all `φ r` to colimit cocones form a
-`κ`-accessible quasicategory with small colimits, and its `κ`-compact objects are the functors with
+`φ r : K r ⋆ Δ[0] ⟶ S` fewer than `κ` cocones of `κ`-small shapes. For a `κ`-accessible
+quasicategory `D` with small colimits, the functors `S ⟶ D` which send all `φ r` to colimit cocones
+form a `κ`-accessible quasicategory with small colimits, and its `κ`-compact objects are the functors with
 `κ`-compact values (`SSet.markedFunctors.isCardinalAccessible`,
 `SSet.markedFunctors.isCardinalCompact_iff`).
 
-A map from a `κ`-compact functor `F` to a functor `G` which sends `φ r` to a colimit cocone induces a
-map from the comparison map of the image of `φ r` under `F` to an equivalence, which factors through
-a `κ`-compact equivalence. By `SSet.slice.exists_isCardinalCompact_forall`, the map `F ⟶ G` factors
+A map from a `κ`-compact functor `F` to a functor `G` which sends `φ r` to a colimit cocone induces
+a map from the comparison map of the image of `φ r` under `F` to an equivalence, which factors
+through a `κ`-compact equivalence. By `SSet.slice.exists_isCardinalCompact_forall`, the map `F ⟶ G` factors
 through a `κ`-compact functor which sends all `φ r` to colimit cocones.
 -/
 
@@ -46,7 +49,8 @@ variable {ι : Type (w + 1)} {K : ι → SSet.{w + 1}} {S : SSet.{w + 1}}
 
 /-- The full subcategory of `Fun(S, D)` on the functors which send the cocones `φ r` to colimit
 cocones. -/
-def markedFunctors (φ : ∀ r, join (K r) Δ[0] ⟶ S) (D : SSet.{w + 1}) : ((ihom S).obj D).Subcomplex :=
+def markedFunctors (φ : ∀ r, join (K r) Δ[0] ⟶ S) (D : SSet.{w + 1}) :
+    ((ihom S).obj D).Subcomplex :=
   ((ihom S).obj D).fullEnhancedSubcategory fun F ↦
     ∀ r, IsColimitCocone (φ r ≫ ihomObj₀Equiv S D F)
 
@@ -115,22 +119,34 @@ private lemma isCardinalAccessible_aux (hκ : κ.IsRegular) (hκ' : Cardinal.ale
     isColimitCocone_of_isColimit φ D p c hc hp) hκ hκ' fun F hF u hu ↦ ?_
   choose Θ hΘ hΘ₁ hΘ₂ hΘ₃ using fun r ↦
     exists_cocomparison_preserves (D := D) hκ hκ' hS (hK r) (φ r)
-  obtain ⟨u', hu', he, h⟩ := slice.exists_isCardinalCompact_forall hκ hκ' hι Θ hΘ₃ F _
-    (fun _ ↦ rfl) (fun r q ↦ (slice.π _).app _ q ∈ (isom D).obj (Opposite.op ⦋0⦌)) ?_ ?_ u hu
-  · refine ⟨u', hu', he, fun r ↦ (hΘ r _).1 ?_⟩
-    have := h r
-    rwa [← NatTrans.comp_app_apply, slice.map_π, NatTrans.comp_app_apply] at this
+  refine (slice.exists_isCardinalCompact_forall hκ hκ' hι Θ hΘ₃ F _ (fun _ ↦ rfl)
+    (fun r q ↦ (slice.π _).app _ q ∈ (isom D).obj (Opposite.op ⦋0⦌)) ?_ ?_ u hu).imp
+    fun u' ⟨hu', he, h⟩ ↦ ⟨hu', he, fun r ↦ (hΘ r _).1 ?_⟩
   · intro r q hq
-    obtain ⟨q', hq', ⟨a⟩⟩ := slice.exists_edge_constMaps ((hΘ r F).2 (hF r)) q
+    obtain ⟨q', hq', ⟨a⟩⟩ := slice.exists_edge_constMaps ((hΘ r F).2 (hF r))
+      ((slice.map (𝟙 _) (Θ r) (by rw [const_comp, Category.id_comp])).app _ q)
     refine ⟨q', ⟨a⟩, ?_, ?_⟩
     · rw [hq']
-      exact (range_le_fullEnhancedSubcategory_iff _ _).1 isom.range_constMaps_le _
+      exact isom.range_constMaps_le _ ⟨_, rfl⟩
     · rw [hq', isCardinalCompact_ihom_iff hκ hκ' hΔ]
       intro i
       rw [← NatTrans.comp_app_apply, constMaps_evalAt]
-      exact (isCardinalCompact_ihom_iff hκ hκ' hΔ _).1 hq _
+      refine (isCardinalCompact_ihom_iff hκ hκ' hΔ _).1 ?_ _
+      rw [← NatTrans.comp_app_apply, slice.map_π, NatTrans.comp_app_apply]
+      exact hΘ₃ r _ hq
   · intro r s hs a ha
-    sorry
+    have := small_of_hasCardinalLT.{w, w + 1} (infiniteSpine.hasCardinalLT_N hκ')
+    have h := mem_isom_of_forall_isColimit
+      ((coslice.map (𝟙 _) (slice.π _) (Category.id_comp _)).app _ a) ?_ hs
+    · rwa [← NatTrans.comp_app_apply, coslice.map_π, NatTrans.comp_app_apply] at h
+    · refine (coslice.isColimit_iff_forall_evalAt (fun i ↦
+        HasColimitsOfSize.exists_isColimit_of_small.{w, w + 1} _) _).1 ?_
+      have := slice.preservesColimitsOfSize_π.{w, w + 1}
+        (const ((Θ r).app _ F) : Δ[0] ⟶ (ihom Δ[1]).obj D)
+      exact PreservesColimitsOfSize.isColimit_map_of_small.{w, w + 1} (slice.π _)
+        (Category.id_comp _) ha
+  · have := h r
+    rwa [← NatTrans.comp_app_apply, slice.map_π, NatTrans.comp_app_apply] at this
 
 variable {D}
 
@@ -150,7 +166,8 @@ theorem isCardinalCompact_iff (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ)
     (hS : HasCardinalLT S.N κ) (hι : HasCardinalLT ι κ) (hK : ∀ r, HasCardinalLT (K r).N κ)
     (F : (markedFunctors φ D : SSet) _⦋0⦌) :
     IsCardinalCompact F κ ↔ ∀ s : S _⦋0⦌, IsCardinalCompact ((evalAt s D).app _ F.val) κ :=
-  ((isCardinalAccessible_aux φ D hκ hκ' hS hι hK).2 F).trans (isCardinalCompact_ihom_iff hκ hκ' hS _)
+  ((isCardinalAccessible_aux φ D hκ hκ' hS hι hK).2 F).trans
+    (isCardinalCompact_ihom_iff hκ hκ' hS _)
 
 end markedFunctors
 
