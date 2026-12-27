@@ -54,6 +54,16 @@ lemma Subcomplex.range_eq_preimage_of_isPullback {P X Y Z : SSet.{u}} {f' : P �
     obtain ⟨z, hz, -⟩ := h.2.2 x y hy.symm
     exact ⟨z, hz⟩
 
+/-- Injective monotone maps induce monomorphisms of standard simplices. -/
+lemma stdSimplex.mono_map {m n : ℕ} (g : ⦋m⦌ ⟶ ⦋n⦌) [Mono g] : Mono (stdSimplex.{u}.map g) := by
+  have (d : SimplexCategoryᵒᵖ) : Mono ((stdSimplex.{u}.map g).app d) := by
+    obtain ⟨⟨d⟩⟩ := d
+    rw [CategoryTheory.mono_iff_injective]
+    intro x y hxy
+    exact stdSimplex.ext _ _ fun i ↦ SimplexCategory.mono_iff_injective.1 ‹_›
+      (congrArg (fun z : Δ[n] _⦋d⦌ ↦ z i) hxy)
+  exact NatTrans.mono_of_mono_app _
+
 /-- The image of the map of standard simplices given by `g` is the face on the image of `g`. -/
 lemma stdSimplex.range_map_eq_face {m n : ℕ} (g : ⦋m⦌ ⟶ ⦋n⦌) [Mono g] (I : Finset (Fin (n + 1)))
     (hI : ∀ i, i ∈ I ↔ ∃ j, g.toOrderHom j = i) :
@@ -244,13 +254,7 @@ lemma exists_rightAnodyneExtensions_const (I : Finset (Fin (n + 2))) (h₀ : 0 �
       (rightAnodyneExtensions_inr_stdSimplex K m)
   rw [← hz]
   refine ⟨⟨z, rfl⟩, ?_⟩
-  have : Mono (stdSimplex.{u}.map f) := by
-    have (d : SimplexCategoryᵒᵖ) : Mono ((stdSimplex.{u}.map f).app d) := by
-      obtain ⟨⟨d⟩⟩ := d
-      rw [CategoryTheory.mono_iff_injective]
-      intro x y hxy
-      exact stdSimplex.ext _ _ fun i ↦ e.injective (congrArg (fun z : Δ[n] _⦋d⦌ ↦ z i) hxy)
-    exact NatTrans.mono_of_mono_app _
+  have := stdSimplex.mono_map.{u} f
   have := (rightAnodyneExtensions.cancel_right_of_respectsIso _
     (Subcomplex.toRange (map (𝟙 K) (stdSimplex.map f)))).2 hr
   rwa [const_comp] at this
