@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Stable.FiberFamily
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 
 /-!
 # The staircase
@@ -27,7 +28,7 @@ next one begins. Sequences of loop squares are the spectrum objects of a quasica
 
 public section
 
-universe u
+universe w u
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory Simplicial
 open Opposite
@@ -97,8 +98,8 @@ lemma square_desc (f : ℕ → (Δ[1] ⊗ Δ[1] ⟶ C))
   (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (coequalizer.π_desc _ _)).trans
     (Sigma.ι_comp_desc _ _))
 
-/-- Every vertex of the staircase is a vertex of one of its squares. -/
-lemma exists_square_app_eq (x : staircase.{u} _⦋0⦌) :
+/-- Every simplex of the staircase is a simplex of one of its squares. -/
+lemma exists_square_app_eq {m : SimplexCategoryᵒᵖ} (x : staircase.{u}.obj m) :
     ∃ n y, (square n).app _ y = x := by
   let S : staircase.{u}.Subcomplex := ⨆ n, Subcomplex.range (square n)
   let r : staircase.{u} ⟶ (S : SSet) := desc
@@ -112,6 +113,17 @@ lemma exists_square_app_eq (x : staircase.{u} _⦋0⦌) :
     exact (r.app _ x).property
   rw [Subfunctor.iSup_obj, Set.mem_iUnion] at hx
   exact hx
+
+/-- The staircase has a small set of simplices. -/
+instance small_sigma : Small.{w} (Σ m : ℕ, staircase.{u} _⦋m⦌) := by
+  have := small_sigma_stdSimplex.{w, u} 1
+  have := small_sigma_tensorObj.{w} (X := (Δ[1] : SSet.{u})) (Y := Δ[1])
+  let f (x : ℕ × Σ m : ℕ, (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋m⦌) : Σ m : ℕ, staircase.{u} _⦋m⦌ :=
+    ⟨x.2.1, (square x.1).app _ x.2.2⟩
+  refine small_of_surjective (f := f) ?_
+  rintro ⟨m, x⟩
+  obtain ⟨n, y, rfl⟩ := exists_square_app_eq x
+  exact ⟨⟨n, m, y⟩, rfl⟩
 
 /-- Families of diagrams on the staircase are equal when they agree on all squares. -/
 lemma ihom_hom_ext {f g : Z ⟶ (ihom staircase.{u}).obj C}
