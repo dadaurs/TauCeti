@@ -55,6 +55,10 @@ def qRootDatum (hI : P.ideal = span {qInteger q p})
 @[simp]
 theorem qRootDatum_d : (qRootDatum hI hx hδ).d = qInteger q p := by rfl
 
+/-- The initial δ-coefficient vanishes for a rank-one element. -/
+@[simp]
+theorem qRootDatum_c : (qRootDatum hI hx hδ).c = 0 := by rfl
+
 /-- The zeroth coordinate is the original element. -/
 @[simp]
 theorem qRootDatum_x : (qRootDatum hI hx hδ).x = x := by rfl

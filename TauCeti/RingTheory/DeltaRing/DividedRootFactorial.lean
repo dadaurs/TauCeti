@@ -68,6 +68,29 @@ theorem isUnit_qDigitWeight (h : (p : A) ∈ Ring.jacobson A)
       rw [← geom_sum_mul]
       exact Ideal.mul_mem_left _ _ hq
 
+/-- Once the high digits vanish the weight stabilizes. -/
+theorem qDigitWeight_eq_of_le {n k l : ℕ} (hn : n < p ^ k) (hkl : k ≤ l) :
+    qDigitWeight q p n l = qDigitWeight q p n k := by
+  unfold qDigitWeight
+  refine Finset.eventually_constant_prod (fun i hi ↦ ?_) hkl
+  have h := hn.trans_le (Nat.pow_le_pow_right hp.out.pos hi)
+  simp [Nat.div_eq_of_lt h, qFactorialAway]
+
+/-- Shifting the digits creates one initial block and raises q to its p-th power
+in all the remaining blocks. -/
+theorem qDigitWeight_mul (n k : ℕ) :
+    qDigitWeight q p (n * p) (k + 1) =
+      qDigitWeight (q ^ p) p n k * qFactorialAway q p (n * p) := by
+  rw [qDigitWeight, qDigitWeight, Finset.prod_range_succ', pow_zero, pow_one, Nat.div_one]
+  congr 1
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  rw [pow_succ p i, Nat.mul_div_mul_right _ _ hp.out.pos, ← pow_mul, Nat.mul_comm p]
+
+/-- The initial block in the shifted weight is itself a unit. -/
+theorem isUnit_qFactorialAway (h : (p : A) ∈ Ring.jacobson A)
+    (hd : qInteger q p ∈ Ring.jacobson A) (n : ℕ) : IsUnit (qFactorialAway q p n) := by
+  simpa [qDigitWeight] using isUnit_qDigitWeight h hd n 1
+
 end QCrys
 
 namespace DeltaRing.RootDatum
@@ -120,6 +143,34 @@ theorem map_qDividedPower (hd' : f t.d = u.d) (hc : f t.c = u.c)
   dsimp only
   rw [u.weight_mul_qDividedPower hu, ← map_qDigitWeight f, ← map_mul,
     t.weight_mul_qDividedPower hd, t.map_digitProduct u hf hd' hc hx hy]
+
+include hd in
+/-- Any sufficiently long choice of digits represents the same normalized power. -/
+theorem weight_mul_qDividedPower_of_lt {n k : ℕ} (hn : n < p ^ k) :
+    qDigitWeight q p n k * t.qDividedPower q n = t.digitProduct n k := by
+  have h : n < p ^ n := Nat.lt_pow_self hp.out.one_lt
+  rcases le_total n k with hl | hl
+  · rw [qDigitWeight_eq_of_le h hl, t.digitProduct_eq_of_le h hl, t.weight_mul_qDividedPower hd]
+  · rw [← qDigitWeight_eq_of_le hn hl, ← t.digitProduct_eq_of_le hn hl,
+      t.weight_mul_qDividedPower hd]
+
+include hd hq in
+/-- The exact coefficient in the Frobenius formula for normalized powers.
+The only cancellation uses the prime-to-p part of the q-factorial. -/
+theorem frobenius_qDividedPower (hc : t.c = 0) (n : ℕ) :
+    frobenius p A (t.qDividedPower q n) = t.d ^ n *
+      (qFactorialAway q p (n * p) * t.qDividedPower q (n * p)) := by
+  have hn : n < p ^ n := Nat.lt_pow_self hp.out.one_lt
+  have hn' : n * p < p ^ (n + 1) := by
+    rw [pow_succ]
+    exact Nat.mul_lt_mul_of_pos_right hn hp.out.pos
+  have hu := isUnit_qDigitWeight t.natCast_mem_jacobson (hd ▸ t.mem_jacobson) n n
+  apply (hu.map (frobenius p A)).isRegular.left
+  dsimp only
+  rw [← map_mul, t.weight_mul_qDividedPower hd, t.frobenius_digitProduct,
+    hc, mul_zero, add_zero, Nat.mod_eq_of_lt hn, ← t.weight_mul_qDividedPower_of_lt hd hn',
+    qDigitWeight_mul, map_qDigitWeight, hq]
+  ac_rfl
 
 end DeltaRing.RootDatum
 

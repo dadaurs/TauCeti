@@ -126,4 +126,27 @@ theorem digitProduct_mul_digitProduct {m n k : ℕ} (h : m + n < p ^ k) :
   rw [digitProduct_mul_digitProduct_with_carry, Nat.div_eq_of_lt h, Nat.zero_sub,
     Nat.zero_sub, pow_zero, mul_one]
 
+
+/-- Adding leading zero digits leaves the monomial unchanged. -/
+theorem digitProduct_eq_of_le {n k l : ℕ} (hn : n < p ^ k) (hkl : k ≤ l) :
+    t.digitProduct n l = t.digitProduct n k := by
+  induction l, hkl using Nat.le_induction with
+  | base => rfl
+  | succ l h ih =>
+    have hl := hn.trans_le (Nat.pow_le_pow_right hp.out.pos h)
+    rw [digitProduct_succ, Nat.div_eq_of_lt hl, Nat.zero_mod, pow_zero, mul_one, ih]
+
+/-- Frobenius takes a digit product to the shifted product times the
+orientation factor raised to the represented exponent. -/
+theorem frobenius_digitProduct (n k : ℕ) :
+    frobenius p A (t.digitProduct n k) =
+      (t.d + p * t.c) ^ (n % p ^ k) * t.digitProduct (n * p) (k + 1) := by
+  induction k with
+  | zero => simp [digitProduct, Nat.mod_one]
+  | succ k ih =>
+    rw [digitProduct_succ, map_mul, map_pow, ih, frobenius_coord,
+      mul_pow, digitProduct_succ _ (n * p) (k + 1), Nat.mod_pow_succ,
+      pow_add, pow_mul, pow_succ p k, Nat.mul_div_mul_right _ _ hp.out.pos]
+    exact mul_mul_mul_comm _ _ _ _
+
 end TauCeti.DeltaRing.RootDatum
