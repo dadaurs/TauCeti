@@ -34,6 +34,9 @@ def padicLatticeInclusion (p : ℕ) [Fact p.Prime] (ι : Type*) [Finite ι] :
     Multiplicative (ι → ℤ) →ₜ* Multiplicative (ι → ℤ_[p]) :=
   ⟨padicLatticeCast p ι, continuous_of_discreteTopology⟩
 
+theorem padicLatticeInclusion_apply (g : Multiplicative (ι → ℤ)) :
+    padicLatticeInclusion p ι g = padicLatticeCast p ι g := (rfl)
+
 @[simp]
 theorem padicLatticeInclusion_single [DecidableEq ι] (i : ι) :
     padicLatticeInclusion p ι (ofAdd (Pi.single i 1)) = ofAdd (Pi.single i 1) := by
@@ -55,12 +58,18 @@ def padicLatticeMap2 :
     H2 (Multiplicative (ι → ℤ_[p])) M →+ H2 (Multiplicative (ι → ℤ)) M :=
   explicitMap2 _ M _ M (padicLatticeInclusion p ι) (AddMonoidHom.id M) continuous_id ha
 
+omit [CompactSpace M] [TotallyDisconnectedSpace M] [T2Space M] in
+theorem padicLatticeMap2_mk (z : Z2 (Multiplicative (ι → ℤ_[p])) M) :
+    padicLatticeMap2 ha z = (cocyclesMap2 _ M _ M (padicLatticeInclusion p ι)
+      (AddMonoidHom.id M) continuous_id ha z : H2 (Multiplicative (ι → ℤ)) M) :=
+  explicitMap2_mk _ _ _ _ _ _ _ _ _
+
 theorem padicLatticeMap2_injective : Function.Injective (padicLatticeMap2 ha) := by
   apply (injective_iff_map_eq_zero _).mpr
   intro x
   induction x using QuotientAddGroup.induction_on with
   | _ z =>
-    rw [padicLatticeMap2, explicitMap2_mk, H2pi_eq_zero_iff, mem_B2_iff',
+    rw [padicLatticeMap2_mk, H2pi_eq_zero_iff, mem_B2_iff',
       padicLattice_H2pi_eq_zero_iff (padicLatticeCast p ι) (denseRange_padicLatticeCast p ι)]
     rintro ⟨c, -, hc⟩
     refine ⟨c, fun g h ↦ ?_⟩
