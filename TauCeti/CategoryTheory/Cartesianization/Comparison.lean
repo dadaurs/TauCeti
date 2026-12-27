@@ -68,15 +68,9 @@ theorem mono_of_π_eq (h : IsExact G) (hUV : U ≤ V) (he : π _ U = π _ V)
     (hm : ∀ x : P × R, x.1 ≠ ⊤ → x.2 ≠ ⊤ → ∀ hx : x ≠ ⊤,
       Mono (G.map (homOfLE (principal_le_strict x hx)))) :
     Mono (G.map (homOfLE hUV)) := by
-  refine h.map_of_generators (MorphismProperty.monomorphisms C) hUV ?_
-  rintro ⟨x, y⟩ hu hv hx
-  refine hm (x, y) ?_ ?_ hx
-  · change x ≠ ⊤
-    rintro rfl
-    exact hv (top_mem_iff_π_snd_le.mpr (he ▸ (π_le_of_mem hu).2))
-  · change y ≠ ⊤
-    rintro rfl
-    exact hv (mem_top_iff_π_fst_le.mpr (he ▸ (π_le_of_mem hu).1))
+  let E := MorphismProperty.monomorphisms C
+  exact rel_of_π_eq (mapRel_refl G E) (mapRel_trans G E) (h.isStableUnderBaseChange_mapRel E)
+    (fun x hx h₁ h₂ _ ↦ hm x h₁ h₂ hx) hUV he hUV
 
 /-- If the maps to the upper bound keep complementary coordinates fixed after
 projection, the square at the meet is a pullback provided the interior generators
