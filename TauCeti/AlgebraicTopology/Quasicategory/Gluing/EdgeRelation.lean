@@ -71,13 +71,25 @@ variable [Quasicategory C]
 
 /-- For a geometric setup the relation has the usual cancellation property. -/
 lemma isCancellative_edgeRel (hE : IsGeometricSetup C E) : IsCancellative (edgeRel F E) where
-  refl := edgeRel_refl hE.isBaseChangeStable
-  trans := edgeRel_trans hE.isBaseChangeStable
+  refl := edgeRel_refl hE.toIsBaseChangeStable
+  trans := edgeRel_trans hE.toIsBaseChangeStable
   cancel {U V W} h h' H H' _ := by
     obtain ⟨k⟩ := (nerve.nonempty_compStruct_iff
       (homOfLE (show (⟨U⟩ : ULift.{u} (Shape S)) ≤ ⟨V⟩ from h))
       (homOfLE (show (⟨V⟩ : ULift.{u} (Shape S)) ≤ ⟨W⟩ from h')) (homOfLE (h.trans h'))).2 rfl
     exact hE.mem_of_postcomp (k.map F) (H h') (H' (h.trans h'))
+
+/-- If a diagram sends `V ≤ W` to an equivalence, then `U ≤ V` is sent to a member of `E` as soon as
+`U ≤ W` is. -/
+lemma edgeRel_of_edgeRel_core (hE : IsBaseChangeStable E) {U V W : Shape S} (h : U ≤ V)
+    (h' : V ≤ W) (H : edgeRel F (C.core.obj (op ⦋1⦌)) V W) (H' : edgeRel F E U W) :
+    edgeRel F E U V := by
+  intro _
+  obtain ⟨k⟩ := (nerve.nonempty_compStruct_iff
+    (homOfLE (show (⟨U⟩ : ULift.{u} (Shape S)) ≤ ⟨V⟩ from h))
+    (homOfLE (show (⟨V⟩ : ULift.{u} (Shape S)) ≤ ⟨W⟩ from h')) (homOfLE (h.trans h'))).2 rfl
+  exact hE.mem_of_compStruct_of_isEquivalence (k.map F) ((Edge.edge_mem_core_iff _).1 (H h'))
+    (H' (h.trans h'))
 
 omit [Quasicategory C] in
 /-- For an exact diagram the relation is stable under base change. -/
@@ -144,6 +156,55 @@ lemma IsExact.hasComparisonIn_square_principal_iff (hF : IsExact F) (hE : IsBase
       (sup_le ((Shape.principal S).monotone hxw) ((Shape.principal S).monotone hyw))),
     ← Category.assoc, square_comp_nerveMap]
 
+/-- If the points strictly above `x` are those above `a` or `b`, and `w` is the join of `a` and `b`,
+the relation between the principal upper set of `x` and its strict part is a condition on the square
+with vertices `x`, `a`, `b` and `w`. -/
+lemma IsExact.edgeRel_strict_iff (hF : IsExact F) (hE : IsBaseChangeStable E)
+    {x a b w : S} (hx : x ≠ ⊤) (hxa : x ≤ a) (hxb : x ≤ b) (haw : a ≤ w) (hbw : b ≤ w)
+    (hs : ∀ z, x < z ↔ a ≤ z ∨ b ≤ z) (hw : ∀ z, a ≤ z → b ≤ z → w ≤ z) :
+    edgeRel F E (Shape.principal S x) (Shape.strict x hx) ↔
+      HasComparisonIn E (square (show (⟨x⟩ : ULift.{u} S) ≤ ⟨a⟩ from hxa)
+        (show (⟨x⟩ : ULift.{u} S) ≤ ⟨b⟩ from hxb) (show (⟨a⟩ : ULift.{u} S) ≤ ⟨w⟩ from haw)
+        (show (⟨b⟩ : ULift.{u} S) ≤ ⟨w⟩ from hbw) ≫ f) := by
+  rw [hF.hasComparisonIn_square_principal_iff hf hE hxa hxb haw hbw hw]
+  have e : Shape.strict x hx = Shape.principal S a ⊓ Shape.principal S b :=
+    Subtype.ext (SetLike.ext hs)
+  rw [e]
+
 end Principal
+
+section Monotone
+
+variable {P : Type u} [Preorder P] {θ : ULift.{u} S → P} (hθ : Monotone θ) {D : nerve P ⟶ C}
+  (hf : nerveMap (show Monotone fun x : ULift.{u} S ↦
+    (⟨Shape.principal S x.down⟩ : ULift.{u} (Shape S)) from
+      fun _ _ h ↦ (Shape.principal S).monotone h).functor ≫ F = nerveMap hθ.functor ≫ D)
+include hf
+
+/-- The comparison map of the image of a square under a monotone map from the points. -/
+lemma IsExact.hasComparisonIn_square_map_iff (hF : IsExact F) (hE : IsBaseChangeStable E)
+    {t x y w : S} (hx : t ≤ x) (hy : t ≤ y) (hxw : x ≤ w) (hyw : y ≤ w)
+    (hw : ∀ z, x ≤ z → y ≤ z → w ≤ z) :
+    HasComparisonIn E (square (hθ (show (⟨t⟩ : ULift.{u} S) ≤ ⟨x⟩ from hx))
+      (hθ (show (⟨t⟩ : ULift.{u} S) ≤ ⟨y⟩ from hy)) (hθ (show (⟨x⟩ : ULift.{u} S) ≤ ⟨w⟩ from hxw))
+      (hθ (show (⟨y⟩ : ULift.{u} S) ≤ ⟨w⟩ from hyw)) ≫ D) ↔
+        edgeRel F E (Shape.principal S t) (Shape.principal S x ⊓ Shape.principal S y) := by
+  rw [← hF.hasComparisonIn_square_principal_iff hf hE hx hy hxw hyw hw, ← square_comp_nerveMap hθ,
+    Category.assoc]
+
+/-- The relation between the principal upper set of a point and its strict part, in terms of the
+image of a square under a monotone map from the points. -/
+lemma IsExact.edgeRel_strict_iff_map (hF : IsExact F) (hE : IsBaseChangeStable E)
+    {x a b w : S} (hxa : x ≤ a) (hxb : x ≤ b) (haw : a ≤ w) (hbw : b ≤ w)
+    (hs : ∀ z, x < z ↔ a ≤ z ∨ b ≤ z) (hw : ∀ z, a ≤ z → b ≤ z → w ≤ z) (hx : x ≠ ⊤) :
+    edgeRel F E (Shape.principal S x) (Shape.strict x hx) ↔
+      HasComparisonIn E (square (hθ (show (⟨x⟩ : ULift.{u} S) ≤ ⟨a⟩ from hxa))
+        (hθ (show (⟨x⟩ : ULift.{u} S) ≤ ⟨b⟩ from hxb))
+        (hθ (show (⟨a⟩ : ULift.{u} S) ≤ ⟨w⟩ from haw))
+        (hθ (show (⟨b⟩ : ULift.{u} S) ≤ ⟨w⟩ from hbw)) ≫ D) := by
+  rw [hF.edgeRel_strict_iff hf hE hx hxa hxb haw hbw hs hw, ← square_comp_nerveMap hθ,
+    Category.assoc]
+
+end Monotone
 
 end CategoryTheory.nerve

@@ -101,7 +101,7 @@ private lemma exists_partial
     let F := nerveMap (Subtype.val_monotone (· ∈ S)).functor ≫ F₀
     refine ⟨F, fun _ ↦ rfl, fun x y h hx hy hc ↦ ?_, fun x y h hx hy hr hc ↦ ?_,
       fun x y h hx hy hr hc ↦ ?_⟩
-    · refine hE.isBaseChangeStable.app_leEdge_mem_of_eq F h (Subtype.ext (Prism.ext_iff'.2 ?_))
+    · refine hE.app_leEdge_mem_of_eq F h (Subtype.ext (Prism.ext_iff'.2 ?_))
       have := hSb x
       have := hSb y
       simp only [base, Set.mem_ofPred_eq] at *
@@ -237,14 +237,14 @@ private lemma exists_partial
     refine ⟨G, fun h ↦ ?_, ?_, ?_, ?_⟩
     · rw [← hF.restrict hbT, ← hG, setMap_comp_assoc]
     · rintro ⟨x, rfl | hx⟩ ⟨z, rfl | hz⟩ h hx₀ hz₀ hc
-      · exact hE.isBaseChangeStable.app_leEdge_mem_of_eq G h rfl
+      · exact hE.app_leEdge_mem_of_eq G h rfl
       · have hbz : b' ≤ z := by
           refine Prism.le_iff.2 ?_
           have h₁ := Prism.le_iff.1 h
           have h₂ := habove ⟨z, hz, lt_of_le_of_ne h fun h' ↦ hyT (h' ▸ hz)⟩ hz₀
           simp only [b', Prism.bot_fst, row_mk, col_mk, Prism.level_bot]
           lia
-        refine hE.isBaseChangeStable.app_leEdge_mem_of_le G
+        refine hE.app_leEdge_mem_of_le G
           (x := ⟨x, .inl rfl⟩) (y := ⟨b', .inr b.property.1⟩) (z := ⟨z, .inr hz⟩) hyb'.le hbz hGb ?_
         exact hold ⟨b', b.property.1⟩ ⟨z, hz⟩ hbz ▸ hF.vert _ _ hbz rfl hz₀ hc
       · -- The other elements of the same column in earlier rows are longer.

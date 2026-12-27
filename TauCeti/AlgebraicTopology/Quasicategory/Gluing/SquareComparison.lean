@@ -20,8 +20,6 @@ pullback.
 
 ## Main declarations
 
-* `SSet.IsBaseChangeStable`: classes of edges which contain the equivalences and are closed under
-  composition and base change.
 * `SSet.HasComparisonIn`: squares whose comparison map belongs to a class.
 * `CategoryTheory.nerve.hasComparisonIn_square_iff`: the comparison map in a diagram on a poset
   which contains the pullback.
@@ -43,27 +41,6 @@ open CategoryTheory SSet Simplicial Opposite MonoidalCategory CartesianMonoidalC
 namespace SSet
 
 variable {C : SSet.{u}} {E E' : Set (C _⦋1⦌)}
-
-/-- A class of edges which contains the equivalences and is closed under composition and base
-change. -/
-structure IsBaseChangeStable (E : Set (C _⦋1⦌)) : Prop where
-  mem_of_isEquivalence {x y : C _⦋0⦌} (e : C.Edge x y) (he : e.IsEquivalence) : e.edge ∈ E
-  mem_of_compStruct {x y z : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z}
-    (hfg : Edge.CompStruct f g h) (hf : f.edge ∈ E) (hg : g.edge ∈ E) : h.edge ∈ E
-  mem_of_isPullbackSquare {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsPullbackSquare σ)
-    (h : (square.edgeFst σ 1).edge ∈ E) : (square.edgeFst σ 0).edge ∈ E
-
-lemma IsGeometricSetup.isBaseChangeStable (hE : IsGeometricSetup C E) : IsBaseChangeStable E where
-  mem_of_isEquivalence := hE.mem_of_isEquivalence
-  mem_of_compStruct := hE.mem_of_compStruct
-  mem_of_isPullbackSquare := hE.mem_of_isPullbackSquare
-
-lemma IsBaseChangeStable.edgeSnd_mem_of_isPullbackSquare (hE : IsBaseChangeStable E)
-    {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsPullbackSquare σ) (h : (square.edgeSnd σ 1).edge ∈ E) :
-    (square.edgeSnd σ 0).edge ∈ E := by
-  have := hE.mem_of_isPullbackSquare ((square.isPullbackSquare_flip_iff σ).2 hσ)
-    (by rwa [square.edgeFst_flip_edge])
-  rwa [square.edgeFst_flip_edge] at this
 
 section Slice
 
@@ -159,14 +136,6 @@ lemma IsPullbackSquare.hasComparisonIn [Quasicategory C] (hE : IsBaseChangeStabl
     {σ : Δ[1] ⊗ Δ[1] ⟶ C} (h : IsPullbackSquare σ) : HasComparisonIn E σ :=
   ((hasComparisonIn_core_iff σ).2 h).mono fun _ he ↦
     hE.mem_of_isEquivalence (Edge.mk' _) ((Edge.edge_mem_core_iff (Edge.mk' _)).1 he)
-
-lemma IsBaseChangeStable.inter (hE : IsBaseChangeStable E) (hE' : IsBaseChangeStable E') :
-    IsBaseChangeStable (E ∩ E') where
-  mem_of_isEquivalence e he := ⟨hE.mem_of_isEquivalence e he, hE'.mem_of_isEquivalence e he⟩
-  mem_of_compStruct s hf hg :=
-    ⟨hE.mem_of_compStruct s hf.1 hg.1, hE'.mem_of_compStruct s hf.2 hg.2⟩
-  mem_of_isPullbackSquare hσ h :=
-    ⟨hE.mem_of_isPullbackSquare hσ h.1, hE'.mem_of_isPullbackSquare hσ h.2⟩
 
 /-- The comparison map belongs to an intersection if and only if it belongs to both classes. -/
 lemma hasComparisonIn_inter_iff [Quasicategory C] (hE' : IsBaseChangeStable E')
