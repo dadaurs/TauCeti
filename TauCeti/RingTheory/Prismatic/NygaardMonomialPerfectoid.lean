@@ -24,7 +24,7 @@ open Ideal TauCeti.Perfectoid
 
 namespace TauCeti.Prismatic.Nygaard
 
-variable {R M : Type*} [CommRing R] [AddCancelCommMonoid M] {p : ℕ}
+variable {R M : Type*} [CommRing R] [AddCommMonoid M] [IsCancelAdd M] {p : ℕ}
   [Fact p.Prime] [IsIntegralPerfectoid p R] (hp : IsRegular (p : R))
   (hM : Function.Bijective fun m : M ↦ p • m) (j : M)
 

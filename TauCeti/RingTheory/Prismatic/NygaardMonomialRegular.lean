@@ -28,7 +28,7 @@ open _root_.AddMonoidAlgebra
 
 namespace TauCeti.Prismatic.Nygaard
 
-variable {R M : Type*} [CommRing R] [AddCancelCommMonoid M] {p : ℕ}
+variable {R M : Type*} [CommRing R] [AddCommMonoid M] [IsCancelAdd M] {p : ℕ}
   (hp : IsRegular (p : R)) (j : M)
 
 local notation "U" => AddMonoidAlgebra R M
