@@ -50,6 +50,25 @@ def integralLaurentProjection : laurentTower ι hR hζ hc ⟶ integralLaurentWei
     adicSubsumProjection _ hR (fun x : W ↦ padicWeight R (hζ a[x].level).pow_eq_one a[x].residue)
       (fun x ↦ a[x].residue = 0)
 
+open Classical in
+/-- Coefficient expansion after integral inclusion is extension by zero. -/
+theorem integralLaurentInclusion_apply (x : (integralLaurentWeights ι hR hζ).V) :
+    (laurentTowerIso ι hR hζ hc).hom.hom ((integralLaurentInclusion ι hR hζ hc).hom x) =
+      (adicSubsumInclusion _ hR
+        (fun y : W ↦ padicWeight R (hζ a[y].level).pow_eq_one a[y].residue)
+        (fun y ↦ a[y].residue = 0)).hom x := by
+  unfold integralLaurentInclusion
+  change ((_ ≫ (laurentTowerIso ι hR hζ hc).inv) ≫ (laurentTowerIso ι hR hζ hc).hom).hom x = _
+  rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- Integral projection retracts the inclusion before taking cochains. -/
+theorem integralLaurentProjection_inclusion (x : (integralLaurentWeights ι hR hζ).V) :
+    (integralLaurentProjection ι hR hζ hc).hom ((integralLaurentInclusion ι hR hζ hc).hom x) =
+      x := by
+  classical
+  unfold integralLaurentProjection
+  rw [TopRep.comp_apply, integralLaurentInclusion_apply, adicSubsumProjection_inclusion]
+
 variable [IsAdicComplete (Ideal.span {(p : R)}) R]
 
 /-- The lattice acts trivially on integral expansions. -/
