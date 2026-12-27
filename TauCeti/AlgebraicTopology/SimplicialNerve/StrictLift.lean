@@ -10,21 +10,22 @@ public import TauCeti.AlgebraicTopology.SimplicialNerve.Basic
 import TauCeti.AlgebraicTopology.Quasicategory.InnerFibration
 import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.PostcompositionLift
 import TauCeti.AlgebraicTopology.Quasicategory.OuterHorn.Basic
+import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.Basic
 import TauCeti.AlgebraicTopology.SimplicialCategory.WideSubcategory
 import TauCeti.AlgebraicTopology.SimplicialNerve.Prism
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.DeformationRetract
 
 /-!
-# Strict lifts from equivalences of mapping spaces in the simplicial nerve
+# Lifts from equivalences of mapping spaces in the simplicial nerve
 
 Let `C` be a simplicial category, `i : X ⟶ X'` and `F : Y ⟶ Z` morphisms of `C`, and suppose that
-the restriction `Hom(X', Z) ⟶ Hom(X, Z)` and the map from `Hom(X', Y)` to the fibre product of
-`Hom(X, Y)` and `Hom(X', Z)` over `Hom(X, Z)` are Kan fibrations. If postcomposition with `F` is a
-weak homotopy equivalence on the mapping spaces out of `X` and out of `X'` in the simplicial nerve,
-then every commutative square `i ≫ g = f ≫ F` in `C` has a diagonal filler.
+the restrictions `Hom(X', Y) ⟶ Hom(X, Y)` and `Hom(X', Z) ⟶ Hom(X, Z)` are Kan fibrations. If
+postcomposition with `F` is a weak homotopy equivalence on the mapping spaces out of `X` and out of
+`X'` in the simplicial nerve, then every commutative square `i ≫ g = f ≫ F` in `C` has a filler
+`l : X' ⟶ Y` with `i ≫ l = f` and with `l ≫ F` homotopic to `g` relative to `X`.
 
 Indeed the square gives two triangles in the simplicial nerve, which are faces of a `3`-simplex. It
-gives a filler up to homotopy, which can be changed to a strict filler because of the fibrations.
+gives a filler up to homotopy, which can be changed to a filler as above because of the fibrations.
 
 ## Main results
 
@@ -47,24 +48,22 @@ open SSet
 
 variable {C : Type u} [Category.{v} C] [SimplicialCategory C]
 
-/-- **Strict lifts.** Let `i : X ⟶ X'` and `F : Y ⟶ Z` be morphisms of a simplicial category such
-that restriction along `i` is a left fibration `Hom(X', Z) ⟶ Hom(X, Z)`, and such that
-the map from `Hom(X', Y)` to the fibre product of `Hom(X, Y)` and `Hom(X', Z)` over `Hom(X, Z)` is a
-right fibration. If postcomposition with `F` is a weak homotopy equivalence on the mapping spaces out
-of `X` and `X'` in the simplicial nerve, then `F` has the right lifting property with respect to
-`i`. -/
+/-- **Lifts relative to the source.** Let `i : X ⟶ X'` and `F : Y ⟶ Z` be morphisms of a
+simplicial category such that restriction along `i` is a right fibration `Hom(X', Y) ⟶ Hom(X, Y)`
+and a left and right fibration `Hom(X', Z) ⟶ Hom(X, Z)`. If postcomposition with `F` is a weak
+homotopy equivalence on the mapping spaces out of `X` and `X'` in the simplicial nerve, then every
+commutative square `i ≫ g = f ≫ F` has a filler `l` with `i ≫ l = f` and with an edge from `l ≫ F`
+to `g` in `Hom(X', Z)` that is degenerate in `Hom(X, Z)`. -/
 theorem exists_lift_of_isWeakHomotopyEquivalence_postcomp [(SimplicialNerve C).Quasicategory]
-    {X X' Y Z : C} {i : X ⟶ X'} {F : Y ⟶ Z} [LeftFibration (eHomWhiskerRight SSet i Z)]
-    {P : SSet.{v}} {a : P ⟶ (X ⟶[SSet] Y)} {b : P ⟶ (X' ⟶[SSet] Z)}
-    (sq : IsPullback a b (eHomWhiskerLeft SSet X F) (eHomWhiskerRight SSet i Z))
-    (θ : (X' ⟶[SSet] Y) ⟶ P) [RightFibration θ] (hθ : θ ≫ a = eHomWhiskerRight SSet i Y)
-    (hθ' : θ ≫ b = eHomWhiskerLeft SSet X' F)
+    {X X' Y Z : C} {i : X ⟶ X'} {F : Y ⟶ Z} [RightFibration (eHomWhiskerRight SSet i Y)]
+    [LeftFibration (eHomWhiskerRight SSet i Z)] [RightFibration (eHomWhiskerRight SSet i Z)]
     (h : IsWeakHomotopyEquivalence
       (rightMappingSpace.postcomp ((vertexEquiv C).symm X) (edgeMk F)))
     (h' : IsWeakHomotopyEquivalence
       (rightMappingSpace.postcomp ((vertexEquiv C).symm X') (edgeMk F)))
     {f : X ⟶ Y} {g : X' ⟶ Z} (w : i ≫ g = f ≫ F) :
-    ∃ l : X' ⟶ Y, i ≫ l = f ∧ l ≫ F = g := by
+    ∃ (l : X' ⟶ Y) (k : Edge (homEquiv' X' Z (l ≫ F)) (homEquiv' X' Z g)), i ≫ l = f ∧
+      (eHomWhiskerRight SSet i Z).app _ k.edge = (sHom X Z).σ 0 (homEquiv' X Z (f ≫ F)) := by
   let σ : (SimplicialNerve C) _⦋2⦌ := (fromNerve C).app (op ⦋2⦌) (ComposableArrows.mk₂ f F)
   let τ : (SimplicialNerve C) _⦋2⦌ := (fromNerve C).app (op ⦋2⦌) (ComposableArrows.mk₂ i g)
   have hσ₀ : (SimplicialNerve C).δ 0 σ = (edgeMk F).edge :=
@@ -98,7 +97,8 @@ theorem exists_lift_of_isWeakHomotopyEquivalence_postcomp [(SimplicialNerve C).Q
   have he₀ : ρ.app _ e₀.edge = (sHom X Z).σ 0 (homEquiv' X Z (i ≫ g)) := by
     rw [← whiskerRight_app]
     exact σ_naturality_apply ρ 0 _
-  obtain ⟨d, c, hc⟩ := InnerFibration.exists_compStruct ρ t e₀ ⟨q, hq₁, hq₀⟩ (ht₂.trans he₀.symm) ht₀
+  obtain ⟨d, c, hc⟩ := InnerFibration.exists_compStruct ρ t e₀ ⟨q, hq₁, hq₀⟩
+    (ht₂.trans he₀.symm) ht₀
   obtain ⟨k, c', hc'⟩ := Edge.exists_compStruct_of_exists_lift_horn_zero ρ s e₀ d
     (hs₂.trans (by rw [he₀, w])) (by rw [hst, ← hc, ← c.d₁]; exact (δ_naturality_apply ρ 1 _).symm)
     fun σ₀ _ hσ₀ ↦ by
@@ -109,26 +109,30 @@ theorem exists_lift_of_isWeakHomotopyEquivalence_postcomp [(SimplicialNerve C).Q
   have hk : ρ.app _ k.edge = (eHomWhiskerLeft SSet X F).app _ p := by
     rw [← hs₀, ← hc', ← c'.d₀]
     exact δ_naturality_apply ρ 0 _
-  -- The homotopies `p` and `k` give an edge of the fibre product.
-  obtain ⟨e, he, he'⟩ := Types.exists_of_isPullback (sq.map ((evaluation _ _).obj (op ⦋1⦌))) p k.edge
-    hk.symm
-  have he₁ : P.δ 0 e = θ.app _ (homEquiv' X' Y f') := by
-    refine Types.ext_of_isPullback (sq.map ((evaluation _ _).obj (op ⦋0⦌))) ?_ ?_
-    · refine (δ_naturality_apply a 0 _).trans ((congrArg _ he).trans (hp₀.trans ?_))
-      rw [← whiskerRight_app, ← hθ]
-      rfl
-    · refine (δ_naturality_apply b 0 _).trans ((congrArg _ he').trans (k.tgt_eq.trans ?_))
-      rw [← whiskerLeft_app, ← hθ']
-      rfl
-  obtain ⟨l, hl, -⟩ := RightFibration.exists_lift_last θ (n := 1) e (homEquiv' X' Y f') (.trans
-    (congrArg (fun φ ↦ P.map (Quiver.Hom.op φ) e) (by ext i; fin_cases i; rfl)) he₁)
-  refine ⟨(homEquiv' X' Y).symm ((sHom X' Y).δ 1 l), (homEquiv' _ _).injective ?_,
-    (homEquiv' _ _).injective ?_⟩
-  · rw [← whiskerRight_app, Equiv.apply_symm_apply, ← hp₁, ← hθ]
-    refine (δ_naturality_apply (θ ≫ a) 1 l).trans (congrArg _ ?_)
-    exact (congrArg (a.app _) hl).trans he
-  · rw [← whiskerLeft_app, Equiv.apply_symm_apply, ← k.src_eq, ← hθ']
-    refine (δ_naturality_apply (θ ≫ b) 1 l).trans (congrArg _ ?_)
-    exact (congrArg (b.app _) hl).trans he'
+  -- Lift the homotopy `p` to a homotopy from `l` to `f'`.
+  obtain ⟨m, hm, hm'⟩ := RightFibration.exists_lift_last (eHomWhiskerRight SSet i Y) (n := 1) p
+    (homEquiv' X' Y f') (.trans (congrArg (fun φ ↦ (sHom X Y).map (Quiver.Hom.op φ) p)
+      (by ext i; fin_cases i; rfl)) (hp₀.trans (whiskerRight_app i f').symm))
+  let l := (homEquiv' X' Y).symm ((sHom X' Y).δ 1 m)
+  have hl : (sHom X' Y).δ 1 m = homEquiv' X' Y l := ((homEquiv' X' Y).apply_symm_apply _).symm
+  have hil : i ≫ l = f := (homEquiv' _ _).injective (by
+    rw [← whiskerRight_app, ← hl, ← hp₁, ← hm]
+    exact δ_naturality_apply (eHomWhiskerRight SSet i Y) 1 m)
+  have hm₀ : (sHom X' Y).δ 0 m = homEquiv' X' Y f' := .trans
+    (congrArg (fun φ ↦ (sHom X' Y).map (Quiver.Hom.op φ) m) (by ext i; fin_cases i; rfl)) hm'
+  let n : Edge (homEquiv' X' Z (l ≫ F)) (homEquiv' X' Z (f' ≫ F)) :=
+    Edge.mk ((eHomWhiskerLeft SSet X' F).app _ m)
+      ((δ_naturality_apply (eHomWhiskerLeft SSet X' F) 1 m).symm.trans
+        ((congrArg _ hl).trans (whiskerLeft_app l F)))
+      ((δ_naturality_apply (eHomWhiskerLeft SSet X' F) 0 m).symm.trans
+        ((congrArg _ hm₀).trans (whiskerLeft_app f' F)))
+  have hn : ρ.app _ n.edge = ρ.app _ k.edge := by
+    rw [hk, ← hm]
+    exact congrArg (fun φ ↦ φ.app (op ⦋1⦌) m) (eHom_whisker_exchange SSet i F)
+  have : HasLiftingProperty (SSet.horn.{v} 2 2).ι ρ :=
+    (rightFibration_iff_hasLiftingProperty ρ).1 inferInstance 2 (by simp)
+  obtain ⟨e, he⟩ := Edge.exists_edge_of_hasLiftingProperty_horn₂₂ ρ n k (Edge.id _) hn
+    (σ_naturality_apply ρ 0 _)
+  exact ⟨l, e, hil, he.trans (by rw [whiskerRight_app, ← Category.assoc, hil])⟩
 
 end CategoryTheory.SimplicialNerve

@@ -125,7 +125,8 @@ theorem isInitialVertex_saturatedVertex [∀ i, IsCardinalPresentable (T i) κ] 
     (ρ := ρ) (fun i ↦ i.elim) X
   have hn : ¬ (∐ fun _ : PEmpty.{max w u + 2} ↦ (Δ[0] : SSet.{max w u + 1})).Nonempty :=
     fun ⟨x⟩ ↦ (AsSmall.down.obj (nerveEquiv (ρ.app _ x))).as.elim
-  have hv := (coslice.isColimit_iff_isInitialVertex_π _ hn _).1 ((isColimitCocone_iff_of_eq rfl).1 hc)
+  have hv := (coslice.isColimit_iff_isInitialVertex_π _ hn _).1
+    ((isColimitCocone_iff_of_eq rfl).1 hc)
   obtain ⟨q, hq⟩ := exists_isColimitCellular_familyCellularDiagram e η hR hη X
   have hX : IsInitial (colimit X) := IsInitial.ofUniqueHom
     (fun Y ↦ colimit.desc X { pt := Y, ι := Discrete.natTrans fun i ↦ i.as.elim })

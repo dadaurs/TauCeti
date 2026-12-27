@@ -122,7 +122,8 @@ private lemma pathVertex_eq {a b : Fin m} (h : a ≤ b) (hab : b.val ≤ a.val +
 variable (G : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin m))) C)
 
 private lemma δ_map_chain {a b : Fin m} {d : ℕ} {S : Fin (d + 2) → Finset (Fin m)}
-    (hS : IsChain a b S) (k : Fin (d + 2)) {S' : Fin (d + 1) → Finset (Fin m)} (hS' : IsChain a b S')
+    (hS : IsChain a b S) (k : Fin (d + 2)) {S' : Fin (d + 1) → Finset (Fin m)}
+    (hS' : IsChain a b S')
     (hSS' : ∀ t, S (k.succAbove t) = S' t) :
     (G.obj ⟨⟨a⟩⟩ ⟶[SSet] G.obj ⟨⟨b⟩⟩).δ k ((G.map ⟨⟨a⟩⟩ ⟨⟨b⟩⟩).app _ (chain a b S hS)) =
       (G.map ⟨⟨a⟩⟩ ⟨⟨b⟩⟩).app _ (chain a b S' hS') := by

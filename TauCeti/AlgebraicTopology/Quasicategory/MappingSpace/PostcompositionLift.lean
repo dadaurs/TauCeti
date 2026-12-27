@@ -93,7 +93,8 @@ private lemma exists_edge_lift (e : Edge y z) {x x' : C _⦋0⦌}
       (congrArg Subtype.val hv')
   obtain ⟨w, hw, t', ht'⟩ : ∃ (w : _) (_ : (sliceTgt e).app _ w = (sliceTgt e).app _ v)
       (t' : Edge w v'.val), (sliceTgt e).app _ t'.edge = t.edge := by
-    obtain ⟨t', ht', ht''⟩ := RightFibration.exists_lift_last (sliceTgt e) (n := 1) t.edge v'.val (by
+    obtain ⟨t', ht', ht''⟩ := RightFibration.exists_lift_last (sliceTgt e) (n := 1) t.edge
+      v'.val (by
       rw [hv'']
       exact (congrArg (fun f ↦ (slice (yonedaEquiv.symm z)).map (Quiver.Hom.op f) t.edge)
         (by ext i; fin_cases i; rfl)).trans t.tgt_eq)
