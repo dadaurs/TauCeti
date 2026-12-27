@@ -131,19 +131,17 @@ private instance (i j : ULift.{v} (Fin 2)) : Subsingleton (Path i j) :=
     have h₂ : k.down.val < j.down.val := hkj
     omega
 
-private abbrev J₂ := ULift.{v} (Fin 2)
-
 /-- A 1-simplex of the simplicial nerve is the edge of its underlying morphism. -/
-private lemma eq_edgeMk_edge
-    (T : EnrichedFunctor SSet.{v} (SimplicialThickening J₂.{v}) C) :
+lemma eq_edgeMk_edge
+    (T : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin 2))) C) :
     T = (edgeMk ((toFunctor T).map (homOfLE (by exact Fin.zero_le _) :
-      (⟨0⟩ : J₂.{v}) ⟶ ⟨1⟩))).edge := by
+      (⟨0⟩ : ULift.{v} (Fin 2)) ⟶ ⟨1⟩))).edge := by
   refine ((functorEquiv.apply_symm_apply T).symm.trans (functorEquiv_apply _)).trans ?_
   rw [edgeMk_edge]
   refine Eq.trans (congrArg ofFunctor ?_) (fromNerve_app_apply C (op ⦋1⦌) _).symm
   rw [functorEquiv_symm_apply]
   refine Functor.ext (fun ⟨i⟩ ↦ by fin_cases i <;> rfl) fun ⟨i⟩ ⟨j⟩ h ↦ ?_
-  have h' : i ≤ j := (leOfHom h : (⟨i⟩ : J₂.{v}) ≤ ⟨j⟩)
+  have h' : i ≤ j := (leOfHom h : (⟨i⟩ : ULift.{v} (Fin 2)) ≤ ⟨j⟩)
   fin_cases i <;> fin_cases j
   · exact ((toFunctor T).map_id _).trans (by simp; rfl)
   · refine Eq.trans ?_ (by simp; rfl)
