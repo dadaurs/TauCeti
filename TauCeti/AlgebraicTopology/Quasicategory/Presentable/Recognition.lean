@@ -25,6 +25,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.LeftComma
 import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SkeletalPreservation
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCoconeEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.InitialSummand
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Preservation
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Interchange
@@ -79,15 +80,6 @@ variable {κ : Cardinal.{w}}
 section Cocones
 
 variable {K S X Y : SSet.{u}}
-
-/-- Pointwise equivalent maps `K ⋆ Δ[0] ⟶ Y` are colimit cocones together. -/
-lemma isColimitCocone_iff_of_homotopy [Quasicategory Y] {φ ψ : join K Δ[0] ⟶ Y}
-    (H : Homotopy φ ψ) (h : ∀ k, (H.component k).IsEquivalence) :
-    IsColimitCocone φ ↔ IsColimitCocone ψ := by
-  have := coslice.isColimit_map_iff_of_pointwiseEquivalence H h (p := join.inl K Δ[0]) rfl rfl
-    (coslice.objEquiv.symm ⟨𝟙 _, Category.comp_id _⟩)
-  rwa [← isColimitCocone_comp_iff, ← isColimitCocone_comp_iff, Equiv.apply_symm_apply,
-    Category.id_comp, Category.id_comp] at this
 
 lemma IsColimitCocone.comp_of_preservesCardinalSmallColimits {φ : join K Δ[0] ⟶ X}
     (hφ : IsColimitCocone φ) (hK : HasCardinalLT K.N κ) (f : X ⟶ Y)

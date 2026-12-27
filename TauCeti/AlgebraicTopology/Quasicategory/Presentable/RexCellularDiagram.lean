@@ -114,12 +114,13 @@ lemma nonempty_isColimit_cellularDiagram (x : WithTerminal W) :
   exact ⟨isColimitOfPreserves
     ((WithTerminal.ofCocone (replacementCocone η V)).obj x ⋙ Comma.snd _ _) hc⟩
 
-include hc in
-/-- **Decomposition of functorial strict cocones.** Along a `κ`-filtered colimit in the parameter
+/-- **Decomposition of functorial strict cocones.** Along a `κ`-directed colimit in the parameter
 which is preserved by the diagrams, the functorial cocones give a decomposition of the cocone at
 the colimit. -/
 theorem isColimitOfCocones_cellularDiagram [Fact κ.IsRegular] (hκ : Cardinal.aleph0 < κ)
-    (hK : IsCardinalShapeFamily κ K) [CategoryTheory.IsCardinalFiltered D κ]
+    (hK : IsCardinalShapeFamily κ K) {D : Type w} [Preorder D] {Φ : D ⥤ 𝓓} {c : Cocone Φ}
+    (hc : IsColimit c) [PreservesColimitsOfShape D R] [∀ x, PreservesColimit Φ (V.obj x)]
+    [CategoryTheory.IsCardinalFiltered D κ]
     {P : RexCardinal.{w, max w u} κ _⦋0⦌ → Prop} (hP' : ∀ y, P y → IsExactAt e hκ hK y)
     {Λ : SSet.{max w u + 1}} (ρ : Λ ⟶ nerve (AsSmall.{max w u + 1} W))
     {r : join Λ Δ[0] ⟶ RexCardinal.{w, max w u} κ}

@@ -11,15 +11,15 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexStrictFamil
 /-!
 # Filtered decompositions of colimit cocones
 
-A `κ`-filtered diagram of cocones of saturated simplicial sets with marked cocones gives a
-decomposition, in the sense of the recognition theorem for `κ`-accessible quasicategories, of its
-colimit.
+A diagram of cocones of saturated simplicial sets with marked cocones, indexed by a `κ`-directed
+preorder, gives a decomposition of its colimit in the sense of the recognition theorem for
+`κ`-accessible quasicategories.
 
 ## Main definitions
 
 * `SSet.liftDiagram₂`: the strict diagram of cocones in the simplicial category.
 * `SSet.IsExactAt`: the objects out of which the mapping spaces commute with the strict
-  `κ`-filtered colimits.
+  `κ`-directed colimits.
 
 ## Main results
 
@@ -41,7 +41,7 @@ namespace SSet
 variable {κ : Cardinal.{w}} {ι : Type w} {K : ι → SSet.{max w u}}
   [Fact κ.IsRegular] {T : ι → SSet.{w}} (e : ∀ i, join (K i) Δ[0] ≅ uliftFunctor.{u}.obj (T i))
   (hκ : Cardinal.aleph0 < κ) (hK : IsCardinalShapeFamily κ K)
-  {D W : Type w} [SmallCategory D] [CategoryTheory.IsCardinalFiltered D κ] [SmallCategory W]
+  {D W : Type w} [Preorder D] [CategoryTheory.IsCardinalFiltered D κ] [SmallCategory W]
 
 omit [Fact κ.IsRegular] [CategoryTheory.IsCardinalFiltered D κ] in
 /-- The strict diagram of cocones in the simplicial category given by a diagram of cocones of
@@ -67,7 +67,7 @@ private lemma isWeakHomotopyEquivalence_comma_map_congr {L X : SSet.{u}} {f g : 
 `κ`-filtered colimits. -/
 @[expose]
 def IsExactAt (y : RexCardinal.{w, max w u} κ _⦋0⦌) : Prop :=
-  ∀ (D : Type w) [SmallCategory D] [CategoryTheory.IsCardinalFiltered D κ]
+  ∀ (D : Type w) [Preorder D] [CategoryTheory.IsCardinalFiltered D κ]
     (G : WithTerminal D ⥤ (saturated e).FullSubcategory),
     Nonempty (IsColimit (((saturated e).ι ⋙ Comma.snd _ _).mapCocone (WithTerminal.toCocone G))) →
       IsWeakHomotopyEquivalence (comma.map

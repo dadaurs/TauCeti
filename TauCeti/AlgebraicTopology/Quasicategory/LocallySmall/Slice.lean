@@ -46,7 +46,7 @@ open scoped SSet.modelCategoryQuillen
 namespace SSet
 
 /-- A Kan complex with a small set of simplices has a small model. -/
-private lemma hasSmallSpaceModel_of_small (X : SSet.{max w u}) [KanComplex X]
+lemma hasSmallSpaceModel_of_small (X : SSet.{max w u}) [KanComplex X]
     [Small.{w} (Σ n : ℕ, X _⦋n⦌)] : HasSmallSpaceModel.{w} X := by
   obtain ⟨L, ⟨e⟩⟩ := exists_iso_uliftFunctor_obj.{w, u} X
   have : KanComplex (uliftFunctor.{u}.obj L) := isFibrant_of_fibration e.hom
