@@ -316,6 +316,25 @@ noncomputable def freeForgetAdjunction [X.Quasicategory] :
         refine hom_ext_app fun Δ ⟨φ, e⟩ ↦ ?_
         exact (simplexFamily_app _ _ _ _).trans (forget_app φ).symm⟩))
 
+open Homotopy in
+lemma freeForgetAdjunction_unit [X.Quasicategory] : T.freeForgetAdjunction.unit =
+    homotopyClass₂ (f := 𝟙 (⟨X, inferInstance⟩ : QCat.{u}))
+      (g := (ObjectProperty.homMk T.free : (⟨X, inferInstance⟩ : QCat.{u}) ⟶
+        ⟨T.algebras, algebras.quasicategory⟩) ≫
+          (ObjectProperty.homMk T.forget : (⟨T.algebras, algebras.quasicategory⟩ : QCat.{u}) ⟶
+            ⟨X, inferInstance⟩))
+      T.unitHomotopy :=
+  Bicategory.Adjunction.ofHomotopies_unit _ _ _ _
+
+open Homotopy in
+lemma freeForgetAdjunction_counit [X.Quasicategory] : T.freeForgetAdjunction.counit =
+    homotopyClass₂ (f := (ObjectProperty.homMk T.forget : (⟨T.algebras,
+        algebras.quasicategory⟩ : QCat.{u}) ⟶ ⟨X, inferInstance⟩) ≫
+          (ObjectProperty.homMk T.free : (⟨X, inferInstance⟩ : QCat.{u}) ⟶
+            ⟨T.algebras, algebras.quasicategory⟩))
+      (g := 𝟙 (⟨T.algebras, algebras.quasicategory⟩ : QCat.{u})) T.counitHomotopy :=
+  Bicategory.Adjunction.ofHomotopies_counit _ _ _ _
+
 end CoherentMonad
 
 end SSet
