@@ -20,8 +20,8 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Slice.ConeBoundary
 An `n`-simplex of the elements of a simplicial copresheaf `M` on `C` is an `(n + 1)`-simplex of the
 simplicial nerve of the collage of `M` whose first vertex is the cone point and whose face opposite
 to it is in the simplicial nerve of `C`. We describe the vertices and some edges in these terms,
-prove that the elements of a corepresentable copresheaf have an initial vertex, given by the
-identity, and that the elements of a terminal copresheaf embed into the simplicial nerve of `C`.
+and prove that the elements of a corepresentable copresheaf have an initial vertex, given by the
+identity.
 
 ## Main definitions
 
@@ -31,8 +31,11 @@ identity, and that the elements of a terminal copresheaf embed into the simplici
 
 ## Main results
 
-* `CategoryTheory.SimplicialCopresheaf.isInitialVertex_elementsVertex_corepresentable`.
-* `CategoryTheory.SimplicialCopresheaf.mono_elementsπ`.
+* `CategoryTheory.SimplicialCopresheaf.exists_edge_elementsVertex`: edges from triangles in the
+  simplicial nerve of the collage.
+* `CategoryTheory.SimplicialCopresheaf.rlp_toCoslice`: the elements of `Hom(X, -)` and the coslice
+  of the simplicial nerve under `X`.
+* `CategoryTheory.SimplicialCopresheaf.isInitialVertex_elementsVertex_idHom`.
 
 ## References
 
