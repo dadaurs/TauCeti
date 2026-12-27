@@ -46,7 +46,7 @@ noncomputable def naturalitySquare (k : K _⦋1⦌) (α : ((ihom K).obj C) _⦋1
   (yonedaEquiv.symm k ⊗ₘ yonedaEquiv.symm α) ≫ (ihom.ev K).app C
 
 /-- The ends of an edge, as constant maps. -/
-private lemma const_comp_yonedaEquiv_symm {Y : SSet.{u}} (k : K _⦋1⦌) (a : Fin 2) :
+lemma const_comp_yonedaEquiv_symm {Y : SSet.{u}} (k : K _⦋1⦌) (a : Fin 2) :
     const (stdSimplex.const 1 a (op ⦋0⦌)) ≫ yonedaEquiv.symm k = const (X := Y) (K.δ a.rev k) := by
   rw [const_comp]
   refine congrArg const ?_
