@@ -170,4 +170,29 @@ theorem exists_isEquivalence_compactObjectsFunctor {A D : QCat.{max w u}}
     (Edge.isEquivalence_ofEq_iff _ _).2 (CatInftyΔ.isEquivalence_edgeEquiv_symm _ _
       hD.isRexObject_compactPart hA he (hW _ he) hW)⟩
 
+/-- **Gabriel–Ulmer duality, reduced to the existence of presheaves.** Suppose that every object `A`
+of `RexCardinal κ` has a fully faithful functor to a locally small quasicategory with small colimits,
+whose values are `κ`-compact and generate under small colimits, such as the Yoneda embedding. Then
+`C ↦ C^κ` is a categorical equivalence from `PrLCardinal κ` to `RexCardinal κ`. -/
+theorem isCategoricalEquivalence_compactObjectsFunctor_of_exists (hκ : κ.IsRegular)
+    (h : ∀ A : QCat.{max w u}, IsRexObject κ A → ∃ (C : QCat.{max w u}) (_ : IsLocallySmall.{w} C.obj)
+      (_ : HasColimitsOfSize.{w, u} C.obj) (j : A ⟶ C),
+      (∀ a b, IsWeakHomotopyEquivalence (rightMappingSpace.map a b j.hom)) ∧
+      (∀ a, IsCardinalCompact (j.hom.app _ a) κ) ∧
+      ∀ x : C.obj _⦋0⦌, ∃ K : SSet.{max w u}, Small.{w} (Σ n : ℕ, K _⦋n⦌) ∧
+        ∃ p : K ⟶ C.obj, (∀ k : K _⦋0⦌, ∃ a, j.hom.app _ a = p.app _ k) ∧
+          ∃ c, coslice.IsColimit p c ∧ Nonempty (mk x ≅ mk ((coslice.π p).app _ c))) :
+    IsCategoricalEquivalence (X := ⟨PrLCardinal.{w, u} κ, inferInstance⟩)
+      (Y := ⟨RexCardinal.{w, max w u} κ, inferInstance⟩)
+      (ObjectProperty.homMk (compactObjectsFunctor.{w, u} κ)) := by
+  refine (isCategoricalEquivalence_iff _).2
+    ⟨isWeakHomotopyEquivalence_rightMappingSpace_map_compactObjectsFunctor κ, fun y ↦ ?_⟩
+  obtain ⟨A, hA, rfl⟩ : ∃ (A : QCat.{max w u}) (hA : IsRexObject.{w} κ A),
+      CatInftyΔ.vertex _ _ A hA = y := by
+    let E := CatInftyΔ.objEquiv (IsRexObject.{w, max w u} κ) (preservesCardinalSmallColimits.{w} κ)
+    exact ⟨(E y).val, (E y).property, E.injective (CatInftyΔ.objEquiv_vertex _ _ _ _)⟩
+  obtain ⟨C, _, _, j, hj, hc, hgen⟩ := h A hA
+  obtain ⟨D, hD, f, hf⟩ := exists_isCategoricalEquivalence_compactPart hκ hA j hj hc hgen
+  exact exists_isEquivalence_compactObjectsFunctor hA hD f hf
+
 end SSet

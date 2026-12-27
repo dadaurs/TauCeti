@@ -158,4 +158,17 @@ theorem isFullyFaithful_compactObjectsFunctor : IsFullyFaithful (compactObjectsF
     have := hD.2
     exact rlp_restrictToCompact
 
+/-- **Gabriel–Ulmer duality on mapping spaces.** The functor `C ↦ C^κ` induces weak homotopy
+equivalences `Hom(C, D) ⟶ Hom(C^κ, D^κ)` of mapping spaces. -/
+theorem isWeakHomotopyEquivalence_rightMappingSpace_map_compactObjectsFunctor
+    (x y : PrLCardinal.{w, u} κ _⦋0⦌) : IsWeakHomotopyEquivalence
+      (rightMappingSpace.map x y (compactObjectsFunctor.{w, u} κ)) :=
+  CatInftyΔ.isWeakHomotopyEquivalence_rightMappingSpace_map_simplicialNerveMap_ofMono _ _ _ _ _
+    (fun C D hC hD ↦ by
+      have := hC.1
+      have := hC.2
+      have := hD.1
+      have := hD.2
+      exact rlp_restrictToCompact) x y
+
 end SSet

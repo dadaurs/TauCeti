@@ -197,6 +197,15 @@ theorem isFullyFaithful_simplicialNerveMap_ofMono (h : ∀ (X Y : QCat.{u}) (hX 
     IsFullyFaithful (simplicialNerveMap (ofMono Φ hΦ i r hr)) :=
   isFullyFaithful_simplicialNerveMap _ (rlp_ofMono_map Φ hΦ i r hr h)
 
+/-- If the functors between functor quasicategories are trivial fibrations, then the induced functor
+between subcategories of `Cat∞` induces weak homotopy equivalences of mapping spaces. -/
+theorem isWeakHomotopyEquivalence_rightMappingSpace_map_simplicialNerveMap_ofMono
+    (h : ∀ (X Y : QCat.{u}) (hX : P X) (hY : P Y), (monomorphisms SSet).rlp (r X Y hX hY))
+    (x y : nerve P W _⦋0⦌) : IsWeakHomotopyEquivalence
+      (rightMappingSpace.map x y (simplicialNerveMap (ofMono Φ hΦ i r hr))) :=
+  isWeakHomotopyEquivalence_rightMappingSpace_map_simplicialNerveMap _
+    (rlp_ofMono_map Φ hΦ i r hr h) x y
+
 end OfMono
 
 end CatInftyΔ

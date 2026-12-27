@@ -42,6 +42,39 @@ open CategoryTheory EnrichedCategory MonoidalCategory Opposite Simplicial SSet
 universe v u
 
 /-- A map of quasicategories with the right lifting property against the inclusions
+`∂Δ[n + 1] ⟶ Δ[n + 1]` is the composite of a trivial fibration and the inclusion of a full
+subcategory. So it induces weak homotopy equivalences of mapping spaces. -/
+theorem SSet.isWeakHomotopyEquivalence_rightMappingSpace_map_of_forall_boundary_succ
+    {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] (ρ : A ⟶ B)
+    (hρ : ∀ (n : ℕ) (t : (∂Δ[n + 1] : SSet.{u}) ⟶ A) (b : Δ[n + 1] ⟶ B),
+      t ≫ ρ = ∂Δ[n + 1].ι ≫ b → ∃ l : Δ[n + 1] ⟶ A, ∂Δ[n + 1].ι ≫ l = t ∧ l ≫ ρ = b)
+    (x y : A _⦋0⦌) : IsWeakHomotopyEquivalence (rightMappingSpace.map x y ρ) := by
+  let S := B.fullEnhancedSubcategory fun z ↦ ∃ a, ρ.app _ a = z
+  let ρ' : A ⟶ (S : SSet) := Subcomplex.lift ρ
+    ((range_le_fullEnhancedSubcategory_iff _ _).2 fun a ↦ ⟨a, rfl⟩)
+  have hρ' : ρ' ≫ S.ι = ρ := Subcomplex.lift_ι _ _
+  have h : (MorphismProperty.monomorphisms SSet).rlp ρ' := by
+    refine fun Y Z i hi ↦ ⟨fun {t b} sq ↦ ?_⟩
+    have : Mono i := hi
+    obtain ⟨l, h₁, h₂, -⟩ := exists_lift_of_forall_boundary_succ ρ (fun _ ↦ True)
+      (fun n t b w _ ↦ hρ n t b w) i t (b ≫ S.ι) (by rw [← hρ', ← Category.assoc, sq.w,
+        Category.assoc]) (fun _ ↦ trivial) fun z ↦ by
+          obtain ⟨a, ha⟩ := (mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 (b.app _ z).property
+          exact ⟨a, trivial, ha⟩
+    exact ⟨⟨⟨l, h₁, by rw [← cancel_mono S.ι, Category.assoc, hρ', h₂]⟩⟩⟩
+  have h₁ : IsWeakHomotopyEquivalence (rightMappingSpace.map x y ρ') :=
+    (QCat.IsCategoricalEquivalence.of_rlp_monomorphisms (X := ⟨A, ‹_›⟩) (Y := ⟨S, inferInstance⟩)
+      (p := ObjectProperty.homMk ρ') h).isWeakHomotopyEquivalence_rightMappingSpace_map x y
+  have := rightMappingSpace.isIso_map_fullEnhancedSubcategory_ι (fun z ↦ ∃ a, ρ.app _ a = z)
+    (ρ'.app _ x) (ρ'.app _ y)
+  have h₂ : IsWeakHomotopyEquivalence
+      (rightMappingSpace.map (ρ'.app _ x) (ρ'.app _ y) S.ι) := inferInstance
+  have h₃ : IsWeakHomotopyEquivalence (rightMappingSpace.map x y (ρ' ≫ S.ι)) := by
+    rw [rightMappingSpace.map_comp]
+    infer_instance
+  rwa [hρ'] at h₃
+
+/-- A map of quasicategories with the right lifting property against the inclusions
 `∂Δ[n + 1] ⟶ Δ[n + 1]` is fully faithful: it is the composite of a trivial fibration and the
 inclusion of a full subcategory. -/
 theorem SSet.IsFullyFaithful.of_forall_boundary_succ {A B : SSet.{u}} [A.Quasicategory]
@@ -189,5 +222,15 @@ fully faithful. -/
 theorem isFullyFaithful_simplicialNerveMap [∀ a b : C, SSet.KanComplex (a ⟶[SSet] b)]
     [∀ a b : D, SSet.KanComplex (a ⟶[SSet] b)] : IsFullyFaithful (simplicialNerveMap F) :=
   .of_forall_boundary_succ _ fun _ _ _ w ↦ exists_lift_boundary F hF w
+
+/-- If the maps of mapping simplicial sets of a simplicial functor `F` between locally Kan
+simplicial categories are trivial fibrations, then the functor of quasicategories induced by `F`
+induces weak homotopy equivalences of mapping spaces. -/
+theorem isWeakHomotopyEquivalence_rightMappingSpace_map_simplicialNerveMap
+    [∀ a b : C, SSet.KanComplex (a ⟶[SSet] b)] [∀ a b : D, SSet.KanComplex (a ⟶[SSet] b)]
+    (x y : (SimplicialNerve C) _⦋0⦌) :
+    IsWeakHomotopyEquivalence (rightMappingSpace.map x y (simplicialNerveMap F)) :=
+  isWeakHomotopyEquivalence_rightMappingSpace_map_of_forall_boundary_succ _
+    (fun _ _ _ w ↦ exists_lift_boundary F hF w) x y
 
 end CategoryTheory.SimplicialNerve
