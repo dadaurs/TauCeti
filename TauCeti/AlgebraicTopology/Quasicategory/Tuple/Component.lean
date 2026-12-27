@@ -60,7 +60,7 @@ namespace tuple
 
 open finPointedOp
 
-variable {C : SSet.{u}}
+variable {C K : SSet.{u}}
 
 /-- The value of a simplex of tuples on the compatible family of elements determined by an element
 `a` over the last vertex. -/
@@ -109,7 +109,8 @@ lemma component_edgeAct_id {x y : (tuple C) _⦋0⦌} (f : (tuple C).Edge x y) (
     rw [Edge.id_edge, ← NatTrans.naturality_apply, SimplicialObject.σ]
     conv_lhs => rw [← f.tgt_eq]
     rw [SimplicialObject.δ, ← Functor.map_comp_apply, ← op_comp]
-    refine congrArg _ <| ConcreteCategory.congr_hom (congrArg (fun θ ↦ (tuple C).map (Quiver.Hom.op θ)) ?_) _
+    refine congrArg _ <| ConcreteCategory.congr_hom
+      (congrArg (fun θ ↦ (tuple C).map (Quiver.Hom.op θ)) ?_) _
     ext i
     fin_cases i <;> rfl
   refine value_congr rfl ?_ h
@@ -137,6 +138,34 @@ lemma exists_component_δ (t : (tuple C) _⦋2⦌) (a : ℕ)
       exact descend_map ((proj C).app _ t) (SimplexCategory.δ 2) a) H h₂
   · exact value_map t (SimplexCategory.δ 0) (by rw [NatTrans.naturality_apply]; rfl) H h₀
   · exact value_map t (SimplexCategory.δ 1) (by rw [NatTrans.naturality_apply]; rfl) H h
+
+/-- An element of the pointed set at a vertex. -/
+abbrev IsValid (k : finPointedOp.{u} _⦋0⦌) (a : ℕ) : Prop := edgeAct (finPointedOp.σ 0 k) a = a
+
+lemma isValid_edgeAct (e : finPointedOp.{u} _⦋1⦌) (a : ℕ) :
+    IsValid (finPointedOp.δ 1 e) (edgeAct e a) := by
+  have := edgeAct_id_edgeAct (Edge.mk' e) a
+  rwa [Edge.id_edge, Edge.mk'_edge] at this
+
+/-- The value of the map from the elements of a family is the value of the corresponding simplex of
+tuples at the last element. -/
+lemma evalOver_app_eq_value {b : K ⟶ finPointedOp.{u}} (g : K ⟶ tuple C) (h : g ≫ proj C = b)
+    {n : ℕ} (s : (elements b) _⦋n⦌)
+    (hs : descend ((proj C).app _ (g.app _ s.val.fst)) (s.val.snd (Fin.last n)) 0 ≠ 0) :
+    (evalOver g h).app _ s = value (g.app _ s.val.fst) (s.val.snd (Fin.last n)) hs := by
+  subst h
+  have H : IsSection ((proj C).app _ (g.app _ s.val.fst)) s.val.snd := s.property
+  refine (evalOver_app g rfl s H).trans ?_
+  unfold value
+  congr 1
+  exact (IsSection.descend_last _ H).symm
+
+lemma evalOver_app_edge {b : K ⟶ finPointedOp.{u}} (g : K ⟶ tuple C) (h : g ≫ proj C = b)
+    (e : (elements b) _⦋1⦌) {k : (tuple C) _⦋1⦌} {a : ℕ} (hk : g.app _ e.val.fst = k)
+    (ha : elements.num ((elements b).δ 0 e) = a) (hs : edgeAct ((proj C).app _ k) a ≠ 0) :
+    (evalOver g h).app _ e = component k a hs := by
+  subst hk ha
+  exact evalOver_app_eq_value g h e hs
 
 /-- A composition of maps of tuples gives compositions of their components. -/
 lemma exists_component_of_compStruct {x y z : (tuple C) _⦋0⦌} {f : (tuple C).Edge x y}
