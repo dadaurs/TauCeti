@@ -100,32 +100,6 @@ namespace CategoryTheory.Bicategory.Adjunction
 
 variable {A B : QCat.{u}} {F : A ⟶ B} {G : B ⟶ A}
 
-open Bicategory in
-/-- Construct an adjunction from homotopies satisfying both triangles on edge classes. -/
-noncomputable def ofHomotopies
-    (H : Homotopy (𝟙 A.obj) (F.hom ≫ G.hom)) (J : Homotopy (G.hom ≫ F.hom) (𝟙 B.obj))
-    (hl : homotopyClass₂ (f := F) (g := F ≫ G ≫ F) (H.postcomp F.hom) ≫
-      homotopyClass₂ (f := F ≫ G ≫ F) (g := F) (J.precomp F.hom) = 𝟙 F)
-    (hr : homotopyClass₂ (f := G) (g := G ≫ F ≫ G) (H.precomp G.hom) ≫
-      homotopyClass₂ (f := G ≫ F ≫ G) (g := G) (J.postcomp G.hom) = 𝟙 G) :
-    Bicategory.Adjunction F G where
-  unit := homotopyClass₂ H
-  counit := homotopyClass₂ J
-  left_triangle := by
-    have h₁ := homotopyClass₂_postcomp (f := 𝟙 A) (g := F ≫ G) H F
-    have h₂ := homotopyClass₂_precomp (f := G ≫ F) (g := 𝟙 B) J F
-    erw [leftZigzag_eq, associator_hom_eq_id, ← h₁, ← h₂,
-      Strict.leftUnitor_eqToIso, Strict.rightUnitor_eqToIso, eqToIso.hom, eqToIso.inv,
-      eqToHom_trans]
-    exact (congrArg (_ ≫ ·) (Category.id_comp _)).trans hl
-  right_triangle := by
-    have h₁ := homotopyClass₂_precomp (f := 𝟙 A) (g := F ≫ G) H G
-    have h₂ := homotopyClass₂_postcomp (f := G ≫ F) (g := 𝟙 B) J G
-    erw [rightZigzag_eq, associator_inv_eq_id, ← h₁, ← h₂,
-      Strict.rightUnitor_eqToIso, Strict.leftUnitor_eqToIso, eqToIso.hom, eqToIso.inv,
-      eqToHom_trans]
-    exact (congrArg (_ ≫ ·) (Category.id_comp _)).trans hr
-
 /-- Postcomposition by the left and right adjoints again forms an adjunction,
 for diagrams of any simplicial shape. -/
 noncomputable def postcompose (adj : Bicategory.Adjunction F G) (K : SSet.{u}) :
