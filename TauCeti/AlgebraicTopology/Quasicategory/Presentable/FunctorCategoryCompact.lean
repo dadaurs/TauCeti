@@ -79,7 +79,8 @@ theorem yonedaEmbedding.isCardinalCompact_evalAt {κ : Cardinal.{w}} (hκ : κ.I
     have : Mono j := ⟨fun f g _ ↦ stdSimplex.isTerminalObj₀.hom_ext f g⟩
     exact (MorphismProperty.monomorphisms SSet).of_isPullback
       (smallSpaces.isPullback_totalMap j (homFunctor A) hj).flip ‹Mono j›
-  exact hasCardinalLT_N_of_mono (smallSpaces.totalMap j (homFunctor A) hj ≫ (homFunctorIso A).inv) hT
+  exact hasCardinalLT_N_of_mono
+    (smallSpaces.totalMap j (homFunctor A) hj ≫ (homFunctorIso A).inv) hT
 
 /-- An edge of the quasicategory of presheaves is an equivalence if it is one as seen from all
 representable presheaves. -/

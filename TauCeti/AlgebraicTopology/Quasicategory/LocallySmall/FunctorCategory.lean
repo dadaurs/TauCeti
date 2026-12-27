@@ -88,7 +88,8 @@ theorem isLocallySmall_ihom (A D : SSet.{max w u}) [Quasicategory A] [Quasicateg
     have := isIso_rightMappingSpace_map_ihom_map_ι A (· ∈ S) x' y'
     rw [← hx, ← hy]
     exact (TauCeti.hasSmallSpaceModel_iff_of_isWeakHomotopyEquivalence (rightMappingSpace.map x' y'
-      ((ihom A).map (D.fullEnhancedSubcategory (· ∈ S)).ι))).1 (IsLocallySmall.hasSmallSpaceModel _ _)
+      ((ihom A).map (D.fullEnhancedSubcategory (· ∈ S)).ι))).1
+        (IsLocallySmall.hasSmallSpaceModel _ _)
 
 end SSet
 

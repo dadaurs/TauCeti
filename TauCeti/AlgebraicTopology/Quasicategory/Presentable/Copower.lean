@@ -94,7 +94,8 @@ theorem exists_copower (D : QCat.{w + 1}) [IsLocallySmall.{w} D.obj]
       simp [SSet.const]
     have h₂ : (const b : piObj C ⟶ D.obj).app _ v = b := by
       simp [SSet.const]
-    exact (congrArg₂ (fun p q ↦ Nonempty (HomotopyCategory.mk p ≅ HomotopyCategory.mk q)) h₁ h₂).mp h
+    exact (congrArg₂ (fun p q ↦ Nonempty (HomotopyCategory.mk p ≅ HomotopyCategory.mk q))
+      h₁ h₂).mp h
   have := (smallSpaces.cardinalPresentableObjects.{w} Cardinal.isRegular_aleph0).1
   have : IsPresentable.{w, w + 1} smallSpaces.{w} :=
     { (inferInstance : HasColimitsOfSize.{w, w + 1} smallSpaces.{w}) with
