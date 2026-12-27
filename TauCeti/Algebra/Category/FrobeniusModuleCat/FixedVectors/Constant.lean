@@ -87,7 +87,7 @@ def constantUnit : 𝟭 (ModuleCat.{u} A) ⟶ constant c hc ⋙ fixedVectors c h
     exact congrArg ((ModuleCat.extendScalars c).map f).hom
       (fixedVectorsι_fixedVectorsLift hc _ (constant_frobenius_oneTmul c hc M) m).symm
 
-@[simp]
+/-- The unit sends a coefficient vector to its pure tensor with one. -/
 theorem fixedVectorsι_constantUnit (M : ModuleCat.{u} A) (m : M) :
     ((constant c hc).obj M).fixedVectorsι c hc ((constantUnit c hc).app M m) =
       ExtendScalars.oneTmul c M m :=
@@ -103,5 +103,46 @@ theorem map_constantUnit_comp_fixedVectorsComparison (M : ModuleCat.{u} A) :
     (ExtendScalars.map_oneTmul c ((constantUnit c hc).app M) m)).trans
       ((((constant c hc).obj M).fixedVectorsComparison_oneTmul c hc _).trans
         (fixedVectorsι_constantUnit c hc M m))
+
+/-- Evaluation of fixed vectors is Frobenius-equivariant. -/
+def constantCounit : fixedVectors c hc ⋙ constant c hc ⟶ 𝟭 (FrobeniusModuleCat σ) where
+  app M := homMkOfFrobenius (M.fixedVectorsComparison c hc) (by
+    let l := (M.fixedVectorsComparison c hc).hom
+    let X := (constant c hc).obj ((fixedVectors c hc).obj M)
+    have he : l ∘ₛₗ X.frobenius = M.frobenius ∘ₛₗ l := by
+      refine LinearMap.ext_on_range (ExtendScalars.span_range_oneTmul c _) fun x ↦ ?_
+      refine (congrArg l (constant_frobenius_oneTmul c hc _ x)).trans ?_
+      have h := M.fixedVectorsComparison_oneTmul c hc x
+      exact h.trans ((M.frobenius_fixedVectorsι c hc x).symm.trans
+        (congrArg M.frobenius h.symm))
+    exact LinearMap.congr_fun he)
+  naturality M N g := by
+    apply hom_ext
+    simp only [Functor.comp_map, constant, comp_hom_f, homMk_hom_f,
+      Functor.id_map]
+    erw [homMkOfFrobenius_hom_f, homMkOfFrobenius_hom_f]
+    exact fixedVectorsComparison_naturality c hc g
+
+@[simp]
+theorem constantCounit_app_hom_f (M : FrobeniusModuleCat σ) :
+    ((constantCounit c hc).app M).hom.f = M.fixedVectorsComparison c hc :=
+  homMkOfFrobenius_hom_f _ _
+
+/-- Scalar extension from the constants is left adjoint to taking fixed vectors. -/
+def constantAdjunction : constant c hc ⊣ fixedVectors c hc where
+  unit := constantUnit c hc
+  counit := constantCounit c hc
+  left_triangle_components M := by
+    apply hom_ext
+    rw [comp_hom_f, constantCounit_app_hom_f, id_hom_f]
+    exact (congrArg (· ≫ _) (homMk_hom_f _ _)).trans
+      (map_constantUnit_comp_fixedVectorsComparison c hc M)
+  right_triangle_components M := by
+    ext x
+    apply M.fixedVectorsι_injective c hc
+    refine (fixedVectorsι_map c hc ((constantCounit c hc).app M) _).trans ?_
+    rw [constantCounit_app_hom_f]
+    exact (congrArg (M.fixedVectorsComparison c hc).hom
+      (fixedVectorsι_constantUnit c hc _ x)).trans (M.fixedVectorsComparison_oneTmul c hc x)
 
 end TauCeti.FrobeniusModuleCat
