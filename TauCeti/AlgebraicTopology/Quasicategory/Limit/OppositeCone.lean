@@ -118,8 +118,8 @@ private lemma join_op_op (K : SSet.{u}) :
       (toOpOp K) ≫ (join.opIso K.op Δ[0]).inv ≫
         opFunctor.map (join.map (𝟙 _) (stdSimplex.opIso ⦋0⦌).inv ≫ (join.opIso Δ[0] K).inv) ≫
           ofOpOp (join Δ[0] K) = join.inl Δ[0] K := by
-    rw [join.inl_map_assoc, reassoc_of% h₃, ← Functor.map_comp_assoc, inr_map_opIso, Functor.map_comp,
-      Category.assoc, map_ofOpOp]
+    rw [join.inl_map_assoc, reassoc_of% h₃, ← Functor.map_comp_assoc, inr_map_opIso,
+      Functor.map_comp, Category.assoc, map_ofOpOp]
     simp only [← Category.assoc]
     exact (congrArg (· ≫ _) (stdSimplex.isTerminalObj₀.hom_ext _ (𝟙 _))).trans (Category.id_comp _)
   have hr : join.inr Δ[0] K ≫ join.map (stdSimplex.opIso ⦋0⦌).inv
@@ -205,7 +205,8 @@ theorem isLimit_map_of_forall_isLimit [D.Quasicategory]
     refine (coslice.isColimit_iff_of_val_eq ?_).1
       ((isLimit_map_iff_isColimit_opCocone _ _ (by simp) e).1 (hp k))
     rw [coslice.objEquiv_map_app_coe, coslice.objEquiv_map_app_coe]
-    exact congrArg (fun f ↦ join.map _ _ ≫ _ ≫ f) (hop _).symm) (r := opFunctor.map r) (by rw [hπ, ← h]; simp)
+    exact congrArg (fun f ↦ join.map _ _ ≫ _ ≫ f) (hop _).symm)
+      (r := opFunctor.map r) (by rw [hπ, ← h]; simp)
   refine (coslice.isColimit_iff_of_val_eq ?_).1 this
   rw [coslice.objEquiv_map_app_coe, coslice.objEquiv_map_app_coe, hπ]
 

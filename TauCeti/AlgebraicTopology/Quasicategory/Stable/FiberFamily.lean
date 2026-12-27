@@ -171,7 +171,7 @@ noncomputable abbrev pt (a b : Fin 2) : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌ :=
 
 /-- Every vertex of the square is one of the four vertices `(a, b)`. -/
 lemma exists_eq_pt (x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) : ∃ a b, x = pt a b := by
-  refine ⟨x.1 0, x.2 0, Prod.ext (stdSimplex.ext _ _ fun t ↦ ?_) (stdSimplex.ext _ _ fun t ↦ ?_)⟩ <;>
+  refine ⟨x.1 0, x.2 0, Prod.ext ?_ ?_⟩ <;> refine stdSimplex.ext _ _ fun t ↦ ?_ <;>
     fin_cases t <;> rfl
 
 /-- The vertex `(a, b)` of the square, as a pair of face maps. -/

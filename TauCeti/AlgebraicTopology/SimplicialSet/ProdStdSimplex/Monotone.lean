@@ -54,7 +54,6 @@ on vertices. -/
       fun _ _ h ↦ f.monotone h) ≫ (stdSimplex.isoNerve k).inv
 
 /-- `SSet.prodStdSimplex.ofMonotone f` is given by `f` on the vertices of a simplex. -/
-@[simp]
 lemma ofMonotone_app_apply {n m k l : ℕ} (f : Fin (n + 1) × Fin (m + 1) →o Fin (k + 1))
     (x : (Δ[n] ⊗ Δ[m] : SSet.{u}) _⦋l⦌) (i : Fin (l + 1)) :
     (ofMonotone f).app _ x i = f (x.1 i, x.2 i) :=

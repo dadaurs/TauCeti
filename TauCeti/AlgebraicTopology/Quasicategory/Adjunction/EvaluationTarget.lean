@@ -18,7 +18,8 @@ that exist in `Fun(Δ[1], C)`, without any assumption on the colimits of `C`.
 
 ## Main results
 
-* `SSet.coslice.isColimit_evalAt_last`: evaluation at the last vertex of `Δ[n]` preserves colimit cocones.
+* `SSet.coslice.isColimit_evalAt_last`: evaluation at the last vertex of `Δ[n]` preserves
+  colimit cocones.
 * `SSet.IsPushoutSquare.comp_evalAt_one`: the target functor preserves pushout squares.
 -/
 

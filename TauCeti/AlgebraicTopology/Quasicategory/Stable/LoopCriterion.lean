@@ -62,7 +62,8 @@ private noncomputable def stair : (Δ[1] ⊗ (Δ[1] ⊗ Δ[1]) : SSet.{u}) ⟶ �
     (snd _ _ ≫ snd _ _) ≫ ofMonotone ⟨fun x ↦ x.1 ⊔ x.2.castLE (by decide), by decide⟩
 
 private lemma stair_app {l : ℕ} (x : (Δ[1] ⊗ (Δ[1] ⊗ Δ[1]) : SSet.{u}) _⦋l⦌) (i : Fin (l + 1)) :
-    stair.app _ x i = (if x.1 i = 0 then 0 else (x.2.1 i).natAdd 2) ⊔ (x.2.2 i).castLE (by decide) :=
+    stair.app _ x i =
+      (if x.1 i = 0 then 0 else (x.2.1 i).natAdd 2) ⊔ (x.2.2 i).castLE (by decide) :=
   (rfl)
 
 private lemma exists_eq_const (k : (Δ[1] : SSet.{u}) _⦋0⦌) : ∃ a, k = stdSimplex.const 1 a _ := by
@@ -161,7 +162,8 @@ private lemma isEqv_of_isFiberSq (hf : (monomorphisms SSet.{u}).rlp (fiberSquare
 omit [Quasicategory C] in
 /-- A simplex extends to a cone on it whose cone point is a zero vertex. -/
 private lemma exists_cone (h₀ : C.HasZeroVertex) {n : ℕ} (s : Δ[n] ⟶ C) :
-    ∃ T : Δ[n + 1] ⟶ C, stdSimplex.δ 0 ≫ T = s ∧ C.IsZeroVertex (T.app _ (stdSimplex.const _ 0 _)) := by
+    ∃ T : Δ[n + 1] ⟶ C, stdSimplex.δ 0 ≫ T = s ∧
+      C.IsZeroVertex (T.app _ (stdSimplex.const _ 0 _)) := by
   obtain ⟨o, ho⟩ := hasZeroVertex_iff.1 h₀
   obtain ⟨r, hr⟩ := exists_section_of_rlp ((isInitialVertex_iff_rlp_monomorphisms_π o).1
     ho.isInitialVertex)
@@ -355,7 +357,8 @@ private lemma isPushoutSquare_mixed (hT₀ : C.IsZeroVertex (T.app _ (stdSimplex
         decide
       · rfl
       · rfl
-    · have : lift (const (square.pt a 1)) (𝟙 _) ≫ homotopyTarget U = const (U.app _ (square.pt 1 1, square.pt a 1)) := by
+    · have : lift (const (square.pt a 1)) (𝟙 _) ≫ homotopyTarget U =
+          const (U.app _ (square.pt 1 1, square.pt a 1)) := by
         refine Eq.trans ?_ (const_comp _ U)
         rw [homotopyTarget]
         simp only [← Category.assoc]
@@ -481,7 +484,8 @@ private lemma isPushoutSquare_corner
       · rfl
       · rfl
       · rfl
-    · have : lift (const (square.pt 1 b)) (𝟙 _) ≫ homotopySource U = const (U.app _ (square.pt 1 b, square.pt 1 1)) := by
+    · have : lift (const (square.pt 1 b)) (𝟙 _) ≫ homotopySource U =
+          const (U.app _ (square.pt 1 b, square.pt 1 1)) := by
         refine Eq.trans ?_ (const_comp _ U)
         rw [homotopySource]
         simp only [← Category.assoc]
@@ -534,7 +538,8 @@ private lemma isPushoutSquare_corner
         · rfl
       rw [h]
       rfl
-    · have : lift (const (square.pt 1 b)) (𝟙 _) ≫ homotopyCorner U = const (U.app _ (square.pt 1 b, square.pt 1 1)) := by
+    · have : lift (const (square.pt 1 b)) (𝟙 _) ≫ homotopyCorner U =
+          const (U.app _ (square.pt 1 b, square.pt 1 1)) := by
         refine Eq.trans ?_ (const_comp _ U)
         rw [homotopyCorner]
         simp only [← Category.assoc]
@@ -728,7 +733,8 @@ private lemma isFiberSq_opSq {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsPushoutSquare
     have h : (opSq σ).app _ (square.pt 0 1) = C.opObjEquiv.symm (σ.app _ (square.pt 0 1)) := by
       have h' : (prodStdSimplex.opIso 1 1).inv.app (op ⦋0⦌) (square.pt 1 0) =
           opObjEquiv.symm (square.pt.{u} 0 1) := by
-        have h'' : (prodStdSimplex.opIso 1 1).hom.app (op ⦋0⦌) (opObjEquiv.symm (square.pt.{u} 0 1)) =
+        have h'' : (prodStdSimplex.opIso 1 1).hom.app (op ⦋0⦌)
+            (opObjEquiv.symm (square.pt.{u} 0 1)) =
             square.pt 1 0 := by
           rw [prodStdSimplex.opIso_hom_app_apply]
           refine Prod.ext ?_ ?_ <;> refine stdSimplex.ext _ _ fun t ↦ ?_ <;> fin_cases t <;> rfl

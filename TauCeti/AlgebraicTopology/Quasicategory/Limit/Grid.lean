@@ -80,12 +80,14 @@ theorem exists_grid {σ τ : Δ[1] ⊗ Δ[1] ⟶ C}
     rw [← stdSimplex.const_const_eq_δ_rev, const_comp]
   have hv (ρ : Δ[1] ⊗ Δ[1] ⟶ C) (a b : Fin 2) :
       (lift (const (stdSimplex.const 1 a _)) (𝟙 _) ≫ ρ).app (op ⦋0⦌) (stdSimplex.const 1 b _) =
-        (lift (𝟙 _) (const (stdSimplex.const 1 b _)) ≫ ρ).app (op ⦋0⦌) (stdSimplex.const 1 a _) := by
+        (lift (𝟙 _) (const (stdSimplex.const 1 b _)) ≫ ρ).app (op ⦋0⦌)
+          (stdSimplex.const 1 a _) := by
     change ρ.app _ _ = ρ.app _ _
     congr 1
   have h' : (lift (const (stdSimplex.const 1 1 _)) (𝟙 _) ≫ σ).app (op ⦋0⦌)
       (stdSimplex.const 1 1 _) =
-        (lift (𝟙 _) (const (stdSimplex.const 1 0 _)) ≫ τ).app (op ⦋0⦌) (stdSimplex.const 1 0 _) := by
+        (lift (𝟙 _) (const (stdSimplex.const 1 0 _)) ≫ τ).app (op ⦋0⦌)
+          (stdSimplex.const 1 0 _) := by
     refine Eq.trans ?_ (h.trans ?_)
     · change σ.app _ _ = σ.app _ _
       congr 1

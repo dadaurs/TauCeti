@@ -78,8 +78,9 @@ theorem rlp_omegaInfinity : (monomorphisms SSet.{u}).rlp (omegaInfinity C) := by
     exact ⟨⟨l, h₁, h₃⟩, h₂⟩
   obtain ⟨l₀, hl₀⟩ := step 0 y (by
     rw [← sq.w, omegaInfinity_def, Category.assoc, pre_app_comp_evalAt])
-  choose next hnext using fun (n : ℕ) (l : P n) ↦ step (n + 1) (l.val ≫ evalAt (square.pt 1 1) C) (by
-    rw [← huv, reassoc_of% l.property.1])
+  choose next hnext using fun (n : ℕ) (l : P n) ↦ step (n + 1)
+    (l.val ≫ evalAt (square.pt 1 1) C) (by
+      rw [← huv, reassoc_of% l.property.1])
   let v (n : ℕ) : P n := n.rec l₀ next
   let L : Z ⟶ (ihom staircase.{u}).obj C := staircase.lift (fun n ↦ (v n).val) fun n ↦
     (hnext n (v n)).symm

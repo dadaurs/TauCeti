@@ -160,24 +160,28 @@ private lemma δ_one_comp_σ_one : stdSimplex.δ.{u} (1 : Fin 3) ≫ stdSimplex.
   refine stdSimplex.ext _ _ fun t ↦ ?_
   fin_cases t <;> rfl
 
-private lemma δ_one_comp_σ_zero : stdSimplex.δ.{u} (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ := by
+private lemma δ_one_comp_σ_zero : stdSimplex.δ.{u} (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
+    𝟙 _ := by
   apply yonedaEquiv.injective
   refine stdSimplex.ext _ _ fun t ↦ ?_
   fin_cases t <;> rfl
 
-private lemma δ_zero_comp_σ_zero : stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 _ := by
+private lemma δ_zero_comp_σ_zero : stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
+    𝟙 _ := by
   apply yonedaEquiv.injective
   refine stdSimplex.ext _ _ fun t ↦ ?_
   fin_cases t <;> rfl
 
 private lemma δ_two_comp_σ_zero : 
-    stdSimplex.δ.{u} (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) := by
+    stdSimplex.δ.{u} (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
+      stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (1 : Fin 2) := by
   apply yonedaEquiv.injective
   refine stdSimplex.ext _ _ fun t ↦ ?_
   fin_cases t <;> rfl
 
 private lemma δ_zero_comp_σ_one : 
-    stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) = stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (0 : Fin 2) := by
+    stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) =
+      stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (0 : Fin 2) := by
   apply yonedaEquiv.injective
   refine stdSimplex.ext _ _ fun t ↦ ?_
   fin_cases t <;> rfl
@@ -464,7 +468,8 @@ theorem fiberSquares.isCatEquiv_fiber (h₀ : C.HasZeroVertex)
   have hbX := loopSquares.rlp_base (hasZeroVertex_ihom h₀ Δ[1])
     fun q ↦ slice.exists_isLimit_of_forall_evalAt fun x ↦ hC _
   have hγ : IsCatEquiv γ := (IsCatEquiv.of_rlp hbX).of_comp_right (hγ₁ ▸ .id X)
-  have h₃ : IsCatEquiv ((ρ ≫ ρ) ≫ ρ) := hγ₀ ▸ hγ.comp (loopSquares.isCatEquiv_loop_ihom h₀ hC hbX hΩ)
+  have h₃ : IsCatEquiv ((ρ ≫ ρ) ≫ ρ) :=
+    hγ₀ ▸ hγ.comp (loopSquares.isCatEquiv_loop_ihom h₀ hC hbX hΩ)
   have hρ : IsCatEquiv ρ := IsCatEquiv.of_comp_of_comp (f := ρ ≫ ρ) (g := ρ) (h := ρ ≫ ρ) h₃
     (by rwa [← Category.assoc])
   exact ((IsCatEquiv.of_rlp (rlp_base h₀ hC)).of_comp_right (f := s) (hs ▸ .id X)).of_comp_left hρ

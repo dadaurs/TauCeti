@@ -77,7 +77,8 @@ lemma isPushoutSquare_comp_iff_of_rlp {C D : SSet.{u}} (τ : Δ[1] ⊗ Δ[1] ⟶
 /-- Pullback squares are preserved and reflected by trivial fibrations. -/
 lemma isPullbackSquare_comp_iff_of_rlp {C D : SSet.{u}} (τ : Δ[1] ⊗ Δ[1] ⟶ C) {f : C ⟶ D}
     (hf : (monomorphisms SSet.{u}).rlp f) : IsPullbackSquare (τ ≫ f) ↔ IsPullbackSquare τ := by
-  rw [square.isPullbackSquare_iff_isPushoutSquare_op, square.isPullbackSquare_iff_isPushoutSquare_op τ,
+  rw [square.isPullbackSquare_iff_isPushoutSquare_op,
+    square.isPullbackSquare_iff_isPushoutSquare_op τ,
     Functor.map_comp, ← Category.assoc,
     isPushoutSquare_comp_iff_of_rlp _ ((rlp_monomorphisms_opFunctor_map_iff f).2 hf)]
 
