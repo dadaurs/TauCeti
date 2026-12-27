@@ -68,4 +68,9 @@ theorem adicLmap_injective (f : ∀ j, M j →ₗ[R] N j) (hf : ∀ j, Function.
   refine adicCoord_ext I M fun j ↦ hf j ?_
   rw [← adicCoord_adicLmap, ← adicCoord_adicLmap, h]
 
+omit [∀ j, IsAdicComplete I (M j)] [∀ j, IsAdicComplete I (N j)] in
+/-- Evaluation as the completion of the ordinary direct sum map. -/
+theorem adicLmap_apply (f : ∀ j, M j →ₗ[R] N j) (x : AdicCompletion I (⨁ j, M j)) :
+    adicLmap I f x = AdicCompletion.map I (lmap f) x := (rfl)
+
 end DirectSum
