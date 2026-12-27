@@ -14,12 +14,13 @@ import Mathlib.Data.Set.Card
 /-!
 # Factoring a triangular grid
 
-Let `(C, E)` be a geometric setup on a quasicategory and let `E'` be a class of edges such that
-every edge of `C` is an edge of `E'` followed by an edge of `E`. Let `L` be a triangular grid,
-indexed by the pairs `i ≤ j` in `{0, …, n}`, whose maps in the first coordinate lie in `E`. Then
-`L` receives a map from a triangular grid with the same diagonal whose maps in the first
-coordinate lie in `E` and whose elementary maps in the second coordinate lie in `E'`, and this map
-is constant on the diagonal (`SSet.IsGeometricSetup.exists_factorization_triangle`).
+Let `(C, E₀)` and `(C, E)` be geometric setups on a quasicategory with `E ⊆ E₀`, and let `E'` be a
+class of edges such that every edge in `E₀` is an edge of `E'` followed by an edge of `E`. Let `L`
+be a triangular grid in `E₀`, indexed by the pairs `i ≤ j` in `{0, …, n}`, whose maps in the first
+coordinate lie in `E`. Then `L` receives a map from a triangular grid with the same diagonal whose
+maps in the first coordinate lie in `E` and whose elementary maps in the second coordinate lie in
+`E'`, and this map is constant on the diagonal
+(`SSet.IsGeometricSetup.exists_factorization_triangle`).
 
 The new grid is built by adding the pairs `(i, j)` in the order of the length `j - i`. Its value at
 `(i, j)` is obtained by factoring the map from the value at `(i, j - 1)` to the pullback of the
@@ -39,7 +40,7 @@ open CategoryTheory Simplicial Opposite CategoryTheory.nerve TauCeti TauCeti.Tri
 
 namespace SSet.IsGeometricSetup
 
-variable {C : SSet.{u}} {E E' : Set (C _⦋1⦌)} {n : ℕ}
+variable {C : SSet.{u}} {E₀ E E' : Set (C _⦋1⦌)} {n : ℕ}
 
 /-- The part of the prism on which the factorization is prescribed. -/
 private def base (n : ℕ) : Set (Prism.{u} n) := {z | z.level = 1 ∨ z.1.row = z.1.col}
@@ -75,13 +76,30 @@ private lemma Partial.app_leEdge {F₀ : nerve (Prism.{u} n) ⟶ C} {S : Set (Pr
   · exact congrArg _ (setMap_app_leEdge (x := ⟨x, hx'⟩) (y := ⟨y, hy'⟩) hS h).symm
   · exact congrArg (F₀.app _) (nerveMap_val_app_leEdge (x := ⟨x, hx'⟩) (y := ⟨y, hy'⟩) h)
 
+/-- A map from the lower to the upper level lies in `E₀` if the given diagram has maps in `E₀`. -/
+private lemma Partial.app_leEdge_mem {F₀ : nerve (Prism.{u} n) ⟶ C} {S : Set (Prism.{u} n)}
+    {F : nerve S ⟶ C} (hF : Partial E E' F₀ S F) (hE₀ : IsGeometricSetup C E₀) (hE₀' : E ⊆ E₀)
+    (hS : base n ⊆ S) (hF₀ : ∀ (x y : Prism.{u} n) (h : x ≤ y), F₀.app _ (leEdge h).edge ∈ E₀)
+    {x y : Prism.{u} n} (hx : x ∈ S) (hy : y ∈ S) (hx₀ : x.level = 0) (hy₁ : y.level = 1)
+    (h : x ≤ y) : F.app _ (leEdge (show (⟨x, hx⟩ : S) ≤ ⟨y, hy⟩ from h)).edge ∈ E₀ := by
+  have h₁ : Prism.top x.1 ≤ y := Prism.le_iff.2 (by
+    have := Prism.le_iff.1 h
+    simp only [Prism.top_fst, Prism.level_top]
+    lia)
+  have h₂ : x ≤ Prism.top x.1 := Prism.le_iff.2 (by simp [hx₀])
+  refine hE₀.app_leEdge_mem_of_le F (x := ⟨x, hx⟩) (y := ⟨Prism.top x.1, hS (.inl rfl)⟩)
+    (z := ⟨y, hy⟩) h₂ h₁ (hE₀' (hF.cross ⟨x, _⟩ ⟨_, _⟩ h₂ hx₀ rfl rfl rfl)) ?_
+  exact (hF.app_leEdge hS (hS (.inl rfl)) hy (.inl rfl) (.inl hy₁) h₁).symm ▸ hF₀ _ _ h₁
+
 variable [Quasicategory C] (hE : IsGeometricSetup C E)
 include hE
 
 private lemma exists_partial
-    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), ∃ (y : C _⦋0⦌) (q : C.Edge x y) (p : C.Edge y z),
-      Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
+    (hE₀ : IsGeometricSetup C E₀) (hE₀' : E ⊆ E₀)
+    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), m.edge ∈ E₀ → ∃ (y : C _⦋0⦌) (q : C.Edge x y)
+      (p : C.Edge y z), Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
     (F₀ : nerve (Prism.{u} n) ⟶ C)
+    (hF₀₀ : ∀ (x y : Prism.{u} n) (h : x ≤ y), F₀.app _ (leEdge h).edge ∈ E₀)
     (hF₀ : ∀ (x y : Prism.{u} n) (h : x ≤ y), x.level = 1 → y.level = 1 → x.1.col = y.1.col →
       F₀.app _ (leEdge h).edge ∈ E)
     (hF₀' : ∀ (x y : Prism.{u} n) (h : x ≤ y), x.level = 0 → y.level = 1 → x.1.row = x.1.col →
@@ -205,7 +223,7 @@ private lemma exists_partial
       · exact absurd h (by decide)
       · exact absurd h (by decide)
       · exact ⟨by lia, h₂⟩
-    obtain ⟨G, hG, hGu, hGa, hGb⟩ := hE.exists_extension_insert hfac hyT F hu
+    obtain ⟨G, hG, hGu, hGa, hGb⟩ := hE.exists_extension_insert hE₀ hE₀' hfac hyT F hu
       (a := a) (b := b) (c := c) hac hbc χ
       (by rw [hχ]; simp [a]) (by rw [hχ]; simp [b, b']) (by rw [hχ]; simp [c, c'])
       (fun w h ↦ Prism.le_iff.2 (by
@@ -231,6 +249,8 @@ private lemma exists_partial
       ((hF.app_leEdge hbT (hbT (.inl rfl)) (hbT (.inl rfl)) (.inl rfl) (.inl rfl) hac).symm ▸
         hF₀ _ _ hac rfl rfl rfl)
       (hF.cross ⟨b', _⟩ ⟨c', _⟩ hbc rfl rfl rfl rfl)
+      (hF.app_leEdge_mem hE₀ hE₀' hbT hF₀₀ hu.1.1 (hbT (.inl rfl)) rfl rfl
+        (hu.1.2.le.trans hya.le))
     have hold (x z : T) (h : x ≤ z) : G.app _ (leEdge (show Set.inclusion (Set.subset_insert y T) x
         ≤ Set.inclusion (Set.subset_insert y T) z from h)).edge = F.app _ (leEdge h).edge := by
       rw [← setMap_app_leEdge, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, hG]
@@ -274,15 +294,17 @@ private lemma exists_partial
         exact hGu
       · exact hold ⟨x, hx⟩ ⟨z, hz⟩ h ▸ hF.hor _ _ h hx₀ hz₀ hr hc
 
-/-- **Factoring a triangular grid.** Let `(C, E)` be a geometric setup on a quasicategory such that
-every edge of `C` is an edge of `E'` followed by an edge of `E`. A triangular grid `L` with maps in
-the first coordinate in `E` receives a homotopy from a grid `B` with maps in the first coordinate
-in `E` and elementary maps in the second coordinate in `E'`, and the homotopy is constant on the
-diagonal. -/
+/-- **Factoring a triangular grid.** Let `(C, E₀)` and `(C, E)` be geometric setups on a
+quasicategory with `E ⊆ E₀` such that every edge in `E₀` is an edge of `E'` followed by an edge of
+`E`. A triangular grid `L` with maps in `E₀` and maps in the first coordinate in `E` receives a
+homotopy from a grid `B` with maps in the first coordinate in `E` and elementary maps in the second
+coordinate in `E'`, and the homotopy is constant on the diagonal. -/
 theorem exists_factorization_triangle
-    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), ∃ (y : C _⦋0⦌) (q : C.Edge x y) (p : C.Edge y z),
-      Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
+    (hE₀ : IsGeometricSetup C E₀) (hE₀' : E ⊆ E₀)
+    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), m.edge ∈ E₀ → ∃ (y : C _⦋0⦌) (q : C.Edge x y)
+      (p : C.Edge y z), Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
     (L : nerve (Triangle.{u} n) ⟶ C)
+    (hL₀ : ∀ (x y : Triangle.{u} n) (h : x ≤ y), L.app _ (leEdge h).edge ∈ E₀)
     (hL : ∀ (x y : Triangle.{u} n) (h : x ≤ y), x.col = y.col → L.app _ (leEdge h).edge ∈ E) :
     ∃ (B : nerve (Triangle.{u} n) ⟶ C) (H : Homotopy B L),
       (∀ {X : SSet.{u}} (j : X ⟶ nerve (Triangle.{u} n)),
@@ -300,7 +322,9 @@ theorem exists_factorization_triangle
   have hpr {x y : Prism.{u} n} (h : x ≤ y) :
       (pr ≫ L).app _ (leEdge h).edge = L.app _ (leEdge h.1).edge :=
     congrArg (L.app _) (edge_eq_of_eq ((leEdge h).map pr) _ rfl rfl)
-  obtain ⟨F, hF⟩ := hE.exists_partial hfac (pr ≫ L) (fun x y h _ _ hc ↦ by
+  obtain ⟨F, hF⟩ := hE.exists_partial hE₀ hE₀' hfac (pr ≫ L) (fun x y h ↦ by
+    rw [hpr]
+    exact hL₀ _ _ _) (fun x y h _ _ hc ↦ by
     rw [hpr]
     exact hL _ _ _ hc) (fun x y h _ _ _ hxy ↦ by
     rw [hpr]

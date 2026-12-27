@@ -7,7 +7,9 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Gluing.Compactification
 public import TauCeti.AlgebraicTopology.Quasicategory.Gluing.GridNerve
+public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.WideSubcategory
 public import TauCeti.AlgebraicTopology.SimplicialSet.MarkedDiagrams.Gluing
+import TauCeti.AlgebraicTopology.Quasicategory.Gluing.SquareComparison
 import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Square
 
 /-!
@@ -187,6 +189,39 @@ lemma forall_triangleRect_comp_mem_commutingSquares_iff {E E' : Set (C _⦋1⦌)
     rw [nerveEquiv_vertex_triangleRect, nerveEquiv_vertex_triangleRect]
     rfl
 
+/-- The squares in `C` whose vertices satisfy `P`. -/
+def squaresOn (P : C _⦋0⦌ → Prop) : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :=
+  {σ | ∀ a b, P (square.vertex σ a b)}
+
+/-- All squares of a triangular grid have vertices in `P` if and only if its values satisfy `P`. -/
+lemma forall_triangleRect_comp_mem_squaresOn_iff {P : C _⦋0⦌ → Prop}
+    (φ : triangleNerve.{u}.obj n ⟶ C) :
+    (∀ x : (compactificationBisimplex.{u}.obj n).obj (op ⦋1⦌, op ⦋1⦌),
+      triangleRect x ≫ φ ∈ squaresOn P) ↔
+      ∀ t : (triangleNerve.{u}.obj n) _⦋0⦌, P (φ.app _ t) := by
+  refine ⟨fun H t ↦ ?_, fun H x a b ↦ ?_⟩
+  · let s : Triangle.{u} n.len := nerveEquiv t
+    let x : (compactificationBisimplex.{u}.obj n).obj (op ⦋1⦌, op ⦋1⦌) :=
+      ⟨⟨(SimplexCategory.const _ _ s.down.val.1, SimplexCategory.const _ _ s.down.val.2)⟩,
+        fun _ _ ↦ s.down.property⟩
+    have h := H x 0 0
+    rw [square.vertex_comp] at h
+    refine Set.mem_of_eq_of_mem (s := {v | P v}) (congrArg (φ.app _) (nerveEquiv.injective ?_)) h
+    exact (nerveEquiv_vertex_triangleRect x 0 0).symm
+  · rw [square.vertex_comp]
+    exact H _
+
+/-- The simplices of `C` whose edges lie in `E₀` and whose vertices satisfy `P`. -/
+def gridBase (E₀ : Set (C _⦋1⦌)) (P : C _⦋0⦌ → Prop) : C.Subcomplex :=
+  wideSubcategory C E₀ ⊓ C.fullEnhancedSubcategory P
+
+/-- A map factors through `gridBase E₀ P` if and only if its values on edges lie in `E₀` and its
+values on vertices satisfy `P`. -/
+lemma range_le_gridBase_iff {E₀ : Set (C _⦋1⦌)} {P : C _⦋0⦌ → Prop} {Y : SSet.{u}} (f : Y ⟶ C) :
+    Subcomplex.range f ≤ gridBase E₀ P ↔
+      (∀ e : Y _⦋1⦌, f.app _ e ∈ E₀) ∧ ∀ y : Y _⦋0⦌, P (f.app _ y) := by
+  rw [gridBase, le_inf_iff, range_le_wideSubcategory_iff, range_le_fullEnhancedSubcategory_iff]
+
 /-- The value of the uncurried form of a family of maps at a pair of edges, the second of which is
 degenerate. -/
 lemma uncurry_app_tensor_id {K Y : SSet.{u}} (g : Y ⟶ (ihom K).obj C) {x x' : K _⦋0⦌}
@@ -299,7 +334,7 @@ end
 
 section
 
-variable {E E' : Set (C _⦋1⦌)}
+variable {E₀ E E' : Set (C _⦋1⦌)} {P : C _⦋0⦌ → Prop}
 
 /-- If `E'` contains the degenerate edges and is closed under composition, the commuting triangular
 grids are the compactifications. -/
@@ -330,34 +365,73 @@ lemma forall_triangleRect_comp_mem_iff_isCompactification
       ((nerve.nonempty_compStruct_iff (homOfLE h₁) (homOfLE h₂) (homOfLE h)).2
         rfl |>.map (·.map φ)) (ih s h₁ rfl rfl) (H _ _ h₂ e hk)
 
-/-- **Chains have weakly contractible spaces of commuting triangular grids.** -/
+/-- **Chains have weakly contractible spaces of commuting triangular grids.** The chains are those
+with edges in `E₀` and vertices satisfying `P`, and `P` passes from the target to the source of
+every edge in `E`. -/
 theorem isWeaklyContractible_gridsOver [Quasicategory C] (hE : IsGeometricSetup C E)
-    (hE'₀ : ∀ v : C _⦋0⦌, C.σ 0 v ∈ E')
+    (hE₀ : IsGeometricSetup C E₀) (hE₀' : E ⊆ E₀) (hE'₀ : ∀ v : C _⦋0⦌, C.σ 0 v ∈ E')
     (hE' : ∀ ⦃x y z : C _⦋0⦌⦄ (f : C.Edge x y) (g : C.Edge y z) (h : C.Edge x z),
       Nonempty (Edge.CompStruct f g h) → f.edge ∈ E' → g.edge ∈ E' → h.edge ∈ E')
-    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), ∃ (y : C _⦋0⦌) (q : C.Edge x y) (p : C.Edge y z),
-      Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
-    (c : SSet.stdSimplex.obj n ⟶ C) :
-    IsWeaklyContractible (gridsOver (commutingSquares E E') n c : SSet) := by
+    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), m.edge ∈ E₀ → ∃ (y : C _⦋0⦌) (q : C.Edge x y)
+      (p : C.Edge y z), Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
+    (hP : ∀ ⦃x y : C _⦋0⦌⦄ (e : C.Edge x y), e.edge ∈ E → P y → P x)
+    (c : SSet.stdSimplex.obj n ⟶ C) (hc : Subcomplex.range c ≤ gridBase E₀ P) :
+    IsWeaklyContractible (gridsOver (commutingSquares E E' ∩ squaresOn P) n c : SSet) := by
+  obtain ⟨hc₁, hc₀⟩ := (range_le_gridBase_iff c).1 hc
   have : Mono (show Δ[n.len] ⟶ nerve (Triangle.{u} n.len) from triangleDiagonal n) :=
     mono_of_mono_fac (triangleDiagonal_comp_row n)
   have h := hE.isWeaklyContractible_compactifications (E' := E') (triangleDiagonal.{u} n)
-    (triangleInclusion n ≫ snd _ _) (fun _ ↦ rfl) (fun _ ↦ rfl) hfac ((ihomObj₀Equiv _ C).symm c)
-  have e : gridsOver (commutingSquares E E') n c = _ :=
-    congrArg (_ ⊓ fullEnhancedSubcategory _ ·) (funext fun L ↦ propext
-      (forall_triangleRect_comp_mem_iff_isCompactification hE'₀ hE' (ihomObj₀Equiv _ C L)))
+    (triangleInclusion n ≫ snd _ _) (fun _ ↦ rfl) (fun _ ↦ rfl) hE₀ hE₀' hfac
+    ((ihomObj₀Equiv _ C).symm c) (fun e ↦ by rw [Equiv.apply_symm_apply]; exact hc₁ _)
+  have e : gridsOver (commutingSquares E E' ∩ squaresOn P) n c =
+      fiber ((pre (triangleDiagonal n)).app C) ((ihomObj₀Equiv _ C).symm c) ⊓
+        fullEnhancedSubcategory _ (fun L ↦
+          IsGeometricSetup.IsCompactification E E' (ihomObj₀Equiv _ C L)) := by
+    refine le_antisymm ?_ ?_
+    · refine inf_le_inf le_rfl fun k L hL ↦
+        (mem_fullEnhancedSubcategory_obj_iff _ _).2 fun v ↦ ?_
+      exact (forall_triangleRect_comp_mem_iff_isCompactification hE'₀ hE' _).1
+        fun x ↦ ((mem_fullEnhancedSubcategory_obj_iff _ _).1 hL v x).1
+    · intro k L hL
+      refine ⟨hL.1, (mem_fullEnhancedSubcategory_obj_iff _ _).2 fun v x ↦ ?_⟩
+      have hv := (mem_fullEnhancedSubcategory_obj_iff _ _).1 hL.2 v
+      refine ⟨(forall_triangleRect_comp_mem_iff_isCompactification hE'₀ hE' _).2 hv x, ?_⟩
+      revert x
+      refine (forall_triangleRect_comp_mem_squaresOn_iff _).2 fun t ↦ ?_
+      obtain ⟨t, rfl⟩ := nerveEquiv.symm.surjective t
+      refine hP ((leEdge t.le_diag).map _) (hv.1 _ _ t.le_diag rfl) ?_
+      obtain ⟨φ, hφ⟩ := (ihomObj₀Equiv _ C).symm.surjective
+        (((ihom (triangleNerve.{u}.obj n)).obj C).map v.op L)
+      have hd : triangleDiagonal n ≫ φ = c := by
+        refine (ihomObj₀Equiv _ C).symm.injective ?_
+        rw [← pre_app_app_ihomObj₀Equiv_symm, hφ]
+        refine ((mem_fiber_iff _ _ _).1 ((fiber ((pre (triangleDiagonal n)).app C)
+          ((ihomObj₀Equiv _ C).symm c)).map v.op hL.1)).trans ?_
+        rw [Subsingleton.elim (SimplexCategory.const _ _ 0) (𝟙 ⦋0⦌)]
+        simp
+      rw [← hφ, Equiv.apply_symm_apply]
+      let r : (SSet.stdSimplex.obj n : SSet.{u}) _⦋0⦌ :=
+        ⟨SimplexCategory.const _ _ t.down.val.2⟩
+      refine Set.mem_of_eq_of_mem (s := {v | P v}) ?_ (hc₀ r)
+      rw [← hd]
+      exact congrArg (φ.app _) (nerveEquiv.injective rfl)
   rwa [e]
 
 /-- The grid obtained from a chain of commuting grids over `c` is commuting. -/
 lemma triangleRect_comp_chainGrid_mem [Quasicategory C] (hE : IsGeometricSetup C E) (a : m ⟶ n)
     {c : SSet.stdSimplex.obj n ⟶ C}
-    (g : SSet.stdSimplex.obj m ⟶ (gridsOver (commutingSquares E E') n c : SSet))
+    (g : SSet.stdSimplex.obj m ⟶ (gridsOver (commutingSquares E E' ∩ squaresOn P) n c : SSet))
     (x : (compactificationBisimplex.{u}.obj m).obj (op ⦋1⦌, op ⦋1⦌)) :
-    triangleRect x ≫ chainGrid a (g ≫ Subcomplex.ι _) ∈ commutingSquares E E' := by
-  obtain ⟨hg, hR⟩ := (range_le_gridsOver_iff (commutingSquares E E') (g ≫ Subcomplex.ι _) c).1
+    triangleRect x ≫ chainGrid a (g ≫ Subcomplex.ι _) ∈ commutingSquares E E' ∩ squaresOn P := by
+  obtain ⟨hg, hR⟩ := (range_le_gridsOver_iff (commutingSquares E E' ∩ squaresOn P) (g ≫ Subcomplex.ι _) c).1
     (by rintro _ _ ⟨w, rfl⟩; exact (g.app _ w).property)
   generalize g ≫ Subcomplex.ι _ = g at hg hR
-  replace hR y := (forall_triangleRect_comp_mem_commutingSquares_iff _).1 (hR y)
+  have hRP y := (forall_triangleRect_comp_mem_squaresOn_iff _).1 fun x ↦ (hR y x).2
+  replace hR y := (forall_triangleRect_comp_mem_commutingSquares_iff _).1 fun x ↦ (hR y x).1
+  refine ⟨?_, (forall_triangleRect_comp_mem_squaresOn_iff _).2 (fun t ↦ ?_) x⟩
+  swap
+  · have := hRP ((triangleRow m).app _ t) ((triangleNerve.map a).app _ t)
+    rwa [ihomObj₀Equiv_app_vertex] at this
   revert x
   rw [forall_triangleRect_comp_mem_commutingSquares_iff]
   have key (t t' : Triangle.{u} m.len) (h : t ≤ t') : (chainGrid a g).app _ (leEdge h).edge =
@@ -394,8 +468,8 @@ lemma triangleRect_comp_chainGrid_mem [Quasicategory C] (hE : IsGeometricSetup C
 
 /-- Evaluate a chain of commuting grids over the simplex `x` along a chain of indices. -/
 noncomputable def chainGrids [Quasicategory C] (hE : IsGeometricSetup C E) (x : C.Elements) :
-    SSet.stdSimplex.obj x.obj.unop ⊗ (gridsOver.functor (commutingSquares E E')).obj x ⟶
-      upperNerve (commutingSquares E E') where
+    SSet.stdSimplex.obj x.obj.unop ⊗ (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj x ⟶
+      upperNerve (commutingSquares E E' ∩ squaresOn P) where
   app _ := TypeCat.ofHom fun z ↦ ⟨chainGrid z.1.down (SSet.yonedaEquiv.symm z.2 ≫ Subcomplex.ι _),
     triangleRect_comp_chainGrid_mem hE z.1.down _⟩
   naturality m m' θ := by
@@ -408,24 +482,24 @@ noncomputable def chainGrids [Quasicategory C] (hE : IsGeometricSetup C E) (x : 
 /-- Reindexing the chain of indices restricts the grids. -/
 private lemma chainGrids_naturality [Quasicategory C] (hE : IsGeometricSetup C E)
     ⦃x y : C.Elements⦄ (g : x ⟶ y) :
-    SSet.stdSimplex.map g.hom.unop ▷ (gridsOver.functor (commutingSquares E E')).obj x ≫
+    SSet.stdSimplex.map g.hom.unop ▷ (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj x ≫
         chainGrids hE x =
-      SSet.stdSimplex.obj y.obj.unop ◁ (gridsOver.functor (commutingSquares E E')).map g ≫
+      SSet.stdSimplex.obj y.obj.unop ◁ (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).map g ≫
         chainGrids hE y := by
   refine NatTrans.ext (funext fun m ↦ ConcreteCategory.hom_ext _ _ fun z ↦ Subtype.ext ?_)
   refine (chainGrid_comp_right z.1.down g.hom.unop _).trans (congrArg (chainGrid _) ?_)
-  let ζ : SSet.stdSimplex.obj m.unop ⟶ (gridsOver (commutingSquares E E') x.obj.unop
+  let ζ : SSet.stdSimplex.obj m.unop ⟶ (gridsOver (commutingSquares E E' ∩ squaresOn P) x.obj.unop
     (SSet.yonedaEquiv.symm x.val) : SSet) := SSet.yonedaEquiv.symm z.2
-  refine (Category.assoc ζ _ _).trans ((congrArg (ζ ≫ ·) (gridsOver.map_ι (commutingSquares E E')
+  refine (Category.assoc ζ _ _).trans ((congrArg (ζ ≫ ·) (gridsOver.map_ι (commutingSquares E E' ∩ squaresOn P)
     g.hom.unop (by rw [← SSet.yonedaEquiv_symm_map, Quiver.Hom.op_unop, g.map_val])).symm).trans ?_)
   exact (Category.assoc _ _ _).symm.trans
     (congrArg (· ≫ Subcomplex.ι _) (SSet.yonedaEquiv_symm_comp _ _))
 
 /-- The diagonal of the grids over a simplex is that simplex. -/
 private lemma chainGrids_comp [Quasicategory C] (hE : IsGeometricSetup C E) (x : C.Elements) :
-    chainGrids (E' := E') hE x ≫ upperNerveToBase _ = fst _ _ ≫ SSet.yonedaEquiv.symm x.val := by
+    chainGrids (E' := E') (P := P) hE x ≫ upperNerveToBase _ = fst _ _ ≫ SSet.yonedaEquiv.symm x.val := by
   refine NatTrans.ext (funext fun m ↦ ConcreteCategory.hom_ext _ _ fun z ↦ ?_)
-  have h := (range_le_gridsOver_iff (commutingSquares E E')
+  have h := (range_le_gridsOver_iff (commutingSquares E E' ∩ squaresOn P)
     (SSet.yonedaEquiv.symm z.2 ≫ Subcomplex.ι _) (SSet.yonedaEquiv.symm x.val)).1
     (by rintro _ _ ⟨w, rfl⟩; exact ((SSet.yonedaEquiv.symm z.2).app _ w).property)
   refine (congrArg SSet.yonedaEquiv (triangleDiagonal_comp_chainGrid z.1.down _ h.1)).trans ?_
@@ -435,25 +509,28 @@ private lemma chainGrids_comp [Quasicategory C] (hE : IsGeometricSetup C E) (x :
 /-- Along a degenerate edge of indices, the family of grids is constant. -/
 private lemma isEquivalence_chainGrids [Quasicategory C] (hE : IsGeometricSetup C E)
     (x : C.Elements) (i : (SSet.stdSimplex.obj x.obj.unop : SSet.{u}) _⦋0⦌)
-    (r : ((gridsOver.functor (commutingSquares E E')).obj x) _⦋1⦌) :
+    (r : ((gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj x) _⦋1⦌) :
     (Edge.mk' ((chainGrids hE x).app _
       ((SSet.stdSimplex.obj x.obj.unop).σ 0 i, r))).IsEquivalence := by
-  let N := (gridsOver.functor (commutingSquares E E')).obj x
+  let N := (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj x
   refine (Edge.isEquivalence_iff_of_edge_eq ?_).mp
     (Edge.isEquivalence_id ((chainGrids hE x).app _ (i, N.δ 1 r)))
   rw [Edge.id_edge, Edge.mk'_edge]
   refine (σ_naturality_apply (chainGrids hE x) 0 (i, N.δ 1 r)).symm.trans ?_
   refine Subtype.ext (chainGrid_eq_of_factor (SimplexCategory.σ 0) i.down _ _ ?_)
-  have h (r : N _⦋1⦌) := ((range_le_gridsOver_iff (commutingSquares E E')
+  have h (r : N _⦋1⦌) := ((range_le_gridsOver_iff (commutingSquares E E' ∩ squaresOn P)
     (SSet.yonedaEquiv.symm r ≫ Subcomplex.ι _) (SSet.yonedaEquiv.symm x.val)).1
     (by rintro _ _ ⟨w, rfl⟩; exact ((SSet.yonedaEquiv.symm r).app _ w).property)).1
   exact (h _).trans (h r).symm
 
-/-- Interpolation of chains in `C` by their spaces of commuting triangular grids. The parameters are
-the simplices themselves, and only their degenerate edges are marked. -/
-noncomputable def commutingInterpolation [Quasicategory C] (hE : IsGeometricSetup C E) :
-    Interpolation (upperNerveToBase (commutingSquares E E')) where
-  M := gridsOver.functor (commutingSquares E E')
+/-- Interpolation of the chains in a simplicial subset `D` of `C` by their spaces of commuting
+triangular grids, if the diagonals of these grids lie in `D`. The parameters are the simplices
+themselves, and only their degenerate edges are marked. -/
+noncomputable def commutingInterpolation [Quasicategory C] (hE : IsGeometricSetup C E)
+    {D : C.Subcomplex}
+    (hD : Subcomplex.range (upperNerveToBase (commutingSquares E E' ∩ squaresOn P)) ≤ D) :
+    Interpolation (Subcomplex.lift (upperNerveToBase _) hD) where
+  M := NatTrans.mapElements D.ι ⋙ gridsOver.functor (commutingSquares E E' ∩ squaresOn P)
   S := (Functor.Elements.π _).leftOp ⋙ SSet.stdSimplex
   X := (Functor.Elements.π _).leftOp ⋙ SSet.stdSimplex
   ι := 𝟙 _
@@ -461,25 +538,34 @@ noncomputable def commutingInterpolation [Quasicategory C] (hE : IsGeometricSetu
   map_mem x y g := by
     rintro _ ⟨w, rfl⟩
     exact ⟨(SSet.stdSimplex.map g.hom.unop).app _ w, rfl⟩
-  φ := chainGrids hE
-  φ_naturality x y g := by exact chainGrids_naturality hE g
+  φ x := chainGrids hE ((NatTrans.mapElements D.ι).obj x)
+  φ_naturality x y g := by
+    exact chainGrids_naturality hE ((NatTrans.mapElements D.ι).map g)
   φ_mem x w hw r := by
     obtain ⟨i, rfl⟩ := hw
-    exact isEquivalence_chainGrids hE x i r
-  ψ x := chainGrids hE x ≫ upperNerveToBase _
+    exact isEquivalence_chainGrids hE ((NatTrans.mapElements D.ι).obj x) i r
+  ψ x := chainGrids hE ((NatTrans.mapElements D.ι).obj x) ≫ Subcomplex.lift _ hD
   ψ_naturality x y g := by
     rw [← Category.assoc, ← Category.assoc]
-    exact congrArg (· ≫ upperNerveToBase _) (chainGrids_naturality hE g)
+    exact congrArg (· ≫ Subcomplex.lift _ hD)
+      (chainGrids_naturality hE ((NatTrans.mapElements D.ι).map g))
   ψ_mem x w hw r := by
     obtain ⟨i, rfl⟩ := hw
-    exact (isEquivalence_chainGrids hE x i r).mk'_app (upperNerveToBase _)
+    exact (isEquivalence_chainGrids hE ((NatTrans.mapElements D.ι).obj x) i r).mk'_app
+      (Subcomplex.lift _ hD)
   φ_comp x := rfl
   d x := 𝟙 _
   d_naturality x y g := rfl
   d_mem x y := ⟨_, rfl⟩
   d_ψ x := by
-    rw [chainGrids_comp]
-    exact whiskerRight_fst_assoc _ _ _
+    refine (cancel_mono D.ι).1 ?_
+    let y := (NatTrans.mapElements D.ι).obj x
+    have h : 𝟙 _ ▷ _ ≫ fst _ _ ≫ SSet.yonedaEquiv.symm y.val =
+        fst _ ((gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj y) ≫
+          𝟙 _ ≫ SSet.yonedaEquiv.symm y.val :=
+      whiskerRight_fst_assoc _ _ _
+    refine (congrArg (𝟙 _ ▷ _ ≫ ·) (chainGrids_comp hE y)).trans (h.trans ?_)
+    exact congrArg (fst _ _ ≫ ·) (SSet.yonedaEquiv_symm_comp x.val D.ι).symm
 
 end
 
@@ -501,9 +587,11 @@ noncomputable def gridsOver.mk {c : SSet.stdSimplex.obj n ⟶ C} (L : triangleNe
       exact hL' x⟩
 
 /-- Square grids give compatible vertices of the simplicial sets of triangular grids. -/
-noncomputable def squareSection :
+noncomputable def squareSection {D : C.Subcomplex}
+    (hD : Subcomplex.range (upperNerveToBase R) ≤ D) :
     (Functor.const (squareNerve R).Elements).obj Δ[0] ⟶
-      (toUpperNerve R ≫ upperNerveToBase R).mapElements ⋙ gridsOver.functor R where
+      (toUpperNerve R ≫ Subcomplex.lift (upperNerveToBase R) hD).mapElements ⋙
+        NatTrans.mapElements D.ι ⋙ gridsOver.functor R where
   app y := const (gridsOver.mk R (triangleInclusion y.obj.unop ≫ y.val.val)
     (SSet.yonedaEquiv.symm_apply_apply _).symm ((toUpperNerve R).app _ y.val).property)
   naturality y z g := by
@@ -514,26 +602,77 @@ noncomputable def squareSection :
 
 end
 
-/-- **Commuting grids and the quasicategory have the same diagrams.** Let `(C, E)` be a geometric
-setup on a quasicategory and let `E'` be a class of edges which contains the degenerate edges, is
-closed under composition, and such that every edge of `C` is an edge of `E'` followed by an edge of
-`E`. Then restriction to the diagonal, from the triangular grids whose maps in the two directions
-lie in `E` and `E'` to `C`, is a weak categorical equivalence. -/
-theorem weakCategoricalEquivalences_upperNerveToBase [Quasicategory C] {E E' : Set (C _⦋1⦌)}
-    (hE : IsGeometricSetup C E) (hE'₀ : ∀ v : C _⦋0⦌, C.σ 0 v ∈ E')
-    (hE' : ∀ ⦃x y z : C _⦋0⦌⦄ (f : C.Edge x y) (g : C.Edge y z) (h : C.Edge x z),
-      Nonempty (Edge.CompStruct f g h) → f.edge ∈ E' → g.edge ∈ E' → h.edge ∈ E')
-    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), ∃ (y : C _⦋0⦌) (q : C.Edge x y) (p : C.Edge y z),
-      Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E) :
-    weakCategoricalEquivalences (upperNerveToBase (commutingSquares E E')) := by
+section
+
+variable [Quasicategory C] {E₀ E E' : Set (C _⦋1⦌)} {P : C _⦋0⦌ → Prop}
+  (hE : IsGeometricSetup C E) (hE₀ : IsGeometricSetup C E₀) (hE₀' : E ⊆ E₀) (hE₀'' : E' ⊆ E₀)
+
+omit [Quasicategory C] in
+include hE₀ hE₀' hE₀'' in
+/-- The diagonal of a grid with maps in `E` and `E'` and vertices satisfying `P` has maps in `E₀`
+and vertices satisfying `P`. -/
+lemma range_upperNerveToBase_le :
+    Subcomplex.range (upperNerveToBase (commutingSquares E E' ∩ squaresOn P)) ≤
+      gridBase E₀ P := by
+  refine (range_le_gridBase_iff _).2 ⟨fun φ ↦ ?_, fun φ ↦ ?_⟩
+  · have h := (forall_triangleRect_comp_mem_commutingSquares_iff _).1 fun x ↦ (φ.property x).1
+    let x : Triangle.{u} 1 := Triangle.mk 0 0 le_rfl zero_le_one
+    let y : Triangle.{u} 1 := Triangle.mk 1 1 le_rfl le_rfl
+    let z : Triangle.{u} 1 := Triangle.mk 0 1 zero_le_one le_rfl
+    have hxz : x ≤ z := Triangle.le_iff.2 ⟨le_rfl, zero_le_one⟩
+    have hzy : z ≤ y := Triangle.le_iff.2 ⟨zero_le_one, le_rfl⟩
+    obtain ⟨hxy, e⟩ := edge_eq_leEdge (a := x) (b := y)
+      (Edge.mk' (SSet.yonedaEquiv (triangleDiagonal.{u} ⦋1⦌))) rfl rfl
+    refine Set.mem_of_eq_of_mem (SSet.yonedaEquiv_comp (triangleDiagonal ⦋1⦌) φ.val) ?_
+    refine Set.mem_of_eq_of_mem (congrArg (φ.val.app _) e) ?_
+    exact hE₀.app_leEdge_mem_of_le φ.val hxz hzy (hE₀'' (h.2 _ _ hxz rfl)) (hE₀' (h.1 _ _ hzy rfl))
+  · have h := (forall_triangleRect_comp_mem_squaresOn_iff _).1 fun x ↦ (φ.property x).2
+    exact Set.mem_of_eq_of_mem (s := {v | P v}) (SSet.yonedaEquiv_comp _ _) (h _)
+
+include hE₀ hE₀' hE₀'' in
+omit [Quasicategory C] in
+/-- The diagonal of a square grid with maps in `E` and `E'` and vertices satisfying `P` has maps in
+`E₀` and vertices satisfying `P`. -/
+lemma range_squareNerveToBase_le :
+    Subcomplex.range (squareNerveToBase (commutingSquares E E' ∩ squaresOn P)) ≤
+      gridBase E₀ P := by
+  rw [← toUpperNerve_upperNerveToBase]
+  let R := commutingSquares E E' ∩ squaresOn P
+  exact le_trans (Subfunctor.range_comp_le (toUpperNerve R) (upperNerveToBase R))
+    (range_upperNerveToBase_le hE₀ hE₀' hE₀'')
+
+variable (hE'₀ : ∀ v : C _⦋0⦌, C.σ 0 v ∈ E')
+  (hE' : ∀ ⦃x y z : C _⦋0⦌⦄ (f : C.Edge x y) (g : C.Edge y z) (h : C.Edge x z),
+    Nonempty (Edge.CompStruct f g h) → f.edge ∈ E' → g.edge ∈ E' → h.edge ∈ E')
+  (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), m.edge ∈ E₀ → ∃ (y : C _⦋0⦌) (q : C.Edge x y)
+    (p : C.Edge y z), Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
+  (hP : ∀ ⦃x y : C _⦋0⦌⦄ (e : C.Edge x y), e.edge ∈ E → P y → P x)
+
+include hE hE'₀ hE' hfac hP
+
+/-- **Commuting grids and the quasicategory have the same diagrams.** Let `(C, E₀)` and `(C, E)` be
+geometric setups on a quasicategory and let `E'` be a class of edges which contains the degenerate
+edges and is closed under composition, with `E` and `E'` contained in `E₀`, such that every edge in
+`E₀` is an edge of `E'` followed by an edge of `E`. Let `P` be a property of vertices which passes
+from the target to the source of every edge in `E`. Then restriction to the diagonal, from the
+triangular grids whose maps in the two directions lie in `E` and `E'` and whose vertices satisfy `P`
+to the simplicial subset of `C` of edges in `E₀` and vertices satisfying `P`, is a weak categorical
+equivalence. -/
+theorem weakCategoricalEquivalences_upperNerveToBase :
+    weakCategoricalEquivalences (Subcomplex.lift
+      (upperNerveToBase (commutingSquares E E' ∩ squaresOn P))
+        (range_upperNerveToBase_le hE₀ hE₀' hE₀'')) := by
   rw [weakCategoricalEquivalences_iff]
   intro Q _
-  let R := commutingSquares E E'
-  let F := commutingInterpolation (E' := E') hE
+  let R := commutingSquares E E' ∩ squaresOn P
+  have hD := range_upperNerveToBase_le (P := P) hE₀ hE₀' hE₀''
+  let F := commutingInterpolation hE hD
   have : IsIso F.ι := inferInstanceAs (IsIso (𝟙 _))
   exact F.isEquivalence_hoFunctor_map_pre F.hasExtensions_of_isIso
-    (fun x ↦ isWeaklyContractible_gridsOver hE hE'₀ hE' hfac _)
-    (toUpperNerve R) (squareSection R) (fun y ↦ SSet.yonedaEquiv.symm y.val ≫ toUpperNerve R)
+    (fun x ↦ isWeaklyContractible_gridsOver hE hE₀ hE₀' hE'₀ hE' hfac hP _ (by
+      rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff, Equiv.apply_symm_apply]
+      exact x.val.property))
+    (toUpperNerve R) (squareSection R hD) (fun y ↦ SSet.yonedaEquiv.symm y.val ≫ toUpperNerve R)
     (fun y z g ↦ by
       change SSet.stdSimplex.map g.hom.unop ≫ SSet.yonedaEquiv.symm y.val ≫ _ = _
       rw [← Category.assoc, ← SSet.yonedaEquiv_symm_map, Quiver.Hom.op_unop, g.map_val]
@@ -549,23 +688,22 @@ theorem weakCategoricalEquivalences_upperNerveToBase [Quasicategory C] {E E' : S
       refine Eq.trans ?_ (chainGrid_const z.1.down (triangleInclusion y.obj.unop ≫ y.val.val))
       refine congrArg (chainGrid _) ?_
       refine (congrArg (· ≫ Subcomplex.ι _) ((SSet.yonedaEquiv_symm_comp z.2
-        ((squareSection R).app y)).symm.trans (comp_const _ _))).trans (const_comp _ _))
+        ((squareSection R hD).app y)).symm.trans (comp_const _ _))).trans (const_comp _ _))
     (fun y ↦ Category.id_comp _)
     ((weakCategoricalEquivalences_iff _).1 (weakCategoricalEquivalences_toUpperNerve R)) Q
 
 /-- **Commuting square grids and the quasicategory have the same diagrams.** Under the hypotheses
 of `weakCategoricalEquivalences_upperNerveToBase`, restriction to the diagonal, from the square
-grids whose maps in the two directions lie in `E` and `E'` to `C`, is a weak categorical
-equivalence. -/
-theorem weakCategoricalEquivalences_squareNerveToBase [Quasicategory C] {E E' : Set (C _⦋1⦌)}
-    (hE : IsGeometricSetup C E) (hE'₀ : ∀ v : C _⦋0⦌, C.σ 0 v ∈ E')
-    (hE' : ∀ ⦃x y z : C _⦋0⦌⦄ (f : C.Edge x y) (g : C.Edge y z) (h : C.Edge x z),
-      Nonempty (Edge.CompStruct f g h) → f.edge ∈ E' → g.edge ∈ E' → h.edge ∈ E')
-    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), ∃ (y : C _⦋0⦌) (q : C.Edge x y) (p : C.Edge y z),
-      Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E) :
-    weakCategoricalEquivalences (squareNerveToBase (commutingSquares E E')) := by
-  rw [← toUpperNerve_upperNerveToBase]
-  exact weakCategoricalEquivalences.comp_mem _ _ (weakCategoricalEquivalences_toUpperNerve _)
-    (weakCategoricalEquivalences_upperNerveToBase hE hE'₀ hE' hfac)
+grids whose maps in the two directions lie in `E` and `E'` and whose vertices satisfy `P`, is a weak
+categorical equivalence. -/
+theorem weakCategoricalEquivalences_squareNerveToBase :
+    weakCategoricalEquivalences (Subcomplex.lift
+      (squareNerveToBase (commutingSquares E E' ∩ squaresOn P))
+        (range_squareNerveToBase_le hE₀ hE₀' hE₀'')) := by
+  have h := weakCategoricalEquivalences.comp_mem _ _ (weakCategoricalEquivalences_toUpperNerve _)
+    (weakCategoricalEquivalences_upperNerveToBase hE hE₀ hE₀' hE₀'' hE'₀ hE' hfac hP)
+  exact h
+
+end
 
 end TauCeti

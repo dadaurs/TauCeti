@@ -22,12 +22,13 @@ import TauCeti.AlgebraicTopology.Quasicategory.Gluing.SquareComparison
 /-!
 # Compactifications of a chain
 
-Let `(C, E)` be a geometric setup on a quasicategory and let `E'` be a class of edges such that
-every edge of `C` is an edge of `E'` followed by an edge of `E`. A compactification of a chain of
-`n` edges is a triangular grid, indexed by the pairs `i ≤ j` in `{0, …, n}`, whose maps in the first
-coordinate lie in `E`, whose elementary maps in the second coordinate lie in `E'`, and whose
-diagonal is the given chain. We prove that the compactifications of a chain form a weakly
-contractible simplicial set (`SSet.IsGeometricSetup.isWeaklyContractible_compactifications`).
+Let `(C, E₀)` and `(C, E)` be geometric setups on a quasicategory with `E ⊆ E₀`, and let `E'` be a
+class of edges such that every edge in `E₀` is an edge of `E'` followed by an edge of `E`. A
+compactification of a chain of `n` edges in `E₀` is a triangular grid, indexed by the pairs `i ≤ j`
+in `{0, …, n}`, whose maps in the first coordinate lie in `E`, whose elementary maps in the second
+coordinate lie in `E'`, and whose diagonal is the given chain. We prove that the compactifications
+of a chain form a weakly contractible simplicial set
+(`SSet.IsGeometricSetup.isWeaklyContractible_compactifications`).
 
 The argument is as follows. Let `g` be a finite diagram of grids with diagonal `τ`. Every grid maps
 to the grid `(i, j) ↦ τ j` by maps in `E`, and the limit of `g` over this grid exists and has
@@ -49,7 +50,7 @@ open CategoryTheory Simplicial Opposite CategoryTheory.nerve TauCeti TauCeti.Tri
 
 namespace SSet.IsGeometricSetup
 
-variable {C : SSet.{u}} {E E' : Set (C _⦋1⦌)} {n : ℕ}
+variable {C : SSet.{u}} {E₀ E E' : Set (C _⦋1⦌)} {n : ℕ}
 
 /-- In a naturality square whose other three sides lie in `E`, so does the fourth. -/
 lemma mem_of_homotopy [Quasicategory C] (hE : IsGeometricSetup C E) {T : SSet.{u}} {f g : T ⟶ C}
@@ -235,17 +236,19 @@ private lemma app_mem_of_edge (hE : IsGeometricSetup C E) {τ : ((ihom R).obj C)
   rwa [← h₁, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Category.assoc,
     reassoc_of% hjs] at h₂
 
-/-- **Compactifications of a chain form a weakly contractible simplicial set.** Let `(C, E)` be a
-geometric setup on a quasicategory such that every edge of `C` is an edge of `E'` followed by an
-edge of `E`. Let `j : R ⟶ nerve (Triangle n)` be a monomorphism onto the diagonal, given together
-with a map `s` such that `s ≫ j` sends `(i, j)` to `(j, j)`. For every diagram `τ : R ⟶ C`, the
-grids which restrict to `τ` along `j`, whose maps in the first coordinate lie in `E` and whose
-elementary maps in the second coordinate lie in `E'`, form a weakly contractible simplicial
-set. -/
+/-- **Compactifications of a chain form a weakly contractible simplicial set.** Let `(C, E₀)`
+and `(C, E)` be geometric setups on a quasicategory with `E ⊆ E₀` such that every edge in `E₀` is an
+edge of `E'` followed by an edge of `E`. Let `j : R ⟶ nerve (Triangle n)` be a monomorphism onto the
+diagonal, given together with a map `s` such that `s ≫ j` sends `(i, j)` to `(j, j)`. For every
+diagram `τ : R ⟶ C` with edges in `E₀`, the grids which restrict to `τ` along `j`, whose maps in the
+first coordinate lie in `E` and whose elementary maps in the second coordinate lie in `E'`, form a
+weakly contractible simplicial set. -/
 theorem isWeaklyContractible_compactifications (hE : IsGeometricSetup C E)
-    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), ∃ (y : C _⦋0⦌) (q : C.Edge x y) (p : C.Edge y z),
-      Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
-    (τ : ((ihom R).obj C) _⦋0⦌) :
+    (hE₀ : IsGeometricSetup C E₀) (hE₀' : E ⊆ E₀)
+    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), m.edge ∈ E₀ → ∃ (y : C _⦋0⦌) (q : C.Edge x y)
+      (p : C.Edge y z), Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
+    (τ : ((ihom R).obj C) _⦋0⦌) (hτ : ∀ {x y : R _⦋0⦌} (e : R.Edge x y),
+      (ihomObj₀Equiv _ C τ).app _ e.edge ∈ E₀) :
     IsWeaklyContractible ((fiber ((pre j).app C) τ ⊓ fullEnhancedSubcategory _
       (fun L ↦ IsCompactification E E' (ihomObj₀Equiv _ C L)) :
         ((ihom (nerve (Triangle.{u} n))).obj C).Subcomplex) : SSet) := by
@@ -267,12 +270,26 @@ theorem isWeaklyContractible_compactifications (hE : IsGeometricSetup C E)
   have hL := app_mem_of_edge j s hs hE hz.symm hjs
     (slice.edge c ((join.inr Y Δ[0]).app _ k)) fun t ↦ hcE _
   rw [← hl, Equiv.apply_symm_apply] at hL
-  obtain ⟨B, H, hH, hBE, hBE'⟩ := hE.exists_factorization_triangle hfac l hL
-  -- The factorization is an edge of the fibre with target the vertex of the cone.
-  let β := (ihomEdgeEquiv B l).symm H
   have hlτ : (ihomObj₀Equiv _ C).symm (j ≫ l) = τ := by
     rw [← pre_app_app_ihomObj₀Equiv_symm, hl, slice.π_app, ← SSet.yonedaEquiv_comp,
       Category.assoc, hc, comp_const, yonedaEquiv_const]
+  -- All maps of the grid lie in `E₀`, by comparison with the diagonal.
+  have hL₀ (x y : Triangle.{u} n) (h : x ≤ y) : l.app _ (leEdge h).edge ∈ E₀ := by
+    have hd : x.diag ≤ y.diag := ⟨h.2, h.2⟩
+    have h₁ : ((s ≫ j).app _ (leEdge h).edge) = (leEdge hd).edge :=
+      edge_eq_of_eq ((leEdge h).map (s ≫ j)) _ (nerveEquiv.injective (hs _))
+        (nerveEquiv.injective (hs _))
+    have h₂ : l.app _ (leEdge hd).edge ∈ E₀ := by
+      refine Set.mem_of_eq_of_mem ?_ (hτ ((leEdge h).map s))
+      rw [← hlτ, Equiv.apply_symm_apply]
+      exact congrArg (l.app _) h₁.symm
+    have h₃ := hE₀.app_leEdge_mem_of_le l x.le_diag hd (hE₀' (hL _ _ x.le_diag rfl)) h₂
+    obtain ⟨k⟩ := (nerve.nonempty_compStruct_iff (homOfLE h) (homOfLE y.le_diag)
+      (homOfLE (x.le_diag.trans hd))).2 rfl
+    exact hE₀.mem_of_postcomp (k.map l) (hE₀' (hL _ _ y.le_diag rfl)) h₃
+  obtain ⟨B, H, hH, hBE, hBE'⟩ := hE.exists_factorization_triangle hE₀ hE₀' hfac l hL₀ hL
+  -- The factorization is an edge of the fibre with target the vertex of the cone.
+  let β := (ihomEdgeEquiv B l).symm H
   have hβ : β.edge ∈ F.obj (op ⦋1⦌) := by
     refine mem_fiber_of_app_eq_map _ _ _ (SimplexCategory.σ 0) ?_
     rw [ihomEdgeEquiv_symm_apply_edge, ← SSet.yonedaEquiv_comp, curry_pre_app, hH j hj,

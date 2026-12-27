@@ -18,10 +18,11 @@ poset retracting onto a cospan `a ⟶ c ⟵ b`, and which sends both edges of th
 exists and projects to the values at `a` and `b` by edges of `E`
 (`SSet.IsGeometricSetup.exists_isLimit_of_cospan`).
 
-Let moreover `E'` be a class of edges such that every edge of `C` is an edge of `E'` followed by an
-edge of `E`. A diagram on a subset `S` of a poset extends to a new element `y` such that the edge
-to `y` from its predecessor lies in `E'` and the edges from `y` to its two successors `a` and `b`
-lie in `E` (`SSet.IsGeometricSetup.exists_extension_insert`).
+Let moreover `(C, E₀)` be a geometric setup with `E ⊆ E₀` and let `E'` be a class of edges such that
+every edge in `E₀` is an edge of `E'` followed by an edge of `E`. A diagram on a subset `S` of a
+poset extends to a new element `y` such that the edge to `y` from its predecessor lies in `E'` and
+the edges from `y` to its two successors `a` and `b` lie in `E`
+(`SSet.IsGeometricSetup.exists_extension_insert`).
 
 ## References
 
@@ -78,14 +79,15 @@ theorem exists_isLimit_of_cospan {A : Type u} [Preorder A] (F : nerve A ⟶ C) {
     refine hE.edgeSnd_mem_of_isPullbackSquare hσ ?_
     rwa [square.edgeSnd_edge, ← square.ι_one_comp_cospan, hσr]
 
-/-- **Extending a diagram by a factorization over a pullback.** Let every edge of `C` be an edge of
-`E'` followed by an edge of `E`. Let `F` be a diagram on the nerve of a subset `S` of a poset and
-let `y ∉ S`, with greatest element `u` of `S` below `y`. Suppose that the elements of `S` above `y`
-retract onto a cospan `a ⟶ c ⟵ b` which `F` sends to `E`. Then `F` extends to `S ∪ {y}` with
-`u ≤ y` sent to `E'` and `y ≤ a`, `y ≤ b` sent to `E`. -/
-theorem exists_extension_insert {E' : Set (C _⦋1⦌)}
-    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), ∃ (y : C _⦋0⦌) (q : C.Edge x y) (p : C.Edge y z),
-      Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
+/-- **Extending a diagram by a factorization over a pullback.** Let every edge in `E₀` be an
+edge of `E'` followed by an edge of `E`. Let `F` be a diagram on the nerve of a subset `S` of a
+poset and let `y ∉ S`, with greatest element `u` of `S` below `y`. Suppose that the elements of `S`
+above `y` retract onto a cospan `a ⟶ c ⟵ b` which `F` sends to `E`, and that `F` sends `u ≤ a` to
+`E₀`. Then `F` extends to `S ∪ {y}` with `u ≤ y` sent to `E'` and `y ≤ a`, `y ≤ b` sent to `E`. -/
+theorem exists_extension_insert {E₀ E' : Set (C _⦋1⦌)}
+    (hE₀ : IsGeometricSetup C E₀) (hE₀' : E ⊆ E₀)
+    (hfac : ∀ ⦃x z : C _⦋0⦌⦄ (m : C.Edge x z), m.edge ∈ E₀ → ∃ (y : C _⦋0⦌) (q : C.Edge x y)
+      (p : C.Edge y z), Nonempty (Edge.CompStruct q p m) ∧ q.edge ∈ E' ∧ p.edge ∈ E)
     {P : Type u} [PartialOrder P] {S : Set P} {y : P} (hy : y ∉ S) (F : nerve S ⟶ C)
     {u : P} (hu : IsGreatest (below S y) u) {a b c : above S y}
     (hac : a ≤ c) (hbc : b ≤ c) (χ : above S y →o Fin 3)
@@ -95,7 +97,9 @@ theorem exists_extension_insert {E' : Set (C _⦋1⦌)}
     (hFa : F.app _ (leEdge (x := (⟨a.val, a.property.1⟩ : S)) (y := ⟨c.val, c.property.1⟩)
       hac).edge ∈ E)
     (hFb : F.app _ (leEdge (x := (⟨b.val, b.property.1⟩ : S)) (y := ⟨c.val, c.property.1⟩)
-      hbc).edge ∈ E) :
+      hbc).edge ∈ E)
+    (hFu : F.app _ (leEdge (x := (⟨u, hu.1.1⟩ : S)) (y := ⟨a.val, a.property.1⟩)
+      (hu.1.2.le.trans a.property.2.le)).edge ∈ E₀) :
     ∃ G : nerve (insert y S : Set P) ⟶ C, setMap (Set.subset_insert y S) ≫ G = F ∧
       G.app _ (leEdge (x := (⟨u, Set.mem_insert_of_mem y hu.1.1⟩ : (insert y S : Set P)))
         (y := ⟨y, Set.mem_insert y S⟩) hu.1.2.le).edge ∈ E' ∧
@@ -108,7 +112,22 @@ theorem exists_extension_insert {E' : Set (C _⦋1⦌)}
       setMap_app_leEdge]) (by rwa [NatTrans.comp_app, ConcreteCategory.comp_apply,
       setMap_app_leEdge])
   obtain ⟨m, hm⟩ := hd.exists_extension_insert hy F hu
-  obtain ⟨x, q, p, ⟨hqp⟩, hq, hp⟩ := hfac m
+  -- The induced edge to the limit lies in `E₀` by cancellation.
+  have hm₀ : m.edge ∈ E₀ := by
+    obtain ⟨G, hG, hGu, hGw⟩ := hm m (Edge.id _) (Edge.CompStruct.compId m)
+    obtain ⟨e, ⟨he⟩, h⟩ := hGw a.val a.property
+    obtain ⟨k⟩ := (nonempty_compStruct_iff
+      (homOfLE (show (⟨u, Set.mem_insert_of_mem y hu.1.1⟩ : (insert y S : Set P)) ≤
+        ⟨y, Set.mem_insert y S⟩ from hu.1.2.le))
+      (homOfLE (show (⟨y, Set.mem_insert y S⟩ : (insert y S : Set P)) ≤
+        ⟨a.val, Set.mem_insert_of_mem y a.property.1⟩ from a.property.2.le))
+      (homOfLE (hu.1.2.le.trans a.property.2.le))).2 rfl
+    refine hGu ▸ hE₀.mem_of_postcomp (k.map G) (Set.mem_of_eq_of_mem h (hE₀.mem_of_compStruct
+      he (hE₀.mem_of_isEquivalence _ (Edge.isEquivalence_id _)) (hE₀' hda))) ?_
+    refine Set.mem_of_eq_of_mem ?_ hFu
+    rw [← hG, NatTrans.comp_app, ConcreteCategory.comp_apply, setMap_app_leEdge]
+    rfl
+  obtain ⟨x, q, p, ⟨hqp⟩, hq, hp⟩ := hfac m hm₀
   obtain ⟨G, hG, hGu, hGw⟩ := hm q p hqp
   refine ⟨G, hG, hGu ▸ hq, ?_, ?_⟩
   · obtain ⟨e, ⟨he⟩, h⟩ := hGw a.val a.property
