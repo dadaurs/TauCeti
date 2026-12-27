@@ -43,6 +43,10 @@ def grMapLinear (n : ℕ) : gr φ I n →ₗ[A] gr ψ J n where
   map_add' := map_add _
   map_smul' a x := by rw [map_smulₛₗ, IsScalarTower.algebraMap_smul, RingHom.id_apply]
 
+@[simp]
+theorem grMapLinear_apply (n : ℕ) (x : gr φ I n) :
+    grMapLinear hf hJ n x = grMap hf hJ n x := by rfl
+
 private theorem exact_step (φ : A →+* A) (I : Ideal A) (n : ℕ) :
     Function.Exact
       (Submodule.inclusion (show fil φ I (n + 1) ≤ fil φ I n from fil_antitone (Nat.le_succ n)))
