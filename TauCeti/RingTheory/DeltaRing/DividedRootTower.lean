@@ -114,6 +114,21 @@ theorem delta_coord (n : ℕ) : delta p (t.coord n) = t.coeff n * t.coord (n + 1
   rw [coord_succ]
   exact (shift^[n] t).delta_eq
 
+/-- The two recurrences combine to give a pure p-power coefficient for φ. -/
+theorem iterate_frobenius_add_mul_coeff (n : ℕ) :
+    (frobenius p A)^[n] t.d + p * t.coeff n = (t.d + p * t.c) ^ p ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [coeff_succ, Function.iterate_succ_apply', frobenius_add_mul_rootStepCoeff, ih,
+      ← pow_mul, ← pow_succ]
+
+/-- The Frobenius formula holds on the entire divided tower. -/
+theorem frobenius_coord (n : ℕ) :
+    frobenius p A (t.coord n) = (t.d + p * t.c) ^ p ^ n * t.coord (n + 1) := by
+  rw [frobenius_apply, t.pow_coord, t.delta_coord, ← mul_assoc, ← add_mul,
+    t.iterate_frobenius_add_mul_coeff]
+
 /-- Clearing all denominators across `k` steps of the root tower. -/
 theorem pow_pow_coord (n k : ℕ) :
     t.coord n ^ (p ^ k) =

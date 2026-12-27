@@ -56,6 +56,22 @@ variable (p) in
 /-- The coefficient that converts `y ^ p` to `φ d * δ y`. -/
 def rootStepCoeff (d c : A) : A := rootPowerCoeff p d c p - delta p d
 
+omit [DeltaRing p A] in
+private theorem pow_add_mul_rootPowerCoeff (n : ℕ) :
+    d ^ n + p * rootPowerCoeff p d c n = (d + p * c) ^ n := by
+  induction n with
+  | zero => simp [rootPowerCoeff]
+  | succ n ih =>
+    rw [rootPowerCoeff, pow_succ, pow_succ, ← ih]
+    ring
+
+/-- The coefficient of the Frobenius of a divided coordinate changes by a
+p-th power on passing to the next coordinate. -/
+theorem frobenius_add_mul_rootStepCoeff [Fact p.Prime] (d c : A) :
+    frobenius p A d + p * rootStepCoeff p d c = (d + p * c) ^ p := by
+  rw [frobenius_apply, rootStepCoeff, ← pow_add_mul_rootPowerCoeff]
+  ring
+
 /-- The recursion comes from applying `δ` to `x ^ p = d * y`. -/
 theorem rootStepCoeff_mul_pow [Fact p.Prime] (hx : x ^ p = d * y) (hδ : delta p x = c * y) :
     rootStepCoeff p d c * y ^ p = frobenius p A d * delta p y := by
