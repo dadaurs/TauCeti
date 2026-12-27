@@ -201,7 +201,7 @@ lemma isWeakHomotopyEquivalence_map_iff_of_rlp {b : B _⦋0⦌} {E : SSet.{u}}
 /-- Let `ρ : E ⟶ B` be a left fibration with an initial vertex `v`. A map over `B` induces a weak
 homotopy equivalence of comma simplicial sets under `ρ v` exactly when it induces one of base
 changes of `E`. -/
-theorem isWeakHomotopyEquivalence_map_iff_of_leftFibration [Quasicategory B] {E : SSet.{u}}
+theorem isWeakHomotopyEquivalence_map_iff_of_leftFibration {E : SSet.{u}}
     (ρ : E ⟶ B) [LeftFibration ρ] {v : E _⦋0⦌} (hv : E.IsInitialVertex v) (a : A' ⟶ A)
     (h : a ≫ i = i') :
     IsWeakHomotopyEquivalence (map a h (b := ρ.app _ v)) ↔ IsWeakHomotopyEquivalence
