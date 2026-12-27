@@ -7,8 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexCompactGenerators
 import Mathlib.CategoryTheory.Presentable.Comma
-import Mathlib.CategoryTheory.Presentable.Dense
-import Mathlib.CategoryTheory.Presentable.Directed
+import TauCeti.CategoryTheory.Presentable.DirectedFamily
 import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.CardinalPresentable
 
 /-!
@@ -38,22 +37,6 @@ public section
 open CategoryTheory Limits SimplicialCategory SimplicialNerve Simplicial Opposite MorphismProperty
 
 universe w u v
-
-namespace CategoryTheory
-
-/-- An object of a `κ`-accessible category is a colimit of `κ`-presentable objects over a
-`κ`-directed partially ordered set. -/
-lemma exists_isColimit_of_partialOrder {C : Type*} [Category* C] (κ : Cardinal.{w})
-    [Fact κ.IsRegular] [IsCardinalAccessibleCategory.{w} C κ] (X : C) :
-    ∃ (D : Type w) (_ : PartialOrder D) (_ : IsCardinalFiltered D κ) (Φ : D ⥤ C) (c : Cocone Φ),
-      Nonempty (IsColimit c) ∧ (∀ d, IsCardinalPresentable (Φ.obj d) κ) ∧ c.pt = X := by
-  have hP := isCardinalFilteredGenerator_isCardinalPresentable C κ
-  obtain ⟨J₀, _, _, ⟨p₀⟩⟩ := hP.exists_colimitsOfShape X
-  obtain ⟨J, _, _, F, _⟩ := IsCardinalFiltered.exists_cardinal_directed J₀ κ
-  exact ⟨J, _, inferInstance, _, .mk _ (p₀.reindex F).ι, ⟨(p₀.reindex F).isColimit⟩,
-    fun d ↦ hP.le_isCardinalPresentable _ ((p₀.reindex F).prop_diag_obj d), rfl⟩
-
-end CategoryTheory
 
 namespace SSet
 

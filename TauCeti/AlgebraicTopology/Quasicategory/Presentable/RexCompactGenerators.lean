@@ -130,6 +130,26 @@ lemma nonempty_iso_saturatedVertex {M N : (saturated e).FullSubcategory} (f : M 
   nonempty_iso_mk_iff.2 ⟨_, isEquivalence_edgeEquiv_rexCardinal hf
     (isRexObject_saturatedQCat hκ hK M) (isRexObject_saturatedQCat hκ hK N)⟩
 
+/-- Two saturated objects with cellular morphisms from the same object are equivalent: they are
+presented by the same generators and relations. -/
+lemma nonempty_iso_saturatedVertex_of_cellular {A : ShapeMarked T}
+    [∀ i, IsCardinalPresentable (T i) κ] {M N : (saturated e).FullSubcategory}
+    {q : A ⟶ M.obj} (hq : IsColimitCellular e q) {q' : A ⟶ N.obj} (hq' : IsColimitCellular e q') :
+    Nonempty (mk (saturatedVertex e hκ hK M) ≅ mk (saturatedVertex e hκ hK N)) := by
+  let U := ShapeMarked.uliftFunctor.{w, u} e
+  have hk := IsSaturated.isColimitPresentation (B := U.obj M.obj) M.property (U.map q) hq
+  have hk' := IsSaturated.isColimitPresentation (B := U.obj N.obj) N.property (U.map q') hq'
+  obtain ⟨v, hv, h⟩ := hk.exists_isInitialVertex_elements_relationMaps hK
+    (isRexObject_saturatedQCat hκ hK M)
+  obtain ⟨v', hv', h'⟩ := hk'.exists_isInitialVertex_elements_relationMaps hK
+    (isRexObject_saturatedQCat hκ hK N)
+  have i := (mapHomotopyCategory (relationMaps K (U.obj A).relations hK).elementsπ).mapIso
+    (hv.isInitialMk.uniqueUpToIso hv'.isInitialMk)
+  have i' : mk ((relationMaps K (U.obj A).relations hK).elementsπ.app _ v) ≅
+    mk ((relationMaps K (U.obj A).relations hK).elementsπ.app _ v') := i
+  rw [h, h'] at i'
+  exact ⟨i'⟩
+
 include hη in
 /-- **Generators of `RexCardinal κ`.** Let `R` be a cellular saturated replacement. There is a class
 `P` of objects of `RexCardinal κ`, with a small set `S` of representatives, which is closed under

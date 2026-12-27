@@ -171,6 +171,18 @@ lemma yonedaEquiv_inr_comp_strictCocone (S : WithTerminal W ⥤ C) :
     (const_comp _ _).trans (congrArg const (nerveToSimplicialNerve_app_vertex S _))
   rw [h, ← SSet.yonedaEquiv_symm_zero, Equiv.apply_symm_apply]
 
+/-- The vertices of the members of the family. -/
+lemma yonedaEquiv_comp_inl_comp_ihomObj₀Equiv_strictFamily (d : D) {y : Δ[0] ⟶ Λ} {x : W}
+    (hy : y ≫ ρ = const (nerveEquiv.symm x)) :
+    SSet.yonedaEquiv (y ≫ join.inl _ _ ≫ ihomObj₀Equiv _ _
+      ((join.inl _ Δ[0] ≫ strictFamily ρ T).app _ (nerveEquiv.symm d))) =
+        (vertexEquiv C).symm ((T.obj (.of d)).obj (.of x)) := by
+  have hz : SSet.yonedaEquiv (y ≫ ρ) = nerveEquiv.symm x :=
+    (congrArg SSet.yonedaEquiv (hy.trans (SSet.yonedaEquiv_symm_zero _).symm)).trans
+      (Equiv.apply_symm_apply _ _)
+  rw [ihomObj₀Equiv_inl_strictFamily_app, SSet.yonedaEquiv_comp, inl_comp_strictCocone_app_vertex,
+    ← SSet.yonedaEquiv_comp, hz, Equiv.apply_symm_apply]
+
 end
 
 end CategoryTheory.SimplicialNerve
