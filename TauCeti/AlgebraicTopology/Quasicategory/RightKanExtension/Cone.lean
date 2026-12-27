@@ -190,6 +190,45 @@ theorem isLimit_pointwiseCone_of_isTerminalVertexOver [Quasicategory B] [Quasica
   have := (Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).1 he k
   simpa only [Homotopy.component_eq_ofEq_map_evalAt, Edge.isEquivalence_ofEq_iff] using this
 
+/-- The pointwise cones of `G : Δ[0] ⋆ B ⟶ D` at the cone point are the restrictions of the cone
+`G`. -/
+private lemma isLimit_pointwiseCone_inl_iff [Quasicategory D] (i : A ⟶ B)
+    {k : A ⟶ join Δ[0] B} (hk : i ≫ join.inr Δ[0] B = k) (G : join Δ[0] B ⟶ D)
+    (v : (Δ[0] : SSet.{u}) _⦋0⦌) :
+    slice.IsLimit _ (comma.pointwiseCone k ((join.inl Δ[0] B).app _ v) G rfl) ↔
+      slice.IsLimit (i ≫ join.inr Δ[0] B ≫ G) ((slice.map i (𝟙 D) (by rw [Category.comp_id])).app _
+        (slice.objEquiv.symm ⟨G, rfl⟩)) := by
+  subst hk
+  let j := join.inr Δ[0] B
+  rw [← slice.isLimit_map_iff_of_isIso (q := comma.π (i ≫ j) ((join.inl Δ[0] B).app _ v) ≫
+    (i ≫ j) ≫ G) (comma.π (i ≫ j) ((join.inl Δ[0] B).app _ v)) (𝟙 D)
+      (by rw [Category.comp_id, Category.assoc])]
+  refine slice.isLimit_iff_of_val_eq ?_
+  rw [comma.objEquiv_pointwiseCone_coe, slice.objEquiv_map_app_coe, slice.objEquiv_map_app_coe,
+    Category.comp_id, Category.comp_id, comma.coneMap_comp_inr, Equiv.apply_symm_apply,
+    ← join.map_comp_assoc, Category.comp_id]
+
+private lemma exists_eq_inl_or_inr (m : (join Δ[0] B : SSet.{u}) _⦋0⦌) :
+    (∃ v, m = (join.inl Δ[0] B).app _ v) ∨ ∃ b, m = (join.inr Δ[0] B).app _ b := by
+  by_cases hm : m ∈ (joinFiber (join.univ Δ[0] B).p 0).obj _
+  · exact .inl ⟨_, (join.inl_app_univ_left_app m hm).symm⟩
+  · exact .inr ⟨_, (join.inr_app_univ_right_app m
+      ((notMem_joinFiber_zero_iff_mem_one _).1 hm)).symm⟩
+
+/-- A limit cone over a diagram `B ⟶ D` is terminal over its restriction to `B`, as a vertex of
+`Fun(Δ[0] ⋆ B, D)`. -/
+theorem slice.IsLimit.isTerminalVertexOver [Quasicategory B] [Quasicategory D]
+    {G : join Δ[0] B ⟶ D}
+    (hG : slice.IsLimit (join.inr Δ[0] B ≫ G) (slice.objEquiv.symm ⟨G, rfl⟩)) :
+    IsTerminalVertexOver ((pre (join.inr Δ[0] B)).app D) ((ihomObj₀Equiv _ D).symm G) := by
+  refine isTerminalVertexOver_pre_of_isLimit _ fun m ↦ ?_
+  obtain ⟨v, rfl⟩ | ⟨b, rfl⟩ := exists_eq_inl_or_inr m
+  · exact (isLimit_pointwiseCone_inl_iff (𝟙 B) (Category.id_comp _) G v).2 (hG.of_val_eq (by
+      rw [slice.objEquiv_map_app_coe, join.map_id, Category.id_comp, Category.comp_id]))
+  · exact comma.isLimit_pointwiseCone_app _ b
+      (fun n ↦ have := hasLiftingProperty_boundary_join_inr (B := B) n
+        (comma.isPullback (join.inr Δ[0] B) _).hasLiftingProperty _) G
+
 /-- **Limits of right Kan extensions.** Let `i : A ⟶ B` be the inclusion of a full
 subcategory of a quasicategory and `q : B ⟶ D` a diagram in a quasicategory which is a right Kan
 extension of its restriction to `A`. If this restriction has a limit, then every limit cone over `q`
@@ -203,46 +242,22 @@ theorem slice.IsLimit.isLimit_map_of_isRightKanExtension [Quasicategory B] [Quas
     slice.IsLimit (i ≫ q)
       ((slice.map i (𝟙 D) (by rw [Category.comp_id])).app _ c) := by
   let j := join.inr Δ[0] B
-  obtain ⟨G, hGc⟩ : ∃ G, G = (slice.objEquiv c).val := ⟨_, rfl⟩
-  obtain rfl : j ≫ G = q := by rw [hGc]; exact (slice.objEquiv c).property
-  -- The pointwise cones of `G` at the cone point are the restrictions of `c`.
-  have hcone {A : SSet.{u}} (i : A ⟶ B) {k : A ⟶ join Δ[0] B} (hk : i ≫ j = k)
-      (v : (Δ[0] : SSet.{u}) _⦋0⦌) :
-      slice.IsLimit _ (comma.pointwiseCone k ((join.inl Δ[0] B).app _ v) G rfl) ↔
-        slice.IsLimit (i ≫ j ≫ G) ((slice.map i (𝟙 D) (by rw [Category.comp_id])).app _ c) := by
-    subst hk
-    rw [← slice.isLimit_map_iff_of_isIso (q := comma.π (i ≫ j) ((join.inl Δ[0] B).app _ v) ≫
-      (i ≫ j) ≫ G) (comma.π (i ≫ j) ((join.inl Δ[0] B).app _ v)) (𝟙 D)
-        (by rw [Category.comp_id, Category.assoc])]
-    refine slice.isLimit_iff_of_val_eq ?_
-    rw [comma.objEquiv_pointwiseCone_coe, slice.objEquiv_map_app_coe, slice.objEquiv_map_app_coe,
-      Category.comp_id, Category.comp_id, comma.coneMap_comp_inr, ← hGc, ← join.map_comp_assoc,
-      Category.comp_id]
-  have vertex (m : (join Δ[0] B) _⦋0⦌) :
-      (∃ v, m = (join.inl Δ[0] B).app _ v) ∨ ∃ b, m = (join.inr Δ[0] B).app _ b := by
-    by_cases hm : m ∈ (joinFiber (join.univ Δ[0] B).p 0).obj _
-    · exact .inl ⟨_, (join.inl_app_univ_left_app m hm).symm⟩
-    · exact .inr ⟨_, (join.inr_app_univ_right_app m
-        ((notMem_joinFiber_zero_iff_mem_one _).1 hm)).symm⟩
+  obtain ⟨⟨G, rfl⟩, rfl⟩ := slice.objEquiv.symm.surjective c
   have hj (n : ℕ) : HasLiftingProperty ∂Δ[n + 1].ι j := hasLiftingProperty_boundary_join_inr n
   -- `G` is a right Kan extension of `j ≫ G`, which is a right Kan extension of its restriction.
-  have hG : IsTerminalVertexOver ((pre j).app D) ((ihomObj₀Equiv _ D).symm G) := by
-    refine isTerminalVertexOver_pre_of_isLimit j fun m ↦ ?_
-    obtain ⟨v, rfl⟩ | ⟨b, rfl⟩ := vertex m
-    · refine (hcone (𝟙 B) (Category.id_comp j) v).2 (hc.of_val_eq ?_)
-      rw [slice.objEquiv_map_app_coe, join.map_id, Category.id_comp, Category.comp_id]
-    · exact comma.isLimit_pointwiseCone_app j b
-        (fun n ↦ (comma.isPullback j _).hasLiftingProperty _) G
+  have hG : IsTerminalVertexOver ((pre j).app D) ((ihomObj₀Equiv _ D).symm G) :=
+    hc.isTerminalVertexOver
   have hG' : IsTerminalVertexOver ((pre (i ≫ j)).app D) ((ihomObj₀Equiv _ D).symm G) := by
     rw [pre_map, NatTrans.comp_app]
     refine hG.comp ?_
     rw [pre_app_app_ihomObj₀Equiv_symm]
     exact isTerminalVertexOver_pre_of_isLimit i hq
   obtain ⟨v⟩ : Nonempty ((Δ[0] : SSet.{u}) _⦋0⦌) := inferInstance
-  refine (hcone i rfl v).1 (isLimit_pointwiseCone_of_isTerminalVertexOver (i ≫ j) hG'
-    (fun a ↦ comma.rlp_restrictIdVertex _ a
-      (fun n ↦ (comma.isPullback (i ≫ j) _).hasLiftingProperty _) _) (fun m _ ↦ ?_) _)
-  obtain ⟨v, rfl⟩ | ⟨b, rfl⟩ := vertex m
+  refine (isLimit_pointwiseCone_inl_iff i rfl G v).1
+    (isLimit_pointwiseCone_of_isTerminalVertexOver (i ≫ j) hG'
+      (fun a ↦ comma.rlp_restrictIdVertex _ a (fun n ↦
+        (comma.isPullback (i ≫ j) _).hasLiftingProperty _) _) (fun m _ ↦ ?_) _)
+  obtain ⟨v, rfl⟩ | ⟨b, rfl⟩ := exists_eq_inl_or_inr m
   · exact (slice.exists_isLimit_iff_of_isIso (p := i ≫ j ≫ G) (comma.π (i ≫ j) _) (𝟙 D)
       (by rw [Category.comp_id, Category.assoc])).2 h
   · refine (slice.exists_isLimit_iff_of_isIso (p := comma.π i b ≫ i ≫ j ≫ G)

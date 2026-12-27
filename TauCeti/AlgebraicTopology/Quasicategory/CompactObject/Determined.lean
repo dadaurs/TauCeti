@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Extension
 public import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Diagram
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Density
+import TauCeti.AlgebraicTopology.Quasicategory.Conservative
 import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Equivalence
 
 /-!
@@ -73,6 +74,42 @@ theorem nonempty_iso_of_compactPartι_comp [HasCardinalFilteredColimits D.obj κ
     ⟨a.ofEq (restrictCompactObjects_app F _ rfl).symm (restrictCompactObjects_app G _ rfl).symm,
       (Edge.isEquivalence_ofEq_iff _ _).2 ha⟩
   exact nonempty_iso_of_isEquivalence (hb.map (cardinalFilteredColimitFunctors C.obj D.obj κ).ι)
+
+/-- A homotopy between functors on a `κ`-accessible quasicategory that preserve `κ`-filtered colimits
+is a natural equivalence if its components at the `κ`-compact objects are equivalences. -/
+theorem isEquivalence_component_of_isCardinalCompact [HasCardinalFilteredColimits D.obj κ]
+    {F G : C.obj ⟶ D.obj} [hF : PreservesCardinalFilteredColimits F κ]
+    [hG : PreservesCardinalFilteredColimits G κ] (H : Homotopy F G)
+    (h : ∀ x : C.obj _⦋0⦌, IsCardinalCompact x κ → (H.component x).IsEquivalence)
+    (x : C.obj _⦋0⦌) : (H.component x).IsEquivalence := by
+  let S := cardinalFilteredColimitFunctors C.obj D.obj κ
+  let a := (ihomEdgeEquiv F G).symm H
+  -- The homotopy as an edge of the quasicategory of functors that preserve `κ`-filtered colimits.
+  have ha : a.edge ∈ S.obj _ := by
+    simp only [S, cardinalFilteredColimitFunctors_def]
+    exact (Edge.mem_fullEnhancedSubcategory_obj_iff _ a).2 ⟨by simpa using hF, by simpa using hG⟩
+  let b : Edge (X := (S : SSet)) ⟨_, mem_cardinalFilteredColimitFunctors_iff.2 hF⟩
+      ⟨_, mem_cardinalFilteredColimitFunctors_iff.2 hG⟩ :=
+    Edge.mk ⟨a.edge, ha⟩ (Subtype.ext a.src_eq) (Subtype.ext a.tgt_eq)
+  have hb : (b.map (restrictCompactObjects C.obj D.obj κ)).IsEquivalence := by
+    rw [Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt]
+    intro y
+    refine (Edge.isEquivalence_iff_of_edge_eq ?_).2
+      (h y.val ((mem_compactObjects_obj_zero_iff _).1 y.property))
+    rw [Homotopy.component_eq_ofEq_map_evalAt]
+    refine .trans ?_ (Edge.ofEq_edge _ _ _).symm
+    rw [Edge.map_edge, Edge.map_edge, Edge.map_edge, restrictCompactObjects_def,
+      NatTrans.comp_app_apply, ← NatTrans.comp_app_apply, pre_app_comp_evalAt]
+    rfl
+  have : (mapHomotopyCategory (restrictCompactObjects C.obj D.obj κ)).IsEquivalence :=
+    (IsCategoricalEquivalence.of_rlp_monomorphisms (X := ⟨(S : SSet), inferInstance⟩)
+      (Y := ⟨_, inferInstance⟩) (p := ObjectProperty.homMk (restrictCompactObjects C.obj D.obj κ))
+      (IsCardinalAccessible.rlp_restrictCompactObjects _ _ κ)).isEquivalence_mapHomotopyCategory
+  have hb' : b.IsEquivalence :=
+    (reflectsIsomorphisms_mapHomotopyCategory_iff _).1 inferInstance b hb
+  rw [Homotopy.component_eq_ofEq_map_evalAt, Edge.isEquivalence_ofEq_iff]
+  exact ((Edge.isEquivalence_iff_of_edge_eq (e := b.map S.ι) (e' := a) rfl).1
+    (hb'.map S.ι)).map _
 
 variable (κ) in
 /-- A functor on the `κ`-compact objects of a `κ`-accessible quasicategory extends to a functor

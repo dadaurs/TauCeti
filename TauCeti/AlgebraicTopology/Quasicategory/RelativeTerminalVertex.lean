@@ -98,6 +98,75 @@ theorem exists_edge_isEquivalence (hx : IsTerminalVertexOver p x)
   refine ((mem_fiber_iff _ _ _).1 e.edge.property).trans ?_
   rw [SimplicialObject.σ, Subsingleton.elim (SimplexCategory.σ 0)]
 
+/-- Every edge in `Y` from the image of a vertex to the image of a vertex which is terminal over `Y`
+lifts to `X`. -/
+lemma exists_edge_map_eq (hx : IsTerminalVertexOver p x) {y : X _⦋0⦌}
+    (e : Y.Edge (p.app _ y) (p.app _ x)) : ∃ e' : X.Edge y x, e'.map p = e := by
+  have hι (j : Fin 2) : boundary.ι j ≫ boundary.descOne y x = yonedaEquiv.symm (![x, y] j) := by
+    fin_cases j
+    · exact boundary.ι_zero_comp_descOne y x
+    · exact boundary.ι_one_comp_descOne y x
+  obtain ⟨l, hl, hl'⟩ := hx (boundary.descOne y x) (yonedaEquiv.symm e.edge) (by
+    have h := boundary.map_const_yonedaEquiv_ι (n := 0) (0 : Fin 2) (Fin.last 0)
+    rw [Fin.succAbove_zero, Fin.succ_last] at h
+    rw [← h, NatTrans.naturality_apply, ← yonedaEquiv_comp, hι, Equiv.apply_symm_apply,
+      Fin.last_zero, SimplexCategory.const_eq_id, op_id, X.map_id, id_apply]
+    rfl) ((boundary.eq_ι_comp_iff _ _).2 fun j ↦ by
+      rw [reassoc_of% (hι j), Equiv.apply_symm_apply, yonedaEquiv_comp, Equiv.apply_symm_apply]
+      fin_cases j
+      · exact e.tgt_eq.symm
+      · exact e.src_eq.symm)
+  have h (j : Fin 2) : X.δ j (yonedaEquiv l) = ![x, y] j := by
+    rw [← (boundary.eq_ι_comp_iff _ _).1 hl.symm, hι, Equiv.apply_symm_apply]
+  refine ⟨Edge.mk (yonedaEquiv l) (h 1) (h 0), Edge.ext ?_⟩
+  refine (yonedaEquiv_comp _ _).symm.trans ?_
+  rw [hl', Equiv.apply_symm_apply]
+
+/-- A triangle whose last vertex is terminal over `Y` is filled by a `2`-simplex as soon as its
+image in `Y` is. -/
+lemma nonempty_compStruct (hx : IsTerminalVertexOver p x) {x₀ x₁ : X _⦋0⦌} (e₀₁ : X.Edge x₀ x₁)
+    (e₁₂ : X.Edge x₁ x) (e₀₂ : X.Edge x₀ x)
+    (c : Edge.CompStruct (e₀₁.map p) (e₁₂.map p) (e₀₂.map p)) :
+    Nonempty (Edge.CompStruct e₀₁ e₁₂ e₀₂) := by
+  let v : Fin 3 → X _⦋1⦌ := ![e₁₂.edge, e₀₂.edge, e₀₁.edge]
+  have hf : boundary.IsCompatible (fun j ↦ yonedaEquiv.symm (v j)) :=
+    boundary.isCompatible_edges e₀₁ e₁₂ e₀₂
+  obtain ⟨l, hl, -⟩ := hx hf.desc (yonedaEquiv.symm c.simplex) (by
+    have h := boundary.map_const_yonedaEquiv_ι (n := 1) (0 : Fin 3) (Fin.last 1)
+    rw [Fin.succAbove_zero, Fin.succ_last] at h
+    rw [← h, NatTrans.naturality_apply, ← yonedaEquiv_comp, hf.ι_desc, Equiv.apply_symm_apply,
+      show (Fin.last 1 : Fin 2) = 1 by simp, ← SimplexCategory.δ_zero_eq_const]
+    exact e₁₂.tgt_eq) ((boundary.eq_ι_comp_iff _ _).2 fun j ↦ by
+      rw [reassoc_of% hf.ι_desc, Equiv.apply_symm_apply, yonedaEquiv_comp, Equiv.apply_symm_apply]
+      fin_cases j
+      · exact c.d₀.symm
+      · exact c.d₁.symm
+      · exact c.d₂.symm)
+  have h (j : Fin 3) : X.δ j (yonedaEquiv l) = v j := by
+    rw [← (boundary.eq_ι_comp_iff _ _).1 hl.symm, hf.ι_desc, Equiv.apply_symm_apply]
+  exact ⟨Edge.CompStruct.mk (yonedaEquiv l) (h 2) (h 0) (h 1)⟩
+
+/-- For a vertex `x` which is terminal over `Y`, the maps `y ⟶ x` in the homotopy category of `X`
+are the maps `p y ⟶ p x` in the homotopy category of `Y`. -/
+theorem bijective_mapHomotopyCategory_map [Quasicategory X] [Quasicategory Y]
+    (hx : IsTerminalVertexOver p x) (y : X _⦋0⦌) :
+    Function.Bijective fun f : HomotopyCategory.mk y ⟶ HomotopyCategory.mk x ↦
+      (mapHomotopyCategory p).map f := by
+  refine ⟨fun f g h ↦ ?_, fun g ↦ ?_⟩
+  · obtain ⟨f, rfl⟩ := HomotopyCategory.homMk_surjective f
+    obtain ⟨g, rfl⟩ := HomotopyCategory.homMk_surjective g
+    simp only [mapHomotopyCategory_map_homMk] at h
+    obtain ⟨c⟩ := (HomotopyCategory.homMk_comp_homMk_eq_iff ((Edge.id y).map p) (f.map p)
+      (g.map p)).1 (by
+        rw [← h, ← mapHomotopyCategory_map_homMk, HomotopyCategory.homMk_id,
+          CategoryTheory.Functor.map_id]
+        exact Category.id_comp _)
+    obtain ⟨c'⟩ := hx.nonempty_compStruct (Edge.id y) f g c
+    rw [← HomotopyCategory.homMk_comp_homMk c', HomotopyCategory.homMk_id, Category.id_comp]
+  · obtain ⟨e, rfl⟩ := HomotopyCategory.homMk_surjective (X := Y) g
+    obtain ⟨e', rfl⟩ := hx.exists_edge_map_eq e
+    exact ⟨HomotopyCategory.homMk e', mapHomotopyCategory_map_homMk _ _⟩
+
 end IsTerminalVertexOver
 
 end SSet
