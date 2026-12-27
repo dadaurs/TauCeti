@@ -57,13 +57,15 @@ private lemma isCardinalAccessible_ihom_aux (hκ : κ.IsRegular) (hκ' : Cardina
   obtain ⟨h₁, h₂⟩ := isCardinalAccessible_ihom_op (D := D) hκ hκ' (A := S.op)
     ((hasCardinalLT_N_op_iff).2 hS)
   let i : S.op.op ≅ S := opFunctorCompOpFunctorIso.app S
-  let j : (⟨(ihom S).obj D, inferInstance⟩ : QCat.{w + 1}) ⟶ ⟨(ihom S.op.op).obj D, inferInstance⟩ :=
+  let j : (⟨(ihom S).obj D, inferInstance⟩ : QCat.{w + 1}) ⟶
+      ⟨(ihom S.op.op).obj D, inferInstance⟩ :=
     ⟨(pre i.hom).app D⟩
   have hj₁ : (pre i.hom).app D ≫ (pre i.inv).app D = 𝟙 _ := by
     rw [← NatTrans.comp_app, ← pre_map, i.inv_hom_id, pre_id, NatTrans.id_app]
   have hj₂ : (pre i.inv).app D ≫ (pre i.hom).app D = 𝟙 _ := by
     rw [← NatTrans.comp_app, ← pre_map, i.hom_inv_id, pre_id, NatTrans.id_app]
-  have : IsIso j := ⟨⟨(pre i.inv).app D⟩, ObjectProperty.hom_ext _ hj₁, ObjectProperty.hom_ext _ hj₂⟩
+  have : IsIso j := ⟨⟨(pre i.inv).app D⟩,
+    ObjectProperty.hom_ext _ hj₁, ObjectProperty.hom_ext _ hj₂⟩
   have hj : QCat.IsCategoricalEquivalence j := .of_isIso j
   refine ⟨(hj.isCardinalAccessible_iff κ).2 h₁, fun F hF s ↦ ?_⟩
   have h := h₂ _ ((hj.isCardinalCompact_iff F κ).2 hF) (i.inv.app _ s)
