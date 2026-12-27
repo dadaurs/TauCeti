@@ -156,8 +156,8 @@ private lemma exists_coslice_edge_eq : ∃ e : (coslice (const (stdSimplex.obj�
       (h : 𝟙 _ ≫ const (stdSimplex.obj₀Equiv.symm 0) ≫ ihomObj₀Equiv _ D F = r),
       coslice.IsColimit r ((coslice.map (𝟙 Δ[0]) _ h).app _ e) ↔
         F ∈ (isom D).obj (Opposite.op ⦋0⦌) := by
-  let a : Edge (X := (Δ[1] : SSet.{u})) (stdSimplex.obj₀Equiv.symm 0) (stdSimplex.obj₀Equiv.symm 1) :=
-    Edge.mk (stdSimplex.edge 1 0 1 (Fin.zero_le _)) (by ext i; fin_cases i; rfl)
+  let a : Edge (X := (Δ[1] : SSet.{u})) (stdSimplex.obj₀Equiv.symm 0)
+      (stdSimplex.obj₀Equiv.symm 1) := Edge.mk (stdSimplex.edge 1 0 1 (Fin.zero_le _)) (by ext i; fin_cases i; rfl)
       (by ext i; fin_cases i; rfl)
   let e := (join.coneEdgeEquiv _ _).symm a
   refine ⟨coslice.objEquiv.symm ⟨e.val, e.property.1⟩, fun F _ h ↦ ?_⟩
