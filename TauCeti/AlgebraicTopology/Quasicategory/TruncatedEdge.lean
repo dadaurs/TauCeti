@@ -156,6 +156,21 @@ private lemma exists_diagram_of_square (σ : Δ[1] ⊗ Δ[1] ⟶ C) :
     fin_cases a <;> fin_cases b <;> rfl
 
 include hC in
+/-- The edges whose diagonal belongs to a class which contains the equivalences and is closed under
+composition and base change are closed under composition. -/
+lemma hasComparisonIn_diagonal_of_compStruct {E : Set (C _⦋1⦌)} (hE : IsBaseChangeStable E)
+    {x y z : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z}
+    (s : Edge.CompStruct f g h)
+    (hf : HasComparisonIn E (square.diagonal (SSet.yonedaEquiv.symm f.edge)))
+    (hg : HasComparisonIn E (square.diagonal (SSet.yonedaEquiv.symm g.edge))) :
+    HasComparisonIn E (square.diagonal (SSet.yonedaEquiv.symm h.edge)) := by
+  obtain ⟨F, h₁, h₂, h₃⟩ := exists_diagram_of_compStruct s
+  rw [← h₁, square_diagonal_eq] at hf
+  rw [← h₂, square_diagonal_eq] at hg
+  rw [← h₃, square_diagonal_eq]
+  exact .of_diagonal hC hE F le_rfl le_rfl _ _ _ hf hg
+
+include hC in
 /-- The truncated edges contain the equivalences and are closed under composition and base
 change. -/
 theorem isBaseChangeStable_truncatedEdges (n : ℕ) : IsBaseChangeStable (truncatedEdges C n) := by
@@ -164,11 +179,7 @@ theorem isBaseChangeStable_truncatedEdges (n : ℕ) : IsBaseChangeStable (trunca
   | succ n ih =>
     refine ⟨fun e he ↦ truncatedEdges_mono (Nat.zero_le _) ((Edge.edge_mem_core_iff e).2 he),
       fun {x y z f g h} s hf hg ↦ ?_, fun {σ} hσ h ↦ ?_⟩
-    · obtain ⟨F, h₁, h₂, h₃⟩ := exists_diagram_of_compStruct s
-      rw [← h₁, app_leEdge_mem_truncatedEdges_succ_iff] at hf
-      rw [← h₂, app_leEdge_mem_truncatedEdges_succ_iff] at hg
-      rw [← h₃, app_leEdge_mem_truncatedEdges_succ_iff]
-      exact .of_diagonal hC ih F le_rfl le_rfl _ _ _ hf hg
+    · exact hasComparisonIn_diagonal_of_compStruct hC ih s hf hg
     · obtain ⟨F, rfl⟩ := exists_diagram_of_square σ
       rw [square.edgeFst_comp_edge, edgeFst_square_one,
         app_leEdge_mem_truncatedEdges_succ_iff] at h
