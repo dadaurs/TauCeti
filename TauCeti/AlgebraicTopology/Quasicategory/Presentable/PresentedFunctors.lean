@@ -35,7 +35,8 @@ universe w
 
 namespace SSet
 
-private lemma exists_isCategoricalEquivalence_of_eq {X Y : SSet.{w}} {A A' : X.Subcomplex}
+/-- A categorical equivalence between full subcategories, transported along equalities. -/
+lemma exists_isCategoricalEquivalence_of_eq {X Y : SSet.{w}} {A A' : X.Subcomplex}
     {B B' : Y.Subcomplex} [Quasicategory (A : SSet)] [Quasicategory (B : SSet)]
     [Quasicategory (A' : SSet)] [Quasicategory (B' : SSet)] (hA : A = A') (hB : B = B')
     {f : X ⟶ Y} (h : ∃ q : (A : SSet) ⟶ B, q ≫ B.ι = A.ι ≫ f ∧ QCat.IsCategoricalEquivalence
