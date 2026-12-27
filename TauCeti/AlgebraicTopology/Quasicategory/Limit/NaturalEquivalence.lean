@@ -17,7 +17,7 @@ import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
 Transport on cone spaces carries pointwise equivalences to isomorphisms. Both ends
 of the cylinder of such a natural transformation therefore induce trivial fibrations
 on slices. In particular a diagram admits a limit exactly when a naturally equivalent
-diagram does, and similarly for colimits.
+diagram does, and similarly for colimits. The limit cones have the same vertices.
 -/
 
 public section
@@ -97,6 +97,61 @@ theorem coslice.exists_isColimit_iff_of_pointwiseEquivalence (H : Homotopy p q)
     (∃ c, IsColimit p c) ↔ ∃ d, IsColimit q d := by
   rw [exists_isColimit_iff_exists_isLimit_op, exists_isColimit_iff_exists_isLimit_op]
   apply (slice.exists_isLimit_iff_of_pointwiseEquivalence H.op _).symm
+  intro k
+  rw [Homotopy.component_op]
+  refine (Edge.isEquivalence_iff_of_edge_eq ?_).2
+    ((Edge.isEquivalence_opEquiv_iff _).2 (h (K.opObjEquiv k)))
+  exact (Edge.op_edge _).trans (Edge.opEquiv_edge _).symm
+
+omit [C.Quasicategory] in
+private lemma exists_isLimit_π_iff_of_rlp {L : SSet.{u}} {r : L ⟶ C} (i : L ⟶ K)
+    (h : i ≫ p ≫ 𝟙 C = r) (hf : (monomorphisms SSet.{u}).rlp (slice.map i (𝟙 C) h))
+    (x : C _⦋0⦌) :
+    (∃ c, slice.IsLimit p c ∧ (slice.π p).app _ c = x) ↔
+      ∃ d, slice.IsLimit r d ∧ (slice.π r).app _ d = x := by
+  have hπ (c : (slice p) _⦋0⦌) :
+      (slice.π r).app _ ((slice.map i (𝟙 C) h).app _ c) = (slice.π p).app _ c :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (slice.map_π i (𝟙 C) h) _) c
+  simp only [slice.isLimit_iff]
+  constructor
+  · rintro ⟨c, hc, rfl⟩
+    exact ⟨_, (isTerminalVertex_app_iff_of_rlp_monomorphisms hf c).2 hc, hπ c⟩
+  · rintro ⟨d, hd, rfl⟩
+    obtain ⟨c, rfl⟩ := exists_app_eq_of_rlp hf d
+    exact ⟨_, (isTerminalVertex_app_iff_of_rlp_monomorphisms hf c).1 hd, (hπ c).symm⟩
+
+/-- Naturally equivalent diagrams have the same vertices of limit cones. -/
+theorem slice.exists_isLimit_π_app_eq_iff_of_pointwiseEquivalence (H : Homotopy p q)
+    (h : ∀ k, (H.component k).IsEquivalence) (x : C _⦋0⦌) :
+    (∃ c, IsLimit p c ∧ (π p).app _ c = x) ↔ ∃ d, IsLimit q d ∧ (π q).app _ d = x := by
+  refine Iff.trans (exists_isLimit_π_iff_of_rlp (p := H.h) (r := p) ι₀
+    (by rw [Category.comp_id, H.h₀]) ?_ x).symm
+    (exists_isLimit_π_iff_of_rlp _ _ (H.rlp_slice_map_ι₁ h) x)
+  exact (map_mem_iff _ _ _).2 (rlp_map_of_leftAnodyneExtensions _ (leftAnodyneExtensions_ι₀ _))
+
+omit [C.Quasicategory] in
+private lemma coslice.exists_isColimit_π_app_eq_iff_op (x : C _⦋0⦌) :
+    (∃ c, IsColimit p c ∧ (π p).app _ c = x) ↔ ∃ c, slice.IsLimit (opFunctor.map p) c ∧
+      (slice.π (opFunctor.map p)).app _ c = C.opObjEquiv.symm x := by
+  have hπ (c : (slice (opFunctor.map p)) _⦋0⦌) : (π p).app _ ((opSliceIso p).inv.app _
+      ((slice (opFunctor.map p)).opObjEquiv.symm c)) =
+        C.opObjEquiv ((slice.π (opFunctor.map p)).app _ c) :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (opSliceIso_inv_comp_π (p := p)) _) _
+  constructor
+  · rintro ⟨c, hc, rfl⟩
+    refine ⟨_, (isColimit_iff_isLimit_op c).1 hc, ?_⟩
+    rw [Equiv.eq_symm_apply, ← hπ, Equiv.symm_apply_apply, Iso.hom_inv_id_app_apply]
+  · rintro ⟨c, hc, hx⟩
+    refine ⟨(opSliceIso p).inv.app _ ((slice (opFunctor.map p)).opObjEquiv.symm c),
+      (isColimit_iff_isLimit_op _).2 (by simpa using hc), ?_⟩
+    rw [hπ, hx, Equiv.apply_symm_apply]
+
+/-- Naturally equivalent diagrams have the same vertices of colimit cocones. -/
+theorem coslice.exists_isColimit_π_app_eq_iff_of_pointwiseEquivalence (H : Homotopy p q)
+    (h : ∀ k, (H.component k).IsEquivalence) (x : C _⦋0⦌) :
+    (∃ c, IsColimit p c ∧ (π p).app _ c = x) ↔ ∃ d, IsColimit q d ∧ (π q).app _ d = x := by
+  rw [exists_isColimit_π_app_eq_iff_op, exists_isColimit_π_app_eq_iff_op]
+  apply (slice.exists_isLimit_π_app_eq_iff_of_pointwiseEquivalence H.op _ _).symm
   intro k
   rw [Homotopy.component_op]
   refine (Edge.isEquivalence_iff_of_edge_eq ?_).2

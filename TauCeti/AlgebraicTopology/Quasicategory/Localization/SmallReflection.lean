@@ -12,6 +12,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.FilteredSlice
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SliceLifting
 import TauCeti.AlgebraicTopology.Quasicategory.Localization.ColimitReflection
 import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.TransportEquivalence
+import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallFactorization
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
@@ -78,17 +79,6 @@ private lemma small_sigma_uliftFunctor (X : SSet.{w}) :
     rintro ⟨n, x⟩ ⟨m, y⟩ h
     obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
     exact Sigma.ext rfl (heq_of_eq (ULift.ext (eq_of_heq h))))
-
-private lemma hasCardinalLT_N_of_iso {X Y : SSet.{u}} (e : X ≅ Y) {κ : Cardinal.{w}}
-    (h : HasCardinalLT Y.N κ) : HasCardinalLT X.N κ := by
-  refine h.of_injective (fun x ↦ N.mk (e.hom.app _ x.simplex)
-    ((nonDegenerate_iff_of_isIso _ _).2 x.nonDegenerate)) (Function.LeftInverse.injective
-      (g := fun y ↦ N.mk (e.inv.app _ y.simplex)
-        ((nonDegenerate_iff_of_isIso _ _).2 y.nonDegenerate)) fun x ↦ ?_)
-  obtain ⟨n, y, rfl⟩ := x.mk_surjective
-  refine (N.ext_iff _ _).2 ?_
-  change S.mk (e.inv.app _ (e.hom.app _ y.val)) = S.mk y.val
-  rw [Iso.hom_inv_id_app_apply]
 
 /-- The maps of the small object argument: the horns `Λ[n + 1, i]` with `0 < i`, the horns
 `Λ[n + 1, 0]`, and the inclusions of the members of a family of simplicial sets in their cones. -/
@@ -179,7 +169,7 @@ theorem exists_isInitialVertex_comma_localObjects_of_small
   have := small_sigma_uliftFunctor.{w, u} E
   have : (uliftFunctor.{u}.obj E).IsCardinalFiltered κ := ⟨fun Z hZ g ↦ by
     obtain ⟨a, ⟨e⟩⟩ := hY Z hZ
-    obtain ⟨b, hb, hb'⟩ := hcolim (hasCardinalLT_N_of_iso e hZ) (e.hom ≫ g ≫ p')
+    obtain ⟨b, hb, hb'⟩ := hcolim ((hasCardinalLT_N_iff_of_iso e).2 hZ) (e.hom ≫ g ≫ p')
     let sq : CommSq (e.hom ≫ g) (join.inl (uliftFunctor.{u}.obj (Y a)) Δ[0]) p' b :=
       ⟨by rw [Category.assoc]; exact hb.symm⟩
     have : sq.HasLift := hp (.cone a) b hb' (e.hom ≫ g) sq
@@ -209,13 +199,13 @@ theorem exists_isInitialVertex_comma_localObjects_of_small
       (uliftFunctor.{u}.map k) (p' ≫ j) (fun m τ hτ s t sq ht ↦ ?_) hc hd hloc
     refine hk j _ (slice.π _) (fun a b hb s t sq ht ↦ ?_) s t sq ht
     match a, b, hb, s, t, sq, ht with
-    | .rightHorn n i hi, b, hb, s, t, sq, ht =>
+    | .rightHorn n i hi, _, _, _, _, sq, _ =>
       exact ((rightFibration_iff_hasLiftingProperty _).1 (slice.rightFibration_map τ ∂Δ[m].ι)
         i hi).sq_hasLift sq
-    | .leftHorn n, b, hb, s, t, sq, ht =>
+    | .leftHorn n, b, hb, _, _, sq, ht =>
       exact slice.hasLift_horn_zero_of_precomp (b ≫ j) ((Edge.mk' _).map j) rfl
         (hτ _ _ ⟨_, hb, rfl⟩) sq ht
-    | .cone a, b, hb, s, t, sq, ht => exact slice.hasLift_inl_of_isColimit _ (b ≫ j) hb sq ht
+    | .cone a, b, hb, _, _, sq, ht => exact slice.hasLift_inl_of_isColimit _ (b ≫ j) hb sq ht
   exact aux _ (by rw [← hkp, Functor.map_comp, Category.assoc]) c hc
 
 end SSet
