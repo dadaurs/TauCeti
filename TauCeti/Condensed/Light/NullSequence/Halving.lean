@@ -16,13 +16,13 @@ import TauCeti.Condensed.Light.Basic
 
 The map `k ↦ ⌊k/2⌋` of `ℕ∪{∞}` induces an operation on null sequences in a light condensed module,
 which sends `(xₖ)ₖ` to `(x₀, x₀, x₁, x₁, …)`. We define it as a transformation
-`TauCeti.nullDouble R` of the internal Hom out of `nullSeq R`, and prove its relations with the shift
-and with the evaluation at the index `0`.
+`TauCeti.nullDouble R` of the internal Hom out of `nullSeq R`, and prove its relations with the
+shift and with the evaluation at the index `0`.
 
 We also construct the coefficients that make use of it. If `R` is a quotient of `ℤ`, there are
-functions `tₖ : R → R` with `t₀(r) = r`, such that `tₖ(r) = 0` for `k` large in terms of `r`, and such
-that `tₖ` is additive and satisfies `2 tₖ₊₁ = t_⌊k/2⌋` up to finitely many errors, independent of
-`k` (`TauCeti.exists_halving`). For `R = ℤ` one takes `tₖ(r) = r / 2 ^ ⌊log₂ (k + 1)⌋`, rounded
+functions `tₖ : R → R` with `t₀(r) = r`, such that `tₖ(r) = 0` for `k` large in terms of `r`, and
+such that `tₖ` is additive and satisfies `2 tₖ₊₁ = t_⌊k/2⌋` up to finitely many errors, independent
+of `k` (`TauCeti.exists_halving`). For `R = ℤ` one takes `tₖ(r) = r / 2 ^ ⌊log₂ (k + 1)⌋`, rounded
 towards zero.
 -/
 

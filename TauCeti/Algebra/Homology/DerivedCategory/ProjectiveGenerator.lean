@@ -195,7 +195,8 @@ theorem essImage_mapDerivedCategory_of_projective [F.Full] [F.Faithful]
     (hN : ∀ M : A, (∀ f : N ⟶ F.obj M, f = 0) → IsZero (F.obj M)) :
     F.mapDerivedCategory.essImage = homologyIn F.essImage := by
   have hF (K : DerivedCategory A) : homologyIn F.essImage (F.mapDerivedCategory.obj K) :=
-    homologyIn_mapDerivedCategory_obj (P := (⊤ : ObjectProperty A)) F (fun X _ ↦ F.obj_mem_essImage X) ((homologyIn_iff _).2 fun _ ↦ trivial)
+    homologyIn_mapDerivedCategory_obj (P := (⊤ : ObjectProperty A)) F
+      (fun X _ ↦ F.obj_mem_essImage X) ((homologyIn_iff _).2 fun _ ↦ trivial)
   refine le_antisymm ?_ fun K hK ↦ ?_
   · rintro K ⟨L, ⟨e⟩⟩
     exact (homologyIn F.essImage).prop_of_iso e (hF L)

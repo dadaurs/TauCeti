@@ -171,7 +171,8 @@ private lemma lightPiCoord_nullSeqToPi (k : ℕ) :
     lightPiCoord k ((nullSeqToPi R).hom.app _ (nullSeqSection R)) =
       (ModuleCat.of R R).lightLocallyConstantSectionsEquiv liftedSequence
         (reducedLightFreeHomEquiv R (Under.mk inftyPoint.{u}) _
-          ((ModuleCat.nullSeqHomEquivFinsupp (ModuleCat.of R R)).symm (Finsupp.single k 1))).val := by
+          ((ModuleCat.nullSeqHomEquivFinsupp (ModuleCat.of R R)).symm
+            (Finsupp.single k 1))).val := by
   rw [lightPiCoord_apply, ← nullSeqToPi_comp_π, ← hom_app_nullSeqSection]
   rfl
 
@@ -180,7 +181,8 @@ private lemma lightPiCoord_nullSeqToPi (k : ℕ) :
 lemma lightPiCoord_nullSeqToPi_sequencePoint (k n : ℕ) :
     lightPiCoord k ((nullSeqToPi R).hom.app _ (nullSeqSection R)) (sequencePoint n) =
       if n = k then 1 else 0 := by
-  rw [lightPiCoord_nullSeqToPi, ModuleCat.reducedLightFreeHomEquiv_nullSeqHomEquivFinsupp_symm_apply,
+  rw [lightPiCoord_nullSeqToPi,
+    ModuleCat.reducedLightFreeHomEquiv_nullSeqHomEquivFinsupp_symm_apply,
     Finsupp.single_apply]
 
 /-- The null sequence of unit vectors vanishes at infinity. -/
@@ -329,7 +331,8 @@ private lemma exists_sequenceTail : ∃ θ : liftedSequence.{u} ⊗ liftedSequen
     ∀ s, θ (prodMk s sequenceInfty) = sequenceInfty := by
   classical
   let q (p : (liftedSequence.{u} ⊗ liftedSequence : LightProfinite.{u})) : Prop :=
-    ∃ m n, m ≤ n ∧ fst liftedSequence _ p = sequencePoint m ∧ snd liftedSequence _ p = sequencePoint n
+    ∃ m n, m ≤ n ∧ fst liftedSequence _ p = sequencePoint m ∧
+      snd liftedSequence _ p = sequencePoint n
   have hq (m n : ℕ) : q (prodMk (sequencePoint m) (sequencePoint n)) ↔ m ≤ n :=
     ⟨fun ⟨m', n', h, hm, hn⟩ ↦ by
       rwa [sequencePoint_injective hm, sequencePoint_injective hn], fun h ↦ ⟨m, n, h, rfl, rfl⟩⟩

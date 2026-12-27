@@ -15,10 +15,10 @@ public import TauCeti.CategoryTheory.Functor.Derived.OfAdjunction
 # The left adjoint of the derived functor of an exact functor
 
 Let `L ⊣ R` be an adjunction between abelian categories, where `R` is exact. If the functor induced
-by `R` on unbounded derived categories has a left adjoint `L'`, then `L'` is the left derived functor
-of `L` (`CategoryTheory.Adjunction.isLeftDerivedFunctor_of_mapDerivedCategory`). No resolutions of
-the complexes in the source of `L` are needed, so this applies to reflections onto exact subcategories
-of categories without enough projective objects.
+by `R` on unbounded derived categories has a left adjoint `L'`, then `L'` is the left derived
+functor of `L` (`CategoryTheory.Adjunction.isLeftDerivedFunctor_of_mapDerivedCategory`). No
+resolutions of the complexes in the source of `L` are needed, so this applies to reflections onto
+exact subcategories of categories without enough projective objects.
 -/
 
 public section

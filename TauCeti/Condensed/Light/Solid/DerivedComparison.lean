@@ -25,14 +25,14 @@ import TauCeti.Condensed.Light.Solid.Unbounded
 Let `R` be a quotient of `ℤ`, for instance the lifted integers. The inclusion of the light solid
 `R`-modules into the light condensed `R`-modules is exact, so it induces a functor on unbounded
 derived categories. We show that this functor is fully faithful
-(`TauCeti.full_mapDerivedCategory_lightSolid`, `TauCeti.faithful_mapDerivedCategory_lightSolid`), and
-that its essential image consists of the complexes all of whose cohomology modules are light solid
-(`TauCeti.essImage_mapDerivedCategory_lightSolid`). This is Clausen–Scholze,
+(`TauCeti.full_mapDerivedCategory_lightSolid`, `TauCeti.faithful_mapDerivedCategory_lightSolid`),
+and that its essential image consists of the complexes all of whose cohomology modules are light
+solid (`TauCeti.essImage_mapDerivedCategory_lightSolid`). This is Clausen–Scholze,
 *Lectures on Condensed Mathematics*, Theorem 5.8, in the light setting.
 
 It follows that the functor has a left adjoint, the derived solidification with values in complexes
-of light solid modules (`TauCeti.isRightAdjoint_mapDerivedCategory_lightSolid`). Any such left adjoint
-is the total left derived functor of the light solidification of modules
+of light solid modules (`TauCeti.isRightAdjoint_mapDerivedCategory_lightSolid`). Any such left
+adjoint is the total left derived functor of the light solidification of modules
 (`TauCeti.isLeftDerivedFunctor_derivedLightSolidification`).
 -/
 
@@ -108,8 +108,8 @@ theorem faithful_mapDerivedCategory_lightSolid (hR : Function.Surjective (Int.ca
 
 /-- **The derived light solid complexes are the complexes of light solid modules.** For a quotient
 `R` of `ℤ`, the essential image of the functor on unbounded derived categories induced by the
-inclusion of the light solid `R`-modules into the light condensed `R`-modules consists of the derived
-light solid complexes, that is, of those all of whose cohomology modules are light solid. -/
+inclusion of the light solid `R`-modules into the light condensed `R`-modules consists of the
+derived light solid complexes, that is, of those all of whose cohomology modules are light solid. -/
 theorem essImage_mapDerivedCategory_lightSolid (hR : Function.Surjective (Int.cast : ℤ → R)) :
     (IsLightSolid (R := R)).ι.mapDerivedCategory.essImage = IsDerivedLightSolid := by
   have := projective_lightSolidPi hR
@@ -124,9 +124,9 @@ theorem essImage_mapDerivedCategory_lightSolid (hR : Function.Surjective (Int.ca
     (singleFunctor_map_nullSeqToPi_comp_bijective' hR)
     fun M ↦ M.property.isZero_of_forall_nullSeq_hom_eq_zero
 
-/-- **Derived solidification.** For a quotient `R` of `ℤ`, the functor on unbounded derived categories
-induced by the inclusion of the light solid `R`-modules into the light condensed `R`-modules has a
-left adjoint. -/
+/-- **Derived solidification.** For a quotient `R` of `ℤ`, the functor on unbounded derived
+categories induced by the inclusion of the light solid `R`-modules into the light condensed
+`R`-modules has a left adjoint. -/
 theorem isRightAdjoint_mapDerivedCategory_lightSolid
     (hR : Function.Surjective (Int.cast : ℤ → R)) :
     (IsLightSolid (R := R)).ι.mapDerivedCategory.IsRightAdjoint := by

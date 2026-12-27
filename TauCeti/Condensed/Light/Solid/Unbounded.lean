@@ -128,8 +128,8 @@ private lemma exists_multiples (hR : Function.Surjective (Int.cast : ℤ → R))
 
 /-- **The countable product modulo its bounded part has no maps to derived solid complexes.** Let
 `R` be a quotient of `ℤ`, and let `Y` be a complex of light condensed modules on which the derived
-null-sequence difference is invertible. Then every morphism to `Y` from the quotient of the countable
-product by its bounded part, placed in any degree, vanishes. -/
+null-sequence difference is invertible. Then every morphism to `Y` from the quotient of the
+countable product by its bounded part, placed in any degree, vanishes. -/
 theorem singleFunctor_cokernel_boundedPiι_hom_eq_zero
     [HasDerivedCategory (LightCondMod R)] (hR : Function.Surjective (Int.cast : ℤ → R))
     {Y : DerivedCategory (LightCondMod R)}

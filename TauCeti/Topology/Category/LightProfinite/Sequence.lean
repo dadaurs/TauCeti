@@ -15,10 +15,10 @@ import TauCeti.Topology.Compactification.OnePoint.Basic
 # A universe-lifted convergent sequence
 
 The finite points and limit point describe the lifted one-point compactification without
-exposing its carrier presentation. Successor and the map `k ↦ ⌊k/2⌋` fix the limit point, and the first point, taken
-as a constant family over a parameter space, is natural in the parameter. The finite points are
-isolated, so a map into the sequence is continuous as soon as its fibres over the finite points
-are clopen.
+exposing its carrier presentation. Successor and the map `k ↦ ⌊k/2⌋` fix the limit point, and the
+first point, taken as a constant family over a parameter space, is natural in the parameter. The
+finite points are isolated, so a map into the sequence is continuous as soon as its
+fibres over the finite points are clopen.
 -/
 
 public section

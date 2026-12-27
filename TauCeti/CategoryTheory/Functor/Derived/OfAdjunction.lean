@@ -36,8 +36,8 @@ variable {C₁ C₂ D₁ D₂ : Type*} [Category* C₁] [Category* C₂] [Catego
   {L : C₁ ⥤ C₂} {R : C₂ ⥤ C₁} (adj : L ⊣ R) {L' : D₁ ⥤ D₂} {R' : D₂ ⥤ D₁} (adj' : L' ⊣ R')
   {Q₁ : C₁ ⥤ D₁} {Q₂ : C₂ ⥤ D₂} (e : R ⋙ Q₁ ≅ Q₂ ⋙ R')
 
-/-- Let `L ⊣ R` be an adjunction, let `R'` be a functor induced by `R` on localizations, and let `L'`
-be a left adjoint of `R'`. This is the comparison `L'(Q₁(X)) ⟶ Q₂(L(X))` of `L'` with `L`, the
+/-- Let `L ⊣ R` be an adjunction, let `R'` be a functor induced by `R` on localizations, and let
+`L'` be a left adjoint of `R'`. This is the comparison `L'(Q₁(X)) ⟶ Q₂(L(X))` of `L'` with `L`, the
 transpose of the image of the unit `X ⟶ R(L(X))`. -/
 def leftDerivedCounit : Q₁ ⋙ L' ⟶ L ⋙ Q₂ where
   app X := (adj'.homEquiv _ _).symm (Q₁.map (adj.unit.app X) ≫ e.hom.app (L.obj X))
@@ -45,8 +45,9 @@ def leftDerivedCounit : Q₁ ⋙ L' ⟶ L ⋙ Q₂ where
     apply (adj'.homEquiv _ _).injective
     have h := e.hom.naturality (L.map f)
     dsimp at h ⊢
-    rw [← adj'.homEquiv_naturality_left_symm, Equiv.apply_symm_apply, adj'.homEquiv_naturality_right,
-      Equiv.apply_symm_apply, Category.assoc, ← h, ← Q₁.map_comp_assoc, ← Q₁.map_comp_assoc]
+    rw [← adj'.homEquiv_naturality_left_symm, Equiv.apply_symm_apply,
+      adj'.homEquiv_naturality_right, Equiv.apply_symm_apply, Category.assoc, ← h,
+      ← Q₁.map_comp_assoc, ← Q₁.map_comp_assoc]
     simp
 
 /-- The transpose of the comparison `L'(Q₁(X)) ⟶ Q₂(L(X))` is the image of the unit of `L ⊣ R`. -/
