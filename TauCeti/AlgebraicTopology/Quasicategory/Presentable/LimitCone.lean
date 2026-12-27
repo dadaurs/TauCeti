@@ -105,28 +105,30 @@ private lemma exists_leftAdjoint {C E : QCat.{w + 1}} [IsPresentable.{w, w + 1} 
   exact ⟨μ, hκ μ hμ hμ', hG μ (hκ μ hμ hμ'), h ()⟩
 
 /-- Precomposition on functors to a presentable quasicategory has a left adjoint. -/
-theorem exists_leftAdjoint_precomposition {A B : QCat.{w + 1}} (i : A ⟶ B) (D : QCat.{w + 1})
-    [IsPresentable.{w, w + 1} D.obj] [IsPresentable.{w, w + 1} (diagrams A.obj D).obj]
-    [IsPresentable.{w, w + 1} (diagrams B.obj D).obj] :
-    ∃ L : diagrams A.obj D ⟶ diagrams B.obj D,
-      Nonempty (Bicategory.Adjunction L (precomposition D i)) := by
+theorem exists_leftAdjoint_precomposition {A B : SSet.{w + 1}} (i : A ⟶ B) (D : QCat.{w + 1})
+    [IsPresentable.{w, w + 1} D.obj] [IsPresentable.{w, w + 1} (diagrams A D).obj]
+    [IsPresentable.{w, w + 1} (diagrams B D).obj] :
+    ∃ L : diagrams A D ⟶ diagrams B D,
+      Nonempty (Bicategory.Adjunction L (ObjectProperty.homMk ((pre i).app D.obj))) := by
   have := IsPresentable.hasLimitsOfSize.{w, w + 1} D.obj
-  have : PreservesLimitsOfSize.{w, w + 1} (precomposition D i).hom :=
-    inferInstanceAs (PreservesLimitsOfSize.{w, w + 1} ((pre i.hom).app D.obj))
-  refine exists_leftAdjoint _ fun κ _ ↦ ?_
+  let G : diagrams B D ⟶ diagrams A D := ObjectProperty.homMk ((pre i).app D.obj)
+  have : PreservesLimitsOfSize.{w, w + 1} G.hom :=
+    inferInstanceAs (PreservesLimitsOfSize.{w, w + 1} ((pre i).app D.obj))
+  refine exists_leftAdjoint G fun κ _ ↦ ?_
   have := HasColimitsOfSize.hasCardinalFilteredColimits.{w, w + 1} D.obj κ
-  exact preservesCardinalFilteredColimits_pre_app i.hom
+  exact preservesCardinalFilteredColimits_pre_app i
 
 /-- Precomposition on functors to a presentable quasicategory has a right adjoint. -/
-theorem exists_rightAdjoint_precomposition {A B : QCat.{w + 1}} (i : A ⟶ B) (D : QCat.{w + 1})
-    [IsPresentable.{w, w + 1} D.obj] [IsPresentable.{w, w + 1} (diagrams A.obj D).obj]
-    [IsPresentable.{w, w + 1} (diagrams B.obj D).obj] :
-    ∃ R : diagrams A.obj D ⟶ diagrams B.obj D,
-      Nonempty (Bicategory.Adjunction (precomposition D i) R) := by
-  have : PreservesColimitsOfSize.{w, w + 1} (precomposition D i).hom :=
-    inferInstanceAs (PreservesColimitsOfSize.{w, w + 1} ((pre i.hom).app D.obj))
-  have := IsAccessible.isLocallySmall.{w} (diagrams A.obj D).obj
-  exact exists_adjunction_of_preservesColimitsOfSize.{w, w + 1} _
+theorem exists_rightAdjoint_precomposition {A B : SSet.{w + 1}} (i : A ⟶ B) (D : QCat.{w + 1})
+    [IsPresentable.{w, w + 1} D.obj] [IsPresentable.{w, w + 1} (diagrams A D).obj]
+    [IsPresentable.{w, w + 1} (diagrams B D).obj] :
+    ∃ R : diagrams A D ⟶ diagrams B D,
+      Nonempty (Bicategory.Adjunction (ObjectProperty.homMk ((pre i).app D.obj)) R) := by
+  have := IsAccessible.isLocallySmall.{w} (diagrams A D).obj
+  let G : diagrams B D ⟶ diagrams A D := ObjectProperty.homMk ((pre i).app D.obj)
+  have : PreservesColimitsOfSize.{w, w + 1} G.hom :=
+    inferInstanceAs (PreservesColimitsOfSize.{w, w + 1} ((pre i).app D.obj))
+  exact exists_adjunction_of_preservesColimitsOfSize.{w, w + 1} G
 
 /-- Let `F : C ⟶ D` be a functor with a left and a right adjoint, with `C` presentable, and let `P`
 be a class of objects of `C`, closed under equivalence, such that `F` is bijective on the maps to an
@@ -171,16 +173,13 @@ theorem isSmallLocalClass_isLimitCone (J D : SSet.{w + 1}) [J.Quasicategory]
     IsSmallLocalClass.{w} fun G : ((ihom (join Δ[0] J)).obj D) _⦋0⦌ ↦
       IsLimitCone (ihomObj₀Equiv _ D G) := by
   have := small_sigma_stdSimplex.{w, w + 1} 0
-  let A : QCat.{w + 1} := ⟨J, inferInstance⟩
-  let B : QCat.{w + 1} := ⟨join Δ[0] J, inferInstance⟩
   let E : QCat.{w + 1} := ⟨D, inferInstance⟩
-  let i : A ⟶ B := ObjectProperty.homMk (join.inr Δ[0] J)
   have : IsPresentable.{w, w + 1} E.obj := ‹_›
-  have : IsPresentable.{w, w + 1} (diagrams A.obj E).obj := isPresentable_ihom J D
-  have : IsPresentable.{w, w + 1} (diagrams B.obj E).obj := isPresentable_ihom (join Δ[0] J) D
+  have : IsPresentable.{w, w + 1} (diagrams J E).obj := isPresentable_ihom J D
+  have : IsPresentable.{w, w + 1} (diagrams (join Δ[0] J) E).obj := isPresentable_ihom (join Δ[0] J) D
   have := IsPresentable.hasLimitsOfSize.{w, w + 1} D
-  obtain ⟨L, ⟨adj₁⟩⟩ := exists_leftAdjoint_precomposition i E
-  obtain ⟨R, ⟨adj₂⟩⟩ := exists_rightAdjoint_precomposition i E
+  obtain ⟨L, ⟨adj₁⟩⟩ := exists_leftAdjoint_precomposition (join.inr Δ[0] J) E
+  obtain ⟨R, ⟨adj₂⟩⟩ := exists_rightAdjoint_precomposition (join.inr Δ[0] J) E
   refine isSmallLocalClass_of_bijective adj₁ adj₂
     (fun G ↦ IsLimitCone (ihomObj₀Equiv _ D G))
     (fun _ _ e he ↦ isLimitCone_iff_of_isEquivalence e he) (fun G hG y ↦ ?_) fun q ↦ ?_

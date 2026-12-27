@@ -52,22 +52,19 @@ open QCat
 
 /-- The functors which send a small family of cones with small shapes to limit cones form a small
 local class. -/
-theorem isSmallLocalClass_forall_isLimitCone {K D : SSet.{w + 1}} [K.Quasicategory]
-    [D.Quasicategory] [IsPresentable.{w, w + 1} D] [IsPresentable.{w, w + 1} ((ihom K).obj D)]
+theorem isSmallLocalClass_forall_isLimitCone {K D : SSet.{w + 1}} [D.Quasicategory]
+    [IsPresentable.{w, w + 1} D] [IsPresentable.{w, w + 1} ((ihom K).obj D)]
     {ι : Type v} [Small.{w} ι] (J : ι → SSet.{w + 1}) [∀ i, (J i).Quasicategory]
     [∀ i, Small.{w} (Σ n : ℕ, (J i) _⦋n⦌)] (e : ∀ i, join Δ[0] (J i) ⟶ K) :
     IsSmallLocalClass.{w} fun F : ((ihom K).obj D) _⦋0⦌ ↦
       ∀ i, IsLimitCone (e i ≫ ihomObj₀Equiv K D F) := by
   refine .forall fun i ↦ ?_
   have := small_sigma_stdSimplex.{w, w + 1} 0
-  let A : QCat.{w + 1} := ⟨join Δ[0] (J i), inferInstance⟩
-  let B : QCat.{w + 1} := ⟨K, inferInstance⟩
   let E : QCat.{w + 1} := ⟨D, inferInstance⟩
   have : IsPresentable.{w, w + 1} E.obj := ‹_›
-  have : IsPresentable.{w, w + 1} (diagrams A.obj E).obj := isPresentable_ihom (join Δ[0] (J i)) D
-  have : IsPresentable.{w, w + 1} (diagrams B.obj E).obj := ‹_›
-  obtain ⟨L, ⟨adj⟩⟩ := exists_leftAdjoint_precomposition
-    (ObjectProperty.homMk (e i) : A ⟶ B) E
+  have : IsPresentable.{w, w + 1} (diagrams (join Δ[0] (J i)) E).obj := isPresentable_ihom (join Δ[0] (J i)) D
+  have : IsPresentable.{w, w + 1} (diagrams K E).obj := ‹_›
+  obtain ⟨L, ⟨adj⟩⟩ := exists_leftAdjoint_precomposition (e i) E
   refine Eq.mp (congrArg IsSmallLocalClass.{w} (funext fun F ↦ ?_))
     (IsSmallLocalClass.comap adj (isSmallLocalClass_isLimitCone (J i) D))
   obtain ⟨F, rfl⟩ := (ihomObj₀Equiv _ D).symm.surjective F
