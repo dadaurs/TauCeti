@@ -39,6 +39,9 @@ def toTwist (φ : A →+* A) : ModuleCat.of A A ⟶ twist φ A :=
       map_add' := map_add φ
       map_smul' := map_mul φ }
 
+theorem toTwist_apply (φ : A →+* A) (x : A) : toTwist φ x = φ x := by
+  rfl
+
 /-- Multiplication on the underlying ring of the twist. -/
 abbrev twistMul (φ : A →+* A) (a : A) : twist φ A ⟶ twist φ A :=
   (ModuleCat.restrictScalars φ).map (ModuleCat.ofHom (LinearMap.mulLeft A a))
