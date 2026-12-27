@@ -58,7 +58,7 @@ local notation "S" => singleFunctor (ModuleCat B) 0
 local notation "H" => homologyFunctor (ModuleCat B) 0
 
 /-- Relative Frobenius from the derived completed tensor product. -/
-def completedRelativeFrobenius :
+@[expose] def completedRelativeFrobenius :
     (transport T).obj (twist φ A) ⟶ (S).obj (twist ψ B) :=
   derivedCompletedLift f hI (isDerivedComplete_twist hB hψ) (twistMap hf)
 
