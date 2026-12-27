@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.Subcategory
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence
-import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.OfMono
+import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.MappingSpace
 import TauCeti.AlgebraicTopology.SimplicialNerve.Homotopy
 
 /-!
@@ -39,24 +39,16 @@ variable (P : ObjectProperty QCat.{u}) (W : FunctorProperty.{u}) [W.IsMultiplica
 
 variable {X Y Z : QCat.{u}} (hx : P X) (hy : P Y) (hz : P Z)
 
-/-- The morphism of the restricted simplicial category given by a functor satisfying `W`. -/
-private noncomputable def mor (F : X ⟶ Y) (hF : W F) : objMk P W X hx ⟶ objMk P W Y hy :=
-  ObjectProperty.homMk ⟨ObjectProperty.homMk (InducedCategory.homMk F.hom), hF⟩
-
 private lemma toSSet_map_app_homEquiv' (F : X ⟶ Y) (hF : W F) :
     ((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app _
-        (homEquiv' _ _ (mor P W hx hy F hF)) =
+        (homEquiv' _ _ (homMk P W hx hy F hF)) =
       (ihomObj₀Equiv X.obj Y.obj).symm F.hom := by
   rw [← homEquiv'_eq]
-  refine congrArg (unitHomEquiv _) (?_ : eHomEquiv SSet (mor P W hx hy F hF) ≫
-    (toSSet P W).map (objMk P W X hx) (objMk P W Y hy) = eHomEquiv SSet F)
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ ((ihom X.obj).obj Y.obj).core.ι)
-    (WideSubcategory.eHomEquiv_ι (mor P W hx hy F hF).hom)).trans ?_)
-  exact CoreEnriched.eHomEquiv_ι _
+  refine congrArg (unitHomEquiv _) (eHomEquiv_homMk_toSSet_map P W hx hy F hF)
 
 private lemma nonempty_edge {F G : X ⟶ Y} (hF : W F) (hG : W G) (α : F ≅ G) :
     Nonempty ((sHom (objMk P W X hx) (objMk P W Y hy)).Edge
-      (homEquiv' _ _ (mor P W hx hy F hF)) (homEquiv' _ _ (mor P W hx hy G hG))) := by
+      (homEquiv' _ _ (homMk P W hx hy F hF)) (homEquiv' _ _ (homMk P W hx hy G hG))) := by
   obtain ⟨a, ha⟩ := exists_isEquivalence_of_iso α
   have hj : Function.Injective
       (((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app (op ⦋0⦌)) :=
@@ -91,9 +83,9 @@ theorem isEquivalence_edgeEquiv_symm {F : X ⟶ Y}
   have hG : W e.inv := hW' _ ((isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩)
   obtain ⟨a⟩ := nonempty_edge P W hx hx (W.id_mem X) (W.comp_mem _ _ hW hG) e.unit
   obtain ⟨b⟩ := nonempty_edge P W hy hy (W.id_mem Y) (W.comp_mem _ _ hG hW) e.counit.symm
-  have h : (edgeEquiv P W hx hy).symm ⟨e.hom, hW⟩ = edgeMk (mor P W hx hy e.hom hW) :=
-    (Equiv.symm_apply_eq _).2 (edgeEquiv_edgeMk P W hx hy (mor P W hx hy e.hom hW)).symm
+  have h : (edgeEquiv P W hx hy).symm ⟨e.hom, hW⟩ = edgeMk (homMk P W hx hy e.hom hW) :=
+    (Equiv.symm_apply_eq _).2 (edgeEquiv_edgeMk P W hx hy (homMk P W hx hy e.hom hW)).symm
   rw [h]
-  exact isEquivalence_edgeMk (f := mor P W hx hy e.hom hW) (g := mor P W hy hx e.inv hG) a b
+  exact isEquivalence_edgeMk (f := homMk P W hx hy e.hom hW) (g := homMk P W hy hx e.inv hG) a b
 
 end SSet.CatInftyΔ
