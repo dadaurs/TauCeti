@@ -148,7 +148,7 @@ lemma ihomObj₀Equiv_pre_app_app (g : K ⟶ S) (F : ((ihom S).obj C) _⦋0⦌) 
 variable (C) in
 /-- The quasicategory `Sp(C)` of spectrum objects of `C`: diagrams on the staircase all of whose
 squares are loop squares. -/
-noncomputable def spectrumObjects : ((ihom staircase.{u}).obj C).Subcomplex :=
+@[expose] noncomputable def spectrumObjects : ((ihom staircase.{u}).obj C).Subcomplex :=
   fullEnhancedSubcategory _ fun F ↦ ∀ n, IsLoopSq (staircase.square n ≫ ihomObj₀Equiv _ C F)
 
 namespace spectrumObjects
