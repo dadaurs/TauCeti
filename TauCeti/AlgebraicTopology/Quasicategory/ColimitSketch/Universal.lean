@@ -62,6 +62,35 @@ lemma restrictFunctors_comp {ι₁ ι₂ : Type*} {K₁ : ι₁ → SSet.{u}} {K
     ← Category.assoc, restrictFunctors_ι, Category.assoc, pre_map]
   rfl
 
+/-- Consider a commutative square `k ≫ m = m' ≫ n` of maps between sketches. If restriction along
+`k`, `m'` and `n` induces categorical equivalences on continuous functors to `D`, then so does
+restriction along `m`. -/
+theorem isCategoricalEquivalence_restrictFunctors_of_comm {ι₁ ι₂ ι₃ : Type*} {K₁ : ι₁ → SSet.{u}}
+    {K₂ : ι₂ → SSet.{u}} {K₃ : ι₃ → SSet.{u}} {X' : ColimitSketch K₁} {Y : ColimitSketch K₂}
+    {Y' : ColimitSketch K₃} {D : SSet.{u}} [D.Quasicategory] {k : X.carrier ⟶ X'.carrier}
+    {m : X'.carrier ⟶ Y'.carrier} {m' : X.carrier ⟶ Y.carrier} {n : Y.carrier ⟶ Y'.carrier}
+    (hk : ∀ f : X'.carrier ⟶ D, X'.IsContinuous f → X.IsContinuous (k ≫ f))
+    (hm : ∀ f : Y'.carrier ⟶ D, Y'.IsContinuous f → X'.IsContinuous (m ≫ f))
+    (hm' : ∀ f : Y.carrier ⟶ D, Y.IsContinuous f → X.IsContinuous (m' ≫ f))
+    (hn : ∀ f : Y'.carrier ⟶ D, Y'.IsContinuous f → Y.IsContinuous (n ≫ f)) (h : k ≫ m = m' ≫ n)
+    (h₁ : IsCategoricalEquivalence (X := ⟨X'.functors D, inferInstance⟩)
+      (Y := ⟨X.functors D, inferInstance⟩) (ObjectProperty.homMk (restrictFunctors k hk)))
+    (h₂ : IsCategoricalEquivalence (X := ⟨Y.functors D, inferInstance⟩)
+      (Y := ⟨X.functors D, inferInstance⟩) (ObjectProperty.homMk (restrictFunctors m' hm')))
+    (h₃ : IsCategoricalEquivalence (X := ⟨Y'.functors D, inferInstance⟩)
+      (Y := ⟨Y.functors D, inferInstance⟩) (ObjectProperty.homMk (restrictFunctors n hn))) :
+    IsCategoricalEquivalence (X := ⟨Y'.functors D, inferInstance⟩)
+      (Y := ⟨X'.functors D, inferInstance⟩) (ObjectProperty.homMk (restrictFunctors m hm)) := by
+  refine h₁.of_comp_right ((congrArg IsCategoricalEquivalence ?_).mp (h₃.comp h₂))
+  refine ObjectProperty.hom_ext _ ?_
+  change restrictFunctors n hn ≫ restrictFunctors m' hm' =
+    restrictFunctors m hm ≫ restrictFunctors k hk
+  rw [← cancel_mono (X.functors D).ι, Category.assoc, restrictFunctors_ι, Category.assoc,
+    restrictFunctors_ι, ← Category.assoc, restrictFunctors_ι, ← Category.assoc, restrictFunctors_ι,
+    Category.assoc, Category.assoc]
+  refine congrArg ((Y'.functors D).ι ≫ ·) ?_
+  rw [← NatTrans.comp_app, ← NatTrans.comp_app, ← pre_map, ← pre_map, h]
+
 /-- A continuous map `m : X ⟶ B` from a sketch to a simplicial set is universal for a class `P` of
 quasicategories if restriction along `m` is a categorical equivalence from the colimit preserving
 functors `B ⟶ D` to the continuous functors `X ⟶ D`, for all `D` in `P`. -/
