@@ -145,4 +145,12 @@ def constantAdjunction : constant c hc ⊣ fixedVectors c hc where
     exact (congrArg (M.fixedVectorsComparison c hc).hom
       (fixedVectorsι_constantUnit c hc _ x)).trans (M.fixedVectorsComparison_oneTmul c hc x)
 
+@[simp]
+theorem constantAdjunction_unit : (constantAdjunction c hc).unit = constantUnit c hc := by
+  rfl
+
+@[simp]
+theorem constantAdjunction_counit : (constantAdjunction c hc).counit = constantCounit c hc := by
+  rfl
+
 end TauCeti.FrobeniusModuleCat
