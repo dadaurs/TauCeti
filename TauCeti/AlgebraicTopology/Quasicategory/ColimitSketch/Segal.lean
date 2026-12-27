@@ -24,6 +24,7 @@ transformation whose value on `A₁, …, Aₘ` is the identity of `A i`, regard
 ## Main results
 
 * `SSet.MultilinearOperators.isSegal`.
+* `SSet.MultilinearOperators.underlyingIso`: the fiber over `⟨1⟩`.
 
 ## References
 
@@ -161,6 +162,15 @@ instance isIso_eval : IsIso (simplicialNerveMap (Power.eval (C := Linear PQ W) (
   have : IsIso (piObj.proj A 0) :=
     ⟨piObj.unarySection A 0, piObj.proj_unarySection A 0, piObj.unarySection_proj A 0⟩
   exact inferInstanceAs (IsIso ((Power.nerveIso (Fin 1) (Linear PQ W)).hom ≫ piObj.proj A 0))
+
+variable (K P PQ W) in
+omit [IsColimitClass K P] in
+/-- **The underlying quasicategory.** The fiber over `⟨1⟩` is the simplicial nerve of the simplicial
+category of quasicategories with colimits and functors preserving them. -/
+noncomputable def underlyingIso :
+    SimplicialNerve (Linear PQ W) ≅ fiber (proj K P) (FinPointed.mk 1).vertex :=
+  (asIso (simplicialNerveMap (Power.eval (C := Linear PQ W) (0 : Fin 1)))).symm ≪≫
+    fiberIso K P PQ W (.mk 1)
 
 /-- The Segal map is an isomorphism. -/
 lemma isIso_piFunctor (n : FinPointed.{u + 1}) :
