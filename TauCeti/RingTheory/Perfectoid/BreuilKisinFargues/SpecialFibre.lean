@@ -36,17 +36,6 @@ abbrev verschiebung :=
   M.obj.dividedInverse (pow_mem (xiTilde_mem_nonZeroDivisors p ε) 1)
     (KisinModule.heightLE_iff.mp M.property)
 
-@[simp]
-theorem linearization_verschiebung (x : M.obj) :
-    M.obj.linearization.hom (M.verschiebung x) = xiTilde p ε • x := by
-  rw [verschiebung, KisinModule.linearization_dividedInverse, pow_one]
-
-@[simp]
-theorem verschiebung_linearization
-    (y : (ModuleCat.extendScalars frobenius).obj M.obj.toModuleCat) :
-    M.verschiebung (M.obj.linearization.hom y) = xiTilde p ε • y := by
-  rw [verschiebung, KisinModule.dividedInverse_linearization, pow_one]
-
 /-- The transpose of Verschiebung gives the integral twisted dual Frobenius. -/
 theorem dual_frobenius_eq (f : Dual (WittVector p S) M.obj) :
     (dual M).obj.frobenius f = M.verschiebung.dualMap
@@ -63,7 +52,7 @@ def cokernelEquivKer :
   QuotSMulTop.quotientRangeEquivKerMap (M.obj.dividedInverse_injective
     (pow_mem (xiTilde_mem_nonZeroDivisors p ε) 1) (KisinModule.heightLE_iff.mp M.property))
     (M.obj.linearization_injective (xiTilde_mem_nonZeroDivisors p ε))
-    M.linearization_verschiebung M.verschiebung_linearization
+    (fun x ↦ by simp) (fun y ↦ by simp)
 
 @[simp]
 theorem cokernelEquivKer_apply_mk (x : M.obj) :
