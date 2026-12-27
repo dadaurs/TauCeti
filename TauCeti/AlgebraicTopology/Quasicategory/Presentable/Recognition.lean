@@ -539,7 +539,8 @@ public theorem exists_isCategoricalEquivalence_of_isColimitOfCocones {D : QCat.{
         ∀ k : K _⦋0⦌, HasCardinalLT {i : I // ¬ C.obj.IsInitialVertex (yonedaEquiv
           (Sigma.ι (fun _ : I ↦ (Δ[0] : SSet.{max w u})) i ≫ join.inl _ _ ≫
             ihomObj₀Equiv _ _ ((join.inl _ _ ≫ F).app _ k)))} κ) :
-    ∃ L : D ⟶ C, IsCategoricalEquivalence L ∧ ∀ x, P x → IsCardinalCompact x κ := by
+    ∃ L : D ⟶ C, IsCategoricalEquivalence L ∧ (∀ x, P x → IsCardinalCompact x κ) ∧
+      ∀ d : D.obj _⦋0⦌, IsCardinalCompact d κ → P (L.hom.app _ d) := by
   have : Fact κ.IsRegular := ⟨IsCardinalAccessible.isRegular D.obj⟩
   have := HasColimitsOfSize.hasCardinalFilteredColimits.{w, u} C.obj κ
   have := HasColimitsOfSize.hasCardinalFilteredColimits.{w, u} D.obj κ
@@ -568,7 +569,12 @@ public theorem exists_isCategoricalEquivalence_of_isColimitOfCocones {D : QCat.{
   have hL' :=
     isCategoricalEquivalence_of_preservesCardinalFilteredColimits_rightAdjoint hg adj hL
       fun _ _ ↦ isEquivalence_of_isEquivalence_map_rightAdjoint hg adj hL hP
-  refine ⟨L, hL', fun x hx ↦ ?_⟩
+  refine ⟨L, hL', fun x hx ↦ ?_, fun d hd ↦ ?_⟩
+  swap
+  · have h : L.hom.app _ d = (g.hom.app _ ⟨d, (mem_compactObjects_obj_zero_iff _).2 hd⟩).val :=
+      congr(($(hL).hom).app _ ⟨d, (mem_compactObjects_obj_zero_iff _).2 hd⟩)
+    rw [h]
+    exact (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (Subtype.property _)
   let s : (part P).obj _⦋0⦌ := ⟨x, (mem_fullEnhancedSubcategory_obj_zero_iff P _).2 hx⟩
   obtain ⟨a, b, hb⟩ := hg.exists_isEquivalence s
   have ha : IsCardinalCompact a.val κ := (mem_compactObjects_obj_zero_iff _).1 a.property
@@ -659,7 +665,8 @@ cardinal, `C` a locally small quasicategory with small colimits and `P` a proper
 * every small coproduct cocone in `C` is such a colimit of coproduct cocones with values in `P`,
   each with fewer than `κ` summands which are not initial.
 
-Then `C` is `κ`-accessible and the objects of `P` are `κ`-compact. -/
+Then `C` is `κ`-accessible, and its `κ`-compact objects are the objects isomorphic in the homotopy
+category to an object of `P`. -/
 public theorem isCardinalAccessible_of_isColimitOfCocones (hκ : κ.IsRegular)
     (hκ' : Cardinal.aleph0 < κ) {C : SSet.{max (w + 1) v}} [Quasicategory C]
     [IsLocallySmall.{w} C] [HasColimitsOfSize.{w, max (w + 1) v} C] {P : C _⦋0⦌ → Prop}
@@ -678,11 +685,18 @@ public theorem isCardinalAccessible_of_isColimitOfCocones (hκ : κ.IsRegular)
         ∀ k : K _⦋0⦌, HasCardinalLT {i : I // ¬ C.IsInitialVertex (yonedaEquiv
           (Sigma.ι (fun _ : I ↦ (Δ[0] : SSet.{max (w + 1) v})) i ≫ join.inl _ _ ≫
             ihomObj₀Equiv _ _ ((join.inl _ _ ≫ F).app _ k)))} κ) :
-    IsCardinalAccessible C κ ∧ ∀ x, P x → IsCardinalCompact x κ := by
+    IsCardinalAccessible C κ ∧
+      ∀ x, IsCardinalCompact x κ ↔ ∃ y, P y ∧ Nonempty (mk x ≅ mk y) := by
   obtain ⟨D, _, _, g, hg, _⟩ := exists_compactPart_isCategoricalEquivalence hκ hκ' S hS hS' hcolim
-  obtain ⟨L, hL, h⟩ := exists_isCategoricalEquivalence_of_isColimitOfCocones.{w, max (w + 1) v}
+  obtain ⟨L, hL, h, h'⟩ := exists_isCategoricalEquivalence_of_isColimitOfCocones.{w, max (w + 1) v}
     (C := ⟨C, inferInstance⟩) hg hP hpush hsum
-  exact ⟨(hL.isCardinalAccessible_iff κ).1 inferInstance, h⟩
+  refine ⟨(hL.isCardinalAccessible_iff κ).1 inferInstance, fun x ↦ ⟨fun hx ↦ ?_, ?_⟩⟩
+  · obtain ⟨d, a, ha⟩ := hL.exists_isEquivalence x
+    exact ⟨_, h' d ((hL.isCardinalCompact_iff d κ).1 (ha.isCardinalCompact_iff.2 hx)),
+      (nonempty_iso_mk_iff.2 ⟨a, ha⟩).map .symm⟩
+  · rintro ⟨y, hy, hxy⟩
+    obtain ⟨a, ha⟩ := nonempty_iso_mk_iff.1 hxy
+    exact ha.isCardinalCompact_iff.2 (h y hy)
 
 /-- **Compact generation.** Let `κ` be an uncountable regular cardinal, `C` a locally small
 quasicategory with small colimits and `S` a small set of `κ`-compact objects of `C` such that an

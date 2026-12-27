@@ -54,7 +54,8 @@ private lemma coslice.exists_edge_π_app_eq {K : SSet.{u}} {p : K ⟶ E}
 /-- **Colimits of compact objects with a property.** Let `x` be an object of a `κ`-accessible
 quasicategory with `κ`-small colimits, for a regular cardinal `κ`, and `R` a property of objects. If
 every map `u : c ⟶ x` from a `κ`-compact object maps to a map `c' ⟶ x` from a `κ`-compact object
-with property `R`, then `x` is the apex of a colimit cocone of `κ`-compact objects with property `R`. -/
+with property `R`, then `x` is the apex of a colimit cocone of `κ`-compact objects with property
+`R`. -/
 theorem exists_isColimit_isCardinalCompact_and (hκ : κ.IsRegular) [IsCardinalAccessible E κ]
     [HasCardinalSmallColimits E κ] {R : E _⦋0⦌ → Prop} {x : E _⦋0⦌}
     (h : ∀ u : (slice (const x : Δ[0] ⟶ E)) _⦋0⦌, IsCardinalCompact ((slice.π _).app _ u) κ →

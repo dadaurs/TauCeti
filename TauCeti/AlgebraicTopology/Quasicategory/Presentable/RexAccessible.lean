@@ -9,17 +9,8 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Presentable
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Cardinal
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentable
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.GabrielUlmer
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Recognition
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexColimit
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexDetection
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexFamilyDecomposition
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexLocallySmall
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexSpanDecomposition
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexStrictification
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.SaturatedReplacement
-import TauCeti.AlgebraicTopology.SimplicialSet.Join.ULift
-import TauCeti.AlgebraicTopology.SimplicialSet.Shrink
-import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
+import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexCompactObjects
 
 /-!
 # The quasicategory of presentable quasicategories is presentable
@@ -56,53 +47,14 @@ universe w u
 
 namespace SSet
 
-open HomotopyCategory
-
-/-- The cone over a small simplicial set is the universe lift of a small simplicial set. -/
-private lemma exists_iso_uliftFunctor_obj_join (K : SSet.{max w u})
-    [Small.{w} (Σ n : ℕ, K _⦋n⦌)] :
-    ∃ T : SSet.{w}, Nonempty (join K Δ[0] ≅ uliftFunctor.{u}.obj T) := by
-  have := small_sigma_stdSimplex.{w, max w u} 0
-  obtain ⟨L, ⟨a⟩⟩ := exists_iso_uliftFunctor_obj.{w, u} K
-  obtain ⟨D, ⟨b⟩⟩ := exists_iso_uliftFunctor_obj.{w, u} (Δ[0] : SSet.{max w u})
-  exact ⟨join L D, ⟨{
-    hom := join.map a.inv b.inv ≫ (join.uliftIso L D).inv
-    inv := (join.uliftIso L D).hom ≫ join.map a.hom b.hom
-    hom_inv_id := by simp [← join.map_comp]
-    inv_hom_id := by simp [← join.map_comp_assoc] }⟩⟩
-
 variable {κ : Cardinal.{w}} [Fact κ.IsRegular]
 
 /-- **Accessibility of `Rex_κ`.** For an uncountable regular cardinal `κ`, the quasicategory of
 small idempotent complete quasicategories with `κ`-small colimits is `κ`-accessible. -/
 theorem isCardinalAccessible_rexCardinal (hκ : Cardinal.aleph0 < κ) :
     IsCardinalAccessible (RexCardinal.{w, max w u} κ : SSet.{max w u + 1}) κ := by
-  obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, u} κ
-  have := hK.small
-  choose T e' using fun i ↦ exists_iso_uliftFunctor_obj_join.{w, u} (K i)
-  let e i : join (K i) Δ[0] ≅ uliftFunctor.{u}.obj (T i) := (e' i).some
-  obtain ⟨R, η, hR, hη, hR'⟩ := exists_saturated_replacement e hκ hK
-  obtain ⟨F, i, p, hip, hF, hp, hi, hF'⟩ := exists_saturated_factorization e hκ hK
-  obtain ⟨P, S, hS, hSP, hPS, hPiso, hPcolim, hP, hP'⟩ := exists_rexGenerators e hκ hK η hR hη
-  have := hasColimitsOfSize_rexCardinal.{w, u} hκ
-  have := isLocallySmall_rexCardinal.{w, max w u} (κ := κ)
-  refine (isCardinalAccessible_of_isColimitOfCocones.{w, u + 1} (Fact.out : κ.IsRegular) hκ S hSP
-    hPS hPcolim (fun y z E hE ↦ isEquivalence_of_isWeakHomotopyEquivalence_postcomp_generators
-      e hκ hK η hR hη hPiso hP E hE) (fun r hr ↦ ?_) fun I _ r hr ↦ ?_).1
-  · obtain ⟨ρ, hρ₁, hρ₂⟩ := exists_horn₂₀_span.{w, u}
-    obtain ⟨s, a, ha⟩ := exists_isEquivalence_strictCocone_span e hκ hK η hR hη i p hip hF hp hi
-      hρ₁ hρ₂ hr
-    exact exists_isColimitOfCocones_span e hκ hK η hR hη i p hF hp hi hρ₁ hρ₂ hR' hF' hPiso
-      hPcolim hP hP' s ⟨a, ha⟩
-  · let b := equivShrink.{w} I
-    let ρ : (∐ fun _ : I ↦ (Δ[0] : SSet.{max w u + 1})) ⟶
-        nerve (AsSmall.{max w u + 1} (Discrete (Shrink.{w} I))) :=
-      Sigma.desc fun i ↦ const (nerveEquiv.symm (AsSmall.up.obj ⟨b i⟩))
-    have hρ i : Sigma.ι _ i ≫ ρ = const (nerveEquiv.symm (AsSmall.up.obj ⟨b i⟩)) :=
-      Sigma.ι_comp_desc _ _
-    obtain ⟨X, a, ha⟩ := exists_isEquivalence_strictCocone_family e hκ hK η hR hη b hρ hr
-    exact exists_isColimitOfCocones_family e hκ hK η hR hη b hρ hR' hPiso hP hP' X
-      ⟨a, ha⟩
+  obtain ⟨ι, K, hK, T, e, R, η, hR, hη, hR'⟩ := exists_rexPresentationData.{w, u} κ hκ
+  exact (isCardinalAccessible_rexCardinal_and e hκ hK η hR hη hR').1
 
 /-- For an uncountable regular cardinal `κ`, the quasicategory of small idempotent complete
 quasicategories with `κ`-small colimits is presentable. -/

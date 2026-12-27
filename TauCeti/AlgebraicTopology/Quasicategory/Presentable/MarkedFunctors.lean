@@ -27,14 +27,14 @@ import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
 Let `κ` be an uncountable regular cardinal, `S` a quasicategory with fewer than `κ` simplices and
 `φ r : K r ⋆ Δ[0] ⟶ S` fewer than `κ` cocones of `κ`-small shapes. For a `κ`-accessible
 quasicategory `D` with small colimits, the functors `S ⟶ D` which send all `φ r` to colimit cocones
-form a `κ`-accessible quasicategory with small colimits, and its `κ`-compact objects are the functors with
-`κ`-compact values (`SSet.markedFunctors.isCardinalAccessible`,
+form a `κ`-accessible quasicategory with small colimits, and its `κ`-compact objects are the functors
+with `κ`-compact values (`SSet.markedFunctors.isCardinalAccessible`,
 `SSet.markedFunctors.isCardinalCompact_iff`).
 
 A map from a `κ`-compact functor `F` to a functor `G` which sends `φ r` to a colimit cocone induces
 a map from the comparison map of the image of `φ r` under `F` to an equivalence, which factors
-through a `κ`-compact equivalence. By `SSet.slice.exists_isCardinalCompact_forall`, the map `F ⟶ G` factors
-through a `κ`-compact functor which sends all `φ r` to colimit cocones.
+through a `κ`-compact equivalence. By `SSet.slice.exists_isCardinalCompact_forall`, the map `F ⟶ G`
+factors through a `κ`-compact functor which sends all `φ r` to colimit cocones.
 -/
 
 public section
