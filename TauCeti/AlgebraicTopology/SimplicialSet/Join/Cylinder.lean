@@ -13,8 +13,9 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.Join.StdSimplex
 
 For a simplicial set `Z`, the map `SSet.join.cylinderToCone Z : Z ⊗ Δ[1] ⟶ Δ[0] ⋆ Z` lies over
 `Δ[1]`, collapses the start `Z ⊗ {0}` of the cylinder to the cone point and is the inclusion of `Z`
-on the end `Z ⊗ {1}`. It turns a cone `Δ[0] ⋆ Z ⟶ X` with cone point `x` into a homotopy from the
-constant map at `x` to its restriction to `Z`.
+on the end `Z ⊗ {1}`. Dually `SSet.join.cylinderToCocone Z : Z ⊗ Δ[1] ⟶ Z ⋆ Δ[0]` collapses the
+end of the cylinder to the cone point. The former turns a cone `Δ[0] ⋆ Z ⟶ X` with cone point `x`
+into a homotopy from the constant map at `x` to its restriction to `Z`.
 
 The cylinder on `X ⋆ Y` is the pushout of `(X ⊗ Δ[1]) ⋆ Y` and `X ⋆ (Y ⊗ Δ[1])`. Their common
 copy of `X ⋆ Y` maps to the cylinder by the graph of the join projection
@@ -75,6 +76,30 @@ lemma ι₁_cylinderToCone : ι₁ ≫ cylinderToCone Z = inr Δ[0] Z := by
   rw [cylinderToCone, comp_homEquiv_symm_right _ ((range_le_joinFiber_iff _ _ _).2 ?_)]
   · simp
   · simp
+
+/-- The map from the cylinder on `Z` to the cocone `Z ⋆ Δ[0]` that is the inclusion of `Z` on the
+start of the cylinder and collapses its end to the cone point. -/
+noncomputable def cylinderToCocone (Z : SSet.{u}) : Z ⊗ Δ[1] ⟶ join Z Δ[0] :=
+  homEquiv.symm
+    { p := snd _ _
+      left := (joinFiber _ 0).ι ≫ fst _ _
+      right := stdSimplex.isTerminalObj₀.from _ }
+
+/-- The map from the cylinder to the cocone is the inclusion of `Z` on the start of the
+cylinder. -/
+@[reassoc (attr := simp)]
+lemma ι₀_cylinderToCocone : ι₀ ≫ cylinderToCocone Z = inl Z Δ[0] := by
+  rw [cylinderToCocone, comp_homEquiv_symm_left _ ((range_le_joinFiber_iff _ _ _).2 ?_)]
+  · simp
+  · simp
+
+/-- The map from the cylinder to the cocone collapses the end of the cylinder to the cone point. -/
+@[reassoc (attr := simp)]
+lemma ι₁_cylinderToCocone :
+    ι₁ ≫ cylinderToCocone Z = stdSimplex.isTerminalObj₀.from Z ≫ inr Z Δ[0] := by
+  rw [cylinderToCocone, comp_homEquiv_symm_right _ ((range_le_joinFiber_iff _ _ _).2 ?_),
+    ← Category.assoc, stdSimplex.isTerminalObj₀.hom_ext (_ ≫ _) (stdSimplex.isTerminalObj₀.from Z)]
+  simp
 
 /-- The map from the cylinder to the cone is natural. -/
 @[reassoc]
