@@ -66,6 +66,7 @@ section Evaluation
 variable {B X : SSet.{u}}
 
 /-- The value of a simplex of `Fun(B, X)` at a simplex of `B` of the same dimension. -/
+@[expose]
 def ihomEval {Δ : SimplexCategoryᵒᵖ} (b : B.obj Δ) (x : ((ihom B).obj X).obj Δ) : X.obj Δ :=
   ((ihom.ev B).app X).app Δ (b, x)
 
