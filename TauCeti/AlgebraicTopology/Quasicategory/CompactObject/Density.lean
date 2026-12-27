@@ -5,11 +5,12 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Quasicategory.Final
+public import TauCeti.AlgebraicTopology.Quasicategory.LeftKanExtension.Cocone
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.Final.Colimit
-import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Comma
+import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.LeftComma
+import TauCeti.AlgebraicTopology.Quasicategory.LeftKanExtension.PreservesColimit
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Apex
 import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.CommaComparison
 import TauCeti.AlgebraicTopology.Quasicategory.Slice.IdVertex
@@ -18,20 +19,25 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Join.ConeCollapse
 /-!
 # Density of compact objects
 
-Let `C` be a quasicategory with `κ`-filtered colimits and let `x` be a vertex of `C` that is a
-colimit of a `κ`-filtered diagram `p : K ⟶ C` of `κ`-compact objects. The colimit cocone defines a
-map from `K` to the full subcategory `C^κ_{/x}` of the slice `C_{/x}` on the objects `y ⟶ x` with
+Let `C` be a quasicategory with full subcategory `C^κ` of `κ`-compact objects, and let `x` be a
+vertex of `C` that is a colimit of a `κ`-filtered diagram `p : K ⟶ C` of `κ`-compact objects. The
+colimit cocone defines a map from `K` to the simplicial set `C^κ ×_C C_{/x}` of edges `y ⟶ x` with
 `y` a `κ`-compact object. We show that this map is final
-(`SSet.isWeaklyContractible_comma_homEquiv_symm`). It follows that `x` is the colimit of the canonical diagram `C^κ_{/x} ⟶ C`
-(`SSet.isColimit_compactOverCocone`).
+(`SSet.isWeaklyContractible_comma_homEquiv_symm`). It follows that a functor `G : C ⟶ D` which
+preserves the colimit of `p` takes the canonical cocone of `C^κ ×_C C_{/x}` to a colimit cocone
+(`SSet.isColimit_pointwiseCocone_compactObjects`).
 
-If `C` is `κ`-accessible, this applies to all vertices `x`
-(`SSet.IsCardinalAccessible.isColimit_compactOverCocone`): the `κ`-compact objects are dense in
-`C`, that is, the identity of `C` is a left Kan extension of the inclusion `C^κ ⟶ C` along itself.
+If `C` is `κ`-accessible, this applies to all vertices `x`. In particular, the `κ`-compact objects
+are dense in `C` (`SSet.IsCardinalAccessible.isColimit_pointwiseCocone_id`): the identity of `C` is
+a left Kan extension of the inclusion `C^κ ⟶ C` along itself. If moreover `D` has `κ`-filtered
+colimits, then a functor `G : C ⟶ D` preserves `κ`-filtered colimits if and only if it is a left
+Kan extension of its restriction to `C^κ`
+(`SSet.IsCardinalAccessible.preservesCardinalFilteredColimits_iff`).
 
 ## References
 
-* J. Lurie, *Higher Topos Theory*, Lemma 5.1.5.3, Proposition 5.3.5.11 and Theorem 4.1.3.1.
+* J. Lurie, *Higher Topos Theory*, Lemmas 5.1.5.3 and 5.3.5.8, Propositions 5.3.5.10 and 5.3.5.11
+  and Theorem 4.1.3.1.
 -/
 
 public section
@@ -42,25 +48,7 @@ universe w u
 
 namespace SSet
 
-variable {C K : SSet.{u}} {κ : Cardinal.{w}}
-
-/-- The full subcategory `C^κ_{/x}` of the slice `C_{/x}` on the edges `y ⟶ x` whose source is
-`κ`-compact. -/
-abbrev compactOver (x : C _⦋0⦌) (κ : Cardinal.{w}) :
-    (slice (const x : Δ[0] ⟶ C)).Subcomplex :=
-  (slice (const x : Δ[0] ⟶ C)).fullEnhancedSubcategory
-    fun y ↦ IsCardinalCompact ((slice.π _).app _ y) κ
-
-/-- The canonical cocone of vertex `x` under the diagram `C^κ_{/x} ⟶ C`. -/
-noncomputable def compactOverCocone (x : C _⦋0⦌) (κ : Cardinal.{w}) :
-    (coslice ((compactOver x κ).ι ≫ slice.π _)) _⦋0⦌ :=
-  coslice.objEquiv.symm ⟨(slice.homEquiv (compactOver x κ).ι).val, (slice.comp_π _).symm⟩
-
-/-- The canonical cocone is given by the inclusion of `C^κ_{/x}` into the slice. -/
-lemma objEquiv_compactOverCocone_coe (x : C _⦋0⦌) (κ : Cardinal.{w}) :
-    (coslice.objEquiv (compactOverCocone x κ)).val =
-      (slice.homEquiv (compactOver x κ).ι).val := by
-  rw [compactOverCocone, Equiv.apply_symm_apply]
+variable {C D K : SSet.{u}} {κ : Cardinal.{w}}
 
 variable [Quasicategory C]
 
@@ -95,44 +83,82 @@ theorem isWeaklyContractible_comma_homEquiv_symm [Small.{w} (Σ n : ℕ, K _⦋n
     (coslice.objEquiv a).property hπ ((slice.π _).app _ y)).1
       (IsCardinalCompact.isWeakHomotopyEquivalence_map (x := (slice.π _).app _ y) κ ha) y rfl
 
-/-- A vertex `x` of a quasicategory that is the vertex of a colimit cocone of a `κ`-filtered diagram
-of `κ`-compact objects is the colimit of the canonical diagram `C^κ_{/x} ⟶ C`. -/
-theorem isColimit_compactOverCocone [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ]
-    {p : K ⟶ C} (hp : ∀ k : K _⦋0⦌, IsCardinalCompact (p.app _ k) κ) {a : (coslice p) _⦋0⦌}
-    (ha : coslice.IsColimit p a) {x : C _⦋0⦌} (hx : (coslice.π p).app _ a = x) :
-    coslice.IsColimit _ (compactOverCocone x κ) := by
+variable [Quasicategory D]
+
+/-- Let `x` be the vertex of a colimit cocone of a `κ`-filtered diagram of `κ`-compact objects in a
+quasicategory `C`. If `G : C ⟶ D` preserves this colimit, then `G x` is the colimit of the canonical
+diagram `C^κ ×_C C_{/x} ⟶ C ⟶ D`. -/
+theorem isColimit_pointwiseCocone_compactObjects [Small.{w} (Σ n : ℕ, K _⦋n⦌)]
+    [K.IsCardinalFiltered κ] {p : K ⟶ C} (hp : ∀ k : K _⦋0⦌, IsCardinalCompact (p.app _ k) κ)
+    {a : (coslice p) _⦋0⦌} (ha : coslice.IsColimit p a) {x : C _⦋0⦌}
+    (hx : (coslice.π p).app _ a = x) {G : C ⟶ D}
+    (hG : coslice.IsColimit (p ≫ G) ((coslice.map (𝟙 K) G (Category.id_comp _)).app _ a)) :
+    coslice.IsColimit _ (leftComma.pointwiseCocone (C.compactObjects κ).ι x G) := by
+  rw [compactObjects_eq]
   let v := (coslice.objEquiv a).val
   have hx' : join.inr _ _ ≫ v = const x := by
     rw [← hx, coslice.π_app, ← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
-  let q : K ⟶ slice (const x : Δ[0] ⟶ C) := slice.homEquiv.symm ⟨v, hx'⟩
-  have hq : q ≫ slice.π _ = p := by
-    rw [slice.comp_π, Equiv.apply_symm_apply]
-    exact (coslice.objEquiv a).property
-  have hq' (k : K _⦋0⦌) : (slice.π _).app _ (q.app _ k) = p.app _ k := by
-    rw [← hq, NatTrans.comp_app, ConcreteCategory.comp_apply]
-  let f : K ⟶ compactOver x κ := Subcomplex.lift q
-    ((range_le_fullEnhancedSubcategory_iff _ _).2 fun k ↦ by rw [hq' k]; exact hp k)
-  have hf : f ≫ (compactOver x κ).ι = q := Subcomplex.lift_ι _ _
-  have hfin : IsFinal f := (isFinal_iff_of_fullEnhancedSubcategory _ f).2 fun y hy ↦ by
-    rw [hf]
+  let p' : K ⟶ C.fullEnhancedSubcategory (IsCardinalCompact · κ) := Subcomplex.lift p
+    ((range_le_fullEnhancedSubcategory_iff _ _).2 hp)
+  have hp' : p' ≫ (C.fullEnhancedSubcategory (IsCardinalCompact · κ)).ι = p := Subcomplex.lift_ι _ _
+  let f : K ⟶ leftComma (C.fullEnhancedSubcategory (IsCardinalCompact · κ)).ι x :=
+    leftComma.lift p' v hx' ((coslice.objEquiv a).property.trans hp'.symm)
+  have hfin : IsFinal f := (leftComma.isFinal_iff_of_fullEnhancedSubcategory f).2 fun y hy ↦ by
+    rw [leftComma.lift_toSlice]
     exact isWeaklyContractible_comma_homEquiv_symm (κ := κ) ha hx' y
-  have h : f ≫ ((compactOver x κ).ι ≫ slice.π _) ≫ 𝟙 C = p := by
-    rw [Category.comp_id, reassoc_of% hf, hq]
-  refine (coslice.isColimit_map_iff_of_isFinal hfin h _).1 ?_
-  convert ha using 1
-  apply coslice.objEquiv.injective
-  apply Subtype.ext
-  rw [coslice.objEquiv_map_app_coe, objEquiv_compactOverCocone_coe, Category.comp_id,
-    ← slice.homEquiv_comp_coe, hf, Equiv.apply_symm_apply]
+  have hf : f ≫ leftComma.π _ x = p' := leftComma.lift_π _ _ _ _
+  have h : f ≫ (leftComma.π _ x ≫ (C.fullEnhancedSubcategory (IsCardinalCompact · κ)).ι ≫ G) ≫
+      𝟙 D = p ≫ G := by
+    rw [Category.comp_id, reassoc_of% hf, reassoc_of% hp']
+  refine (coslice.isColimit_map_iff_of_isFinal hfin h _).1 (hG.of_val_eq ?_)
+  have hv : join.map f (𝟙 _) ≫ leftComma.coconeMap _ x = v := leftComma.map_lift_coconeMap _ _ _ _
+  rw [coslice.objEquiv_map_app_coe, coslice.objEquiv_map_app_coe,
+    leftComma.objEquiv_pointwiseCocone_coe, Category.comp_id, reassoc_of% hv, join.map_id,
+    Category.id_comp]
 
-/-- **Density of compact objects.** In a `κ`-accessible quasicategory `C`, every vertex `x` is the
-colimit of the canonical diagram `C^κ_{/x} ⟶ C`. -/
-theorem IsCardinalAccessible.isColimit_compactOverCocone [IsCardinalAccessible C κ] (x : C _⦋0⦌) :
-    coslice.IsColimit _ (compactOverCocone x κ) := by
+namespace IsCardinalAccessible
+
+variable [IsCardinalAccessible C κ]
+
+/-- A functor from a `κ`-accessible quasicategory that preserves `κ`-filtered colimits is a left Kan
+extension of its restriction to the `κ`-compact objects. -/
+theorem isColimit_pointwiseCocone (G : C ⟶ D) [PreservesCardinalFilteredColimits G κ]
+    (x : C _⦋0⦌) :
+    coslice.IsColimit _ (leftComma.pointwiseCocone (C.compactObjects κ).ι x G) := by
   obtain ⟨S, -, hS, hg⟩ := IsCardinalAccessible.exists_generators (C := C) (κ := κ)
   obtain ⟨K, _, _, p, hp, c, hc, ⟨i⟩⟩ :=
     (generatesUnderCardinalFilteredColimits_iff _ _).1 hg x
   obtain ⟨c', hc', hx⟩ := hc.exists_π_app_eq i.symm
-  exact SSet.isColimit_compactOverCocone (fun k ↦ hS _ (hp k)) hc' hx
+  exact isColimit_pointwiseCocone_compactObjects (fun k ↦ hS _ (hp k)) hc' hx
+    (PreservesCardinalFilteredColimits.isColimit_map (κ := κ) (Category.id_comp _) hc')
+
+/-- **Density of compact objects.** In a `κ`-accessible quasicategory `C`, every vertex `x` is the
+colimit of the canonical diagram `C^κ ×_C C_{/x} ⟶ C`. -/
+theorem isColimit_pointwiseCocone_id (x : C _⦋0⦌) :
+    coslice.IsColimit _ (leftComma.pointwiseCocone (C.compactObjects κ).ι x (𝟙 C)) :=
+  isColimit_pointwiseCocone (𝟙 C) x
+
+/-- A functor from a `κ`-accessible quasicategory to a quasicategory with `κ`-filtered colimits
+preserves `κ`-filtered colimits if and only if it is a left Kan extension of its restriction to the
+`κ`-compact objects. -/
+theorem preservesCardinalFilteredColimits_iff [HasCardinalFilteredColimits D κ] {G : C ⟶ D} :
+    PreservesCardinalFilteredColimits G κ ↔ ∀ x,
+      coslice.IsColimit _ (leftComma.pointwiseCocone (C.compactObjects κ).ι x G) := by
+  refine ⟨fun _ ↦ isColimit_pointwiseCocone G, fun hG ↦ ⟨fun K _ _ p q h c hc ↦ ?_⟩⟩
+  obtain rfl : p ≫ G = q := by rw [← h, Category.id_comp]
+  have hi (n : ℕ) : HasLiftingProperty ∂Δ[n + 1].ι (C.compactObjects κ).ι := by
+    rw [compactObjects_eq]
+    exact hasLiftingProperty_fullEnhancedSubcategory_ι _ _ fun y ↦
+      ⟨⟨y, by rw [boundary_obj_eq_univ 0 (n + 1)]; trivial⟩, rfl⟩
+  refine coslice.isColimit_map_of_isLeftKanExtension _ hi hG (x := (coslice.π p).app _ c) ?_ ?_
+    (HasCardinalFilteredColimits.exists_isColimit (κ := κ) _)
+  · rw [coslice.π_app, ← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+  · rintro y ⟨z, hz⟩
+    have : IsCardinalCompact ((slice.π _).app _ y) κ := by
+      rw [← hz]
+      exact (mem_compactObjects_obj_zero_iff _).1 z.property
+    exact isWeaklyContractible_comma_homEquiv_symm (κ := κ) hc _ y
+
+end IsCardinalAccessible
 
 end SSet
