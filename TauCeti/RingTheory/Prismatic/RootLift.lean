@@ -70,7 +70,8 @@ theorem map_liftRoots (k : Q.IsBounded) (g : Prism.Hom P Q) (x : M) :
     g (h.liftRoots f x) =
       k.liftRoots ((Ideal.quotientMap (I := P.ideal) Q.ideal g.toRingHom
         (Ideal.map_le_iff_le_comap.mp g.map_ideal_le)).toMonoidHom.comp f) x := by
-  let F := Ideal.quotientMap (I := P.ideal) Q.ideal g.toRingHom (Ideal.map_le_iff_le_comap.mp g.map_ideal_le)
+  let F := Ideal.quotientMap (I := P.ideal) Q.ideal g.toRingHom
+    (Ideal.map_le_iff_le_comap.mp g.map_ideal_le)
   have e : g.toRingHom.toMonoidHom.comp (h.liftRoots f) = k.liftRoots (F.toMonoidHom.comp f) := by
     rw [eq_liftRoots_iff]
     intro m
