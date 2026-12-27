@@ -8,16 +8,18 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Final
 public import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Associator
+import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.FiniteFactorization
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Join
 
 /-!
 # Final full subcategories
 
-Let `E` be a simplicial set and `P` a predicate on its vertices. If every small diagram in `E` has
-a cocone whose apex satisfies `P`, then the inclusion of the full subcategory on `P` is final
-(`SSet.isFinal_fullEnhancedSubcategory_ι`).
+Let `E` be a simplicial set and `P` a predicate on its vertices. If every finite diagram in `E`
+has a cocone whose apex satisfies `P`, then the inclusion of the full subcategory on `P` is final
+(`SSet.isFinal_fullEnhancedSubcategory_ι_of_finite`).
 
 For a vertex `y` of `E`, a finite diagram `a` in the comma simplicial set of the inclusion under
 `y` is a diagram `Δ[0] ⋆ A ⟶ E` with cone point `y` and with base in the full subcategory. A
@@ -61,17 +63,19 @@ private lemma range_join_le {A : SSet.{u}} (b : join A Δ[0] ⟶ E)
   · rw [yonedaEquiv_comp]
     exact hl _
 
-/-- If every small diagram in `E` has a cocone whose apex satisfies `P`, the inclusion of the full
+/-- If every finite diagram in `E` has a cocone whose apex satisfies `P`, the inclusion of the full
 subcategory on `P` is final. -/
-theorem isFinal_fullEnhancedSubcategory_ι
-    (h : ∀ ⦃K : SSet.{u}⦄ [Small.{w} (Σ n : ℕ, K _⦋n⦌)] (p : K ⟶ E),
+theorem isFinal_fullEnhancedSubcategory_ι_of_finite
+    (h : ∀ ⦃K : SSet.{u}⦄ [Finite K.N] (p : K ⟶ E),
       ∃ c : (coslice p) _⦋0⦌, P ((coslice.π p).app _ c)) :
     IsFinal (E.fullEnhancedSubcategory P).ι := by
   refine (isFinal_iff _).2 fun y ↦ ?_
   rw [isWeaklyContractible_iff_forall_finite_exists_comp_eq]
   intro A _ a
-  have (n : ℕ) : Small.{w} ((Δ[0] : SSet.{u}) _⦋n⦌) :=
-    small_of_injective stdSimplex.objEquiv.injective
+  have : Fact Cardinal.aleph0.{u}.IsRegular := ⟨Cardinal.isRegular_aleph0⟩
+  have : Finite (join Δ[0] A).N := (hasCardinalLT_aleph0_iff.{u} _).1
+    (hasCardinalLT_N_join (hasCardinalLT_of_finite _ _ le_rfl)
+      (hasCardinalLT_of_finite A.N _ le_rfl))
   obtain ⟨c, hc⟩ := h (join.map (𝟙 _) a ≫ comma.coneMap (E.fullEnhancedSubcategory P).ι y)
   let d : join Δ[0] (join A Δ[0]) ⟶ E :=
     (join.associator _ _ _).inv ≫ (coslice.objEquiv c).val
@@ -100,5 +104,17 @@ theorem isFinal_fullEnhancedSubcategory_ι
       Subcomplex.lift_ι, hl, Category.assoc]
   · rw [← Category.id_comp (𝟙 (Δ[0] : SSet)), join.map_comp, Category.assoc,
       comma.map_lift_coneMap, hd, Category.id_comp]
+
+/-- If every small diagram in `E` has a cocone whose apex satisfies `P`, the inclusion of the full
+subcategory on `P` is final. -/
+theorem isFinal_fullEnhancedSubcategory_ι
+    (h : ∀ ⦃K : SSet.{u}⦄ [Small.{w} (Σ n : ℕ, K _⦋n⦌)] (p : K ⟶ E),
+      ∃ c : (coslice p) _⦋0⦌, P ((coslice.π p).app _ c)) :
+    IsFinal (E.fullEnhancedSubcategory P).ι :=
+  isFinal_fullEnhancedSubcategory_ι_of_finite fun K _ p ↦ by
+    obtain ⟨T, ⟨e⟩⟩ := small_of_hasCardinalLT.{0, u} (X := K)
+      ((hasCardinalLT_aleph0_iff.{0} _).2 inferInstance)
+    have : Small.{w} (Σ n : ℕ, K _⦋n⦌) := ⟨ULift T, ⟨e.trans Equiv.ulift.symm⟩⟩
+    exact h p
 
 end SSet
