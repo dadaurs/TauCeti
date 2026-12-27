@@ -19,8 +19,8 @@ import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFi
 # Local smallness of left fibrations and of comma quasicategories
 
 The source of a left fibration `p : E ⟶ A` over a locally small quasicategory is locally small as
-soon as the fibres of `p` have small models (`SSet.IsLocallySmall.of_leftFibration`). In
-particular the comma quasicategory `A ×_B B_{b/}` of a functor between locally small quasicategories
+soon as the fibres of `p` have small models (`SSet.IsLocallySmall.of_leftFibration`), and
+similarly for right fibrations (`SSet.IsLocallySmall.of_rightFibration`). In particular the comma quasicategory `A ×_B B_{b/}` of a functor between locally small quasicategories
 is locally small (`SSet.comma.isLocallySmall`).
 
 For vertices `x` and `y` of `E`, the map `E_{x/} ⟶ A_{p x/}` is a trivial fibration, so the fibre
@@ -78,6 +78,19 @@ theorem IsLocallySmall.of_leftFibration (p : E ⟶ A) [LeftFibration p] [A.Quasi
   rw [hasSmallSpaceModel_iff_of_iso
     ((fiber.isPullback q (fiber.basePoint p rfl)).isoIsPullback _ _ sq).symm]
   exact hW.fiber (h _) _
+
+/-- **The source of a right fibration with small fibres over a locally small quasicategory is
+locally small.** -/
+theorem IsLocallySmall.of_rightFibration (p : E ⟶ A) [RightFibration p] [A.Quasicategory]
+    [IsLocallySmall.{w} A] (h : ∀ a, HasSmallSpaceModel.{w} (fiber p a : SSet.{u})) :
+    IsLocallySmall.{w} E := by
+  have : E.Quasicategory := quasicategory_of_innerFibration p
+  rw [← isLocallySmall_op_iff]
+  refine .of_leftFibration (opFunctor.map p) fun a ↦ ?_
+  obtain ⟨a, rfl⟩ := A.opObjEquiv.symm.surjective a
+  rw [fiber_opFunctor_map, ← hasSmallSpaceModel_iff_of_iso (Subcomplex.opIso _),
+    hasSmallSpaceModel_op_iff]
+  exact h a
 
 /-- The fibres of the projection `A ×_B B_{b/} ⟶ A` are left mapping spaces of `B`, so they have
 small models when `B` is locally small. -/

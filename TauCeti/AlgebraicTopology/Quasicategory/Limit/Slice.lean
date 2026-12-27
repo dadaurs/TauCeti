@@ -17,7 +17,8 @@ Let `p : K ⟶ C` be a diagram in a simplicial set. A cocone in the slice `C_{/p
 is a colimit cocone is a colimit cocone (`SSet.slice.isColimit_of_isColimit_map`), and every colimit
 cocone in `C` under the image of a diagram of `C_{/p}` lifts to a colimit cocone
 (`SSet.slice.exists_isColimit`). Hence `C_{/p}` has all colimits of size `w` when `C` does
-(`SSet.slice.hasColimitsOfSize`). When `C` is a quasicategory the lift can be chosen with any
+(`SSet.slice.hasColimitsOfSize`), and the projection to `C` preserves them
+(`SSet.slice.preservesColimitsOfSize_π`). When `C` is a quasicategory the lift can be chosen with any
 prescribed apex over the apex in `C`, after changing the lift of the diagram
 (`SSet.slice.exists_isColimit_of_π_app_eq`).
 
@@ -173,6 +174,17 @@ instance hasColimitsOfSize {C K : SSet.{max w u}} [HasColimitsOfSize.{w, u} C] (
     obtain ⟨c, hc⟩ := HasColimitsOfSize.exists_isColimit (q ≫ π p)
     obtain ⟨c', hc', -⟩ := exists_isColimit q c hc
     exact ⟨c', hc'⟩
+
+/-- The projection `C_{/p} ⟶ C` preserves all colimits of size `w` if `C` has them. -/
+instance preservesColimitsOfSize_π {C K : SSet.{max w u}} [C.Quasicategory]
+    [HasColimitsOfSize.{w, u} C] (p : K ⟶ C) : PreservesColimitsOfSize.{w, u} (π p) where
+  isColimit_map _ q r h c hc := by
+    obtain rfl : q ≫ π p = r := by simpa using h
+    obtain ⟨d, hd⟩ := HasColimitsOfSize.exists_isColimit (q ≫ π p)
+    obtain ⟨c', hc', rfl⟩ := exists_isColimit q d hd
+    obtain ⟨e⟩ := hc.nonempty_edge c'
+    rw [coslice.isColimit_iff] at hd ⊢
+    exact ((hc.isEquivalence hc' e).map _).isInitialVertex_iff.2 hd
 
 end slice
 

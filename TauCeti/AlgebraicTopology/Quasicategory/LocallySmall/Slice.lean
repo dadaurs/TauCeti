@@ -168,12 +168,7 @@ theorem slice.hasSmallSpaceModel_fiber (p : K ⟶ C) (x : C _⦋0⦌) :
       (hasSmallSpaceModel_fiber_of_small _ _)
 
 /-- **The slice over a small diagram in a locally small quasicategory is locally small.** -/
-instance slice.isLocallySmall (p : K ⟶ C) : IsLocallySmall.{w} (slice p) := by
-  rw [← isLocallySmall_op_iff]
-  refine .of_leftFibration (opFunctor.map (π p)) fun a ↦ ?_
-  obtain ⟨a, rfl⟩ := C.opObjEquiv.symm.surjective a
-  rw [fiber_opFunctor_map, ← hasSmallSpaceModel_iff_of_iso (Subcomplex.opIso _),
-    hasSmallSpaceModel_op_iff]
-  exact hasSmallSpaceModel_fiber p a
+instance slice.isLocallySmall (p : K ⟶ C) : IsLocallySmall.{w} (slice p) :=
+  .of_rightFibration (π p) (hasSmallSpaceModel_fiber p)
 
 end SSet
