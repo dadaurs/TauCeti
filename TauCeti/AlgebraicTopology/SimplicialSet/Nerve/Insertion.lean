@@ -99,6 +99,11 @@ variable {A B : Set P} (h : A ⊆ B)
 lemma nerveEquiv_setMap_app (x : (nerve A) _⦋0⦌) :
     (nerveEquiv ((setMap h).app _ x)).val = (nerveEquiv x).val := rfl
 
+lemma setMap_app_leEdge {x y : A} (e : x ≤ y) :
+    (setMap h).app _ (leEdge e).edge =
+      (leEdge (show Set.inclusion h x ≤ Set.inclusion h y from e)).edge :=
+  edge_eq_of_eq ((leEdge e).map (setMap h)) _ rfl rfl
+
 instance mono_setMap : Mono (setMap h) :=
   mono_nerveMap_of_injective (Set.inclusion_injective h)
 
