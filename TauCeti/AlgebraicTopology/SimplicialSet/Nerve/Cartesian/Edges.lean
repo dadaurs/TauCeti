@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Cartesian.Restricted
+public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.GridClass.Restricted
 public import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.Edges
 
 /-!
@@ -21,7 +21,7 @@ open CategoryTheory ComposableArrows Opposite Simplicial CategoryTheory.Prod
 
 universe u v
 
-namespace TauCeti.cartesianBiNerve
+namespace TauCeti.GridClass.cartesian
 
 variable {C : Type u} [Category.{v} C] {E₁ E₂ : MorphismProperty C}
 
@@ -48,13 +48,13 @@ private lemma column_eq (V : Fin 2 × Fin 1 ⥤ C) :
 variable [E₁.ContainsIdentities] [E₂.ContainsIdentities]
 
 private def toPair (F : {F : ComposableArrows C 2 // E₂ (F.map' 0 1) ∧ E₁ (F.map' 1 2)}) :
-    restrictedDiagonal.EdgePair (cartesianBiNerve C E₁ E₂) := by
-  let H : (cartesianBiNerve C E₁ E₂).obj (op ⦋0⦌, op ⦋1⦌) :=
+    restrictedDiagonal.EdgePair (GridClass.cartesian E₁ E₂).biNerve := by
+  let H : (GridClass.cartesian E₁ E₂).biNerve.obj (op ⦋0⦌, op ⦋1⦌) :=
     ⟨CategoryTheory.Prod.snd _ _ ⋙ mk₁ (F.val.map' 0 1),
       .of_lt (fun _ _ h _ => by lia) (fun _ j j' h => by
         obtain ⟨rfl, rfl⟩ : j = 0 ∧ j' = 1 := by lia
         exact F.property.1) (fun _ _ _ _ h _ => by lia)⟩
-  let V : (cartesianBiNerve C E₁ E₂).obj (op ⦋1⦌, op ⦋0⦌) :=
+  let V : (GridClass.cartesian E₁ E₂).biNerve.obj (op ⦋1⦌, op ⦋0⦌) :=
     ⟨CategoryTheory.Prod.fst _ _ ⋙ mk₁ (F.val.map' 1 2),
       .of_lt (fun i i' h _ => by
         obtain ⟨rfl, rfl⟩ : i = 0 ∧ i' = 1 := by lia
@@ -68,10 +68,10 @@ private lemma toPair_injective :
     Function.Injective (toPair (C := C) (E₁ := E₁) (E₂ := E₂)) := by
   intro F G h
   refine Subtype.ext (ext₂_of_arrow ?_ ?_)
-  · exact congrArg (fun e : restrictedDiagonal.EdgePair (cartesianBiNerve C E₁ E₂) =>
+  · exact congrArg (fun e : restrictedDiagonal.EdgePair (GridClass.cartesian E₁ E₂).biNerve =>
       Arrow.mk (ComposableArrows.hom (CategoryTheory.Prod.sectR (0 : Fin 1) (Fin 2) ⋙
       e.val.1.val))) h
-  · exact congrArg (fun e : restrictedDiagonal.EdgePair (cartesianBiNerve C E₁ E₂) =>
+  · exact congrArg (fun e : restrictedDiagonal.EdgePair (GridClass.cartesian E₁ E₂).biNerve =>
       Arrow.mk (ComposableArrows.hom (CategoryTheory.Prod.sectL (Fin 2) (0 : Fin 1) ⋙
       e.val.2.val))) h
 
@@ -97,18 +97,18 @@ variable (C E₁ E₂)
 /-- An edge of the restricted cartesian nerve amounts to two composable arrows,
 the first in `E₂` and the second in `E₁`. -/
 public noncomputable def edgeEquiv :
-    (restrictedDiagonal (cartesianBiNerve C E₁ E₂)) _⦋1⦌ ≃
+    (restrictedDiagonal (GridClass.cartesian E₁ E₂).biNerve) _⦋1⦌ ≃
       {F : ComposableArrows C 2 // E₂ (F.map' 0 1) ∧ E₁ (F.map' 1 2)} :=
   (restrictedDiagonal.edgeEquiv _).trans
     (Equiv.ofBijective toPair ⟨toPair_injective, toPair_surjective⟩).symm
 
-private lemma toPair_edgeEquiv (τ : (restrictedDiagonal (cartesianBiNerve C E₁ E₂)) _⦋1⦌) :
+private lemma toPair_edgeEquiv (τ : (restrictedDiagonal (GridClass.cartesian E₁ E₂).biNerve) _⦋1⦌) :
     toPair (edgeEquiv C E₁ E₂ τ) = restrictedDiagonal.edgeEquiv _ τ :=
   (Equiv.ofBijective (toPair (C := C) (E₁ := E₁) (E₂ := E₂))
     ⟨toPair_injective, toPair_surjective⟩).apply_symm_apply _
 
 /-- The first arrow recovers the horizontal edge of the upper triangle. -/
-public lemma edgeEquiv_fst (τ : (restrictedDiagonal (cartesianBiNerve C E₁ E₂)) _⦋1⦌) :
+public lemma edgeEquiv_fst (τ : (restrictedDiagonal (GridClass.cartesian E₁ E₂).biNerve) _⦋1⦌) :
     mk₁ ((edgeEquiv C E₁ E₂ τ).val.map' 0 1) =
       CategoryTheory.Prod.sectR (0 : Fin 1) (Fin 2) ⋙
         (restrictedDiagonal.edgeEquiv _ τ).val.1.val := by
@@ -116,7 +116,7 @@ public lemma edgeEquiv_fst (τ : (restrictedDiagonal (cartesianBiNerve C E₁ E�
   rfl
 
 /-- The second arrow recovers the vertical edge of the upper triangle. -/
-public lemma edgeEquiv_snd (τ : (restrictedDiagonal (cartesianBiNerve C E₁ E₂)) _⦋1⦌) :
+public lemma edgeEquiv_snd (τ : (restrictedDiagonal (GridClass.cartesian E₁ E₂).biNerve) _⦋1⦌) :
     mk₁ ((edgeEquiv C E₁ E₂ τ).val.map' 1 2) =
       CategoryTheory.Prod.sectL (Fin 2) (0 : Fin 1) ⋙
         (restrictedDiagonal.edgeEquiv _ τ).val.2.val := by
@@ -125,25 +125,25 @@ public lemma edgeEquiv_snd (τ : (restrictedDiagonal (cartesianBiNerve C E₁ E�
 
 /-- Restriction of a cartesian square retains its top and right sides. -/
 @[simp]
-public lemma edgeEquiv_restrict_coe (F : (cartesianNerve C E₁ E₂) _⦋1⦌) :
-    (edgeEquiv C E₁ E₂ ((cartesianNerveToRestrictedDiagonal C E₁ E₂).app (op ⦋1⦌) F)).val =
+public lemma edgeEquiv_restrict_coe (F : (GridClass.cartesian E₁ E₂).squareNerve _⦋1⦌) :
+    (edgeEquiv C E₁ E₂ ((GridClass.cartesian E₁ E₂).toRestrictedDiagonal.app (op ⦋1⦌) F)).val =
       mk₂ (cartesianNerve.square F).f₁₂ (cartesianNerve.square F).f₂₄ := by
   have h : (restrictedDiagonal.edgeEquiv _
-      ((cartesianNerveToRestrictedDiagonal C E₁ E₂).app (op ⦋1⦌) F)).val =
-      ((cartesianBiNerve C E₁ E₂).map ((SimplexCategory.δ 1).op ×ₘ 𝟙 (op ⦋1⦌)) F,
-       (cartesianBiNerve C E₁ E₂).map (𝟙 (op ⦋1⦌) ×ₘ (SimplexCategory.δ 0).op) F) := by
-    rw [cartesianNerveToRestrictedDiagonal_app_apply,
+      ((GridClass.cartesian E₁ E₂).toRestrictedDiagonal.app (op ⦋1⦌) F)).val =
+      ((GridClass.cartesian E₁ E₂).biNerve.map ((SimplexCategory.δ 1).op ×ₘ 𝟙 (op ⦋1⦌)) F,
+       (GridClass.cartesian E₁ E₂).biNerve.map (𝟙 (op ⦋1⦌) ×ₘ (SimplexCategory.δ 0).op) F) := by
+    rw [GridClass.toRestrictedDiagonal_app_apply,
       ← restrictedDiagonalMap_app_apply _ (n := op ⦋1⦌),
       restrictedDiagonal.edgeEquiv_restrictedDiagonalMap_app,
-      cartesianNerveIsoDiagonal_hom_app_apply]
+      GridClass.squareNerveIsoDiagonal_hom_app_apply]
     erw [Equiv.apply_symm_apply]
   rw [← toPair_edgeEquiv] at h
   apply ext₂_of_arrow
-  · exact congrArg (fun H : (cartesianBiNerve C E₁ E₂).obj (op ⦋0⦌, op ⦋1⦌) =>
+  · exact congrArg (fun H : (GridClass.cartesian E₁ E₂).biNerve.obj (op ⦋0⦌, op ⦋1⦌) =>
       Arrow.mk (ComposableArrows.hom (CategoryTheory.Prod.sectR (0 : Fin 1) (Fin 2) ⋙ H.val)))
       (congrArg Prod.fst h)
-  · exact congrArg (fun V : (cartesianBiNerve C E₁ E₂).obj (op ⦋1⦌, op ⦋0⦌) =>
+  · exact congrArg (fun V : (GridClass.cartesian E₁ E₂).biNerve.obj (op ⦋1⦌, op ⦋0⦌) =>
       Arrow.mk (ComposableArrows.hom (CategoryTheory.Prod.sectL (Fin 2) (0 : Fin 1) ⋙ V.val)))
       (congrArg Prod.snd h)
 
-end TauCeti.cartesianBiNerve
+end TauCeti.GridClass.cartesian
