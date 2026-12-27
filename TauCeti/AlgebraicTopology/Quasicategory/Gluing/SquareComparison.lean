@@ -96,7 +96,7 @@ lemma HasComparisonIn.mono {σ : Δ[1] ⊗ Δ[1] ⟶ C} (h : HasComparisonIn E �
 
 /-- For a class which contains the equivalences and is closed under composition, the comparison map
 may be computed with any morphism to any limit cone. -/
-lemma IsBaseChangeStable.map_π_mem_iff [Quasicategory C] (hE : IsBaseChangeStable E) {K : SSet.{u}}
+lemma IsBaseChangeStable.map_π_mem_iff (hE : IsBaseChangeStable E) {K : SSet.{u}}
     {q : K ⟶ C} {x c c' : (slice q) _⦋0⦌} (η : (slice q).Edge x c) (η' : (slice q).Edge x c')
     (hc : slice.IsLimit _ c) (hc' : slice.IsLimit _ c') :
     (η.map (slice.π _)).edge ∈ E ↔ (η'.map (slice.π _)).edge ∈ E := by
@@ -112,7 +112,7 @@ lemma IsBaseChangeStable.map_π_mem_iff [Quasicategory C] (hE : IsBaseChangeStab
       (hE.mem_of_isEquivalence _ (i.isEquivalence.map _))
   exact ⟨key η η' hc hc', key η' η hc' hc⟩
 
-lemma hasComparisonIn_iff_of_edge [Quasicategory C] (hE : IsBaseChangeStable E)
+lemma hasComparisonIn_iff_of_edge (hE : IsBaseChangeStable E)
     {σ : Δ[1] ⊗ Δ[1] ⟶ C} {c : (slice (square.cospan σ)) _⦋0⦌}
     (η : (slice (square.cospan σ)).Edge (square.cone σ) c) (hc : slice.IsLimit _ c) :
     HasComparisonIn E σ ↔ (η.map (slice.π _)).edge ∈ E :=
@@ -138,7 +138,7 @@ lemma IsPullbackSquare.hasComparisonIn [Quasicategory C] (hE : IsBaseChangeStabl
     hE.mem_of_isEquivalence (Edge.mk' _) ((Edge.edge_mem_core_iff (Edge.mk' _)).1 he)
 
 /-- The comparison map belongs to an intersection if and only if it belongs to both classes. -/
-lemma hasComparisonIn_inter_iff [Quasicategory C] (hE' : IsBaseChangeStable E')
+lemma hasComparisonIn_inter_iff (hE' : IsBaseChangeStable E')
     {σ : Δ[1] ⊗ Δ[1] ⟶ C} :
     HasComparisonIn (E ∩ E') σ ↔ HasComparisonIn E σ ∧ HasComparisonIn E' σ := by
   refine ⟨fun h ↦ ⟨h.mono Set.inter_subset_left, h.mono Set.inter_subset_right⟩, ?_⟩
@@ -199,6 +199,7 @@ namespace CategoryTheory.nerve
 
 variable {C : SSet.{u}} [Quasicategory C] {E : Set (C _⦋1⦌)} {P : Type u} [Preorder P]
 
+omit [Quasicategory C] in
 /-- **The comparison map in a diagram on a poset.** Let `d ≤ e ≤ a, b ≤ c`. If a diagram sends the
 square with vertices `e`, `a`, `b` and `c` to a pullback square, the comparison map of the square
 with vertices `d`, `a`, `b` and `c` is the value of the diagram at `d ≤ e`. -/

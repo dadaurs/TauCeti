@@ -232,9 +232,9 @@ theorem isGeometricSetup_core [Quasicategory C] :
     exact (Edge.edge_mem_core_iff _).2
       ((((isPullbackSquare_iff _).1 hD).isEquivalence hc η).map _)
 
-/-- A stable class of edges of a quasicategory with pullbacks which satisfies right cancellation is a
-geometric setup: the diagonal of an edge `f` of `E` is a section of a base change of `f`. -/
-theorem IsBaseChangeStable.isGeometricSetup_of_postcomp [Quasicategory C]
+/-- A stable class of edges of a simplicial set with pullbacks which satisfies right cancellation is
+a geometric setup: the diagonal of an edge `f` of `E` is a section of a base change of `f`. -/
+theorem IsBaseChangeStable.isGeometricSetup_of_postcomp
     (hE : IsBaseChangeStable E) (hC : IsGeometricSetup C Set.univ)
     (hE' : ∀ {x y z : C _⦋0⦌} {g : C.Edge z y} {f : C.Edge y x} {h : C.Edge z x},
       Edge.CompStruct g f h → f.edge ∈ E → h.edge ∈ E → g.edge ∈ E) :

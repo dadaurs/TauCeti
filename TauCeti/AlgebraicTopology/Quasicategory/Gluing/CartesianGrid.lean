@@ -100,9 +100,9 @@ lemma exists_mem_levelSquares {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
 include hC hE₁ hE₂ hP htr in
 /-- **Cartesian and commuting grids have the same diagrams.** Let `E₁` and `E₂` be geometric setups
 on a quasicategory with pullbacks such that every edge in `E₁ ∩ E₂` is truncated. Let `P` be a
-property of vertices which passes from the target to the source of every edge in `E₁`. For grids with
-maps in `E₁` and `E₂` and vertices satisfying `P`, the inclusion of the cartesian grids into the
-commuting ones is a weak categorical equivalence. -/
+property of vertices which passes from the target to the source of every edge in `E₁`. For grids
+with maps in `E₁` and `E₂` and vertices satisfying `P`, the inclusion of the cartesian grids into
+the commuting ones is a weak categorical equivalence. -/
 theorem weakCategoricalEquivalences_squareNerveInclusion_commutingSquares :
     weakCategoricalEquivalences (squareNerveInclusion
       (levelSquares_subset_commutingSquares (E₁ := E₁) (E₂ := E₂) (P := P) 0)) := by

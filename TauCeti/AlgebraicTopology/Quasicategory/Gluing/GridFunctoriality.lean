@@ -144,7 +144,8 @@ lemma isoNerve_comp_mem_cartesianSquaresOn_iff {E₁ E₂ : Set (C _⦋1⦌)} {P
       exact (mem_cartesianSquaresOn_iff.1 (H htx.1 hty.2)).1.2
   · rintro ⟨hP, h₁, h₂, h⟩ a b
     rw [← Category.assoc, map_tensorHom_map_comp_isoNerve]
-    refine mem_cartesianSquaresOn_iff.2 ⟨⟨⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩,
+    refine mem_cartesianSquaresOn_iff.2
+      ⟨⟨⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, Fin.forall_fin_two.2 ⟨?_, ?_⟩⟩,
       h _ _ _ _ rfl rfl rfl rfl⟩, fun i j ↦ ?_⟩
     · rw [square.edgeFst_comp_edge, edgeFst_square_zero]; exact h₁ _ rfl
     · rw [square.edgeFst_comp_edge, edgeFst_square_one]; exact h₁ _ rfl

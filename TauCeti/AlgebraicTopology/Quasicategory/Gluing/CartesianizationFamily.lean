@@ -213,7 +213,8 @@ private lemma hasComparisonIn_product [Quasicategory C] {Q : Type u} [Lattice Q]
   rw [← Category.assoc, square_comp_nerveMap] at c₂
   have hw' : (w, ULift.up.{u} i) ≤ (w, ULift.up i') := Prod.mk_le_mk.2 ⟨le_rfl, hi⟩
   have c₃ := HasComparisonIn.of_diagonal hC hE H _ _ _ _ hw' c₂
-    (((app_leEdge_mem_truncatedEdges_succ_iff H hw').1 (truncatedEdges_subset_succ 0 hw)).mono hE.core_obj_subset)
+    (((app_leEdge_mem_truncatedEdges_succ_iff H hw').1 (truncatedEdges_subset_succ 0 hw)).mono
+      hE.core_obj_subset)
   exact HasComparisonIn.of_le hC hE H (e := (s, ULift.up i)) (u := (u, ULift.up i)) le_rfl
     (Prod.mk_le_mk.2 ⟨hsu, le_rfl⟩) (Prod.mk_le_mk.2 ⟨hsv, le_rfl⟩) (Prod.mk_le_mk.2 ⟨le_rfl, hi⟩)
     (Prod.mk_le_mk.2 ⟨huw, le_rfl⟩) (Prod.mk_le_mk.2 ⟨hvw, hi⟩)
@@ -221,7 +222,7 @@ private lemma hasComparisonIn_product [Quasicategory C] {Q : Type u} [Lattice Q]
 
 /-- An edge of the product which first changes the first coordinate, by a map in `E`, and then the
 second coordinate, by an equivalence, lies in `E`. -/
-private lemma app_leEdge_product_mem [Quasicategory C] {Q : Type u} [PartialOrder Q]
+private lemma app_leEdge_product_mem {Q : Type u} [PartialOrder Q]
     {E : Set (C _⦋1⦌)} (hE : IsBaseChangeStable E)
     (H : nerve (Q × ULift.{u} (Fin (m.len + 1))) ⟶ C) {i i' : Fin (m.len + 1)} (hi : i ≤ i')
     {u w : Q} (h : u ≤ w)
@@ -238,7 +239,8 @@ private lemma app_leEdge_product_mem [Quasicategory C] {Q : Type u} [PartialOrde
 lemma gridMap_comp_familyDiagram (z : GridParameters (Fin (n.len + 1)) m.len)
     (g : SSet.stdSimplex.obj m ⟶ (ihom (nerve (GridShape.{u} n))).obj C) :
     gridMap ⟨fun a ↦ (z.shapeGrid a, ULift.up.{u} a.1),
-      fun _ _ h ↦ Prod.mk_le_mk.2 ⟨z.shapeGrid.monotone h, h.1⟩⟩ ≫ familyDiagram g = evalGrid z g := by
+      fun _ _ h ↦ Prod.mk_le_mk.2 ⟨z.shapeGrid.monotone h, h.1⟩⟩ ≫ familyDiagram g =
+        evalGrid z g := by
   rw [familyDiagram, comp_lift_assoc]
   refine congrArg₂ (fun a b ↦ lift a b ≫ uncurry g) rfl ?_
   refine NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦
@@ -372,7 +374,8 @@ theorem rect_comp_evalGrid_mem {l : ℕ} (hR : ∀ a b : ⦋1⦌ ⟶ n,
     (SSet.stdSimplex.map a ⊗ₘ SSet.stdSimplex.map b) ≫ evalGrid z (g ≫ Subcomplex.ι _) ∈
       comparisonSquares E₁ E₂ (truncatedEdges C l) := by
   have hE := isBaseChangeStable_truncatedEdges hC l
-  refine rect_comp_evalGrid_mem_aux hC hE₁ hE₂ g z hE (fun a b ↦ (hR a b).1) (fun F hF hFτ i i' j j' hi hj ↦ ?_)
+  refine rect_comp_evalGrid_mem_aux hC hE₁ hE₂ g z hE (fun a b ↦ (hR a b).1)
+    (fun F hF hFτ i i' j j' hi hj ↦ ?_)
     (fun F hF hFτ i i' j j' hi hj h ↦ ?_) a b
   · refine edgeRel_of_π_eq hFτ hF hE (fun a b ↦ (hR a b).2)
       (le_inf (z.shapeGrid.{u}.monotone ⟨hi, le_rfl⟩) (z.shapeGrid.{u}.monotone ⟨le_rfl, hj⟩)) ?_
@@ -394,7 +397,8 @@ theorem rect_comp_evalGrid_mem_of_inBox {l : ℕ} (hR : ∀ a b : ⦋1⦌ ⟶ n,
     (SSet.stdSimplex.map a ⊗ₘ SSet.stdSimplex.map b) ≫ evalGrid z (g ≫ Subcomplex.ι _) ∈
       comparisonSquares E₁ E₂ (truncatedEdges C l) := by
   have hE := isBaseChangeStable_truncatedEdges hC l
-  refine rect_comp_evalGrid_mem_aux hC hE₁ hE₂ g z hE (fun a b ↦ (hR a b).1) (fun F _ _ i i' j j' hi hj ↦ ?_)
+  refine rect_comp_evalGrid_mem_aux hC hE₁ hE₂ g z hE (fun a b ↦ (hR a b).1)
+    (fun F _ _ i i' j j' hi hj ↦ ?_)
     (fun F hF hFτ i i' j j' hi hj h ↦ ?_) a b
   · have e := (hz.interpolate_inf hi hj).trans (inf_comm _ _)
     exact (congrArg (edgeRel F _ (z.shapeGrid.{u} (i, j)).down) e).mp (edgeRel_refl hE _)

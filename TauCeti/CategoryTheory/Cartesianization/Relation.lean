@@ -26,9 +26,10 @@ diagrams in categories and in quasicategories.
 ## Main declarations
 
 * `CategoryTheory.Cartesianization.IsCancellative`: relations with the usual cancellation property.
-* `CategoryTheory.Cartesianization.rel_of_steps`, `CategoryTheory.Cartesianization.rel_of_generators`:
-  reduction to the omitted points.
-* `CategoryTheory.Cartesianization.rel_of_π_snd_eq`, `CategoryTheory.Cartesianization.rel_of_π_fst_eq`,
+* `CategoryTheory.Cartesianization.rel_of_steps`,
+  `CategoryTheory.Cartesianization.rel_of_generators`: reduction to the omitted points.
+* `CategoryTheory.Cartesianization.rel_of_π_snd_eq`,
+  `CategoryTheory.Cartesianization.rel_of_π_fst_eq`,
   `CategoryTheory.Cartesianization.rel_of_π_eq`: relations between upper sets whose greatest lower
   bounds have equal coordinates.
 

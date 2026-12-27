@@ -119,7 +119,8 @@ theorem isLimit_pointwiseCone_iff (F : nerve Q ⟶ C) (x : Q) :
   have := isTerminalVertex_iff_of_rlp_monomorphisms h
     (comma.pointwiseCone (fullOn G).ι (vert x) F rfl)
   have e : (slice.map (toComma G x) (𝟙 C) hq).app _
-      (comma.pointwiseCone (fullOn G).ι (vert x) F rfl) = coneAt F (mem_lowerBounds_inter_Ici x) := by
+      (comma.pointwiseCone (fullOn G).ι (vert x) F rfl) =
+        coneAt F (mem_lowerBounds_inter_Ici x) := by
     refine slice.objEquiv.injective (Subtype.ext ?_)
     rw [slice.objEquiv_map_app_coe, comma.objEquiv_pointwiseCone_coe, objEquiv_coneAt,
       Category.comp_id, map_toComma_coneMap_assoc]

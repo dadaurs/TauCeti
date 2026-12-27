@@ -109,6 +109,7 @@ theorem IsExact.edgeRel_of_generators [Finite S] (hF : IsExact F) (hE : IsBaseCh
   rel_of_generators (edgeRel_refl hE) (edgeRel_trans hE)
     (hF.isStableUnderBaseChangeAgainst_edgeRel hE _) hUV h
 
+omit [Quasicategory C] in
 /-- In an exact diagram the comparison map of the square with vertices `T`, `U`, `V` and `U ⊔ V` is
 the value at `T ≤ U ⊓ V`. -/
 theorem IsExact.hasComparisonIn_square_iff (hF : IsExact F) (hE : IsBaseChangeStable E)
@@ -141,6 +142,7 @@ lemma edgeRel_principal_iff {x y : S} (h : x ≤ y) :
   refine congrArg (fun e ↦ F.app _ e ∈ E) ?_
   exact edge_eq_of_eq _ ((leEdge (show (⟨x⟩ : ULift.{u} S) ≤ ⟨y⟩ from h)).map (nerveMap _)) rfl rfl
 
+omit [Quasicategory C] in
 /-- The comparison map of a square of points whose upper vertices have join `w`. -/
 lemma IsExact.hasComparisonIn_square_principal_iff (hF : IsExact F) (hE : IsBaseChangeStable E)
     {t x y w : S} (hx : t ≤ x) (hy : t ≤ y) (hxw : x ≤ w) (hyw : y ≤ w)
@@ -156,6 +158,7 @@ lemma IsExact.hasComparisonIn_square_principal_iff (hF : IsExact F) (hE : IsBase
       (sup_le ((Shape.principal S).monotone hxw) ((Shape.principal S).monotone hyw))),
     ← Category.assoc, square_comp_nerveMap]
 
+omit [Quasicategory C] in
 /-- If the points strictly above `x` are those above `a` or `b`, and `w` is the join of `a` and `b`,
 the relation between the principal upper set of `x` and its strict part is a condition on the square
 with vertices `x`, `a`, `b` and `w`. -/
@@ -191,6 +194,7 @@ lemma edgeRel_principal_iff_map {x y : S} (h : x ≤ y) :
   exact edge_eq_of_eq ((leEdge (show (⟨x⟩ : ULift.{u} S) ≤ ⟨y⟩ from h)).map
     (nerveMap hθ.functor)) _ rfl rfl
 
+omit [Quasicategory C] in
 /-- The comparison map of the image of a square under a monotone map from the points. -/
 lemma IsExact.hasComparisonIn_square_map_iff (hF : IsExact F) (hE : IsBaseChangeStable E)
     {t x y w : S} (hx : t ≤ x) (hy : t ≤ y) (hxw : x ≤ w) (hyw : y ≤ w)
@@ -202,6 +206,7 @@ lemma IsExact.hasComparisonIn_square_map_iff (hF : IsExact F) (hE : IsBaseChange
   rw [← hF.hasComparisonIn_square_principal_iff hf hE hx hy hxw hyw hw, ← square_comp_nerveMap hθ,
     Category.assoc]
 
+omit [Quasicategory C] in
 /-- The relation between the principal upper set of a point and its strict part, in terms of the
 image of a square under a monotone map from the points. -/
 lemma IsExact.edgeRel_strict_iff_map (hF : IsExact F) (hE : IsBaseChangeStable E)

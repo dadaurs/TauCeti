@@ -230,7 +230,8 @@ private lemma exists_decomposition {P R : Type} [LinearOrder P] [OrderTop P] [Fi
     · exact hUx ht hta
     · exact h (hV.2 ⟨ht, lt_of_le_of_ne (ha' ht) (Ne.symm hta)⟩)
 
-variable {P R : Type} [LinearOrder P] [OrderTop P] [Finite P] [LinearOrder R] [OrderTop R] [Finite R]
+variable {P R : Type} [LinearOrder P] [OrderTop P] [Finite P] [LinearOrder R] [OrderTop R]
+  [Finite R]
 
 /-- **Limits over upper sets by pullbacks.** Consider a diagram on the principal upper sets of a
 product of two finite linear orders, whose maps in the first direction have pullbacks. Its values

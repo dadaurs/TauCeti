@@ -228,16 +228,16 @@ theorem HasComparisonIn.of_diagonal {d u v j w : P} (hdu : d ≤ u) (hdv : d ≤
       rintro ⟨x⟩ - hx
       have hx : ¬ ((⟨3⟩ : Nine) ≤ ⟨x⟩ ∨ (⟨4⟩ : Nine) ≤ ⟨x⟩) := hx
       fin_cases x
-      · exact step (a := ⟨1⟩) (b := ⟨2⟩) (c := ⟨5⟩) (by decide) (by decide) (by decide) (by decide) (by decide)
-          (by decide) h
-      · exact step (a := ⟨3⟩) (b := ⟨5⟩) (c := ⟨6⟩) (by decide) (by decide) (by decide) (by decide) (by decide)
-          (by decide) ((isPullbackSquare_square_self F huj).hasComparisonIn hE)
-      · exact step (a := ⟨4⟩) (b := ⟨5⟩) (c := ⟨7⟩) (by decide) (by decide) (by decide) (by decide) (by decide)
-          (by decide) ((isPullbackSquare_square_self F hvj).hasComparisonIn hE)
+      · exact step (a := ⟨1⟩) (b := ⟨2⟩) (c := ⟨5⟩) (by decide) (by decide) (by decide) (by decide)
+          (by decide) (by decide) h
+      · exact step (a := ⟨3⟩) (b := ⟨5⟩) (c := ⟨6⟩) (by decide) (by decide) (by decide) (by decide)
+          (by decide) (by decide) ((isPullbackSquare_square_self F huj).hasComparisonIn hE)
+      · exact step (a := ⟨4⟩) (b := ⟨5⟩) (c := ⟨7⟩) (by decide) (by decide) (by decide) (by decide)
+          (by decide) (by decide) ((isPullbackSquare_square_self F hvj).hasComparisonIn hE)
       · exact absurd hx (by decide)
       · exact absurd hx (by decide)
-      · exact step (a := ⟨6⟩) (b := ⟨7⟩) (c := ⟨8⟩) (by decide) (by decide) (by decide) (by decide) (by decide)
-          (by decide) hj
+      · exact step (a := ⟨6⟩) (b := ⟨7⟩) (c := ⟨8⟩) (by decide) (by decide) (by decide) (by decide)
+          (by decide) (by decide) hj
       all_goals exact absurd hx (by decide))
 
 open comparison in

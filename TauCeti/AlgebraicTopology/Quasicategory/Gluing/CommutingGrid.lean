@@ -423,7 +423,8 @@ lemma triangleRect_comp_chainGrid_mem [Quasicategory C] (hE : IsGeometricSetup C
     (g : SSet.stdSimplex.obj m ⟶ (gridsOver (commutingSquares E E' ∩ squaresOn P) n c : SSet))
     (x : (compactificationBisimplex.{u}.obj m).obj (op ⦋1⦌, op ⦋1⦌)) :
     triangleRect x ≫ chainGrid a (g ≫ Subcomplex.ι _) ∈ commutingSquares E E' ∩ squaresOn P := by
-  obtain ⟨hg, hR⟩ := (range_le_gridsOver_iff (commutingSquares E E' ∩ squaresOn P) (g ≫ Subcomplex.ι _) c).1
+  obtain ⟨hg, hR⟩ := (range_le_gridsOver_iff (commutingSquares E E' ∩ squaresOn P)
+    (g ≫ Subcomplex.ι _) c).1
     (by rintro _ _ ⟨w, rfl⟩; exact (g.app _ w).property)
   generalize g ≫ Subcomplex.ι _ = g at hg hR
   have hRP y := (forall_triangleRect_comp_mem_squaresOn_iff _).1 fun x ↦ (hR y x).2
@@ -468,7 +469,8 @@ lemma triangleRect_comp_chainGrid_mem [Quasicategory C] (hE : IsGeometricSetup C
 
 /-- Evaluate a chain of commuting grids over the simplex `x` along a chain of indices. -/
 noncomputable def chainGrids [Quasicategory C] (hE : IsGeometricSetup C E) (x : C.Elements) :
-    SSet.stdSimplex.obj x.obj.unop ⊗ (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj x ⟶
+    SSet.stdSimplex.obj x.obj.unop ⊗
+        (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj x ⟶
       upperNerve (commutingSquares E E' ∩ squaresOn P) where
   app _ := TypeCat.ofHom fun z ↦ ⟨chainGrid z.1.down (SSet.yonedaEquiv.symm z.2 ≫ Subcomplex.ι _),
     triangleRect_comp_chainGrid_mem hE z.1.down _⟩
@@ -482,22 +484,26 @@ noncomputable def chainGrids [Quasicategory C] (hE : IsGeometricSetup C E) (x : 
 /-- Reindexing the chain of indices restricts the grids. -/
 private lemma chainGrids_naturality [Quasicategory C] (hE : IsGeometricSetup C E)
     ⦃x y : C.Elements⦄ (g : x ⟶ y) :
-    SSet.stdSimplex.map g.hom.unop ▷ (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj x ≫
+    SSet.stdSimplex.map g.hom.unop ▷
+        (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).obj x ≫
         chainGrids hE x =
-      SSet.stdSimplex.obj y.obj.unop ◁ (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).map g ≫
+      SSet.stdSimplex.obj y.obj.unop ◁
+        (gridsOver.functor (commutingSquares E E' ∩ squaresOn P)).map g ≫
         chainGrids hE y := by
   refine NatTrans.ext (funext fun m ↦ ConcreteCategory.hom_ext _ _ fun z ↦ Subtype.ext ?_)
   refine (chainGrid_comp_right z.1.down g.hom.unop _).trans (congrArg (chainGrid _) ?_)
   let ζ : SSet.stdSimplex.obj m.unop ⟶ (gridsOver (commutingSquares E E' ∩ squaresOn P) x.obj.unop
     (SSet.yonedaEquiv.symm x.val) : SSet) := SSet.yonedaEquiv.symm z.2
-  refine (Category.assoc ζ _ _).trans ((congrArg (ζ ≫ ·) (gridsOver.map_ι (commutingSquares E E' ∩ squaresOn P)
+  refine (Category.assoc ζ _ _).trans ((congrArg (ζ ≫ ·) (gridsOver.map_ι
+    (commutingSquares E E' ∩ squaresOn P)
     g.hom.unop (by rw [← SSet.yonedaEquiv_symm_map, Quiver.Hom.op_unop, g.map_val])).symm).trans ?_)
   exact (Category.assoc _ _ _).symm.trans
     (congrArg (· ≫ Subcomplex.ι _) (SSet.yonedaEquiv_symm_comp _ _))
 
 /-- The diagonal of the grids over a simplex is that simplex. -/
 private lemma chainGrids_comp [Quasicategory C] (hE : IsGeometricSetup C E) (x : C.Elements) :
-    chainGrids (E' := E') (P := P) hE x ≫ upperNerveToBase _ = fst _ _ ≫ SSet.yonedaEquiv.symm x.val := by
+    chainGrids (E' := E') (P := P) hE x ≫ upperNerveToBase _ =
+      fst _ _ ≫ SSet.yonedaEquiv.symm x.val := by
   refine NatTrans.ext (funext fun m ↦ ConcreteCategory.hom_ext _ _ fun z ↦ ?_)
   have h := (range_le_gridsOver_iff (commutingSquares E E' ∩ squaresOn P)
     (SSet.yonedaEquiv.symm z.2 ≫ Subcomplex.ι _) (SSet.yonedaEquiv.symm x.val)).1

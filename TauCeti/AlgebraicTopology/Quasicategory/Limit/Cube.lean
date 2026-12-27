@@ -55,7 +55,7 @@ private noncomputable def upper : (Δ[2] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ (Δ
 private noncomputable def lower : (Δ[2] ⊗ Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ (Δ[1] ⊗ Δ[1]) :=
   lift (fst _ _ ≫ stdSimplex.σ 1) (lift (snd _ _) (fst _ _ ≫ stdSimplex.σ 0))
 
-private lemma face_two_upper : rectangle.face 2 ≫ upper.{u} = 
+private lemma face_two_upper : rectangle.face 2 ≫ upper.{u} =
     (β_ _ _).hom ≫ lift (const (stdSimplex.const 1 0 _)) (𝟙 _) := by
   rw [rectangle.face_def]
   refine hom_ext_cube fun n x i ↦ ⟨?_, rfl, ?_⟩
@@ -70,7 +70,7 @@ private lemma face_two_upper : rectangle.face 2 ≫ upper.{u} =
     revert a
     decide
 
-private lemma face_zero_upper : rectangle.face 0 ≫ upper.{u} = 
+private lemma face_zero_upper : rectangle.face 0 ≫ upper.{u} =
     lift (fst _ _) (lift (snd _ _) (const (stdSimplex.const 1 1 _))) := by
   rw [rectangle.face_def]
   refine hom_ext_cube fun n x i ↦ ⟨?_, rfl, ?_⟩
@@ -85,7 +85,7 @@ private lemma face_zero_upper : rectangle.face 0 ≫ upper.{u} =
     revert a
     decide
 
-private lemma face_one_upper : rectangle.face 1 ≫ upper.{u} = 
+private lemma face_one_upper : rectangle.face 1 ≫ upper.{u} =
     lift (fst _ _) (lift (snd _ _) (fst _ _)) := by
   rw [rectangle.face_def]
   refine hom_ext_cube fun n x i ↦ ⟨?_, rfl, ?_⟩
@@ -100,7 +100,7 @@ private lemma face_one_upper : rectangle.face 1 ≫ upper.{u} =
     revert a
     decide
 
-private lemma face_two_lower : rectangle.face 2 ≫ lower.{u} = 
+private lemma face_two_lower : rectangle.face 2 ≫ lower.{u} =
     lift (fst _ _) (lift (snd _ _) (const (stdSimplex.const 1 0 _))) := by
   rw [rectangle.face_def]
   refine hom_ext_cube fun n x i ↦ ⟨?_, rfl, ?_⟩
@@ -115,7 +115,7 @@ private lemma face_two_lower : rectangle.face 2 ≫ lower.{u} =
     revert a
     decide
 
-private lemma face_zero_lower : rectangle.face 0 ≫ lower.{u} = 
+private lemma face_zero_lower : rectangle.face 0 ≫ lower.{u} =
     (β_ _ _).hom ≫ lift (const (stdSimplex.const 1 1 _)) (𝟙 _) := by
   rw [rectangle.face_def]
   refine hom_ext_cube fun n x i ↦ ⟨?_, rfl, ?_⟩
@@ -130,7 +130,7 @@ private lemma face_zero_lower : rectangle.face 0 ≫ lower.{u} =
     revert a
     decide
 
-private lemma face_one_lower : rectangle.face 1 ≫ lower.{u} = 
+private lemma face_one_lower : rectangle.face 1 ≫ lower.{u} =
     lift (fst _ _) (lift (snd _ _) (fst _ _)) := by
   rw [rectangle.face_def]
   refine hom_ext_cube fun n x i ↦ ⟨?_, rfl, ?_⟩

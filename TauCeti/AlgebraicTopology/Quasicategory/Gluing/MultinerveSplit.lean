@@ -16,8 +16,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.Limit.Pasting
 A diagram in `C` on the multi-indices in the directions `Option κ` is a chain of diagrams on the
 multi-indices in the directions `κ`. It is a cartesian multigrid if and only if the members of the
 chain are cartesian multigrids and the transformations between them are cartesian with components in
-the first class. Similarly, a diagram on the multi-indices in the directions `Option (Option κ)` is a
-grid of diagrams, and it is a cartesian multigrid if and only if the members of the grid are
+the first class. Similarly, a diagram on the multi-indices in the directions `Option (Option κ)` is
+a grid of diagrams, and it is a cartesian multigrid if and only if the members of the grid are
 cartesian multigrids, the transformations in the two directions of the grid are cartesian with
 components in the first two classes, and the squares of the grid are pullback squares.
 

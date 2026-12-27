@@ -27,6 +27,7 @@ namespace SSet
 
 variable {C K : SSet.{u}} [Quasicategory C] {E : Set (C _⦋1⦌)}
 
+omit [Quasicategory C] in
 /-- The comparison map may be computed with cones over any diagram equal to the cospan of the
 square. -/
 lemma hasComparisonIn_iff_of_cospan_eq (hE : IsBaseChangeStable E) {σ : Δ[1] ⊗ Δ[1] ⟶ C}

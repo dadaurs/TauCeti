@@ -104,7 +104,8 @@ elements are above `u` or above `v`. The cospan `u ⟶ u ⊔ v ⟵ v` is left an
 lemma leftAnodyneExtensions_cospan_sup {L : Type u} [SemilatticeSup L] {T : Set L} {u v : L}
     (hu : u ∈ T) (hv : v ∈ T) (huv : u ⊔ v ∈ T) (hT : ∀ w ∈ T, u ≤ w ∨ v ≤ w) (h₁ : ¬ u ≤ v)
     (h₂ : ¬ v ≤ u) : leftAnodyneExtensions
-      (cospan (a := (⟨u, hu⟩ : T)) (b := ⟨v, hv⟩) (c := ⟨u ⊔ v, huv⟩) le_sup_left le_sup_right) := by
+      (cospan (a := (⟨u, hu⟩ : T)) (b := ⟨v, hv⟩) (c := ⟨u ⊔ v, huv⟩)
+        le_sup_left le_sup_right) := by
   classical
   let χ : T →o Fin 3 := ⟨fun w ↦ if u ⊔ v ≤ w.val then 2 else if u ≤ w.val then 0 else 1, by
     intro w w' h
@@ -150,7 +151,8 @@ theorem isPullbackSquare_square_iff {S : Set P} {a b c : S} {d : P} (hd : d ∈ 
         exact congrArg _ (edge_eq_of_eq ((leEdge hac).map (incl S)) _ rfl rfl))
     (by simp only [j, ι₁₂_cospan_assoc, ι₁₂_cospan, SSet.yonedaEquiv_symm_comp]
         exact congrArg _ (edge_eq_of_eq ((leEdge hbc).map (incl S)) _ rfl rfl))
-  have hq : square.cospan (square (hd a.property) (hd b.property) hac hbc ≫ F) = j ≫ incl S ≫ F := by
+  have hq : square.cospan (square (hd a.property) (hd b.property) hac hbc ≫ F) =
+      j ≫ incl S ≫ F := by
     rw [square.cospan_comp, cospan_square, reassoc_of% hj]
   have hcone : square.coneIso.hom ≫ square (hd a.property) (hd b.property) hac hbc =
       join.map (𝟙 _) j ≫ coneMap hd := by

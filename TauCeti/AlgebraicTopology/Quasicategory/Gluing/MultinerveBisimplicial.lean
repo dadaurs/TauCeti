@@ -157,7 +157,8 @@ variable (hE₀ : IsGeometricSetup C E₀) (h₁₀ : E₁ ⊆ E₀) (h₂₀ : 
 
 variable (L E) in
 /-- Restriction to the diagonal of the grids of cartesian transformations. -/
-noncomputable def multigridSquaresToBase : multigridSquares L E₁ E₂ E hC ⟶ multigridBase L E₀ E where
+noncomputable def multigridSquaresToBase :
+    multigridSquares L E₁ E₂ E hC ⟶ multigridBase L E₀ E where
   app k := Subcomplex.lift (squareNerveToBase _)
     (range_squareNerveToBase_cartesianSquaresOn_le (isGeometricSetup_cartesianEdges _ hC hE₀)
       (cartesianEdges_mono h₁₀) (cartesianEdges_mono h₂₀))
@@ -201,7 +202,8 @@ lemma sliceDiagram_multiIndexMap₂ (θ : Fin (m + 1) →o Fin (n + 1))
       nerveMap (upMap₂ θ).monotone.functor ≫ sliceDiagram (OrderHom.ofClass (splitIso₂ L n)) F ≫
         (pre (multiIndexMap L θ)).app C :=
   sliceDiagram_nerveMap _ _ (MultiIndex.map L θ).monotone (upMap₂ θ).monotone
-    (MultiIndex.map (some '' (some '' L)) θ).monotone (fun _ _ ↦ funext fun i ↦ by rcases i with _ | _ | _ <;> rfl) F
+    (MultiIndex.map (some '' (some '' L)) θ).monotone
+    (fun _ _ ↦ funext fun i ↦ by rcases i with _ | _ | _ <;> rfl) F
 
 /-- The nerve of the map which repeats the first coordinate. -/
 def duplicateMap (L : Set κ) (n : ℕ) :

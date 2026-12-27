@@ -254,7 +254,8 @@ private lemma kan_and_contractible (x : (squareNerve (levelSquares E₁ E₂ P l
 include hC hE₁ hE₂ hP in
 lemma hasSquaresIn_space (x : (squareNerve (levelSquares E₁ E₂ P l)).Elements) :
     HasSquaresIn (levelSquares E₁ E₂ P l) x (𝟙 (space (Fin (x.obj.unop.len + 1)))) :=
-  fun _ z g a b ↦ ⟨rect_comp_evalGrid_mem hC hE₁ hE₂ g z.down (fun a b ↦ (x.val.property a b).1) a b,
+  fun _ z g a b ↦
+    ⟨rect_comp_evalGrid_mem hC hE₁ hE₂ g z.down (fun a b ↦ (x.val.property a b).1) a b,
     rect_comp_evalGrid_mem_squaresOn hE₁ g z.down hP (fun a b ↦ (x.val.property a b).1.1)
       (fun a b ↦ (x.val.property a b).2) a b⟩
 

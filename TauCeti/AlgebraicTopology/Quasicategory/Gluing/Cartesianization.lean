@@ -205,7 +205,8 @@ lemma cartesianizations_eq_extensionsOf [Quasicategory C]
       ⟨(h _).1 this.1, fun y ↦ (isExact_iff_forall_isExtendedAt _).1 (this.2 y)⟩)
   · have := (range_le_extensionsOf_iff (extensionsOf ((principalsIso n).inv ≫ τ)).ι
       ((principalsIso n).inv ≫ τ)).1 (by simp)
-    exact (Subfunctor.range_ι _).ge.trans ((range_le_cartesianizations_iff (extensionsOf ((principalsIso n).inv ≫ τ)).ι τ).2
+    exact (Subfunctor.range_ι _).ge.trans ((range_le_cartesianizations_iff
+      (extensionsOf ((principalsIso n).inv ≫ τ)).ι τ).2
       ⟨(h _).2 this.1, fun y ↦ (isExact_iff_forall_isExtendedAt _).2 (this.2 y)⟩)
 
 /-- **Cartesianizations are unique up to a contractible choice.** Let `(C, E)` be a geometric setup
@@ -216,7 +217,8 @@ theorem kanComplex_and_isWeaklyContractible_cartesianizations [Quasicategory C]
     (τ : (SSet.stdSimplex.obj n ⊗ SSet.stdSimplex.obj n : SSet.{u}) ⟶ C)
     (hτ : ∀ a b : ⦋1⦌ ⟶ n, (square.edgeFst
       ((SSet.stdSimplex.map a ⊗ₘ SSet.stdSimplex.map b) ≫ τ) 0).edge ∈ E) :
-    KanComplex (cartesianizations τ : SSet) ∧ IsWeaklyContractible (cartesianizations τ : SSet) := by
+    KanComplex (cartesianizations τ : SSet) ∧
+      IsWeaklyContractible (cartesianizations τ : SSet) := by
   rw [cartesianizations_eq_extensionsOf]
   refine kanComplex_and_isWeaklyContractible_extensionsOf _ fun U hU ↦
     exists_isLimit_restrictIci_of_exists_isPullbackSquare _ (fun x y h e q hq ↦ ?_) U hU

@@ -137,7 +137,8 @@ the classes are stable under base change along the class of the components. -/
 lemma IsCartesianMultigrid.of_mem_cartesianEdges [Quasicategory C] {E : ι → Set (C _⦋1⦌)}
     {E₁ : Set (C _⦋1⦌)} (hE : ∀ i, IsBaseChangeStableAlong (E i) E₁)
     {α : ((ihom (nerve (MultiIndex L n))).obj C) _⦋1⦌} (hα : α ∈ cartesianEdges _ E₁)
-    (h : IsCartesianMultigrid E (ihomObj₀Equiv _ C (((ihom (nerve (MultiIndex L n))).obj C).δ 0 α))) :
+    (h : IsCartesianMultigrid E
+      (ihomObj₀Equiv _ C (((ihom (nerve (MultiIndex L n))).obj C).δ 0 α))) :
     IsCartesianMultigrid E
       (ihomObj₀Equiv _ C (((ihom (nerve (MultiIndex L n))).obj C).δ 1 α)) where
   mem i _ _ hxy h' := ihomObj₀Equiv_app_mem_of_mem_cartesianEdges (hE i) hα _ (h.mem i hxy h')

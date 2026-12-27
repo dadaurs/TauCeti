@@ -51,7 +51,8 @@ comparison map lies in `E`. -/
 def comparisonSquares : Set ((Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :=
   commutingSquares E₁ E₂ ∩ {σ | HasComparisonIn E σ}
 
-lemma comparisonSquares_mono (h : E ⊆ E') : comparisonSquares E₁ E₂ E ⊆ comparisonSquares E₁ E₂ E' :=
+lemma comparisonSquares_mono (h : E ⊆ E') :
+    comparisonSquares E₁ E₂ E ⊆ comparisonSquares E₁ E₂ E' :=
   fun _ hσ ↦ ⟨hσ.1, hσ.2.mono h⟩
 
 section
@@ -126,6 +127,7 @@ theorem edgeRel_of_π_fst_eq (hE₁ : IsGeometricSetup C E₁) (hE₂ : IsGeomet
     (fun U V hU hV ↦ edgeRel_inter.1 (h U V (edgeRel_inter.2 hU) hV))
     (edgeRel_principal_fst hτ hR) (edgeRel_principal_snd hτ hR) hUV hπ
 
+omit [Quasicategory C] in
 /-- The maps of a cartesianization which preserve both coordinates lie in the class of the
 comparison maps of the squares of the grid. -/
 theorem edgeRel_of_π_eq (hE : IsBaseChangeStable E) (hR : ∀ a b : ⦋1⦌ ⟶ n,

@@ -183,9 +183,11 @@ def pairingIso (e : A × W ≃o B) : (nerve A ⊗ nerve W : SSet.{u}) ≅ nerve 
   hom_inv_id := by
     refine CartesianMonoidalCategory.hom_ext _ _ (hom_ext_of_preorder fun x ↦ ?_)
       (hom_ext_of_preorder fun x ↦ ?_)
-    · exact congrArg Prod.fst ((congrArg e.symm (nerveEquiv_pairing_app (OrderHom.ofClass e) x)).trans
+    · exact congrArg Prod.fst ((congrArg e.symm
+        (nerveEquiv_pairing_app (OrderHom.ofClass e) x)).trans
         (e.symm_apply_apply _))
-    · exact congrArg Prod.snd ((congrArg e.symm (nerveEquiv_pairing_app (OrderHom.ofClass e) x)).trans
+    · exact congrArg Prod.snd ((congrArg e.symm
+        (nerveEquiv_pairing_app (OrderHom.ofClass e) x)).trans
         (e.symm_apply_apply _))
   inv_hom_id := hom_ext_of_preorder fun x ↦
     (nerveEquiv_pairing_app (OrderHom.ofClass e) _).trans (e.apply_symm_apply (nerveEquiv x))
