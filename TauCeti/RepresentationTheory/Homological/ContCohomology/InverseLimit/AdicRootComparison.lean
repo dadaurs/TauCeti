@@ -87,4 +87,36 @@ theorem quasiIso_adicRootComparison : QuasiIso (adicRootComparison d u ht hI hr)
   unfold adicRootComparison
   infer_instance
 
+local notation "K" => continuousDecalage (hY) (rY)
+
+theorem adicRootComparison_apply (n : ℕ) (x : (K).X (n : ℤ)) (J : Finset (Fin d)) :
+    ((adicRootComparison d u ht hI hr).f (n : ℤ) x).val J =
+      (π).hom (alternatingEval (padicDirection p d) n
+        ((continuousCochainsIntXIso (Y) (hY) n).hom x.val) J) := by
+  rw [adicRootComparison, HomologicalComplex.comp_f, ModuleCat.comp_apply,
+    adicTorusComparison_apply]
+  let c := (continuousCochainsIntXIso (Y) (hY) n).hom x.val
+  have e : (continuousCochainsIntXIso (X) (hX) n).hom
+      (((continuousDecalageMap (hY) (hX) (rY) (rX) (π)).f (n : ℤ) x).val) =
+      (continuousInhomogeneousCochainsMap (Y) (X) (.id Γ) (π) (hY) (hX)).f n c := by
+    rw [continuousDecalageMap, CochainComplex.principalDecalageMap_f_apply]
+    change (continuousCochainsIntXIso (X) (hX) n).hom
+      ((continuousCochainsIntMap (.id Γ) (π) (hY) (hX)).f (n : ℤ) x.val) = _
+    erw [continuousCochainsIntMap_f (.id Γ) (π) (hY) (hX) n,
+      ModuleCat.comp_apply, ModuleCat.comp_apply,
+      Iso.inv_hom_id_apply]
+    rfl
+  rw [e]
+  refine Eq.trans ?_ (alternatingEval_map (padicDirection p d) (π).hom.toContinuousLinearMap c J)
+  refine congrArg (fun z ↦ alternatingEval (padicDirection p d) n z J) (funext fun t ↦ ?_)
+  exact continuousInhomogeneousCochainsMap_f_apply (.id Γ) (π) (hY) (hX) n c t
+
+theorem completedCoeff_adicRootComparison (n : ℕ) (x : (K).X (n : ℤ)) (J : Finset (Fin d))
+    (m : Fin d → ℤ) :
+    completedCoeff I m (((adicRootComparison d u ht hI hr).f (n : ℤ) x).val J) =
+      completedCoeff I (integralExponent p (Fin d) m) (alternatingEval (padicDirection p d) n
+        ((continuousCochainsIntXIso (Y) (hY) n).hom x.val) J) := by
+  rw [adicRootComparison_apply, rootProjection_apply]
+  exact completedCoeff_restriction I _ _ _ _
+
 end TauCeti.IntegerLattice
