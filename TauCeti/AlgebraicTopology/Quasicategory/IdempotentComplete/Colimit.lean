@@ -16,9 +16,9 @@ import TauCeti.AlgebraicTopology.Quasicategory.RightKanExtension.Small
 
 A homotopy-coherent idempotent of a quasicategory `C` is a functor to `C` from the nerve of the
 walking idempotent, and a splitting is an extension to the nerve of its Karoubi envelope. The
-walking idempotent is a full subcategory of its Karoubi envelope and all the simplicial sets involved are
-small, so a right Kan extension provides a splitting when `C` has small limits. By duality a
-quasicategory with small colimits is idempotent complete.
+walking idempotent is a full subcategory of its Karoubi envelope and all the simplicial sets
+involved are small, so a right Kan extension provides a splitting when `C` has small limits. By
+duality a quasicategory with small colimits is idempotent complete.
 
 ## References
 
