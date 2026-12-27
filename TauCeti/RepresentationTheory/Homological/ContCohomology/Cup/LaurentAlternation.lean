@@ -47,6 +47,11 @@ def laurentTowerAlt (i j : ι) : (B).homology 2 →ₗ[R] A :=
   (padicDecalageAlt hA (integralLaurent_action ι hR) ra i j).comp
     (laurentTowerDecalageIso ι hR hζ hc hξ 2).hom.hom
 
+theorem laurentTowerAlt_apply (i j : ι) (x : (B).homology 2) :
+    laurentTowerAlt ι hR hζ hc hξ i j x =
+      padicDecalageAlt hA (integralLaurent_action ι hR) ra i j
+        ((laurentTowerDecalageIso ι hR hζ hc hξ 2).hom x) := (rfl)
+
 theorem laurentTowerAlt_cup (x y : (B).homology 1) (i j : ι) :
     laurentTowerAlt ι hR hζ hc hξ i j (μ x y) =
       E x i * E y j - E x j * E y i := by

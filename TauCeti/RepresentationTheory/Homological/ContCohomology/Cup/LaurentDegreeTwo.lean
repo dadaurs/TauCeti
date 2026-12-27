@@ -74,6 +74,10 @@ def laurentPairSum : (Pairs → A) →ₗ[R] (B).homology 2 :=
 def laurentPairEval : (B).homology 2 →ₗ[R] (Pairs → A) :=
   LinearMap.pi fun ij ↦ laurentTowerAlt ι hR hζ hc hξ ij.val.1 ij.val.2
 
+theorem laurentPairEval_apply (x : (B).homology 2) (ij : Pairs) :
+    laurentPairEval ι hR hζ hc hξ x ij =
+      laurentTowerAlt ι hR hζ hc hξ ij.val.1 ij.val.2 x := (rfl)
+
 theorem laurentPairEval_sum (b : Pairs → A) :
     laurentPairEval ι hR hζ hc hξ (laurentPairSum ι hR hζ hc hξ b) = b := by
   funext kl
