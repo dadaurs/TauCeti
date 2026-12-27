@@ -98,15 +98,51 @@ lemma isPullbackSquare_square_comm :
 
 end
 
+/-- Let `u` and `v` be incomparable elements of a set `T`, which contains `u ⊔ v` and all of whose
+elements are above `u` or above `v`. The cospan `u ⟶ u ⊔ v ⟵ v` is left anodyne in the nerve of
+`T`. -/
+lemma leftAnodyneExtensions_cospan_sup {L : Type u} [SemilatticeSup L] {T : Set L} {u v : L}
+    (hu : u ∈ T) (hv : v ∈ T) (huv : u ⊔ v ∈ T) (hT : ∀ w ∈ T, u ≤ w ∨ v ≤ w) (h₁ : ¬ u ≤ v)
+    (h₂ : ¬ v ≤ u) : leftAnodyneExtensions
+      (cospan (a := (⟨u, hu⟩ : T)) (b := ⟨v, hv⟩) (c := ⟨u ⊔ v, huv⟩) le_sup_left le_sup_right) := by
+  classical
+  let χ : T →o Fin 3 := ⟨fun w ↦ if u ⊔ v ≤ w.val then 2 else if u ≤ w.val then 0 else 1, by
+    intro w w' h
+    have h : w.val ≤ w'.val := h
+    dsimp only
+    split_ifs with a a' b b' c c' d'
+    all_goals first
+      | exact le_rfl
+      | exact Fin.zero_le _
+      | exact Fin.le_last _
+      | exact (a' (a.trans h)).elim
+      | exact (d' (sup_le ‹_› (((hT w w.property).resolve_left b').trans h))).elim⟩
+  have hχ (w : T) : χ w = if u ⊔ v ≤ w.val then 2 else if u ≤ w.val then 0 else 1 := rfl
+  have h2 (w : T) : χ w = 2 ↔ u ⊔ v ≤ w.val := by
+    rw [hχ]; split_ifs with a b
+    exacts [iff_of_true rfl a, iff_of_false (by decide) a, iff_of_false (by decide) a]
+  have h0 (w : T) : χ w = 0 ↔ u ≤ w.val ∧ ¬ v ≤ w.val := by
+    rw [hχ]; split_ifs with a b
+    · exact iff_of_false (by decide) fun h ↦ h.2 (le_sup_right.trans a)
+    · exact iff_of_true rfl ⟨b, fun h ↦ a (sup_le b h)⟩
+    · exact iff_of_false (by decide) fun h ↦ b h.1
+  have h1 (w : T) : χ w = 1 ↔ ¬ u ≤ w.val := by
+    rw [hχ]; split_ifs with a b
+    · exact iff_of_false (by decide) fun h ↦ h (le_sup_left.trans a)
+    · exact iff_of_false (by decide) fun h ↦ h b
+    · exact iff_of_true rfl b
+  exact leftAnodyneExtensions_cospan _ _ χ ((h0 _).2 ⟨le_rfl, h₂⟩) ((h1 _).2 h₁)
+    ((h2 _).2 le_rfl) (fun w hw ↦ ((h0 w).1 hw).1)
+    (fun w hw ↦ (hT w w.property).resolve_left ((h1 w).1 hw)) (fun w hw ↦ (h2 w).1 hw)
+    fun w w' hw hw' h ↦ (h1 w').1 hw' (((h0 w).1 hw).1.trans h)
+
 variable [Quasicategory C] {P : Type u} [PartialOrder P] {F : nerve P ⟶ C}
 
-/-- **Limits over a poset retracting onto a cospan.** If a subset `S` retracts onto a cospan
-`a ⟶ c ⟵ b`, a diagram has its limit over `S` at `d` if and only if it sends the square with
-vertices `d`, `a`, `b` and `c` to a pullback square. -/
+/-- **Limits over a poset with a cospan as a deformation retract.** If the inclusion of a cospan
+`a ⟶ c ⟵ b` in a subset `S` is left anodyne, a diagram has its limit over `S` at `d` if and only
+if it sends the square with vertices `d`, `a`, `b` and `c` to a pullback square. -/
 theorem isPullbackSquare_square_iff {S : Set P} {a b c : S} {d : P} (hd : d ∈ lowerBounds S)
-    (hac : a ≤ c) (hbc : b ≤ c) (χ : S →o Fin 3) (ha : χ a = 0) (hb : χ b = 1) (hc : χ c = 2)
-    (h₀ : ∀ w, χ w = 0 → a ≤ w) (h₁ : ∀ w, χ w = 1 → b ≤ w) (h₂ : ∀ w, χ w = 2 → c ≤ w)
-    (h₀₁ : ∀ w w', χ w = 0 → χ w' = 1 → ¬ w ≤ w') :
+    (hac : a ≤ c) (hbc : b ≤ c) (h : leftAnodyneExtensions (cospan hac hbc)) :
     IsPullbackSquare (square (hd a.property) (hd b.property) hac hbc ≫ F) ↔ IsLimitAt F d S := by
   let j : (Λ[2, 2] : SSet.{u}) ⟶ nerve S := cospan hac hbc
   have hj : j ≫ incl S = cospan (P := P) hac hbc := horn₂₂.isPushout.hom_ext
@@ -121,8 +157,7 @@ theorem isPullbackSquare_square_iff {S : Set P} {a b c : S} {d : P} (hd : d ∈ 
     refine join_hom_ext_of_preorder ?_ ?_
     · rw [inl_coneIso_square, join.inl_map_assoc, inl_coneMap, Category.id_comp]
     · rw [← square.cospan_def, cospan_square, join.inr_map_assoc, inr_coneMap, hj]
-  have hrlp := slice.rlp_map_of_leftAnodyneExtensions (incl S ≫ F)
-    (leftAnodyneExtensions_cospan hac hbc χ ha hb hc h₀ h₁ h₂ h₀₁)
+  have hrlp := slice.rlp_map_of_leftAnodyneExtensions (incl S ≫ F) h
   have ht := isTerminalVertex_iff_of_rlp_monomorphisms hrlp (coneAt F hd)
   rw [isPullbackSquare_iff_isLimit hq]
   refine Iff.trans (slice.isLimit_iff_of_val_eq (q := j ≫ incl S ≫ F)
@@ -186,38 +221,9 @@ theorem isExtendedAt_inf_iff {u v : L} (hG : ∀ g ∈ G, u ⊓ v ≤ g → u �
     rcases hy with hy | rfl | rfl | rfl
     exacts [(hyS hy).elim, hu, hv, huv]) hd
   refine h₃.trans ?_
-  classical
-  let χ : T →o Fin 3 := ⟨fun w ↦ if u ⊔ v ≤ w.val then 2 else if u ≤ w.val then 0 else 1, by
-    intro w w' h
-    have h : w.val ≤ w'.val := h
-    dsimp only
-    split_ifs with a a' b b' c c' d'
-    all_goals first
-      | exact le_rfl
-      | exact Fin.zero_le _
-      | exact Fin.le_last _
-      | exact (a' (a.trans h)).elim
-      | exact (d' (sup_le ‹_› (((hT w w.property).resolve_left b').trans h))).elim⟩
-  have hχ (w : T) : χ w = if u ⊔ v ≤ w.val then 2 else if u ≤ w.val then 0 else 1 := rfl
-  have h2 (w : T) : χ w = 2 ↔ u ⊔ v ≤ w.val := by
-    rw [hχ]; split_ifs with a b
-    exacts [iff_of_true rfl a, iff_of_false (by decide) a, iff_of_false (by decide) a]
-  have h0 (w : T) : χ w = 0 ↔ u ≤ w.val ∧ ¬ v ≤ w.val := by
-    rw [hχ]; split_ifs with a b
-    · exact iff_of_false (by decide) fun h ↦ h.2 (le_sup_right.trans a)
-    · exact iff_of_true rfl ⟨b, fun h ↦ a (sup_le b h)⟩
-    · exact iff_of_false (by decide) fun h ↦ b h.1
-  have h1 (w : T) : χ w = 1 ↔ ¬ u ≤ w.val := by
-    rw [hχ]; split_ifs with a b
-    · exact iff_of_false (by decide) fun h ↦ h (le_sup_left.trans a)
-    · exact iff_of_false (by decide) fun h ↦ h b
-    · exact iff_of_true rfl b
   exact (isPullbackSquare_square_iff (S := T) (a := ⟨u, .inr (.inl rfl)⟩)
-    (b := ⟨v, .inr (.inr (.inl rfl))⟩) (c := ⟨u ⊔ v, .inr (.inr (.inr rfl))⟩) hd
-    le_sup_left le_sup_right χ ((h0 _).2 ⟨le_rfl, h₂⟩) ((h1 _).2 h₁) ((h2 _).2 le_rfl)
-    (fun w hw ↦ ((h0 w).1 hw).1) (fun w hw ↦ (hT w w.property).resolve_left ((h1 w).1 hw))
-    (fun w hw ↦ (h2 w).1 hw)
-    fun w w' hw hw' h ↦ (h1 w').1 hw' (((h0 w).1 hw).1.trans h)).symm
+    (b := ⟨v, .inr (.inr (.inl rfl))⟩) (c := ⟨u ⊔ v, .inr (.inr (.inr rfl))⟩) hd le_sup_left
+    le_sup_right (leftAnodyneExtensions_cospan_sup _ _ _ hT h₁ h₂)).symm
 
 end Lattice
 
