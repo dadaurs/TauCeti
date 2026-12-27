@@ -62,7 +62,8 @@ theorem isSmallLocalClass_forall_isLimitCone {K D : SSet.{w + 1}} [D.Quasicatego
   have := small_sigma_stdSimplex.{w, w + 1} 0
   let E : QCat.{w + 1} := ⟨D, inferInstance⟩
   have : IsPresentable.{w, w + 1} E.obj := ‹_›
-  have : IsPresentable.{w, w + 1} (diagrams (join Δ[0] (J i)) E).obj := isPresentable_ihom (join Δ[0] (J i)) D
+  have : IsPresentable.{w, w + 1} (diagrams (join Δ[0] (J i)) E).obj :=
+    isPresentable_ihom (join Δ[0] (J i)) D
   have : IsPresentable.{w, w + 1} (diagrams K E).obj := ‹_›
   obtain ⟨L, ⟨adj⟩⟩ := exists_leftAdjoint_precomposition (e i) E
   refine Eq.mp (congrArg IsSmallLocalClass.{w} (funext fun F ↦ ?_))

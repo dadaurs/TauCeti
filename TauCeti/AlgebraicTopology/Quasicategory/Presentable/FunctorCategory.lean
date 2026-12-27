@@ -22,11 +22,11 @@ import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.SmallInner
 
 We prove that every `κ`-presentable quasicategory is equivalent to a localization of the presheaves
 of spaces on a small quasicategory, at a class of maps between `κ`-compact presheaves
-(`SSet.QCat.cardinalPresentableObjects.exists_presheaves_localization`). We deduce that the
-functors from a small simplicial set `K` to a presentable quasicategory `D` form a presentable
-quasicategory (`SSet.isPresentable_ihom`): one may assume that `K` is a quasicategory; for presheaves of spaces on `L` the quasicategory
-`Fun(K, D)` consists of the presheaves of spaces on `L × Kᵒᵖ`, and a localization of `D` induces a
-localization of `Fun(K, D)`.
+(`SSet.QCat.cardinalPresentableObjects.exists_presheaves_localization`). We deduce that the functors
+from a small simplicial set `K` to a presentable quasicategory `D` form a presentable quasicategory
+(`SSet.isPresentable_ihom`): one may assume that `K` is a quasicategory; for presheaves of spaces on
+`L` the quasicategory `Fun(K, D)` consists of the presheaves of spaces on `L × Kᵒᵖ`, and a
+localization of `D` induces a localization of `Fun(K, D)`.
 
 ## References
 
@@ -83,11 +83,11 @@ private lemma small_sigma_tensor_op (K L : SSet.{w + 1}) [Small.{w} (Σ n : ℕ,
       obtain rfl := eq_of_heq h₂
       rfl)
 
-/-- The functors from a small quasicategory `K` to a presentable quasicategory `D` form a presentable
-quasicategory. -/
+/-- The functors from a small quasicategory `K` to a presentable quasicategory `D` form a
+presentable quasicategory. -/
 private lemma isPresentable_ihom_of_quasicategory (K : SSet.{w + 1}) [Quasicategory K]
-    [Small.{w} (Σ n : ℕ, K _⦋n⦌)] (D : SSet.{w + 1}) [Quasicategory D] [IsPresentable.{w, w + 1} D] :
-    IsPresentable.{w, w + 1} ((ihom K).obj D) := by
+    [Small.{w} (Σ n : ℕ, K _⦋n⦌)] (D : SSet.{w + 1}) [Quasicategory D]
+    [IsPresentable.{w, w + 1} D] : IsPresentable.{w, w + 1} ((ihom K).obj D) := by
   obtain ⟨κ, hκ⟩ := IsAccessible.exists_cardinal.{w} (C := D)
   obtain ⟨L, _, _, W, hW, F, hF⟩ := cardinalPresentableObjects.exists_presheaves_localization
     (D := ⟨D, inferInstance⟩) ⟨hκ, inferInstance⟩

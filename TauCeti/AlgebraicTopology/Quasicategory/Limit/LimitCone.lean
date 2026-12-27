@@ -54,8 +54,8 @@ theorem isLimitCone_iff_of_isEquivalence [Quasicategory C]
   rw [h₀, h₁, isLimitCone_comp_iff_of_rlp _ (isom.rlp_evalAt 0),
     isLimitCone_comp_iff_of_rlp _ (isom.rlp_evalAt 1)]
 
-/-- Equivalent cones in a quasicategory `K` are sent to limit cones by the same maps out of `K`. -/
-theorem isLimitCone_comp_iff_of_isEquivalence [Quasicategory K] [Quasicategory C]
+/-- Equivalent cones in `Fun(Δ[0] ⋆ J, K)` are sent to limit cones by the same maps out of `K`. -/
+theorem isLimitCone_comp_iff_of_isEquivalence [Quasicategory C]
     {G G' : join Δ[0] J ⟶ K} (e : Edge ((ihomObj₀Equiv _ K).symm G) ((ihomObj₀Equiv _ K).symm G'))
     (he : e.IsEquivalence) (f : K ⟶ C) : IsLimitCone (G ≫ f) ↔ IsLimitCone (G' ≫ f) := by
   simpa only [ihomObj₀Equiv_ihom_map_app, Equiv.apply_symm_apply] using

@@ -18,8 +18,10 @@ import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Equivalence
 Let `C` be a `κ`-accessible quasicategory. A functor on `C` that preserves `κ`-filtered colimits is
 determined up to equivalence by its restriction to the full subcategory `C^κ` of `κ`-compact objects
 (`SSet.QCat.nonempty_iso_of_compactPartι_comp`), and every functor on `C^κ` extends to such a
-functor on `C`. Hence a categorical equivalence `C^κ ≃ D^κ` between the `κ`-compact objects of two
-`κ`-accessible quasicategories extends to a categorical equivalence `C ≃ D`
+functor on `C`. A homotopy between two such functors is a natural equivalence if its components at
+the `κ`-compact objects are equivalences (`SSet.QCat.isEquivalence_component_of_isCardinalCompact`).
+Hence a categorical equivalence `C^κ ≃ D^κ` between the `κ`-compact objects of two `κ`-accessible
+quasicategories extends to a categorical equivalence `C ≃ D`
 (`SSet.QCat.exists_isCategoricalEquivalence_of_compactPart`).
 
 ## References
@@ -45,8 +47,9 @@ private lemma exists_isEquivalence_of_rlp {A B : SSet.{u}} [Quasicategory A] [Qu
     {r : A ⟶ B} (hr : (MorphismProperty.monomorphisms SSet.{u}).rlp r) {x y : A _⦋0⦌}
     (h : ∃ a : Edge (r.app _ x) (r.app _ y), a.IsEquivalence) :
     ∃ b : Edge x y, b.IsEquivalence := by
-  have : (mapHomotopyCategory r).IsEquivalence := (IsCategoricalEquivalence.of_rlp_monomorphisms (X := ⟨A, inferInstance⟩)
-    (Y := ⟨B, inferInstance⟩) (p := ObjectProperty.homMk r) hr).isEquivalence_mapHomotopyCategory
+  have : (mapHomotopyCategory r).IsEquivalence :=
+    (IsCategoricalEquivalence.of_rlp_monomorphisms (X := ⟨A, inferInstance⟩)
+      (Y := ⟨B, inferInstance⟩) (p := ObjectProperty.homMk r) hr).isEquivalence_mapHomotopyCategory
   obtain ⟨i⟩ := nonempty_iso_mk_iff.2 h
   exact nonempty_iso_mk_iff.1 ⟨(mapHomotopyCategory r).preimageIso i⟩
 
@@ -75,8 +78,8 @@ theorem nonempty_iso_of_compactPartι_comp [HasCardinalFilteredColimits D.obj κ
       (Edge.isEquivalence_ofEq_iff _ _).2 ha⟩
   exact nonempty_iso_of_isEquivalence (hb.map (cardinalFilteredColimitFunctors C.obj D.obj κ).ι)
 
-/-- A homotopy between functors on a `κ`-accessible quasicategory that preserve `κ`-filtered colimits
-is a natural equivalence if its components at the `κ`-compact objects are equivalences. -/
+/-- A homotopy between functors on a `κ`-accessible quasicategory that preserve `κ`-filtered
+colimits is a natural equivalence if its components at the `κ`-compact objects are equivalences. -/
 theorem isEquivalence_component_of_isCardinalCompact [HasCardinalFilteredColimits D.obj κ]
     {F G : C.obj ⟶ D.obj} [hF : PreservesCardinalFilteredColimits F κ]
     [hG : PreservesCardinalFilteredColimits G κ] (H : Homotopy F G)

@@ -24,8 +24,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.Stable.SpectrumObjects
 
 A pointed object of a quasicategory `C` is a map `x ⟶ y` of `C` whose source is a terminal object.
 The pointed objects form a full subcategory `C_*` of `Fun(Δ[1], C)`. If `C` has a terminal object
-`x`, then the identity of `x` is a zero object of `C_*`. The quasicategory `C_*` has the small limits
-that `C` has, and it is presentable if `C` is.
+`x`, then the identity of `x` is a zero object of `C_*`. The quasicategory `C_*` has the small
+limits that `C` has, and it is presentable if `C` is.
 
 For the initiality of the identity of `x`, let `a : ∂Δ[n + 1] ⟶ C_*` be a boundary whose first
 vertex is this identity. The sources of the maps `a k` are terminal, so the boundary of sources

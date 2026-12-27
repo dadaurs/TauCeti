@@ -192,7 +192,7 @@ theorem isLimit_pointwiseCone_of_isTerminalVertexOver [Quasicategory B] [Quasica
 
 /-- The pointwise cones of `G : Δ[0] ⋆ B ⟶ D` at the cone point are the restrictions of the cone
 `G`. -/
-private lemma isLimit_pointwiseCone_inl_iff [Quasicategory D] (i : A ⟶ B)
+private lemma isLimit_pointwiseCone_inl_iff (i : A ⟶ B)
     {k : A ⟶ join Δ[0] B} (hk : i ≫ join.inr Δ[0] B = k) (G : join Δ[0] B ⟶ D)
     (v : (Δ[0] : SSet.{u}) _⦋0⦌) :
     slice.IsLimit _ (comma.pointwiseCone k ((join.inl Δ[0] B).app _ v) G rfl) ↔

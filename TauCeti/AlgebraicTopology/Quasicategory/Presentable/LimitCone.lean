@@ -176,7 +176,8 @@ theorem isSmallLocalClass_isLimitCone (J D : SSet.{w + 1}) [J.Quasicategory]
   let E : QCat.{w + 1} := ⟨D, inferInstance⟩
   have : IsPresentable.{w, w + 1} E.obj := ‹_›
   have : IsPresentable.{w, w + 1} (diagrams J E).obj := isPresentable_ihom J D
-  have : IsPresentable.{w, w + 1} (diagrams (join Δ[0] J) E).obj := isPresentable_ihom (join Δ[0] J) D
+  have : IsPresentable.{w, w + 1} (diagrams (join Δ[0] J) E).obj :=
+    isPresentable_ihom (join Δ[0] J) D
   have := IsPresentable.hasLimitsOfSize.{w, w + 1} D
   obtain ⟨L, ⟨adj₁⟩⟩ := exists_leftAdjoint_precomposition (join.inr Δ[0] J) E
   obtain ⟨R, ⟨adj₂⟩⟩ := exists_rightAdjoint_precomposition (join.inr Δ[0] J) E

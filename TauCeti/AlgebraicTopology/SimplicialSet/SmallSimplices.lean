@@ -19,8 +19,8 @@ import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 A simplicial set `X` is small relative to the universe `w` when `Σ n, X _⦋n⦌` is `w`-small. This
 file collects the stability of this condition: it holds for the standard simplices, for universe
-lifts, for subcomplexes, products and small coproducts of small simplicial sets, and for the source of a map with
-small fibres to a small simplicial set.
+lifts, for subcomplexes, products and small coproducts of small simplicial sets, and for the source
+of a map with small fibres to a small simplicial set.
 
 ## Main declarations
 
