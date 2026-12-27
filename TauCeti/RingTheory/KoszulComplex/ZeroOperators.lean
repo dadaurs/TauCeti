@@ -87,14 +87,26 @@ def zeroOperatorHomology (n : ℤ) : (K).homology n ≅ (K).X n :=
 /-- Exterior forms with coefficients compute cohomology in every nonnegative degree. -/
 def zeroOperatorExterior :
     (K).homology (q : ℤ) ≅ ModuleCat.of R ((⋀[R]^q V) →ₗ[R] M) :=
-  zeroOperatorHomology _ ≪≫ (by
-    rw [show (K).X (q : ℤ) = ModuleCat.of R (koszulCochains R ι M q) by
-      erw [koszulCochainComplex_X, koszulCochainsInt_natCast]]
-    exact (koszulExteriorForm b q).toModuleIso)
+  zeroOperatorHomology _ ≪≫
+    ((LinearEquiv.ofEq _ _ (koszulCochainsInt_natCast (R := R) (ι := ι) (M := M) q)).trans
+      (koszulExteriorForm b q)).toModuleIso
 
 @[reassoc]
 theorem homologyπ_zeroOperatorHomology (n : ℤ) :
     (K).homologyπ n ≫ (zeroOperatorHomology n).hom = (K).iCycles n := by
   simp [zeroOperatorHomology]
+
+theorem zeroOperatorExterior_apply (x : (K).homology (q : ℤ)) (s : Set.powersetCard ι q) :
+    (zeroOperatorExterior b q).hom x (exteriorPower.ιMulti_family R q b s) =
+      ((zeroOperatorHomology (q : ℤ)).hom x).val s.val := by
+  exact koszulExteriorForm_apply b q
+    (LinearEquiv.ofEq _ _ (koszulCochainsInt_natCast q)
+      ((zeroOperatorHomology (q : ℤ)).hom x)) s
+
+theorem zeroOperatorExterior_cycle (x : (K).cycles (q : ℤ)) (s : Set.powersetCard ι q) :
+    (zeroOperatorExterior b q).hom ((K).homologyπ (q : ℤ) x)
+        (exteriorPower.ιMulti_family R q b s) =
+      ((K).iCycles (q : ℤ) x).val s.val := by
+  rw [zeroOperatorExterior_apply, ← ModuleCat.comp_apply, homologyπ_zeroOperatorHomology]
 
 end TauCeti
