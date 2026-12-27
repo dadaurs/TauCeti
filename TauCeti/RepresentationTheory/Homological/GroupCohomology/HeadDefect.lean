@@ -45,7 +45,7 @@ private theorem contract_succ_cons (x : G) (g : Fin (n + 1) → G) (i : Fin (n +
 
 /-- The residual terms of the inhomogeneous differential after subtracting
 the action difference in the first argument. -/
-def headDefect (f : (Fin n → G) → A.V) (x : G) (g : Fin n → G) : A.V :=
+@[expose] def headDefect (f : (Fin n → G) → A.V) (x : G) (g : Fin n → G) : A.V :=
   ((d A n).hom f) (Fin.cons x g) - (A.ρ x - 1) (f g)
 
 @[simp]
