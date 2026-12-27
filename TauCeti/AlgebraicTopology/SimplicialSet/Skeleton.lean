@@ -8,8 +8,7 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialSet.Dimension
 public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Products
-import Mathlib.CategoryTheory.Limits.Types.Coproducts
+import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 
 /-!
 # Functoriality and basic properties of simplicial skeletons
@@ -94,12 +93,11 @@ instance small_cell [Small.{w} (Σ m : ℕ, B _⦋m⦌)] : Small.{w} (Cell i n) 
 the `n`-cells do. -/
 instance small_sigmaBoundary [Small.{w} (Cell i n)] :
     Small.{w} (Σ m : ℕ, (sigmaBoundary i n) _⦋m⦌) := by
-  have (m : ℕ) : Small.{w} ((sigmaBoundary i n) _⦋m⦌) := by
-    have : Small.{w} ((∂Δ[n] : SSet.{u}) _⦋m⦌) :=
+  have : Small.{w} (Σ m : ℕ, (∂Δ[n] : SSet.{u}) _⦋m⦌) := by
+    have (m : ℕ) : Small.{w} ((∂Δ[n] : SSet.{u}) _⦋m⦌) :=
       small_of_injective (stdSimplex.objEquiv.injective.comp Subtype.val_injective)
-    exact small_map (sigmaObjIso (fun _ : Cell i n ↦ (∂Δ[n] : SSet.{u})) _ ≪≫
-      Types.coproductIso _).toEquiv
-  infer_instance
+    infer_instance
+  exact small_sigma_coproduct (fun _ : Cell i n ↦ (∂Δ[n] : SSet.{u}))
 
 /-- The coproduct of the boundaries of the `n`-cells has dimension `< n`. -/
 instance hasDimensionLT_sigmaBoundary : HasDimensionLT (sigmaBoundary i n) n :=
