@@ -127,7 +127,7 @@ theorem slice.IsLimit.exists_extension_insert [Quasicategory C] (hy : y ∉ S) (
   have hau : (π r).app _ (a.app _ u₀) = F.app _ (vert ⟨u, hu.1.1⟩) :=
     congrArg (fun g ↦ g.app _ u₀) ha
   refine ⟨(m'.map (π r)).ofEq hau rfl, fun {x} q p h ↦ ?_⟩
-  obtain ⟨x', q', p', ⟨h'⟩, hq, hp⟩ := RightFibration.exists_compStruct (π r) m'
+  obtain ⟨x', q', p', -, hq, hp⟩ := RightFibration.exists_compStruct (π r) m'
     (q.ofEq hau.symm rfl) p (h.ofEq rfl rfl rfl)
   obtain ⟨b, hb₁, hb₂, hb₃⟩ := exists_extension_join_point a u₀ hu₀ q'
   let g := (homEquiv b).val
