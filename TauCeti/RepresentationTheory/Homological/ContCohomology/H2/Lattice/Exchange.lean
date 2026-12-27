@@ -62,6 +62,9 @@ variable {D : Type*} [Group D]
 /-- Defect of a lift, measured relative to its value on the product. -/
 def defect (s : D → E) (x y : D) : M := T.coord (s x * s y) - T.coord (s (x * y))
 
+theorem defect_apply (s : D → E) (x y : D) :
+    T.defect s x y = T.coord (s x * s y) - T.coord (s (x * y)) := (rfl)
+
 theorem defect_prepend (a : D →* E) (s : D → E)
     (hs : ∀ x y, π (s (x * y)) = π (s x) * π (s y)) (x y : D) :
     T.defect (fun g ↦ a g * s g) x y =
