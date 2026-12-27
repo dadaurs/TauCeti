@@ -11,43 +11,49 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Localization.FilteredColim
 public import TauCeti.AlgebraicTopology.Quasicategory.Localization.Orthogonality
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.AdjointFunctorTheorem
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.FullSubcategory
-import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentable
-import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.EssentiallySmall
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Accessible
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.CardinalSmallColimit
-import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Limit
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.EssentiallySmall
+import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.SmallModel
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Apex
-import TauCeti.AlgebraicTopology.Quasicategory.Limit.NaturalEquivalence
+import TauCeti.AlgebraicTopology.Quasicategory.Localization.CompactBounds
 import TauCeti.AlgebraicTopology.Quasicategory.Localization.SmallReflection
 import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.HornFilling
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Functors
+import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RaiseCardinal
 import TauCeti.AlgebraicTopology.SimplicialSet.Shrink
-import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
 
 /-!
 # Accessible localizations of presentable quasicategories
 
-Let `C` be a `κ`-accessible quasicategory with small colimits, and let `W` be a class of edges of
-`C` between `κ`-compact objects. We show that the full subcategory of `W`-local objects is
-reflective and presentable, and that its reflector is the localization of `C` at the edges which
-the local objects see as equivalences. This is the form of HTT, Proposition 5.5.4.15, in which the
-accessibility of `C` and the compactness of the endpoints of `W` are bounded by the same cardinal.
+Let `C` be a presentable quasicategory and `W` a small set of edges of `C`. We show that the full
+subcategory of `W`-local objects is reflective and presentable, and that its reflector is the
+localization of `C` at the edges which the local objects see as equivalences
+(HTT, Proposition 5.5.4.15).
 
-The proof replaces the `κ`-compact objects by a small quasicategory `L`. Every object of `C` is the
-colimit of a small diagram in `L`, every edge in `W` is equivalent to the image of an edge of `L`,
-and diagrams in `L` with fewer than `κ` nondegenerate simplices have colimits, which `L ⟶ C`
-preserves. So the reflections exist by `SSet.exists_isInitialVertex_comma_localObjects_of_small`.
-The class `W` itself is not assumed to be small.
+By raising the accessibility cardinal of `C` (`SSet.IsCardinalAccessible.of_le`) we may assume that
+`C` is `κ`-accessible and that the endpoints of the edges in `W` are `κ`-compact. In this situation
+`W` need not be small. We replace the `κ`-compact objects by a small quasicategory `L`. Every object
+of `C` is the colimit of a small diagram in `L`, every edge in `W` is equivalent to the image of an
+edge of `L`, and diagrams in `L` with fewer than `κ` nondegenerate simplices have colimits, which
+`L ⟶ C` preserves. So the reflections exist by
+`SSet.exists_isInitialVertex_comma_localObjects_of_small`.
 
 ## Main results
 
-* `SSet.HasCompactEndpoints.exists_adjunction_localIncl`: the inclusion of the local objects has a
-  left adjoint which restricts to the identity on them.
-* `SSet.HasCompactEndpoints.isPresentable_localObjects`: the local objects form a presentable
+For a small set `W` of edges of a presentable quasicategory `C`:
+
+* `SSet.IsPresentable.exists_adjunction_localIncl`: the inclusion of the local objects has a left
+  adjoint which restricts to the identity on them.
+* `SSet.IsPresentable.isPresentable_localObjects`: the local objects form a presentable
   quasicategory.
-* `SSet.HasCompactEndpoints.exists_isLocalization_localEquivalences`: the reflector is the
-  localization of `C` at the local equivalences.
+* `SSet.IsPresentable.isAccessibleFunctor_localObjects_ι`: their inclusion is accessible.
+* `SSet.IsPresentable.exists_isLocalization_localEquivalences`: the reflector is the localization of
+  `C` at the local equivalences.
 * `SSet.QCat.subset_invertedEdges_iff_localEquivalences_subset`: a functor preserving small
   colimits inverts `W` exactly when it inverts the local equivalences (HTT 5.5.4.20).
+
+The versions for a class of edges between `κ`-compact objects are in the namespace
+`SSet.HasCompactEndpoints`.
 
 ## References
 
@@ -81,76 +87,26 @@ private lemma exists_small_model [IsCardinalAccessible C κ] [HasColimitsOfSize.
       (∀ ⦃x y : C _⦋0⦌⦄ (e : Edge x y), IsCardinalCompact x κ → IsCardinalCompact y κ →
         ∃ (a b : (uliftFunctor.{u}.obj L) _⦋0⦌) (e' : Edge a b) (α : mk x ≅ mk (j.app _ a))
           (β : mk y ≅ mk (j.app _ b)), homMk e ≫ β.hom = α.hom ≫ homMk (e'.map j)) := by
-  let P : C _⦋0⦌ → Prop := (IsCardinalCompact · κ)
-  have key (S : C.Subcomplex) [Quasicategory (S : SSet)] (h : C.compactObjects κ = S) :
-      ∃ (L : SSet.{w}) (_ : Quasicategory L) (f : uliftFunctor.{u}.obj L ⟶ (S : SSet)),
-        IsCategoricalEquivalence (X := ⟨uliftFunctor.{u}.obj L, inferInstance⟩)
-          (Y := ⟨S, inferInstance⟩) (ObjectProperty.homMk f) := by
-    subst h
-    exact IsCardinalAccessible.exists_isCategoricalEquivalence_compactObjects.{w, u} C κ
-  obtain ⟨L, hL, f, hf⟩ := key (C.fullEnhancedSubcategory P) (compactObjects_eq C κ)
-  have hj (a b) : IsWeakHomotopyEquivalence
-      (rightMappingSpace.map a b (f ≫ (C.fullEnhancedSubcategory P).ι)) := by
-    have h₁ : IsWeakHomotopyEquivalence (rightMappingSpace.map a b f) :=
-      hf.isWeakHomotopyEquivalence_rightMappingSpace_map a b
-    rw [rightMappingSpace.map_comp]
-    infer_instance
-  have : IsFullyFaithful f := hf.isFullyFaithful
-  refine ⟨L, hL, f ≫ (C.fullEnhancedSubcategory P).ι, hj,
-    fun a ↦ (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (f.app _ a).property, fun Y hY g ↦ ?_,
-    fun x ↦ ?_, fun x y e hx hy ↦ ?_⟩
-  · obtain ⟨c, hc, hc'⟩ := IsCardinalAccessible.exists_isColimit_isCardinalCompact hY
-      ((g ≫ f) ≫ (C.fullEnhancedSubcategory P).ι)
-      fun y ↦ (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (f.app _ (g.app _ y)).property
-    obtain ⟨c₀, hc₀, -⟩ := coslice.exists_isColimit_map_fullEnhancedSubcategory_ι_eq
-      P (g ≫ f) c hc hc'
-    obtain ⟨d, -, hd⟩ := hf.exists_isColimit g ⟨c₀, hc₀⟩
-    have hd' := (coslice.isColimit_map_fullEnhancedSubcategory_ι_iff
-      P (g ≫ f) c hc hc' _).2 hd
-    obtain ⟨⟨b, rfl⟩, rfl⟩ := coslice.objEquiv.symm.surjective d
-    refine ⟨b, rfl, ?_⟩
-    refine cast (congrArg (coslice.IsColimit _) (coslice.objEquiv.injective ?_)) hd'
-    ext1
-    rw [coslice.objEquiv_map_app_coe, coslice.objEquiv_map_app_coe, Equiv.apply_symm_apply,
-      Equiv.apply_symm_apply, join.map_id, Category.id_comp, Category.id_comp]
-    rfl
-  · obtain ⟨S, -, hS, hg⟩ := IsCardinalAccessible.exists_generators (C := C) (κ := κ)
-    obtain ⟨A, _, _, p, hp, c, hc, ⟨i⟩⟩ := (generatesUnderCardinalFilteredColimits_iff S κ).1 hg x
-    obtain ⟨A₀, ⟨e⟩⟩ := exists_iso_uliftFunctor_obj.{w, u} A
-    obtain ⟨G, hG, ⟨a⟩, -⟩ := hf.exists_mutual_adjunction
-    have := hG.isFullyFaithful
-    obtain ⟨H, hH⟩ := a.exists_homotopy_counit_of_isFullyFaithful
-    let p₀ : A ⟶ (C.fullEnhancedSubcategory P : SSet) :=
-      Subcomplex.lift p ((range_le_fullEnhancedSubcategory_iff _ p).2 fun k ↦ hS _ (hp k))
-    let H' := (H.precomp (e.hom ≫ p₀)).postcomp (C.fullEnhancedSubcategory P).ι
-    have hH' (k) : (H'.component k).IsEquivalence := by
-      rw [Homotopy.component_postcomp, Homotopy.component_precomp]
-      exact (hH _).map _
-    have hc' := (coslice.isColimit_map_iff_of_isIso e.hom (𝟙 C)
-      (q := (e.hom ≫ p₀) ≫ 𝟙 _ ≫ (C.fullEnhancedSubcategory P).ι) rfl c).2 hc
-    have hc₁ := ConcreteCategory.congr_hom (NatTrans.congr_app
-      (coslice.map_π e.hom (𝟙 C)
-        (q := (e.hom ≫ p₀) ≫ 𝟙 _ ≫ (C.fullEnhancedSubcategory P).ι) rfl) _) c
-    obtain ⟨d, hd, hd'⟩ := (coslice.exists_isColimit_π_app_eq_iff_of_pointwiseEquivalence
-      H' hH' _).2 ⟨_, hc', hc₁⟩
-    obtain ⟨d', hd₁, hd₂⟩ := hd.exists_π_app_eq (eqToIso (congrArg mk hd') ≪≫ i.symm)
-    refine ⟨A₀, uliftFunctor.{u}.preimage (e.hom ≫ p₀ ≫ G.hom), ?_⟩
-    rw [Functor.map_preimage]
-    exact ⟨d', hd₁, hd₂⟩
-  · have hs (x : C _⦋0⦌) (hx : IsCardinalCompact x κ) :
-        ∃ a, Nonempty (mk x ≅ mk ((f ≫ (C.fullEnhancedSubcategory P).ι).app _ a)) := by
-      obtain ⟨a, e, he⟩ := hf.exists_isEquivalence
-        (⟨x, (mem_fullEnhancedSubcategory_obj_zero_iff P _).2 hx⟩ :
-          (C.fullEnhancedSubcategory P : SSet) _⦋0⦌)
-      obtain ⟨i⟩ := nonempty_iso_mk_iff.2 ⟨_, he⟩
-      exact ⟨a, ⟨((mapHomotopyCategory (C.fullEnhancedSubcategory P).ι).mapIso i).symm⟩⟩
-    obtain ⟨a, ⟨α⟩⟩ := hs x hx
-    obtain ⟨b, ⟨β⟩⟩ := hs y hy
-    obtain ⟨t, ht⟩ := (mapHomotopyCategory (f ≫ (C.fullEnhancedSubcategory P).ι)).map_surjective
-      (X := mk a) (Y := mk b) (α.inv ≫ homMk e ≫ β.hom)
-    obtain ⟨e', rfl⟩ := homMk_surjective t
-    refine ⟨a, b, e', α, β, ?_⟩
-    exact (α.hom_inv_id_assoc _).symm.trans (congrArg (α.hom ≫ ·) ht.symm)
+  have := IsCardinalAccessible.isLocallySmall (C := C) (κ := κ)
+  have := isLocallySmall_fullEnhancedSubcategory.{w} C (IsCardinalCompact · κ)
+  have : EssentiallySmall.{w}
+      (C.fullEnhancedSubcategory (IsCardinalCompact · κ) : SSet).HomotopyCategory := by
+    rw [← compactObjects_eq]
+    exact IsCardinalAccessible.essentiallySmall_compactObjects C κ
+  obtain ⟨L, hL, j, hj, hκ, hcolim, hd, he⟩ :=
+    exists_small_model_fullEnhancedSubcategory.{w, u} (C := C) (IsCardinalCompact · κ)
+  refine ⟨L, hL, j, hj, hκ, fun Y hY g ↦ hcolim g
+    (IsCardinalAccessible.exists_isColimit_isCardinalCompact hY _ fun y ↦ hκ _), fun x ↦ ?_, he⟩
+  obtain ⟨S, -, hS, hg⟩ := IsCardinalAccessible.exists_generators (C := C) (κ := κ)
+  obtain ⟨K, _, _, p, hp, c, hc, ⟨i⟩⟩ := (generatesUnderCardinalFilteredColimits_iff S κ).1 hg x
+  obtain ⟨c, hc, rfl⟩ := hc.exists_π_app_eq i.symm
+  obtain ⟨A, ⟨e⟩⟩ := exists_iso_uliftFunctor_obj.{w, u} K
+  obtain ⟨f, hf⟩ := hd (e.hom ≫ p) fun k ↦ hS _ (hp _)
+  have h : e.hom ≫ p ≫ 𝟙 C = e.hom ≫ p := by simp
+  obtain ⟨c', hc'⟩ := (hf ((coslice.π p).app _ c)).2
+    ⟨(coslice.map e.hom (𝟙 C) h).app _ c, (coslice.isColimit_map_iff_of_isIso _ _ _ _).2 hc, by
+      rw [← NatTrans.comp_app_apply, coslice.map_π, Category.comp_id]⟩
+  exact ⟨A, f, c', hc'⟩
 
 variable [IsCardinalAccessible C κ] [HasColimitsOfSize.{w, u} C] {W : Set (C _⦋1⦌)}
 
@@ -263,3 +219,55 @@ theorem subset_invertedEdges_iff_localEquivalences_subset {C D : QCat.{max w u}}
   exact localEquivalences_subset_invertedEdges_of_adjunction adj h
 
 end SSet.QCat
+
+namespace SSet.IsPresentable
+
+open QCat
+
+variable {C : QCat.{max w u}} [IsPresentable.{w, u} C.obj] (W : Set (C.obj _⦋1⦌)) [Small.{w} W]
+
+/-- For a small set `W` of edges of a presentable quasicategory `C`, there is a cardinal `μ` such
+that `C` is `μ`-accessible and the endpoints of the edges in `W` are `μ`-compact. -/
+theorem exists_hasCompactEndpoints : ∃ μ : Cardinal.{w},
+    IsCardinalAccessible C.obj μ ∧ HasCompactEndpoints W μ := by
+  obtain ⟨κ, -, hκ⟩ := exists_forall_isCardinalAccessible.{w, u} C.obj
+  obtain ⟨μ, hμ, hμ', h⟩ := IsAccessible.exists_forall_isCardinalCompact.{w} C.obj
+    (fun s : W × Bool ↦ if s.2 then C.obj.δ 1 s.1.val else C.obj.δ 0 s.1.val) κ
+  exact ⟨μ, hκ μ hμ hμ', hasCompactEndpoints_iff.2 fun s hs ↦
+    ⟨h (⟨s, hs⟩, true), h (⟨s, hs⟩, false)⟩⟩
+
+/-- **The local objects are reflective**, for a small set `W` of edges of a presentable
+quasicategory `C`: the inclusion of the full subcategory of `W`-local objects has a left adjoint,
+which restricts to the identity. -/
+theorem exists_adjunction_localIncl : ∃ (F : C ⟶ locals W)
+    (_ : Bicategory.Adjunction F (localIncl W)), (localObjects W).ι ≫ F.hom = 𝟙 _ := by
+  obtain ⟨μ, _, hW⟩ := exists_hasCompactEndpoints.{w, u} W
+  exact hW.exists_adjunction_localIncl
+
+/-- **Accessible localizations of presentable quasicategories are presentable.** For a small set `W`
+of edges of a presentable quasicategory `C`, the full subcategory of `W`-local objects is
+presentable. -/
+theorem isPresentable_localObjects : IsPresentable.{w, u} (localObjects W : SSet) := by
+  obtain ⟨μ, _, hW⟩ := exists_hasCompactEndpoints.{w, u} W
+  exact hW.isPresentable_localObjects
+
+/-- The inclusion of the objects local for a small set of edges of a presentable quasicategory is
+accessible. -/
+theorem isAccessibleFunctor_localObjects_ι : IsAccessibleFunctor.{w} (localObjects W).ι := by
+  obtain ⟨μ, _, hW⟩ := exists_hasCompactEndpoints.{w, u} W
+  have := IsCardinalAccessible.hasCardinalFilteredColimits (C := C.obj) (κ := μ)
+  exact hW.isAccessibleFunctor
+
+/-- **The universal property of accessible localizations.** For a small set `W` of edges of a
+presentable quasicategory `C`, the reflector onto the `W`-local objects is the localization of `C`
+at the local equivalences, that is at the edges which every `W`-local object sees as equivalences.
+These include the edges in `W`. -/
+theorem exists_isLocalization_localEquivalences :
+    ∃ (F : C ⟶ locals W) (_ : Bicategory.Adjunction F (localIncl W)),
+      W ⊆ localEquivalences (localObjects W) ∧
+        invertedEdges F.hom = localEquivalences (localObjects W) ∧
+          IsLocalization F.hom (localEquivalences (localObjects W)) := by
+  obtain ⟨μ, _, hW⟩ := exists_hasCompactEndpoints.{w, u} W
+  exact hW.exists_isLocalization_localEquivalences
+
+end SSet.IsPresentable

@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Basic
 public import TauCeti.AlgebraicTopology.SimplicialSet.Comma
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.TerminalVertex
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SliceLifting
+import TauCeti.AlgebraicTopology.SimplicialSet.Factorization
 import TauCeti.CategoryTheory.Subfunctor.Pullback
 
 /-!
@@ -29,6 +30,8 @@ fibration over `S`.
 ## Main results
 
 * `SSet.exists_isInitialVertex_comma_of_isColimit`: the existence of the reflection.
+* `SSet.exists_isColimit_π_app_eq_of_hasLift`: an enlargement which is invisible from all of `C`
+  does not change the colimit.
 
 ## References
 
@@ -141,5 +144,25 @@ theorem exists_isInitialVertex_comma_of_isColimit [Quasicategory C] (P : C _⦋0
     rw [preimage_fullEnhancedSubcategory]
     exact h₃
   exact ⟨e.inv.app _ y, (isInitialVertex_iff_of_iso e.symm y).2 hy⟩
+
+/-- **Enlarging a diagram without changing its colimit.** If `k : A ⟶ E` lifts, over `p : E ⟶ C`,
+against the restrictions of cones `C_{/τ} ⟶ C_{/∂τ}` for all simplices `τ` of `C`, then `p` has a
+colimit cocone with the same vertex as any given colimit cocone of `k ≫ p`. -/
+theorem exists_isColimit_π_app_eq_of_hasLift (k : A ⟶ E) (p : E ⟶ C)
+    (h : ∀ (m : ℕ) (τ : Δ[m] ⟶ C) (s : A ⟶ slice τ) (t : E ⟶ slice (∂Δ[m].ι ≫ τ))
+      (sq : CommSq s k (slice.map ∂Δ[m].ι (𝟙 C) (by simp)) t), t ≫ slice.π _ = p → sq.HasLift)
+    {c : (coslice (k ≫ p)) _⦋0⦌} (hc : coslice.IsColimit (k ≫ p) c) :
+    ∃ d, coslice.IsColimit p d ∧ (coslice.π p).app _ d = (coslice.π (k ≫ p)).app _ c := by
+  have hk : (monomorphisms SSet.{u}).rlp
+      (coslice.map k (𝟙 C) (by simp) : coslice p ⟶ coslice (k ≫ p)) := by
+    rw [← modelCategoryQuillen.llp_rlp_I]
+    refine fun _ _ i hi ↦ hi _ ?_
+    rintro _ _ _ ⟨n⟩
+    exact ⟨fun {_ b} sq ↦ coslice.hasLift_of_slice k ∂Δ[n].ι _ (h n (b ≫ coslice.π _)) sq rfl⟩
+  obtain ⟨d, rfl⟩ := exists_app_eq_of_rlp hk c
+  refine ⟨d, ?_, ?_⟩
+  · rw [coslice.isColimit_iff] at hc ⊢
+    exact (isInitialVertex_app_iff_of_rlp_monomorphisms hk d).1 hc
+  · rw [← NatTrans.comp_app_apply, coslice.map_π, Category.comp_id]
 
 end SSet
