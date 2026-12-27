@@ -7,9 +7,11 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexCompactGenerators
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.SaturatedReplacement
+import TauCeti.AlgebraicTopology.Quasicategory.Comma.Edge
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.ColimitDetection
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Generation
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Retract
+import TauCeti.AlgebraicTopology.Quasicategory.SmallSubcomplex
 import TauCeti.AlgebraicTopology.Quasicategory.IdempotentComplete.Completeness
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Recognition
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexColimit
@@ -31,7 +33,8 @@ import TauCeti.CategoryTheory.Presentable.DirectedFamily
 Let `κ` be an uncountable regular cardinal. The quasicategories presented, under `κ`-small colimits,
 by `κ`-presentable simplicial sets with marked cocones are `κ`-compact objects of `RexCardinal κ`,
 and `RexCardinal κ` is `κ`-accessible. Every object is the colimit of a `κ`-directed diagram of such
-quasicategories, so every `κ`-compact object is a retract of one of them.
+quasicategories, so every `κ`-compact object is a retract of one of them. We show moreover that the simplicial set
+of generators can be chosen as a `κ`-small quasicategory.
 
 ## Main results
 
@@ -137,6 +140,32 @@ private lemma small_nerve_asSmall (D : Type w) [SmallCategory D] :
     inferInstanceAs (Small.{w} (ULift (AsSmall.down.obj a ⟶ AsSmall.down.obj b)))⟩
   exact nerve.small_sigma_of_locallySmall _
 
+/-- The legs of a cocone given by a map `m ≫ g`. -/
+private lemma coslice.leg_edge_of_comp {L X Y : SSet.{u}} (m : join L Δ[0] ⟶ X) (g : X ⟶ Y)
+    {p : L ⟶ Y} (a : (coslice p) _⦋0⦌) (ha : (coslice.objEquiv a).val = m ≫ g) (k : L _⦋0⦌) :
+    (coslice.leg a k).edge =
+      g.app _ (coslice.leg (p := join.inl L Δ[0] ≫ m) (coslice.objEquiv.symm ⟨m, rfl⟩) k).edge := by
+  rw [coslice.leg_edge, coslice.leg_edge, ha, Equiv.apply_symm_apply, ← yonedaEquiv_comp,
+    Category.assoc, Category.assoc]
+
+/-- The legs of the cocone on the nerve of `W` in the nerve of `WithTerminal W`. -/
+private lemma leg_joinWithTerminal_edge {W : Type u} [SmallCategory W] (k : W)
+    (b : (coslice (join.inl _ _ ≫ nerve.joinWithTerminal W)) _⦋0⦌)
+    (hb : (coslice.objEquiv b).val = nerve.joinWithTerminal W) :
+    (coslice.leg b (nerveEquiv.symm k)).edge =
+      ComposableArrows.mk₁ (WithTerminal.homFrom k) := by
+  let E : ComposableArrows (WithTerminal W) 1 := (coslice.leg b (nerveEquiv.symm k)).edge
+  have h₀ : E.left = .of k := by
+    refine (congrArg nerveEquiv (coslice.leg b (nerveEquiv.symm k)).src_eq).trans ?_
+    exact congrArg (fun f : nerve W ⟶ nerve (WithTerminal W) ↦
+      nerveEquiv (f.app (.op ⦋0⦌) (nerveEquiv.symm k))) nerve.inl_joinWithTerminal
+  have h₁ : E.right = .star := by
+    refine (congrArg nerveEquiv (coslice.leg b (nerveEquiv.symm k)).tgt_eq).trans ?_
+    rw [coslice.π_app, hb, nerve.inr_joinWithTerminal]
+    exact (congrArg nerveEquiv (yonedaEquiv_const _)).trans (Equiv.apply_symm_apply _ _)
+  exact ComposableArrows.ext₁ (F := E) h₀ h₁
+    ((WithTerminal.starTerminal.ofIso (eqToIso h₁.symm)).hom_ext _ _)
+
 section Retract
 
 variable {κ : Cardinal.{w}} [Fact κ.IsRegular] {ι : Type w} {K : ι → SSet.{max w u}}
@@ -166,10 +195,11 @@ theorem isColimitCocone_liftDiagram {D : Type w} [Preorder D]
   exact comma.isWeakHomotopyEquivalence_map_of_eq _ _ hc.symm (h x hx D G ⟨hG⟩)
 
 include hη hR' in
-/-- **The compact objects of `RexCardinal κ` are retracts of presented objects.** -/
+/-- **The compact objects of `RexCardinal κ` are retracts of presented objects.** The presentation
+can be chosen with a `κ`-small quasicategory of generators. -/
 theorem IsCardinalCompact.exists_retract_saturatedVertex (x : RexCardinal.{w, max w u} κ _⦋0⦌)
     [IsCardinalCompact x κ] :
-    ∃ A : ShapeMarked T, IsCardinalPresentable A κ ∧
+    ∃ A : ShapeMarked T, IsCardinalPresentable A κ ∧ Quasicategory A.right ∧
       Nonempty (Retract (HomotopyCategory.mk x)
         (HomotopyCategory.mk (saturatedVertex e hκ hK ⟨R.obj A, (hR A).saturated⟩))) := by
   have := isCardinalPresentable_shape e hκ hK
@@ -186,30 +216,63 @@ theorem IsCardinalCompact.exists_retract_saturatedVertex (x : RexCardinal.{w, ma
   let q := nerve.joinWithTerminal (AsSmall.{max w u + 1} D) ≫
       nerveToSimplicialNerve (liftDiagram e hκ hK G)
   let a : (coslice (join.inl _ _ ≫ q)) _⦋0⦌ := coslice.objEquiv.symm ⟨q, rfl⟩
+  have hq' : (coslice.objEquiv a).val = q := congrArg Subtype.val (Equiv.apply_symm_apply _ _)
   have ha : coslice.IsColimit _ a := (isColimitCocone_iff_of_eq rfl).1 hq
-  have hstar : (coslice.π _).app _ a =
-      saturatedVertex e hκ hK ⟨R.obj c.pt, (hR _).saturated⟩ := by
-    rw [coslice.π_app, Equiv.apply_symm_apply, nerve.inr_joinWithTerminal_assoc]
+  let V (A : ShapeMarked T) : (saturated e).FullSubcategory := ⟨R.obj A, (hR A).saturated⟩
+  let v {A B : ShapeMarked T} (f : A ⟶ B) : V A ⟶ V B := ObjectProperty.homMk (R.map f)
+  have hstar : (coslice.π _).app _ a = saturatedVertex e hκ hK (V c.pt) := by
+    rw [coslice.π_app, hq', nerve.inr_joinWithTerminal_assoc]
     refine (congrArg yonedaEquiv (const_comp _ _)).trans ((yonedaEquiv_const _).trans ?_)
     exact nerveToSimplicialNerve_app_vertex _ _
-  have := isIso_saturatedHom_of_cellular e hκ hK (M := ⟨c.pt, hN⟩)
-    (N := ⟨R.obj c.pt, (hR _).saturated⟩) (ObjectProperty.homMk (η.app c.pt)) (hη _)
-  let j : HomotopyCategory.mk ((coslice.π _).app _ a) ≅ HomotopyCategory.mk x :=
-    eqToIso (congrArg _ hstar) ≪≫ (asIso (saturatedHom e hκ hK (M := ⟨c.pt, hN⟩)
-      (N := ⟨R.obj c.pt, (hR _).saturated⟩) (ObjectProperty.homMk (η.app c.pt)))).symm ≪≫ i
+  -- The object is equivalent to the cone point.
+  have := isIso_saturatedHom_of_cellular e hκ hK (M := ⟨c.pt, hN⟩) (N := V c.pt)
+    (ObjectProperty.homMk (η.app c.pt)) (hη _)
+  let j : HomotopyCategory.mk (saturatedVertex e hκ hK (V c.pt)) ≅ HomotopyCategory.mk x :=
+    (asIso (saturatedHom e hκ hK (M := ⟨c.pt, hN⟩) (N := V c.pt)
+      (ObjectProperty.homMk (η.app c.pt)))).symm ≪≫ i
   have := IsCardinalCompact.of_retract (κ := κ) (Retract.ofIso j)
   have := isCardinalFiltered_nerve_asSmall.{w, max w u + 1} (κ := κ) D
   have := small_nerve_asSmall.{w, u} D
-  obtain ⟨k, ⟨r⟩⟩ := IsCardinalCompact.exists_retract κ ha
+  -- The identity of the cone point factors through a term of the diagram.
+  obtain ⟨k, l, hl⟩ := IsCardinalCompact.exists_homMk_comp_homMk_leg_eq κ ha
+    ((Edge.id (saturatedVertex e hκ hK (V c.pt))).ofEq rfl hstar.symm)
   obtain ⟨d, rfl⟩ := nerveEquiv.symm.surjective k
+  let d' := AsSmall.down.obj d
   have hd : (join.inl _ _ ≫ q).app (.op ⦋0⦌) (nerveEquiv.symm d) =
-      saturatedVertex e hκ hK ⟨R.obj (Φ.obj (AsSmall.down.obj d)), (hR _).saturated⟩ := by
+      saturatedVertex e hκ hK (V (Φ.obj d')) := by
     have h : join.inl _ _ ≫ q = nerveMap WithTerminal.incl ≫
         nerveToSimplicialNerve (liftDiagram e hκ hK G) := nerve.inl_joinWithTerminal_assoc _
     rw [h]
     exact nerveToSimplicialNerve_app_vertex (liftDiagram e hκ hK G) (.of d)
-  exact ⟨_, hΦ (AsSmall.down.obj d),
-    ⟨((Retract.ofIso j.symm).trans r).trans (.ofIso (eqToIso (congrArg _ hd)))⟩⟩
+  have hl' : homMk (l.ofEq rfl hd) ≫ saturatedHom e hκ hK (v (c.ι.app d')) = 𝟙 _ := by
+    rw [saturatedHom_def, ← homMk_id]
+    exact HomotopyCategory.homMk_comp_homMk_eq_of_edge_eq (Edge.ofEq_edge _ _ _).symm
+      ((coslice.leg_edge_of_comp _ _ a hq' _).trans ((congrArg _ (leg_joinWithTerminal_edge d _
+        (congrArg Subtype.val (Equiv.apply_symm_apply _ _)))).trans
+          (nerveToSimplicialNerve_app_mk₁ _ _)))
+      (Edge.ofEq_edge _ rfl hstar.symm) hl
+  -- This term maps to a small quasicategory in the colimit.
+  have : Quasicategory (uliftFunctor.{u}.obj c.pt.right) := hN.quasicategory
+  have : Quasicategory c.pt.right := (quasicategory_uliftFunctor_obj_iff _).1 this
+  obtain ⟨hA, hA'⟩ := (ShapeMarked.isCardinalPresentable_iff hκ _).1 (hΦ d')
+  obtain ⟨B, hB, hB', hB''⟩ := Subcomplex.exists_quasicategory_ge (X := c.pt.right) hκ
+    (Subcomplex.range (c.ι.app d').right) (hasCardinalLT_N_of_epi (Subcomplex.toRange _) hA)
+  let A : ShapeMarked T := .mk B (Φ.obj d').Label fun i m ↦
+    (Φ.obj d').marked m ≫ Subcomplex.lift (c.ι.app d').right hB
+  let f : Φ.obj d' ⟶ A := ShapeMarked.homMk (Subcomplex.lift (c.ι.app d').right hB)
+    (fun _ m ↦ m) fun _ _ ↦ rfl
+  let g : A ⟶ c.pt := ShapeMarked.homMk B.ι (fun i m ↦ (c.ι.app d').left.app ⟨i⟩ m) fun i m ↦ by
+    refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Subcomplex.lift_ι _ hB)).trans ?_)
+    exact ShapeMarked.marked_comp _ _
+  have hfg : f ≫ g = c.ι.app d' := ShapeMarked.hom_ext (Subcomplex.lift_ι _ hB) fun _ _ ↦ rfl
+  have hv : v f ≫ v g = v (c.ι.app d') := by
+    rw [← hfg]
+    ext : 1
+    exact (R.map_comp f g).symm
+  refine ⟨A, (ShapeMarked.isCardinalPresentable_iff hκ _).2 ⟨hB', hA'⟩, hB'',
+    ⟨(Retract.ofIso j.symm).trans
+      ⟨homMk (l.ofEq rfl hd) ≫ saturatedHom e hκ hK (v f), saturatedHom e hκ hK (v g), ?_⟩⟩⟩
+  rw [Category.assoc, saturatedHom_comp, hv, hl']
 
 end Retract
 
