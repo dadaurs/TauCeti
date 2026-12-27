@@ -8,11 +8,14 @@ module
 public import TauCeti.Condensed.Light.Solid.Derived
 
 import Mathlib.Condensed.Light.AB
+import TauCeti.Algebra.Homology.DerivedCategory.Coproduct
 import TauCeti.Algebra.Homology.DerivedCategory.IsoLocusReflection
 import TauCeti.Algebra.Homology.ModelCategory.KInjective.Resolution
 import TauCeti.CategoryTheory.Monoidal.Mod.CofreeComonad
+import TauCeti.CategoryTheory.ObjectProperty.ReflectiveLimits
 import TauCeti.Condensed.Light.NullSequence.InternalHom
 import TauCeti.Condensed.Light.NullSequence.Monoid
+import TauCeti.Condensed.Light.Solid.Reflection
 
 /-!
 # Derived light solidification
@@ -34,6 +37,9 @@ modules on light profinite sets are compact in the derived category.
   has a left adjoint.
 * `TauCeti.isRightAdjoint_ι_homology_isLightSolid`: the same statement for the objects whose
   cohomology modules are light solid.
+* `TauCeti.isClosedUnderLimitsOfShape_isDerivedLightSolid` and
+  `TauCeti.isClosedUnderCoproducts_isDerivedLightSolid`: the derived light solid objects are closed
+  under limits and small coproducts.
 
 ## References
 
@@ -108,5 +114,24 @@ theorem isRightAdjoint_ι_homology_isLightSolid :
       ∀ n : ℤ, IsLightSolid ((homologyFunctor (LightCondMod.{u} R) n).obj K) :=
     funext fun K ↦ propext (isDerivedLightSolid_iff_isLightSolid_homology K)
   exact h ▸ isRightAdjoint_ι_isDerivedLightSolid R
+
+/-- The derived light solid objects are closed under all limits that exist in the derived category,
+in particular under products. -/
+theorem isClosedUnderLimitsOfShape_isDerivedLightSolid (J : Type*) [Category* J] :
+    (IsDerivedLightSolid (R := R)).IsClosedUnderLimitsOfShape J := by
+  have := isRightAdjoint_ι_isDerivedLightSolid R
+  exact ObjectProperty.isClosedUnderLimitsOfShape_of_isRightAdjoint_ι _ J
+
+/-- The derived light solid objects are closed under small coproducts. -/
+theorem isClosedUnderCoproducts_isDerivedLightSolid (J : Type u) :
+    (IsDerivedLightSolid (R := R)).IsClosedUnderColimitsOfShape (Discrete J) := by
+  have : HasColimitsOfSize.{u, u} (LightCondMod.{u} R) :=
+    IsGrothendieckAbelian.hasColimits (LightCondMod.{u} R)
+  have : HasColimitsOfShape (Discrete J) (LightCondMod.{u} R) :=
+    HasColimitsOfSize.has_colimits_of_shape _
+  have : HasExactColimitsOfShape (Discrete J) (LightCondMod.{u} R) := inferInstance
+  have : (IsLightSolid (R := R)).IsClosedUnderColimitsOfShape (Discrete J) := inferInstance
+  rw [isDerivedLightSolid_eq_homologyIn]
+  infer_instance
 
 end TauCeti
