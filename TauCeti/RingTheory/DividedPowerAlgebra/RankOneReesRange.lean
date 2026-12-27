@@ -71,6 +71,10 @@ variable (F : DividedPowerAlgebra R R →ₐ[R] A)
 def reesLift : Polynomial D →+* Polynomial A :=
   (Polynomial.mapRingHom F.toRingHom).comp (reesHom R)
 
+theorem reesLift_apply (P : Polynomial D) :
+    reesLift F P = (reesHom R P).map F.toRingHom := by
+  rw [reesLift, RingHom.comp_apply, coe_mapRingHom]
+
 theorem reesLift_monomial_dp (n k : ℕ) :
     reesLift F (monomial n (γ k)) = monomial (k + n) (F (γ k)) := by
   rw [reesLift, RingHom.comp_apply, reesHom_monomial_dp, coe_mapRingHom, map_monomial]
