@@ -81,6 +81,7 @@ lemma saturated_markedModel {L : SSet.{w}} [Quasicategory (uliftFunctor.{u}.obj 
 
 /-- The morphism in the homotopy category of `RexCardinal κ` given by a morphism of saturated
 objects. -/
+@[expose]
 noncomputable def saturatedHom {M N : (saturated e).FullSubcategory} (f : M ⟶ N) :
     mk (saturatedVertex e hκ hK M) ⟶ mk (saturatedVertex e hκ hK N) :=
   homMk (edgeMk ((saturatedToRex e hκ hK).map f))
