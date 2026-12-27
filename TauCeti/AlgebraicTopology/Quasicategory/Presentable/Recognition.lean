@@ -18,6 +18,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentabl
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.AdjointFunctor
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.CardinalSmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Density
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.EssentiallySmall
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Extension
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.RightAdjoint
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SmallColimit
@@ -28,19 +29,44 @@ import TauCeti.AlgebraicTopology.Quasicategory.Limit.InitialSummand
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Preservation
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Interchange
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Limit
+import TauCeti.AlgebraicTopology.Quasicategory.IdempotentComplete.Colimit
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.PostcompositionEquivalence
+import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactPartULift
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexSmallModel
 import TauCeti.AlgebraicTopology.Quasicategory.RexFunctors.Equivalence
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 
 /-!
 # A recognition theorem for `κ`-accessible quasicategories
+
+Let `κ` be an uncountable regular cardinal, `C` a locally small quasicategory with small colimits,
+and `P` a property of vertices of `C`, satisfied by essentially a small set of them, closed under
+`κ`-small colimits, and such that the mapping spaces out of the objects of `P` detect equivalences.
+Suppose that every pushout in `C` and every small coproduct in `C` is a colimit of pushouts, resp.
+coproducts, of objects of `P`, and that the mapping spaces out of the objects of `P` commute with
+this colimit (`SSet.IsColimitOfCocones`). Then `C` is `κ`-accessible, and the objects of `P` are
+`κ`-compact (`SSet.isCardinalAccessible_of_isColimitOfCocones`). No filtered colimit is mentioned
+in the hypotheses, and the `κ`-compactness of the objects of `P` is part of the conclusion.
+
+## Proof
+
+Let `S` be the full subcategory of `C` on the objects of `P`. It is equivalent to the subcategory
+`D^κ` of `κ`-compact objects of a `κ`-accessible quasicategory `D` with small colimits. The
+inclusion of `S` extends to a functor `L : D ⟶ C` which preserves small colimits, and `L` has a
+right adjoint `N`. The hypotheses on pushouts and coproducts show that `N` preserves them, hence
+that it preserves all small colimits (`SSet.preservesColimitsOfSize_of_pushouts_and_coproducts`).
+The unit of the adjunction is an equivalence on `D^κ`, hence everywhere, and `N` reflects
+equivalences since the objects of `P` detect them. So `L` is an equivalence.
+
+## References
+
+* J. Lurie, *Higher Topos Theory*, Propositions 5.3.5.11 and 4.4.2.7.
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite Simplicial
 
-universe w u
+universe w v u
 
 namespace SSet
 
@@ -131,7 +157,8 @@ lemma isCardinalCompact_rightAdjoint_obj (hg : IsCategoricalEquivalence g)
   replace hz := hz.map_iso (leftComma.fullSubcategoryIso P g.hom s)
   have hL' : (D.obj.compactObjects κ).ι ≫ L.hom =
       g.hom ≫ (C.obj.fullEnhancedSubcategory P).ι := congr($(hL).hom)
-  obtain ⟨z', hz'⟩ : ∃ z', (leftComma ((D.obj.compactObjects κ).ι ≫ L.hom) x).IsTerminalVertex z' := by
+  obtain ⟨z', hz'⟩ : ∃ z',
+      (leftComma ((D.obj.compactObjects κ).ι ≫ L.hom) x).IsTerminalVertex z' := by
     rw [hL']
     exact ⟨_, hz⟩
   have := small_sigma_stdSimplex.{w, max w u} 0
@@ -299,8 +326,8 @@ lemma isColimitCocone_comp_rightAdjoint_of_isWeakHomotopyEquivalence
     rw [h]
     exact (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (Subtype.property _)
 
-/-- The right adjoint `N` takes a colimit cocone `r` to a colimit cocone if `r` is a colimit, seen by
-the full subcategory, of cocones with values in the full subcategory which `N` takes to colimit
+/-- The right adjoint `N` takes a colimit cocone `r` to a colimit cocone if `r` is a colimit, seen
+by the full subcategory, of cocones with values in the full subcategory which `N` takes to colimit
 cocones. -/
 lemma isColimitCocone_comp_rightAdjoint_of_cocones (hg : IsCategoricalEquivalence g)
     (adj : Bicategory.Adjunction L N) [PreservesCardinalFilteredColimits L.hom κ]
@@ -443,7 +470,6 @@ end Comparison
 
 section Recognition
 
-
 /-- Let `P` be a property of the vertices of `C`. A cocone `r` of shape `Λ` in `C` is a *colimit of
 cocones with values in `P`* if there is a cocone `F` of shape `K` in the quasicategory of cocones
 `Λ ⋆ Δ[0] ⟶ C`, with cone point equivalent to `r`, such that `F k` is a colimit cocone with values
@@ -536,6 +562,92 @@ public theorem exists_isCategoricalEquivalence_of_isColimitOfCocones {D : QCat.{
   rw [h] at this
   exact (hb.map (partι P).hom).isCardinalCompact_iff.1 this
 
+section Closure
+
+variable (hcolim : ∀ ⦃K : SSet.{max w u}⦄, HasCardinalLT K.N κ → ∀ φ : join K Δ[0] ⟶ C.obj,
+  IsColimitCocone φ → (∀ k : K _⦋0⦌, P ((join.inl K Δ[0] ≫ φ).app _ k)) →
+    P (yonedaEquiv (join.inr K Δ[0] ≫ φ)))
+
+include hcolim
+
+lemma prop_of_isColimit {K : SSet.{max w u}} (hK : HasCardinalLT K.N κ)
+    (p : K ⟶ (C.obj.fullEnhancedSubcategory P : SSet))
+    (c : (coslice (p ≫ (C.obj.fullEnhancedSubcategory P).ι)) _⦋0⦌) (hc : coslice.IsColimit _ c) :
+    P ((coslice.π (p ≫ (C.obj.fullEnhancedSubcategory P).ι)).app _ c) := by
+  rw [coslice.π_app]
+  refine hcolim hK _ ((isColimitCocone_iff c).2 hc) fun k ↦ ?_
+  rw [(coslice.objEquiv c).property]
+  exact (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 (p.app _ k).property
+
+lemma hasCardinalSmallColimits_part [C.obj.HasCardinalSmallColimits κ] :
+    (C.obj.fullEnhancedSubcategory P : SSet).HasCardinalSmallColimits κ where
+  exists_isColimit K hK p := by
+    obtain ⟨c, hc⟩ := HasCardinalSmallColimits.exists_isColimit κ hK
+      (p ≫ (C.obj.fullEnhancedSubcategory P).ι)
+    obtain ⟨d, hd, -⟩ := coslice.exists_isColimit_map_fullEnhancedSubcategory_ι_eq P p c hc
+      (prop_of_isColimit hcolim hK p c hc)
+    exact ⟨d, hd⟩
+
+lemma preservesCardinalSmallColimits_part_ι [C.obj.HasCardinalSmallColimits κ] :
+    PreservesCardinalSmallColimits (C.obj.fullEnhancedSubcategory P).ι κ where
+  isColimit_map K hK p q h c hc := by
+    obtain rfl : p ≫ (C.obj.fullEnhancedSubcategory P).ι = q := by rw [← h, Category.id_comp]
+    obtain ⟨t, ht⟩ := HasCardinalSmallColimits.exists_isColimit κ hK
+      (p ≫ (C.obj.fullEnhancedSubcategory P).ι)
+    exact (coslice.isColimit_map_fullEnhancedSubcategory_ι_iff P p t ht
+      (prop_of_isColimit hcolim hK p t ht) c).2 hc
+
+end Closure
+
 end Recognition
+
+/-- **Recognition theorem for `κ`-accessible quasicategories.** Let `κ` be an uncountable regular
+cardinal, `C` a locally small quasicategory with small colimits and `P` a property of vertices of
+`C`. Suppose that
+* every object of `P` is isomorphic in the homotopy category to a member of a small set `S` of
+  objects of `P`;
+* `P` is closed under `κ`-small colimits in `C`;
+* an edge of `C` is an equivalence if postcomposition with it is a weak homotopy equivalence on the
+  mapping spaces out of all objects of `P`;
+* every pushout cocone in `C` is a colimit of pushout cocones with values in `P`, in the sense of
+  `SSet.IsColimitOfCocones`;
+* every small coproduct cocone in `C` is such a colimit of coproduct cocones with values in `P`,
+  each with fewer than `κ` summands which are not initial.
+
+Then `C` is `κ`-accessible and the objects of `P` are `κ`-compact. -/
+public theorem isCardinalAccessible_of_isColimitOfCocones (hκ : κ.IsRegular)
+    (hκ' : Cardinal.aleph0 < κ) {C : SSet.{max (w + 1) v}} [Quasicategory C]
+    [IsLocallySmall.{w} C] [HasColimitsOfSize.{w, max (w + 1) v} C] {P : C _⦋0⦌ → Prop}
+    (S : Set (C _⦋0⦌)) [Small.{w} S] (hS : ∀ y ∈ S, P y)
+    (hS' : ∀ x, P x → ∃ y ∈ S, Nonempty (mk x ≅ mk y))
+    (hcolim : ∀ ⦃K : SSet.{max (w + 1) v}⦄, HasCardinalLT K.N κ → ∀ φ : join K Δ[0] ⟶ C,
+      IsColimitCocone φ → (∀ k : K _⦋0⦌, P ((join.inl K Δ[0] ≫ φ).app _ k)) →
+        P (yonedaEquiv (join.inr K Δ[0] ≫ φ)))
+    (hP : ∀ ⦃y z : C _⦋0⦌⦄ (e : Edge y z), (∀ x, P x →
+      IsWeakHomotopyEquivalence (rightMappingSpace.postcomp x e)) → e.IsEquivalence)
+    (hpush : ∀ r : join (Λ[2, 0] : SSet.{max (w + 1) v}) Δ[0] ⟶ C, IsColimitCocone r →
+      ∃ (K : SSet.{max (w + 1) v}) (F : join K Δ[0] ⟶ _), IsColimitOfCocones P F r)
+    (hsum : ∀ (I : Type (max (w + 1) v)) [Small.{w} I]
+      (r : join (∐ fun _ : I ↦ (Δ[0] : SSet.{max (w + 1) v})) Δ[0] ⟶ C), IsColimitCocone r →
+      ∃ (K : SSet.{max (w + 1) v}) (F : join K Δ[0] ⟶ _), IsColimitOfCocones P F r ∧
+        ∀ k : K _⦋0⦌, HasCardinalLT {i : I // ¬ C.IsInitialVertex (yonedaEquiv
+          (Sigma.ι (fun _ : I ↦ (Δ[0] : SSet.{max (w + 1) v})) i ≫ join.inl _ _ ≫
+            ihomObj₀Equiv _ _ ((join.inl _ _ ≫ F).app _ k)))} κ) :
+    IsCardinalAccessible C κ ∧ ∀ x, P x → IsCardinalCompact x κ := by
+  let C' : QCat.{max (w + 1) v} := ⟨C, inferInstance⟩
+  have : C'.obj.HasCardinalSmallColimits κ :=
+    HasCardinalSmallColimits.of_hasColimitsOfSize.{w, max (w + 1) v} C κ
+  have hS'' := hasCardinalSmallColimits_part.{w, max (w + 1) v} (C := C') hcolim
+  have := preservesCardinalSmallColimits_part_ι.{w, max (w + 1) v} (C := C') hcolim
+  have hA : IsRexObject κ (part (C := C') P) :=
+    ⟨inferInstanceAs (IsLocallySmall.{w} (C.fullEnhancedSubcategory P : SSet)),
+      essentiallySmall_homotopyCategory_fullEnhancedSubcategory_of_retracts C S hS
+        fun x hx ↦ (hS' x hx).imp fun y h ↦ ⟨h.1, h.2.map .ofIso⟩,
+      HasCardinalSmallColimits.isIdempotentComplete _ hκ', hS''⟩
+  obtain ⟨D, ⟨_, _⟩, f, hf⟩ := hA.exists_isCategoricalEquivalence_compactPart_max.{w, v} hκ hκ'
+  obtain ⟨e, -⟩ := (isCategoricalEquivalence_iff_exists_equivalence _).1 hf
+  obtain ⟨L, hL, h⟩ := exists_isCategoricalEquivalence_of_isColimitOfCocones.{w, max (w + 1) v}
+    (C := C') ((isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩) hP hpush hsum
+  exact ⟨(hL.isCardinalAccessible_iff κ).1 inferInstance, h⟩
 
 end SSet
