@@ -105,6 +105,14 @@ theorem isCartesian_proj_of_coordinate {x y : (tuple C) _⦋0⦌} (f : (tuple C)
     f.IsCartesian (proj C) :=
   f.isCartesian_of_join _ fun _ g b hg hb ↦ exists_extension_of_coordinate g hg b hb S hS
 
+private lemma isCartesian_proj_of_coordinate_of_eq {x y : (tuple C) _⦋0⦌} (f : (tuple C).Edge x y)
+    {b : join Δ[0] Δ[0] ⟶ finPointedOp.{u}} (hb : edgeCone f.edge ≫ proj C = b)
+    (S : ∀ x, IsElement b x → Coordinate b x)
+    (hS : ∀ x hx, IsLimitCone ((S x hx).cone (edgeCone f.edge) hb)) :
+    f.IsCartesian (proj C) := by
+  subst hb
+  exact isCartesian_proj_of_coordinate f S hS
+
 /-- The edge given by a cone of tuples over a point is Cartesian over the pointed sets if the
 coordinates of the cone are limit cones. -/
 theorem isCartesian_proj_of_cone (c : join Δ[0] Δ[0] ⟶ tuple C)
@@ -141,6 +149,56 @@ theorem exists_isCartesian_lift {k : finPointedOp.{u} _⦋0⦌} (y : (tuple C) _
   rw [hcone]
   exact hγ' x hx
 
+lemma isValid_of_isElement_edgeCone {k k' : finPointedOp.{u} _⦋0⦌} (e : finPointedOp.Edge k k')
+    {x : ℕ} (hx : IsElement (edgeCone e.edge) x) : IsValid k x := by
+  refine .trans (congrArg (edgeAct · x) ?_) hx.1
+  rw [NatTrans.comp_app, ConcreteCategory.comp_apply]
+  have h := congrArg (fun v ↦ finPointedOp.σ 0 v) (edgeCone_app_inl e conePoint)
+  refine h.symm.trans ?_
+  beta_reduce
+  rw [← σ_naturality_apply, ← σ_naturality_apply]
+  refine congrArg ((edgeCone e.edge).app _) (congrArg ((join.inl _ _).app _) ?_)
+  exact stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _
+
+/-- The coordinate of a map of pointed sets at an element `x` with only one preimage `a`. -/
+noncomputable def coordinateOfPreimage {k k' : finPointedOp.{u} _⦋0⦌} (e : finPointedOp.Edge k k')
+    {x a : ℕ} (hx : IsElement (edgeCone e.edge) x) (ha : edgeAct e.edge a = x)
+    (ha' : ∀ b, IsValid k' b → edgeAct e.edge b = x → b = a) :
+    Coordinate (edgeCone e.edge) x :=
+  .ofMono (𝟙 Δ[0]) (fun _ s _ ↦ ⟨s, rfl⟩) (fun _ ↦ a) hx
+    (fun p l ↦ by rw [edgeCone_app_mixed]; exact ha)
+    (fun p l b hb hb' ↦ ⟨l, rfl, by
+      rw [edgeCone_app_mixed] at hb'
+      rw [edgeCone_app_inr] at hb
+      exact (ha' b hb hb').symm⟩)
+
+/-- A map of tuples whose components are equivalences is Cartesian over the pointed sets if every
+element of the source other than the basepoint has exactly one preimage. -/
+theorem isCartesian_proj_of_existsUnique [Quasicategory C] {x y : (tuple C) _⦋0⦌}
+    (f : (tuple C).Edge x y)
+    (hf : ∀ b, IsValid ((proj C).app _ x) b → b ≠ 0 →
+      ∃! a, IsValid ((proj C).app _ y) a ∧ edgeAct ((proj C).app _ f.edge) a = b)
+    (hc : ∀ a h, (Edge.mk' (component f.edge a h)).IsEquivalence) :
+    f.IsCartesian (proj C) := by
+  have h : edgeCone f.edge ≫ proj C = edgeCone (f.map (proj C)).edge := edgeCone_comp _ _
+  choose a ha ha' using fun b (hx : IsElement (edgeCone (f.map (proj C)).edge) b) ↦
+    hf b (isValid_of_isElement_edgeCone _ hx) hx.2
+  let S (b : ℕ) (hx : IsElement (edgeCone (f.map (proj C)).edge) b) :=
+    coordinateOfPreimage (f.map (proj C)) hx (ha b hx).2 fun c hc hc' ↦ ha' b hx c ⟨hc, hc'⟩
+  have hS (b : ℕ) (hx) : IsLimitCone ((S b hx).cone (edgeCone f.edge) h) := by
+    refine (isLimitCone_iff_of_point ((S b hx).cone (edgeCone f.edge) h) conePoint).2 ?_
+    have e₀ : (edgeCone f.edge).app _ (join.mixed conePoint conePoint) = f.edge :=
+      edgeCone_app_mixed _ _ _
+    have hn : edgeAct ((proj C).app _ ((edgeCone f.edge).app _
+        (join.mixed conePoint conePoint))) (a b hx) ≠ 0 := by
+      rw [e₀]
+      exact (ha b hx).2.trans_ne hx.2
+    have := ((S b hx).cone_app_mixed (edgeCone f.edge) h conePoint conePoint hn).trans
+      (component_congr e₀ rfl hn)
+    exact (Edge.isEquivalence_iff_of_edge_eq (e := Edge.mk' _) (e' := Edge.mk' _) this).2
+      (hc (a b hx) ((ha b hx).2.trans_ne hx.2))
+  exact isCartesian_proj_of_coordinate_of_eq f h S hS
+
 /-- There are Cartesian lifts of the maps of pointed sets for which every element other than the
 basepoint has exactly one preimage. -/
 theorem exists_isCartesian_lift_of_existsUnique [Quasicategory C] {k : finPointedOp.{u} _⦋0⦌}
@@ -151,27 +209,10 @@ theorem exists_isCartesian_lift_of_existsUnique [Quasicategory C] {k : finPointe
       (proj C).app _ f.edge = e.edge := by
   have hq : yonedaEquiv.symm y ≫ proj C = join.inr _ _ ≫ edgeCone e.edge := by
     rw [inr_edgeCone, yonedaEquiv_symm_comp]
-  have hel {x : ℕ} (hx : IsElement (edgeCone e.edge) x) : IsValid k x ∧ x ≠ 0 := by
-    refine ⟨?_, hx.2⟩
-    refine .trans (congrArg (edgeAct · x) ?_) hx.1
-    rw [NatTrans.comp_app, ConcreteCategory.comp_apply]
-    have h := congrArg (fun v ↦ finPointedOp.σ 0 v) (edgeCone_app_inl e conePoint)
-    refine h.symm.trans ?_
-    beta_reduce
-    rw [← σ_naturality_apply, ← σ_naturality_apply]
-    refine congrArg ((edgeCone e.edge).app _) (congrArg ((join.inl _ _).app _) ?_)
-    exact stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _
   choose a ha ha' using fun x (hx : IsElement (edgeCone e.edge) x) ↦
-    he x (hel hx).1 (hel hx).2
-  have hinr (l : Δ[0] _⦋0⦌) : (edgeCone e.edge).app _ ((join.inr _ _).app _ l) =
-      (proj C).app _ y := edgeCone_app_inr e l
+    he x (isValid_of_isElement_edgeCone e hx) hx.2
   let S (x : ℕ) (hx : IsElement (edgeCone e.edge) x) : Coordinate (edgeCone e.edge) x :=
-    .ofMono (𝟙 _) (fun _ s _ ↦ ⟨s, rfl⟩) (fun _ ↦ a x hx) hx
-      (fun p l ↦ by rw [edgeCone_app_mixed]; exact (ha x hx).2)
-      (fun p l b hb hb' ↦ ⟨l, rfl, by
-        rw [edgeCone_app_mixed] at hb'
-        rw [hinr] at hb
-        exact (ha' x hx b ⟨hb, hb'⟩).symm⟩)
+    coordinateOfPreimage e hx (ha x hx).2 fun b hb hb' ↦ ha' x hx b ⟨hb, hb'⟩
   let D (x : ℕ) (hx : IsElement (edgeCone e.edge) x) : Δ[0] ⟶ C := (S x hx).diagram _ hq
   refine exists_isCartesian_lift y e hq S
     (fun x hx ↦ stdSimplex.isTerminalObj₀.from _ ≫ D x hx) (fun x hx ↦ ?_)
