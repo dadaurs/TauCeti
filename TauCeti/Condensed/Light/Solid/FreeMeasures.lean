@@ -265,10 +265,12 @@ private lemma exists_tailSum_unitVectors :
       (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)).obj.map (sequenceHead S).op W =
         S.freeModuleHomEquiv (lightMeasuresUnit R S ≫ levelCoeff S) := by
   classical
-  obtain ⟨W, hW⟩ := exists_lightPiCoord_eq fun m ↦ LocallyConstant.charFn R (isClopen_tailSet (S := S) m)
+  obtain ⟨W, hW⟩ := exists_lightPiCoord_eq fun m ↦
+    LocallyConstant.charFn R (isClopen_tailSet (S := S) m)
   have hWp (m : ℕ) (p) : lightPiCoord m W p = if p ∈ tailSet S m then 1 else 0 := by
     rw [hW, LocallyConstant.coe_charFn, Set.indicator_apply, Pi.one_apply]
-  refine ⟨W, lightPiCoord_ext fun m p ↦ ?_, lightPiCoord_ext fun m p ↦ ?_, lightPiCoord_ext fun m s ↦ ?_⟩
+  refine ⟨W, lightPiCoord_ext fun m p ↦ ?_, lightPiCoord_ext fun m p ↦ ?_,
+    lightPiCoord_ext fun m s ↦ ?_⟩
   · induction p using prodMk_induction with | h a s
     rw [lightPiCoord_map, map_zero, whiskerRight_prodMk, inftyPoint_apply, hWp,
       ite_eq_right (notMem_tailSet_sequenceInfty m s)]

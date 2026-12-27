@@ -26,7 +26,8 @@ integers this is an instance.
 
 For countable types `I` and `J` the map `(∏_I R) ⊗ᴸ (∏_J R) ⟶ ∏_(I × J) R` induced by the
 projections, `TauCeti.derivedTensorUnitPower`, is an isomorphism, where a module is viewed as a
-complex concentrated in one degree (`TauCeti.isIso_derivedTensorUnitPower_lightSolid`). This is Rodríguez Camargo, *Notes on Solid Geometry*,
+complex concentrated in one degree (`TauCeti.isIso_derivedTensorUnitPower_lightSolid`). This is
+Rodríguez Camargo, *Notes on Solid Geometry*,
 [Theorem 3.2.4(13)](https://arxiv.org/abs/2603.03012v1), for countable products. More generally the
 derived tensor product of `∏_I R` with a light solid module has no higher homology
 (`TauCeti.torAmplitude_singleFunctor_obj_unitPower`).
@@ -69,7 +70,8 @@ instance isLeftDerivabilityStructure_kFlat_lightSolid_int :
 
 variable [(CochainComplex.KFlat.localizerMorphism
     (IsLightSolid (R := R)).FullSubcategory).IsLeftDerivabilityStructure]
-  [HasDerivedCategory (IsLightSolid (R := R)).FullSubcategory] (hR : Function.Surjective (Int.cast : ℤ → R))
+  [HasDerivedCategory (IsLightSolid (R := R)).FullSubcategory]
+  (hR : Function.Surjective (Int.cast : ℤ → R))
   (I J : Type*) [Countable I] [Countable J] (i j : ℤ)
 
 include hR

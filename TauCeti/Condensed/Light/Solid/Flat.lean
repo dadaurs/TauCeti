@@ -72,7 +72,8 @@ theorem preservesFiniteLimits_tensorLeft_unitPower_lightSolid
       isCardinalPresentable_of_iso (lightSolidPiIso R) _
     have := isIso_unitPowerTensor_lightSolid hR ℕ ℕ
     exact preservesFiniteLimits_tensorLeft_unitPower_nat.{u}
-      (IsSeparator.of_iso (isSeparator_lightSolidPi hR) (lightSolidPiIso R)) (exists_exact_unitPower hR)
+      (IsSeparator.of_iso (isSeparator_lightSolidPi hR) (lightSolidPiIso R))
+      (exists_exact_unitPower hR)
   obtain ⟨f, hf⟩ := Countable.exists_injective_nat I
   exact (ObjectProperty.preservesFiniteLimits.inverseImage (curriedTensor Solid)).prop_of_retract
     (unitPowerRetract Solid hf) h

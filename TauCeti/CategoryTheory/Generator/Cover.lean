@@ -13,8 +13,8 @@ public import Mathlib.CategoryTheory.ShrinkYoneda
 # The canonical cover by a separator
 
 Let `G` be an object of a locally `w`-small category `C` with `w`-small coproducts. Every object `X`
-receives the map `∐_{G ⟶ X} G ⟶ X` whose component at a morphism `f : G ⟶ X` is `f`. It is natural in
-`X` (`CategoryTheory.separatorCoverπ`), and when `G` is a separator it is an epimorphism
+receives the map `∐_{G ⟶ X} G ⟶ X` whose component at a morphism `f : G ⟶ X` is `f`. It is natural
+in `X` (`CategoryTheory.separatorCoverπ`), and when `G` is a separator it is an epimorphism
 (`CategoryTheory.IsSeparator.epi_separatorCoverπ_app`).
 
 If `C` is large, the morphisms `G ⟶ X` do not form a `w`-small type, so the coproduct is indexed
@@ -43,7 +43,7 @@ noncomputable def separatorCoverπ : separatorCover.{w} G ⟶ 𝟭 C where
     simpa using shrinkCoyonedaObjObjEquiv_obj_map a f
 
 /-- The component of the cover at a morphism `f` is `f`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma ι_separatorCoverπ_app (X : C) (f : (shrinkCoyoneda.{w}.obj (op G)).obj X) :
     Sigma.ι (fun _ ↦ G) f ≫ (separatorCoverπ.{w} G).app X = shrinkCoyonedaObjObjEquiv f :=
   Sigma.ι_comp_desc _ _

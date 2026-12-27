@@ -115,8 +115,8 @@ which filtered colimits and countable products are exact, and let `Q = 𝟙^ℕ`
 kernel of every endomorphism of `Q` is a quotient of `Q`. If tensoring with `Q` preserves colimits,
 then it is exact. -/
 theorem preservesFiniteLimits_tensorLeft_unitPower_nat [MonoidalPreadditive C]
-    [LocallySmall.{w} C] [HasCoproducts.{w} C] [HasFilteredColimitsOfSize.{w, w} C] [AB5OfSize.{w, w} C]
-    [HasCountableProducts C] [HasExactLimitsOfShape (Discrete ℕ) C]
+    [LocallySmall.{w} C] [HasCoproducts.{w} C] [HasFilteredColimitsOfSize.{w, w} C]
+    [AB5OfSize.{w, w} C] [HasCountableProducts C] [HasExactLimitsOfShape (Discrete ℕ) C]
     [PreservesFiniteColimits (tensorLeft (unitPower C ℕ))]
     [PreservesFilteredColimitsOfSize.{w, w} (tensorLeft (unitPower C ℕ))]
     [IsFinitelyPresentable.{w} (unitPower C ℕ)] [IsIso (unitPowerTensor C ℕ ℕ)]

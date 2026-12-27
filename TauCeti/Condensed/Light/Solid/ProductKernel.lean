@@ -142,7 +142,8 @@ private lemma exists_eq_piMatrix (hR : Function.Surjective (Int.cast : ℤ → R
       ∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) : ∃ A, f = piMatrix A := by
   classical
   choose F a h using fun j ↦ exists_pi_hom_eq_sum hR (ModuleCat.of R R) (f ≫ Pi.π _ j)
-  refine ⟨fun j ↦ Finsupp.onFinset (F j) (fun k ↦ if k ∈ F j then a j k else 0) (by simp +contextual),
+  refine ⟨fun j ↦ Finsupp.onFinset (F j) (fun k ↦ if k ∈ F j then a j k else 0)
+    (by simp +contextual),
     Pi.hom_ext _ _ fun j ↦ ?_⟩
   rw [h, piMatrix, Pi.lift_comp_π]
   symm
@@ -158,7 +159,8 @@ theorem exists_exact_pi_endomorphism (hR : Function.Surjective (Int.cast : ℤ �
     (f : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) ⟶
       ∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) :
     ∃ (g : (∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) ⟶
-      ∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) (w : g ≫ f = 0), (ShortComplex.mk g f w).Exact := by
+      ∏ᶜ fun _ : ℕ ↦ (D).obj (ModuleCat.of R R)) (w : g ≫ f = 0),
+        (ShortComplex.mk g f w).Exact := by
   classical
   have : IsPrincipalIdealRing R := .of_surjective (Int.castRingHom R) hR
   obtain ⟨A, rfl⟩ := exists_eq_piMatrix hR f

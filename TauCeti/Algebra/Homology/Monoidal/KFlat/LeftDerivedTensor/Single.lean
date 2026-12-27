@@ -12,11 +12,11 @@ public import TauCeti.CategoryTheory.Monoidal.UnitPower
 /-!
 # Derived tensor products of stalks
 
-Let `C` be a braided abelian category in which the derived tensor product exists. For objects `M` and
-`N` there is a canonical map from the derived tensor product of `M` in degree `i` and `N` in degree
-`j` to the ordinary tensor product `M ⊗ N` in degree `i + j` (`TauCeti.derivedTensorSingle`), natural
-in both variables (`TauCeti.derivedTensorSingle_naturality`). It is an isomorphism if `M` is flat
-(`TauCeti.isIso_derivedTensorSingle_of_flat`).
+Let `C` be a braided abelian category in which the derived tensor product exists. For objects `M`
+and `N` there is a canonical map from the derived tensor product of `M` in degree `i` and `N` in
+degree `j` to the ordinary tensor product `M ⊗ N` in degree `i + j` (`TauCeti.derivedTensorSingle`),
+natural in both variables (`TauCeti.derivedTensorSingle_naturality`). It is an isomorphism if `M` is
+flat (`TauCeti.isIso_derivedTensorSingle_of_flat`).
 
 For powers of the tensor unit, the projections give a map from the derived tensor product of `𝟙^I`
 and `𝟙^J` to `𝟙^(I × J)` (`TauCeti.derivedTensorUnitPower`). It is an isomorphism if `𝟙^I` is flat
@@ -108,7 +108,8 @@ lemma derivedTensorUnitPower_comp_π (a : I) (b : J) :
         (singleFunctor C (i + j)).map (Pi.π (fun _ : I × J ↦ 𝟙_ C) (a, b)) =
       ((derivedTensor C).map ((singleFunctor C i).map (Pi.π _ a))).app _ ≫
         ((derivedTensor C).obj _).map ((singleFunctor C j).map (Pi.π _ b)) ≫
-          derivedTensorSingle (𝟙_ C) (𝟙_ C) i j ≫ (singleFunctor C (i + j)).map (λ_ (𝟙_ C)).hom := by
+          derivedTensorSingle (𝟙_ C) (𝟙_ C) i j ≫
+            (singleFunctor C (i + j)).map (λ_ (𝟙_ C)).hom := by
   rw [derivedTensorSingle_naturality_assoc, ← Functor.map_comp, derivedTensorUnitPower,
     Category.assoc, ← Functor.map_comp, unitPowerTensor_comp_π]
 
