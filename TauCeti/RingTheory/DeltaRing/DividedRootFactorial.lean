@@ -37,6 +37,13 @@ digit expansion of the q-factorial. -/
 def qDigitWeight (q : A) (p n k : ℕ) : A :=
   ∏ i ∈ Finset.range k, qFactorialAway (q ^ p ^ i) p (n / p ^ i)
 
+/-- The residual weight exactly complements the p-power factors in the q-factorial. -/
+theorem qFactorial_eq_prod_mul_qDigitWeight (q : A) (p : ℕ) {n k : ℕ} (hn : n < p ^ k) :
+    qFactorial q n =
+      (∏ i ∈ Finset.range k, qInteger (q ^ p ^ i) p ^ (n / p ^ (i + 1))) *
+        qDigitWeight q p n k :=
+  qFactorial_eq_prod_digits q p hn
+
 /-- The residual factors are functorial without assumptions on the parameters. -/
 theorem map_qDigitWeight {B : Type*} [CommRing B] {F : Type*} [FunLike F A B]
     [RingHomClass F A B] (f : F) (q : A) (p n k : ℕ) :
