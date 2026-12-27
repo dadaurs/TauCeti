@@ -60,6 +60,13 @@ def adicSubsumInclusion :
       rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
         lmap_lof, inc, toModule_lof, toModule_lof, lmap_lof]
 
+omit [DecidablePred P] in
+/-- The underlying completed linear map of the subfamily inclusion. -/
+theorem adicSubsumInclusion_apply (x : (adicSum I hR (fun j : Subtype P ↦ Y j)).V) :
+    (adicSubsumInclusion I hR Y P).hom x =
+      AdicCompletion.map I (DirectSum.toModule R _ _
+        (fun j : Subtype P ↦ lof R J (fun i ↦ (Y i).V) j.val)) x := (rfl)
+
 /-- Restrict to a subfamily, then pass to the completion. -/
 def adicSubsumProjection :
     adicSum I hR Y ⟶ adicSum I hR (fun j : Subtype P ↦ Y j) :=
