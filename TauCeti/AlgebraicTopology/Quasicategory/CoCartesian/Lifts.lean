@@ -375,7 +375,8 @@ evaluation at `t` followed by a coCartesian transport along `e'` is equivalent t
 `t'`. -/
 theorem exists_isEquivalence_eval [InnerFibration q] {t t' : T _⦋0⦌} (e : Edge t t') {b b' : B _⦋0⦌}
     {e' : Edge b b'} (he : φ.app _ e.edge = e'.edge) (ht : φ.app _ t = b) (ht' : φ.app _ t' = b')
-    (F : CoCartesianTransport q e') : ∃ α : Edge ((ihomObj₀Equiv _ _).symm (eval q t ht ≫ F.functor))
+    (F : CoCartesianTransport q e') :
+    ∃ α : Edge ((ihomObj₀Equiv _ _).symm (eval q t ht ≫ F.functor))
       ((ihomObj₀Equiv _ _).symm (eval q t' ht')), α.IsEquivalence := by
   let H : Homotopy (eval q t ht ≫ (fiber q b).ι) ((eval q t ht ≫ F.functor) ≫ (fiber q b').ι) :=
     .mk' (eval q t ht ▷ Δ[1] ≫ F.homotopy)

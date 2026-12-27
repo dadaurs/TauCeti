@@ -160,6 +160,7 @@ variable {X} {S : D}
 
 /-- The morphism of copresheaves from `Hom(S, -)` to `Hom(X, Φ -)` given by a morphism
 `m : X ⟶ Φ S`. -/
+@[expose, simps]
 noncomputable def commaCopresheafMap (m : X ⟶ Φ.obj S) :
     Hom (corepresentable S) (commaCopresheaf Φ X) where
   app Y := Φ.map S Y ≫ eHomWhiskerRight SSet m (Φ.obj Y)

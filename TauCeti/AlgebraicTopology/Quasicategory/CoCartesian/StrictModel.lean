@@ -43,7 +43,8 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Opposite S
   MorphismProperty
 
 /-- The contraction of the nerve given by an initial object is constant at this object. -/
-lemma _root_.CategoryTheory.Limits.IsInitial.lift_const_nerveContraction_h {C : Type u} [Category.{u} C]
+lemma _root_.CategoryTheory.Limits.IsInitial.lift_const_nerveContraction_h {C : Type u}
+    [Category.{u} C]
     {x : C} (hx : IsInitial x) :
     lift (SSet.const (X := Δ[1]) (Y := nerve C) (nerveEquiv.symm x)) (𝟙 Δ[1]) ≫
       (IsInitial.nerveContraction hx).h = SSet.const (nerveEquiv.symm x) := by
@@ -97,7 +98,8 @@ theorem exists_isEquivalence_map_eval [InnerFibration q] {c c' : C} (f : c ⟶ c
       ((ihomObj₀Equiv _ _).symm ((strictModel q).map f ≫ eval q c')), α.IsEquivalence := by
   let e : Under.mk (𝟙 c) ⟶ (Under.map f).obj (Under.mk (𝟙 c')) := Under.homMk f
   have h : (strictModel q).map f ≫ eval q c' = coCartesianLifts.eval q
-      (φ := nerveMap (Under.forget c)) (nerveEquiv.symm ((Under.map f).obj (Under.mk (𝟙 c')))) rfl :=
+      (φ := nerveMap (Under.forget c))
+      (nerveEquiv.symm ((Under.map f).obj (Under.mk (𝟙 c')))) rfl :=
     coCartesianLifts.restrict_comp_eval (q := q) (φ := nerveMap (Under.forget c))
       (φ' := nerveMap (Under.forget c')) (nerveMap (Under.map f)) rfl
       (nerveEquiv.symm (Under.mk (𝟙 c'))) rfl
