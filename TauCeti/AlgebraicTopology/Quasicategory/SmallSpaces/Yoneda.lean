@@ -85,6 +85,10 @@ namespace yonedaEmbedding
 
 variable {A}
 
+lemma comp_eq_curry {K : SSet.{w + 1}} (r : K ⟶ A) :
+    r ≫ yonedaEmbedding A = curry (A.op ◁ r ≫ homFunctor A) :=
+  (curry_natural_left _ _).symm
+
 @[reassoc]
 lemma comp_evalAt (a : A.op _⦋0⦌) :
     yonedaEmbedding A ≫ evalAt a smallSpaces.{w} = lift (const a) (𝟙 A) ≫ homFunctor A :=

@@ -46,6 +46,20 @@ open CategoryTheory Opposite Simplicial Limits
 
 namespace SSet
 
+/-- The part over `K` of the cone `K ⋆ Δ[0]` is a sieve. -/
+lemma rightFibration_range_inl_ι (K : SSet.{w}) :
+    RightFibration (Subcomplex.range (join.inl K Δ[0])).ι := by
+  have hU : Subcomplex.range (join.inl K Δ[0]) =
+      (stdSimplex.initialFace 0).preimage (join.π K Δ[0]) := by
+    ext ⟨⟨d⟩⟩ x
+    rw [join.range_inl, mem_joinFiber_iff]
+    change _ ↔ (join.π K Δ[0]).app _ x ∈ (stdSimplex.initialFace 0).obj _
+    rw [stdSimplex.mem_initialFace_iff]
+    exact ⟨fun h ↦ (h _).le, fun h j ↦
+      le_antisymm ((stdSimplex.monotone_apply _ (Fin.le_last j)).trans h) (Fin.zero_le _)⟩
+  rw [hU]
+  exact .of_isPullback (Subcomplex.isPullback_preimage _ _).flip
+
 namespace SmallLeftFibration
 
 variable {K K' L : SSet.{w + 1}}
@@ -192,17 +206,7 @@ theorem exists_isColimit [Small.{w} (Σ n : ℕ, K _⦋n⦌)] (p : K ⟶ smallSp
       exact ((fibration ψ).isWeakHomotopyEquivalence_pullbackMap_comp_iff e _ he).2 this
     exact ⟨c, isColimit_of_isWeakHomotopyEquivalence c h', h'⟩
   intro F i r hir hi hr s hs
-  have hU : Subcomplex.range (join.inl K Δ[0]) =
-      (stdSimplex.initialFace 0).preimage (join.π K Δ[0]) := by
-    ext ⟨⟨d⟩⟩ x
-    rw [join.range_inl, mem_joinFiber_iff]
-    change _ ↔ (join.π K Δ[0]).app _ x ∈ (stdSimplex.initialFace 0).obj _
-    rw [stdSimplex.mem_initialFace_iff]
-    exact ⟨fun h ↦ (h _).le, fun h j ↦
-      le_antisymm ((stdSimplex.monotone_apply _ (Fin.le_last j)).trans h) (Fin.zero_le _)⟩
-  have : RightFibration (Subcomplex.range (join.inl K Δ[0])).ι := by
-    rw [hU]
-    exact .of_isPullback (Subcomplex.isPullback_preimage _ _).flip
+  have := rightFibration_range_inl_ι K
   exact LeftFibration.isWeakHomotopyEquivalence_fiber_map_of_sieve _ hi r hir _ le_rfl s hs
 
 /-- The quasicategory of spaces has small colimits. -/
