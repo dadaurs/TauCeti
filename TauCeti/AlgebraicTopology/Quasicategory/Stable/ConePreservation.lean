@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.ConePreservation
 public import TauCeti.AlgebraicTopology.Quasicategory.Stable.LoopOpposite
 public import TauCeti.AlgebraicTopology.Quasicategory.Stable.SpectrumObjects
+import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Postcomposition
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Stable
 import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.TerminalVertex
 import TauCeti.AlgebraicTopology.Quasicategory.Stable.LoopCriterion
@@ -87,19 +88,6 @@ instance isStable_ihom [C.IsStable] (K : SSet.{u}) : ((ihom K).obj C).IsStable :
     slice.exists_isLimit_of_forall_evalAt fun _ ↦ hC _
   exact .of_isCatEquiv_loop h₀' hC' (loopSquares.isCatEquiv_loop_ihom h₀ hC
     (loopSquares.rlp_base h₀' hC') (loopSquares.isCatEquiv_loop C))
-
-omit [Quasicategory C] in
-/-- A family of maps `K ⟶ C` with values in a full subcategory is a family of maps to this
-subcategory. -/
-lemma exists_lift_ihom_fullEnhancedSubcategory {P : C _⦋0⦌ → Prop} (l : Z ⟶ (ihom K).obj C)
-    (hP : ∀ z k, P ((ihomObj₀Equiv _ C (l.app _ z)).app _ k)) :
-    ∃ m : Z ⟶ (ihom K).obj (C.fullEnhancedSubcategory P : SSet),
-      m ≫ (ihom K).map (C.fullEnhancedSubcategory P).ι = l := by
-  refine ⟨curry (Subcomplex.lift (uncurry l) ((range_le_fullEnhancedSubcategory_iff _ _).2
-    fun x ↦ ?_)), ?_⟩
-  · have h := hP x.2 x.1
-    rwa [ihomObj₀Equiv_app_vertex] at h
-  · rw [← curry_natural_right, Subcomplex.lift_ι, curry_uncurry]
 
 omit [Quasicategory C] in
 /-- A family of loop squares in `C` whose vertices lie in a full subcategory is a family of loop

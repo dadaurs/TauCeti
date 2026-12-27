@@ -5,6 +5,8 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.LocalObjects
+public import TauCeti.AlgebraicTopology.Quasicategory.Localization.LocalEquivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Cardinal
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Limit
 import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.Equivalence
@@ -73,9 +75,10 @@ private lemma isCategoricalEquivalence_of_comp {X Y Z : QCat.{u}} (f : X ⟶ Y) 
 quasicategory with `κ`-small colimits, and let `j : A ⟶ C` be a fully faithful functor to a
 locally small quasicategory with small colimits whose values are `κ`-compact and generate `C` under
 small colimits.
-Then `A` is equivalent to the quasicategory of `κ`-compact objects of a `κ`-presentable
-quasicategory. -/
-theorem exists_isCategoricalEquivalence_compactPart {A C : QCat.{max w u}}
+Then `C` has a class `W` of edges between `κ`-compact objects such that the quasicategory of
+`W`-local objects is `κ`-presentable and `A` is equivalent to its quasicategory of `κ`-compact
+objects. -/
+theorem exists_isCategoricalEquivalence_compactPart_locals {A C : QCat.{max w u}}
     (hκ : κ.IsRegular) (hA : IsRexObject κ A) [IsLocallySmall.{w} C.obj]
     [HasColimitsOfSize.{w, u} C.obj] (j : A ⟶ C)
     (hj : ∀ a b, IsWeakHomotopyEquivalence (rightMappingSpace.map a b j.hom))
@@ -83,8 +86,9 @@ theorem exists_isCategoricalEquivalence_compactPart {A C : QCat.{max w u}}
     (hgen : ∀ x : C.obj _⦋0⦌, ∃ K : SSet.{max w u}, Small.{w} (Σ n : ℕ, K _⦋n⦌) ∧
       ∃ p : K ⟶ C.obj, (∀ k : K _⦋0⦌, ∃ a, j.hom.app _ a = p.app _ k) ∧ ∃ c, coslice.IsColimit p c ∧
         Nonempty (mk x ≅ mk ((coslice.π p).app _ c))) :
-    ∃ D : QCat.{max w u}, cardinalPresentableObjects.{w, u} κ D ∧
-      ∃ f : A ⟶ compactPart D κ, IsCategoricalEquivalence f := by
+    ∃ W : Set (C.obj _⦋1⦌), IsCardinalAccessible C.obj κ ∧ HasCompactEndpoints W κ ∧
+      cardinalPresentableObjects.{w, u} κ (locals W) ∧
+        ∃ f : A ⟶ compactPart (locals W) κ, IsCategoricalEquivalence f := by
   let P (x : C.obj _⦋0⦌) : Prop := ∃ a, j.hom.app _ a = x
   have hP (x) (hx : P x) : IsCardinalCompact x κ := by
     obtain ⟨a, rfl⟩ := hx
@@ -125,7 +129,8 @@ theorem exists_isCategoricalEquivalence_compactPart {A C : QCat.{max w u}}
   let f : A ⟶ compactPart (locals W) κ := ObjectProperty.homMk (Subcomplex.lift l (by
     rw [compactObjects_eq]
     exact (range_le_fullEnhancedSubcategory_iff _ _).2 fun a ↦ h₂ _ ⟨a, rfl⟩))
-  refine ⟨locals W, ⟨h₁, h₄.toHasColimitsOfSize⟩, f, ?_⟩
+  refine ⟨W, inferInstance, hasCompactEndpoints_compactLocalEquivalences P κ,
+    ⟨h₁, h₄.toHasColimitsOfSize⟩, f, ?_⟩
   have hι' (K : (localObjects W : SSet).Subcomplex) (Q) (hK : K = fullEnhancedSubcategory _ Q)
       (a b) : IsWeakHomotopyEquivalence (rightMappingSpace.map a b K.ι) := by
     subst hK
@@ -147,6 +152,21 @@ theorem exists_isCategoricalEquivalence_compactPart {A C : QCat.{max w u}}
   obtain ⟨_, ⟨a, rfl⟩, ⟨e⟩⟩ := (retractClosure_iff_exists_iso (P := P) _).1
     ((retractClosure_iff _ _).2 ⟨_, hz, ⟨r.map (mapHomotopyCategory (localObjects W).ι)⟩⟩)
   exact ⟨a, ⟨e.symm⟩⟩
+
+/-- In the situation of `exists_isCategoricalEquivalence_compactPart_locals`, the quasicategory `A`
+is equivalent to the quasicategory of `κ`-compact objects of a `κ`-presentable quasicategory. -/
+theorem exists_isCategoricalEquivalence_compactPart {A C : QCat.{max w u}}
+    (hκ : κ.IsRegular) (hA : IsRexObject κ A) [IsLocallySmall.{w} C.obj]
+    [HasColimitsOfSize.{w, u} C.obj] (j : A ⟶ C)
+    (hj : ∀ a b, IsWeakHomotopyEquivalence (rightMappingSpace.map a b j.hom))
+    (hc : ∀ a, IsCardinalCompact (j.hom.app _ a) κ)
+    (hgen : ∀ x : C.obj _⦋0⦌, ∃ K : SSet.{max w u}, Small.{w} (Σ n : ℕ, K _⦋n⦌) ∧
+      ∃ p : K ⟶ C.obj, (∀ k : K _⦋0⦌, ∃ a, j.hom.app _ a = p.app _ k) ∧ ∃ c, coslice.IsColimit p c ∧
+        Nonempty (mk x ≅ mk ((coslice.π p).app _ c))) :
+    ∃ D : QCat.{max w u}, cardinalPresentableObjects.{w, u} κ D ∧
+      ∃ f : A ⟶ compactPart D κ, IsCategoricalEquivalence f := by
+  obtain ⟨W, -, -, h⟩ := exists_isCategoricalEquivalence_compactPart_locals hκ hA j hj hc hgen
+  exact ⟨locals W, h⟩
 
 /-- An object of `RexCardinal κ` is equivalent to a value of `compactObjectsFunctor κ`, if it is
 categorically equivalent to the quasicategory of `κ`-compact objects of a `κ`-presentable

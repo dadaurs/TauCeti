@@ -52,24 +52,39 @@ open HomotopyCategory QCat
 variable {κ : Cardinal.{w}}
 
 /-- An object of `RexCardinal κ` is equivalent to the quasicategory of `κ`-compact objects of a
-`κ`-presentable quasicategory. The equivalence is a zigzag through a small model. -/
+`κ`-presentable quasicategory of local objects in presheaves of spaces on a small quasicategory. The
+equivalence is a zigzag through a small model. -/
+theorem IsRexObject.exists_isCategoricalEquivalence_compactPart_locals (hκ : κ.IsRegular)
+    {A : QCat.{w + 1}} (hA : IsRexObject κ A) :
+    ∃ (L : SSet.{w + 1}) (_ : Quasicategory L) (_ : Small.{w} (Σ n : ℕ, L _⦋n⦌))
+      (W : Set ((presheaves L) _⦋1⦌)), HasCompactEndpoints W κ ∧
+        cardinalPresentableObjects.{w, w + 1} κ
+          (locals (C := ⟨presheaves L, inferInstance⟩) W) ∧
+        ∃ f : A ⟶ compactPart (locals (C := ⟨presheaves L, inferInstance⟩) W) κ,
+          IsCategoricalEquivalence f := by
+  obtain ⟨L, _, f, hf, hL⟩ := IsRexObject.exists_small_model.{w, w + 1} hA
+  let L' : SSet.{w + 1} := uliftFunctor.{w + 1, w}.obj L
+  have : Small.{w} (Σ n : ℕ, L' _⦋n⦌) := small_sigma_uliftFunctor.{w, w, w + 1} L
+  obtain ⟨W, -, hW, hD, g, hg⟩ :=
+    SSet.exists_isCategoricalEquivalence_compactPart_locals.{w, w + 1}
+      (A := ⟨L', inferInstance⟩) (C := ⟨presheaves L', inferInstance⟩) hκ hL
+      (ObjectProperty.homMk (yonedaEmbedding L'))
+      (yonedaEmbedding.isWeakHomotopyEquivalence_map)
+      (fun a ↦ yonedaEmbedding.isCardinalCompact a κ) fun x ↦ by
+        obtain ⟨K, r, c, hK, hc, rfl⟩ := yonedaEmbedding.exists_isColimit x
+        exact ⟨K, hK, _, fun k ↦ ⟨r.app _ k, rfl⟩, c, hc, ⟨Iso.refl _⟩⟩
+  obtain ⟨e, rfl⟩ := (isCategoricalEquivalence_iff_exists_equivalence f).1 hf
+  exact ⟨L', inferInstance, inferInstance, W, hW, hD, e.inv ≫ g,
+    ((isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩).comp hg⟩
+
+/-- An object of `RexCardinal κ` is equivalent to the quasicategory of `κ`-compact objects of a
+`κ`-presentable quasicategory. -/
 theorem IsRexObject.exists_isCategoricalEquivalence_compactPart (hκ : κ.IsRegular)
     {A : QCat.{w + 1}} (hA : IsRexObject κ A) :
     ∃ D : QCat.{w + 1}, cardinalPresentableObjects.{w, w + 1} κ D ∧
       ∃ f : A ⟶ compactPart D κ, IsCategoricalEquivalence f := by
-  obtain ⟨L, _, f, hf, hL⟩ := IsRexObject.exists_small_model.{w, w + 1} hA
-  let L' : SSet.{w + 1} := uliftFunctor.{w + 1, w}.obj L
-  have : Small.{w} (Σ n : ℕ, L' _⦋n⦌) := small_sigma_uliftFunctor.{w, w, w + 1} L
-  obtain ⟨D, hD, g, hg⟩ := SSet.exists_isCategoricalEquivalence_compactPart.{w, w + 1}
-    (A := ⟨L', inferInstance⟩) (C := ⟨presheaves L', inferInstance⟩) hκ hL
-    (ObjectProperty.homMk (yonedaEmbedding L'))
-    (yonedaEmbedding.isWeakHomotopyEquivalence_map) (fun a ↦ yonedaEmbedding.isCardinalCompact a κ)
-    fun x ↦ by
-      obtain ⟨K, r, c, hK, hc, rfl⟩ := yonedaEmbedding.exists_isColimit x
-      exact ⟨K, hK, _, fun k ↦ ⟨r.app _ k, rfl⟩, c, hc, ⟨Iso.refl _⟩⟩
-  obtain ⟨e, rfl⟩ := (isCategoricalEquivalence_iff_exists_equivalence f).1 hf
-  exact ⟨D, hD, e.inv ≫ g,
-    ((isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩).comp hg⟩
+  obtain ⟨_, _, _, _, _, h⟩ := hA.exists_isCategoricalEquivalence_compactPart_locals hκ
+  exact ⟨_, h⟩
 
 /-- **Gabriel–Ulmer duality.** For a regular cardinal `κ`, the functor `C ↦ C^κ` is a categorical
 equivalence from the quasicategory `PrLCardinal κ` of `κ`-presentable quasicategories to the
