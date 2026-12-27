@@ -30,7 +30,7 @@ strictly associative.
 
 * `SSet.multiComp_mem`: composites of multilinear functors are multilinear, if every variable is
   used exactly once.
-* `SSet.rlp_multilinear_pre`: precomposition with a local equivalence is a trivial fibration on
+* `SSet.exists_lift_multilinear_pre`: precomposition with a local equivalence is a trivial fibration on
   spaces of multilinear functors.
 
 ## References
@@ -96,6 +96,27 @@ lemma ihomObj₀Equiv_multiComp (x : (piObj fun j ↦ (ihom (piObj fun i ↦ A (
   rw [h, ihomObj₀Equiv_apply, ihomObj₀Equiv_apply]
   rfl
 
+private lemma pre_app_eq_curry {A B C : SSet.{u}} (f : A ⟶ B) :
+    (pre f).app C = curry (f ▷ _ ≫ (ihom.ev B).app C) := by
+  rw [← uncurry_pre, curry_uncurry]
+
+/-- Composition with a fixed family of functors is precomposition with a map of products. -/
+lemma multiComp_app_const {n : SimplexCategoryᵒᵖ}
+    (x : (piObj fun j ↦ (ihom (piObj fun i ↦ A (ρ j i))).obj (B j)) _⦋0⦌)
+    (y : ((ihom (piObj B)).obj C).obj n) :
+    (multiComp ρ A B C).app n ((piObj _).map (SimplexCategory.const n.unop ⦋0⦌ 0).op x, y) =
+      ((pre (piObj.lift fun j ↦ piObj.reindex (ρ j) A ≫ ihomObj₀Equiv _ _ (x j))).app C).app n
+        y := by
+  have h : (fun j ↦ piObj.reindex (ρ j) A ≫ ihomObj₀Equiv _ _ (x j)) = fun j ↦
+      piObj.reindex (ρ j) A ≫ CartesianMonoidalCategory.lift (𝟙 _) (const (x j)) ≫
+        (ihom.ev _).app _ := funext fun j ↦ by rw [ihomObj₀Equiv_apply]
+  rw [h, pre_app_eq_curry]
+  refine Functor.functorHom_ext fun c a ↦ ?_
+  ext z
+  exact congrArg₂ (fun (p : n ⟶ c) (b : (piObj B).obj c) ↦ y.app c p b) (Category.comp_id a).symm
+    (funext fun j ↦ congrArg (fun p : op ⦋0⦌ ⟶ c ↦ (x j).app c p fun i ↦ z (ρ j i))
+      (Quiver.Hom.unop_inj (Subsingleton.elim _ _)))
+
 variable {ι : Type w'} (K : ι → SSet.{u})
 
 /-- The multilinear functors: the maximal Kan complex in the full subcategory of `Fun(∏ i, A i, D)`
@@ -142,7 +163,8 @@ lemma multiComp_mem (hρ : Function.Bijective fun p : Σ j, R j ↦ ρ p.1 p.2) 
     (multiComp ρ A B C).app n (x, y) ∈ (multilinear K A C).obj n := by
   refine ⟨(mem_fullEnhancedSubcategory_obj_iff _ _).2 fun v ↦ ?_, (mem_core_iff _).2 fun f ↦ ?_⟩
   · refine (congrArg (ColimitSketch.IsContinuous _)
-      ((congrArg _ (map_multiComp_app ρ A B C v.op _ _)).trans (ihomObj₀Equiv_multiComp ρ A B C _ _))).mpr ?_
+      ((congrArg _ (map_multiComp_app ρ A B C v.op _ _)).trans
+        (ihomObj₀Equiv_multiComp ρ A B C _ _))).mpr ?_
     exact isContinuous_multiComp ρ hρ
       (fun j ↦ (mem_fullEnhancedSubcategory_obj_iff _ _).1 (hx j).1 v)
         ((mem_fullEnhancedSubcategory_obj_iff _ _).1 hy.1 v)
@@ -187,15 +209,14 @@ lemma range_le_multilinear_iff {D T : SSet.{u}} [D.Quasicategory] (g : piObj A �
 
 /-- **Precomposition with local equivalences.** Precomposition with a local equivalence between
 products is a trivial fibration on the spaces of multilinear functors. -/
-theorem rlp_multilinear_pre {A' : J → SSet.{u}} {k : piObj A ⟶ piObj A'}
+theorem exists_lift_multilinear_pre {A' : J → SSet.{u}} {k : piObj A ⟶ piObj A'}
     (hk : ColimitSketch.IsLocalEquivalence (X := .pi fun i ↦ .ofSSet K (A i))
       (Y := .pi fun j ↦ .ofSSet K (A' j)) k) {D : SSet.{u}} [D.Quasicategory]
-    (hD : HasColimitsOfShapes K D) (p : (multilinear K A' D : SSet) ⟶ multilinear K A D)
-    (hp : p ≫ (multilinear K A D).ι = (multilinear K A' D).ι ≫ (pre k).app D) :
-    (MorphismProperty.monomorphisms SSet).rlp p := by
-  intro S T j hj
-  have : Mono j := hj
-  refine ⟨fun {t b} sq ↦ ⟨?_⟩⟩
+    (hD : HasColimitsOfShapes K D) {S T : SSet.{u}} (j : S ⟶ T) [Mono j]
+    (t : S ⟶ multilinear K A' D) (b : T ⟶ multilinear K A D)
+    (hw : t ≫ (multilinear K A' D).ι ≫ (pre k).app D = j ≫ b ≫ (multilinear K A D).ι) :
+    ∃ q : T ⟶ multilinear K A' D, j ≫ q = t ∧
+      q ≫ (multilinear K A' D).ι ≫ (pre k).app D = b ≫ (multilinear K A D).ι := by
   let g := uncurry (b ≫ (multilinear K A D).ι)
   let h := uncurry (t ≫ (multilinear K A' D).ι)
   have hg := (range_le_multilinear_iff (K := K) g).1 (by
@@ -206,8 +227,7 @@ theorem rlp_multilinear_pre {A' : J → SSet.{u}} {k : piObj A ⟶ piObj A'}
     exact (Subfunctor.range_comp_le _ _).trans (Subfunctor.range_ι _).le)
   have w : piObj A ◁ j ≫ g = k ▷ S ≫ h := by
     apply curry_injective
-    rw [curry_natural_left, curry_uncurry, ← curry_pre_app, curry_uncurry, Category.assoc, ← hp,
-      ← Category.assoc, ← sq.w, Category.assoc]
+    rw [curry_natural_left, curry_uncurry, ← curry_pre_app, curry_uncurry, ← hw, Category.assoc]
   obtain ⟨l, hl₁, hl₂, hl₃⟩ : ∃ l : piObj A' ⊗ T ⟶ D, piObj A' ◁ j ≫ l = h ∧ k ▷ T ≫ l = g ∧
       ∀ t : T _⦋0⦌, (ColimitSketch.pi fun i ↦ .ofSSet K (A' i)).IsContinuous
         (CartesianMonoidalCategory.lift (𝟙 (piObj A')) (const t) ≫ l) :=
@@ -223,8 +243,7 @@ theorem rlp_multilinear_pre {A' : J → SSet.{u}} {k : piObj A ⟶ piObj A'}
   refine ⟨q, ?_, ?_⟩
   · rw [← cancel_mono (multilinear K A' D).ι, Category.assoc, hq, ← curry_natural_left, hl₁,
       curry_uncurry]
-  · rw [← cancel_mono (multilinear K A D).ι, Category.assoc, hp, reassoc_of% hq,
-      curry_pre_app, hl₂, curry_uncurry]
+  · rw [reassoc_of% hq, curry_pre_app, hl₂, curry_uncurry]
 
 end SSet
 

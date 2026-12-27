@@ -151,6 +151,41 @@ theorem IsLocalEquivalence.pi [Finite J] {X Y : J → ColimitSketch K}
     refine (congrArg _ ?_).mpr this
     exact piObj.hom_ext fun j ↦ by cases j <;> rfl
 
+section Sigma
+
+variable {R : J → Type} (ρ : ∀ j, R j → J')
+
+/-- A product may be computed in two steps. -/
+theorem isLocalEquivalence_sigma (hρ : Function.Bijective fun p : Σ j, R j ↦ ρ p.1 p.2)
+    (X : J' → ColimitSketch K) :
+    IsLocalEquivalence (X := pi X) (Y := pi fun j ↦ pi fun r : R j ↦ X (ρ j r))
+      (piObj.lift fun j ↦ piObj.reindex (ρ j) fun i ↦ (X i).carrier) := by
+  let e := Equiv.ofBijective _ hρ
+  let q : piObj (fun j ↦ piObj fun r : R j ↦ (X (ρ j r)).carrier) ⟶
+      piObj fun p : Σ j, R j ↦ (X (e p)).carrier :=
+    piObj.lift fun p ↦ piObj.proj _ p.1 ≫ piObj.proj _ p.2
+  let s : (piObj fun p : Σ j, R j ↦ (X (e p)).carrier) ⟶
+      piObj fun j ↦ piObj fun r : R j ↦ (X (ρ j r)).carrier :=
+    piObj.lift fun j ↦ piObj.lift fun r ↦ piObj.proj _ (⟨j, r⟩ : Σ j, R j)
+  have h : IsLocalEquivalence (X := pi fun p : Σ j, R j ↦ X (e p))
+      (Y := pi fun j ↦ pi fun r : R j ↦ X (ρ j r)) s := by
+    refine .of_iso (X := pi fun p : Σ j, R j ↦ X (e p))
+      (Y := pi fun j ↦ pi fun r : R j ↦ X (ρ j r)) ⟨s, q, rfl, rfl⟩ ?_ ?_
+    · rintro i φ ⟨⟨j, r⟩, h, h'⟩
+      refine ⟨j, ⟨r, h, fun r' hr' ↦ h' ⟨j, r'⟩ (by simpa using hr')⟩, fun j' hj' ↦ ?_⟩
+      choose x hx using fun r' : R j' ↦ h' ⟨j', r'⟩ fun h ↦ hj' (congrArg Sigma.fst h)
+      exact ⟨x, piObj.hom_ext hx⟩
+    · rintro i φ ⟨j, ⟨r, h, h''⟩, h'⟩
+      refine ⟨⟨j, r⟩, h, fun ⟨j', r'⟩ hr' ↦ ?_⟩
+      by_cases hj : j' = j
+      · subst hj
+        exact h'' r' fun h ↦ hr' (by rw [h])
+      · obtain ⟨x, hx⟩ := h' j' hj
+        exact ⟨x r', congrArg (· ≫ piObj.proj _ r') hx⟩
+  exact (isLocalEquivalence_reindex e X).1.comp h
+
+end Sigma
+
 end ColimitSketch
 
 end SSet
