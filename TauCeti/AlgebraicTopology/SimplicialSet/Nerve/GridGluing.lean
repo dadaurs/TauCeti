@@ -165,7 +165,8 @@ private lemma braiding_exchange {N N' S S' T : SSet.{u}} (b : S' ⟶ S) (a : N �
 
 variable {C : Type u} [Category.{v} C] {E₁ E₂ : MorphismProperty C}
     [E₁.ContainsIdentities] [E₂.ContainsIdentities]
-    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChange]
+    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChangeAgainst E₁]
+    [(E₁ ⊓ E₂).IsStableUnderBaseChange]
     (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
     (h₂ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₂ p → (E₂ (q ≫ p) ↔ E₂ q))
 
@@ -244,7 +245,8 @@ lemma monicGridInterpolation_hasExtensions :
 section Projection
 
 omit [E₁.ContainsIdentities] [E₂.ContainsIdentities]
-  [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChange]
+  [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChangeAgainst E₁]
+    [(E₁ ⊓ E₂).IsStableUnderBaseChange]
 
 private lemma projectedGrid_naturality {y z : (cartesianNerve C E₁ E₂).Elements} (g : y ⟶ z) :
     spaceMap g.hom.unop.toOrderHom ≫ projectedGrid y.val.property =
@@ -280,13 +282,13 @@ include h₁ h₂
 
 /-- Restriction from monic grids to cartesian grids induces equivalences of homotopy
 categories of diagrams. -/
-theorem cartesianNerveToMonicGridNerve_isEquivalence_hoFunctor [HasPullbacks C]
+theorem cartesianNerveToMonicGridNerve_isEquivalence_hoFunctor [E₁.HasPullbacks]
     (Q : SSet.{max u v}) [Q.Quasicategory] :
     (hoFunctor.map ((MonoidalClosed.pre
       (cartesianNerveToMonicGridNerve C E₁ E₂)).app Q)).toFunctor.IsEquivalence := by
   exact (monicGridInterpolation (C := C) h₁ h₂).isEquivalence_hoFunctor_map_pre
     (monicGridInterpolation_hasExtensions h₁ h₂)
-    (fun _ ↦ commutingGridNerve.isWeaklyContractible_kart_obj E₁ E₂ _)
+    (fun _ ↦ commutingGridNerve.isWeaklyContractible_kart_obj h₁ _)
     (𝟙 (cartesianNerve C E₁ E₂)) (commutingGridNerve.kartSection E₁ E₂)
     (fun y ↦ projectedGrid y.val.property) (fun _ _ g ↦ projectedGrid_naturality g)
     (fun y w hw ↦ isEquivalence_projectedGrid _ w hw)
@@ -301,7 +303,7 @@ theorem cartesianNerveToMonicGridNerve_isEquivalence_hoFunctor [HasPullbacks C]
 
 /-- Restriction from commuting grids to cartesian grids induces equivalences of homotopy
 categories of diagrams. -/
-theorem cartesianNerveToCommutingGridNerve_isEquivalence_hoFunctor [HasPullbacks C]
+theorem cartesianNerveToCommutingGridNerve_isEquivalence_hoFunctor [E₁.HasPullbacks]
     (Q : SSet.{max u v}) [Q.Quasicategory] :
     (hoFunctor.map ((MonoidalClosed.pre
       (cartesianNerveToCommutingGridNerve C E₁ E₂)).app Q)).toFunctor.IsEquivalence := by
@@ -310,7 +312,7 @@ theorem cartesianNerveToCommutingGridNerve_isEquivalence_hoFunctor [HasPullbacks
     (cartesianNerveToMonicGridNerve_isEquivalence_hoFunctor h₁ h₂ Q)).mpr ?_
   exact (commutingGridInterpolation (C := C) h₁ h₂).isEquivalence_hoFunctor_map_pre
     (commutingGridInterpolation_hasExtensions h₁ h₂)
-    (commutingGridNerve.isWeaklyContractible_kart_obj E₁ E₂)
+    (commutingGridNerve.isWeaklyContractible_kart_obj h₁)
     (cartesianNerveToMonicGridNerve C E₁ E₂) (commutingGridNerve.kartSection E₁ E₂)
     (fun y ↦ projectedGrid y.val.property ≫ cartesianNerveToMonicGridNerve C E₁ E₂)
     (fun _ _ g ↦ (Category.assoc _ _ _).symm.trans (projectedGrid_naturality g =≫ _))

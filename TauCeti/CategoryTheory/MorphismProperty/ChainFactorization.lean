@@ -28,8 +28,8 @@ namespace CategoryTheory.MorphismProperty
 
 open Limits ComposableArrows
 
-variable {C : Type u} [Category.{v} C] [HasPullbacks C]
-  {E₁ E₂ : MorphismProperty C} [E₁.IsStableUnderBaseChange]
+variable {C : Type u} [Category.{v} C]
+  {E₁ E₂ : MorphismProperty C} [E₁.HasPullbacks] [E₁.IsStableUnderBaseChange]
 
 /-- A factorization into two classes of morphisms lifts to finite chains when
 the second class is admissible. -/
@@ -57,6 +57,9 @@ theorem exists_factorization_composableArrows
     have w : η.app 0 ≫ g = (f ≫ q.app 0) ≫ p.app 0 := by
       rw [Category.assoc, ← NatTrans.comp_app, eq]
       exact (naturality' η 0 1).symm
+    have : HasPullback g (p.app 0) :=
+      have := E₁.hasPullback g (hp 0)
+      hasPullback_symmetry _ _
     obtain ⟨M, a, b, ha, hb, e⟩ := hfac (pullback.lift _ _ w)
     let t := b ≫ pullback.snd g (p.app 0)
     let p₀ := b ≫ pullback.fst g (p.app 0)

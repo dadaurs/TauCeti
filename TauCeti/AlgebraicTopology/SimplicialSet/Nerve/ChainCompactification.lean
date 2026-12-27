@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Compactification
 public import TauCeti.CategoryTheory.MorphismProperty.ChainFactorization
-import Mathlib.CategoryTheory.MorphismProperty.FunctorCategory
+import TauCeti.CategoryTheory.MorphismProperty.FunctorCategoryPullbacks
 import TauCeti.CategoryTheory.MorphismProperty.DiscreteFactorization
 
 /-!
@@ -25,8 +25,8 @@ universe u v
 
 namespace CategoryTheory.MorphismProperty.MapFactorizationData
 
-variable {C : Type u} [Category.{v} C] [HasPullbacks C] {E₁ E₂ : MorphismProperty C}
-  [E₁.IsStableUnderBaseChange]
+variable {C : Type u} [Category.{v} C] {E₁ E₂ : MorphismProperty C}
+  [E₁.HasPullbacks] [E₁.IsStableUnderBaseChange]
   (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
   (hfac : ∀ ⦃X Y : C⦄ (f : X ⟶ Y),
     ∃ (Z : C) (q : X ⟶ Z) (p : Z ⟶ Y), E₂ q ∧ E₁ p ∧ q ≫ p = f)

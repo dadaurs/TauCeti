@@ -22,8 +22,8 @@ universe u v
 
 namespace CategoryTheory.MorphismProperty
 
-variable {C : Type u} [Category.{v} C] [HasPullbacks C] {E₁ E₂ : MorphismProperty C}
-  [E₁.IsStableUnderBaseChange] {n : ℕ}
+variable {C : Type u} [Category.{v} C] {E₁ E₂ : MorphismProperty C}
+  [E₁.HasPullbacks] [E₁.IsStableUnderBaseChange] {n : ℕ}
   (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
   (hfac : ∀ ⦃X Y : C⦄ (f : X ⟶ Y),
     ∃ (Z : C) (q : X ⟶ Z) (p : Z ⟶ Y), E₂ q ∧ E₁ p ∧ q ≫ p = f)

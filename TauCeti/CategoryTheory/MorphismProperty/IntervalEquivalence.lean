@@ -94,7 +94,7 @@ public instance : (ofTriangle E₂ E₁ F).IsEquivalence where
 
 end
 
-variable [HasPullbacks C] [E₁.IsStableUnderBaseChange]
+variable [E₁.HasPullbacks] [E₁.IsStableUnderBaseChange]
   (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
   (hfac : ∀ ⦃X Y : C⦄ (f : X ⟶ Y),
     ∃ (Z : C) (q : X ⟶ Z) (p : Z ⟶ Y), E₂ q ∧ E₁ p ∧ q ≫ p = f)

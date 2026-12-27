@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.CommutingGrid
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Groupoid
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.WeaklyContractible
 public import TauCeti.CategoryTheory.Cartesianization.GridRestriction
+import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.GridMarking
 
 /-!
 # Cartesianizations over the nerve of commuting grids
@@ -60,10 +61,13 @@ instance (x : (commutingGridNerve C E₁ E₂).Elements) :
   rw [kart_obj]
   infer_instance
 
-theorem isWeaklyContractible_kart_obj [HasPullbacks C]
+variable {E₁ E₂} in
+theorem isWeaklyContractible_kart_obj [E₁.HasPullbacks] [E₁.ContainsIdentities]
+    [E₁.IsStableUnderBaseChange]
+    (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
     (x : (commutingGridNerve C E₁ E₂).Elements) :
     SSet.IsWeaklyContractible ((kart E₁ E₂).obj x) := by
-  obtain ⟨A⟩ := (inferInstance : Nonempty (GridKart x.val.val))
+  obtain ⟨A⟩ := x.val.property.nonempty_gridKart h₁
   exact A.isTerminal.isWeaklyContractible_nerve
 
 /-- A cartesian grid has a distinguished cartesianization, obtained by projection. -/

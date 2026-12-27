@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Category.Cat
 public import TauCeti.CategoryTheory.MorphismProperty.CompactificationRow
-import Mathlib.CategoryTheory.MorphismProperty.FunctorCategory
+import TauCeti.CategoryTheory.MorphismProperty.FunctorCategoryPullbacks
 import TauCeti.CategoryTheory.MorphismProperty.DiscreteFactorization
 
 /-!
@@ -83,7 +83,7 @@ lemma MapsTo.nextRow (E₂ : MorphismProperty C) {R : CompactificationRow C (n +
     (fun _ _ _ ↦ functorCategory_cancel _ h₁) f
     (fun j ↦ hR f.base j.as.succ) (Discrete.mk i)
 
-variable [HasPullbacks C] [E₁.IsStableUnderBaseChange]
+variable [E₁.HasPullbacks] [E₁.IsStableUnderBaseChange]
   (hfac : ∀ ⦃X Y : C⦄ (f : X ⟶ Y),
     ∃ (Z : C) (q : X ⟶ Z) (p : Z ⟶ Y), E₂ q ∧ E₁ p ∧ q ≫ p = f)
 
@@ -112,7 +112,7 @@ end CompactificationRow
 def triangularCompactification (F : ComposableArrows C n) : Cat.{max u v, max u v} :=
   (CompactificationRow.initial F).compactifications E₂ E₁
 
-variable {E₂ E₁} [HasPullbacks C] [E₁.IsStableUnderBaseChange]
+variable {E₂ E₁} [E₁.HasPullbacks] [E₁.IsStableUnderBaseChange]
   (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
   (hfac : ∀ ⦃X Y : C⦄ (f : X ⟶ Y),
     ∃ (Z : C) (q : X ⟶ Z) (p : Z ⟶ Y), E₂ q ∧ E₁ p ∧ q ≫ p = f)

@@ -45,14 +45,19 @@ universe u v
 
 namespace TauCeti
 
-variable (C : Type u) [Category.{v} C] [Limits.HasPullbacks C] (E₁ E₂ : MorphismProperty C)
+variable (C : Type u) [Category.{v} C] (E₁ E₂ : MorphismProperty C)
 
 /-- **Gluing along the cartesian nerve.** If every morphism factors as a morphism of `E₂` followed
 by one of `E₁`, then restriction from the nerve of `C` to its diagonal cartesian nerve induces an
-equivalence on homotopy categories of diagrams in every quasicategory. -/
+equivalence on homotopy categories of diagrams in every quasicategory.
+
+Only pullbacks along morphisms of `E₁` are used, and `E₂` need only be stable under base change
+along them if the morphisms in both classes are stable under arbitrary base change. All of this
+holds if `C` has pullbacks and `E₁` and `E₂` are stable under base change. -/
 theorem cartesianNerveToNerve_isEquivalence_hoFunctor
     [E₁.ContainsIdentities] [E₂.ContainsIdentities]
-    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChange]
+    [E₁.HasPullbacks] [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChangeAgainst E₁]
+    [(E₁ ⊓ E₂).IsStableUnderBaseChange]
     (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
     (h₂ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₂ p → (E₂ (q ≫ p) ↔ E₂ q))
     (hfac : ∀ ⦃X Y : C⦄ (f : X ⟶ Y),

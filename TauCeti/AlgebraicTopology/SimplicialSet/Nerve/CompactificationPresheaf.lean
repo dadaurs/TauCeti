@@ -63,7 +63,7 @@ def presheaf : (nerve C).Elements ⥤ SSet.{max u v} :=
 lemma presheaf_obj (x : (nerve C).Elements) :
     (presheaf E₂ E₁).obj x = nerve (IntervalCompactification E₂ E₁ (chain x)) := rfl
 
-variable {E₂ E₁} [HasPullbacks C] [E₁.IsStableUnderBaseChange]
+variable {E₂ E₁} [E₁.HasPullbacks] [E₁.IsStableUnderBaseChange]
   [E₂.ContainsIdentities] [E₂.IsStableUnderComposition]
   (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
   (hfac : ∀ ⦃X Y : C⦄ (f : X ⟶ Y),

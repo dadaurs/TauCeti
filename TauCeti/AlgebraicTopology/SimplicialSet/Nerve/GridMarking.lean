@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.CommutingGrid
 public import TauCeti.CategoryTheory.Cartesianization.GridKart
 public import TauCeti.CategoryTheory.Cartesianization.Marking
+import TauCeti.CategoryTheory.Cartesianization.MarkedExistence
 
 /-!
 # Markings of cartesianized grids
@@ -22,7 +23,7 @@ grid the comparison map from any rectangle to a pullback lies in both classes.
   Notation 5.25 and Lemma 5.27.
 -/
 
-open CategoryTheory Cartesianization
+open CategoryTheory Cartesianization MorphismProperty
 
 universe u v w w'
 
@@ -57,23 +58,39 @@ public theorem vertical [E₁.ContainsIdentities] [E₁.IsStableUnderBaseChange]
   exact principal_mem A hxy (hF.fst_mem hxy.1 j)
 
 /-- A horizontal arrow in a cartesianization lies in the second marking of the grid. -/
-public theorem horizontal [E₂.ContainsIdentities] [E₂.IsStableUnderBaseChange]
+public theorem horizontal [E₁.ContainsIdentities] [E₂.ContainsIdentities]
+    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChangeAgainst E₁]
+    [(E₁ ⊓ E₂).IsStableUnderBaseChange]
     (hF : IsMarkedGrid E₁ E₂ F) (A : GridKart F)
+    (h₁ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
     (h₂ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₂ p → (E₂ (q ≫ p) ↔ E₂ q))
     {U V : Shape (P × R)} (hUV : U ≤ V) (hπ : (Shape.π _ U).1 = (Shape.π _ V).1) :
     E₂ (A.diagram.map (homOfLE hUV)) := by
+  have : E₁.IsMultiplicative := { comp_mem q p hq hp := (h₁ q p hp).mpr hq }
   have : E₂.IsMultiplicative := { comp_mem q p hq hp := (h₂ q p hp).mpr hq }
-  refine A.isCartesianization.isExact.horizontal E₂ h₂ ?_ hUV hπ
-  rintro ⟨i, j⟩ ⟨i', j'⟩ hxy (rfl : i = i')
-  exact principal_mem A hxy (hF.snd_mem i hxy.2)
+  refine A.isCartesianization.isExact.horizontal E₁ E₂ h₁ h₂ ?_ ?_ hUV hπ
+  · rintro ⟨i, j⟩ ⟨i', j'⟩ hxy (rfl : j = j')
+    exact principal_mem A hxy (hF.fst_mem hxy.1 j)
+  · rintro ⟨i, j⟩ ⟨i', j'⟩ hxy (rfl : i = i')
+    exact principal_mem A hxy (hF.snd_mem i hxy.2)
+
+/-- A marked grid has a cartesianization when pullbacks along the first marking exist. -/
+public theorem nonempty_gridKart [E₁.HasPullbacks] [E₁.ContainsIdentities]
+    [E₁.IsStableUnderBaseChange] (hF : IsMarkedGrid E₁ E₂ F)
+    (h₁ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q)) :
+    Nonempty (GridKart F) := by
+  obtain ⟨G, hG, e⟩ := exists_isCartesianization_of_vertical E₁ h₁ (gridDiagram F) (by
+    rintro ⟨i, j⟩ ⟨i', j'⟩ hxy (rfl : j = j')
+    exact hF.fst_mem hxy.1 j)
+  exact ⟨⟨G, hG, e⟩⟩
 
 end
 
 /-- For any rectangle in a marked grid the comparison to a chosen pullback is
 simultaneously vertical and horizontal in the sense of the two markings. -/
 public theorem comparison_mem {P : Type w} {R : Type w'} [Preorder P] [Preorder R]
-    {F : P × R ⥤ C} [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChange]
-    (hF : IsMarkedGrid E₁ E₂ F)
+    {F : P × R ⥤ C} [E₁.IsStableUnderBaseChange]
+    [E₂.IsStableUnderBaseChangeAgainst E₁] (hF : IsMarkedGrid E₁ E₂ F)
     (h₁ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
     (h₂ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₂ p → (E₂ (q ≫ p) ↔ E₂ q))
     {i i' : P} {j j' : R} (hi : i ≤ i') (hj : j ≤ j')
@@ -85,11 +102,13 @@ public theorem comparison_mem {P : Type w} {R : Type w'} [Preorder P] [Preorder 
       (F.map ((𝟙 i, homOfLE hj) : ((i, j) : P × R) ⟶ (i, j')))
       (F.map ((homOfLE hi, 𝟙 j) : ((i, j) : P × R) ⟶ (i', j)))
       (by rw [← F.map_comp, ← F.map_comp]; rfl)) := by
+  have := IsStableUnderBaseChangeAgainst.isStableUnderBaseChangeAlong (P := E₂) _
+    (hF.fst_mem hi j')
   constructor
   · apply (h₁ _ b (E₁.of_isPullback sq (hF.fst_mem hi j'))).mp
     rw [sq.lift_snd]
     exact hF.fst_mem hi j
-  · apply (h₂ _ a (E₂.of_isPullback sq.flip (hF.snd_mem i' hj))).mp
+  · apply (h₂ _ a (IsStableUnderBaseChangeAlong.of_isPullback sq.flip (hF.snd_mem i' hj))).mp
     rw [sq.lift_fst]
     exact hF.snd_mem i hj
 

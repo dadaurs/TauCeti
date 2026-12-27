@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.FamilyGrid
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.GridEvaluation
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.GridIso
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.GridParameters
+public import TauCeti.CategoryTheory.MorphismProperty.BaseChangeAgainst
 
 /-!
 # Interpolating families of cartesianizations
@@ -38,7 +39,8 @@ noncomputable section
 variable {C : Type u} [Category.{v} C] {E₁ E₂ : MorphismProperty C}
     {P : Type} [LinearOrder P] [OrderTop P] [OrderBot P] [Finite P] {F : P × P ⥤ C}
     [E₁.ContainsIdentities] [E₂.ContainsIdentities]
-    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChange]
+    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChangeAgainst E₁]
+    [(E₁ ⊓ E₂).IsStableUnderBaseChange]
     (h₁ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
     (h₂ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₂ p → (E₂ (q ≫ p) ↔ E₂ q))
 
@@ -51,6 +53,7 @@ def IsMarkedGrid.interpolate (hF : IsMarkedGrid E₁ E₂ F) :
     let k : Fin (n.unop.len + 1) ⥤ GridKart F := a.1
     let z : GridParameters P n.unop.len := a.2.down
     refine ⟨familyGrid k z.grid, ?_⟩
+    have := MorphismProperty.respectsIso_of_isStableUnderBaseChangeAgainst E₂ E₁
     exact (hF.eval h₁ h₂ (k.obj 0) z.grid (by intros; simp) (by intros; simp)).of_iso
       (familyGridIso _ k z.grid)
   naturality _ _ _ := rfl
@@ -63,12 +66,14 @@ def IsMarkedGrid.interpolateBox (hF : IsMarkedGrid E₁ E₂ F) :
     let z : GridParameters P n.unop.len := a.2.val.down
     have hz : InBox z.p z.q z.x := a.2.property
     refine ⟨familyGrid k z.grid, ?_⟩
+    have := MorphismProperty.respectsIso_of_isStableUnderBaseChangeAgainst E₂ E₁
     exact (hF.eval_monic h₁ h₂ (k.obj 0) z.grid (by intros; simp) (by intros; simp)
       (fun _ _ _ _ hi hj ↦ hz.interpolate_inf hi hj)).of_iso (familyGridIso _ k z.grid)
   naturality _ _ _ := rfl
 
 omit [OrderBot P] [E₁.ContainsIdentities] [E₂.ContainsIdentities]
-    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChange] in
+    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChangeAgainst E₁]
+    [(E₁ ⊓ E₂).IsStableUnderBaseChange] in
 /-- A jointly monic pair is obtained by fixing complementary projected coordinates. -/
 lemma IsMonicGrid.hom_ext_of_projection (hF : IsMonicGrid E₁ E₂ F) (A : GridKart F)
     {S U V : Shape (P × P)} {f : S ⟶ U} {g : S ⟶ V}
@@ -95,7 +100,9 @@ def IsMonicGrid.interpolate (hF : IsMonicGrid E₁ E₂ F) :
   app n := TypeCat.ofHom fun a ↦ by
     let k : Fin (n.unop.len + 1) ⥤ GridKart F := a.1
     let z : GridParameters P n.unop.len := a.2.down
-    refine ⟨familyGrid k z.grid, IsMonicGrid.of_iso ?_ (familyGridIso (k.obj 0) k z.grid)⟩
+    refine ⟨familyGrid k z.grid, ?_⟩
+    have := MorphismProperty.respectsIso_of_isStableUnderBaseChangeAgainst E₂ E₁
+    refine IsMonicGrid.of_iso ?_ (familyGridIso (k.obj 0) k z.grid)
     refine ⟨hF.toIsMarkedGrid.eval h₁ h₂ (k.obj 0) z.grid (by intros; simp)
       (by intros; simp), ?_⟩
     intro i i' j j' hi hj T a b e e'
@@ -113,6 +120,7 @@ def IsMonicGrid.interpolateBox (hF : IsMonicGrid E₁ E₂ F) :
     let z : GridParameters P n.unop.len := a.2.val.down
     have hz : InBox z.p z.q z.x := a.2.property
     refine ⟨familyGrid k z.grid, ?_⟩
+    have := MorphismProperty.respectsIso_of_isStableUnderBaseChangeAgainst E₂ E₁
     exact (hF.eval_cartesian h₁ h₂ (k.obj 0) z.grid (by intros; simp) (by intros; simp)
       (fun _ _ _ _ hi hj ↦ hz.interpolate_inf hi hj)).of_iso (familyGridIso _ k z.grid)
   naturality _ _ _ := rfl

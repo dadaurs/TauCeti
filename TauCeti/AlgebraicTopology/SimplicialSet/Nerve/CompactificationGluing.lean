@@ -240,7 +240,7 @@ def compactificationSection :
         inclusion _ ⋙ z.val.val := congrArg (fun F ↦ inclusion _ ⋙ F.val) g.map_val
     exact restrict_vertex e.hom.unop.toOrderHom e.map_val _ _ h
 
-variable [HasPullbacks C] [E₂.ContainsIdentities]
+variable [E₁.HasPullbacks] [E₂.ContainsIdentities]
     [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderComposition]
     (h₁ : ∀ ⦃X Y Z : C⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
     (hfac : ∀ ⦃X Y : C⦄ (f : X ⟶ Y),

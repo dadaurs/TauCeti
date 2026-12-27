@@ -48,20 +48,31 @@ variable {C : Type v} [Category.{w} C] {G : Shape P ⥤ C}
 
 /-- In an exact square, the map from the meet to one vertex is the base change
 of the map from the other vertex to the join. -/
+lemma IsExact.map_of_exact_square_against (h : IsExact G) (E E' : MorphismProperty C)
+    [E.IsStableUnderBaseChangeAgainst E'] {U W A B : Shape P} (hUW : U ≤ W) (hAB : A ≤ B)
+    (hWB : W ≤ B) (hU : A ⊓ W = U) (hB : A ⊔ W = B) (he : E (G.map (homOfLE hAB)))
+    (he' : E' (G.map (homOfLE hWB))) : E (G.map (homOfLE hUW)) := by
+  subst U B
+  have := MorphismProperty.IsStableUnderBaseChangeAgainst.isStableUnderBaseChangeAlong
+    (P := E) _ he'
+  exact MorphismProperty.IsStableUnderBaseChangeAlong.of_isPullback (h A W) he
+
+/-- In an exact square, a class stable under base change contains the map from the meet if it
+contains the opposite map to the join. -/
 lemma IsExact.map_of_exact_square (h : IsExact G) (E : MorphismProperty C)
     [E.IsStableUnderBaseChange] {U W A B : Shape P} (hUW : U ≤ W) (hAB : A ≤ B)
     (hU : A ⊓ W = U) (hB : A ⊔ W = B) (he : E (G.map (homOfLE hAB))) :
-    E (G.map (homOfLE hUW)) := by
-  subst U B
-  exact E.of_isPullback (h A W) he
+    E (G.map (homOfLE hUW)) :=
+  h.map_of_exact_square_against E ⊤ hUW hAB (hB ▸ le_sup_right) hU hB he trivial
 
-/-- In an exact diagram, a class stable under composition and base change
-contains the map from `U` to `V` if it contains the generators for the points
-of `U` omitted from `V`. -/
-theorem IsExact.map_of_generators [Finite P] (h : IsExact G) (E : MorphismProperty C)
-    [E.IsStableUnderBaseChange] [E.IsMultiplicative] {U V : Shape P} (hUV : U ≤ V)
-    (hw : ∀ x, x ∈ U.val → x ∉ V.val → ∀ hx : x ≠ ⊤,
-      E (G.map (homOfLE (principal_le_strict x hx)))) :
+/-- A class stable under composition contains the map from `U` to `V` if it contains the maps
+omitting one point at a time. When `x` is omitted from `principal P x ⊓ W`, the remaining
+upper set `W` meets the principal one in the points strictly above `x`. -/
+theorem map_of_steps [Finite P] (G : Shape P ⥤ C) (E : MorphismProperty C)
+    [E.IsMultiplicative] {U V : Shape P} (hUV : U ≤ V)
+    (hw : ∀ x, x ∈ U.val → x ∉ V.val → ∀ (hx : x ≠ ⊤) (W : Shape P),
+      principal P x ⊔ W = strict x hx →
+        E (G.map (homOfLE (inf_le_right : principal P x ⊓ W ≤ W)))) :
     E (G.map (homOfLE hUV)) := by
   induction U using WellFoundedGT.induction with
   | ind U ih =>
@@ -83,8 +94,24 @@ theorem IsExact.map_of_generators [Finite P] (h : IsExact G) (E : MorphismProper
       refine Subtype.ext (SetLike.ext fun y ↦ ?_)
       exact ⟨fun hy ↦ lt_of_le_not_ge hy.1 hy.2.2,
         fun hy ↦ ⟨hy.le, U.val.upper hy.le hx, hy.not_ge⟩⟩
+    have hstep := hw x hx hx' hxt W hs
     rw [← homOfLE_comp huw.le hwv, G.map_comp]
-    exact E.comp_mem _ _ (h.map_of_exact_square E huw.le (principal_le_strict x hxt)
-      hu hs (hw x hx hx' hxt)) (ih W huw hwv fun y hy ↦ hw y hy.1)
+    refine E.comp_mem _ _ ?_ (ih W huw hwv fun y hy ↦ hw y hy.1)
+    have aux : ∀ (A : Shape P) (hA : A ≤ W), U = A → E (G.map (homOfLE hA)) →
+        E (G.map (homOfLE huw.le)) := by
+      rintro A hA rfl h
+      exact h
+    exact aux _ _ hu.symm hstep
+
+/-- In an exact diagram, a class stable under composition and base change
+contains the map from `U` to `V` if it contains the generators for the points
+of `U` omitted from `V`. -/
+theorem IsExact.map_of_generators [Finite P] (h : IsExact G) (E : MorphismProperty C)
+    [E.IsStableUnderBaseChange] [E.IsMultiplicative] {U V : Shape P} (hUV : U ≤ V)
+    (hw : ∀ x, x ∈ U.val → x ∉ V.val → ∀ hx : x ≠ ⊤,
+      E (G.map (homOfLE (principal_le_strict x hx)))) :
+    E (G.map (homOfLE hUV)) :=
+  map_of_steps G E hUV fun x hx hn hxt _ hs ↦
+    h.map_of_exact_square E inf_le_right (principal_le_strict x hxt) rfl hs (hw x hx hn hxt)
 
 end CategoryTheory.Cartesianization

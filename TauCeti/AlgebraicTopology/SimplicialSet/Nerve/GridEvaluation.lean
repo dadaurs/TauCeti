@@ -50,7 +50,8 @@ private lemma isPullback_of_meet (hF : IsMonicGrid E₁ E₂ F) (A : GridKart F)
   exact hF.isPullback_of_inf A (leOfHom r) (leOfHom s) hu hv
 
 variable [E₁.ContainsIdentities] [E₂.ContainsIdentities]
-    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChange]
+    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChangeAgainst E₁]
+    [(E₁ ⊓ E₂).IsStableUnderBaseChange]
 
 /-- Evaluation preserves the markings when projection respects the two axes. -/
 public theorem IsMarkedGrid.eval (hF : IsMarkedGrid E₁ E₂ F)
@@ -62,7 +63,7 @@ public theorem IsMarkedGrid.eval (hF : IsMarkedGrid E₁ E₂ F)
     IsMarkedGrid E₁ E₂ (Z ⋙ A.diagram) where
   fst_mem i i' hi j := hF.vertical A h₁
     (leOfHom (Z.map ((homOfLE hi, 𝟙 j) : ((i, j) : I × I) ⟶ (i', j)))) (hZ₁ i i' j)
-  snd_mem i j j' hj := hF.horizontal A h₂
+  snd_mem i j j' hj := hF.horizontal A h₁ h₂
     (leOfHom (Z.map ((𝟙 i, homOfLE hj) : ((i, j) : I × I) ⟶ (i, j')))) (hZ₂ i j j')
 
 /-- The two sides out of a meet are jointly monic after evaluation. -/

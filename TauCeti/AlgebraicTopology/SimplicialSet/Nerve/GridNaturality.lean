@@ -56,7 +56,8 @@ lemma familyGrid_restrict {n : ℕ} (k : Fin (n + 1) ⥤ GridKart F) (z : GridPa
 
 variable {E₁ E₂ : MorphismProperty C}
     [E₁.ContainsIdentities] [E₂.ContainsIdentities]
-    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChange]
+    [E₁.IsStableUnderBaseChange] [E₂.IsStableUnderBaseChangeAgainst E₁]
+    [(E₁ ⊓ E₂).IsStableUnderBaseChange]
     (h₁ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₁ p → (E₁ (q ≫ p) ↔ E₁ q))
     (h₂ : ∀ ⦃X Y Z⦄ (q : X ⟶ Y) (p : Y ⟶ Z), E₂ p → (E₂ (q ≫ p) ↔ E₂ q))
 
