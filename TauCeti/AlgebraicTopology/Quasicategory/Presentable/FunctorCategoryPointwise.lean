@@ -23,8 +23,8 @@ import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
 /-!
 # Compact objects of functor categories
 
-Let `κ` be an uncountable regular cardinal, `S` a quasicategory with fewer than `κ` simplices and `D`
-a `κ`-accessible quasicategory with small colimits. Then `Fun(S, D)` is `κ`-accessible, and its
+Let `κ` be an uncountable regular cardinal, `S` a quasicategory with fewer than `κ` simplices and
+`D` a `κ`-accessible quasicategory with small colimits. Then `Fun(S, D)` is `κ`-accessible, and its
 `κ`-compact objects are the functors with `κ`-compact values (`SSet.isCardinalAccessible_ihom`,
 `SSet.isCardinalCompact_ihom_iff`).
 
