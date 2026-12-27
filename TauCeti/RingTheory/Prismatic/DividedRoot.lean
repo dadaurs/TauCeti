@@ -51,25 +51,25 @@ def qRootDatum (hI : P.ideal = span {qInteger q p})
       (pAnalog_mul_gamma hx).symm
   delta_eq := hδ.trans (zero_mul _).symm
 
+/-- The denominator is the q-integer of the orientation. -/
+@[simp]
+theorem qRootDatum_d : (qRootDatum hI hx hδ).d = qInteger q p := by rfl
+
 /-- The zeroth coordinate is the original element. -/
 @[simp]
-theorem qRootDatum_coord_zero : (qRootDatum hI hx hδ).coord 0 = x := by
-  rw [RootDatum.coord_zero]
-  rfl
+theorem qRootDatum_x : (qRootDatum hI hx hδ).x = x := by rfl
 
 /-- The first coordinate is the q-divided power. -/
 @[simp]
-theorem qRootDatum_coord_one : (qRootDatum hI hx hδ).coord 1 = gamma p q x := by
-  rw [RootDatum.coord_one]
-  rfl
+theorem qRootDatum_y : (qRootDatum hI hx hδ).y = gamma p q x := by rfl
 
 /-- The accumulated denominators for the p-power subsequence of the tower. -/
 theorem pow_eq_prod_mul_qRootDatum_coord (n : ℕ) :
     x ^ p ^ n =
       (∏ i ∈ Finset.range n, ((DeltaRing.frobenius p D)^[i] (qInteger q p)) ^
         (p ^ (n - 1 - i))) * (qRootDatum hI hx hδ).coord n := by
-  have he : (qRootDatum hI hx hδ).d = qInteger q p := by rfl
-  simpa only [qRootDatum_coord_zero, he, zero_add] using (qRootDatum hI hx hδ).pow_pow_coord 0 n
+  simpa only [RootDatum.coord_zero, qRootDatum_x, qRootDatum_d, zero_add] using
+    (qRootDatum hI hx hδ).pow_pow_coord 0 n
 
 /-- At a rank-one parameter every successive denominator is another q-integer. -/
 theorem iterate_frobenius_qInteger (hq : delta p q = 0) (n : ℕ) :
