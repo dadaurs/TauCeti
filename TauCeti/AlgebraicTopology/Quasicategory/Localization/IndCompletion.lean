@@ -97,7 +97,8 @@ theorem preservesCardinalSmallColimits_homOfLE_compactLocalEquivalences
     let W := compactLocalEquivalences P κ
     have : Fact κ.IsRegular := ⟨IsCardinalAccessible.isRegular C⟩
     have := IsCardinalAccessible.hasCardinalFilteredColimits (C := C) (κ := κ)
-    let i := Subcomplex.homOfLE (fullEnhancedSubcategory_le_localObjects_compactLocalEquivalences P κ)
+    let i := Subcomplex.homOfLE
+      (fullEnhancedSubcategory_le_localObjects_compactLocalEquivalences P κ)
     have hi : i ≫ (localObjects W).ι = (C.fullEnhancedSubcategory P).ι := rfl
     obtain ⟨F, adj, hF⟩ := (hasCompactEndpoints_compactLocalEquivalences P κ
       ).exists_adjunction_localIncl (C := ⟨C, inferInstance⟩)
@@ -169,8 +170,8 @@ private lemma essentiallySmall_nested {Q : C _⦋0⦌ → Prop} (h : ∀ x, P x 
 variable [EssentiallySmall.{w} (C.fullEnhancedSubcategory P : SSet).HomotopyCategory]
 
 /-- **Ind-completions are accessible localizations.** Let `P` be a class of `κ`-compact objects of a
-`κ`-accessible quasicategory `C` with small colimits. Suppose that the full subcategory `S` on `P` is
-essentially small with `κ`-small colimits, and that every object of `C` is the colimit of a small
+`κ`-accessible quasicategory `C` with small colimits. Suppose that the full subcategory `S` on `P`
+is essentially small with `κ`-small colimits, and that every object of `C` is the colimit of a small
 diagram in `S`. Then the full subcategory of objects local for `compactLocalEquivalences P κ` is
 `κ`-accessible, and it is generated under `κ`-filtered colimits by the objects of `S`, which are
 `κ`-compact in it. -/
@@ -200,7 +201,8 @@ theorem isCardinalAccessible_localObjects_compactLocalEquivalences
       hW.preservesCardinalFilteredColimits
     have := hP _ hx
     have h := adj.isCardinalCompact_obj x.val κ
-    have hx' : F.hom.app _ x.val = x := congrArg (fun f ↦ (ConcreteCategory.hom (NatTrans.app f (op ⦋0⦌))) x) hF
+    have hx' : F.hom.app _ x.val = x :=
+      congrArg (fun f ↦ (ConcreteCategory.hom (NatTrans.app f (op ⦋0⦌))) x) hF
     rwa [hx'] at h
   have : EssentiallySmall.{w} ((localObjects W : SSet).fullEnhancedSubcategory
       (fun x ↦ P x.val) : SSet).HomotopyCategory :=

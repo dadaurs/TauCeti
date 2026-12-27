@@ -18,10 +18,10 @@ import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.Detection
 # Comparing a colimit with a colimit in a full subcategory
 
 Let `S` be a full subcategory of a quasicategory `C` and `p : K ⟶ S` a diagram. Let `c` be a colimit
-cocone of `p` in `C`, let `d` be a colimit cocone of `p` in `S`, and let `u : c ⟶ d` be a morphism of
-cocones in `C`. The edge underlying `u` need not be an equivalence, but every object `z` of `S` sees
-it as one: the map `Hom(d, z) ⟶ Hom(c, z)` is a weak homotopy equivalence, since both sides classify
-the cocones on `p` with apex `z`.
+cocone of `p` in `C`, let `d` be a colimit cocone of `p` in `S`, and let `u : c ⟶ d` be a morphism
+of cocones in `C`. The edge underlying `u` need not be an equivalence, but every object `z` of `S`
+sees it as one: the map `Hom(d, z) ⟶ Hom(c, z)` is a weak homotopy equivalence, since both sides
+classify the cocones on `p` with apex `z`.
 
 ## References
 
@@ -71,7 +71,8 @@ theorem isWeakHomotopyEquivalence_precomp_of_isColimit_fullEnhancedSubcategory
     have h := congrArg (fun l ↦ yonedaEquiv l) sq.fac_left
     simpa only [const_comp, yonedaEquiv_const] using h
   refine (rightMappingSpace.isWeakHomotopyEquivalence_precomp_iff_fiber_map z sq.lift sq.fac_right
-    hx (coslice.π_app_idVertex _) ((coslice.isColimit_iff _).1 hc) (coslice.isInitialVertex_idVertex _) (u.ofEq rfl hk.symm) e
+    hx (coslice.π_app_idVertex _) ((coslice.isColimit_iff _).1 hc)
+    (coslice.isInitialVertex_idVertex _) (u.ofEq rfl hk.symm) e
     ((congrArg _ (Edge.ofEq_edge _ _ _)).trans he)).2 ?_
   -- Its restriction to `S` sends an initial vertex to an initial vertex.
   have sq₁ := coslice.isPullback_map_fullEnhancedSubcategory_ι P p rfl
@@ -90,7 +91,8 @@ theorem isWeakHomotopyEquivalence_precomp_of_isColimit_fullEnhancedSubcategory
     (sq₁.lift_snd _ _ _) (sq₁.lift_fst _ _ _)
     ⟨z, (mem_fullEnhancedSubcategory_obj_zero_iff _ _).2 hz⟩).2 ?_
   exact (rightMappingSpace.isWeakHomotopyEquivalence_precomp_iff_fiber_map _ k (sq₁.lift_snd _ _ _)
-    rfl (coslice.π_app_idVertex _) ((coslice.isColimit_iff _).1 hd) (coslice.isInitialVertex_idVertex _)
+    rfl (coslice.π_app_idVertex _) ((coslice.isColimit_iff _).1 hd)
+    (coslice.isInitialVertex_idVertex _)
     ((Edge.id d).ofEq rfl hk'.symm) (Edge.id y')
     ((congrArg _ (Edge.ofEq_edge _ _ _)).trans
       (congrArg Edge.edge (Edge.map_id d (coslice.π p))))).1

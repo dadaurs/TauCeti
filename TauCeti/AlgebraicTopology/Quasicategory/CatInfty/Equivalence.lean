@@ -44,11 +44,12 @@ private noncomputable def mor (F : X ⟶ Y) (hF : W F) : objMk P W X hx ⟶ objM
   ObjectProperty.homMk ⟨ObjectProperty.homMk (InducedCategory.homMk F.hom), hF⟩
 
 private lemma toSSet_map_app_homEquiv' (F : X ⟶ Y) (hF : W F) :
-    ((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app _ (homEquiv' _ _ (mor P W hx hy F hF)) =
+    ((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app _
+        (homEquiv' _ _ (mor P W hx hy F hF)) =
       (ihomObj₀Equiv X.obj Y.obj).symm F.hom := by
   rw [← homEquiv'_eq]
-  refine congrArg (unitHomEquiv _) (?_ : eHomEquiv SSet (mor P W hx hy F hF) ≫ (toSSet P W).map (objMk P W X hx) (objMk P W Y hy) =
-    eHomEquiv SSet F)
+  refine congrArg (unitHomEquiv _) (?_ : eHomEquiv SSet (mor P W hx hy F hF) ≫
+    (toSSet P W).map (objMk P W X hx) (objMk P W Y hy) = eHomEquiv SSet F)
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ ((ihom X.obj).obj Y.obj).core.ι)
     (WideSubcategory.eHomEquiv_ι (mor P W hx hy F hF).hom)).trans ?_)
   exact CoreEnriched.eHomEquiv_ι _
@@ -57,9 +58,11 @@ private lemma nonempty_edge {F G : X ⟶ Y} (hF : W F) (hG : W G) (α : F ≅ G)
     Nonempty ((sHom (objMk P W X hx) (objMk P W Y hy)).Edge
       (homEquiv' _ _ (mor P W hx hy F hF)) (homEquiv' _ _ (mor P W hx hy G hG))) := by
   obtain ⟨a, ha⟩ := exists_isEquivalence_of_iso α
-  have hj : Function.Injective (((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app (op ⦋0⦌)) :=
+  have hj : Function.Injective
+      (((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app (op ⦋0⦌)) :=
     (mono_iff_injective _).1 inferInstance
-  obtain ⟨t, ht⟩ : ∃ t, ((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app (op ⦋1⦌) t = a.edge := by
+  obtain ⟨t, ht⟩ : ∃ t, ((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app
+      (op ⦋1⦌) t = a.edge := by
     let b : Edge (X := functorsOfProperty W X Y) ⟨_, (mem_functorsOfProperty_iff W F).2 hF⟩
         ⟨_, (mem_functorsOfProperty_iff W G).2 hG⟩ :=
       a.toSubcomplex _ (by

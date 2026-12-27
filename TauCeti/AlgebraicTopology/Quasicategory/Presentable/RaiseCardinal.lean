@@ -97,9 +97,10 @@ theorem exists_isCardinalFiltered_isColimit {C : SSet.{max w u}} {L : SSet.{w}}
 
 /-- **A criterion for accessibility.** Let `C` be a locally small quasicategory with `μ`-filtered
 colimits, and let `P` be a class of `μ`-compact objects whose full subcategory has an essentially
-small homotopy category. Suppose that every `μ`-small diagram with vertices in `P` has a colimit with
-vertex in `P`, and that every object is the colimit of a small diagram with vertices in `P`. Then `C`
-is `μ`-accessible, and it is generated under `μ`-filtered colimits by the objects in `P`. -/
+small homotopy category. Suppose that every `μ`-small diagram with vertices in `P` has a colimit
+with vertex in `P`, and that every object is the colimit of a small diagram with vertices in `P`.
+Then `C` is `μ`-accessible, and it is generated under `μ`-filtered colimits by the objects in `P`.
+-/
 theorem isCardinalAccessible_of_exists_isColimit (C : SSet.{max w u}) [C.Quasicategory]
     {μ : Cardinal.{w}} (hμ : μ.IsRegular) [IsLocallySmall.{w} C] [HasCardinalFilteredColimits C μ]
     (P : C _⦋0⦌ → Prop) [EssentiallySmall.{w} (C.fullEnhancedSubcategory P : SSet).HomotopyCategory]
@@ -159,8 +160,8 @@ theorem IsCardinalAccessible.of_le (C : SSet.{max w u}) [C.Quasicategory] {κ μ
   obtain ⟨K, _, _, p, hp, c, hc, i⟩ := (generatesUnderCardinalFilteredColimits_iff S κ).1 hg x
   exact ⟨K, inferInstance, p, fun k ↦ hST (hp k), c, hc, i⟩
 
-/-- **Compact generators.** A locally small quasicategory `C` with small colimits is `μ`-accessible as
-soon as every object is the colimit of a small diagram whose vertices belong to a class `P` of
+/-- **Compact generators.** A locally small quasicategory `C` with small colimits is `μ`-accessible
+as soon as every object is the colimit of a small diagram whose vertices belong to a class `P` of
 `μ`-compact objects with essentially small full subcategory. -/
 theorem isCardinalAccessible_of_isCardinalCompact (C : SSet.{max w u}) [C.Quasicategory]
     {μ : Cardinal.{w}} (hμ : μ.IsRegular) [IsLocallySmall.{w} C] [HasColimitsOfSize.{w, u} C]

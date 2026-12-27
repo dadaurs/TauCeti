@@ -171,12 +171,12 @@ theorem exists_isEquivalence_compactObjectsFunctor {A D : QCat.{max w u}}
       hD.isRexObject_compactPart hA he (hW _ he) hW)⟩
 
 /-- **Gabriel–Ulmer duality, reduced to the existence of presheaves.** Suppose that every object `A`
-of `RexCardinal κ` has a fully faithful functor to a locally small quasicategory with small colimits,
-whose values are `κ`-compact and generate under small colimits, such as the Yoneda embedding. Then
-`C ↦ C^κ` is a categorical equivalence from `PrLCardinal κ` to `RexCardinal κ`. -/
+of `RexCardinal κ` has a fully faithful functor to a locally small quasicategory with small
+colimits, whose values are `κ`-compact and generate under small colimits, such as the Yoneda
+embedding. Then `C ↦ C^κ` is a categorical equivalence from `PrLCardinal κ` to `RexCardinal κ`. -/
 theorem isCategoricalEquivalence_compactObjectsFunctor_of_exists (hκ : κ.IsRegular)
-    (h : ∀ A : QCat.{max w u}, IsRexObject κ A → ∃ (C : QCat.{max w u}) (_ : IsLocallySmall.{w} C.obj)
-      (_ : HasColimitsOfSize.{w, u} C.obj) (j : A ⟶ C),
+    (h : ∀ A : QCat.{max w u}, IsRexObject κ A → ∃ (C : QCat.{max w u})
+      (_ : IsLocallySmall.{w} C.obj) (_ : HasColimitsOfSize.{w, u} C.obj) (j : A ⟶ C),
       (∀ a b, IsWeakHomotopyEquivalence (rightMappingSpace.map a b j.hom)) ∧
       (∀ a, IsCardinalCompact (j.hom.app _ a) κ) ∧
       ∀ x : C.obj _⦋0⦌, ∃ K : SSet.{max w u}, Small.{w} (Σ n : ℕ, K _⦋n⦌) ∧
