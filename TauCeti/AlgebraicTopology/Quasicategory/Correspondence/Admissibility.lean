@@ -65,10 +65,12 @@ private def triangle (h : i ≤ j) (e : j ≤ l) : Δ[2] ⟶ nerve (Poset.{u} α
         ⟨t.monotone (s.down.toOrderHom.monotone w), le_rfl⟩).functor
     naturality := by intros; rfl }
 
-/-- It suffices to check the canonical right leg of every span. -/
-theorem step_mem [Quasicategory C] (hE : IsGeometricSetup C E)
-    (hp : ∀ ⦃i l : α⦄ (g : i ≤ l), yonedaEquiv (step g le_rfl ≫ p) ∈ E)
-    (h : i ≤ j) (e : j ≤ l) : yonedaEquiv (step h e ≫ p) ∈ E := by
+/-- Two consecutive horizontal edges compose. -/
+lemma exists_compStruct_step (p : nerve (Poset.{u} α) ⟶ C) (h : i ≤ j) (e : j ≤ l) :
+    ∃ (x y z : C _⦋0⦌) (a : C.Edge x y) (b : C.Edge y z) (c : C.Edge x z),
+      Nonempty (Edge.CompStruct a b c) ∧ a.edge = yonedaEquiv (step h e ≫ p) ∧
+        b.edge = yonedaEquiv (step e le_rfl ≫ p) ∧
+        c.edge = yonedaEquiv (step (h.trans e) le_rfl ≫ p) := by
   have a : stdSimplex.δ 2 ≫ triangle.{u} h e = step h e := by
     refine nerve.hom_ext_of_preorder fun v ↦ ?_
     obtain ⟨w, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
@@ -83,12 +85,17 @@ theorem step_mem [Quasicategory C] (hE : IsGeometricSetup C E)
     fin_cases w <;> rfl
   obtain ⟨_, _, _, _, _, _, t, ht⟩ :=
     Edge.CompStruct.exists_of_simplex (yonedaEquiv (triangle h e ≫ p))
-  rw [← a, Category.assoc, stdSimplex.yonedaEquiv_δ_comp, ← ht, t.d₂]
-  apply hE.mem_of_postcomp t
+  refine ⟨_, _, _, _, _, _, ⟨t⟩, ?_, ?_, ?_⟩
+  · rw [← t.d₂, ht, ← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, a]
   · rw [← t.d₀, ht, ← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, c]
-    exact hp e
   · rw [← t.d₁, ht, ← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, b]
-    exact hp _
+
+/-- It suffices to check the canonical right leg of every span. -/
+theorem step_mem [Quasicategory C] (hE : IsGeometricSetup C E)
+    (hp : ∀ ⦃i l : α⦄ (g : i ≤ l), yonedaEquiv (step g le_rfl ≫ p) ∈ E)
+    (h : i ≤ j) (e : j ≤ l) : yonedaEquiv (step h e ≫ p) ∈ E := by
+  obtain ⟨_, _, _, _, _, _, ⟨t⟩, ha, hb, hc⟩ := exists_compStruct_step p h e
+  exact ha ▸ hE.mem_of_postcomp t (hb ▸ hp e) (hc ▸ hp _)
 
 variable [BoundedOrder α]
 

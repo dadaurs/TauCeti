@@ -261,7 +261,8 @@ theorem admitsBaseChange_of_finset (hE : IsGeometricSetup C E) (S : Finset ℕ) 
     obtain ⟨e, ⟨T⟩, ⟨T'⟩⟩ := hs.exists_compStruct (hτ₄.trans h₂.symm) (hτ₂.trans h₁.symm)
       hτ₁ hτ₃ hp.symm ht.symm
     have heE : e.edge ∈ edges E := edges_cancel hE.mem_of_postcomp T h₃ hf
-    refine AdmitsBaseChange.comp (edges_comp hE.mem_of_compStruct) T (ih e heE fun b hb hbS ↦ ?_) hpb
+    refine AdmitsBaseChange.comp (edges_comp hE.mem_of_compStruct) T
+      (ih e heE fun b hb hbS ↦ ?_) hpb
     have hid : edgeAct ((proj C).app _ e.edge)
         (edgeAct ((proj C).app _ (Edge.id (square.vertex s 0 0)).edge) b) =
         edgeAct ((proj C).app _ e.edge) b :=
@@ -270,7 +271,8 @@ theorem admitsBaseChange_of_finset (hE : IsGeometricSetup C E) (S : Finset ℕ) 
     · -- At `y₀`, compare with the projections to the component.
       refine isEquivalence_component_left T' (a := 1) hb ?_ (h₅ hπe 1) (hρe 1)
       have hv (c : ℕ) {y : (tuple C) _⦋0⦌} (q : (tuple C).Edge (square.vertex s 0 0) y) :
-          IsValid (finPointedOp.δ 0 ((proj C).app _ e.edge)) (edgeAct ((proj C).app _ q.edge) c) := by
+          IsValid (finPointedOp.δ 0 ((proj C).app _ e.edge))
+            (edgeAct ((proj C).app _ q.edge) c) := by
         rw [← δ_naturality_apply, e.tgt_eq]
         exact isValid_iff.2 (edgeAct_id_edgeAct (q.map (proj C)) c)
       refine eq_of_edgeAct_eq heE.1 (hv _ _) (hv _ _) ?_

@@ -43,7 +43,8 @@ lemma IsPullbackSquare.exists_isEquivalence {X : SSet.{u}} [Quasicategory X]
   obtain ⟨η⟩ := slice.IsLimit.nonempty_edge ((isPullbackSquare_iff σ).1 hσ) d
   obtain ⟨e, he', he⟩ := square.exists_compStruct_of_edge η (square.objEquiv_cone σ)
     (congrArg Subtype.val (Equiv.apply_symm_apply _ _)) hu hu' hp hp'
-  exact ⟨e, (Edge.isEquivalence_iff_of_edge_eq he').2 ((hd.isEquivalence ((isPullbackSquare_iff σ).1 hσ) η).map _), he⟩
+  exact ⟨e, (Edge.isEquivalence_iff_of_edge_eq he').2
+    ((hd.isEquivalence ((isPullbackSquare_iff σ).1 hσ) η).map _), he⟩
 
 /-- A class of edges with right cancellation whose elements admit base changes in the class is a
 geometric setup. -/

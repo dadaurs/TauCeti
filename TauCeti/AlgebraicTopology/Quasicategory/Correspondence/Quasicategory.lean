@@ -38,6 +38,10 @@ def hornInclusion (k : Fin (N + 1)) :
     twistedArrow.obj (Λ[N, k] : SSet.{u}) ⟶ shape.obj ⦋N⦌ :=
   twistedArrow.map Λ[N, k].ι ≫ twistedArrowIso.hom.app ⦋N⦌
 
+lemma hornInclusion_comp (g : shape.obj ⦋N⦌ ⟶ C) :
+    hornInclusion k ≫ g = twistedArrow.map Λ[N, k].ι ≫ twistedArrowIso.hom.app ⦋N⦌ ≫ g :=
+  Category.assoc _ _ _
+
 instance : Mono (hornInclusion.{u} k) := by
   have : Mono (twistedArrow.map (Λ[N, k] : (Δ[N] : SSet.{u}).Subcomplex).ι) := by
     rw [NatTrans.mono_iff_mono_app]
@@ -85,7 +89,7 @@ private lemma inv_twistedArrow_hom {n m : SimplexCategory} (y : (stdSimplex.{u}.
 
 /-- A map into the twisted arrows of a horn which factors through the intervals of a simplex
 of the horn is evaluated by the diagram on that simplex. -/
-private lemma comp_eq_diagram (f : twistedArrow.obj (Λ[N, k] : SSet.{u}) ⟶ C)
+lemma comp_eq_diagram (f : twistedArrow.obj (Λ[N, k] : SSet.{u}) ⟶ C)
     {n : SimplexCategory} {K : SSet.{u}} (x : (Λ[N, k] : SSet.{u}).obj (op n))
     (w : K ⟶ shape.obj n) (s : K ⟶ twistedArrow.obj (Λ[N, k] : SSet.{u}))
     (h : s ≫ hornInclusion k = w ≫ shape.map (stdSimplex.objEquiv x.val)) :
@@ -189,6 +193,19 @@ lemma isSimplex_of_cartesian {g : shape.obj ⦋N⦌ ⟶ C}
     rw [this]
     exact hg ha e hb
 
+lemma diagram_twistedArrowIso_hom_comp (g : shape.obj ⦋N⦌ ⟶ C) {m : SimplexCategory}
+    (x : (Δ[N] : SSet.{u}).obj (op m)) :
+    diagram (twistedArrowIso.hom.app ⦋N⦌ ≫ g) x = shape.map (stdSimplex.objEquiv x) ≫ g := by
+  rw [← inv_twistedArrow_hom, diagram]
+  rfl
+
+/-- A simplex of correspondences gives an admissible diagram on the twisted arrows of the standard
+simplex. -/
+lemma IsSimplex.isAdmissible {g : shape.obj ⦋N⦌ ⟶ C} (hg : IsSimplex E g) :
+    IsAdmissible E (twistedArrowIso.hom.app ⦋N⦌ ≫ g) := fun m x ↦ by
+  rw [diagram_twistedArrowIso_hom_comp]
+  exact hg.precomp _
+
 /-- **Correspondences form an ∞-category.** For a geometric setup `(C, E)` on a quasicategory,
 the simplicial set of correspondences is a quasicategory. -/
 theorem quasicategory [Quasicategory C] (hE : IsGeometricSetup C E) :
@@ -205,14 +222,8 @@ theorem quasicategory [Quasicategory C] (hE : IsGeometricSetup C E) :
   have : Mono (Y := nerve (properIntervals.Poset (Fin (n + 3 + 1)))) (hornInclusion.{u} i) :=
     inferInstanceAs (Mono (hornInclusion.{u} i))
   obtain ⟨g, hg, hm, hc⟩ := hf.valid.exists_extension hE h₀.ne' hₙ.ne (range_hornInclusion i)
-  refine ⟨twistedArrowIso.hom.app ⦋n + 3⦌ ≫ g, fun m x ↦ ?_, ?_⟩
-  · have e : diagram (twistedArrowIso.hom.app ⦋n + 3⦌ ≫ g) x =
-        shape.map (stdSimplex.objEquiv x) ≫ g := by
-      rw [← inv_twistedArrow_hom, diagram]
-      rfl
-    rw [e]
-    exact (isSimplex_of_cartesian hm hc).precomp _
-  · rw [← hg]
-    exact Category.assoc _ _ _
+  refine ⟨twistedArrowIso.hom.app ⦋n + 3⦌ ≫ g, (isSimplex_of_cartesian hm hc).isAdmissible, ?_⟩
+  rw [← hg]
+  exact Category.assoc _ _ _
 
 end SSet.corr

@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.Cube
 public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.EquivalenceSquare
+import TauCeti.AlgebraicTopology.Quasicategory.PointwiseEquivalence
 
 /-!
 # Transport along Cartesian transformations
@@ -55,6 +56,41 @@ theorem isCartesian_of_isEquivalence (H : Homotopy F G)
     exact h _
   rw [← square.isPullbackSquare_flip_iff]
   exact (square.isPullbackSquare_iff_isEquivalence_edgeFst (he 1)).2 (he 0)
+
+/-- A pointwise equivalence has a pointwise inverse. -/
+theorem exists_isEquivalence_symm (H : Homotopy F G)
+    (h : ∀ x : A _⦋0⦌, (Edge.mk' (H.h.app _ (verticalEdge x))).IsEquivalence) :
+    ∃ H' : Homotopy G F,
+      ∀ x : A _⦋0⦌, (Edge.mk' (H'.h.app _ (verticalEdge x))).IsEquivalence := by
+  have key {F G : A ⟶ C} (H : Homotopy F G) (x : A _⦋0⦌) :
+      (((ihomEdgeEquiv _ _).symm H).map (evalAt x C)).edge = H.h.app _ (verticalEdge x) := by
+    rw [ihomEdgeEquiv_symm_map_evalAt_edge, yonedaEquiv_comp, yonedaEquiv_lift_const_id]
+  have hα : ((ihomEdgeEquiv _ _).symm H).IsEquivalence := by
+    rw [Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt]
+    exact fun x ↦ (Edge.isEquivalence_iff_of_edge_eq
+      (key H x)).2 (h x)
+  have hβ : hα.invStruct.inv.IsEquivalence :=
+    Edge.InvStruct.isEquivalence ⟨_, hα.invStruct.invHomId, hα.invStruct.homInvId⟩
+  refine ⟨ihomEdgeEquiv _ _ hα.invStruct.inv, fun x ↦ ?_⟩
+  rw [Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt] at hβ
+  refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 (hβ x)
+  refine Eq.trans ?_ (key _ x)
+  rw [Equiv.symm_apply_apply]
+
+/-- Pullback squares are invariant under pointwise equivalences of squares. -/
+theorem isPullbackSquare_iff_of_isEquivalence {s t : Δ[1] ⊗ Δ[1] ⟶ C} (H : Homotopy s t)
+    (h : ∀ x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌,
+      (Edge.mk' (H.h.app _ (verticalEdge x))).IsEquivalence) :
+    IsPullbackSquare s ↔ IsPullbackSquare t := by
+  have key {s t : Δ[1] ⊗ Δ[1] ⟶ C} (H : Homotopy s t)
+      (h : ∀ x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌,
+        (Edge.mk' (H.h.app _ (verticalEdge x))).IsEquivalence)
+      (ht : IsPullbackSquare t) : IsPullbackSquare s := by
+    have := (H.isCartesian_of_isEquivalence h).isPullbackSquare (s := 𝟙 _)
+      (by rwa [Category.id_comp])
+    rwa [Category.id_comp] at this
+  obtain ⟨H', h'⟩ := H.exists_isEquivalence_symm h
+  exact ⟨key H' h', key H h⟩
 
 /-- Varying the second coordinate of a pointwise invertible family gives a Cartesian
 transformation, even when the parameter depends on the first coordinate. -/

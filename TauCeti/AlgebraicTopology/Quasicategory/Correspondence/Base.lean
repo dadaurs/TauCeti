@@ -120,7 +120,8 @@ lemma IsLocal.comp_indexMap {G : Index.{u} n ⥤ A} (hG : IsLocal G) (θ : m ⟶
   fun i j h ↦ hG (θ.toOrderHom i) (θ.toOrderHom j) (θ.toOrderHom.monotone h)
 
 lemma diagonal_comp_indexMap (G : Index.{u} n ⥤ Bᵒᵖ) (hG : IsLocal G) (θ : m ⟶ n) :
-    diagonal (indexMap θ ⋙ G) (hG.comp_indexMap θ) = θ.toOrderHom.monotone.functor ⋙ diagonal G hG :=
+    diagonal (indexMap θ ⋙ G) (hG.comp_indexMap θ) =
+      θ.toOrderHom.monotone.functor ⋙ diagonal G hG :=
   rfl
 
 variable {D : SSet.{u}} (q : D ⟶ nerve Bᵒᵖ) {F : Set (D _⦋1⦌)}

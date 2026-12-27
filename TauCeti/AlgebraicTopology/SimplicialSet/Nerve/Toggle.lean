@@ -56,7 +56,8 @@ lemma mk_eq_mk_of_range_eq {n m : ℕ} {x : (nerve P) _⦋n⦌} {y : (nerve P) _
 
 lemma range_eq_of_mk_eq_mk {n m : ℕ} {x : (nerve P) _⦋n⦌} {y : (nerve P) _⦋m⦌}
     (h : S.mk x = S.mk y) : Set.range x.obj = Set.range y.obj :=
-  congrArg (fun s : (nerve P).S ↦ Set.range (Functor.obj (C := Fin (s.dim + 1)) (D := P) s.simplex)) h
+  congrArg (fun s : (nerve P).S ↦
+    Set.range (Functor.obj (C := Fin (s.dim + 1)) (D := P) s.simplex)) h
 
 lemma ncard_range {n : ℕ} {x : (nerve P) _⦋n⦌} (hx : StrictMono x.obj) :
     (Set.range x.obj).ncard = n + 1 := by

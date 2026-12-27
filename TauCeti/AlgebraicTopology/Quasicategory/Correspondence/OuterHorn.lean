@@ -97,7 +97,8 @@ open Classical in
 /-- The largest upper endpoint of an interval in `T` with lower endpoint `1`, or `0` if there is no
 such interval. -/
 noncomputable def topOne (T : Set (Index.{u} ⦋N + 2⦌)) : ℕ :=
-  ((Finset.range (N + 3)).filter fun u ↦ ∃ I : Index.{u} ⦋N + 2⦌, I ∈ T ∧ I.lo = 1 ∧ I.hi = u).sup id
+  ((Finset.range (N + 3)).filter fun u ↦
+    ∃ I : Index.{u} ⦋N + 2⦌, I ∈ T ∧ I.lo = 1 ∧ I.hi = u).sup id
 
 lemma topOne_lt (T : Set (Index.{u} ⦋N + 2⦌)) : topOne T < N + 3 := by
   classical
@@ -282,9 +283,9 @@ lemma lastEdge_mem : nerve.edgeLE (firstPart_le_bottom.{u} (N := N)) ∈ (outerH
     simp at h
 
 /-- **Lifting along the outer horn of intervals.** Let `p` be an inner fibration. A diagram on the
-chains of intervals in `{0, …, N + 2}` which omit one of the endpoints `1, …, N + 2`, and on the edge
-from `[0, N + 2]` to `[1, N + 2]`, lifts to all intervals if this edge is sent to a coCartesian edge
-and the edge from `[0, 1]` to `[0, 0]` to a Cartesian edge. -/
+chains of intervals in `{0, …, N + 2}` which omit one of the endpoints `1, …, N + 2`, and on the
+edge from `[0, N + 2]` to `[1, N + 2]`, lifts to all intervals if this edge is sent to a coCartesian
+edge and the edge from `[0, 1]` to `[0, 0]` to a Cartesian edge. -/
 theorem exists_lift_outerHorn {C S : SSet.{u}} (p : C ⟶ S) [InnerFibration p]
     (a : (outerHorn.{u} N : SSet) ⟶ C) (b : nerve (Index.{u} ⦋N + 2⦌) ⟶ S)
     (hab : a ≫ p = (outerHorn N).ι ≫ b)
@@ -329,7 +330,8 @@ theorem exists_lift_outerHorn {C S : SSet.{u}} (p : C ⟶ S) [InnerFibration p]
       exact ⟨firstEdge_mem, h₀⟩
     exact key e₀ e₁ _
   · -- The chain ends with `[0, 1]` and `[0, 0]`.
-    have ht : s.simplex.obj (Fin.last (s.dim + 1)) = toggled (Set.range s.simplex.obj) := hs ▸ s.obj_index
+    have ht : s.simplex.obj (Fin.last (s.dim + 1)) = toggled (Set.range s.simplex.obj) :=
+      hs ▸ s.obj_index
     have h2 : topOne (Set.range s.simplex.obj) = 0 := by
       by_contra h2
       obtain ⟨_, ⟨j, rfl⟩, hj₁, -⟩ := exists_hi_eq_topOne h2
