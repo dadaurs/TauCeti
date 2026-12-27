@@ -32,7 +32,7 @@ local notation "W" => WittVector p (PreTilt A p)
 local notation "q" => cyclotomicQ p ε
 local notation "θ" => WittVector.fontaineTheta A p
 local notation "Φ" => WittVector.frobeniusEquiv p (PreTilt A p)
-local notation "φ" => RingEquiv.toRingHom (Φ)
+local notation "φ" => ((Φ) : W →+* W)
 local notation "d" => qInteger q p
 local notation "e" => RingEquiv.symm (Φ) d
 local notation "J" => span {d}
@@ -70,7 +70,7 @@ variable (ε) in
 def cyclotomicClass (n : ℕ) (x : W) : G n :=
   Submodule.Quotient.mk (⟨e ^ n * x, by
     rw [mem_fil_iff, span_singleton_pow, mem_span_singleton, map_mul, map_pow,
-      RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+      show φ e = d from (Φ).apply_symm_apply d]
     exact dvd_mul_right _ _⟩ : N n)
 
 local notation "F" => grDividedFrobenius φ (isRegular_qInteger_cyclotomicQ hε)
@@ -80,7 +80,8 @@ theorem grDividedFrobenius_cyclotomicClass (n : ℕ) (x : W) :
   rw [cyclotomicClass, grDividedFrobenius_mk]
   apply congrArg (Ideal.Quotient.mk _)
   rw [dividedFrobenius_eq_iff]
-  simp only [map_mul, map_pow, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
+  simp only [map_mul, map_pow, show φ e = d from (Φ).apply_symm_apply d]
+  rfl
 
 /-- Divided Frobenius is onto on this perfect coefficient prism. -/
 theorem bijective_grDividedFrobenius_cyclotomic (n : ℕ) : Function.Bijective (F n) := by
