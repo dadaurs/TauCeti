@@ -65,6 +65,17 @@ def laurentTowerInclusion : integralLaurent ι hR ⟶ laurentTower ι hR hζ hc 
 def laurentTowerProjection : laurentTower ι hR hζ hc ⟶ integralLaurent ι hR :=
   integralLaurentProjection ι hR hζ hc ≫ (integralLaurentIso ι hR hζ).inv
 
+/-- The integral projector is unchanged by reindexing the integral summands. -/
+theorem laurentTower_projector (b : (laurentTower ι hR hζ hc).V) :
+    (laurentTowerInclusion ι hR hζ hc).hom ((laurentTowerProjection ι hR hζ hc).hom b) =
+      (integralLaurentInclusion ι hR hζ hc).hom
+        ((integralLaurentProjection ι hR hζ hc).hom b) := by
+  unfold laurentTowerInclusion laurentTowerProjection
+  change ((_ ≫ (integralLaurentIso ι hR hζ).inv) ≫ (integralLaurentIso ι hR hζ).hom ≫
+    integralLaurentInclusion ι hR hζ hc).hom b = _
+  rw [Category.assoc, Iso.inv_hom_id_assoc]
+  rfl
+
 /-- The representation map is the completion of the canonical Laurent algebra map. -/
 theorem laurentTowerInclusion_apply (b : (integralLaurent ι hR).V) :
     (laurentTowerInclusion ι hR hζ hc).hom b =

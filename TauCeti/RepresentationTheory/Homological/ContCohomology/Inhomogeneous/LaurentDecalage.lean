@@ -61,6 +61,14 @@ theorem integralLaurentInclusion_apply (x : (integralLaurentWeights ι hR hζ).V
   change ((_ ≫ (laurentTowerIso ι hR hζ hc).inv) ≫ (laurentTowerIso ι hR hζ hc).hom).hom x = _
   rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
+open Classical in
+/-- The integral projection selects the zero-residue coefficients after expansion. -/
+theorem integralLaurentProjection_apply (b : (laurentTower ι hR hζ hc).V) :
+    (integralLaurentProjection ι hR hζ hc).hom b =
+      (adicSubsumProjection _ hR
+        (fun y : W ↦ padicWeight R (hζ a[y].level).pow_eq_one a[y].residue)
+        (fun y ↦ a[y].residue = 0)).hom ((laurentTowerIso ι hR hζ hc).hom.hom b) := (rfl)
+
 /-- Integral projection retracts the inclusion before taking cochains. -/
 theorem integralLaurentProjection_inclusion (x : (integralLaurentWeights ι hR hζ).V) :
     (integralLaurentProjection ι hR hζ hc).hom ((integralLaurentInclusion ι hR hζ hc).hom x) =
