@@ -39,6 +39,9 @@ def adicWeight (m : ι → ℤ) : Γ →ₜ* R where
     (continuous_finsetSum _ fun i _ ↦
       continuous_const.mul ((continuous_apply i).comp continuous_toAdd))
 
+theorem adicWeight_apply (m : ι → ℤ) (g : Γ) :
+    adicWeight ht hp hq m g = adicPower hp hq (∑ i, (m i : ℤ_[p]) * g.toAdd i) := (rfl)
+
 theorem adicWeight_single [DecidableEq ι] (m : ι → ℤ) (i : ι) :
     adicWeight ht hp hq m (ofAdd (Pi.single i 1)) = (↑(q ^ m i) : R) := by
   change adicPower hp hq (∑ j, (m j : ℤ_[p]) * (Pi.single i 1 : ι → ℤ_[p]) j) = _
