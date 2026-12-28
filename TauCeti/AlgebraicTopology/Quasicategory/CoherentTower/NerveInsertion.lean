@@ -25,6 +25,17 @@ universe u
 
 open CategoryTheory SSet
 
+/-- A strict isomorphism of simplicial sets gives an adjunction in the bicategory
+of quasicategories with its specified inverse as right adjoint. -/
+noncomputable def SSet.QCat.adjunctionOfIso {X Y : SSet.{u}}
+    [Quasicategory X] [Quasicategory Y] (e : X ≅ Y) :
+    Bicategory.Adjunction
+      (ObjectProperty.homMk e.hom : (⟨X, inferInstance⟩ : QCat.{u}) ⟶ ⟨Y, inferInstance⟩)
+      (ObjectProperty.homMk e.inv) := by
+  let i : (⟨X, inferInstance⟩ : QCat.{u}) ≅ ⟨Y, inferInstance⟩ := ObjectProperty.isoMk _ e
+  exact (Bicategory.Equivalence.mkOfAdjointifyCounit (f := i.hom) (g := i.inv)
+    (eqToIso i.hom_inv_id.symm) (eqToIso i.inv_hom_id)).adj
+
 namespace CategoryTheory.TowerSection
 
 variable {C : ℕ → Type u} [∀ n, SmallCategory (C n)]
@@ -53,12 +64,8 @@ noncomputable def nerveInsertAtAdjunction (k : ℕ) :
       (ObjectProperty.homMk (nerveInsertAt adj k) :
         (⟨nerve (C k), inferInstance⟩ : QCat.{u}) ⟶ ⟨(nerveDiagram R).sections, inferInstance⟩)
       (ObjectProperty.homMk ((nerveDiagram R).ev k)) := by
-  let X : QCat.{u} := ⟨nerve (TowerSection R), inferInstance⟩
-  let Y : QCat.{u} := ⟨(nerveDiagram R).sections, inferInstance⟩
-  let i : X ≅ Y := ObjectProperty.isoMk _ (nerveIso R)
-  let e := Bicategory.Equivalence.mkOfAdjointifyCounit (f := i.hom) (g := i.inv)
-    (eqToIso i.hom_inv_id.symm) (eqToIso i.inv_hom_id)
-  refine ((insertAtAdjunction adj k).nerveMap.comp e.adj).ofEq rfl ?_
+  refine ((insertAtAdjunction adj k).nerveMap.comp
+    (QCat.adjunctionOfIso (nerveIso R))).ofEq rfl ?_
   exact ObjectProperty.hom_ext _ (nerveIso_inv_nerveMap_evaluation R k)
 
 end CategoryTheory.TowerSection
