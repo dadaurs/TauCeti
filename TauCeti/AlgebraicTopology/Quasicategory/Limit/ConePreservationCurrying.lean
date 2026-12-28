@@ -92,7 +92,7 @@ lemma ihomObj₀Equiv_uncurryι (F : ((ihom L).obj (conePreserving W₁ C : SSet
     ← ihomCurryIso_hom, uncurryι, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-instance [C.Quasicategory] : IsFullyFaithful (uncurryι L C W₁) := by
+instance : IsFullyFaithful (uncurryι L C W₁) := by
   have : IsFullyFaithful ((ihom L).map (conePreserving W₁ C).ι) :=
     isFullyFaithful_ihom_map_fullEnhancedSubcategory_ι _
   exact inferInstanceAs (IsFullyFaithful (_ ≫ _))

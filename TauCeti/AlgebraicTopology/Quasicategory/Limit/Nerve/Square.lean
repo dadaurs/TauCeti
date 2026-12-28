@@ -62,7 +62,7 @@ variable {C : SSet.{max u v}} {D : Type u} [Category.{v} D]
 
 /-- The functor from a category `D` to the homotopy category of a simplicial set `C` given by a map
 from the nerve of `D` to `C`. -/
-@[expose, simps]
+@[expose]
 def ofNerveMap (M : nerve D ⟶ C) : D ⥤ C.HomotopyCategory where
   obj X := mk (M.app _ (nerveEquiv.symm X))
   map f := homMk ((nerve.edgeMk f).map M)
@@ -72,6 +72,10 @@ def ofNerveMap (M : nerve D ⟶ C) : D ⥤ C.HomotopyCategory where
   map_comp f g := by
     obtain ⟨s⟩ := (nerve.nonempty_compStruct_iff f g (f ≫ g)).2 rfl
     exact (homMk_comp_homMk (s.map M)).symm
+
+/-- The functor given by `M` sends a morphism to the class of the edge given by `M`. -/
+lemma ofNerveMap_map (M : nerve D ⟶ C) {X Y : D} (f : X ⟶ Y) :
+    (ofNerveMap M).map f = homMk ((nerve.edgeMk f).map M) := rfl
 
 end HomotopyCategory
 

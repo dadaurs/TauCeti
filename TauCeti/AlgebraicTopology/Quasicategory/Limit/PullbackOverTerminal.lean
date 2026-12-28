@@ -100,7 +100,7 @@ lemma ext_of_leg_edge_eq {p : (∂Δ[1] : SSet.{u}) ⟶ C} {c d : (slice p) _⦋
 
 /-- Two `2`-simplices with the same first edge `φ` form an edge over `φ` in the simplicial set of
 cones over two points. -/
-lemma exists_edge_of_compStruct {p : (∂Δ[1] : SSet.{u}) ⟶ C} {z w : C _⦋0⦌} {φ : C.Edge z w}
+lemma exists_edge_of_forall_compStruct {p : (∂Δ[1] : SSet.{u}) ⟶ C} {z w : C _⦋0⦌} {φ : C.Edge z w}
     {x : Fin 2 → C _⦋0⦌} {a : ∀ i, C.Edge w (x i)} {b : ∀ i, C.Edge z (x i)}
     (s : ∀ i, Edge.CompStruct φ (a i) (b i))
     (hx : ∀ i, boundary.ι i ≫ p = yonedaEquiv.symm (x i)) :
@@ -167,8 +167,8 @@ lemma homMk_eq_of_isTerminalVertex [C.Quasicategory] {p : (∂Δ[1] : SSet.{u}) 
   choose b s using fun i ↦ φ.exists_compStruct (a i)
   have t (i : Fin 2) : Nonempty (Edge.CompStruct ψ (a i) (b i)) :=
     (homMk_comp_homMk_eq_iff _ _ _).1 ((h i).symm.trans (homMk_comp_homMk (s i).some))
-  obtain ⟨d, c₁, η, hη, h₁, h₂⟩ := exists_edge_of_compStruct (fun i ↦ (s i).some) hx
-  obtain ⟨d', c₂, η', hη', h₁', h₂'⟩ := exists_edge_of_compStruct (fun i ↦ (t i).some) hx
+  obtain ⟨d, c₁, η, hη, h₁, h₂⟩ := exists_edge_of_forall_compStruct (fun i ↦ (s i).some) hx
+  obtain ⟨d', c₂, η', hη', h₁', h₂'⟩ := exists_edge_of_forall_compStruct (fun i ↦ (t i).some) hx
   obtain rfl : c₁ = c := ext_of_leg_edge_eq fun i ↦ (h₁ i).trans (ha i).symm
   obtain rfl : c₂ = c₁ := ext_of_leg_edge_eq fun i ↦ (h₁' i).trans (ha i).symm
   obtain rfl : d' = d := ext_of_leg_edge_eq fun i ↦ (h₂' i).trans (h₂ i).symm
