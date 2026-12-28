@@ -5,7 +5,8 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.Equivalence
+public import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.Basic
+public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.ParameterUnion
 import TauCeti.AlgebraicTopology.SimplicialSet.CosimplicialExtension
 import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.InnerAnodyne
@@ -31,6 +32,47 @@ open CategoryTheory MonoidalCategory Opposite Simplicial SSet
 universe u
 
 namespace TauCeti.compactificationBisimplex
+
+/-- The ordinary diagonals of the compactification bisimplices. -/
+@[expose]
+public def diagonal : SimplexCategory ⥤ SSet.{u} where
+  obj n := bisimplex.op ⋙ yoneda.obj (compactificationBisimplex.obj n)
+  map f := Functor.whiskerLeft bisimplex.op (yoneda.map (compactificationBisimplex.map f))
+  map_id n := by simp
+  map_comp _ _ := by simp
+
+/-- The cosimplicial comparison from ordinary to restricted diagonals for the
+compactification bisimplices. -/
+@[expose]
+public def diagonalInclusion :
+    diagonal.{u} ⟶ compactificationBisimplex ⋙ restrictedDiagonalFunctor where
+  app n := restrictedDiagonalMap (compactificationBisimplex.obj n)
+  naturality _ _ _ := (restrictedDiagonalMap_naturality _ _).symm
+
+/-- Restrict diagrams on the interval posets to the ordinary diagonals. -/
+public def diagramRestriction (Q : SSet.{u}) :
+    (compactificationBisimplex ⋙ restrictedDiagonalFunctor).op ⋙ yoneda.obj Q ⟶
+      diagonal.op ⋙ yoneda.obj Q :=
+  Functor.whiskerRight (NatTrans.op diagonalInclusion) (yoneda.obj Q)
+
+public lemma diagramRestriction_app_apply (Q : SSet.{u}) {n : SimplexCategoryᵒᵖ}
+    (φ : restrictedDiagonal (compactificationBisimplex.obj n.unop) ⟶ Q) :
+    (diagramRestriction Q).app n φ =
+      restrictedDiagonalMap (compactificationBisimplex.obj n.unop) ≫ φ :=
+  (rfl)
+
+/-- Restricting diagrams on the interval posets to the ordinary diagonals gives a trivial
+fibration for every quasicategory of values. -/
+public theorem rlp_monomorphisms_diagramRestriction (Q : SSet.{u}) [Q.Quasicategory] :
+    (MorphismProperty.monomorphisms SSet.{u}).rlp (diagramRestriction Q) := by
+  unfold diagramRestriction
+  refine rlp_monomorphisms_whiskerRight_op_of_innerAnodyne _ ?_ ?_ ?_ ?_ Q
+  · exact strongInnerAnodyneExtensions_le_innerAnodyneExtensions _
+      (strongInnerAnodyneExtensions_restrictedDiagonalMap 0)
+  · exact fun n ↦ (strongInnerAnodyneExtensions_restrictedDiagonalMap (n + 1)).mono
+  · exact fun n ↦ strongInnerAnodyneExtensions_le_innerAnodyneExtensions _
+      (strongInnerAnodyneExtensions_relative_restrictedDiagonalMap n id)
+  · exact fun _ _ x ↦ exists_common_retraction x
 
 private abbrev intervals := compactificationBisimplex.{u} ⋙ restrictedDiagonalFunctor
 

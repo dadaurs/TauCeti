@@ -5,13 +5,11 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.Basic
-public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
+public import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.ParameterizedExtension
+public import Mathlib.CategoryTheory.Functor.Hom
 public import Mathlib.AlgebraicTopology.SimplicialSet.HomotopyCat
-import TauCeti.AlgebraicTopology.SimplicialSet.CosimplicialExtension
 import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Precomposition
 import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.Extension
-import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.InnerAnodyne
 import TauCeti.AlgebraicTopology.SimplicialSet.TrivialFibration
 import TauCeti.AlgebraicTopology.SimplicialSet.TrivialFibration.InternalHom
 
@@ -25,121 +23,152 @@ problem reduces to extending a diagram on the ordinary diagonal of a compactific
 bisimplex to the nerve of the interval poset. The relative inner anodyne inclusions allow
 these extensions to be chosen compatibly with all simplicial operators.
 
+We prove the result for a simplicial family of bisimplicial sets, taking the
+diagonal with the family parameter. In degree `n` we extend diagrams on the
+compactification bisimplex times the parameter simplex `Δ[n]`. The ordinary
+theorem is the case of a constant family.
+
 ## References
 
 * Y. Liu, W. Zheng, *Gluing restricted nerves of ∞-categories*, arXiv:1211.5294,
   Theorem 4.27.
 -/
 
-open CategoryTheory Opposite Simplicial SSet
+open CategoryTheory MonoidalCategory Opposite Simplicial SSet
 
 universe u
 
+noncomputable section
+
 namespace TauCeti
+
+/-- For a simplicial family of bisimplicial sets, restrict from the full bisimplex
+to the compactification bisimplex in the degree of the parameter. -/
+@[expose]
+public def familyRestrictedDiagonalMap
+    (X : SimplexCategoryᵒᵖ ⥤ SimplexCategoryᵒᵖ × SimplexCategoryᵒᵖ ⥤ Type u) :
+    bisimplex.op.prod' X ⋙ Functor.hom _ ⟶
+      compactificationBisimplex.op.prod' X ⋙ Functor.hom _ :=
+  Functor.whiskerRight (NatTrans.prod' (NatTrans.op compactificationBisimplexToBisimplex)
+    (𝟙 X)) (Functor.hom _)
 
 namespace compactificationBisimplex
 
-/-- The ordinary diagonals of the compactification bisimplices. -/
-@[expose]
-public def diagonal : SimplexCategory ⥤ SSet.{u} where
-  obj n := bisimplex.op ⋙ yoneda.obj (compactificationBisimplex.obj n)
-  map f := Functor.whiskerLeft bisimplex.op (yoneda.map (compactificationBisimplex.map f))
-  map_id n := by simp
-  map_comp _ _ := by simp
-
-/-- The cosimplicial comparison from ordinary to restricted diagonals for the
-compactification bisimplices. -/
-@[expose]
-public def diagonalInclusion :
-    diagonal.{u} ⟶ compactificationBisimplex ⋙ restrictedDiagonalFunctor where
-  app n := restrictedDiagonalMap (compactificationBisimplex.obj n)
-  naturality _ _ _ := (restrictedDiagonalMap_naturality _ _).symm
-
-/-- Restrict diagrams on the interval posets to the ordinary diagonals. -/
-public def diagramRestriction (Q : SSet.{u}) :
-    (compactificationBisimplex ⋙ restrictedDiagonalFunctor).op ⋙ yoneda.obj Q ⟶
-      diagonal.op ⋙ yoneda.obj Q :=
-  Functor.whiskerRight (NatTrans.op diagonalInclusion) (yoneda.obj Q)
-
-public lemma diagramRestriction_app_apply (Q : SSet.{u}) {n : SimplexCategoryᵒᵖ}
-    (φ : restrictedDiagonal (compactificationBisimplex.obj n.unop) ⟶ Q) :
-    (diagramRestriction Q).app n φ =
-      restrictedDiagonalMap (compactificationBisimplex.obj n.unop) ≫ φ :=
-  (rfl)
-
-/-- Restricting diagrams on the interval posets to the ordinary diagonals gives a trivial
-fibration for every quasicategory of values. -/
-public theorem rlp_monomorphisms_diagramRestriction (Q : SSet.{u}) [Q.Quasicategory] :
-    (MorphismProperty.monomorphisms SSet.{u}).rlp (diagramRestriction Q) := by
-  unfold diagramRestriction
-  refine rlp_monomorphisms_whiskerRight_op_of_innerAnodyne _ ?_ ?_ ?_ ?_ Q
-  · exact strongInnerAnodyneExtensions_le_innerAnodyneExtensions _
-      (strongInnerAnodyneExtensions_restrictedDiagonalMap 0)
-  · exact fun n ↦ (strongInnerAnodyneExtensions_restrictedDiagonalMap (n + 1)).mono
-  · exact fun n ↦ strongInnerAnodyneExtensions_le_innerAnodyneExtensions _
-      (strongInnerAnodyneExtensions_relative_restrictedDiagonalMap n id)
-  · exact fun _ _ x ↦ exists_common_retraction x
-
+private abbrev Bi := SimplexCategoryᵒᵖ × SimplexCategoryᵒᵖ ⥤ Type u
+private abbrev diag (K : SimplexCategory ⥤ Bi.{u}) (X : SimplexCategoryᵒᵖ ⥤ Bi.{u}) :=
+  K.op.prod' X ⋙ Functor.hom _
+private abbrev intervals := compactificationBisimplex.{u} ⋙ restrictedDiagonalFunctor
 private abbrev diagrams (Q : SSet.{u}) : SSet.{u} :=
-  (compactificationBisimplex ⋙ restrictedDiagonalFunctor).op ⋙ yoneda.obj Q
+  (intervals ⊗ SSet.stdSimplex).op ⋙ yoneda.obj Q
 
-/-- Read off the diagonal chain of a diagram on the interval poset. -/
+/-- Read off the diagonal chain at the universal parameter simplex. -/
 private def evaluate (Q : SSet.{u}) : diagrams Q ⟶ Q where
-  app m := TypeCat.ofHom fun φ ↦ φ.app m (𝟙 _)
+  app m := TypeCat.ofHom fun φ ↦ φ.app m (𝟙 _, stdSimplex.objEquiv.symm (𝟙 _))
   naturality m n θ := by
     ext φ
-    change (restrictedDiagonal (compactificationBisimplex.obj m.unop) ⟶ Q) at φ
-    change φ.app n (𝟙 _ ≫ compactificationBisimplex.map θ.unop) =
-      Q.map θ (φ.app m (𝟙 _))
-    erw [← φ.naturality_apply θ, restrictedDiagonal_map_apply]
-    rfl
+    change ((intervals.obj m.unop ⊗ SSet.stdSimplex.obj m.unop) ⟶ Q) at φ
+    let z : (intervals.obj m.unop ⊗ SSet.stdSimplex.obj m.unop).obj m :=
+      (𝟙 _, stdSimplex.objEquiv.symm (𝟙 _))
+    exact φ.naturality_apply θ z
 
-variable {X : SimplexCategoryᵒᵖ × SimplexCategoryᵒᵖ ⥤ Type u} {Q T : SSet.{u}}
+variable {X : SimplexCategoryᵒᵖ ⥤ Bi.{u}} {Q T : SSet.{u}}
 
-private def onDiagonal (v : bisimplex.op ⋙ yoneda.obj X ⟶ Q) :
-    restrictedDiagonal X ⟶ diagonal.op ⋙ yoneda.obj Q where
-  app _ := TypeCat.ofHom fun τ ↦ Functor.whiskerLeft bisimplex.op (yoneda.map τ) ≫ v
+/-- Postcompose with a bisimplicial diagram and vary its parameter. -/
+private def read (K : SimplexCategory ⥤ Bi.{u}) {A : Bi.{u}} {n : SimplexCategoryᵒᵖ}
+    (σ : A ⟶ X.obj n) :
+    (K.op ⋙ yoneda.obj A) ⊗ SSet.stdSimplex.obj n.unop ⟶ diag K X where
+  app _ := TypeCat.ofHom fun z ↦ z.1 ≫ σ ≫ X.map (stdSimplex.objEquiv z.2).op
+  naturality m p θ := by
+    refine ConcreteCategory.hom_ext _ _ fun z => ?_
+    change (K.map θ.unop ≫ z.1) ≫ σ ≫ X.map ((stdSimplex.objEquiv z.2).op ≫ θ) =
+      K.map θ.unop ≫ (z.1 ≫ σ ≫ X.map (stdSimplex.objEquiv z.2).op) ≫ X.map θ
+    rw [Functor.map_comp, Category.assoc, Category.assoc, Category.assoc]
+
+private lemma read_naturality (K L : SimplexCategory ⥤ Bi.{u})
+    {m n : SimplexCategoryᵒᵖ} (θ : m ⟶ n) (σ : L.obj m.unop ⟶ X.obj m) :
+    read K (L.map θ.unop ≫ σ ≫ X.map θ) =
+      (Functor.whiskerLeft K.op (yoneda.map (L.map θ.unop)) ⊗ₘ SSet.stdSimplex.map θ.unop) ≫
+        read K σ := by
+  ext p z : 4
+  change z.1 ≫ (L.map θ.unop ≫ σ ≫ X.map θ) ≫ X.map (stdSimplex.objEquiv z.2).op =
+    (z.1 ≫ L.map θ.unop) ≫ σ ≫ X.map (θ ≫ (stdSimplex.objEquiv z.2).op)
+  rw [Functor.map_comp, Category.assoc, Category.assoc, Category.assoc]
+
+private def onDiagonal (v : diag bisimplex X ⟶ Q) :
+    diag compactificationBisimplex X ⟶ (diagonal ⊗ SSet.stdSimplex).op ⋙ yoneda.obj Q where
+  app _ := TypeCat.ofHom fun τ ↦ read bisimplex τ ≫ v
   naturality m n θ := by
-    ext τ : 3
-    rfl
+    refine ConcreteCategory.hom_ext _ _ fun τ => ?_
+    exact (read_naturality bisimplex compactificationBisimplex θ τ =≫ v).trans
+      (Category.assoc _ _ _)
 
-private def onRestricted (g : restrictedDiagonal X ⟶ Q) :
-    restrictedDiagonal X ⟶ diagrams Q where
-  app _ := TypeCat.ofHom fun τ ↦ restrictedDiagonalFunctor.map τ ≫ g
+private def onRestricted (g : diag compactificationBisimplex X ⟶ Q) :
+    diag compactificationBisimplex X ⟶ diagrams Q where
+  app _ := TypeCat.ofHom fun τ ↦ read compactificationBisimplex τ ≫ g
   naturality m n θ := by
-    ext τ : 3
-    rfl
+    refine ConcreteCategory.hom_ext _ _ fun τ => ?_
+    exact (read_naturality compactificationBisimplex compactificationBisimplex θ τ =≫ g).trans
+      (Category.assoc _ _ _)
 
-private def onAmbient (v : bisimplex.op ⋙ yoneda.obj X ⟶ Q) :
-    bisimplex.op ⋙ yoneda.obj X ⟶ diagrams Q where
-  app _ := TypeCat.ofHom fun σ ↦ diagonalExtension σ ≫ v
+private def onAmbient (v : diag bisimplex X ⟶ Q) :
+    diag bisimplex X ⟶ diagrams Q where
+  app m := TypeCat.ofHom fun σ ↦
+    (diagonalExtension (𝟙 (bisimplex.obj m.unop)) ▷ SSet.stdSimplex.obj m.unop) ≫
+      read bisimplex σ ≫ v
   naturality m n θ := by
-    ext σ : 3
-    exact (diagonalExtension_naturality_assoc θ.unop σ v).symm
+    refine ConcreteCategory.hom_ext _ _ fun σ => ?_
+    change bisimplex.obj m.unop ⟶ X.obj m at σ
+    refine NatTrans.ext (funext fun p => ConcreteCategory.hom_ext _ _ fun z => ?_)
+    change v.app p ((diagonalExtension (𝟙 (bisimplex.obj n.unop))).app p z.1 ≫
+      (bisimplex.map θ.unop ≫ σ ≫ X.map θ) ≫
+      X.map (stdSimplex.objEquiv z.2).op) = v.app p (
+        (diagonalExtension (𝟙 (bisimplex.obj m.unop))).app p
+          (z.1 ≫ compactificationBisimplex.map θ.unop) ≫ σ ≫
+          X.map (θ ≫ (stdSimplex.objEquiv z.2).op))
+    erw [diagonalExtension_app_apply, diagonalExtension_app_apply, extend_comp, extend_map,
+      Functor.map_comp]
+    simp only [Category.comp_id, Category.assoc]
 
-private lemma onRestricted_evaluate (g : restrictedDiagonal X ⟶ Q) :
+private lemma onRestricted_evaluate (g : diag compactificationBisimplex X ⟶ Q) :
     onRestricted g ≫ evaluate Q = g := by
   ext m τ
-  change g.app m (𝟙 _ ≫ τ) = g.app m τ
-  rfl
+  change g.app m (𝟙 _ ≫ τ ≫ X.map (𝟙 m)) = g.app m τ
+  erw [X.map_id, Category.comp_id, Category.id_comp]
 
-private lemma onAmbient_evaluate (v : bisimplex.op ⋙ yoneda.obj X ⟶ Q) :
+private lemma onAmbient_evaluate (v : diag bisimplex X ⟶ Q) :
     onAmbient v ≫ evaluate Q = v := by
   ext m σ
-  change v.app m ((diagonalExtension σ).app m (𝟙 _)) = v.app m σ
-  rw [diagonalExtension_app_id]
+  change v.app m ((diagonalExtension (𝟙 (bisimplex.obj m.unop))).app m (𝟙 _) ≫
+    σ ≫ X.map (𝟙 m)) = v.app m σ
+  erw [diagonalExtension_app_id, X.map_id, Category.comp_id, Category.id_comp]
 
-private lemma onAmbient_restrict (v : bisimplex.op ⋙ yoneda.obj X ⟶ Q) :
-    onAmbient v ≫ diagramRestriction Q = restrictedDiagonalMap X ≫ onDiagonal v := by
+private lemma onAmbient_restrict (v : diag bisimplex X ⟶ Q) :
+    onAmbient v ≫ parameterRestriction Q = familyRestrictedDiagonalMap X ≫ onDiagonal v := by
   ext n σ : 4
-  change restrictedDiagonalMap _ ≫ diagonalExtension σ ≫ v =
-    Functor.whiskerLeft bisimplex.op (yoneda.map ((restrictedDiagonalMap X).app n σ)) ≫ v
-  rw [restrictedDiagonalMap_app_apply, restrictedDiagonalMap_diagonalExtension_assoc]
+  change bisimplex.obj n.unop ⟶ X.obj n at σ
+  refine NatTrans.ext (funext fun p => ConcreteCategory.hom_ext _ _ fun z => ?_)
+  change v.app p ((diagonalExtension (𝟙 (bisimplex.obj n.unop))).app p
+      ((restrictedDiagonalMap _).app p z.1) ≫ σ ≫ X.map (stdSimplex.objEquiv z.2).op) =
+    v.app p (z.1 ≫ (compactificationBisimplexToBisimplex.app n.unop ≫ σ ≫ 𝟙 _) ≫
+      X.map (stdSimplex.objEquiv z.2).op)
+  have e := congrArg (fun a => a.app p z.1)
+    (restrictedDiagonalMap_diagonalExtension (𝟙 (bisimplex.obj n.unop)))
+  change (diagonalExtension (𝟙 (bisimplex.obj n.unop))).app p
+    ((restrictedDiagonalMap _).app p z.1) =
+      z.1 ≫ compactificationBisimplexToBisimplex.app n.unop ≫ 𝟙 _ at e
+  rw [e]
+  simp only [Category.comp_id, Category.assoc]
+  erw [Category.assoc]
 
-private lemma onRestricted_restrict (g : restrictedDiagonal X ⟶ Q) :
-    onRestricted g ≫ diagramRestriction Q = onDiagonal (restrictedDiagonalMap X ≫ g) := by
+private lemma onRestricted_restrict (g : diag compactificationBisimplex X ⟶ Q) :
+    onRestricted g ≫ parameterRestriction Q = onDiagonal (familyRestrictedDiagonalMap X ≫ g) := by
   ext n τ : 4
-  exact restrictedDiagonalMap_naturality_assoc _ τ g
+  refine NatTrans.ext (funext fun p => ConcreteCategory.hom_ext _ _ fun z => ?_)
+  change g.app p (((restrictedDiagonalMap _).app p z.1) ≫
+    τ ≫ X.map (stdSimplex.objEquiv z.2).op) = g.app p
+      (compactificationBisimplexToBisimplex.app p.unop ≫
+        (z.1 ≫ τ ≫ X.map (stdSimplex.objEquiv z.2).op) ≫ 𝟙 _)
+  erw [restrictedDiagonalMap_app_apply, Category.comp_id, Category.assoc]
 
 private def postcompose (t : Q ⟶ T) : diagrams Q ⟶ diagrams T :=
   Functor.whiskerLeft _ (yoneda.map t)
@@ -149,17 +178,17 @@ private lemma postcompose_evaluate (t : Q ⟶ T) :
   rfl
 
 private lemma postcompose_restrict (t : Q ⟶ T) :
-    postcompose t ≫ diagramRestriction T =
-      diagramRestriction Q ≫ Functor.whiskerLeft diagonal.op (yoneda.map t) :=
+    postcompose t ≫ parameterRestriction T =
+      parameterRestriction Q ≫ Functor.whiskerLeft (diagonal ⊗ SSet.stdSimplex).op (yoneda.map t) :=
   rfl
 
 /-- Any two coherent extensions of the same family yield isomorphic diagrams on evaluation. -/
 private lemma compare_evaluations [Q.Quasicategory] {A : SSet.{u}} (a b : A ⟶ diagrams Q)
-    (h : a ≫ diagramRestriction Q = b ≫ diagramRestriction Q) :
+    (h : a ≫ parameterRestriction Q = b ≫ parameterRestriction Q) :
     Nonempty (HomotopyCategory.mk ((ihomObj₀Equiv A Q).symm (a ≫ evaluate Q)) ≅
       HomotopyCategory.mk ((ihomObj₀Equiv A Q).symm (b ≫ evaluate Q))) := by
   have e := HomotopyCategory.nonempty_iso_mk_ihom_of_rlp_monomorphisms
-    (rlp_monomorphisms_diagramRestriction Q) h
+    (rlp_monomorphisms_parameterRestriction Q) h
   have e' := e.map (mapHomotopyCategory ((ihom A).map (evaluate Q))).mapIso
   have ev (c : A ⟶ diagrams Q) :
       ((ihom A).map (evaluate Q)).app _ ((ihomObj₀Equiv A _).symm c) =
@@ -172,20 +201,21 @@ end compactificationBisimplex
 
 open compactificationBisimplex
 
-/-- **Liu–Zheng, Theorem 4.27.** For every bisimplicial set `X` and every quasicategory `Q`,
-restriction along the map from the ordinary to the restricted diagonal induces an equivalence
-of homotopy categories of diagrams with values in `Q`. -/
-public theorem restrictedDiagonalMap_isEquivalence_hoFunctor
-    (X : SimplexCategoryᵒᵖ × SimplexCategoryᵒᵖ ⥤ Type u) (Q : SSet.{u}) [Q.Quasicategory] :
+/-- The restriction map remains a categorical equivalence after taking the diagonal
+with a simplicial parameter. The family need not be constant or satisfy any fibrancy
+condition. -/
+public theorem familyRestrictedDiagonalMap_isEquivalence_hoFunctor
+    (X : SimplexCategoryᵒᵖ ⥤ SimplexCategoryᵒᵖ × SimplexCategoryᵒᵖ ⥤ Type u)
+    (Q : SSet.{u}) [Q.Quasicategory] :
     (SSet.hoFunctor.map
-      ((MonoidalClosed.pre (restrictedDiagonalMap X)).app Q)).toFunctor.IsEquivalence := by
+      ((MonoidalClosed.pre (familyRestrictedDiagonalMap X)).app Q)).toFunctor.IsEquivalence := by
   refine isEquivalence_hoFunctor_map_pre_of_exists_extension _ ?_ Q
   intro T _ v
-  have := isSplitEpi_of_rlp_monomorphisms (rlp_monomorphisms_diagramRestriction T)
-  let l := onDiagonal v ≫ section_ (diagramRestriction T)
-  have hl : l ≫ diagramRestriction T = onDiagonal v := by simp [l]
+  have := isSplitEpi_of_rlp_monomorphisms (rlp_monomorphisms_parameterRestriction T)
+  let l := onDiagonal v ≫ section_ (parameterRestriction T)
+  have hl : l ≫ parameterRestriction T = onDiagonal v := by simp [l]
   refine ⟨l ≫ evaluate T, ?_, ?_⟩
-  · have e := compare_evaluations (restrictedDiagonalMap X ≫ l) (onAmbient v)
+  · have e := compare_evaluations (familyRestrictedDiagonalMap X ≫ l) (onAmbient v)
       (by rw [Category.assoc, hl, onAmbient_restrict])
     rwa [Category.assoc, onAmbient_evaluate] at e
   · intro U _ t g hg
@@ -195,5 +225,23 @@ public theorem restrictedDiagonalMap_isEquivalence_hoFunctor
       rfl)
     rw [Category.assoc, postcompose_evaluate, onRestricted_evaluate] at e
     rwa [Category.assoc]
+
+/-- **Liu–Zheng, Theorem 4.27.** For every bisimplicial set `X` and every quasicategory `Q`,
+restriction along the map from the ordinary to the restricted diagonal induces an equivalence
+of homotopy categories of diagrams with values in `Q`. -/
+public theorem restrictedDiagonalMap_isEquivalence_hoFunctor
+    (X : SimplexCategoryᵒᵖ × SimplexCategoryᵒᵖ ⥤ Type u) (Q : SSet.{u}) [Q.Quasicategory] :
+    (SSet.hoFunctor.map
+      ((MonoidalClosed.pre (restrictedDiagonalMap X)).app Q)).toFunctor.IsEquivalence :=
+  by
+    let Y := (Functor.const SimplexCategoryᵒᵖ).obj X
+    have h : familyRestrictedDiagonalMap Y = restrictedDiagonalMap X := by
+      ext n σ : 4
+      change compactificationBisimplexToBisimplex.app n.unop ≫ σ ≫ 𝟙 X =
+        (restrictedDiagonalMap X).app n σ
+      rw [restrictedDiagonalMap_app_apply]
+      rfl
+    rw [← h]
+    exact familyRestrictedDiagonalMap_isEquivalence_hoFunctor Y Q
 
 end TauCeti
