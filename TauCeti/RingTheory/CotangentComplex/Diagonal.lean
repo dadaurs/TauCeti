@@ -6,7 +6,9 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.RingTheory.CotangentComplex.Basic
-public import TauCeti.AlgebraicTopology.SimplicialObject.Bisimplicial
+public import TauCeti.AlgebraicTopology.SimplicialObject.DiagonalHomotopy
+import TauCeti.AlgebraicTopology.SimplicialObject.ChainHomotopy
+import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 public import TauCeti.RingTheory.CotangentComplex.DiagonalResolution
 import Mathlib.RingTheory.Kaehler.Polynomial
@@ -247,6 +249,16 @@ lemma diagonal_map_D (S : SimplicialObject (RingPair C)) {n m : SimplexCategory�
   (congrArg (((rows C).obj (S.obj m)).map θ).hom (rows_map_app_D (S.map θ) n t)).trans
     (row_map_D θ _)
 
+/-- A simplicial homotopy equivalence of arrows gives a quasi-isomorphism on the diagonal
+cotangent complexes. The contraction is passed through the rows and the diagonal before
+taking alternating face maps. -/
+lemma quasiIso_map_of_homotopyEquiv {S T : SimplicialObject (RingPair C)}
+    (e : SimplicialObject.HomotopyEquiv S T) : QuasiIso ((complex C).map e.hom) := by
+  have h := (e.whiskerRight (rows C)).diag.toChainHomotopyEquiv.quasiIso_hom
+  rw [SimplicialObject.HomotopyEquiv.toChainHomotopyEquiv_hom,
+    SimplicialObject.HomotopyEquiv.diag_hom, SimplicialObject.HomotopyEquiv.whiskerRight_hom] at h
+  exact (HomologicalComplex.quasiIso_extendMap_iff _ embeddingDownNat).mpr h
+
 /-- A constant simplicial arrow has constant horizontal direction, so its diagonal is the
 original simplicial cotangent model with extended coefficients. -/
 def diagonalConstIso (X : RingPair C) :
@@ -288,6 +300,15 @@ lemma comparison_naturality {S T : SimplicialObject (RingPair B)}
     (f : S ⟶ T) (α : T ⟶ constant A B) :
     (complex B).map f ≫ comparison A B α = comparison A B (f ≫ α) := by
   rw [comparison, comparison, Functor.map_comp, Category.assoc]
+
+/-- The comparison is a quasi-isomorphism when the augmented simplicial arrow contracts
+over the discrete arrow by a simplicial homotopy equivalence. -/
+lemma quasiIso_comparison_of_homotopyEquiv {S : SimplicialObject (RingPair B)}
+    (e : SimplicialObject.HomotopyEquiv S (constant A B)) :
+    QuasiIso (comparison A B e.hom) := by
+  have := quasiIso_map_of_homotopyEquiv e
+  unfold comparison
+  infer_instance
 
 /-- For a constant simplicial arrow, realization in the derived category recovers the full
 cotangent complex of discrete rings. -/

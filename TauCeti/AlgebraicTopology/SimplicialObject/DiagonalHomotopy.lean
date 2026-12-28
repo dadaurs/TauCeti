@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialObject.Bisimplicial
-public import Mathlib.AlgebraicTopology.SimplicialObject.Homotopy
+public import TauCeti.AlgebraicTopology.SimplicialObject.Homotopy
 
 /-!
 # Passing simplicial homotopies to the diagonal
@@ -107,5 +107,32 @@ lemma diag_h (H : Homotopy f g) {n : ℕ} (i : Fin (n + 1)) :
   rfl
 
 end Homotopy
+
+namespace HomotopyEquiv
+
+variable {X Y : SimplicialObject (SimplicialObject C)}
+
+/-- The diagonal carries outer simplicial homotopy equivalences to simplicial homotopy
+equivalences. -/
+def diag (e : HomotopyEquiv X Y) :
+    HomotopyEquiv ((SimplicialObject.diag C).obj X) ((SimplicialObject.diag C).obj Y) where
+  hom := (SimplicialObject.diag C).map e.hom
+  inv := (SimplicialObject.diag C).map e.inv
+  homotopyHomInvId := (e.homotopyHomInvId.diag.congrLeft
+    ((SimplicialObject.diag C).map_comp e.hom e.inv)).congrRight
+      ((SimplicialObject.diag C).map_id X)
+  homotopyInvHomId := (e.homotopyInvHomId.diag.congrLeft
+    ((SimplicialObject.diag C).map_comp e.inv e.hom)).congrRight
+      ((SimplicialObject.diag C).map_id Y)
+
+@[simp]
+lemma diag_hom (e : HomotopyEquiv X Y) :
+    e.diag.hom = (SimplicialObject.diag C).map e.hom := (rfl)
+
+@[simp]
+lemma diag_inv (e : HomotopyEquiv X Y) :
+    e.diag.inv = (SimplicialObject.diag C).map e.inv := (rfl)
+
+end HomotopyEquiv
 
 end CategoryTheory.SimplicialObject
