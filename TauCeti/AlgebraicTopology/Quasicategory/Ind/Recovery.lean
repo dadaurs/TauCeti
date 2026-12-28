@@ -55,7 +55,7 @@ noncomputable def nestedIso :
     apply (cancel_mono (C.fullEnhancedSubcategory Q).ι).mp
     simp [i, hj]
 
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem nestedIso_hom_ι :
     (nestedIso h).hom ≫
       ((C.fullEnhancedSubcategory Q : SSet).fullEnhancedSubcategory (fun x ↦ P x.val)).ι =
