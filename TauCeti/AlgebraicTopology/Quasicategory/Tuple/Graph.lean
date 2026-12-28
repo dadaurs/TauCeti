@@ -24,8 +24,8 @@ Let `f : x ⟶ y` be a map of a quasicategory `C`. In the quasicategory of finit
 
 whose vertical maps have the components `f` and `(f, id)`, whose upper map has the components `id`
 and `f`, and whose lower map is the diagonal of `y`. It is a pullback square if `f` belongs to a
-geometric setup (`SSet.tuple.graph.isPullbackSquare_square`). If `C` has finite products, the upper
-map is the graph `x ⟶ x × y` of `f`. Base change along this square is the projection formula.
+geometric setup (`SSet.tuple.graph.exists_isPullbackSquare_graph`). If `C` has finite products, the
+upper map is the graph `x ⟶ x × y` of `f`. Base change along this square is the projection formula.
 
 All maps between the tuples `x`, `y`, `(x, x)`, `(x, y)` and `(y, y)` which are built from `f` and
 identities come from the category of tuples of labels in `{0 < 1}`, by the diagram `f`.
@@ -115,7 +115,7 @@ lemma diagram_app_one : (diagram f).app (op ⦋0⦌) (nerveEquiv.symm ⟨1⟩) =
     ((δ_naturality_apply _ _ _).trans ((congrArg (C.δ 0) (diagram_app_leEdge f h)).trans f.tgt_eq))
 
 /-- If `f` belongs to a geometric setup, the diagram takes values in it. -/
-lemma diagram_app_mem [Quasicategory C] {E : Set (C _⦋1⦌)} (hE : IsGeometricSetup C E)
+lemma diagram_app_mem {E : Set (C _⦋1⦌)} (hE : IsGeometricSetup C E)
     (hf : f.edge ∈ E) {p q : ULift.{u} (Fin 2)} (h : p ≤ q) :
     (diagram f).app _ (nerve.leEdge h).edge ∈ E := by
   by_cases hpq : p = q
@@ -168,7 +168,8 @@ lemma edge_one {m n : FinPointed.{u}} (α : n ⟶ m) :
 
 /-- The map of tuples of length one from the labels `0` to `1` is `f`. -/
 lemma edge_single :
-    (edge (diagram f) (homOfLE (m := .mk 1) (zeros_le one.{u}))).edge = (f.map (single C)).edge := by
+    (edge (diagram f) (homOfLE (m := .mk 1) (zeros_le one.{u}))).edge =
+      (f.map (single C)).edge := by
   refine (edge_edge_of_const (diagram f) (homOfLE (m := .mk 1) (zeros_le one.{u}))
     (p := ⟨0⟩) (q := ⟨1⟩) (Fin.zero_le _) (fun _ ↦ rfl) fun _ ↦ rfl).trans ?_
   refine .trans ?_ ((Edge.map_edge f _).trans (diagonalAt_app_one _ f.edge)).symm
@@ -222,7 +223,8 @@ theorem exists_isPullbackSquare_graph (hE : IsGeometricSetup C E) (hf : f.edge �
       (square.edgeFst σ 1).edge = (edge (diagram f) (homOfLE (m := .mk 2) (le_ones zeroOne))).edge ∧
       (square.edgeSnd σ 1).edge = (edge (diagram f) (A := ⟨.mk 1, one⟩) (B := ⟨.mk 2, one⟩)
         ⟨FinPointed.fold _, fun _ _ ↦ le_rfl⟩).edge ∧
-      (square.edgeFst σ 0).edge = (edge (diagram f) (homOfLE (m := .mk 1) (zeros_le one.{u}))).edge ∧
+      (square.edgeFst σ 0).edge =
+        (edge (diagram f) (homOfLE (m := .mk 1) (zeros_le one.{u}))).edge ∧
       (square.edgeSnd σ 0).edge = (edge (diagram f) (A := ⟨.mk 1, zero⟩) (B := ⟨.mk 2, zeroOne⟩)
         ⟨FinPointed.fold _, fun a _ ↦ zeros_le zeroOne a⟩).edge := by
   let s : Fin 2 → ℕ → ULift.{u} (Fin 2) := ![zero, one]
@@ -270,7 +272,8 @@ theorem exists_isPullbackSquare_fst (hE : IsGeometricSetup C E) (hf : f.edge ∈
       (square.edgeFst σ 1).edge = (edge (diagram f) (homOfLE (m := .mk 2) (le_ones zeroOne))).edge ∧
       (square.edgeSnd σ 1).edge = (edge (diagram f) (A := ⟨.mk 1, one⟩) (B := ⟨.mk 2, one⟩)
         ⟨FinPointed.ρ (n := .mk 2) 0, fun _ _ ↦ le_rfl⟩).edge ∧
-      (square.edgeFst σ 0).edge = (edge (diagram f) (homOfLE (m := .mk 1) (zeros_le one.{u}))).edge ∧
+      (square.edgeFst σ 0).edge =
+        (edge (diagram f) (homOfLE (m := .mk 1) (zeros_le one.{u}))).edge ∧
       (square.edgeSnd σ 0).edge = (edge (diagram f) (A := ⟨.mk 1, zero⟩) (B := ⟨.mk 2, zeroOne⟩)
         ⟨FinPointed.ρ (n := .mk 2) 0, fun a _ ↦ zeros_le zeroOne a⟩).edge := by
   let s : Fin 2 → ℕ → ULift.{u} (Fin 2) := ![zero, one]

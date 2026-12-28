@@ -101,7 +101,8 @@ def toTuple : nerve (Labels P) ⟶ tuple C := labelled g (isLabelling P)
 
 /-- The map of tuples given by a map of tuples of labels. -/
 def edge {A B : Labels P} (f : A ⟶ B) :
-    (tuple C).Edge ((toTuple g).app _ (nerveEquiv.symm A)) ((toTuple g).app _ (nerveEquiv.symm B)) :=
+    (tuple C).Edge ((toTuple g).app _ (nerveEquiv.symm A))
+      ((toTuple g).app _ (nerveEquiv.symm B)) :=
   (nerve.edgeMk f).map (toTuple g)
 
 lemma edge_edge {A B : Labels P} (f : A ⟶ B) : (edge g f).edge =
@@ -136,7 +137,8 @@ lemma edge_edge_of_const {A B : Labels P} (f : A ⟶ B) {p q : P} (hpq : p ≤ q
 /-- A tuple with constant labels gives a constant tuple. -/
 lemma toTuple_app_of_const {A : Labels P} {p : P} (hA : ∀ a, A.label a = p) :
     (toTuple g).app (op ⦋0⦌) (nerveEquiv.symm A) =
-      (diagonalAt C (ComposableArrows.mk₀ (op A.base))).app _ (g.app (op ⦋0⦌) (nerveEquiv.symm p)) := by
+      (diagonalAt C (ComposableArrows.mk₀ (op A.base))).app _
+        (g.app (op ⦋0⦌) (nerveEquiv.symm p)) := by
   have h := edge_edge_of_const g (𝟙 A) (le_refl p) hA hA
   refine (edge g (𝟙 A)).src_eq.symm.trans ((congrArg ((tuple C).δ 1) h).trans
     ((δ_naturality_apply (diagonal C) 1 _).symm.trans (.trans ?_ (diagonalAt_app_zero _ _).symm)))
@@ -204,13 +206,15 @@ lemma isLabelling_squareLabel (hs : ∀ a, s 0 a ≤ s 1 a) (ht : ∀ a, t 0 a �
 
 omit [Preorder P] in
 variable (s t) in
-lemma squareLabel_vertex_zero (i : Fin 2) : squareLabel.{u} s t (square.vertex (𝟙 _) i 0) = s i := by
+lemma squareLabel_vertex_zero (i : Fin 2) :
+    squareLabel.{u} s t (square.vertex (𝟙 _) i 0) = s i := by
   rw [square.vertex_def]
   fin_cases i <;> rfl
 
 omit [Preorder P] in
 variable (s t) in
-lemma squareLabel_vertex_one (i : Fin 2) : squareLabel.{u} s t (square.vertex (𝟙 _) i 1) = t i := by
+lemma squareLabel_vertex_one (i : Fin 2) :
+    squareLabel.{u} s t (square.vertex (𝟙 _) i 1) = t i := by
   rw [square.vertex_def]
   fin_cases i <;> rfl
 

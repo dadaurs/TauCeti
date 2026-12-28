@@ -60,7 +60,6 @@ lemma ev_diagonal_app {n : SimplexCategoryᵒᵖ} (s : (C ⊗ finPointedOp.{u}).
     exact h)
 
 /-- The components of a map of constant tuples are the given map. -/
-@[simp]
 lemma component_diagonal_app (e : (C ⊗ finPointedOp.{u}) _⦋1⦌) (a : ℕ)
     (h : edgeAct ((proj C).app _ ((diagonal C).app _ e)) a ≠ 0) :
     component ((diagonal C).app _ e) a h = e.1 :=
@@ -139,7 +138,7 @@ private lemma cone_diagonalAt {K : SSet.{u}} (k : finPointedOp.{u} _⦋0⦌) (c 
 
 /-- **The constant tuples indexed by `k` define a morphism of geometric setups** from `C` to the
 tuples of objects of `C`. -/
-theorem isGeometricSetupHom_diagonalAt [Quasicategory C] (E : Set (C _⦋1⦌))
+theorem isGeometricSetupHom_diagonalAt (E : Set (C _⦋1⦌))
     (k : finPointedOp.{u} _⦋0⦌) : IsGeometricSetupHom E (edges E) (diagonalAt C k) where
   mapsTo e he := by
     refine ⟨?_, fun a h ↦ by rwa [component_diagonalAt_app]⟩
@@ -199,7 +198,7 @@ variable (C) in
 abbrev single : C ⟶ tuple C := diagonalAt C (ComposableArrows.mk₀ (op (FinPointed.mk 1)))
 
 /-- The inclusion of the tuples of length one is a morphism of geometric setups. -/
-lemma isGeometricSetupHom_single [Quasicategory C] (E : Set (C _⦋1⦌)) :
+lemma isGeometricSetupHom_single (E : Set (C _⦋1⦌)) :
     IsGeometricSetupHom E (edges E) (single C) := isGeometricSetupHom_diagonalAt E _
 
 end SSet.tuple

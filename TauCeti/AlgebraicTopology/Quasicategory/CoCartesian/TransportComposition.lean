@@ -15,10 +15,10 @@ import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 # Composition of coCartesian transports
 
 Let `p : X ⟶ S` be an inner fibration of quasicategories and let `f : r ⟶ s`, `g : s ⟶ t` and
-`h : r ⟶ t` be the edges of a `2`-simplex of `S`. If `f`, `g` and `h` have coCartesian transports, then the functor
-`X_r ⟶ X_t` associated to `h` is equivalent to the composite of the functors associated to `f` and
-`g` (`SSet.CoCartesianTransport.exists_isEquivalence_comp`). The identity functor is a transport
-along a degenerate edge (`SSet.CoCartesianTransport.id`).
+`h : r ⟶ t` be the edges of a `2`-simplex of `S`. If `f`, `g` and `h` have coCartesian transports,
+then the functor `X_r ⟶ X_t` associated to `h` is equivalent to the composite of the functors
+associated to `f` and `g` (`SSet.CoCartesianTransport.exists_isEquivalence_comp`).
+The identity functor is a transport along a degenerate edge (`SSet.CoCartesianTransport.id`).
 
 ## References
 
@@ -104,7 +104,8 @@ lemma id_functor [Quasicategory S] (s : S _⦋0⦌) : (id p s).functor = 𝟙 _ 
 /-- **Transports compose**: the functor associated to a composite edge is equivalent to the
 composite of the functors associated to the two edges. -/
 theorem exists_isEquivalence_comp [Quasicategory S] (T : CoCartesianTransport p e)
-    (T' : CoCartesianTransport p e') (T'' : CoCartesianTransport p e'') (c : Edge.CompStruct e e' e'') :
+    (T' : CoCartesianTransport p e') (T'' : CoCartesianTransport p e'')
+    (c : Edge.CompStruct e e' e'') :
     ∃ α : Edge ((ihomObj₀Equiv _ _).symm (T.functor ≫ T'.functor))
       ((ihomObj₀Equiv _ _).symm T''.functor), α.IsEquivalence := by
   let α := Homotopy.mk' T.homotopy T.ι₀_homotopy T.ι₁_homotopy

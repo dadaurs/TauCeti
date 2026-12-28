@@ -18,8 +18,8 @@ is that the labels increase along the maps of tuples (`SSet.tuple.IsLabelling`,
 `SSet.tuple.labelled`). The components of the maps of tuples are the values of `g` on the
 corresponding inequalities (`SSet.tuple.component_labelled`).
 
-This is a convenient way to write down diagrams of tuples whose entries are composites and identities
-of a few given maps of `C`.
+This is a convenient way to write down diagrams of tuples whose entries are composites and
+identities of a few given maps of `C`.
 -/
 
 @[expose] public section

@@ -20,9 +20,9 @@ equivalence `(- ⊗ f^* N) ≫ f_! ≃ f_! ≫ (- ⊗ N)`
 
 There is a pullback square of tuples with the horizontal maps `(id, f) : x ⟶ (x, y)` and
 `y ⟶ (y, y)` and the vertical maps `f` and `(f, id)`. Let `s : D(x) ⟶ D(x, y)` be the functor with
-the components `id` and `N`. The Segal condition gives `(id, f)^* ∘ s ≃ (- ⊗ f^* N)`, and base change
-for the inclusions of the entries identifies `(f, id)_! ∘ s` with the functor which sends `M` to
-`(f_! M, N)`. So the projection formula is base change along the first square.
+the components `id` and `N`. The Segal condition gives `(id, f)^* ∘ s ≃ (- ⊗ f^* N)`, and base
+change for the inclusions of the entries identifies `(f, id)_! ∘ s` with the functor which sends `M`
+to `(f_! M, N)`. So the projection formula is base change along the first square.
 
 ## References
 
@@ -139,8 +139,10 @@ theorem nonempty_projectionFormula_iso {x y : C _⦋0⦌} (f : C.Edge x y) (hf :
     ⟨α, fun a _ ↦ zeros_le zeroOne a⟩
   let j : (⟨.mk 1, one⟩ : Labels (ULift.{u} (Fin 2))) ⟶ ⟨.mk 2, zeroOne⟩ :=
     ⟨FinPointed.ρ (n := .mk 2) 1, fun a h ↦ one_le_zeroOne (act_ρ_one h) 0⟩
-  let h : (⟨.mk 2, zero⟩ : Labels (ULift.{u} (Fin 2))) ⟶ ⟨.mk 2, zeroOne⟩ := homOfLE (zeros_le zeroOne)
-  let g : (⟨.mk 2, zeroOne⟩ : Labels (ULift.{u} (Fin 2))) ⟶ ⟨.mk 2, one⟩ := homOfLE (le_ones zeroOne)
+  let h : (⟨.mk 2, zero⟩ : Labels (ULift.{u} (Fin 2))) ⟶ ⟨.mk 2, zeroOne⟩ :=
+    homOfLE (zeros_le zeroOne)
+  let g : (⟨.mk 2, zeroOne⟩ : Labels (ULift.{u} (Fin 2))) ⟶ ⟨.mk 2, one⟩ :=
+    homOfLE (le_ones zeroOne)
   have hj (b : ℕ) (hb : j.base.act b ≠ 0) : one (j.base.act b) = zeroOne.{u} b := by
     rw [act_ρ_one hb, zeroOne_two]
   have hk (b : ℕ) (hb : (k (FinPointed.ρ (n := .mk 2) 0)).base.act b ≠ 0) :

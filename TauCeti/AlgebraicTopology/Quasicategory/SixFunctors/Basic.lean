@@ -36,8 +36,8 @@ the tensor product of `D(x)`; see `TauCeti.AlgebraicTopology.Quasicategory.SixFu
 ## Main results
 
 * `SSet.ThreeFunctorFormalism.nonempty_pullback_comp_iso`,
-  `SSet.ThreeFunctorFormalism.nonempty_exceptionalPushforward_comp_iso`: the functors `f^*` and `f_!`
-  are functorial in `f`.
+  `SSet.ThreeFunctorFormalism.nonempty_exceptionalPushforward_comp_iso`: the functors `f^*` and
+  `f_!`   are functorial in `f`.
 * `SSet.ThreeFunctorFormalism.nonempty_baseChange_iso`: base change `g^* f_! ≃ f'_! g'^*`.
 
 ## References
@@ -144,7 +144,8 @@ theorem nonempty_baseChange_iso {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsPullbackSq
       D.pullback (square.edgeSnd σ 0) ≫ D.exceptionalPushforward (square.edgeFst σ 0) hf') :=
   corr.nonempty_baseChange_iso _ _ ((tuple.isGeometricSetupHom_single E).isPullbackSquare hσ hf)
     (square.edgeFst_comp_edge _ _ _) (square.edgeSnd_comp_edge _ _ _)
-    (square.edgeFst_comp_edge _ _ _) (square.edgeSnd_comp_edge _ _ _) ((tuple.isGeometricSetupHom_single E).mapsTo hf)
+    (square.edgeFst_comp_edge _ _ _) (square.edgeSnd_comp_edge _ _ _)
+    ((tuple.isGeometricSetupHom_single E).mapsTo hf)
     ((tuple.isGeometricSetupHom_single E).mapsTo hf')
 
 end single

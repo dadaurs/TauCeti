@@ -27,8 +27,8 @@ functorial, that a span `x ⟵ a ⟶ y` with legs `f` and `g` acts by `g_! f^*`,
 ## Main definitions
 
 * `SSet.corr.spanEdge`: the edge of the correspondences given by a span between objects of `C`.
-* `SSet.corr.fiberObj`, `SSet.corr.action`: the quasicategories `D(x)` and the functors associated to
-  spans.
+* `SSet.corr.fiberObj`, `SSet.corr.action`: the quasicategories `D(x)` and the functors associated
+  to   spans.
 * `SSet.corr.pullbackFunctor`, `SSet.corr.pushforwardFunctor`: the functors `f^*` and `f_!`.
 
 ## Main results
