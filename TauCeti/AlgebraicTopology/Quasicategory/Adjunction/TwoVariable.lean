@@ -6,7 +6,9 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.TwoVariableAdjunction
+public import TauCeti.AlgebraicTopology.Quasicategory.EquivalenceFrom
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.ULift
+import TauCeti.AlgebraicTopology.Quasicategory.HomotopyCategory.ULift
 
 /-!
 # Adjunctions in two variables between quasicategories of any size
@@ -27,6 +29,7 @@ example to keep in mind is a tensor product, for which `G` is the internal Hom.
 * `SSet.IsRightAdjoint₂.nonempty_adjunction`: `F(-, n) ⊣ G(n, -)`.
 * `SSet.IsRightAdjoint₂.exists_leftAdjoint`: the functors `G(-, d) : Nᵒᵖ ⟶ X` have left adjoints if
   the functors `F(x, -)` have right adjoints.
+* `SSet.IsRightAdjoint₂.isEquivalenceFrom_map_iff`: which edges of `N` are inverted by `G(-, d)`.
 
 ## References
 
@@ -66,6 +69,10 @@ private instance (X : SSet.{u}) :
 private instance (X : QCat.{u}) :
     Small.{u} (Σ n : ℕ, (QCat.ulift.{u + 1} X).obj _⦋n⦌) :=
   inferInstanceAs (Small.{u} (Σ n : ℕ, ULift.{u + 1} (X.obj _⦋n⦌)))
+
+private lemma up_eq {X : SSet.{u}} {m : SimplexCategoryᵒᵖ} (x : X.obj m) :
+    (ULift.up x : (uliftFunctor.{u + 1}.obj X).obj m) = X.uliftFunctorObjEquiv.{u + 1} m x :=
+  (Equiv.symm_apply_eq _).1 (uliftFunctorObjEquiv_symm_eq_down X m (ULift.up x))
 
 variable {X N D : QCat.{u}}
 
@@ -117,14 +124,20 @@ theorem nonempty_adjunction (hG : IsRightAdjoint₂ F G) (n : N.obj _⦋0⦌)
     (G := (ObjectProperty.homMk (fixFst G n) : D ⟶ X))).1 this
 
 /-- If `F(x, -) : N ⟶ D` has a right adjoint for every `x`, then `G(-, d) : Nᵒᵖ ⟶ X` has a left
-adjoint for every `d`. -/
+adjoint `L` for every `d`, and `L x` is equivalent to the value at `d` of the right adjoint of
+`F(x, -)`. -/
 theorem exists_leftAdjoint (hG : IsRightAdjoint₂ F G)
     (h : ∀ x, ∃ R : D ⟶ N, Nonempty (Bicategory.Adjunction
       (ObjectProperty.homMk (lift (const x) (𝟙 N.obj) ≫ F) : N ⟶ D) R)) (d : D.obj _⦋0⦌) :
     ∃ L : X ⟶ QCat.opposite N, Nonempty (Bicategory.Adjunction L
-      (ObjectProperty.homMk (lift (𝟙 N.obj.op) (const d) ≫ G) : QCat.opposite N ⟶ X)) := by
-  obtain ⟨L, ⟨adj⟩⟩ := exists_leftAdjoint_of_equivalentFunctors.{u} (X := QCat.ulift.{u + 1} X)
-    (N := QCat.ulift.{u + 1} N) (D := QCat.ulift.{u + 1} D) (F := up₂ F) (G := up₂ G) hG
+      (ObjectProperty.homMk (lift (𝟙 N.obj.op) (const d) ≫ G) : QCat.opposite N ⟶ X)) ∧
+      ∀ (x : X.obj _⦋0⦌) (R : D ⟶ N), Nonempty (Bicategory.Adjunction
+        (ObjectProperty.homMk (lift (const x) (𝟙 N.obj) ≫ F) : N ⟶ D) R) →
+          Nonempty (HomotopyCategory.mk (L.hom.app _ x) ≅
+            HomotopyCategory.mk (N.obj.opObjEquiv.symm (R.hom.app _ d))) := by
+  obtain ⟨L, ⟨adj⟩, hL'⟩ := exists_leftAdjoint_of_equivalentFunctors.{u}
+    (X := QCat.ulift.{u + 1} X) (N := QCat.ulift.{u + 1} N) (D := QCat.ulift.{u + 1} D)
+    (F := up₂ F) (G := up₂ G) hG
     (by
       rintro ⟨x⟩
       obtain ⟨R, hR⟩ := h x
@@ -134,7 +147,31 @@ theorem exists_leftAdjoint (hG : IsRightAdjoint₂ F G)
   have hL : L = QCat.uliftMap.{u + 1} L' :=
     ObjectProperty.hom_ext _ (uliftFunctor.{u + 1}.map_preimage (Y := N.obj.op) L.hom).symm
   rw [hL] at adj
-  exact ⟨L', QCat.nonempty_adjunction_uliftMap_iff.{u + 1}.1 ⟨adj⟩⟩
+  refine ⟨L', QCat.nonempty_adjunction_uliftMap_iff.{u + 1}.1 ⟨adj⟩, fun x R hR ↦ ?_⟩
+  have h' := hL' ⟨x⟩ (QCat.uliftMap.{u + 1} R) (QCat.nonempty_adjunction_uliftMap_iff.{u + 1}.2 hR)
+  rw [hL] at h'
+  refine (HomotopyCategory.nonempty_iso_mk_uliftFunctorObjEquiv_iff.{u + 1}).1 ?_
+  rw [← up_eq, ← up_eq]
+  exact h'
+
+/-- **Equivalences under a two-variable adjunction.** Let `α` be an edge of `N`, regarded as an
+edge of `Nᵒᵖ`. Then `G(α, d)` induces an equivalence of mapping spaces out of `x` if and only if
+`F(x, α)` induces an equivalence of mapping spaces into `d`. The latter is expressed in the
+opposite of `D`. -/
+theorem isEquivalenceFrom_map_iff (hG : IsRightAdjoint₂ F G)
+    (h : ∀ x, ∃ R : D ⟶ N, Nonempty (Bicategory.Adjunction
+      (ObjectProperty.homMk (lift (const x) (𝟙 N.obj) ≫ F) : N ⟶ D) R)) (d : D.obj _⦋0⦌)
+    (x : X.obj _⦋0⦌) {n n' : N.obj.op _⦋0⦌} (α : Edge n n') :
+    (α.map (lift (𝟙 N.obj.op) (const d) ≫ G)).IsEquivalenceFrom x ↔
+      (α.map (opFunctor.map (lift (const x) (𝟙 N.obj) ≫ F))).IsEquivalenceFrom
+        (D.obj.opObjEquiv.symm d) := by
+  obtain ⟨L, ⟨adj⟩, hL⟩ := hG.exists_leftAdjoint h d
+  obtain ⟨R, hR⟩ := h x
+  obtain ⟨i⟩ := hL x R hR
+  obtain ⟨adj'⟩ := QCat.nonempty_adjunction_op hR.some
+  exact (Edge.isEquivalenceFrom_iff_of_adjunction adj α x).symm.trans
+    ((Edge.isEquivalenceFrom_iff_of_iso α i).trans
+      (Edge.isEquivalenceFrom_iff_of_adjunction adj' α (D.obj.opObjEquiv.symm d)))
 
 end IsRightAdjoint₂
 

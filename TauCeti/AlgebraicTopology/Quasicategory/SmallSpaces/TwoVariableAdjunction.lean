@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Op
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.EquivalentFunctors
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Criterion
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalArrow
 import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.Representable
 import TauCeti.AlgebraicTopology.Quasicategory.Comma.LeftFibration
 import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.EquivalentFunctors
@@ -39,7 +40,7 @@ functor `G` is obtained from the functor `(n, d) ↦ Map_D(F(-, n), d)` to presh
 
 public section
 
-universe w
+universe v w
 
 open CategoryTheory Limits Opposite Simplicial MonoidalCategory CartesianMonoidalCategory
   MonoidalClosed
@@ -85,11 +86,12 @@ private lemma lift_const_homFrom (F : X.obj ⊗ N ⟶ D.obj) (n : N _⦋0⦌) (d
 
 omit [Small.{w} (Σ n : ℕ, D.obj _⦋n⦌)] in
 /-- If the functor `Map(x, G -)` is corepresentable, then there is a universal arrow from `x` to
-`G`. -/
+`G`, with the corepresenting object as its target. -/
 private lemma exists_isInitialVertex_comma {A B : SSet.{w + 1}} [Quasicategory A] [Quasicategory B]
     [Small.{w} (Σ n : ℕ, A _⦋n⦌)] (G : B ⟶ A) (x : A _⦋0⦌)
     {e : ((smallSpaces.fibration (lift (const (opObjEquiv.symm x)) G ≫ homFunctor A)).total :
-      SSet) _⦋0⦌} (he : IsInitialVertex e) : ∃ z, (comma G x).IsInitialVertex z := by
+      SSet) _⦋0⦌} (he : IsInitialVertex e) : ∃ z, (comma G x).IsInitialVertex z ∧
+      (comma.π G x).app _ z = (smallSpaces.fibration _).proj.app _ e := by
   obtain ⟨i, hi, hi'⟩ := yonedaEmbedding.exists_isInitialVertex_homFunctor_left x
   have hG : G ≫ lift (const (opObjEquiv.symm x)) (𝟙 A) ≫ homFunctor A =
       lift (const (opObjEquiv.symm x)) G ≫ homFunctor A := by
@@ -99,7 +101,7 @@ private lemma exists_isInitialVertex_comma {A B : SSet.{w + 1}} [Quasicategory A
   let f := (t.map (smallSpaces.fibration _).proj).ofEq hi
     congr($(smallSpaces.totalMap_proj G _ hG).app _ e)
   obtain ⟨z, hz, hleg⟩ := comma.exists_leg_edge_eq (i := G) _ f
-  exact ⟨z, (comma.isInitialVertex_iff_of_isPullback hi' hi sq t hz hleg).1 he⟩
+  exact ⟨z, (comma.isInitialVertex_iff_of_isPullback hi' hi sq t hz hleg).1 he, hz⟩
 
 /-- **Adjunctions in two variables.** Let `F : X × N ⟶ D` be a functor of small quasicategories
 such that `F(-, n)` has a right adjoint for every `n`. Then there is a functor `G : Nᵒᵖ × D ⟶ X`
@@ -149,18 +151,13 @@ theorem nonempty_adjunction_of_equivalentFunctors {F : X.obj ⊗ N ⟶ D.obj}
     (g := (ObjectProperty.homMk (fixFst G n) : D ⟶ X)) he
   exact ⟨adj.ofIsoRight i⟩
 
-/-- **The right adjoint as a functor of the parameter.** In the situation of
-`SSet.exists_twoVariable_rightAdjoint`, suppose that `F(x, -) : N ⟶ D` has a right adjoint for
-every `x`. Then the functor `G(-, d) : Nᵒᵖ ⟶ X` has a left adjoint for every `d`. -/
-theorem exists_leftAdjoint_of_equivalentFunctors {N : QCat.{w + 1}}
+private lemma exists_universalArrow {N : QCat.{w + 1}}
     [Small.{w} (Σ n : ℕ, N.obj _⦋n⦌)] {F : X.obj ⊗ N.obj ⟶ D.obj} {G : N.obj.op ⊗ D.obj ⟶ X.obj}
-    (hG : EquivalentFunctors (X.obj.op ◁ G ≫ homFunctor X.obj) (homFrom F))
-    (h : ∀ x, ∃ R : D ⟶ N, Nonempty (Bicategory.Adjunction
-      (ObjectProperty.homMk (lift (const x) (𝟙 N.obj) ≫ F) : N ⟶ D) R)) (d : D.obj _⦋0⦌) :
-    ∃ L : X ⟶ QCat.opposite N, Nonempty (Bicategory.Adjunction L
-      (ObjectProperty.homMk (lift (𝟙 N.obj.op) (const d) ≫ G) : QCat.opposite N ⟶ X)) := by
-  refine QCat.exists_adjunction_of_forall_isInitialVertex _ fun x ↦ ?_
-  obtain ⟨R, ⟨adj⟩⟩ := h x
+    (hG : EquivalentFunctors (X.obj.op ◁ G ≫ homFunctor X.obj) (homFrom F)) (d : D.obj _⦋0⦌)
+    (x : X.obj _⦋0⦌) {R : D ⟶ N} (adj : Bicategory.Adjunction
+      (ObjectProperty.homMk (lift (const x) (𝟙 N.obj) ≫ F) : N ⟶ D) R) :
+    ∃ z, (comma (lift (𝟙 N.obj.op) (const d) ≫ G) x).IsInitialVertex z ∧
+      (comma.π _ x).app _ z = N.obj.opObjEquiv.symm (R.hom.app _ d) := by
   let c : N.obj.op ⟶ X.obj.op ⊗ N.obj.op ⊗ D.obj :=
     lift (const (opObjEquiv.symm x)) (lift (𝟙 N.obj.op) (const d))
   have h₁ : c ≫ X.obj.op ◁ G ≫ homFunctor X.obj =
@@ -177,9 +174,53 @@ theorem exists_leftAdjoint_of_equivalentFunctors {N : QCat.{w + 1}}
   have h₄ := (hG.comp_left c).trans ((EquivalentFunctors.of_eq h₂).trans
     ((adj.equivalentFunctors_homFunctor.comp_left (lift (𝟙 N.obj.op) (const d))).trans (.of_eq h₃)))
   rw [h₁] at h₄
-  obtain ⟨r, -, hr⟩ := yonedaEmbedding.exists_isInitialVertex_homFunctor_right (R.hom.app _ d)
-  obtain ⟨e, -, he⟩ := h₄.hasTrivialFibrationSpan.symm.exists_isInitialVertex hr
-  exact exists_isInitialVertex_comma _ x he
+  obtain ⟨r, hr', hr⟩ := yonedaEmbedding.exists_isInitialVertex_homFunctor_right (R.hom.app _ d)
+  obtain ⟨e, he', he⟩ := h₄.hasTrivialFibrationSpan.symm.exists_isInitialVertex hr
+  obtain ⟨z, hz, hz'⟩ := exists_isInitialVertex_comma _ x he
+  exact ⟨z, hz, hz'.trans (he'.trans hr')⟩
+
+/-- A left adjoint of `G` sends `x` to the target of any universal arrow from `x` to `G`, up to
+equivalence. -/
+lemma nonempty_iso_of_isInitialVertex_comma {C E : QCat.{v}} {L : C ⟶ E} {G : E ⟶ C}
+    (adj : Bicategory.Adjunction L G) (x : C.obj _⦋0⦌) {z : comma G.hom x _⦋0⦌}
+    (hz : (comma G.hom x).IsInitialVertex z) :
+    Nonempty (mk (L.hom.app _ x) ≅ mk ((comma.π G.hom x).app _ z)) := by
+  obtain ⟨y, hy, hy'⟩ := adj.exists_isInitialVertex_comma x
+  have i := (mapHomotopyCategory (comma.π G.hom x)).mapIso
+    (hy.isInitialMk.uniqueUpToIso hz.isInitialMk)
+  exact ⟨eqToIso (congrArg mk hy'.symm) ≪≫ i⟩
+
+/-- **The right adjoint as a functor of the parameter.** In the situation of
+`SSet.exists_twoVariable_rightAdjoint`, suppose that `F(x, -) : N ⟶ D` has a right adjoint for
+every `x`. Then the functor `G(-, d) : Nᵒᵖ ⟶ X` has a left adjoint `L` for every `d`, and `L x` is
+equivalent to the value at `d` of the right adjoint of `F(x, -)`. -/
+theorem exists_leftAdjoint_of_equivalentFunctors {N : QCat.{w + 1}}
+    [Small.{w} (Σ n : ℕ, N.obj _⦋n⦌)] {F : X.obj ⊗ N.obj ⟶ D.obj} {G : N.obj.op ⊗ D.obj ⟶ X.obj}
+    (hG : EquivalentFunctors (X.obj.op ◁ G ≫ homFunctor X.obj) (homFrom F))
+    (h : ∀ x, ∃ R : D ⟶ N, Nonempty (Bicategory.Adjunction
+      (ObjectProperty.homMk (lift (const x) (𝟙 N.obj) ≫ F) : N ⟶ D) R)) (d : D.obj _⦋0⦌) :
+    ∃ L : X ⟶ QCat.opposite N, Nonempty (Bicategory.Adjunction L
+      (ObjectProperty.homMk (lift (𝟙 N.obj.op) (const d) ≫ G) : QCat.opposite N ⟶ X)) ∧
+      ∀ (x : X.obj _⦋0⦌) (R : D ⟶ N), Nonempty (Bicategory.Adjunction
+        (ObjectProperty.homMk (lift (const x) (𝟙 N.obj) ≫ F) : N ⟶ D) R) →
+          Nonempty (mk (L.hom.app _ x) ≅ mk (N.obj.opObjEquiv.symm (R.hom.app _ d))) := by
+  have key (x : X.obj _⦋0⦌) (R : D ⟶ N) (adj : Bicategory.Adjunction
+      (ObjectProperty.homMk (lift (const x) (𝟙 N.obj) ≫ F) : N ⟶ D) R) :
+      ∃ z, (comma (lift (𝟙 N.obj.op) (const d) ≫ G) x).IsInitialVertex z ∧
+        (comma.π _ x).app _ z = N.obj.opObjEquiv.symm (R.hom.app _ d) :=
+    exists_universalArrow hG d x adj
+  obtain ⟨L, ⟨adj⟩⟩ := QCat.exists_adjunction_of_forall_isInitialVertex
+    (ObjectProperty.homMk (lift (𝟙 N.obj.op) (const d) ≫ G) : QCat.opposite N ⟶ X) fun x ↦ by
+      obtain ⟨R, ⟨adj⟩⟩ := h x
+      obtain ⟨z, hz, -⟩ := key x R adj
+      exact ⟨z, hz⟩
+  refine ⟨L, ⟨adj⟩, fun x R ⟨adj'⟩ ↦ ?_⟩
+  obtain ⟨z, hz, hz'⟩ := key x R adj'
+  obtain ⟨i⟩ := nonempty_iso_of_isInitialVertex_comma (E := QCat.opposite N)
+    (G := (ObjectProperty.homMk (lift (𝟙 N.obj.op) (const d) ≫ G) : QCat.opposite N ⟶ X))
+    adj x (z := z) hz
+  rw [← hz']
+  exact ⟨i⟩
 
 end SSet
 
