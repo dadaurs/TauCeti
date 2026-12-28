@@ -44,17 +44,17 @@ lemma square.HasEdges.map {X Y : SSet.{u}} {τ : Δ[1] ⊗ Δ[1] ⟶ X} {w x y v
     (h : square.HasEdges τ a b f g) (F : X ⟶ Y) :
     square.HasEdges (τ ≫ F) (a.map F) (b.map F) (f.map F) (g.map F) where
   edgeFst_zero := by
-    rw [Edge.map_edge, ← h.edgeFst_zero, square.edgeFst_edge, square.edgeFst_edge, ← yonedaEquiv_comp,
-      Category.assoc]
+    rw [Edge.map_edge, ← h.edgeFst_zero, square.edgeFst_edge, square.edgeFst_edge,
+      ← yonedaEquiv_comp, Category.assoc]
   edgeSnd_zero := by
-    rw [Edge.map_edge, ← h.edgeSnd_zero, square.edgeSnd_edge, square.edgeSnd_edge, ← yonedaEquiv_comp,
-      Category.assoc]
+    rw [Edge.map_edge, ← h.edgeSnd_zero, square.edgeSnd_edge, square.edgeSnd_edge,
+      ← yonedaEquiv_comp, Category.assoc]
   edgeSnd_one := by
-    rw [Edge.map_edge, ← h.edgeSnd_one, square.edgeSnd_edge, square.edgeSnd_edge, ← yonedaEquiv_comp,
-      Category.assoc]
+    rw [Edge.map_edge, ← h.edgeSnd_one, square.edgeSnd_edge, square.edgeSnd_edge,
+      ← yonedaEquiv_comp, Category.assoc]
   edgeFst_one := by
-    rw [Edge.map_edge, ← h.edgeFst_one, square.edgeFst_edge, square.edgeFst_edge, ← yonedaEquiv_comp,
-      Category.assoc]
+    rw [Edge.map_edge, ← h.edgeFst_one, square.edgeFst_edge, square.edgeFst_edge,
+      ← yonedaEquiv_comp, Category.assoc]
 
 namespace HomotopyCategory
 

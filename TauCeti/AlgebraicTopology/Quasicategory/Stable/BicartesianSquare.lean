@@ -156,9 +156,11 @@ private lemma exists_paste {w x x' y v v' : C _⦋0⦌} {a : C.Edge w x} {b : C.
     (by rw [hv', ← (square.edgeFst τ 1).tgt_eq, eτ.edgeFst_one, g'.tgt_eq])
   refine ⟨rectangle.face 1 ≫ p, c, d,
     (rectangle.isPullbackSquare_paste_horiz_iff p (hp₀ ▸ hτ)).1 (hp₂ ▸ hσ), ⟨rfl, ?_, ?_, rfl⟩,
-    (homMk_comp_homMk (rectangle.compStruct p 0 (f := a) (g := a') (h := c) (by rw [hp₂, eσ.edgeFst_zero])
+    (homMk_comp_homMk (rectangle.compStruct p 0 (f := a) (g := a') (h := c)
+      (by rw [hp₂, eσ.edgeFst_zero])
       (by rw [hp₀, eτ.edgeFst_zero]) rfl)).symm,
-    (homMk_comp_homMk (rectangle.compStruct p 1 (f := g) (g := g') (h := d) (by rw [hp₂, eσ.edgeFst_one])
+    (homMk_comp_homMk (rectangle.compStruct p 1 (f := g) (g := g') (h := d)
+      (by rw [hp₂, eσ.edgeFst_one])
       (by rw [hp₀, eτ.edgeFst_one]) rfl)).symm⟩
   · rw [rectangle.edgeSnd_face_one_zero_edge, hp₂, eσ.edgeSnd_zero]
   · rw [rectangle.edgeSnd_face_one_one_edge, hp₀, eτ.edgeSnd_one]

@@ -80,7 +80,8 @@ theorem exists_tensor (S : Type) [Finite S] :
         (nerveProductOp LightProfinite.{u} S ≫ free.{u}) := by
   classical
   exact isUniversal_free.exists_tensor cocompleteStable_condensedSpectra
-    cocompleteStable_iff_of_isCategoricalEquivalence hasColimits cocompleteStable_functors_coverCones
+    cocompleteStable_iff_of_isCategoricalEquivalence hasColimits
+      cocompleteStable_functors_coverCones
       exists_coverCones_partialProduct
 
 /-- The object of the opposite of the nerve of the opposite category given by a light profinite

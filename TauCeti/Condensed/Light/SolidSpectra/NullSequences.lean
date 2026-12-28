@@ -24,9 +24,9 @@ endomorphism `1 - σ*` of `Null(M)(T)` is invertible for every light profinite s
 (`LightProfinite.preservesCones_solidCones_iff_isIso`). For a light condensed spectrum this is the
 usual definition of solidity (`LightProfinite.condensedSpectra.isSolid_iff_isIso`).
 
-The object `Null(M)(T)` and its endomorphism are formed in the homotopy category of the quasicategory
-of coefficients. The former is unique up to isomorphism, and the latter is unique since the inclusion
-of null sequences into convergent sequences is a split monomorphism.
+The object `Null(M)(T)` and its endomorphism are formed in the homotopy category of the
+quasicategory of coefficients. The former is unique up to isomorphism, and the latter is unique
+since the inclusion of null sequences into convergent sequences is a monomorphism.
 
 For the proof, let `B = M(C × T)` and `A = M(T)`. By descent for the even and the odd terms of a
 sequence, `B` is the fibre product `B ×_A B`. The solid square over `T` is taken to a square with
@@ -40,8 +40,8 @@ edges `A ⟶ B` and `B ⟶ B`, to which the criterion
 
 ## Main results
 
-* `LightProfinite.preservesCones_solidCones_iff_isIso`, `LightProfinite.condensedSpectra.isSolid_iff_isIso`:
-  solidity in terms of null sequences.
+* `LightProfinite.preservesCones_solidCones_iff_isIso`: solidity in terms of null sequences.
+* `LightProfinite.condensedSpectra.isSolid_iff_isIso`: the same for light condensed spectra.
 
 ## References
 
@@ -162,7 +162,7 @@ private lemma isPullbackSquare_iff (hM : PreservesCones coverCones M) {T : Light
   let i {X Y : LightProfinite.{u}} (e : X ≅ Y) :
       (ofNerveMap M).obj (op Y) ≅ (ofNerveMap M).obj (op X) := (ofNerveMap M).mapIso e.op
   obtain ⟨O, t, z, hO, hN⟩ := exists_isBicartesian_nullSequencesι M T
-  have hh {k l : liftedSequence.{u} ⟶ liftedSequence.{u}} {m : liftedSequence.{u} ⟶ liftedSequence.{u}}
+  have hh {k l m : liftedSequence.{u} ⟶ liftedSequence.{u}}
       (hk : k ≫ l = m) : (ofNerveMap M).map (l ▷ T).op ≫ (ofNerveMap M).map (k ▷ T).op =
         (ofNerveMap M).map (m ▷ T).op := by
     rw [map_op_comp, ← comp_whiskerRight, hk]

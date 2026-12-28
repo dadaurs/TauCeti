@@ -21,8 +21,8 @@ the relations that the opposites of the cones in `W` become colimit cocones.
 
 More precisely, there is one map `m` from `K.op` to the quasicategory `Fun(K, 𝒮)` of all functors
 such that for every class `W` and every reflection `L ⊣ G` whose local objects are the functors
-which take the cones in `W` to limit cones, the composite of `m` and `L` is the universal map. So the
-universal maps for different classes of cones are compatible with localization.
+which take the cones in `W` to limit cones, the composite of `m` and `L` is the universal map. So
+the universal maps for different classes of cones are compatible with localization.
 
 If `K` is a small quasicategory, then this is the universal property of localizations of presheaves
 of spaces on `K.op`. In general, `K` is replaced by a small quasicategory with the images of the

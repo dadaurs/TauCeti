@@ -53,14 +53,16 @@ include hk
 omit [A.Quasicategory] in
 /-- Functors from an essentially small simplicial set to a presentable quasicategory form a
 presentable quasicategory. -/
-theorem isPresentable_ihom_of_isWeakCategoricalEquivalence : IsPresentable.{w, w + 1} ((ihom K).obj D) := by
+theorem isPresentable_ihom_of_isWeakCategoricalEquivalence :
+    IsPresentable.{w, w + 1} ((ihom K).obj D) := by
   have : IsPresentable.{w, w + 1} ((ihom A).obj D) := isPresentable_ihom A D
   exact (hk D).isPresentable_iff.1 this
 
 /-- The functors from an essentially small simplicial set `K` to a presentable quasicategory `D`
 which send a class of cones with small shapes to limit cones form a small local class of
 `Fun(K, D)`, provided that the shapes form a small set up to isomorphism. -/
-theorem conePreserving.isSmallLocalClass_of_isWeakCategoricalEquivalence {W : ConeClass K} {ι : Type v} [Small.{w} ι] (J : ι → SSet.{w + 1})
+theorem conePreserving.isSmallLocalClass_of_isWeakCategoricalEquivalence {W : ConeClass K}
+    {ι : Type v} [Small.{w} ι] (J : ι → SSet.{w + 1})
     [∀ i, (J i).Quasicategory] [∀ i, Small.{w} (Σ n : ℕ, (J i) _⦋n⦌)]
     (hW : ∀ ⦃T : SSet.{w + 1}⦄ (q : T ⟶ K), ∀ e ∈ W q, ∃ i, Nonempty (T ≅ J i)) :
     IsSmallLocalClass.{w} fun F : ((ihom K).obj D) _⦋0⦌ ↦

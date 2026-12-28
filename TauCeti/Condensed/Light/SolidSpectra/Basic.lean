@@ -67,8 +67,8 @@ def condensedSpectra.IsSolid (M : (condensedSpectra.{u} : SSet) _⦋0⦌) : Prop
 lemma condensedSpectra.isSolid_iff (M : (condensedSpectra.{u} : SSet) _⦋0⦌) :
     IsSolid M ↔ PreservesCones solidCones.{u} (ihomObj₀Equiv _ _ M.val) := Iff.rfl
 
-/-- The quasicategory of **solid spectra**, a full subcategory of the quasicategory of light condensed
-spectra. -/
+/-- The quasicategory of **solid spectra**, a full subcategory of the quasicategory of light
+condensed spectra. -/
 @[expose]
 noncomputable def solidSpectra : (condensedSpectra.{u} : SSet).Subcomplex :=
   fullEnhancedSubcategory _ condensedSpectra.IsSolid
@@ -175,8 +175,8 @@ unions to coproducts, light profinite hypercovers to colimit cocones and solid s
 squares. -/
 theorem isUniversal_free :
     IsUniversal (X := ofCones.{u} solidCoverCones.{u}) cocompleteStable.{u} free.{u} := by
-  let i : (⟨solidSpectra.{u}, inferInstance⟩ : QCat.{u + 1}) ⟶ ⟨condensedSpectra.{u}, inferInstance⟩ :=
-    ObjectProperty.homMk solidSpectra.{u}.ι
+  let i : (⟨solidSpectra.{u}, inferInstance⟩ : QCat.{u + 1}) ⟶
+    ⟨condensedSpectra.{u}, inferInstance⟩ := ObjectProperty.homMk solidSpectra.{u}.ι
   let j : (⟨condensedSpectra.{u}, inferInstance⟩ : QCat.{u + 1}) ⟶
     ⟨(ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u}, inferInstance⟩ :=
       ObjectProperty.homMk (condensedObjects spectra.{u}).ι

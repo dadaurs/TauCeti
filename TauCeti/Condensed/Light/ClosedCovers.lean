@@ -82,13 +82,15 @@ private lemma equifibered_fibreProductRightFst (Y : Over X) :
   have h₂ : ((Over.forget X).map f) ≫ Z'.hom = Z.hom := Over.w f
   have h := (IsPullback.of_hasPullback Z.hom Y.hom).flip
   exact .of_right (h₁₂ := pullback.snd Z'.hom Y.hom) (h₂₂ := Z'.hom) (v₁₃ := Y.hom)
-    (Eq.mpr (congrArg₂ (fun a d ↦ IsPullback a (pullback.fst Z.hom Y.hom) Y.hom d) h₁ h₂) h) (pullback.lift_fst _ _ _) (IsPullback.of_hasPullback Z'.hom Y.hom).flip
+    (Eq.mpr (congrArg₂ (fun a d ↦ IsPullback a (pullback.fst Z.hom Y.hom) Y.hom d) h₁ h₂) h)
+    (pullback.lift_fst _ _ _) (IsPullback.of_hasPullback Z'.hom Y.hom).flip
 
 /-- The base change to `Z` of a monomorphism over `X` is an isomorphism if the projection from the
 base change of its target factors through its source. -/
 private lemma isIso_pullback_map (Z : Over X) {Y Y' : Over X} (e : Y ⟶ Y') [Mono e.left]
     (t : pullback Z.hom Y'.hom ⟶ Y.left) (ht : t ≫ e.left = pullback.snd _ _) :
-    IsIso (pullback.map Z.hom Y.hom Z.hom Y'.hom (Over.Hom.left (𝟙 Z)) e.left (𝟙 X) (by simp) (by simp)) := by
+    IsIso (pullback.map Z.hom Y.hom Z.hom Y'.hom (Over.Hom.left (𝟙 Z)) e.left (𝟙 X) (by simp)
+      (by simp)) := by
   have hY : t ≫ Y.hom = pullback.snd _ _ ≫ Y'.hom := by rw [← ht, Category.assoc, Over.w]
   refine ⟨pullback.lift (pullback.fst _ _) t (by rw [hY, pullback.condition]),
     pullback.hom_ext (by simp) ?_, pullback.hom_ext (by simp) (by simp [ht])⟩
@@ -159,7 +161,8 @@ private lemma isGood_id (hM : PreservesCones coverCones M) {I : Type} [Finite I]
         Over.OverMorphism.ext (U.hom.naturality _) } }
   refine IsGood.of_isHypercover hM (U := V) (isHypercover_augmentedCechNerve f hf) fun n ↦ ?_
   let t : U.left.obj n ⟶ ∐ fun i ↦ (Y i).left := WidePullback.π (fun _ ↦ f.hom) 0
-  have ht : t ≫ Sigma.desc (fun i ↦ (Y i).hom) = U.hom.app n := WidePullback.π_arrow (fun _ ↦ f.hom) 0
+  have ht : t ≫ Sigma.desc (fun i ↦ (Y i).hom) = U.hom.app n :=
+    WidePullback.π_arrow (fun _ ↦ f.hom) 0
   let c : Cofan fun i ↦ Over.mk (pullback.fst t (Sigma.ι _ i) ≫ U.hom.app n) :=
     Cofan.mk (Over.mk (U.hom.app n)) fun i ↦ Over.homMk (pullback.fst t (Sigma.ι _ i))
   have hc : Nonempty (IsColimit (Cofan.mk c.pt.left fun k ↦ (c.inj k).left)) :=

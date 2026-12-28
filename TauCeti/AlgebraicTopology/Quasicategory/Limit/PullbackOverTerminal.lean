@@ -84,7 +84,8 @@ lemma rlp_map_inl_of_isTerminalVertex (q : join K Δ[0] ⟶ C)
 
 /-- A cone over two points is determined by its two legs. -/
 lemma ext_of_leg_edge_eq {p : (∂Δ[1] : SSet.{u}) ⟶ C} {c d : (slice p) _⦋0⦌}
-    (h : ∀ i, (leg c (yonedaEquiv (boundary.ι i))).edge = (leg d (yonedaEquiv (boundary.ι i))).edge) :
+    (h : ∀ i, (leg c (yonedaEquiv (boundary.ι i))).edge =
+      (leg d (yonedaEquiv (boundary.ι i))).edge) :
     c = d := by
   refine objEquiv.injective (Subtype.ext
     ((join.isPushout_map_id_left Δ[0] boundary.isPushout_ι_one_ι_zero).hom_ext ?_ ?_))

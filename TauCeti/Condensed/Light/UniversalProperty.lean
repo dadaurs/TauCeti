@@ -124,7 +124,8 @@ theorem isUniversal_free :
       ObjectProperty.homMk (condensedObjects spectra.{u}).ι
   have : IsFullyFaithful G.hom :=
     inferInstanceAs (IsFullyFaithful (fullEnhancedSubcategory _ _).ι)
-  isUniversal_freePresheaf_comp (G := G) small_of_nonempty_coverCones cocompleteStable_condensedSpectra
+  isUniversal_freePresheaf_comp (G := G) small_of_nonempty_coverCones
+    cocompleteStable_condensedSpectra
     (condensedObjects.sheafificationAdjunction spectra.{u}) fun F ↦
       (conePreserving.mem_essImage_ι_iff F).symm
 
