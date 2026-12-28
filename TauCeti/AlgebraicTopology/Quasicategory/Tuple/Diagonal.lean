@@ -99,6 +99,32 @@ lemma component_constant_app (x : C _⦋0⦌) (e : finPointedOp.{u} _⦋1⦌) (a
   (component_diagonal_app ((lift (const x) (𝟙 _)).app _ e) a h).trans
     (const_app_one x e)
 
+lemma diagonalAt_app_zero (k : finPointedOp.{u} _⦋0⦌) (x : C _⦋0⦌) :
+    (diagonalAt C k).app _ x = (diagonal C).app _ (x, k) := by
+  refine congrArg ((diagonal C).app (op ⦋0⦌)) (Prod.ext rfl ?_)
+  calc (const k).app (op ⦋0⦌) x = (const k).app _ (yonedaEquiv (yonedaEquiv.symm x)) := by
+        rw [Equiv.apply_symm_apply]
+    _ = yonedaEquiv (yonedaEquiv.symm x ≫ const k) := (yonedaEquiv_comp _ _).symm
+    _ = k := by rw [comp_const, yonedaEquiv_const]
+
+/-- The map of constant tuples of the object `x` given by a map of pointed sets in the opposite
+direction. -/
+def constantEdge (x : C _⦋0⦌) {m n : FinPointed.{u}} (α : n ⟶ m) :
+    (tuple C).Edge ((diagonalAt C (ComposableArrows.mk₀ (op m))).app _ x)
+      ((diagonalAt C (ComposableArrows.mk₀ (op n))).app _ x) :=
+  .mk ((diagonal C).app _ (C.σ 0 x, (nerve.edgeMk α.op).edge))
+    (by
+      rw [← δ_naturality_apply]
+      exact (congrArg ((diagonal C).app _) (Prod.ext (δ_comp_σ_succ_apply (0 : Fin 1) x)
+        (nerve.edgeMk α.op).src_eq)).trans (diagonalAt_app_zero _ x).symm)
+    (by
+      rw [← δ_naturality_apply]
+      exact (congrArg ((diagonal C).app _) (Prod.ext (δ_comp_σ_self_apply (0 : Fin 1) x)
+        (nerve.edgeMk α.op).tgt_eq)).trans (diagonalAt_app_zero _ x).symm)
+
+lemma constantEdge_edge (x : C _⦋0⦌) {m n : FinPointed.{u}} (α : n ⟶ m) :
+    (constantEdge x α).edge = (diagonal C).app _ (C.σ 0 x, (nerve.edgeMk α.op).edge) := rfl
+
 /-- The cone on a coordinate of a cone of constant tuples is the given cone. -/
 private lemma cone_diagonalAt {K : SSet.{u}} (k : finPointedOp.{u} _⦋0⦌) (c : join Δ[0] K ⟶ C)
     {x : ℕ} (S : Coordinate (const k) x)
