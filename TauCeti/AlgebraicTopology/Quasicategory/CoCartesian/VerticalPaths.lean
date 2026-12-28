@@ -29,6 +29,8 @@ of the fibres of `p`. The vertical homotopies are the families of vertices of a 
 
 ## Main results
 
+* `SSet.Edge.isCoCartesian_map_ι₁`: a homotopy with coCartesian components preserves coCartesian
+  edges.
 * `SSet.IsVerticalHomotopy.isCoCartesian_map`: a vertical homotopy preserves coCartesian edges.
 * `SSet.verticalPaths.rlp_source`: the source map is a trivial fibration.
 
@@ -47,6 +49,29 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalCl
 namespace SSet
 
 variable {W S Z Z' : SSet.{u}} (p : W ⟶ S)
+
+/-- **Homotopies with coCartesian components preserve coCartesian edges.** Let `H` be a homotopy of
+maps to the total space of a coCartesian fibration whose edges `{z} ⊗ Δ[1]` are coCartesian. If the
+image of an edge at the start of `H` is coCartesian, then so is its image at the end. -/
+theorem Edge.isCoCartesian_map_ι₁ {p : W ⟶ S} [CoCartesianFibration p] {H : Z ⊗ Δ[1] ⟶ W}
+    {x y : Z _⦋0⦌} (e : Edge x y)
+    (hH : ∀ z, (Edge.mk' (yonedaEquiv (lift (const z) (𝟙 Δ[1]) ≫ H))).IsCoCartesian p)
+    (he : (e.map (ι₀ ≫ H)).IsCoCartesian p) : (e.map (ι₁ ≫ H)).IsCoCartesian p := by
+  let f : Edge (X := Δ[1]) _ _ := Edge.mk' (yonedaEquiv (𝟙 Δ[1]))
+  have hv (z : Z _⦋0⦌) : (((Edge.id z).tensor f).map H).IsCoCartesian p :=
+    (hH z).of_edge_eq (by
+      rw [Edge.mk'_edge, yonedaEquiv_comp]
+      exact congrArg (H.app _) (Prod.ext (const_app_one (W := Δ[1]) z (yonedaEquiv (𝟙 Δ[1]))) rfl))
+  have h₀ : ((e.tensor (Edge.id ((Δ[1] : SSet.{u}).δ 1 (yonedaEquiv (𝟙 Δ[1]))))).map
+      H).IsCoCartesian p := he.of_edge_eq (by
+    refine congrArg (H.app _) (Prod.ext rfl (stdSimplex.ext _ _ fun j ↦ ?_))
+    fin_cases j <;> rfl)
+  have h₁ := CoCartesianFibration.isCoCartesian_of_compStruct h₀ (hv y)
+    (((Edge.CompStruct.compId e).tensor (.idComp f)).map H)
+  refine (CoCartesianFibration.isCoCartesian_right_of_compStruct (hv x) h₁
+    (((Edge.CompStruct.idComp e).tensor (.compId f)).map H)).of_edge_eq ?_
+  refine congrArg (H.app _) (Prod.ext rfl (stdSimplex.ext _ _ fun j ↦ ?_))
+  fin_cases j <;> rfl
 
 /-- A homotopy `H : Z ⊗ Δ[1] ⟶ W` is vertical for `p : W ⟶ S` if it lies over a constant homotopy
 and its edges `{z} ⊗ Δ[1]` are `p`-coCartesian. -/
@@ -80,21 +105,8 @@ lemma const [CoCartesianFibration p] (f : Z ⟶ W) : IsVerticalHomotopy p (fst _
 /-- **Vertical homotopies preserve coCartesian edges.** If the image of an edge at the start of a
 vertical homotopy is coCartesian, then so is its image at the end. -/
 theorem isCoCartesian_map [CoCartesianFibration p] (hH : IsVerticalHomotopy p H) {x y : Z _⦋0⦌}
-    (e : Edge x y) (he : (e.map (ι₀ ≫ H)).IsCoCartesian p) : (e.map (ι₁ ≫ H)).IsCoCartesian p := by
-  let f : Edge (X := Δ[1]) _ _ := Edge.mk' (yonedaEquiv (𝟙 Δ[1]))
-  have hv (z : Z _⦋0⦌) : (((Edge.id z).tensor f).map H).IsCoCartesian p :=
-    (hH.isCoCartesian z).of_edge_eq (by
-      rw [Edge.mk'_edge, yonedaEquiv_comp]
-      exact congrArg (H.app _) (Prod.ext (const_app_one (W := Δ[1]) z (yonedaEquiv (𝟙 Δ[1]))) rfl))
-  have h₀ : ((e.tensor (Edge.id ((Δ[1] : SSet.{u}).δ 1 (yonedaEquiv (𝟙 Δ[1]))))).map H).IsCoCartesian p := he.of_edge_eq (by
-    refine congrArg (H.app _) (Prod.ext rfl (stdSimplex.ext _ _ fun j ↦ ?_))
-    fin_cases j <;> rfl)
-  have h₁ := CoCartesianFibration.isCoCartesian_of_compStruct h₀ (hv y)
-    (((Edge.CompStruct.compId e).tensor (.idComp f)).map H)
-  refine (CoCartesianFibration.isCoCartesian_right_of_compStruct (hv x) h₁
-    (((Edge.CompStruct.idComp e).tensor (.compId f)).map H)).of_edge_eq ?_
-  refine congrArg (H.app _) (Prod.ext rfl (stdSimplex.ext _ _ fun j ↦ ?_))
-  fin_cases j <;> rfl
+    (e : Edge x y) (he : (e.map (ι₀ ≫ H)).IsCoCartesian p) : (e.map (ι₁ ≫ H)).IsCoCartesian p :=
+  e.isCoCartesian_map_ι₁ hH.isCoCartesian he
 
 end IsVerticalHomotopy
 
