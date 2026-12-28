@@ -39,6 +39,15 @@ def reesModule : Module (ReesRing W p) D.Total :=
 
 attribute [local instance] reesModule
 
+theorem algebraMap_smul (a : W) (x : D.Total) :
+    algebraMap W (ReesRing W p) a • x = a • x := by
+  change D.action (algebraMap W (ReesRing W p) a) x = _
+  rw [AlgHom.commutes]
+  rfl
+
+theorem smul_action (a : ReesRing W p) (x : D.Total) :
+    a • x = D.action a x := by rfl
+
 theorem t_smul_incl (i : ℤ) (x : D.M (i + 1)) :
     Gauge.t W p • D.incl (i + 1) x = D.incl i (D.t i x) := by
   change D.action (Gauge.t W p) _ = _
