@@ -75,7 +75,8 @@ private lemma of_verticalHomotopy (f : F ⟶ L) [CoCartesianFibration f] (G : F.
   have hx : ρ.app _ x.val = x := congr($(hG).app _ x)
   have he₁ : (e'.map (ι₁ ≫ H)).IsCoCartesian f :=
     hH.isCoCartesian_map e' (he'.of_edge_eq (by rw [h₀]; rfl))
-  refine ⟨ρ.app _ y, Edge.mk (e'.map ρ).edge ((e'.map ρ).src_eq.trans hx) (e'.map ρ).tgt_eq, hc _ (he₁.of_edge_eq ?_), ?_⟩
+  refine ⟨ρ.app _ y, Edge.mk (e'.map ρ).edge ((e'.map ρ).src_eq.trans hx) (e'.map ρ).tgt_eq,
+      hc _ (he₁.of_edge_eq ?_), ?_⟩
   · rw [hρ]
     rfl
   · exact congr($(hρf).app _ e'.edge).trans hee'
@@ -160,7 +161,8 @@ theorem exists_extension_of_retract {f : F ⟶ L} [CoCartesianFibration f] {e : 
         rw [reassoc_of% hH₂D, ← comp_whiskerRight_assoc, Subcomplex.homOfLE_ι,
           whiskerRight_fst_assoc]
         simp only [H₁, Category.assoc]
-        rw [sq.w, ← hq, Category.assoc, reassoc_of% h₀r, reassoc_of% hq, ← sq.w, whiskerRight_fst_assoc]
+        rw [sq.w, ← hq, Category.assoc, reassoc_of% h₀r, reassoc_of% hq, ← sq.w,
+          whiskerRight_fst_assoc]
         congr 1
         rw [IsIso.inv_comp_eq, Subcomplex.toRange_ι_assoc])
       (by

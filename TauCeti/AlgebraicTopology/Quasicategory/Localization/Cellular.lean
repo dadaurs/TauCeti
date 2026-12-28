@@ -93,7 +93,8 @@ theorem app_of_stdSimplex (hW : ∀ {K L : SSet.{u}} (f : K ⟶ L), ∀ w ∈ W 
     rintro _ (⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩)
     exacts [hW _ w hw, hW _ w hw]
   -- Induction on the skeleta.
-  have key (n : ℕ) : ∀ (K : SSet.{u}), IsLocalization (φ.app (K.skeleton n)) (W (K.skeleton n)) := by
+  have key (n : ℕ) : ∀ (K : SSet.{u}),
+      IsLocalization (φ.app (K.skeleton n)) (W (K.skeleton n)) := by
     induction n with
     | zero =>
       intro K

@@ -123,7 +123,8 @@ lemma pullback_comp (E : SmallFibration.{w} P M) (f : K ⟶ L) (g : L ⟶ M) :
 
 end SmallFibration
 
-/-- The simplicial set of small fibrations: its `n`-simplices are the small fibrations over `Δ[n]`. -/
+/-- The simplicial set of small fibrations: its `n`-simplices are the small fibrations over
+`Δ[n]`. -/
 @[expose]
 def smallFibrations [P.IsStableUnderBaseChange] : SSet.{w + 1} where
   obj n := SmallFibration.{w} P (stdSimplex.obj n.unop)

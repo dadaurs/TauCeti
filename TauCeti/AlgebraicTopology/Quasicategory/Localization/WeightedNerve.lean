@@ -50,7 +50,8 @@ private lemma overForget_app_nerveEquiv_symm :
 noncomputable def fiberToOverPullback :
     (fiber q (nerveEquiv.symm b) : SSet) ⟶ (overPullback q).obj b :=
   pullback.lift (fiber q (nerveEquiv.symm b)).ι (const (nerveEquiv.symm (Over.mk (𝟙 b))))
-    ((fiber.ι_comp q (nerveEquiv.symm b)).trans ((congrArg const (overForget_app_nerveEquiv_symm b).symm).trans
+    ((fiber.ι_comp q (nerveEquiv.symm b)).trans
+      ((congrArg const (overForget_app_nerveEquiv_symm b).symm).trans
       (const_comp (nerveEquiv.symm (Over.mk (𝟙 b))) (nerve.overForget b)).symm))
 
 @[reassoc (attr := simp)]

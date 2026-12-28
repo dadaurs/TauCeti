@@ -84,7 +84,8 @@ lemma diagram_twistedArrowFst (y : K.obj (op n)) :
   exact (congrArg (fun a ↦ a y) (K.map_comp f.op (inclusion.app m.unop).op)).symm
 
 lemma lower_verticalEdge {i j l : Fin (n.len + 1)} (h : i ≤ j) (e : j ≤ l) :
-    (lower.{u} n).app _ (verticalEdge h e) = (Δ[n.len] : SSet.{u}).σ 0 (stdSimplex.obj₀Equiv.symm i) := by
+    (lower.{u} n).app _ (verticalEdge h e) =
+      (Δ[n.len] : SSet.{u}).σ 0 (stdSimplex.obj₀Equiv.symm i) := by
   apply stdSimplex.objEquiv.injective
   ext k : 3
   fin_cases k <;> rfl

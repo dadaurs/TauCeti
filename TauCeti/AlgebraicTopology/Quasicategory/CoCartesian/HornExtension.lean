@@ -47,7 +47,8 @@ namespace SSet
 private lemma isPullback_id_comp_of_mono {X K L : SSet.{u}} (p : X ⟶ K) (k : K ⟶ L) [Mono k] :
     IsPullback (𝟙 X) p (p ≫ k) k :=
   ⟨⟨by simp⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦ s.fst) (fun s ↦ by simp)
-    (fun s ↦ by rw [← cancel_mono k, Category.assoc, s.condition]) fun s m hm _ ↦ by simpa using hm⟩⟩
+    (fun s ↦ by rw [← cancel_mono k, Category.assoc, s.condition])
+      fun s m hm _ ↦ by simpa using hm⟩⟩
 
 section OverPullback
 
@@ -57,7 +58,8 @@ variable {B : Type u} [PartialOrder B] {X : SSet.{u}} (q : X ⟶ nerve B) (b : B
 elements which are at most `b`. -/
 private lemma exists_overPullback_iso {A : X.Subcomplex}
     (hA : ∀ {n : SimplexCategoryᵒᵖ} (x : X.obj n), x ∈ A.obj n ↔ ∀ i, (q.app n x).obj i ≤ b) :
-    ∃ χ : (overPullback q).obj b ≅ (A : SSet), χ.hom ≫ A.ι = pullback.fst q (nerve.overForget b) := by
+    ∃ χ : (overPullback q).obj b ≅ (A : SSet), χ.hom ≫ A.ι =
+        pullback.fst q (nerve.overForget b) := by
   have h₁ : Subcomplex.range (pullback.fst q (nerve.overForget b)) ≤ A := by
     rintro n _ ⟨x, rfl⟩
     refine (hA _).2 fun i ↦ ?_
@@ -211,7 +213,8 @@ theorem exists_extension_horn [CoCartesianFibration p] (h0 : 0 < k) (hn : k < Fi
       refine (stdSimplex.mem_face_iff _ _).trans (forall_congr' fun i ↦ ?_)
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       rfl
-    have hm := (isMarkedEquivalence_initialPart p h0 hn b.down).of_iso (i' := fiberToOverPullback q b)
+    have hm := (isMarkedEquivalence_initialPart p h0 hn b.down).of_iso
+      (i' := fiberToOverPullback q b)
       a χ (by
         rw [← cancel_mono (Subcomplex.ι _), Category.assoc, Category.assoc, hχ,
           fiberToOverPullback_fst, Subcomplex.homOfLE_ι, ha])

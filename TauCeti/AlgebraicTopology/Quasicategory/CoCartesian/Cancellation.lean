@@ -68,9 +68,9 @@ theorem IsCartesian.isEquivalence_of_app_edge_eq {s : S _⦋0⦌} {f : X.Edge x 
   rw [opEquiv_edge, opFunctor_map, Equiv.apply_symm_apply, h]
   exact σ_opObjEquiv S 0 (S.opObjEquiv.symm s)
 
-/-- **Left cancellation.** If the first edge and the long edge of a triangle in the total space of an
-inner fibration are coCartesian, and the image of the second edge has a coCartesian lift, then the
-second edge is coCartesian. -/
+/-- **Left cancellation.** If the first edge and the long edge of a triangle in the total space of
+an inner fibration are coCartesian, and the image of the second edge has a coCartesian lift, then
+the second edge is coCartesian. -/
 theorem IsCoCartesian.right_of_compStruct_of_exists_lift (hf : f.IsCoCartesian p)
     (hh : h.IsCoCartesian p) (c : CompStruct f g h)
     (hl : ∃ (z' : X _⦋0⦌) (g' : Edge y z'), g'.IsCoCartesian p ∧ p.app _ g'.edge = p.app _ g.edge) :

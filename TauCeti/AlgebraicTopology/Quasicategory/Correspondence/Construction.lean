@@ -23,15 +23,15 @@ geometric setups contained in `E` such that every edge in `E` is an edge in `I` 
 in `P`, and every edge in `P ∩ I` is truncated.
 
 Let `p : X ⟶ C` be a Cartesian fibration, with fibres `D(c)` and pullback functors `f^*`. Suppose
-that `f^*` has a left adjoint `f_!` for `f` in `I`, that it has a right adjoint `f_*` for `f` in `P`,
-and that these satisfy base change and commute with each other. We construct a coCartesian fibration
-over `corr C E` with fibres `D(c)`, on which a reversed edge `f` acts by `f^*`, an edge in `I` by
-`f_!` and an edge in `P` by `f_*`.
+that `f^*` has a left adjoint `f_!` for `f` in `I`, that it has a right adjoint `f_*` for `f` in
+`P`, and that these satisfy base change and commute with each other. We construct a coCartesian
+fibration over `corr C E` with fibres `D(c)`, on which a reversed edge `f` acts by `f^*`, an edge in
+`I` by `f_!` and an edge in `P` by `f_*`.
 
-The construction has two steps. The unfurling of `p` over `corr C I` takes care of the left adjoints.
-Its extension from `corr C I` to `corr C E` combines the passage to right adjoints on the cartesian
-multinerve with the gluing theorem of Liu and Zheng. A single family of equivalences between the
-fibres is compatible with all three kinds of functors.
+The construction has two steps. The unfurling of `p` over `corr C I` takes care of the left
+adjoints. Its extension from `corr C I` to `corr C E` combines the passage to right adjoints on the
+cartesian multinerve with the gluing theorem of Liu and Zheng. A single family of equivalences
+between the fibres is compatible with all three kinds of functors.
 
 ## Main results
 
@@ -62,9 +62,9 @@ variable {C : SSet.{u}} [Quasicategory C] {P I E : Set (C _⦋1⦌)}
 whose pullback functors along the edges in `P` have right adjoints, which satisfy base change and
 commute with the functors for `I`. Then there is a coCartesian fibration `π` over `corr C E` and a
 family of equivalences `e` between the fibres of `q` and `π` which is compatible with the functors
-for edges in `I` and with the functors for reversed edges, and under which an edge in `P` acts on the
-fibres of `π` by the right adjoint of the pullback functor. The families of objects `u` and `v` lie
-over the source and the target of the edge. -/
+for edges in `I` and with the functors for reversed edges, and under which an edge in `P` acts on
+the fibres of `π` by the right adjoint of the pullback functor. The families of objects `u` and `v`
+lie over the source and the target of the edge. -/
 theorem HasProperPushforward.exists_extension {U : SSet.{u}} (hC : IsGeometricSetup C Set.univ)
     (hE : IsGeometricSetup C E) (hP : IsGeometricSetup C P) (hI : IsGeometricSetup C I)
     (hPE : P ⊆ E) (hIE : I ⊆ E) (htr : ∀ e ∈ P ∩ I, ∃ l, e ∈ truncatedEdges C l)
@@ -157,10 +157,10 @@ theorem HasProperPushforward.exists_extension {U : SSet.{u}} (hC : IsGeometricSe
       (right_diagram_axisEdge_none h hI hf) huv (.refl _ (by simp [fiber.ι_comp]))
 
 /-- **The construction theorem.** Let `p : X ⟶ C` be a Cartesian fibration whose pullback functors
-have left adjoints along `I` and right adjoints along `P`, which satisfy base change and commute with
-each other. Then there is a coCartesian fibration `π` over `corr C E` and a family of equivalences
-`e` between the fibres of `p` and `π` with the following properties, where the families of objects
-`u` and `v` lie over the source and the target of an edge `f` of `C`.
+have left adjoints along `I` and right adjoints along `P`, which satisfy base change and commute
+with each other. Then there is a coCartesian fibration `π` over `corr C E` and a family of
+equivalences `e` between the fibres of `p` and `π` with the following properties, where the families
+of objects `u` and `v` lie over the source and the target of an edge `f` of `C`.
 
 * If `u` is the pullback of `v` along `f`, the reversed edge `f` sends `v` to `u`.
 * If `f` lies in `I` and `v` is the pushforward `f_! u`, the edge `f` sends `u` to `v`.

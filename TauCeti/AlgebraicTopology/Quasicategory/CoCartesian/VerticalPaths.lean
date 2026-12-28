@@ -159,7 +159,8 @@ lemma range_le_iff (φ : Z ⟶ (ihom Δ[1]).obj W) :
     rw [h₂, ← curry_uncurry (φ ≫ (ihom Δ[1]).map p), curry_injective.eq_iff, uncurry_natural_right,
       ← cancel_epi (β_ Z Δ[1]).hom, braiding_hom_snd_assoc, Category.assoc]
   have h₃ (z : Z _⦋0⦌) : yonedaEquiv (ihomObj₀Equiv _ _ (φ.app _ z)) =
-      yonedaEquiv (CartesianMonoidalCategory.lift (SSet.const z) (𝟙 Δ[1]) ≫ (β_ _ _).hom ≫ uncurry φ) := by
+      yonedaEquiv (CartesianMonoidalCategory.lift (SSet.const z) (𝟙 Δ[1]) ≫
+        (β_ _ _).hom ≫ uncurry φ) := by
     rw [ihomObj₀Equiv_app, ← Category.assoc (lift _ _), lift_braiding_hom]
   refine ⟨fun h ↦ ⟨h₁.1 (h.trans inf_le_left), fun z ↦ ?_⟩, fun h ↦ le_inf (h₁.2 h.comp) ?_⟩
   · exact ((range_le_fullEnhancedSubcategory_iff _ _).1 (h.trans inf_le_right) z).of_edge_eq

@@ -41,7 +41,8 @@ private lemma yonedaEquiv_ι_comp {Z : SSet.{u}} (g : (∂Δ[1] : SSet.{u}) ⟶ 
   congr 1
   have : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 _ := by ext i; fin_cases i; rfl
   rw [this, op_id]
-  exact (congrArg (fun k : (∂Δ[1] : SSet.{u}) _⦋0⦌ ⟶ _ ↦ (ConcreteCategory.hom k) _) ((∂Δ[1] : SSet.{u}).map_id _)).symm
+  exact (congrArg (fun k : (∂Δ[1] : SSet.{u}) _⦋0⦌ ⟶ _ ↦ (ConcreteCategory.hom k) _)
+    ((∂Δ[1] : SSet.{u}).map_id _)).symm
 
 /-- Maps to `Fun(∂Δ[1], Y)` agree when they agree after evaluation at both vertices. -/
 lemma ihom_boundary_one_hom_ext {Z : SSet.{u}}

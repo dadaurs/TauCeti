@@ -11,14 +11,14 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Gluing.MultinerveGluing
 /-!
 # Diagrams on correspondences from a factorization of the class of edges
 
-Let `C` be a quasicategory with pullbacks and `E` a geometric setup such that every edge in `E` is an
-edge in `I` followed by an edge in `P`. Consider the cartesian multinerve of `C` with the directions
-given by `P`, by `I`, and by all edges, where the last direction is reversed. Composition of the first
-two directions gives a map to the correspondences in `C` with second leg in `E`: it sends a
-multigrid `F` to the interval diagram `[i, j] ↦ F(i, i, j)`. We prove that this map is a weak
-categorical equivalence (`SSet.weakCategoricalEquivalences_multinerveToCorr`), provided that edges in
-`P ∩ I` are truncated. It is the composite of the gluing theorem for multinerves and the comparison
-of square grids with correspondences.
+Let `C` be a quasicategory with pullbacks and `E` a geometric setup such that every edge in `E` is
+an edge in `I` followed by an edge in `P`. Consider the cartesian multinerve of `C` with the
+directions given by `P`, by `I`, and by all edges, where the last direction is reversed. Composition
+of the first two directions gives a map to the correspondences in `C` with second leg in `E`: it
+sends a multigrid `F` to the interval diagram `[i, j] ↦ F(i, i, j)`. We prove that this map is a
+weak categorical equivalence (`SSet.weakCategoricalEquivalences_multinerveToCorr`), provided that
+edges in `P ∩ I` are truncated. It is the composite of the gluing theorem for multinerves and the
+comparison of square grids with correspondences.
 
 This is the form in which the gluing theorem is applied to construct functors on correspondences: a
 functor on `corr C E` is the same as a functor on the multinerve, where edges in `P` and in `I` act
@@ -41,8 +41,8 @@ namespace SSet
 
 variable (C : SSet.{u}) [Quasicategory C] (P I : Set (C _⦋1⦌)) {E : Set (C _⦋1⦌)}
 
-/-- The cartesian multigrids in `C` in the directions of `P`, of `I`, and of all edges, with the last
-direction reversed. -/
+/-- The cartesian multigrids in `C` in the directions of `P`, of `I`, and of all edges, with the
+last direction reversed. -/
 abbrev factorizationMultinerve : SSet.{u} :=
   cartesianMultinerve C
     (fun i : Option (Option PUnit.{u + 1}) ↦ i.elim P fun j ↦ j.elim I fun _ ↦ Set.univ)

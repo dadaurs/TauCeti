@@ -422,8 +422,8 @@ lemma exists_isCoCartesian_lift_proj {x : (unfurling p g) _⦋0⦌} {t : T _⦋0
   exact congrArg (s.app _) (ComposableArrows.ext₀ rfl)
 
 /-- **The unfurling is a coCartesian fibration.** Let `p : X ⟶ S` be an inner fibration over a
-quasicategory and `g : Tw(T) ⟶ S` such that `IsUnfurlable p g` holds. Then the unfurling of `p` along
-`g` is a coCartesian fibration over `T`. -/
+quasicategory and `g : Tw(T) ⟶ S` such that `IsUnfurlable p g` holds. Then the unfurling of `p`
+along `g` is a coCartesian fibration over `T`. -/
 theorem coCartesianFibration_proj : CoCartesianFibration (unfurling.proj p g) :=
   { H.innerFibration_proj with
     exists_isCoCartesian_lift := fun e ↦ by

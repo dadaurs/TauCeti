@@ -45,7 +45,8 @@ private lemma nonempty_embedding_ordinal (X : Type (w + 1)) [Small.{w} X] :
 fibres, and let `φ` classify its restriction along a monomorphism `i : K ⟶ L`. Then `φ` extends to a
 map `ψ` which classifies `p`, compatibly with the given identification over `K`. -/
 theorem exists_classify_extension (i : K ⟶ L) [Mono i] (φ : K ⟶ smallFibrations.{w} P)
-    {F : SSet.{w + 1}} (p : F ⟶ L) (hp : P p) [HasSmallFibers.{w} p] (g : ((fibration φ).total : SSet) ⟶ F)
+    {F : SSet.{w + 1}} (p : F ⟶ L) (hp : P p) [HasSmallFibers.{w} p]
+    (g : ((fibration φ).total : SSet) ⟶ F)
     (h : IsPullback g (fibration φ).proj p i) :
     ∃ (ψ : L ⟶ smallFibrations.{w} P) (e : F ≅ (fibration ψ).total), i ≫ ψ = φ ∧
       e.hom ≫ (fibration ψ).proj = p ∧

@@ -57,7 +57,8 @@ variable {i : A ⟶ B} {W : Set (A _⦋1⦌)} {V : Set (B _⦋1⦌)} {U : Set (C
 /-- A marked equivalence composes with every localization of its target to a localization. -/
 lemma isLocalization_comp (hi : IsMarkedEquivalence i W V) {L : SSet.{u}} [Quasicategory L]
     {l : B ⟶ L} (hl : IsLocalization l V) : IsLocalization (i ≫ l) W := by
-  obtain ⟨g, hg, rfl⟩ := (localization.isLocalization_ι V).exists_isCategoricalEquivalence_comp_eq hl
+  obtain ⟨g, hg, rfl⟩ :=
+    (localization.isLocalization_ι V).exists_isCategoricalEquivalence_comp_eq hl
   rw [← Category.assoc]
   exact (IsLocalization.comp_iff hg).2 hi.isLocalization
 
@@ -65,7 +66,8 @@ lemma isLocalization_comp (hi : IsMarkedEquivalence i W V) {L : SSet.{u}} [Quasi
 lemma of_isLocalization (hi : ∀ w ∈ W, i.app _ w ∈ V) {L : SSet.{u}} [Quasicategory L]
     {l : B ⟶ L} (hl : IsLocalization l V) (h : IsLocalization (i ≫ l) W) :
     IsMarkedEquivalence i W V := by
-  obtain ⟨g, hg, rfl⟩ := (localization.isLocalization_ι V).exists_isCategoricalEquivalence_comp_eq hl
+  obtain ⟨g, hg, rfl⟩ :=
+    (localization.isLocalization_ι V).exists_isCategoricalEquivalence_comp_eq hl
   rw [← Category.assoc] at h
   exact ⟨hi, (IsLocalization.comp_iff hg).1 h⟩
 

@@ -168,13 +168,15 @@ private lemma twistedArrow_map_fiberMap_fiberDiagram (s : T _⦋0⦌) :
 /-- The twisted arrows of a cylinder project to the cylinder on the twisted arrows. -/
 private noncomputable def cylinder (A : SSet.{u}) :
     twistedArrow.obj (A ⊗ Δ[1]) ⟶ twistedArrow.obj A ⊗ Δ[1] :=
-  CartesianMonoidalCategory.lift (twistedArrow.map (fst _ _)) (twistedArrow.map (snd _ _) ≫ twistedArrowFst _)
+  CartesianMonoidalCategory.lift (twistedArrow.map (fst _ _))
+    (twistedArrow.map (snd _ _) ≫ twistedArrowFst _)
 
 @[reassoc]
 private lemma map_ι_cylinder₀ (A : SSet.{u}) : twistedArrow.map (ι₀ : A ⟶ _) ≫ cylinder A = ι₀ := by
   refine (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_).trans
     ((lift_const_zero_eq_comp_ι₀ (𝟙 _)).trans (Category.id_comp _))
-  · simp only [cylinder, Category.assoc, lift_fst, ← Functor.map_comp, ι₀_fst, CategoryTheory.Functor.map_id]
+  · simp only [cylinder, Category.assoc, lift_fst, ← Functor.map_comp, ι₀_fst,
+      CategoryTheory.Functor.map_id]
   · simp only [cylinder, Category.assoc, lift_snd, ← Functor.map_comp_assoc, ι₀_snd]
     rw [twistedArrowFst_naturality, comp_const]
 
@@ -182,7 +184,8 @@ private lemma map_ι_cylinder₀ (A : SSet.{u}) : twistedArrow.map (ι₀ : A �
 private lemma map_ι_cylinder₁ (A : SSet.{u}) : twistedArrow.map (ι₁ : A ⟶ _) ≫ cylinder A = ι₁ := by
   refine (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_).trans
     ((lift_const_one_eq_comp_ι₁ (𝟙 _)).trans (Category.id_comp _))
-  · simp only [cylinder, Category.assoc, lift_fst, ← Functor.map_comp, ι₁_fst, CategoryTheory.Functor.map_id]
+  · simp only [cylinder, Category.assoc, lift_fst, ← Functor.map_comp, ι₁_fst,
+      CategoryTheory.Functor.map_id]
   · simp only [cylinder, Category.assoc, lift_snd, ← Functor.map_comp_assoc, ι₁_snd]
     rw [twistedArrowFst_naturality, comp_const]
 

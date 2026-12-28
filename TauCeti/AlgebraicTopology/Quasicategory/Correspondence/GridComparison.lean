@@ -69,7 +69,8 @@ def endpointDiagram (m : SimplexCategory) :
   nerveMap (endpointIndex m).monotone.functor
 
 /-- The grid of all multi-indices in two directions, with the second one reversed. -/
-def standardGrid (m : SimplexCategory) : (SSet.stdSimplex.obj m ⊗ SSet.stdSimplex.obj m : SSet.{u}) ⟶
+def standardGrid (m : SimplexCategory) :
+    (SSet.stdSimplex.obj m ⊗ SSet.stdSimplex.obj m : SSet.{u}) ⟶
     nerve (MultiIndex (some '' (Set.univ : Set PUnit.{u + 1})) m.len) where
   app _ := TypeCat.ofHom fun z ↦ Monotone.functor
     (f := fun i ↦ pairIndex (z.1.down.toOrderHom i) (z.2.down.toOrderHom i).rev) fun _ _ h ↦

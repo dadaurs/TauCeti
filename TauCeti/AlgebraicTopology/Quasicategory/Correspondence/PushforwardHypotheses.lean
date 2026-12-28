@@ -71,9 +71,9 @@ variable [Quasicategory C] {I : Set (C _⦋1⦌)}
 
 /-- The correspondences whose first leg is an edge in `P` and whose second leg is trivial have
 `q`-Cartesian lifts, which are preserved by pushforward along correspondences of the same kind for
-arbitrary edges, and along correspondences whose second leg is in `I` and whose first leg is trivial.
-If `q` is a coCartesian fibration, this says that the pullback functors along edges in `P` have right
-adjoints which satisfy base change and commute with the pushforward functors for `I`. -/
+arbitrary edges, and along correspondences whose second leg is in `I` and whose first leg is
+trivial. If `q` is a coCartesian fibration, this says that the pullback functors along edges in `P`
+have right adjoints which satisfy base change and commute with the pushforward functors for `I`. -/
 structure HasProperPushforward (hI : IsGeometricSetup C I) (q : U ⟶ corr C I)
     (P : Set (C _⦋1⦌)) : Prop where
   /-- Backward edges in `P` have Cartesian lifts with any given target. -/

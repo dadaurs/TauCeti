@@ -219,7 +219,8 @@ lemma isCoCartesian_horizontalEdge [Quasicategory S] [InnerFibration p]
     · rw [← he]
       exact (square.edgeFst (box h e h' ≫ s) 0).src_eq
     · exact hf'.trans ((hpe _).symm.trans (congrArg (p.app _) he.symm))
-  · exact Fin.forall_fin_two.2 ⟨(hc (h.trans e) h').of_edge_eq (edgeSnd_box_zero_edge s h e h').symm,
+  · exact Fin.forall_fin_two.2 ⟨
+      (hc (h.trans e) h').of_edge_eq (edgeSnd_box_zero_edge s h e h').symm,
       (hc e h').of_edge_eq (edgeSnd_box_one_edge s h e h').symm⟩
 
 end IsUnfurlable

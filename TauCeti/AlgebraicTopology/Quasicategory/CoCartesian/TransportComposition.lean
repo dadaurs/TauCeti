@@ -64,7 +64,8 @@ theorem exists_isEquivalence_comp [CoCartesianFibration p] {r s t : S _⦋0⦌} 
   obtain ⟨G, d, hd⟩ := InnerFibration.exists_compStruct ((ihom (fiber p r : SSet)).map p)
     (yonedaEquiv (curry (snd _ _ ≫ yonedaEquiv.symm c.simplex)))
     ((ihomEdgeEquiv _ _).symm H) ((ihomEdgeEquiv _ _).symm H')
-    (by rw [δ_yonedaEquiv_curry_snd, c.d₂, ihom_map_app_ihomEdgeEquiv_symm_edge, hH, T.homotopy_comp])
+    (by rw [δ_yonedaEquiv_curry_snd, c.d₂, ihom_map_app_ihomEdgeEquiv_symm_edge, hH,
+      T.homotopy_comp])
     (by
       rw [δ_yonedaEquiv_curry_snd, c.d₀, ihom_map_app_ihomEdgeEquiv_symm_edge, hH', Category.assoc,
         T'.homotopy_comp, whiskerRight_snd_assoc])
@@ -95,7 +96,8 @@ def id [CoCartesianFibration p] (s : S _⦋0⦌) : CoCartesianTransport p (Edge.
   ι₁_homotopy := by simp
   homotopy_comp := by
     rw [Category.assoc, fiber.ι_comp, comp_const, Edge.id_edge]
-    exact ((congrArg (snd _ _ ≫ ·) (yonedaEquiv.symm_apply_eq.2 (yonedaEquiv_const_one s).symm)).trans
+    exact ((congrArg (snd _ _ ≫ ·)
+      (yonedaEquiv.symm_apply_eq.2 (yonedaEquiv_const_one s).symm)).trans
       (comp_const _ _)).symm
   isCoCartesian x := (Edge.isCoCartesian_id (p := p) x.val).of_edge_eq (by
     rw [Edge.mk'_edge, lift_fst_assoc, const_comp, yonedaEquiv_const_one]
@@ -104,7 +106,8 @@ def id [CoCartesianFibration p] (s : S _⦋0⦌) : CoCartesianTransport p (Edge.
 /-- **Transport along an equivalence is a categorical equivalence.** -/
 theorem isCategoricalEquivalence_functor [CoCartesianFibration p] {s t : S _⦋0⦌} {e : Edge s t}
     (he : e.IsEquivalence) (T : CoCartesianTransport p e) :
-    QCat.IsCategoricalEquivalence (X := ⟨fiber p s, inferInstance⟩) (Y := ⟨fiber p t, inferInstance⟩)
+    QCat.IsCategoricalEquivalence (X := ⟨fiber p s, inferInstance⟩)
+      (Y := ⟨fiber p t, inferInstance⟩)
       (ObjectProperty.homMk T.functor) := by
   let I := he.invStruct
   obtain ⟨T'⟩ := CoCartesianFibration.exists_transport p I.inv

@@ -243,7 +243,8 @@ lemma multinerveToCorr_axisEdge_none {e : C _⦋1⦌} (he : e ∈ P) :
 /-- The correspondence given by an edge in the direction of `I`. -/
 lemma multinerveToCorr_axisEdge_some_none {e : C _⦋1⦌} (he : e ∈ I) :
     (multinerveToCorr hC hE hPE hIE).app _
-      (cartesianMultinerve.axisEdge h some_none_notMem_reversed he) = covariantEdge hE (hIE he) := by
+      (cartesianMultinerve.axisEdge h some_none_notMem_reversed he) =
+        covariantEdge hE (hIE he) := by
   refine Subtype.ext ?_
   change (endpointDiagram ⦋1⦌ ≫ duplicateMap _ 1 ≫
     multiIndexCoordinate some_none_notMem_reversed 1) ≫

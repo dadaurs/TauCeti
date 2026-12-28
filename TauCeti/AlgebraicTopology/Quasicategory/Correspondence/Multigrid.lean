@@ -124,10 +124,11 @@ def intervalCorrDiagram (κ : Type u) (m : SimplexCategory) :
 
 variable (P I E) in
 /-- The map from the twisted arrows of the cartesian multinerve to correspondences. The interval
-`[i, j]` of a multigrid is sent to its value on the multi-index with value `j` in the first direction
-and `i` in the other ones. -/
+`[i, j]` of a multigrid is sent to its value on the multi-index with value `j` in the first
+direction and `i` in the other ones. -/
 def multigridTwistedArrow :
-    twistedArrow.obj (cartesianMultinerve C (fun i : Option (Option κ) ↦ i.elim P fun j ↦ j.elim I E)
+    twistedArrow.obj (cartesianMultinerve C
+      (fun i : Option (Option κ) ↦ i.elim P fun j ↦ j.elim I E)
       (some '' (some '' Set.univ))) ⟶ corr C I :=
   ofDiagrams (fun m t ↦ intervalCorrDiagram κ m ≫ multigridCorr t.val t.property) fun _ _ _ t ↦
     NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext
