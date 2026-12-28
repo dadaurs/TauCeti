@@ -129,6 +129,15 @@ noncomputable def corepMap {l : L} {d : D} (r : ((Θ.obj l).obj d) _⦋0⦌) (Y 
     (d ⟶[SSet] Y) ⟶ (Θ.obj l).obj Y :=
   lift (SSet.const r) (𝟙 _) ≫ (Θ.obj l).act d Y
 
+lemma corepMap_app_apply {l : L} {d : D} (r : ((Θ.obj l).obj d) _⦋0⦌) (Y : D)
+    {n : SimplexCategoryᵒᵖ} (f : (d ⟶[SSet] Y).obj n) :
+    (corepMap Θ r Y).app n f = ((Θ.obj l).act d Y).app n
+      (((Θ.obj l).obj d).map (SimplexCategory.const n.unop ⦋0⦌ 0).op r, f) := by
+  have : (SSet.const r : (d ⟶[SSet] Y) ⟶ _).app n f =
+      ((Θ.obj l).obj d).map (SimplexCategory.const n.unop ⦋0⦌ 0).op r := by
+    simp
+  exact congrArg (fun a ↦ ((Θ.obj l).act d Y).app n (a, f)) this
+
 lemma corepMap_app_homEquiv' {l : L} {d : D} (r : ((Θ.obj l).obj d) _⦋0⦌) {Y : D} (f : d ⟶ Y) :
     (corepMap Θ r Y).app _ (homEquiv' d Y f) =
       (homOfElement r ≫ (homEquiv' d Y f : (right d : Cograph Θ) ⟶ right Y) :

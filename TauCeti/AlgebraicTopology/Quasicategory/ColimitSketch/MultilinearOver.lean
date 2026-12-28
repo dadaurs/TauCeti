@@ -279,6 +279,19 @@ def toMultilinearOver : (multilinear K A D : SSet) ⟶ multilinearOver K D q :=
     exact ⟨_, hF, ⟨eqToIso (congrArg mk ((Equiv.symm_apply_apply _ _).trans
       ((Equiv.eq_symm_apply _).2 (ihomObj₀Equiv_pre_app _ _))))⟩⟩)
 
+/-- The comparison map is composition with the family. -/
+lemma familyComp_app_symm_eq_toMultilinearOver {n : SimplexCategoryᵒᵖ}
+    (x : (multilinear K A D : SSet).obj n) :
+    (familyComp T A D).app n ((piObj _).map (SimplexCategory.const n.unop ⦋0⦌ 0).op
+      (fun i ↦ (ihomObj₀Equiv _ _).symm (q i)), x.val) =
+        ((toMultilinearOver K D q).app n x).val := by
+  obtain ⟨y, hy⟩ : ∃ y : (piObj fun i ↦ (ihom T).obj (A i)) _⦋0⦌,
+      y = fun i ↦ (ihomObj₀Equiv _ _).symm (q i) := ⟨_, rfl⟩
+  obtain rfl : (fun i ↦ ihomObj₀Equiv _ _ (y i)) = q :=
+    funext fun i ↦ by rw [hy, Equiv.apply_symm_apply]
+  rw [← hy]
+  exact familyComp_app_const T A D y x.val
+
 /-- **Comparison with multilinear functors.** If precomposition with `T ⟶ ∏ A i` is fully faithful,
 the space of functors that are multilinear over the family is weakly equivalent to the space
 of multilinear functors on `∏ A i`. -/
