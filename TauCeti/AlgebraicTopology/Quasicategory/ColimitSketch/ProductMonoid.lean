@@ -94,6 +94,13 @@ noncomputable def opOpIso : nerve C ≅ (nerve Cᵒᵖ).op where
 
 variable {C}
 
+/-- The isomorphism `N(C) ≅ N(Cᵒᵖ)ᵒᵖ` is the identity on objects. -/
+lemma opOpIso_hom_app_nerveEquiv_symm (x : C) :
+    (opOpIso C).hom.app (op ⦋0⦌) (nerveEquiv.symm x) =
+      (opObjEquiv (X := nerve Cᵒᵖ) (n := op ⦋0⦌)).symm (nerveEquiv.symm (op x)) :=
+  (congrArg _ ((opOp C).mapComposableArrows_obj_mk₀ x)).trans
+    (opIso_hom_app_nerveEquiv_symm Cᵒᵖ (op (op x)))
+
 /-- The isomorphism `N(C) ≅ N(Cᵒᵖ)ᵒᵖ` is natural in `C`. -/
 lemma opOpIso_hom_naturality (F : C ⥤ D) :
     nerveMap F ≫ (opOpIso D).hom = (opOpIso C).hom ≫ opFunctor.map (nerveMap F.op) := by
@@ -116,6 +123,12 @@ noncomputable def nerveProduct [Limits.HasFiniteProducts C] (S : Type) [Finite S
 lemma lift_nerveProduct [Limits.HasFiniteProducts C] {S : Type} [Finite S] {E : Type u} [Category.{v} E]
     (F : S → E ⥤ C) : piObj.lift (fun i ↦ nerveMap (F i)) ≫ nerveProduct C S =
       nerveMap (Functor.pi' F ⋙ productFunctor C S) := rfl
+
+/-- The value of the product at a family of objects. -/
+lemma nerveProduct_app_nerveEquiv_symm [Limits.HasFiniteProducts C] {S : Type} [Finite S]
+    (T : S → C) : (nerveProduct C S).app (op ⦋0⦌) (fun i ↦ nerveEquiv.symm (T i)) =
+      nerveEquiv.symm (∏ᶜ T) :=
+  ComposableArrows.ext₀ rfl
 
 namespace FinPointed
 

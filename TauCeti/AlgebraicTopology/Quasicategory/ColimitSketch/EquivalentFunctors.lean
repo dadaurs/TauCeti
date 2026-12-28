@@ -51,6 +51,15 @@ lemma symm (h : EquivalentFunctors f g) : EquivalentFunctors g f := h.map .symm
 lemma trans (h₁ : EquivalentFunctors f g) (h₂ : EquivalentFunctors g h) :
     EquivalentFunctors f h := ⟨h₁.some ≪≫ h₂.some⟩
 
+/-- Equivalent functors have equivalent values. -/
+lemma nonempty_iso_app (h : EquivalentFunctors f g) (x : X _⦋0⦌) :
+    Nonempty (mk (f.app _ x) ≅ mk (g.app _ x)) := by
+  obtain ⟨e⟩ := h
+  have h' (φ : X ⟶ Y) : (evalAt x Y).app (op ⦋0⦌) ((ihomObj₀Equiv _ _).symm φ) = φ.app _ x :=
+    evalAt_app_ihomObj₀Equiv_symm x φ
+  exact ⟨(eqToIso (congrArg mk (h' f))).symm ≪≫ (mapHomotopyCategory (evalAt x Y)).mapIso e ≪≫
+    eqToIso (congrArg mk (h' g))⟩
+
 lemma comp_right (h : EquivalentFunctors f g) (k : Y ⟶ Z) :
     EquivalentFunctors (f ≫ k) (g ≫ k) := nonempty_iso_mk_comp h k
 

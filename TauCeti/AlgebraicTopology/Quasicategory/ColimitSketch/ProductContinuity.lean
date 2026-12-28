@@ -125,6 +125,18 @@ lemma lift_opOpIso_nerveProductOp [Limits.HasFiniteProducts C] [Finite S] {A : S
       rfl
   rw [nerveProductOp, reassoc_of% h]
 
+/-- The value of the product at a family of objects. -/
+lemma nerveProductOp_app_vertex [Limits.HasFiniteProducts C] [Finite S] (T : S → C) :
+    (nerveProductOp C S).app (op ⦋0⦌) (fun i ↦ opObjEquiv.symm (nerveEquiv.symm (op (T i)))) =
+      opObjEquiv.symm (nerveEquiv.symm (op (∏ᶜ T))) := by
+  have h (x : C) : (nerve.opOpIso C).inv.app (op ⦋0⦌) (opObjEquiv.symm (nerveEquiv.symm (op x))) =
+      nerveEquiv.symm x := by
+    rw [← nerve.opOpIso_hom_app_nerveEquiv_symm]
+    exact (nerve.opOpIso C).hom_inv_id_app_apply (op ⦋0⦌) (nerveEquiv.symm x)
+  rw [← nerve.opOpIso_hom_app_nerveEquiv_symm, ← nerveProduct_app_nerveEquiv_symm]
+  exact congrArg (fun x ↦ (nerve.opOpIso C).hom.app _ ((nerveProduct C S).app _ x))
+    (funext fun i ↦ h (T i))
+
 /-- **Products preserve distinguished cocones in each variable.** -/
 theorem ofCones_rel_nerveProductOp {C : Type (w + 1)} [Category.{w} C] [Limits.HasFiniteProducts C]
     [Finite S] [DecidableEq S] {W : ConeClass (nerve Cᵒᵖ)}

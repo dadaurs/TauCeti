@@ -111,8 +111,8 @@ private lemma isCategoricalEquivalence_homMk_hom {A B : SSet.{u}} [A.Quasicatego
     (Y := (⟨B, inferInstance⟩ : QCat.{u})) e).hom
 
 /-- Exchanging the factors of a product of sketches is a local equivalence. -/
-lemma _root_.SSet.ColimitSketch.isLocalEquivalence_braiding (X Z : ColimitSketch K) : IsLocalEquivalence (X := X.prod Z)
-    (Y := Z.prod X) (β_ X.carrier Z.carrier).hom := by
+lemma _root_.SSet.ColimitSketch.isLocalEquivalence_braiding (X Z : ColimitSketch K) :
+    IsLocalEquivalence (X := X.prod Z) (Y := Z.prod X) (β_ X.carrier Z.carrier).hom := by
   refine .of_iso (X := X.prod Z) (Y := Z.prod X) (β_ X.carrier Z.carrier) ?_ ?_
   · rintro i φ (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩)
     exacts [.inr ⟨h₂, h₁⟩, .inl ⟨h₂, h₁⟩]
