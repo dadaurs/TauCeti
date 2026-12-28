@@ -31,7 +31,9 @@ universe u
 
 namespace SSet.CatInftyΔ
 
-private lemma eHomWhiskerRight_comp_map {C D : Type*} [Category.{u} C] [Category.{u} D]
+/-- Precomposition is compatible with a simplicial functor `Φ`, for a morphism `f` with
+image `g`. -/
+lemma eHomWhiskerRight_comp_map {C D : Type*} [Category.{u} C] [Category.{u} D]
     [SimplicialCategory.{u} C] [SimplicialCategory.{u} D] (Φ : EnrichedFunctor SSet.{u} C D)
     {A B : C} (f : A ⟶ B) (g : Φ.obj A ⟶ Φ.obj B)
     (h : eHomEquiv SSet f ≫ Φ.map A B = eHomEquiv SSet g) (Z : C) :

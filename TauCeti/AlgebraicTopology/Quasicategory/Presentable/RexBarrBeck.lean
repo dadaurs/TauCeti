@@ -175,7 +175,7 @@ section Rex
 variable {κ : Cardinal.{w}}
 
 /-- A small quasicategory with `κ`-small colimits is an object of `RexCardinal κ`. -/
-private lemma isRexObject_of_hasCardinalSmallColimits (hκ : Cardinal.aleph0 < κ) (B : QCat.{w})
+theorem isRexObject_of_hasCardinalSmallColimits (hκ : Cardinal.aleph0 < κ) (B : QCat.{w})
     [B.obj.HasCardinalSmallColimits κ] : IsRexObject.{w, w} κ B := by
   have h : IsLocallySmall.{w} B.obj := inferInstance
   have := IsLocallySmall.locallySmall_homotopyCategory B.obj
