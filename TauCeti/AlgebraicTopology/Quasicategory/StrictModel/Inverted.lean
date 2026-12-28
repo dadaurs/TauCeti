@@ -252,6 +252,49 @@ theorem nerveInverted_of_llp_rlp
   rintro _ _ _ ⟨_, _, _, _, _, hf, h⟩
   exact hΦ.nerveInverted_of_isPushout h hf.1 hf.2
 
+/-- **Cell induction for natural transformations.** Let `G` be an endofunctor that preserves
+colimits and monomorphisms. A functor that preserves cell attachments and directed colimits inverts
+the components of a natural transformation from the identity to `G` if it inverts those at the
+cells. -/
+theorem nerveInverted_app_of_cells
+    (hΦ' : ∀ {J : Type w} [Preorder J] [IsDirectedOrder J] [Nonempty J] {F : J ⥤ ShapeMarked T}
+      {c : Cocone F}, IsColimit c → IsColimitCocone (smallCocone (WithTerminal.ofCocone c) ≫ Φ))
+    {G : ShapeMarked T ⥤ ShapeMarked T}
+    [∀ (J : Type w) [SmallCategory J], PreservesColimitsOfShape J G]
+    (hG : ∀ {A B} {f : A ⟶ B}, IsMono f → IsMono (G.map f)) (τ : 𝟭 _ ⟶ G)
+    (h : ∀ a, cells T a → nerveInverted Φ (τ.app a)) (M : ShapeMarked T) :
+    nerveInverted Φ (τ.app M) := by
+  have hX : IsCellClosed (T := T) fun M ↦ nerveInverted Φ (τ.app M) :=
+    { isClosedUnderIsomorphisms := ⟨fun {M N} e hM ↦ by
+        rw [← isIso_nerveHoFunctor_map_iff] at hM ⊢
+        have he : τ.app N = e.inv ≫ τ.app M ≫ G.map e.hom := by
+          rw [← τ.naturality]
+          exact (e.inv_hom_id_assoc _).symm
+        rw [he, Functor.map_comp, Functor.map_comp]
+        infer_instance⟩
+      stdSimplex n := h _ (.stdSimplex n)
+      shape i := h _ (.shape i)
+      sigma {I} F hF := by
+        have hc := coproductIsCoproduct F
+        exact nerveInverted_of_isColimitCocone (Functor.whiskerLeft (Discrete.functor F) τ) _
+          (fun _ ↦ τ.naturality _) (hΦ.sigma (WithTerminal.isColimitToCoconeOfCocone hc))
+          (hΦ.sigma (WithTerminal.isColimitToCoconeOfCocone (isColimitOfPreserves G hc)))
+          fun i ↦ hF i.as
+      pushout {A B C P t l r b} hp hl hA hB hC := by
+        have : PreservesColimitsOfShape WalkingSpan G :=
+          preservesColimitsOfShape_of_equiv (ULiftHomULiftCategory.equiv.{w, w} WalkingSpan).symm G
+        refine nerveInverted_app_star (pushoutHom hp.flip (hp.map G).flip (τ.app A) (τ.app B)
+          (τ.app C) (τ.app P) (τ.naturality _) (τ.naturality _) (τ.naturality _) (τ.naturality _))
+          (hΦ.span (WithTerminal.isColimitToCoconeOfIsPushout hp.flip) hl)
+          (hΦ.span (WithTerminal.isColimitToCoconeOfIsPushout (hp.map G).flip) (hG hl)) ?_
+        rintro (_ | ⟨_ | _⟩)
+        exacts [hA, hC, hB] }
+  refine hX.of_sequential (fun F c hc hF ↦ ?_) M
+  let e := OrderIso.equivalence (⟨Equiv.ulift, Iff.rfl⟩ : ULift.{w} ℕ ≃o ℕ)
+  have hc' := hc.whiskerEquivalence e
+  exact nerveInverted_of_isColimitCocone (Functor.whiskerLeft (e.functor ⋙ F) τ) _
+    (fun _ ↦ τ.naturality _) (hΦ' hc') (hΦ' (isColimitOfPreserves G hc')) fun i ↦ hF i.down
+
 end PreservesCellAttachments
 
 end ShapeMarked
