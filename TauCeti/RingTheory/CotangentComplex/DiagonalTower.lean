@@ -8,6 +8,7 @@ module
 public import TauCeti.RingTheory.CotangentComplex.DiagonalResolution
 public import TauCeti.AlgebraicTopology.SimplicialObject.Bisimplicial
 public import Mathlib.RingTheory.Smooth.Basic
+import TauCeti.AlgebraicTopology.SimplicialObject.ExtraDegeneracy
 
 /-!
 # The diagonal polynomial tower
@@ -114,5 +115,44 @@ lemma formallySmooth_towerInclusion (n : SimplexCategoryᵒᵖ) :
     (algebraMap _ _).toAlgebra
   rw [toAlgebra_algebraMap]
   exact Algebra.instFormallySmoothMvPolynomial (R := P.left.obj n) _
+
+/-- Surjectivity of the augmentation in degree zero follows from the vertical resolution. -/
+lemma towerAlgebra_surjective :
+    Function.Surjective ((towerAlgebra P b).augmentation (op (.mk 0))) := by
+  let X := (tower ((toCommRingCat A).obj P) b.toRingHom).obj (op (.mk 0))
+  let := X.hom.left.hom.toAlgebra
+  exact (CommAlgCat.polynomialResolutionExtraDegeneracy.{u, u} X.left.left
+    (.of X.left.left X.right.left)).hom_app_zero_surjective_of_forget
+
+/-- A horizontal degeneracy embeds the vertical one-simplices over `P₀` in the diagonal.
+Both diagonal faces then reduce to the corresponding vertical face. -/
+private lemma horizontal_degeneracy_face
+    (Y : SimplicialObject (SimplicialObject CommRingCat.{u})) (i : Fin 2) :
+    (Y.σ (n := 0) 0).app (op (.mk 1)) ≫ ((SimplicialObject.diag _).obj Y).δ i =
+      (Y.obj (op (.mk 0))).δ i := by
+  have h : Y.σ (n := 0) 0 ≫ Y.δ i = 𝟙 _ := by
+    fin_cases i
+    · exact Y.δ_comp_σ_self (i := (0 : Fin 1))
+    · exact Y.δ_comp_σ_succ (i := (0 : Fin 1))
+  change (Y.σ (n := 0) 0).app (op (.mk 1)) ≫ (Y.δ i).app (op (.mk 1)) ≫
+    (Y.obj (op (.mk 0))).δ i = _
+  rw [← Category.assoc, ← NatTrans.comp_app, h, NatTrans.id_app, Category.id_comp]
+
+/-- Every element of the kernel of `Q₀ → C` is the zeroth face of a diagonal one-simplex
+whose first face vanishes. No exactness condition on `P` is needed. -/
+lemma towerAlgebra_exists_face (x : (towerAlgebra P b).left.obj (op (.mk 0)))
+    (hx : (towerAlgebra P b).augmentation (op (.mk 0)) x = 0) :
+    ∃ y : (towerAlgebra P b).left.obj (op (.mk 1)),
+      ((towerAlgebra P b).left.δ (n := 0) 0).hom y = x ∧
+      ((towerAlgebra P b).left.δ (n := 0) 1).hom y = 0 := by
+  let S := tower ((toCommRingCat A).obj P) b.toRingHom
+  let X := S.obj (op (.mk 0))
+  let := X.hom.left.hom.toAlgebra
+  let Y : SimplicialObject (SimplicialObject CommRingCat.{u}) := polynomialResolution S ⋙ drop
+  obtain ⟨t, h₀, h₁⟩ := (CommAlgCat.polynomialResolutionExtraDegeneracy.{u, u} X.left.left
+    (.of X.left.left X.right.left)).exists_δ_zero_eq_of_hom_app_eq_zero (x := x) hx
+  exact ⟨((Y.σ (n := 0) 0).app (op (.mk 1))).hom t,
+    (ConcreteCategory.congr_hom (horizontal_degeneracy_face Y 0) t).trans h₀,
+    (ConcreteCategory.congr_hom (horizontal_degeneracy_face Y 1) t).trans h₁⟩
 
 end Algebra.CotangentComplex.Diagonal
