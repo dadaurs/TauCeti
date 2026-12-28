@@ -53,7 +53,7 @@ private lemma preservesColimitsOfShapes_of_iso {ι : Type*} (K : ι → SSet.{w}
   (isCategoricalEquivalence_of_iso (X := ⟨X, hX⟩) (Y := ⟨Y, hY⟩) u).preservesColimitsOfShapes K
 
 private lemma nerveInverted_fromNerve_iff {C : Type (w + 1)} [Category.{w} C]
-    [SimplicialCategory C] [Quasicategory (SimplicialNerve C)] {x y : C} (f : x ⟶ y) :
+    [SimplicialCategory C] {x y : C} (f : x ⟶ y) :
     nerveInverted (fromNerve C) f ↔ (edgeMk f).IsEquivalence :=
   Edge.isEquivalence_iff_of_edge_eq (edgeMk_edge f).symm
 

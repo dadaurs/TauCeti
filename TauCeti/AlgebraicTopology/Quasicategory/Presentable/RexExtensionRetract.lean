@@ -143,7 +143,7 @@ lemma mem_isom_of_nonempty_iso [Quasicategory D] {x y : ((ihom Δ[1]).obj D) _�
 namespace InvertsRexRelations
 
 /-- The relations are stable under functors that preserve small colimits. -/
-lemma comp [Quasicategory D] [Quasicategory E] {Φ : nerve (ShapeMarked T) ⟶ D}
+lemma comp {Φ : nerve (ShapeMarked T) ⟶ D}
     (hΦ : InvertsRexRelations e e₀ Φ) (ψ : D ⟶ E) [PreservesColimitsOfSize.{w, w + 1} ψ] :
     InvertsRexRelations e e₀ (Φ ≫ ψ) where
   preservesCellAttachments := hΦ.preservesCellAttachments.comp ψ
