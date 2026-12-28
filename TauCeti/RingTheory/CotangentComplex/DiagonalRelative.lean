@@ -72,7 +72,7 @@ lemma relativeTermIso_hom_D (n : SimplexCategoryᵒᵖ) (t : (towerAlgebra P b).
 
 /-- The relative differentials in the transitivity sequence form precisely the simplicial
 diagonal of the standard cotangent models of `Pₙ → C`. -/
-def relativeIso :
+@[expose] def relativeIso :
     differentialTower.relativeDifferentials (towerAlgebra P b) (towerInclusion P b) ≅
       (diagonal C).obj (tower ((toCommRingCat A).obj P) b.toRingHom) :=
   NatIso.ofComponents (relativeTermIso P b) fun {n m} θ ↦ by
@@ -87,7 +87,7 @@ def relativeIso :
 
 /-- The right-hand complex in the transitivity sequence of the diagonal tower is the
 diagonal cotangent complex, with its full cohomological grading. -/
-def relativeComplexIso :
+@[expose] def relativeComplexIso :
     differentialTower.relativeComplex (towerAlgebra P b) (towerInclusion P b) ≅
       (complex C).obj (tower ((toCommRingCat A).obj P) b.toRingHom) :=
   (alternatingFaceMapComplex _ ⋙ embeddingDownNat.extendFunctor _).mapIso (relativeIso P b)
@@ -97,5 +97,28 @@ instance quasiIsoAt_towerAlgebra_toKaehler :
     QuasiIsoAt (towerAlgebra P b).toKaehler 0 :=
   (towerAlgebra P b).quasiIsoAt_toKaehler (towerAlgebra_surjective P b)
     (towerAlgebra_exists_face P b)
+
+section Comparison
+
+variable [Algebra P.right C] [IsScalarTower A P.right C]
+
+/-- The canonical right comparison sends the diagonal cotangent model of `P• → C` to the
+ordinary cotangent model of `P.right → C` via the augmentation of `P`. -/
+@[expose] def rightComparison :
+    (complex C).obj (tower ((toCommRingCat A).obj P) (algebraMap P.right C)) ⟶
+      model P.right C :=
+  comparison P.right C
+    (towerAugmentation ((toCommRingCat A).obj P) (algebraMap P.right C))
+
+/-- Via the identification with relative differentials, the right comparison is a chain map
+from the third term of the short exact sequence to the ordinary cotangent model. -/
+@[expose] def relativeComparison :
+    differentialTower.relativeComplex
+        (towerAlgebra P (IsScalarTower.toAlgHom A P.right C))
+        (towerInclusion P (IsScalarTower.toAlgHom A P.right C)) ⟶
+      model P.right C :=
+  (relativeComplexIso P (IsScalarTower.toAlgHom A P.right C)).hom ≫ rightComparison P
+
+end Comparison
 
 end Algebra.CotangentComplex.Diagonal
