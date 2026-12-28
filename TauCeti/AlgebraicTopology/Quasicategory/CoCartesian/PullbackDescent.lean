@@ -112,6 +112,7 @@ theorem IsCartesian.map_of_isPullback [Quasicategory S] [Quasicategory S'] [Inne
   rw [isCartesian_iff_isCoCartesian_opEquiv] at hf hg ⊢
   exact (hf.map_of_isPullback (sq.map opFunctor) ⟨_, opEquiv g, hg, by
     rw [opEquiv_edge f]
-    exact (congrArg _ (opEquiv_edge g)).trans (congrArg S.opObjEquiv.symm hge)⟩).of_edge_eq (opEquiv_map_edge f t).symm
+    exact (congrArg _ (opEquiv_edge g)).trans (congrArg S.opObjEquiv.symm hge)⟩).of_edge_eq
+    (opEquiv_map_edge f t).symm
 
 end SSet.Edge

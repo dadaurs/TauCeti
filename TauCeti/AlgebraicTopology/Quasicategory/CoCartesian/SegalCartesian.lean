@@ -135,7 +135,8 @@ theorem Edge.isCartesian_of_forall_isCartesian_transport {y y' : Y _⦋0⦌} (f 
       (hx : r.app _ x = r.app _ w) :
       IsWeakHomotopyEquivalence (Pi.lift fun k ↦ mappingSpace.map x w (S k).functor) := by
     subst hw
-    exact RelativeTransport.isWeakHomotopyEquivalence_piLift_mappingSpace_map S sq hθ' (hs' j) hx rfl
+    exact RelativeTransport.isWeakHomotopyEquivalence_piLift_mappingSpace_map S sq hθ' (hs' j) hx
+      rfl
   have (k : ι) : InnerFibration (pullback.snd q (ι₁ ≫ θ' k)) :=
     .of_isPullback (IsPullback.of_hasPullback q (ι₁ ≫ θ' k))
   refine isCartesian_of_forall_isCartesian_map (fun k ↦ (S k).functor) (fun k ↦ (S k).functor_snd)
@@ -214,8 +215,8 @@ private lemma exists_isCartesian_baseChange {K : SSet.{u}} {t : K ⟶ Y} {r : K 
   have hfc (k : ι) : (f.map ((S k).functor ≫ pullback.fst _ _)).IsCartesian q := by
     obtain ⟨c⟩ := (HomotopyCategory.homMk_comp_homMk_eq_iff (.id _) (h k)
       (f.map (S k).functor)).1 (by rw [HomotopyCategory.homMk_id, Category.id_comp, hf])
-    have := (((Edge.isEquivalence_id _).map (pullback.fst q (ι₁ ≫ θ k))).isCartesian q).of_compStruct
-      (hh k) (c.map _)
+    have := (((Edge.isEquivalence_id _).map (pullback.fst q (ι₁ ≫ θ k))).isCartesian q
+      ).of_compStruct (hh k) (c.map _)
     exact this.of_edge_eq (by
       rw [Edge.map_edge, Edge.map_edge, Edge.map_edge, ← NatTrans.comp_app_apply])
   refine ⟨a, f, hfr, ?_, hfc⟩
@@ -253,7 +254,8 @@ theorem exists_isCartesian_lift_of_isSegalAlong {y : Y _⦋0⦌}
   have hz' : (pullback.fst q φ).app _ (yonedaEquiv z) = y := by
     rw [← yonedaEquiv_comp, pullback.lift_fst, Equiv.apply_symm_apply]
   obtain ⟨a, f, hf, hf', -⟩ := exists_isCartesian_baseChange hθ hs hl sq S hz
-  refine ⟨_, (f.map (pullback.fst q φ)).ofEq rfl hz', hf'.of_edge_eq (Edge.ofEq_edge _ rfl hz').symm, ?_⟩
+  refine ⟨_, (f.map (pullback.fst q φ)).ofEq rfl hz',
+    hf'.of_edge_eq (Edge.ofEq_edge _ rfl hz').symm, ?_⟩
   refine (congrArg _ (Edge.ofEq_edge _ rfl hz')).trans ?_
   rw [Edge.map_edge, ← NatTrans.comp_app_apply, sq.w, NatTrans.comp_app_apply, ← Edge.map_edge, hf,
     ← yonedaEquiv_comp, Category.id_comp]
@@ -312,7 +314,8 @@ theorem pushforwardPreservesCartesian_of_isSegalAlong (k₀ : ι) :
     rw [Edge.map_edge, hfe, ← yonedaEquiv_comp, hif, Equiv.apply_symm_apply]))
   obtain ⟨a, g, hg, hg', hg''⟩ := exists_isCartesian_baseChange hθ hs hl sq S
     (z := i.app _ (stdSimplex.obj₀Equiv.symm 1)) (by rw [← NatTrans.comp_app_apply, his]; rfl)
-  obtain ⟨u, hu, -, ⟨c⟩⟩ := (Edge.IsCartesian.of_isPullback sq hg').exists_isEquivalence_compStruct hf
+  obtain ⟨u, hu, -, ⟨c⟩⟩ :=
+    (Edge.IsCartesian.of_isPullback sq hg').exists_isEquivalence_compStruct hf
     (by rw [← Edge.map_edge g, hg, hfe, ← yonedaEquiv_comp, his])
   refine Edge.IsCartesian.of_edge_eq (((hu.map ((S k₀).functor ≫ pullback.fst _ _)).isCartesian
     q).of_compStruct (hg'' k₀) (c.map _)) ?_

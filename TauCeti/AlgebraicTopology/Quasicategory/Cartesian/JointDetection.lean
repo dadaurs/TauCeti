@@ -52,7 +52,7 @@ variable {X : SSet.{u}} {n : ℕ} {p : X ⟶ Δ[n]} {y z : X _⦋0⦌}
 
 /-- Over a standard simplex, the relative comparison is the target restriction up to a weak homotopy
 equivalence, for the maps from `x` with an edge from `p x` to `p y`. -/
-private lemma isWeakHomotopyEquivalence_relativeTarget_fst [InnerFibration p] (f : Edge y z)
+private lemma isWeakHomotopyEquivalence_relativeTarget_fst (f : Edge y z)
     {x : X _⦋0⦌} (e : Edge (p.app _ x) (p.app _ y)) : IsWeakHomotopyEquivalence
       (pullback.fst (rightMappingSpace.map x z p) (tgt (p.app _ x) (f.map p))) := by
   obtain ⟨e', -⟩ := e.exists_compStruct (f.map p)

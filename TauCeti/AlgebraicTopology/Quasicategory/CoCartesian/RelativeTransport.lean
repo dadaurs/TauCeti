@@ -129,12 +129,14 @@ variable {a b : K _⦋0⦌} (c : Edge a b)
 
 lemma square_edgeFst_zero : (square.edgeFst (R.square c) 0).edge = t.app _ c.edge := by
   rw [square.edgeFst_edge, square, lift_whiskerRight_assoc,
-    ← stdSimplex.obj₀Equiv_symm_apply, lift_const_zero_eq_comp_ι₀, Category.id_comp, Category.assoc, R.ι₀_homotopy, yonedaEquiv_comp, Equiv.apply_symm_apply]
+    ← stdSimplex.obj₀Equiv_symm_apply, lift_const_zero_eq_comp_ι₀, Category.id_comp, Category.assoc,
+    R.ι₀_homotopy, yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 lemma square_edgeFst_one : (square.edgeFst (R.square c) 1).edge =
     (R.functor ≫ pullback.fst _ _).app _ c.edge := by
   rw [square.edgeFst_edge, square, lift_whiskerRight_assoc,
-    ← stdSimplex.obj₀Equiv_symm_apply, lift_const_one_eq_comp_ι₁, Category.id_comp, Category.assoc, R.functor_fst, yonedaEquiv_comp, Equiv.apply_symm_apply]
+    ← stdSimplex.obj₀Equiv_symm_apply, lift_const_one_eq_comp_ι₁, Category.id_comp, Category.assoc,
+    R.functor_fst, yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 lemma isCoCartesian_edgeSnd_square (i : Fin 2) :
     (square.edgeSnd (R.square c) i).IsCoCartesian q := by

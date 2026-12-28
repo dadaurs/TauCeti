@@ -143,7 +143,8 @@ lemma mappingSpaceOver_eq_mappingSpace {x y : X _⦋0⦌} {σ : Δ[1] ⟶ Δ[n]}
   refine (Subfunctor.range_ι (X.mappingSpace x y)).ge.trans
     ((range_le_mappingSpaceOver_iff _).2 ⟨⟨by simp, by simp⟩,
       stdSimplex.hom_ext_of_app_zero fun ⟨a, z⟩ ↦ ?_⟩)
-  let w : (Δ[0] ⊗ (X.mappingSpace x y : SSet.{u}) : SSet.{u}) _⦋0⦌ := (stdSimplex.obj₀Equiv.symm 0, z)
+  let w : (Δ[0] ⊗ (X.mappingSpace x y : SSet.{u}) : SSet.{u}) _⦋0⦌ :=
+    (stdSimplex.obj₀Equiv.symm 0, z)
   have hδ (i : Fin 2) : (stdSimplex.δ i ▷ (X.mappingSpace x y : SSet.{u})).app _ w =
       (stdSimplex.obj₀Equiv.symm (i.succAbove 0), z) := by
     refine Prod.ext ?_ rfl
@@ -272,7 +273,7 @@ lemma isWeakHomotopyEquivalence_piLift_rightMappingSpace_map_iff [X.Quasicategor
 
 /-- If maps `F i : X ⟶ Y i` of quasicategories are jointly fully faithful at `x` and `y`, then every
 family of edges `F i x ⟶ F i y` comes, up to homotopy, from an edge `x ⟶ y`. -/
-lemma exists_edge_of_isWeakHomotopyEquivalence_piLift [X.Quasicategory] {ι : Type v}
+lemma exists_edge_of_isWeakHomotopyEquivalence_piLift {ι : Type v}
     [HasProductsOfShape ι SSet.{u}] {Y : ι → SSet.{u}} [∀ i, (Y i).Quasicategory]
     (F : ∀ i, X ⟶ Y i) {x y : X _⦋0⦌}
     (H : IsWeakHomotopyEquivalence (Pi.lift fun i ↦ rightMappingSpace.map x y (F i)))
@@ -298,9 +299,9 @@ lemma exists_edge_of_isWeakHomotopyEquivalence_piLift [X.Quasicategory] {ι : Ty
   rwa [mapπ₀_mk, rightMappingSpace.π₀Equiv_mk, rightMappingSpace.π₀Equiv_mk,
     rightMappingSpace.obj₀Equiv_map_app, Equiv.apply_symm_apply] at this
 
-/-- **Joint full faithfulness and fibres.** Let `F i : X ⟶ Y i` be maps over a standard simplex which
-preserve coCartesian edges, where `X` is a coCartesian fibration. If the `F i` are jointly fully
-faithful at `w` on the fibre containing `w`, then they are so for all maps with target `w`. -/
+/-- **Joint full faithfulness and fibres.** Let `F i : X ⟶ Y i` be maps over a standard simplex
+which preserve coCartesian edges, where `X` is a coCartesian fibration. If the `F i` are jointly
+fully faithful at `w` on the fibre containing `w`, then they are so for all maps with target `w`. -/
 theorem isWeakHomotopyEquivalence_piLift_rightMappingSpace_map_of_fiber {n : ℕ} {p : X ⟶ Δ[n]}
     [CoCartesianFibration p] {ι : Type v} [Finite ι] {Y : ι → SSet.{u}} {q : ∀ i, Y i ⟶ Δ[n]}
     [∀ i, InnerFibration (q i)] (F : ∀ i, X ⟶ Y i) (hF : ∀ i, F i ≫ q i = p)

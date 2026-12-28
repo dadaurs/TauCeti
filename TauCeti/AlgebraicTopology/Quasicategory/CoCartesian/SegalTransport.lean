@@ -111,7 +111,8 @@ theorem exists_isEquivalence_functor (hs : IsSegalAlong q fun k ↦ homotopyEdge
     Pi.lift fun k ↦ yonedaEquiv.symm (w' k)
   have hW (k : ι) : (Pi.π (fun k ↦ (fiber q ((ι₁ ≫ θ k).app _ j) : SSet.{u})) k).app _
       (yonedaEquiv W) = w' k := by
-    rw [← yonedaEquiv_comp, show W ≫ Pi.π _ k = yonedaEquiv.symm (w' k) by simp [W], Equiv.apply_symm_apply]
+    rw [← yonedaEquiv_comp, show W ≫ Pi.π _ k = yonedaEquiv.symm (w' k) by simp [W],
+      Equiv.apply_symm_apply]
   obtain ⟨a, e, he⟩ :=
     (hs.isCategoricalEquivalence_piFunctor T).exists_isEquivalence (yonedaEquiv W)
   refine ⟨(fiberι sq j).app _ a, ?_, fun k ↦ ?_⟩
