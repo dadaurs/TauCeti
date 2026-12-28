@@ -5,17 +5,11 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Opposite
-public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Universal
-public import TauCeti.AlgebraicTopology.Quasicategory.Stable.CocompleteStable
+public import TauCeti.AlgebraicTopology.Quasicategory.Stable.SpectrumPresentation
+public import TauCeti.Condensed.Light.Presentable
 public import TauCeti.Condensed.Light.Spectra
-import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.OppositeProduct
-import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Point
 import TauCeti.AlgebraicTopology.Quasicategory.RightKanExtension.Small
 import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.ConePresentation
-import TauCeti.AlgebraicTopology.Quasicategory.Stable.SpectrumSketch
-import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.SmallInner
-import TauCeti.Condensed.Light.Presentable
 
 /-!
 # The universal property of light condensed spectra
@@ -28,15 +22,19 @@ colimit cocones. More precisely, there is a functor `S ↦ 𝕊[S]` from light p
 preserve small colimits to the functors from light profinite sets to `D` which satisfy these
 relations, for all locally small stable quasicategories `D` with small colimits.
 
-For the proof, light condensed spectra are the functors from `Δ[1] ⊗ staircase ⊗ LightProfiniteᵒᵖ`
-to spaces which preserve the cones that define spectrum objects and the cones that define light
-condensed objects. So `Cond(Sp)` is generated under colimits by the opposite of this product, with
-the corresponding relations. For stable targets the first two factors can be omitted, since a
-functor which satisfies their relations is determined by one value.
+The functor `S ↦ 𝕊[S]` is the composite of sheafification with a functor to all functors from
+the opposite of the category of light profinite sets to spectra, the free presheaves of spectra. The
+universal property of the latter includes that of all localizations given by classes of cones.
+
+## Main definitions
+
+* `LightProfinite.freePresheaf`: the free presheaves of spectra on light profinite sets.
+* `LightProfinite.condensedSpectra.free`: the functor `S ↦ 𝕊[S]`.
 
 ## Main results
 
-* `LightProfinite.condensedSpectra.exists_isUniversal`: the universal property of `Cond(Sp)`.
+* `LightProfinite.isUniversal_freePresheaf_comp`: the universal property of localizations.
+* `LightProfinite.condensedSpectra.isUniversal_free`: the universal property of `Cond(Sp)`.
 
 ## References
 
@@ -48,10 +46,55 @@ public section
 
 universe u
 
-open CategoryTheory MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite Simplicial
-  MorphismProperty SSet ColimitSketch
+open CategoryTheory MonoidalClosed Opposite Simplicial SSet ColimitSketch
 
-namespace LightProfinite.condensedSpectra
+namespace LightProfinite
+
+private lemma exists_freePresheaf :
+    ∃ m : (nerve LightProfinite.{u}ᵒᵖ).op ⟶ (ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u},
+      ∀ (W : ConeClass (nerve LightProfinite.{u}ᵒᵖ))
+      (_ : ∀ ⦃J : SSet.{u + 1}⦄ (q : J ⟶ nerve LightProfinite.{u}ᵒᵖ), (W q).Nonempty →
+        Small.{u} (Σ n : ℕ, J _⦋n⦌))
+      (Z : QCat.{u + 1}) (_ : cocompleteStable.{u} Z)
+      (L : (⟨(ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u}, inferInstance⟩ :
+        QCat.{u + 1}) ⟶ Z)
+      (G : Z ⟶ (⟨(ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u}, inferInstance⟩ :
+        QCat.{u + 1}))
+      (_ : Bicategory.Adjunction L G) [IsFullyFaithful G.hom],
+      (∀ F : ((ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u}) _⦋0⦌,
+        PreservesCones W (ihomObj₀Equiv _ _ F) ↔
+          (mapHomotopyCategory G.hom).essImage (HomotopyCategory.mk F)) →
+      IsUniversal (X := ofCones.{u} W) cocompleteStable.{u} (m ≫ L.hom) := by
+  obtain ⟨A, _, _, k, hk⟩ := exists_small_isWeakCategoricalEquivalence.{u}
+  exact spectra.exists_forall_isUniversal hk
+
+/-- The functor which sends a light profinite set `S` to the free presheaf of spectra on `S`. -/
+noncomputable def freePresheaf :
+    (nerve LightProfinite.{u}ᵒᵖ).op ⟶ (ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u} :=
+  exists_freePresheaf.{u}.choose
+
+/-- **Localizations of presheaves of spectra.** Let `W` be a class of small cones in the opposite of
+the category of light profinite sets, and let `L ⊣ G` be a reflection of the presheaves of spectra
+whose local objects are the presheaves which take the cones in `W` to limit cones. Then the
+composite of the free presheaves and `L` is universal among the functors from light profinite sets
+to locally small stable quasicategories with small colimits which take the opposites of the
+cones in `W` to colimit cocones. -/
+theorem isUniversal_freePresheaf_comp {W : ConeClass (nerve LightProfinite.{u}ᵒᵖ)}
+    (hW : ∀ ⦃J : SSet.{u + 1}⦄ (q : J ⟶ nerve LightProfinite.{u}ᵒᵖ), (W q).Nonempty →
+      Small.{u} (Σ n : ℕ, J _⦋n⦌))
+    {Z : QCat.{u + 1}} (hZ : cocompleteStable.{u} Z)
+    {L : (⟨(ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u}, inferInstance⟩ :
+      QCat.{u + 1}) ⟶ Z}
+    {G : Z ⟶ (⟨(ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u}, inferInstance⟩ :
+      QCat.{u + 1})}
+    (adj : Bicategory.Adjunction L G) [IsFullyFaithful G.hom]
+    (hG : ∀ F : ((ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u}) _⦋0⦌,
+      PreservesCones W (ihomObj₀Equiv _ _ F) ↔
+        (mapHomotopyCategory G.hom).essImage (HomotopyCategory.mk F)) :
+    IsUniversal (X := ofCones.{u} W) cocompleteStable.{u} (freePresheaf.{u} ≫ L.hom) :=
+  exists_freePresheaf.{u}.choose_spec W hW Z hZ L G adj hG
+
+namespace condensedSpectra
 
 /-- The cones which define light condensed objects have small shapes. -/
 lemma small_of_nonempty_coverCones ⦃T : SSet.{u + 1}⦄ (q : T ⟶ nerve LightProfinite.{u}ᵒᵖ)
@@ -61,80 +104,30 @@ lemma small_of_nonempty_coverCones ⦃T : SSet.{u + 1}⦄ (q : T ⟶ nerve Light
   obtain ⟨i, ⟨t⟩⟩ := hJ q e he
   exact small_map (Equiv.sigmaCongrRight fun n ↦ (t.app (op ⦋n⦌)).toEquiv)
 
-/-- Light condensed spectra as functors which preserve cones, with values in spaces. -/
-private lemma nonempty_iso_conePreserving : Nonempty
-    ((conePreserving (spectrumCones.{u + 1}.prod coverCones.{u}) smallSpaces.{u} : SSet) ≅
-      condensedSpectra.{u}) := by
-  have hC : HasColimitsOfShapes smallShape.{u, u + 1} smallSpaces.{u}.op :=
-    hasColimitsOfShapes_smallShape_iff.2 inferInstance
-  obtain ⟨e₁⟩ := conePreserving.nonempty_iso_prod small_of_nonempty_spectrumCones.{u}
-    small_of_nonempty_coverCones hC
-  obtain ⟨x, hx⟩ := HasLimitsOfSize.exists_isTerminalVertex.{u, u + 1} (C := smallSpaces.{u})
-  obtain ⟨e₂, -⟩ := spectrumObjects.exists_iso_spectrumCones hx fun p ↦
-    HasLimitsOfSize.exists_isLimit_of_small.{u, u + 1} p
-  obtain ⟨e₃⟩ := conePreserving.nonempty_iso_of_iso (W₁ := coverCones.{u}) e₂
-  exact ⟨e₁ ≪≫ e₃.symm⟩
-
-/-- The shapes of the cones in the product. -/
-private lemma exists_shapes : ∃ (J : Bool ⊕ Option ℕ → SSet.{u + 1})
-    (_ : ∀ i, (J i).Quasicategory) (_ : ∀ i, Small.{u} (Σ n : ℕ, (J i) _⦋n⦌)),
-      ∀ ⦃T : SSet.{u + 1}⦄ (q : T ⟶ (Δ[1] ⊗ staircase) ⊗ nerve LightProfinite.{u}ᵒᵖ),
-        ∀ e ∈ spectrumCones.prod coverCones q, ∃ i, Nonempty (T ≅ J i) := by
-  obtain ⟨J, _, _, hJ⟩ := exists_shapes_coverCones.{u}
-  refine ⟨Sum.elim (Bool.rec emptyShape Λ[2, 2]) J, ?_, ?_, ?_⟩
-  · rintro ((_ | _) | i) <;> dsimp <;> infer_instance
-  · rintro ((_ | _) | i) <;> dsimp <;> infer_instance
-  · rintro T q e (⟨q', e', he, -⟩ | ⟨q', e', he, -⟩)
-    · obtain h | h := nonempty_iso_of_mem_spectrumCones q' e' he
-      exacts [⟨.inl false, h⟩, ⟨.inl true, h⟩]
-    · obtain ⟨i, h⟩ := hJ q' e' he
-      exact ⟨.inr i, h⟩
-
-private lemma exists_small : ∃ (A : SSet.{u + 1}) (_ : A.Quasicategory)
-    (_ : Small.{u} (Σ n : ℕ, A _⦋n⦌))
-      (k : (Δ[1] ⊗ staircase) ⊗ nerve LightProfinite.{u}ᵒᵖ ⟶ A),
-        IsWeakCategoricalEquivalence k := by
-  obtain ⟨A, _, _, k, hk⟩ := exists_small_isWeakCategoricalEquivalence.{u}
-  have : Small.{u} (Σ n : ℕ, ((Δ[1] ⊗ staircase) ⊗ A : SSet.{u + 1}) _⦋n⦌) := by
-    have := small_sigma_stdSimplex.{u, u + 1} 1
-    have := small_sigma_tensorObj.{u} (X := (Δ[1] : SSet.{u + 1})) (Y := staircase)
-    exact small_sigma_tensorObj.{u}
-  obtain ⟨B, _, _, i, hi⟩ := exists_small_innerAnodyneExtensions.{u, u + 1}
-    ((Δ[1] ⊗ staircase) ⊗ A : SSet.{u + 1})
-  exact ⟨B, inferInstance, inferInstance, _,
-    (hk.whiskerLeft _).comp (isWeakCategoricalEquivalence_of_innerAnodyneExtensions hi)⟩
-
 /-- Light condensed spectra form a locally small stable quasicategory with small colimits. -/
 theorem cocompleteStable_condensedSpectra :
     cocompleteStable.{u} ⟨condensedSpectra.{u}, inferInstance⟩ :=
   ⟨isStable, inferInstance, IsAccessible.isLocallySmall.{u} _⟩
 
-/-- **The universal property of light condensed spectra.** There is a functor `S ↦ 𝕊[S]` from light
-profinite sets to light condensed spectra which is universal among the functors to locally small
-stable quasicategories with small colimits that take finite disjoint unions to coproducts and
-light profinite hypercovers to colimit cocones. -/
-theorem exists_isUniversal :
-    ∃ m : (nerve LightProfinite.{u}ᵒᵖ).op ⟶ condensedSpectra.{u},
-      IsUniversal (X := ofCones.{u} coverCones.{u}) cocompleteStable.{u} m := by
-  obtain ⟨A, _, _, k, hk⟩ := exists_small.{u}
-  obtain ⟨J, _, _, hJ⟩ := exists_shapes.{u}
-  obtain ⟨m, hm⟩ := conePreserving.exists_isUniversal J hJ hk (Q := cocompleteStable.{u})
-    (fun D hD ↦ hD.2.1) fun D hD ↦ hD.2.2
-  obtain ⟨e⟩ := nonempty_iso_conePreserving.{u}
-  have hm' := hm.comp (B := ⟨conePreserving _ _, inferInstance⟩)
-    (B' := ⟨condensedSpectra.{u}, inferInstance⟩) (e := ObjectProperty.homMk e.hom)
-    (IsCatEquiv.of_rlp (rlp_of_isIso _ e.hom))
-  have hi (D : QCat.{u + 1}) (hD : cocompleteStable.{u} D) := by
-    have hX : cocompleteStable.{u}
-        ⟨(ofCones.{u} coverCones.{u}).functors D.obj, inferInstance⟩ := by
-      obtain ⟨A, _, _, k, hk⟩ := exists_small_isWeakCategoricalEquivalence.{u}
-      exact cocompleteStable_functors_ofCones hk small_of_nonempty_coverCones hD
-    have := hX.1
-    exact isRestrictionEquivalence_opInclusion small_of_nonempty_spectrumCones.{u}
-      small_of_nonempty_coverCones (hasColimitsOfShapes_smallShape_iff.2 hD.2.1) _
-      (rlp_evalAt_ofCones_spectrumCones ((ofCones.{u} coverCones.{u}).functors D.obj))
-  exact ⟨_, .of_isRestrictionEquivalence
-    ((hi _ cocompleteStable_condensedSpectra).choose _ hm'.isContinuous) fun D hD ↦
-      (hi D hD).comp (hm'.isRestrictionEquivalence hD)⟩
+/-- The functor `S ↦ 𝕊[S]` from light profinite sets to light condensed spectra. -/
+@[expose]
+noncomputable def free : (nerve LightProfinite.{u}ᵒᵖ).op ⟶ condensedSpectra.{u} :=
+  freePresheaf ≫ (condensedObjects.sheafification spectra.{u}).hom
 
-end LightProfinite.condensedSpectra
+/-- **The universal property of light condensed spectra.** The functor `S ↦ 𝕊[S]` is universal among
+the functors to locally small stable quasicategories with small colimits that take finite disjoint
+unions to coproducts and light profinite hypercovers to colimit cocones. -/
+theorem isUniversal_free :
+    IsUniversal (X := ofCones.{u} coverCones.{u}) cocompleteStable.{u} free.{u} :=
+  let G : (⟨condensedSpectra.{u}, inferInstance⟩ : QCat.{u + 1}) ⟶
+    ⟨(ihom (nerve LightProfinite.{u}ᵒᵖ)).obj spectra.{u}, inferInstance⟩ :=
+      ObjectProperty.homMk (condensedObjects spectra.{u}).ι
+  have : IsFullyFaithful G.hom :=
+    inferInstanceAs (IsFullyFaithful (fullEnhancedSubcategory _ _).ι)
+  isUniversal_freePresheaf_comp (G := G) small_of_nonempty_coverCones cocompleteStable_condensedSpectra
+    (condensedObjects.sheafificationAdjunction spectra.{u}) fun F ↦
+      (conePreserving.mem_essImage_ι_iff F).symm
+
+end condensedSpectra
+
+end LightProfinite

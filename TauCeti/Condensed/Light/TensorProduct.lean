@@ -25,13 +25,8 @@ The construction does not use tensor products of presentable quasicategories: th
 the products of light profinite sets, since these preserve finite disjoint unions and hypercovers in
 each variable.
 
-## Main definitions
-
-* `LightProfinite.condensedSpectra.free`: the universal functor `S ↦ 𝕊[S]`.
-
 ## Main results
 
-* `LightProfinite.condensedSpectra.isUniversal_free`: the universal property of this functor.
 * `LightProfinite.condensedSpectra.exists_tensor`: the tensor products of finite families.
 * `LightProfinite.condensedSpectra.nonempty_iso_tensor`: the tensor product of the objects `𝕊[T i]`
   is `𝕊[∏ i, T i]`.
@@ -53,17 +48,6 @@ open CategoryTheory Opposite Simplicial SimplicialCategory SimplicialNerve SSet 
 namespace LightProfinite.condensedSpectra
 
 attribute [local instance] uliftCategory
-
-/-- The functor `S ↦ 𝕊[S]` from light profinite sets to light condensed spectra. -/
-noncomputable def free : (nerve LightProfinite.{u}ᵒᵖ).op ⟶ condensedSpectra.{u} :=
-  exists_isUniversal.{u}.choose
-
-/-- The functor `S ↦ 𝕊[S]` is universal among the functors to locally small stable quasicategories
-with small colimits that take finite disjoint unions to coproducts and light profinite hypercovers
-to colimit cocones. -/
-theorem isUniversal_free : ColimitSketch.IsUniversal (X := ofCones.{u} coverCones.{u})
-    cocompleteStable.{u} free.{u} :=
-  exists_isUniversal.{u}.choose_spec
 
 private lemma hasColimits (D : QCat.{u + 1}) (hD : cocompleteStable.{u} D) :
     HasColimitsOfShapes smallShape.{u, u + 1} D.obj :=
