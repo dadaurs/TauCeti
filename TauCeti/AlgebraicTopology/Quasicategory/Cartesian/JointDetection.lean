@@ -120,20 +120,10 @@ theorem isCartesian_of_forall_isCartesian_map [CoCartesianFibration p] {ι : Typ
     (hf : ∀ i, (f.map (F i)).IsCartesian (q i)) : f.IsCartesian p := by
   have := quasicategory_of_innerFibration p
   have (i : ι) := quasicategory_of_innerFibration (q i)
-  -- Joint full faithfulness for all maps whose target is `y` or `z`.
-  have key {w : X _⦋0⦌} (hw : ∀ x : X _⦋0⦌, p.app _ x = p.app _ w →
-      IsWeakHomotopyEquivalence (Pi.lift fun i ↦ mappingSpace.map x w (F i))) {x : X _⦋0⦌}
-      (e : Edge (p.app _ x) (p.app _ w)) :
-      IsWeakHomotopyEquivalence (Pi.lift fun i ↦ rightMappingSpace.map x w (F i)) := by
-    rw [isWeakHomotopyEquivalence_piLift_rightMappingSpace_map_iff]
-    obtain ⟨x', c, hc, hce⟩ := CoCartesianFibration.exists_isCoCartesian_lift (p := p) e
-    have hx' : p.app _ x' = p.app _ w := by rw [← (c.map p).tgt_eq, hce, e.tgt_eq]
-    exact isWeakHomotopyEquivalence_piLift_mappingSpace_map_of_isCoCartesian F hF c hc
-      (fun i ↦ hFc i c hc) ((Edge.id _).ofEq rfl hx') (hw x' hx')
   refine isCartesian_of_forall_isWeakHomotopyEquivalence_tgt f fun x e ↦ ?_
   obtain ⟨e', -⟩ := e.exists_compStruct (f.map p)
-  have h₁ := key hy e
-  have h₂ := key hz e'
+  have h₁ := isWeakHomotopyEquivalence_piLift_rightMappingSpace_map_of_fiber F hF hFc hy e
+  have h₂ := isWeakHomotopyEquivalence_piLift_rightMappingSpace_map_of_fiber F hF hFc hz e'
   have hs : IsWeakHomotopyEquivalence (src x f) :=
     isWeakHomotopyEquivalence_of_rlp_monomorphisms (rlp_src _ _)
   have hsi (i : ι) : IsWeakHomotopyEquivalence (src ((F i).app _ x) (f.map (F i))) :=
