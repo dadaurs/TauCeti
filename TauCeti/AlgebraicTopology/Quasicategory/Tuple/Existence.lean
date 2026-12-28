@@ -50,7 +50,7 @@ lemma join.range_map_boundary_zero_le {K : SSet.{u}} :
       ((join (∂Δ[0] : SSet.{u}) K).map (SimplexCategory.const ⦋0⦌ n.unop j).op t)
     · exact (x.property fun a ↦ ⟨0, Subsingleton.elim (α := Fin 1) _ _⟩).elim
     · rw [← join.range_inr]
-      exact ⟨l, hl.symm⟩
+      exact ⟨l, hl⟩
   have h := (mem_joinFiber_iff _ _ _).1 hv 0
   rw [NatTrans.naturality_apply] at h
   exact h

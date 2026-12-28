@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Correspondence.Action
 public import TauCeti.AlgebraicTopology.Quasicategory.InfinityOperad.CoCartesianFibration
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.CommAlgebra
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.InfinityOperad
-import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.Pointwise
+import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Square
 
 /-!
 # Three-functor formalisms

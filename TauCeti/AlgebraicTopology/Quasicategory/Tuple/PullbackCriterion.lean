@@ -14,7 +14,9 @@ Let `τ` be a square of tuples of objects of a quasicategory whose horizontal ed
 isomorphisms of finite pointed sets, the lower one having its components in the class `E` of a
 geometric setup, and whose vertical edges have equivalences as components and send distinct entries
 to distinct entries. If every entry of the upper right corner comes from the lower right one, then
-`τ` is a pullback square (`SSet.tuple.isPullbackSquare_of_component`). For instance, restricting a
+`τ` is a pullback square (`SSet.tuple.isPullbackSquare_of_component`). More generally, it suffices
+that the upper horizontal edge has equivalences as components at the other entries
+(`SSet.tuple.isPullbackSquare_of_component_or`). For instance, restricting a
 map of tuples to some of its entries gives a pullback square.
 
 ## References
@@ -93,8 +95,9 @@ open finPointedOp
 
 variable {C : SSet.{u}} [Quasicategory C] {E : Set (C _⦋1⦌)}
 
-/-- **A criterion for pullback squares of tuples.** -/
-theorem isPullbackSquare_of_component (hE : IsGeometricSetup C E) {τ : Δ[1] ⊗ Δ[1] ⟶ tuple C}
+/-- **A criterion for pullback squares of tuples.** Every entry of the upper right corner comes from
+the lower right one, or the component of the upper horizontal edge at it is an equivalence. -/
+theorem isPullbackSquare_of_component_or (hE : IsGeometricSetup C E) {τ : Δ[1] ⊗ Δ[1] ⟶ tuple C}
     (h₁ : (square.edgeFst τ 1).edge ∈ edges E)
     (h₀ : (Edge.mk' ((proj C).app _ (square.edgeFst τ 0).edge)).IsEquivalence)
     (hg : ∀ w w', IsValid ((proj C).app _ (square.vertex τ 1 1)) w →
@@ -103,11 +106,12 @@ theorem isPullbackSquare_of_component (hE : IsGeometricSetup C E) {τ : Δ[1] �
         edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) w' →
       edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) w ≠ 0 → w = w')
     (hs : ∀ a, IsValid ((proj C).app _ (square.vertex τ 1 0)) a → a ≠ 0 →
-      ∃ w, edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) w = a)
+      (∃ w, edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) w = a) ∨
+        ∀ h, (Edge.mk' (component (square.edgeFst τ 0).edge a h)).IsEquivalence)
     (hc₁ : ∀ a h, (Edge.mk' (component (square.edgeSnd τ 1).edge a h)).IsEquivalence)
     (hc₀ : ∀ a h, (Edge.mk' (component (square.edgeSnd τ 0).edge a h)).IsEquivalence) :
     IsPullbackSquare τ := by
-  obtain ⟨s, h₂, h₃, h₄, hs', -, h₅, -⟩ := exists_isPullbackSquare_of_edge hE (square.edgeSnd τ 1)
+  obtain ⟨s, h₂, h₃, h₄, hs', h₆, h₅, -⟩ := exists_isPullbackSquare_of_edge hE (square.edgeSnd τ 1)
     (square.edgeFst τ 1) h₁ hg
   let p : (tuple C).Edge (square.vertex s 0 0) (square.vertex τ 1 0) :=
     (square.edgeFst s 0).ofEq rfl
@@ -144,12 +148,37 @@ theorem isPullbackSquare_of_component (hE : IsGeometricSetup C E) {τ : Δ[1] �
     refine (edgeAct_edgeAct ((Edge.CompStruct.compId p).map (proj C)) c).trans (hc.trans ?_)
     refine congrArg (edgeAct · b) ?_
     rw [Edge.id_edge, Edge.id_edge, σ_naturality_apply]
-  obtain ⟨d, hd⟩ := hs (edgeAct ((proj C).app _ (Edge.id (square.vertex τ 1 0)).edge) c)
-    (isValid_iff.2 (edgeAct_id_edgeAct ((Edge.id (square.vertex τ 1 0)).map (proj C)) c))
+  have hv : IsValid ((proj C).app _ (square.vertex τ 1 0))
+      (edgeAct ((proj C).app _ (Edge.id (square.vertex τ 1 0)).edge) c) :=
+    isValid_iff.2 (edgeAct_id_edgeAct ((Edge.id (square.vertex τ 1 0)).map (proj C)) c)
+  have hv₀ : edgeAct ((proj C).app _ (Edge.id (square.vertex τ 1 0)).edge) c ≠ 0 :=
     fun h ↦ hb (by rw [← hid, ← hc', h, edgeAct_zero, edgeAct_zero])
-  refine isEquivalence_component_left T'
-    (a := edgeAct ((proj C).app _ (square.edgeFst τ 1).edge) d) hb ?_ (h₅ hc₁ _) (hc₀ _)
-  rw [hcomm, hd, hc']
+  by_cases H : ∃ d, edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) d =
+      edgeAct ((proj C).app _ (Edge.id (square.vertex τ 1 0)).edge) c
+  · obtain ⟨d, hd⟩ := H
+    refine isEquivalence_component_left T'
+      (a := edgeAct ((proj C).app _ (square.edgeFst τ 1).edge) d) hb ?_ (h₅ hc₁ _) (hc₀ _)
+    rw [hcomm, hd, hc']
+  · -- The entry is not hit, and we compare the upper horizontal edges.
+    refine isEquivalence_component_left T hb hc' (fun h ↦ h₆ _ h fun d hd ↦ H ⟨d, hd.trans hv⟩)
+      ((hs _ hv hv₀).resolve_left H)
+
+/-- A criterion for pullback squares of tuples in which every entry of the upper right corner comes
+from the lower right one. -/
+theorem isPullbackSquare_of_component (hE : IsGeometricSetup C E) {τ : Δ[1] ⊗ Δ[1] ⟶ tuple C}
+    (h₁ : (square.edgeFst τ 1).edge ∈ edges E)
+    (h₀ : (Edge.mk' ((proj C).app _ (square.edgeFst τ 0).edge)).IsEquivalence)
+    (hg : ∀ w w', IsValid ((proj C).app _ (square.vertex τ 1 1)) w →
+      IsValid ((proj C).app _ (square.vertex τ 1 1)) w' →
+      edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) w =
+        edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) w' →
+      edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) w ≠ 0 → w = w')
+    (hs : ∀ a, IsValid ((proj C).app _ (square.vertex τ 1 0)) a → a ≠ 0 →
+      ∃ w, edgeAct ((proj C).app _ (square.edgeSnd τ 1).edge) w = a)
+    (hc₁ : ∀ a h, (Edge.mk' (component (square.edgeSnd τ 1).edge a h)).IsEquivalence)
+    (hc₀ : ∀ a h, (Edge.mk' (component (square.edgeSnd τ 0).edge a h)).IsEquivalence) :
+    IsPullbackSquare τ :=
+  isPullbackSquare_of_component_or hE h₁ h₀ hg (fun a ha ha₀ ↦ .inl (hs a ha ha₀)) hc₁ hc₀
 
 end tuple
 

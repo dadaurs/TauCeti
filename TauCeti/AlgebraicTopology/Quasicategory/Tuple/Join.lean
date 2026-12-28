@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Section
 public import TauCeti.AlgebraicTopology.SimplicialSet.Join.StdSimplex
+public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Join
 
 /-!
 # Sections over a join
@@ -144,17 +145,6 @@ lemma edge_cases (e : (join X L) _⦋1⦌) :
     rw [← range_inr] at this
     obtain ⟨a, ha⟩ := this
     exact ⟨a, ha.symm⟩
-
-lemma vertex_cases (v : (join X L) _⦋0⦌) :
-    (∃ x, v = (inl X L).app _ x) ∨ ∃ l, v = (inr X L).app _ l := by
-  by_cases h : v ∈ (joinFiber (π X L) 0).obj _
-  · rw [← range_inl] at h
-    obtain ⟨a, ha⟩ := h
-    exact Or.inl ⟨a, ha.symm⟩
-  · have h := (notMem_joinFiber_zero_iff_mem_one _).1 h
-    rw [← range_inr] at h
-    obtain ⟨a, ha⟩ := h
-    exact Or.inr ⟨a, ha.symm⟩
 
 open Classical in
 /-- The function on the vertices of a join given by functions on the vertices of its factors. -/
