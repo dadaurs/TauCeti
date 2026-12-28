@@ -139,6 +139,22 @@ theorem isLimit_horn₂₂_iff (c : (slice p) _⦋0⦌) : slice.IsLimit p c ↔
     · exact (hl _).trans (h.lift_fst _ _ _).symm
     · exact (hl _).trans (h.lift_snd _ _ _).symm
 
+/-- In the nerve of a category with pullbacks, every cospan has a limit cone. -/
+theorem exists_isLimit_horn₂₂ [HasPullbacks C] (p : (Λ[2, 2] : SSet.{max u v}) ⟶ nerve C) :
+    ∃ c, slice.IsLimit p c := by
+  let f := homEquiv (horn₂₂.edge₀₂.map p)
+  let g := homEquiv (horn₂₂.edge₁₂.map p)
+  let a := (homEquiv (x := nerveEquiv.symm (pullback f g))).symm (pullback.fst f g)
+  let b := (homEquiv (x := nerveEquiv.symm (pullback f g))).symm (pullback.snd f g)
+  have ha : homEquiv a = pullback.fst f g := Equiv.apply_symm_apply _ _
+  have hb : homEquiv b = pullback.snd f g := Equiv.apply_symm_apply _ _
+  obtain ⟨c, h₁, h₂⟩ := exists_cone_horn₂₂ (p := p) a b (by
+    rw [ha, hb]
+    exact pullback.condition)
+  refine ⟨c, (isLimit_horn₂₂_iff c).2 ((isPullback_homEquiv_congr h₁ h₂ rfl rfl).2 ?_)⟩
+  rw [ha, hb]
+  exact IsPullback.of_hasPullback f g
+
 /-- **Pullback squares in a nerve.** A square in the nerve of a category is a pullback square
 exactly when its edges form a pullback square in the category. -/
 theorem isPullbackSquare_iff (σ : (Δ[1] ⊗ Δ[1] : SSet.{max u v}) ⟶ nerve C) :
