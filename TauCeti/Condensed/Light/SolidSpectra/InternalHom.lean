@@ -40,8 +40,8 @@ For the proof, suppose first that `M` is solid. Solidification inverts `1 - σ`,
 is an equivalence on spaces of maps to `M`. Suppose conversely that `1 - σ*` is invertible on
 `Hom(P, M)`. Then it is invertible on `Hom(𝕊[T] ⊗ P, M)` for every light profinite set `T`. Hence
 the functor `T ↦ Hom(𝕊[T], M)` takes solid squares to pullback squares, and by the universal
-property of solid spectra the functor `Hom(-, M)` factors through solidification. So it inverts the unit
-`M ⟶ M^■`, and `M` is a retract of `M^■`.
+property of solid spectra the functor `Hom(-, M)` factors through solidification. So it inverts the
+unit `M ⟶ M^■`, and `M` is a retract of `M^■`.
 
 ## Main definitions
 

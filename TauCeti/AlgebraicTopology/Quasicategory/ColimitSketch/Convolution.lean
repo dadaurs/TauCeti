@@ -199,8 +199,8 @@ end IsUniversal
 /-- **Convolution algebras.** Let `m : C ⟶ A` be a functor to an object `A` of the class `Q`. A
 commutative algebra `R` in the `∞`-operad of the members of `Q` and the functors which preserve
 small colimits in each variable, with equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩`
-over the identity of `⟨n⟩`, is a convolution algebra if its operations extend the products in `C`: under
-these equivalences, the operation of `R` given by a map `β` of finite pointed sets is each
+over the identity of `⟨n⟩`, is a convolution algebra if its operations extend the products in `C`:
+under these equivalences, the operation of `R` given by a map `β` of finite pointed sets is each
 morphism over `β` whose components extend the products in `C` along `m`. -/
 structure IsConvolutionAlgebra {C : Type (w + 1)} [Category.{w} C] [Limits.HasFiniteProducts C]
     {Q : ObjectProperty QCat.{w + 1}} {A : SSet.{w + 1}} (m : (nerve Cᵒᵖ).op ⟶ A)

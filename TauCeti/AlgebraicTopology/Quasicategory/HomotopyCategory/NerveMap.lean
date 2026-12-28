@@ -44,9 +44,9 @@ lemma ofNerveMap_comp (M : nerve D ⟶ C) (F : C ⟶ C') :
     (mapHomotopyCategory_map_ofNerveMap_map M F f).symm.trans
       ((Category.id_comp _).trans (Category.comp_id _)).symm
 
-private lemma homMk_comp_eqToHom {C : SSet.{w}} {x y x' y' : C _⦋0⦌} {e : Edge x y} {e' : Edge x' y'}
-    (hx : x = x') (hy : y = y') (h : e.edge = e'.edge) : homMk e ≫ eqToHom (congrArg mk hy) =
-      eqToHom (congrArg mk hx) ≫ homMk e' := by
+private lemma homMk_comp_eqToHom {C : SSet.{w}} {x y x' y' : C _⦋0⦌}
+    {e : Edge x y} {e' : Edge x' y'} (hx : x = x') (hy : y = y') (h : e.edge = e'.edge) :
+    homMk e ≫ eqToHom (congrArg mk hy) = eqToHom (congrArg mk hx) ≫ homMk e' := by
   subst hx hy
   obtain rfl := Edge.ext h
   simp
