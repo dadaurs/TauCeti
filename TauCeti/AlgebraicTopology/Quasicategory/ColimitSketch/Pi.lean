@@ -64,7 +64,8 @@ theorem IsLocalEquivalence.prodRight {X Y : ColimitSketch K} {k : X.carrier ⟶ 
       exacts [.inr ⟨h₂, h₁⟩, .inl ⟨h₂, h₁⟩]
   exact ((h X Z).comp (hk.prod Z)).comp (h Z Y)
 
-private lemma isLocalEquivalence_reindex (e : J' ≃ J) (X : J → ColimitSketch K) :
+/-- Reindexing along a bijection is a local equivalence of products, and so is its inverse. -/
+lemma isLocalEquivalence_reindex (e : J' ≃ J) (X : J → ColimitSketch K) :
     IsLocalEquivalence (X := pi X) (Y := pi fun j ↦ X (e j))
       (piObj.reindexIso e fun j ↦ (X j).carrier).hom ∧
     IsLocalEquivalence (X := pi fun j ↦ X (e j)) (Y := pi X)
@@ -90,7 +91,8 @@ private lemma isLocalEquivalence_reindex (e : J' ≃ J) (X : J → ColimitSketch
     .of_iso (X := pi fun j ↦ X (e j)) (Y := pi X)
       (piObj.reindexIso e fun j ↦ (X j).carrier).symm h₂ h₁⟩
 
-private lemma isLocalEquivalence_option (X : Option J → ColimitSketch K) :
+/-- The decomposition of a product over `Option J` is a local equivalence, and so is its inverse. -/
+lemma isLocalEquivalence_option (X : Option J → ColimitSketch K) :
     IsLocalEquivalence (X := pi X) (Y := (X none).prod (pi fun j ↦ X (some j)))
       (piObj.optionIso fun j ↦ (X j).carrier).hom ∧
     IsLocalEquivalence (X := (X none).prod (pi fun j ↦ X (some j))) (Y := pi X)
