@@ -104,8 +104,13 @@ theorem flat_preimage :
         (show b ∈ J from Ideal.mem_sup_left hb), zero_add]
 
 include a in
-theorem flatDividedFibre (hc : ∀ n, (δ).dividedImage n = C n) :
-    (δ).FlatDividedFibre (Ideal.Quotient.mk (H)) (f.weightFibreMap d hR he) := by
+/-- Relative flatness on the twisted fibre is independent of any
+identification of the steps with Nygaard images. -/
+theorem flatSteps :
+    (∀ n, FlatOnFibre (Ideal.Quotient.mk (H)) (f.weightFibreMap d hR he)
+      (.of A (QuotSMulTop (p : A) (C n)))) ∧
+    (∀ n, FlatOnFibre (Ideal.Quotient.mk (H)) (f.weightFibreMap d hR he)
+      (.of A (QuotSMulTop (p : A) (V ⧸ C n)))) := by
   let F := residueMap ψ (p : A) (δ).gen
   have he' : ψ (f e) = (δ).gen := (f.map_frobenius e).symm.trans (congrArg f he)
   have hl (r : R) (x : V) : F (f.toRingHom r • x) = weightCoefficient P r • F x := by
@@ -116,24 +121,28 @@ theorem flatDividedFibre (hc : ∀ n, (δ).dividedImage n = C n) :
     change Ideal.Quotient.mk (J) (f (φ r)) * F x = Ideal.Quotient.mk (I) (φ r) • F x
     obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective (F x)
     rw [← hw, f.weightResidue_smul, map_mul]
-  have hm (n : ℕ) (x : V) (hx : x ∈ (δ).dividedImage n) : F x ∈ a.step n :=
-    (a.image n _).mpr ⟨x, (hc n) ▸ hx, rfl⟩
+  have hm (n : ℕ) (x : V) (hx : x ∈ C n) : F x ∈ a.step n :=
+    (a.image n _).mpr ⟨x, hx, rfl⟩
   have hn (n : ℕ) (y : A ⧸ J) (hy : y ∈ a.step n) :
-      ∃ x ∈ (δ).dividedImage n, F x = y := by
-    rw [hc]
+      ∃ x ∈ C n, F x = y := by
     exact (a.image n y).mp hy
-  have hreg (n : ℕ) : IsSMulRegular (V ⧸ (δ).dividedImage n) (p : A) := by
-    rw [hc]
-    exact a.regular n
-  refine ⟨hreg, fun n ↦ ?_, fun n ↦ ?_⟩
+  refine ⟨fun n ↦ ?_, fun n ↦ ?_⟩
   · exact flatOnFibre_submodule f.toRingHom (weightCoefficient P)
       (weightCoefficient_surjective hR P) _ (f.weightFibreMap_apply d hR he)
       le_rfl ((δ).smul_twist_zero he') F (residueMap_zero_iff (map_natCast _ _)) hl
-      _ _ (hm n) (hn n) (hreg n) (a.flat.2.1 n)
+      _ _ (hm n) (hn n) (a.regular n) (a.flat.2.1 n)
   · exact flatOnFibre_quotient f.toRingHom (weightCoefficient P)
       (weightCoefficient_surjective hR P) _ (f.weightFibreMap_apply d hR he)
       le_rfl ((δ).smul_twist_zero he') F residueMap_surj
       (residueMap_zero_iff (map_natCast _ _)) hl _ _ (hm n) (hn n) (a.flat.2.2 n)
+
+include a in
+theorem flatDividedFibre (hc : ∀ n, (δ).dividedImage n = C n) :
+    (δ).FlatDividedFibre (Ideal.Quotient.mk (H)) (f.weightFibreMap d hR he) := by
+  have hf := a.flatSteps hR he
+  have hr := a.regular
+  rw [← funext hc] at hf hr
+  exact ⟨hr, hf.1, hf.2⟩
 
 end ResidueGrades
 
