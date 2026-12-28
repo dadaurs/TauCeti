@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.RightMappingSpace
 public import TauCeti.AlgebraicTopology.SimplicialSet.Realization.PiZero
 public import TauCeti.AlgebraicTopology.SimplicialSet.PrismRealization
 public import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFibration
+import TauCeti.AlgebraicTopology.SimplicialSet.Slice.Lifting
 
 /-!
 # Fully faithful maps of simplicial sets
@@ -202,75 +203,93 @@ instance rightFibration_map (p : X ⟶ Y) [InnerFibration p] (x y : X _⦋0⦌) 
     RightFibration (map x y p) :=
   .of_isPullback (isPullback_map p x y)
 
+/-- The fibre of the relative slice map `X_{/y} ⟶ X ×_Y Y_{/p y}` over a vertex over `x` is a fibre
+of `Hom^R_X(x, y) ⟶ Hom^R_Y(p x, p y)`. It is weakly contractible if `p` is an inner fibration and
+the latter map is a weak homotopy equivalence. -/
+private lemma isWeaklyContractible_fiber_restrictionMap (p : X ⟶ Y) [InnerFibration p]
+    [Y.Quasicategory] {x y : X _⦋0⦌} (h : IsWeakHomotopyEquivalence (map x y p))
+    (w : (pullback (slice.map (𝟙 _) p (by simp) :
+          slice ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y) ⟶
+            slice ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y ≫ p))
+        (slice.map (⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι (𝟙 Y) (by simp) :
+          slice (yonedaEquiv.symm y ≫ p) ⟶
+            slice ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y ≫ p))) _⦋0⦌)
+    (hw : (pullback.fst _ _ ≫ slice.π _).app _ w = x) :
+    IsWeaklyContractible (fiber
+      (slice.restrictionMap (⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι p (yonedaEquiv.symm y)) w :
+        SSet.{u}) := by
+  have := quasicategory_of_innerFibration p
+  have : IsIso (slice.π ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y)) :=
+    slice.isIso_π _ (by rintro ⟨⟨_, ⟨⟩⟩⟩)
+  have : IsIso (slice.π ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y ≫ p)) :=
+    slice.isIso_π _ (by rintro ⟨⟨_, ⟨⟩⟩⟩)
+  -- The vertex `w` is an edge of `Y` to `p y` out of the image of a vertex `x` of `X`.
+  let w' : Δ[0] ⟶ _ := yonedaEquiv.symm w
+  have hx : w' ≫ pullback.fst _ _ ≫ slice.π _ = const x :=
+    (yonedaEquiv_symm_comp _ _).trans ((yonedaEquiv_symm_zero _).trans (congrArg const hw))
+  have hw' : (w' ≫ pullback.snd _ _) ≫ slice.π (yonedaEquiv.symm y ≫ p) =
+      const (p.app _ x) := by
+    have hc := (pullback.condition (f := (slice.map (𝟙 _) p (by simp) :
+        slice ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y) ⟶
+          slice ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y ≫ p)))
+      (g := (slice.map (⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι (𝟙 Y) (by simp) :
+        slice (yonedaEquiv.symm y ≫ p) ⟶ _))) =≫ slice.π _
+    simp only [Category.assoc, slice.map_π, Category.comp_id] at hc ⊢
+    rw [← hc]
+    exact (congrArg (· ≫ p) hx).trans (const_comp _ _)
+  let c : slice (yonedaEquiv.symm y ≫ p) ⟶ slice (yonedaEquiv.symm (p.app _ y)) :=
+    slice.map (𝟙 _) (𝟙 _) (by rw [Category.id_comp, Category.comp_id, yonedaEquiv_symm_comp])
+  let v : Δ[0] ⟶ (Y.rightMappingSpace (p.app _ x) (p.app _ y) : SSet.{u}) :=
+    fiber.lift ((w' ≫ pullback.snd _ _) ≫ c) _ (p.app _ x)
+      ((Category.assoc _ _ _).trans
+        ((congrArg _ ((slice.map_π _ _ _).trans (Category.comp_id _))).trans hw')) ≫
+          (sliceFiberIso _ _).hom
+  have hv : v ≫ slicePullbackMap p x y = w' := by
+    apply pullback.hom_ext
+    · rw [← cancel_mono (slice.π _)]
+      simp only [slicePullbackMap, Category.assoc, pullback.lift_fst_assoc, IsIso.inv_hom_id,
+        Category.comp_id, comp_const, hx]
+    · simp only [slicePullbackMap, Category.assoc, pullback.lift_snd, v, mappedFiberToSlice,
+        fiberToSlice, Iso.hom_inv_id_assoc, fiber.lift_ι_assoc, c, slice.map_comp]
+      simp only [Category.comp_id]
+      rw [slice.map_id]
+      exact congrArg _ (Category.comp_id _)
+  have hv' : (slicePullbackMap p x y).app _ (yonedaEquiv v) = w := by
+    rw [← yonedaEquiv_comp, hv, Equiv.apply_symm_apply]
+  -- The fibre over `w` is a fibre of a trivial fibration of right mapping spaces.
+  have := RightFibration.fibration_of_kanComplex (map x y p)
+  have hm := (rlp_monomorphisms_iff_isWeakHomotopyEquivalence (map x y p)).2 h
+  have := (RightFibration.rlp_monomorphisms_iff_isWeaklyContractible_fiber _).1 hm
+    (yonedaEquiv v)
+  exact .of_iso (fiber.isoOfIsPullbackOfEq (isPullback_map p x y) hv')
+
 /-- **Lifting against boundaries of positive dimension is detected on right mapping spaces.** Let
-`p : X ⟶ Y` be an inner fibration to a quasicategory inducing weak homotopy equivalences of right
-mapping spaces. Then `p` lifts against `∂Δ[n + 1] ⟶ Δ[n + 1]`. Writing `Δ[n + 1]` as
-`Δ[n] ⋆ Δ[0]`, such a lifting problem is one of `∂Δ[n] ⟶ Δ[n]` against the relative slice map
-`X_{/y} ⟶ X ×_Y Y_{/p y}`. This is a right fibration, whose fibres are those of the trivial
-fibrations `Hom^R_X(x, y) ⟶ Hom^R_Y(p x, p y)`. -/
+`p : X ⟶ Y` be an inner fibration to a quasicategory and `x` a vertex of `X` such that the maps
+`Hom^R_X(x, y) ⟶ Hom^R_Y(p x, p y)` are weak homotopy equivalences. Then `p` solves the lifting
+problems of `∂Δ[n + 1] ⟶ Δ[n + 1]` with initial vertex `x`. Writing `Δ[n + 1]` as `Δ[n] ⋆ Δ[0]`,
+such a lifting problem is one of `∂Δ[n] ⟶ Δ[n]` against the relative slice map
+`X_{/y} ⟶ X ×_Y Y_{/p y}`. This is a right fibration, whose fibres over `x` are those of the trivial
+fibration `Hom^R_X(x, y) ⟶ Hom^R_Y(p x, p y)`. -/
+theorem hasLift_boundary_succ (p : X ⟶ Y) [InnerFibration p] [Y.Quasicategory] {x : X _⦋0⦌}
+    (h : ∀ y : X _⦋0⦌, IsWeakHomotopyEquivalence (map x y p)) {n : ℕ}
+    {t : (∂Δ[n + 1] : SSet.{u}) ⟶ X} {b : Δ[n + 1] ⟶ Y} (sq : CommSq t ∂Δ[n + 1].ι p b)
+    (hx : t.app _ (boundary.vertex n 0) = x) : sq.HasLift := by
+  refine slice.hasLift_boundary_of_hasLift_restrictionMap (n := n) (m := 0) sq
+    fun {σ a' b'} sq' hb ↦ ?_
+  obtain ⟨y, rfl⟩ := yonedaEquiv.symm.surjective σ
+  refine RightFibration.hasLift_boundary_of_isWeaklyContractible_fiber _ sq' ?_
+  revert b' sq'
+  rw [boundary_zero]
+  intro b' _ hb
+  exact isWeaklyContractible_fiber_restrictionMap p (h y) _
+    (((NatTrans.comp_app_apply _ _ _ _).symm.trans hb).trans hx)
+
+/-- An inner fibration to a quasicategory that induces weak homotopy equivalences of right mapping
+spaces lifts against `∂Δ[n + 1] ⟶ Δ[n + 1]`. -/
 theorem hasLiftingProperty_boundary_succ (p : X ⟶ Y) [InnerFibration p] [Y.Quasicategory]
     (h : ∀ x y : X _⦋0⦌, IsWeakHomotopyEquivalence (map x y p)) (n : ℕ) :
-    HasLiftingProperty ∂Δ[n + 1].ι p := by
-  have := quasicategory_of_innerFibration p
-  -- The relative slice map restricting cones to the empty diagram is a trivial fibration.
-  have key (y : X _⦋0⦌) : (monomorphisms SSet.{u}).rlp
-      (slice.restrictionMap (⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι p (yonedaEquiv.symm y)) := by
-    refine (RightFibration.rlp_monomorphisms_iff_isWeaklyContractible_fiber _).2 fun w ↦ ?_
-    have : IsIso (slice.π ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y)) :=
-      slice.isIso_π _ (by rintro ⟨⟨_, ⟨⟩⟩⟩)
-    have : IsIso (slice.π ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y ≫ p)) :=
-      slice.isIso_π _ (by rintro ⟨⟨_, ⟨⟩⟩⟩)
-    -- The vertex `w` is an edge of `Y` to `p y` out of the image of a vertex `x` of `X`.
-    let w' : Δ[0] ⟶ _ := yonedaEquiv.symm w
-    let x := yonedaEquiv (w' ≫ pullback.fst _ _ ≫ slice.π _)
-    have hx : w' ≫ pullback.fst _ _ ≫ slice.π _ = const x := by
-      rw [← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
-    have hw : (w' ≫ pullback.snd _ _) ≫ slice.π (yonedaEquiv.symm y ≫ p) =
-        const (p.app _ x) := by
-      have hc := (pullback.condition (f := (slice.map (𝟙 _) p (by simp) :
-          slice ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y) ⟶
-            slice ((⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι ≫ yonedaEquiv.symm y ≫ p)))
-        (g := (slice.map (⊥ : (Δ[0] : SSet.{u}).Subcomplex).ι (𝟙 Y) (by simp) :
-          slice (yonedaEquiv.symm y ≫ p) ⟶ _))) =≫ slice.π _
-      simp only [Category.assoc, slice.map_π, Category.comp_id] at hc ⊢
-      rw [← hc]
-      exact (congrArg (· ≫ p) hx).trans (const_comp _ _)
-    let c : slice (yonedaEquiv.symm y ≫ p) ⟶ slice (yonedaEquiv.symm (p.app _ y)) :=
-      slice.map (𝟙 _) (𝟙 _) (by rw [Category.id_comp, Category.comp_id, yonedaEquiv_symm_comp])
-    let v : Δ[0] ⟶ (Y.rightMappingSpace (p.app _ x) (p.app _ y) : SSet.{u}) :=
-      fiber.lift ((w' ≫ pullback.snd _ _) ≫ c) _ (p.app _ x)
-        (by rw [Category.assoc, slice.map_π, Category.comp_id, hw]) ≫ (sliceFiberIso _ _).hom
-    have hv : v ≫ slicePullbackMap p x y = w' := by
-      apply pullback.hom_ext
-      · rw [← cancel_mono (slice.π _)]
-        simp only [slicePullbackMap, Category.assoc, pullback.lift_fst_assoc, IsIso.inv_hom_id,
-          Category.comp_id, comp_const, hx]
-      · simp only [slicePullbackMap, Category.assoc, pullback.lift_snd, v, mappedFiberToSlice,
-          fiberToSlice, Iso.hom_inv_id_assoc, fiber.lift_ι_assoc, c, slice.map_comp]
-        simp only [Category.comp_id]
-        rw [slice.map_id, Category.comp_id]
-    have hv' : (slicePullbackMap p x y).app _ (yonedaEquiv v) = w := by
-      rw [← yonedaEquiv_comp, hv, Equiv.apply_symm_apply]
-    -- The fibre over `w` is a fibre of a trivial fibration of right mapping spaces.
-    have := RightFibration.fibration_of_kanComplex (map x y p)
-    have hm := (rlp_monomorphisms_iff_isWeakHomotopyEquivalence (map x y p)).2 (h x y)
-    have := (RightFibration.rlp_monomorphisms_iff_isWeaklyContractible_fiber _).1 hm
-      (yonedaEquiv v)
-    exact .of_iso (fiber.isoOfIsPullbackOfEq (isPullback_map p x y) hv')
-  -- Lifting against the relative slice maps is lifting against `(∂Δ[n] ⋆ Δ[0]) ∪ Δ[n]`.
-  have hj : HasLiftingProperty (Subcomplex.unionJoin ∂Δ[n] ∂Δ[0]).ι p := by
-    rw [boundary_zero]
-    exact (slice.forall_hasLiftingProperty_restrictionMap_iff_of_isPushout ∂Δ[n].ι _ p
-      (Subcomplex.unionJoin.isPushout _ _) (Subcomplex.unionJoin.ι₁_ι _ _)
-      (Subcomplex.unionJoin.ι₂_ι _ _)).1 fun σ ↦ by
-        obtain ⟨y, rfl⟩ := yonedaEquiv.symm.surjective σ
-        exact key y _ (monomorphisms.infer_property _)
-  let i := Subcomplex.isoOfPreimageEq (join.stdSimplexIso.{u} n 0)
-    (join.preimage_unionJoin_boundary_boundary n 0)
-  let e : CategoryTheory.Arrow.mk (Subcomplex.unionJoin ∂Δ[n] ∂Δ[0]).ι ≅
-      CategoryTheory.Arrow.mk (boundary.{u} (n + 1)).ι :=
-    CategoryTheory.Arrow.isoMk i (join.stdSimplexIso n 0) (Subcomplex.isoOfPreimageEq_hom_ι _ _)
-  exact (HasLiftingProperty.iff_of_arrow_iso_left e p).1 hj
+    HasLiftingProperty ∂Δ[n + 1].ι p :=
+  ⟨fun sq ↦ hasLift_boundary_succ p (h _) sq rfl⟩
 
 end rightMappingSpace
 

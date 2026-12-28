@@ -57,6 +57,9 @@ noncomputable def ihomPre (X Y : SSet.{u}) :
     (ihom X).obj Y ⟶ (ihom ((ihom Y).obj K)).obj ((ihom X).obj K) :=
   curry ((β_ _ _).hom ≫ MonoidalClosed.comp X Y K)
 
+lemma ihomPre_eq (X Y : SSet.{u}) :
+    ihomPre K X Y = curry ((β_ _ _).hom ≫ MonoidalClosed.comp X Y K) := (rfl)
+
 lemma pre_app_ihomPre (f : X ⟶ Y) (Z : SSet.{u}) :
     (pre f).app Z ≫ ihomPre K X Z =
       ihomPre K Y Z ≫ (ihom ((ihom Z).obj K)).map ((pre f).app K) := by

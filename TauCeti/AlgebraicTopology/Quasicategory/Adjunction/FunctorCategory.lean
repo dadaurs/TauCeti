@@ -157,4 +157,21 @@ noncomputable def precompose (adj : Bicategory.Adjunction F G) (E : QCat.{u}) :
     · exact pre_precomp H (hi A.obj) hf F.hom
     · exact pre_postcomp J hg (hi B.obj) F.hom
 
+/-- The unit of `CategoryTheory.Bicategory.Adjunction.precompose` is given by precomposition with
+the unit of the original adjunction. -/
+lemma exists_homotopy_precompose_unit (adj : Bicategory.Adjunction F G) (E : QCat.{u}) :
+    ∃ (H : Homotopy (𝟙 A.obj) (F.hom ≫ G.hom))
+      (H' : Homotopy (𝟙 _) ((pre G.hom).app E.obj ≫ (pre F.hom).app E.obj)),
+      homotopyClass₂ (f := 𝟙 A) (g := F ≫ G) H = adj.unit ∧
+      homotopyClass₂ (f := 𝟙 (diagrams A.obj E))
+        (g := precomposition E G ≫ precomposition E F) H' = (adj.precompose E).unit ∧
+      ((ihomEdgeEquiv _ _).symm H').edge =
+        (SSet.ihomPre E.obj _ _).app _ ((ihomEdgeEquiv _ _).symm H).edge := by
+  have h : (pre (𝟙 A.obj)).app E.obj = 𝟙 _ := by rw [pre_id]; rfl
+  refine ⟨_, _, (homotopyClass₂_surjective adj.unit).choose_spec, ?_,
+    (transport_edge (((homotopyClass₂_surjective adj.unit).choose).ihomPre E.obj) h
+      (NatTrans.congr_app (pre_map F.hom G.hom) E.obj)).trans
+      (ihomPre_edge _ _)⟩
+  exact (ofHomotopies_unit (F := precomposition E G) (G := precomposition E F) _ _ _ _).symm
+
 end CategoryTheory.Bicategory.Adjunction
