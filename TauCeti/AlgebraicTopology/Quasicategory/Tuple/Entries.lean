@@ -6,10 +6,12 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.GeometricSetup
+public import TauCeti.AlgebraicTopology.Quasicategory.Limit.IsBaseChange
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Diagonal
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.InertProjection
 import TauCeti.AlgebraicTopology.Quasicategory.Conservative
 import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Cartesian
+import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Factorization
 import TauCeti.AlgebraicTopology.Quasicategory.Tuple.PullbackCriterion
 import TauCeti.AlgebraicTopology.Quasicategory.Tuple.EntryEdge
 import Mathlib.Tactic.IntervalCases
@@ -59,6 +61,21 @@ lemma exists_proj_app_edge_eq {a b : (tuple C) _⦋0⦌} (q : (tuple C).Edge a b
 
 lemma edgeAct_edgeMk {m n : FinPointed.{u}} (α : n ⟶ m) (a : ℕ) :
     edgeAct (nerve.edgeMk α.op).edge a = α.act a := rfl
+
+/-- The map of pointed sets underlying a composite of maps of tuples. -/
+lemma proj_app_edge_of_compStruct {x y z : (tuple C) _⦋0⦌} {f : (tuple C).Edge x y}
+    {g : (tuple C).Edge y z} {h : (tuple C).Edge x z} (c : Edge.CompStruct f g h)
+    {l m n : FinPointed.{u}} {α : m ⟶ l} {β : n ⟶ m}
+    (hf : (proj C).app _ f.edge = (nerve.edgeMk α.op).edge)
+    (hg : (proj C).app _ g.edge = (nerve.edgeMk β.op).edge) :
+    (proj C).app _ h.edge = (nerve.edgeMk (β ≫ α).op).edge := by
+  obtain ⟨κ, hκ⟩ := exists_proj_app_edge_eq h (m := l) (n := n)
+    (by rw [← f.src_eq, δ_naturality_apply, hf]; exact (nerve.edgeMk _).src_eq)
+    (by rw [← g.tgt_eq, δ_naturality_apply, hg]; exact (nerve.edgeMk _).tgt_eq)
+  rw [hκ, show κ = β ≫ α from FinPointed.hom_ext_act fun a _ ↦ ?_]
+  have := edgeAct_edgeAct (c.map (proj C)) a
+  simp only [Edge.map_edge, hf, hg, hκ, edgeAct_edgeMk] at this
+  rw [FinPointed.act_comp, this]
 
 lemma isValid_nerveEquiv_symm {n : FinPointed.{u}} {a : ℕ} :
     IsValid (nerveEquiv.symm (op n)) a ↔ a < n.len + 1 := isValid_mk₀_iff
@@ -174,12 +191,14 @@ theorem exists_entries (a : (tuple C) _⦋0⦌) : ∃ n, Nonempty (Entries n a) 
   choose w f _ hf hc _ using key
   exact ⟨n, ⟨⟨hn, w, f, hf, hc⟩⟩⟩
 
+variable {n : FinPointed.{u}} {b a : (tuple C) _⦋0⦌}
+
 /-- **Base change of a map of tuples to an entry of the target.** Let `f : b ⟶ a` be a map of tuples
 over an isomorphism whose components lie in `E`, and `x_k` the entries of `a`. The base change of `f`
 along the inclusion `x_k ⟶ a` is an edge of `C` in `E`, and its projection to `b` is the inclusion of
 the entry of `b` which corresponds to `k`. -/
-theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E) {n : FinPointed.{u}}
-    {b a : (tuple C) _⦋0⦌} (e : Entries n a) (f : (tuple C).Edge b a) (hf : f.edge ∈ edges E) :
+theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E)
+    (e : Entries n a) (f : (tuple C).Edge b a) (hf : f.edge ∈ edges E) :
     ∃ (e' : Entries n b) (σ : Equiv.Perm (Fin n.len)) (s : Fin n.len → (Δ[1] ⊗ Δ[1] ⟶ tuple C))
       (g : Fin n.len → C _⦋1⦌), ∀ k, IsPullbackSquare (s k) ∧
         (square.edgeSnd (s k) 1).edge = (e.edge k).edge ∧
@@ -256,5 +275,98 @@ theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E) {n : FinPoin
     rw [Equiv.apply_symm_apply]
   · change _ = (square.edgeSnd (s ((permOfIso α).symm (permOfIso α k))) 0).edge
     rw [Equiv.symm_apply_apply]
+
+omit [Quasicategory C] in
+lemma Entries.edgeAct_edge (e : Entries n a) (i : Fin n.len) :
+    edgeAct ((proj C).app _ (e.edge i).edge) (i + 1) = 1 := by
+  rw [e.proj_app_edge, edgeAct_edgeMk, corrOperad.act_ρ i (by omega), ite_eq_left rfl]
+
+/-- In a square of tuples whose edges in the second direction have equivalences as components, a
+component of one of the edges in the first direction is an equivalence exactly when the
+corresponding component of the other one is. -/
+lemma isEquivalence_component_edgeFst_iff (s : Δ[1] ⊗ Δ[1] ⟶ tuple C)
+    (h₀ : ∀ b h, (Edge.mk' (component (square.edgeSnd s 0).edge b h)).IsEquivalence)
+    (h₁ : ∀ b h, (Edge.mk' (component (square.edgeSnd s 1).edge b h)).IsEquivalence) (b : ℕ)
+    (hb : edgeAct ((proj C).app _ (square.edgeFst s 0).edge)
+      (edgeAct ((proj C).app _ (square.edgeSnd s 1).edge) b) ≠ 0)
+    (hb' : edgeAct ((proj C).app _ (square.edgeFst s 1).edge) b ≠ 0) :
+    (Edge.mk' (component _ _ hb)).IsEquivalence ↔ (Edge.mk' (component _ _ hb')).IsEquivalence := by
+  obtain ⟨d, ⟨c⟩, ⟨c'⟩⟩ := square.exists_compStruct_diagonal s
+  have hd : edgeAct ((proj C).app _ d.edge) b ≠ 0 := by
+    rw [← Edge.map_edge, ← edgeAct_edgeAct (c.map (proj C)) b]
+    exact hb
+  obtain ⟨t, k₀, k₂, ht₂, ht₀, ht₁⟩ := exists_component_of_compStruct c b hd
+  obtain ⟨t', k₀', k₂', ht₂', ht₀', ht₁'⟩ := exists_component_of_compStruct c' b hd
+  have e₀ := h₁ b k₀
+  have e₂ := h₀ _ k₂'
+  rw [← ht₀] at e₀
+  rw [← ht₂'] at e₂
+  trans (Edge.mk' (component _ _ hd)).IsEquivalence
+  · constructor <;> intro h
+    · rw [← ht₁]
+      exact Edge.isEquivalence_mk'_δ_one _ (by rwa [ht₂]) e₀
+    · rw [← ht₂]
+      exact Edge.isEquivalence_mk'_δ_two _ e₀ (by rwa [ht₁])
+  · constructor <;> intro h
+    · rw [← ht₀']
+      exact Edge.isEquivalence_mk'_δ_zero _ e₂ (by rwa [ht₁'])
+    · rw [← ht₁']
+      exact Edge.isEquivalence_mk'_δ_one _ e₂ (by rwa [ht₀'])
+
+/-- The base change of a map of tuples to the entry `i` is an equivalence exactly when the
+component at `i` is one. -/
+theorem Entries.isEquivalence_iff_of_isBaseChange (hE : IsGeometricSetup C E) (e : Entries n a)
+    (i : Fin n.len) (f : (tuple C).Edge b a) (hf : f.edge ∈ edges E) {f' : (tuple C) _⦋1⦌}
+    (h : IsBaseChange f.edge (e.edge i).edge f') : (Edge.mk' f').IsEquivalence ↔
+      ∀ h, (Edge.mk' (component f.edge (i + 1) h)).IsEquivalence := by
+  obtain ⟨e', σ, s, g, hs⟩ := e.exists_isPullbackSquare hE f hf
+  obtain ⟨hp, h₁, h₂, h₃, -, hgs⟩ := hs i
+  have hs := hp.isBaseChange
+  rw [h₁, h₂] at hs
+  trans (Edge.mk' ((single C).app _ (g i))).IsEquivalence
+  · rw [← hgs]
+    exact ⟨h.isEquivalence_of_isBaseChange hs, hs.isEquivalence_of_isBaseChange h⟩
+  have key (hb) (hb') := isEquivalence_component_edgeFst_iff (s i)
+    (fun b ↦ by rw [h₃]; exact e'.isEquivalence_component _ b)
+    (fun b ↦ by rw [h₁]; exact e.isEquivalence_component _ b) (i + 1) hb hb'
+  have hfE : (f.map (proj C)).IsEquivalence := (Edge.isEquivalence_mk'_edge_iff _).1 hf.1
+  have hfi : edgeAct ((proj C).app _ f.edge) (i + 1) ≠ 0 :=
+    edgeAct_ne_zero_of_isEquivalence hfE (by rw [e.proj_app, isValid_nerveEquiv_symm]; omega)
+      (by omega)
+  have hone : edgeAct ((proj C).app _ (square.edgeSnd (s i) 1).edge) (i + 1) = 1 := by
+    rw [h₁, e.edgeAct_edge]
+  have h1 : edgeAct ((proj C).app _ ((single C).app _ (g i))) 1 ≠ 0 := by
+    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
+      show single C ≫ proj C = _ from diagonalAt_proj _]
+    exact one_ne_zero
+  have h1' : edgeAct ((proj C).app _ (square.edgeFst (s i) 0).edge)
+      (edgeAct ((proj C).app _ (square.edgeSnd (s i) 1).edge) (i + 1)) ≠ 0 := by
+    rwa [hone, hgs]
+  have hfi' : edgeAct ((proj C).app _ (square.edgeFst (s i) 1).edge) (i + 1) ≠ 0 := by rwa [h₂]
+  have hcg : component _ _ h1' = g i :=
+    (component_congr hgs hone h1').trans (component_diagonalAt_app _ _ _ h1)
+  have := key h1' hfi'
+  rw [hcg, component_congr h₂ rfl hfi'] at this
+  refine Iff.trans ⟨fun h ↦ ?_, fun h ↦ ?_⟩ (this.trans ⟨fun h _ ↦ h, fun h ↦ h hfi⟩)
+  · have := tuple.isEquivalence_component h 1 h1
+    exact (component_diagonalAt_app _ (g i) 1 h1 : component _ _ h1 = _) ▸ this
+  · exact (Edge.isEquivalence_iff_of_edge_eq (e := (Edge.mk' (g i)).map (single C))
+      (e' := Edge.mk' ((single C).app _ (g i))) rfl).1 (h.map (single C))
+
+/-- A map of tuples is an equivalence if its base changes to the entries of the target are. -/
+theorem Entries.isEquivalence_of_isBaseChange (hE : IsGeometricSetup C E) (e : Entries n a)
+    (f : (tuple C).Edge b a) (hf : f.edge ∈ edges E)
+    (h : ∀ i f', IsBaseChange f.edge (e.edge i).edge f' → (Edge.mk' f').IsEquivalence) :
+    f.IsEquivalence := by
+  refine (Edge.isEquivalence_mk'_edge_iff _).1 (isEquivalence_of_component hf.1 fun j hj ↦ ?_)
+  have hv := isValid_of_edgeAct_ne_zero _ hj
+  rw [← δ_naturality_apply, f.tgt_eq, e.proj_app, isValid_nerveEquiv_symm] at hv
+  have h₀ : j ≠ 0 := fun h₀ ↦ hj (by rw [h₀, edgeAct_zero])
+  obtain ⟨i, rfl⟩ : ∃ i : Fin n.len, j = i + 1 := ⟨⟨j - 1, by omega⟩, by dsimp only; omega⟩
+  obtain ⟨e', σ, s, g, hs⟩ := e.exists_isPullbackSquare hE f hf
+  obtain ⟨hp, h₁, h₂, -⟩ := hs i
+  have hs := hp.isBaseChange
+  rw [h₁, h₂] at hs
+  exact (e.isEquivalence_iff_of_isBaseChange hE i f hf hs).1 (h i _ hs) hj
 
 end SSet.tuple
