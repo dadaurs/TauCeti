@@ -39,14 +39,8 @@ def diagonal (n : ℕ) : Δ[n] ⟶ space.{w} (Fin (n + 1)) where
 variable [OrderBot P] [Finite P]
 
 lemma interpolate_principal (i j : P) :
-    interpolate j i (principal _ (i, i)) (principal _ (j, j)) = principal _ (i, j) := by
-  rcases le_total i j with h | h
-  · have e : principal _ (i, j) ≤ principal _ (j, j) := (principal _).monotone ⟨h, le_rfl⟩
-    simp only [interpolate, π_principal, ← principal_sup, Prod.sup_def, sup_bot_eq,
-      sup_eq_right.mpr h, sup_eq_left.mpr h, sup_idem, inf_eq_left.mpr e]
-  · have e : principal _ (i, j) ≤ principal _ (i, i) := (principal _).monotone ⟨le_rfl, h⟩
-    simp only [interpolate, π_principal, ← principal_sup, Prod.sup_def, sup_bot_eq,
-      sup_eq_right.mpr h, sup_eq_left.mpr h, sup_idem, inf_eq_right.mpr e, inf_eq_left.mpr e]
+    interpolate j i (principal _ (i, i)) (principal _ (j, j)) = principal _ (i, j) :=
+  Shape.interpolate_principal i j
 
 variable {C : Type u} [Category.{v} C] {F : P × P ⥤ C}
 

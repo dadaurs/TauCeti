@@ -95,4 +95,16 @@ lemma map_interpolate {P : Type u} [LinearOrder P] [OrderTop P] [OrderBot P] [Fi
     · change d (π _ y).2 ⊔ d ⊥ = d (π _ y).2 ⊔ ⊥
       rw [sup_eq_left.mpr (d.monotone bot_le), sup_bot_eq]
 
+/-- Interpolating principal diagonal points recovers the whole principal square. -/
+lemma interpolate_principal {P : Type u} [LinearOrder P] [OrderTop P] [OrderBot P]
+    [Finite P] (i j : P) :
+    interpolate j i (principal _ (i, i)) (principal _ (j, j)) = principal _ (i, j) := by
+  rcases le_total i j with h | h
+  · have e : principal _ (i, j) ≤ principal _ (j, j) := (principal _).monotone ⟨h, le_rfl⟩
+    simp only [interpolate, π_principal, ← principal_sup, Prod.sup_def, sup_bot_eq,
+      sup_eq_right.mpr h, sup_eq_left.mpr h, sup_idem, inf_eq_left.mpr e]
+  · have e : principal _ (i, j) ≤ principal _ (i, i) := (principal _).monotone ⟨le_rfl, h⟩
+    simp only [interpolate, π_principal, ← principal_sup, Prod.sup_def, sup_bot_eq,
+      sup_eq_right.mpr h, sup_eq_left.mpr h, sup_idem, inf_eq_right.mpr e, inf_eq_left.mpr e]
+
 end CategoryTheory.Cartesianization.Shape
