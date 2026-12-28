@@ -5,13 +5,13 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.MappingSpace
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.HomotopyComposition
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Cancellation
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
+import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.HornFilling
 
 /-!
@@ -68,14 +68,6 @@ private lemma exists_isIso {C D : Type*} [Category* C] [Category* D] {R : D ⥤ 
   refine ⟨φ, ⟨ψ, h₁₁.1 ?_, h₂₂.1 ?_⟩, hφ⟩
   · simp [reassoc_of% hφ, hψ]
   · simp [reassoc_of% hψ, hφ]
-
-/-- Equivalences are coCartesian. -/
-lemma Edge.IsEquivalence.isCoCartesian {X B : SSet.{u}} [Quasicategory X] [Quasicategory B]
-    {x y : X _⦋0⦌} {f : Edge x y} (hf : f.IsEquivalence) (p : X ⟶ B) [InnerFibration p] :
-    f.IsCoCartesian p :=
-  .of_comp (r := stdSimplex.isTerminalObj₀.from B)
-    ((Edge.isEquivalence_iff_isCoCartesian _ _ stdSimplex.isTerminalObj₀).1 hf)
-    ((Edge.isEquivalence_iff_isCoCartesian _ _ stdSimplex.isTerminalObj₀).1 (hf.map p))
 
 /-- An edge is coCartesian if its composite with an equivalence is coCartesian. -/
 lemma Edge.IsCoCartesian.of_comp_isEquivalence {X B : SSet.{u}} [Quasicategory X] [Quasicategory B]
