@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Opposite
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.ProductMonoid
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Nerve.Cone
+public import TauCeti.CategoryTheory.Limits.PartialProduct
 
 /-!
 # Products as functors on colimit sketches
@@ -19,8 +20,6 @@ cocones of the sketch `SSet.ColimitSketch.pi` to distinguished cocones.
 
 ## Main definitions
 
-* `TauCeti.partialProduct R i`: the functor which sends `T` to the product of the family `R` with
-  its member at `i` replaced by `T`.
 * `TauCeti.nerveProductOp C S`: the product `Cᵒᵖ ^ S ⟶ Cᵒᵖ`, for the opposite of the nerve.
 
 ## Main results
@@ -100,25 +99,6 @@ namespace TauCeti
 
 section
 
-variable {C : Type u} [Category.{v} C] {S : Type} [DecidableEq S]
-
-/-- The family of functors which is the identity at `i` and constant with value `R j` at the other
-elements `j`. -/
-@[expose]
-def updateConst (R : S → C) (i : S) : S → C ⥤ C :=
-  Function.update (fun j ↦ (Functor.const C).obj (R j)) i (𝟭 C)
-
-/-- The functor which sends an object `T` to the product of the family `R` with its member at `i`
-replaced by `T`. -/
-@[expose]
-noncomputable def partialProduct [Limits.HasFiniteProducts C] [Finite S] (R : S → C) (i : S) :
-    C ⥤ C :=
-  Functor.pi' (updateConst R i) ⋙ productFunctor C S
-
-end
-
-section
-
 variable (C : Type u) [Category.{v} C] [Limits.HasFiniteProducts C] (S : Type) [Finite S]
 
 /-- The product of a finite family, as a functor on the opposite of the nerve of the opposite
@@ -173,11 +153,11 @@ theorem ofCones_rel_nerveProductOp {C : Type (w + 1)} [Category.{w} C] [Limits.H
     by_cases h : k = j
     · subst h
       have h' : nerveMap (updateConst R k k) = 𝟙 (nerve C) := by
-        rw [updateConst, Function.update_self]
+        rw [updateConst_self]
         rfl
       rw [h', Category.comp_id, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     · refine (hR k h).trans ?_
-      rw [updateConst, Function.update_of_ne h, nerveMap_const]
+      rw [updateConst_of_ne R h, nerveMap_const]
       exact (const_comp (X := join (smallShape.{w, w + 1} i) Δ[0]) (Y := nerve C)
         (nerve.objEquiv.symm (nerveEquiv.symm (R k))) (nerve.opOpIso.{w, w + 1} C).hom).symm
   have h₂ : φ ≫ nerveProductOp C S =
