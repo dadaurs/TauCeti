@@ -141,24 +141,26 @@ theorem isCoCartesian_map_functor [CoCartesianFibration q] [Quasicategory B] [Qu
 
 /-! ### The transport over a vertex -/
 
-/-- The edge `{j} × Δ[1]` of `θ`, for a vertex `j` of `T`. -/
-noncomputable def _root_.SSet.homotopyEdge (θ : T ⊗ Δ[1] ⟶ B) (j : T _⦋0⦌) :
-    Edge ((ι₀ ≫ θ).app _ j) ((ι₁ ≫ θ).app _ j) :=
-  (Homotopy.mk' θ rfl rfl).component j
+/-- The edge `{j} × Δ[1]` of a homotopy `θ` which starts at `τ`, for a vertex `j` of `T`. -/
+noncomputable def _root_.SSet.homotopyEdge {τ : T ⟶ B} (hθ : ι₀ ≫ θ = τ) (j : T _⦋0⦌) :
+    Edge (τ.app _ j) ((ι₁ ≫ θ).app _ j) :=
+  (Homotopy.mk' θ hθ rfl).component j
 
-lemma _root_.SSet.homotopyEdge_edge (θ : T ⊗ Δ[1] ⟶ B) (j : T _⦋0⦌) :
-    (homotopyEdge θ j).edge = yonedaEquiv (lift (const j) (𝟙 Δ[1]) ≫ θ) :=
+lemma _root_.SSet.homotopyEdge_edge {τ : T ⟶ B} (hθ : ι₀ ≫ θ = τ) (j : T _⦋0⦌) :
+    (homotopyEdge hθ j).edge = yonedaEquiv (lift (const j) (𝟙 Δ[1]) ≫ θ) :=
   Homotopy.component_edge _ _
-
-/-- The inclusion in `K` of the fibre of `q` over the image of a vertex of `T`, if `K` is the base
-change of `q`. -/
-noncomputable def fiberι (sq : IsPullback t r q (ι₀ ≫ θ)) (j : T _⦋0⦌) :
-    (fiber q ((ι₀ ≫ θ).app _ j) : SSet.{u}) ⟶ K :=
-  sq.lift (fiber q _).ι (const j) (by rw [fiber.ι_comp, const_comp])
 
 section fiberι
 
-variable (sq : IsPullback t r q (ι₀ ≫ θ)) (j : T _⦋0⦌)
+variable {τ : T ⟶ B}
+
+/-- The inclusion in `K` of the fibre of `q` over the image of a vertex of `T`, if `K` is the base
+change of `q`. -/
+noncomputable def fiberι (sq : IsPullback t r q τ) (j : T _⦋0⦌) :
+    (fiber q (τ.app _ j) : SSet.{u}) ⟶ K :=
+  sq.lift (fiber q _).ι (const j) (by rw [fiber.ι_comp, const_comp])
+
+variable (sq : IsPullback t r q τ) (hθ : ι₀ ≫ θ = τ) (j : T _⦋0⦌)
 
 @[reassoc (attr := simp)]
 lemma fiberι_comp_left : fiberι sq j ≫ t = (fiber q _).ι := sq.lift_fst _ _ _
@@ -176,9 +178,15 @@ lemma exists_comp_fiberι_eq {W : SSet.{u}} (g : W ⟶ K) (hg : g ≫ r = const 
   ⟨fiber.lift (g ≫ t) q _ (by rw [Category.assoc, sq.w, reassoc_of% hg, const_comp]),
     sq.hom_ext (by simp) (by rw [Category.assoc, fiberι_comp_right, comp_const, hg])⟩
 
+lemma exists_fiberι_app_eq (a : K _⦋0⦌) (ha : r.app _ a = j) :
+    ∃ a', (fiberι sq j).app _ a' = a := by
+  obtain ⟨g, hg⟩ := exists_comp_fiberι_eq sq j (yonedaEquiv.symm a) (by
+    rw [yonedaEquiv_symm_comp, ha, yonedaEquiv_symm_zero])
+  exact ⟨yonedaEquiv g, by rw [← yonedaEquiv_comp, hg, Equiv.apply_symm_apply]⟩
+
 /-- The transport of the fibres over a vertex `j` of `T`, a transport along the edge
 `{j} × Δ[1]`. -/
-noncomputable def transportAt : CoCartesianTransport q (homotopyEdge θ j) where
+noncomputable def transportAt : CoCartesianTransport q (homotopyEdge hθ j) where
   functor := fiber.lift (fiberι sq j ≫ R.functor ≫ pullback.fst _ _) q _ (by
     rw [Category.assoc, Category.assoc, pullback.condition, functor_snd_assoc,
       fiberι_comp_right_assoc, const_comp])
@@ -197,7 +205,7 @@ noncomputable def transportAt : CoCartesianTransport q (homotopyEdge θ j) where
     rw [lift_whiskerRight_assoc, const_comp]
 
 @[reassoc]
-lemma transportAt_functor_ι : (R.transportAt sq j).functor ≫ (fiber q _).ι =
+lemma transportAt_functor_ι : (R.transportAt sq hθ j).functor ≫ (fiber q _).ι =
     fiberι sq j ≫ R.functor ≫ pullback.fst _ _ :=
   fiber.lift_ι _ _ _ _
 
