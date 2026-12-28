@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Yoneda
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Basic
+public import TauCeti.AlgebraicTopology.SimplicialSet.TwistedArrow.Transport
 
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Objectwise
@@ -16,7 +17,6 @@ import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Gluing
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.BaseChange
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Join
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.WeakHomotopyEquivalence
-import TauCeti.AlgebraicTopology.SimplicialSet.TwistedArrow.Transport
 
 /-!
 # Every presheaf of spaces is a small colimit of representable presheaves
@@ -92,9 +92,9 @@ private lemma preimage_part_eq_bot {X K L Y : SSet.{w + 1}} (u : Y ⟶ X ⊗ joi
 
 /-- **Every presheaf of spaces is a small colimit of representable presheaves**, for a presheaf
 which is given by a map `φ : Aᵒᵖ ⟶ smallSpaces`. The indexing simplicial set is the opposite of the
-total space of the left fibration over `Aᵒᵖ` which `φ` classifies. -/
+total space of the left fibration over `Aᵒᵖ` which `φ` classifies, with its projection to `A`. -/
 theorem exists_isColimit_of_total (φ : A.op ⟶ smallSpaces.{w}) :
-    ∃ (r : ((fibration φ).total : SSet).op ⟶ A) (c : (coslice (r ≫ yonedaEmbedding A)) _⦋0⦌),
+    ∃ c : (coslice (opProj (fibration φ).proj ≫ yonedaEmbedding A)) _⦋0⦌,
       Small.{w} (Σ n : ℕ, ((fibration φ).total : SSet).op _⦋n⦌) ∧ coslice.IsColimit _ c ∧
         (coslice.π _).app _ c = (ihomObj₀Equiv A.op smallSpaces.{w}).symm φ := by
   let ρ := (fibration φ).proj
@@ -138,7 +138,7 @@ theorem exists_isColimit_of_total (φ : A.op ⟶ smallSpaces.{w}) :
     rw [comp_eq_curry, ← curry_natural_left, ← hε, Category.assoc, hψ₀, Iso.hom_inv_id_assoc]
   let c : (coslice (r ≫ yonedaEmbedding A)) _⦋0⦌ := coslice.objEquiv.symm ⟨curry ψ, hv⟩
   have hc : (coslice.objEquiv c).val = curry ψ := by rw [Equiv.apply_symm_apply]
-  refine ⟨r, c, hK, ?_, ?_⟩
+  refine ⟨c, hK, ?_, ?_⟩
   · refine (coslice.isColimit_iff_forall_evalAt
       (fun _ ↦ (smallSpaces.exists_isColimit _).imp fun _ h ↦ h.1) c).2 fun a ↦ ?_
     refine isColimit_of_isWeakHomotopyEquivalence _ ?_
@@ -212,6 +212,6 @@ theorem exists_isColimit (x : (presheaves A) _⦋0⦌) : ∃ (K : SSet.{w + 1}) 
     (c : (coslice (r ≫ yonedaEmbedding A)) _⦋0⦌), Small.{w} (Σ n : ℕ, K _⦋n⦌) ∧
       coslice.IsColimit _ c ∧ (coslice.π _).app _ c = x := by
   obtain ⟨φ, rfl⟩ := (ihomObj₀Equiv A.op smallSpaces.{w}).symm.surjective x
-  exact ⟨_, exists_isColimit_of_total φ⟩
+  exact ⟨_, _, exists_isColimit_of_total φ⟩
 
 end SSet.yonedaEmbedding

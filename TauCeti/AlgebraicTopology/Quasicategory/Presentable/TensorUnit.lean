@@ -119,7 +119,7 @@ private lemma isGeneratingPoint [Quasicategory A] (hA : IsTerminal A.op) :
   have hf : f ≫ const y = (const y : A.op ⟶ smallSpaces.{w}) := comp_const _ _
   have : IsIso f := isIso_of_isTerminal hA stdSimplex.isTerminalObj₀ f
   have := (isPullback_totalMap f (const y) hf).isIso_fst_of_isIso
-  obtain ⟨r, c, _, hc, h'⟩ := yonedaEmbedding.exists_isColimit_of_total (const y : A.op ⟶ _)
+  obtain ⟨c, _, hc, h'⟩ := yonedaEmbedding.exists_isColimit_of_total (const y : A.op ⟶ _)
   have hc' := (coslice.isColimit_iff_forall_evalAt
     (fun _ ↦ (smallSpaces.exists_isColimit _).imp fun _ h ↦ h.1) c).1 hc a
   have := hQ' (by
