@@ -69,6 +69,17 @@ lemma of_isLocalization (hi : ∀ w ∈ W, i.app _ w ∈ V) {L : SSet.{u}} [Quas
   rw [← Category.assoc] at h
   exact ⟨hi, (IsLocalization.comp_iff hg).1 h⟩
 
+/-- Marked equivalences are invariant under isomorphisms which identify the marked edges. -/
+lemma of_iso (hi : IsMarkedEquivalence i W V) {A' B' : SSet.{u}} {i' : A' ⟶ B'} (a : A' ≅ A)
+    (b : B' ≅ B) (h : i' ≫ b.hom = a.hom ≫ i) :
+    IsMarkedEquivalence i' (a.hom.app _ ⁻¹' W) (b.hom.app _ ⁻¹' V) := by
+  refine of_isLocalization (fun w hw ↦ ?_) (l := b.hom ≫ localization.ι V)
+    ((localization.isLocalization_ι V).of_iso_preimage b.symm (Iso.refl _) (by simp))
+    (hi.isLocalization.of_iso_preimage a.symm (Iso.refl _) (by simp [reassoc_of% h]))
+  have h' : b.hom.app _ (i'.app _ w) = i.app _ (a.hom.app _ w) := congr($(h).app _ w)
+  rw [Set.mem_preimage, h']
+  exact hi.mem _ hw
+
 /-- A marked equivalence induces a categorical equivalence of localizations. -/
 lemma isCategoricalEquivalence_map (hi : IsMarkedEquivalence i W V) :
     QCat.IsCategoricalEquivalence (X := ⟨A.localization W, inferInstance⟩)
