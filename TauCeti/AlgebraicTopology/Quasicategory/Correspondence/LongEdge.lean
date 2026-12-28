@@ -56,6 +56,7 @@ def collapse : shape.{u}.obj ⦋2⦌ ⟶ shape.obj ⦋1⦌ :=
 lemma collapse_simplex {f : shape.obj ⦋1⦌ ⟶ C} (hf : IsSimplex E f) :
     IsSimplex E (collapse ≫ f) := hf.split _ _ _
 
+/-- At time zero enlarge the interval to its image on the long edge. -/
 def push (t : Fin 2) (v : Index.{u} ⦋2⦌) : Index.{u} ⦋2⦌ :=
   if t = 0 then
     let i := (OrderDual.ofDual v.down).fst
