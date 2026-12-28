@@ -13,6 +13,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.IdempotentComplete.Completeness
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SplitCoequalizer
+import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactExtension
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexColimit
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexCompactObjects
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexFiniteGenerators
@@ -138,13 +139,6 @@ lemma mem_isom_of_nonempty_iso [Quasicategory D] {x y : ((ihom Δ[1]).obj D) _�
         (stdSimplex.edge 1 0 1 (Fin.zero_le _)))).IsEquivalence :=
     Edge.isEquivalence_iff_of_edge_eq rfl
   exact (ha x).1 ((h'.isEquivalence_map_iff a).2 ((ha y).2 hy))
-
-/-- The values of equivalent functors are equivalent. -/
-lemma EquivalentFunctors.nonempty_iso_app {X : SSet.{w + 1}} [Quasicategory D] {f g : X ⟶ D}
-    (h : EquivalentFunctors f g) (x : X _⦋0⦌) : Nonempty (mk (f.app _ x) ≅ mk (g.app _ x)) := by
-  obtain ⟨a, ha⟩ := iff_exists_edge.1 h
-  have := nonempty_iso_mk_iff.2 ⟨_, ha.map (evalAt x D)⟩
-  rwa [evalAt_app_ihomObj₀Equiv_symm, evalAt_app_ihomObj₀Equiv_symm] at this
 
 namespace InvertsRexRelations
 
