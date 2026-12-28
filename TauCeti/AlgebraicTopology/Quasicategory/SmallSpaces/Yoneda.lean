@@ -105,13 +105,15 @@ lemma yonedaEmbedding_app (a : A _⦋0⦌) : (yonedaEmbedding A).app _ a =
     ← const_comp]
   rfl
 
-/-- The identity of `a` is an initial vertex both of the elements of the restriction of
-`Hom(a, -)` to `A` and of the elements of evaluation at `a` on presheaves. -/
+/-- The identity of `a` is an initial vertex of the elements of the restriction of `Hom(a, -)` to
+`A`, of the elements of evaluation at `a` on presheaves, and of the elements of `Hom(-, a)`. -/
 private lemma exists_isInitialVertex_aux (a : A _⦋0⦌) :
     ∃ e : ((fibration (lift (const (opObjEquiv.symm a)) (𝟙 A) ≫ homFunctor A)).total : SSet) _⦋0⦌,
       (fibration _).proj.app _ e = a ∧ IsInitialVertex e ∧
       IsInitialVertex
-        ((totalMap (yonedaEmbedding A) _ (comp_evalAt (opObjEquiv.symm a))).app _ e) := by
+        ((totalMap (yonedaEmbedding A) _ (comp_evalAt (opObjEquiv.symm a))).app _ e) ∧
+      ∃ r : ((fibration (lift (𝟙 A.op) (const a) ≫ homFunctor A)).total : SSet) _⦋0⦌,
+        (fibration _).proj.app _ r = opObjEquiv.symm a ∧ IsInitialVertex r := by
   -- The identity of `a`, as a vertex of the total space.
   let i : (twistedArrow A) _⦋0⦌ := twistedArrow.idVertex a
   have hi : (twistedArrow.proj A).app _ i = (opObjEquiv.symm a, a) :=
@@ -138,17 +140,17 @@ private lemma exists_isInitialVertex_aux (a : A _⦋0⦌) :
       (homFunctorIso A).inv.app _ x = i := by
     rw [hx]
     exact congr($((homFunctorIso A).hom_inv_id).app _ i)
-  refine ⟨e, he', ?_, ?_⟩
+  have hr₀ : IsInitialVertex r := by
+    have := sq₂.paste_horiz hiso
+    rw [Category.comp_id] at this
+    exact twistedArrow.isInitialVertex_of_isPullback_right this
+      (congrArg twistedArrow.objEquiv (hinv _ hr))
+  refine ⟨e, he', ?_, ?_, r, hr', hr₀⟩
   · have := sq₁.paste_horiz hiso
     rw [Category.comp_id] at this
     refine twistedArrow.isInitialVertex_of_isPullback_left this
       (congrArg twistedArrow.objEquiv (hinv _ he))
-  · have := sq₂.paste_horiz hiso
-    rw [Category.comp_id] at this
-    have hr₀ : IsInitialVertex r := by
-      refine twistedArrow.isInitialVertex_of_isPullback_right this
-        (congrArg twistedArrow.objEquiv (hinv _ hr))
-    refine isInitialVertex_of_isInitialVertex _ _ hr₀ hr' ?_ ?_
+  · refine isInitialVertex_of_isInitialVertex _ _ hr₀ hr' ?_ ?_
     · refine congr($(totalMap_proj (yonedaEmbedding A) _
         (comp_evalAt (opObjEquiv.symm a))).app _ e).trans
         ((congrArg ((yonedaEmbedding A).app _) he').trans ?_)
@@ -156,13 +158,27 @@ private lemma exists_isInitialVertex_aux (a : A _⦋0⦌) :
     · exact (congrArg (fun x ↦ x.val.2) he).trans
         (congrArg (fun x ↦ x.val.2) hr).symm
 
+/-- The left fibration classified by `Hom(a, -)` has an initial vertex over `a`. -/
+theorem exists_isInitialVertex_homFunctor_left (a : A _⦋0⦌) :
+    ∃ e : ((fibration (lift (const (opObjEquiv.symm a)) (𝟙 A) ≫ homFunctor A)).total : SSet) _⦋0⦌,
+      (fibration _).proj.app _ e = a ∧ IsInitialVertex e := by
+  obtain ⟨e, he, he', -⟩ := exists_isInitialVertex_aux a
+  exact ⟨e, he, he'⟩
+
+/-- The left fibration classified by `Hom(-, a)` has an initial vertex over `a`. -/
+theorem exists_isInitialVertex_homFunctor_right (a : A _⦋0⦌) :
+    ∃ r : ((fibration (lift (𝟙 A.op) (const a) ≫ homFunctor A)).total : SSet) _⦋0⦌,
+      (fibration _).proj.app _ r = opObjEquiv.symm a ∧ IsInitialVertex r := by
+  obtain ⟨-, -, -, -, h⟩ := exists_isInitialVertex_aux a
+  exact h
+
 /-- **The Yoneda lemma.** The presheaf represented by a vertex `a` of `A` corepresents evaluation at
 `a`: it underlies an initial vertex of the left fibration over the presheaves of spaces which is
 classified by evaluation at `a`. -/
 theorem exists_isInitialVertex (a : A _⦋0⦌) :
     ∃ v : ((fibration (evalAt (opObjEquiv.symm a) smallSpaces.{w})).total : SSet) _⦋0⦌,
       (fibration _).proj.app _ v = (yonedaEmbedding A).app _ a ∧ IsInitialVertex v := by
-  obtain ⟨e, he, -, he'⟩ := exists_isInitialVertex_aux a
+  obtain ⟨e, he, -, he', -⟩ := exists_isInitialVertex_aux a
   refine ⟨_, ?_, he'⟩
   exact congr($(totalMap_proj (yonedaEmbedding A) _
     (comp_evalAt (opObjEquiv.symm a))).app _ e).trans (congrArg ((yonedaEmbedding A).app _) he)
@@ -170,7 +186,7 @@ theorem exists_isInitialVertex (a : A _⦋0⦌) :
 /-- **The Yoneda embedding is fully faithful.** -/
 theorem isWeakHomotopyEquivalence_map (a b : A _⦋0⦌) :
     IsWeakHomotopyEquivalence (rightMappingSpace.map a b (yonedaEmbedding A)) := by
-  obtain ⟨e, he, h₁, h₂⟩ := exists_isInitialVertex_aux a
+  obtain ⟨e, he, h₁, h₂, -⟩ := exists_isInitialVertex_aux a
   exact rightMappingSpace.isWeakHomotopyEquivalence_map_of_isInitialVertex
     (isPullback_totalMap _ _ _) h₁ h₂ he b
 
