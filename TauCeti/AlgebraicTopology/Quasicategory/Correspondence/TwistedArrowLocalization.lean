@@ -71,6 +71,11 @@ lemma forall_hasCartesianVerticalEdges_iff (p : X ⟶ S) (g : twistedArrow.obj K
   · exact (H _ (diagram_mem_verticalEdges y h e)).of_edge_eq (by
       rw [Edge.mk'_edge, diagram_app]; rfl)
 
+@[reassoc]
+lemma twistedArrowFst_naturality (f : K ⟶ L) :
+    twistedArrow.map f ≫ twistedArrowFst L = twistedArrowFst K ≫ f :=
+  (ordinalSubdivision.projection inclusion).naturality f
+
 lemma diagram_twistedArrowFst (y : K.obj (op n)) :
     diagram (twistedArrowFst K) y = lower n ≫ yonedaEquiv.symm y := by
   ext m x

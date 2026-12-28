@@ -165,11 +165,6 @@ private lemma twistedArrow_map_fiberMap_fiberDiagram (s : T _⦋0⦌) :
     twistedArrow.map (fiberMap p g s) ≫ fiberDiagram p g s = twistedArrowFst _ :=
   map_fiberLift_fiberDiagram ..
 
-@[reassoc]
-private lemma twistedArrowFst_naturality (f : A ⟶ B) :
-    twistedArrow.map f ≫ twistedArrowFst B = twistedArrowFst A ≫ f :=
-  (ordinalSubdivision.projection inclusion).naturality f
-
 /-- The twisted arrows of a cylinder project to the cylinder on the twisted arrows. -/
 private noncomputable def cylinder (A : SSet.{u}) :
     twistedArrow.obj (A ⊗ Δ[1]) ⟶ twistedArrow.obj A ⊗ Δ[1] :=
