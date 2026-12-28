@@ -54,7 +54,7 @@ terminal object to `x`. -/
   WithTerminal.lift (G ⋙ Over.forget x) (fun d ↦ (G.obj d).hom) fun _ _ f ↦ Over.w (G.map f)
 
 /-- The functor to the slice given by a functor on `WithTerminal D`. -/
-private def restrictOver (H : WithTerminal D ⥤ C) : D ⥤ Over (H.obj .star) where
+@[expose] def restrictOver (H : WithTerminal D ⥤ C) : D ⥤ Over (H.obj .star) where
   obj _ := Over.mk (H.map (WithTerminal.homFrom _))
   map {_ d'} f := Over.homMk (H.map (WithTerminal.incl.map f))
     (H.map_comp (WithTerminal.incl.map f) (WithTerminal.homFrom d')).symm
@@ -70,7 +70,8 @@ private lemma extendOver_injective :
   -- By definition `restrictOver (extendOver G)` is `G`.
   exact eq_of_heq (key _ _ h)
 
-private lemma extendOver_restrictOver (H : WithTerminal D ⥤ C) :
+@[simp]
+lemma extendOver_restrictOver (H : WithTerminal D ⥤ C) :
     extendOver (restrictOver H) = H := by
   refine Functor.hext (fun d ↦ by cases d <;> rfl) fun d d' f ↦ ?_
   cases d with

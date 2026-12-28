@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexMarkedMaps
+public import TauCeti.CategoryTheory.WithTerminal.Cocone
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexCoproduct
 
 /-!
@@ -16,11 +17,6 @@ shapes. It gives a functor from simplicial sets with marked cocones to the quasi
 `SSet.RexCardinal κ`. We show that this functor sends strict pushouts along monomorphisms and strict
 coproducts to colimits. The objects of the diagram do not have to be saturated, and only one leg of
 the span has to be a monomorphism.
-
-## Main definitions
-
-* `CategoryTheory.WithTerminal.cocone`: the cocone given by a functor on a category with an added
-  terminal object.
 
 ## Main results
 
@@ -39,17 +35,6 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Simplicial
   SSet.modelCategoryQuillen
 
 universe w u
-
-/-- The cocone given by a functor on a category with an added terminal object. -/
-@[expose, simps]
-def CategoryTheory.WithTerminal.cocone {W C : Type*} [Category* W] [Category* C]
-    (H : WithTerminal W ⥤ C) : Cocone (WithTerminal.incl ⋙ H) where
-  pt := H.obj .star
-  ι :=
-    { app i := H.map (WithTerminal.homFrom i)
-      naturality i j f := by
-        exact ((H.map_comp _ _).symm.trans (H.congr_map
-          (WithTerminal.starTerminal.hom_ext _ _))).trans (Category.comp_id _).symm }
 
 namespace SSet
 
@@ -77,7 +62,7 @@ private lemma eHomWhiskerRight_comp_toMarkedMaps {A B : ShapeMarked T} (f : A �
 section Span
 
 variable {H : WithTerminal SpanShape.{w} ⥤ ShapeMarked T}
-  (hH : IsColimit (WithTerminal.cocone H))
+  (hH : IsColimit (WithTerminal.toCocone H))
   (hm : Mono (uliftFunctor.{u}.map (H.map (WithTerminal.incl.map (spanInit true))).right))
 
 include hη hH hm in
@@ -171,7 +156,7 @@ end Span
 section Coproduct
 
 variable {I₀ : Type w} {H : WithTerminal (Discrete I₀) ⥤ ShapeMarked T}
-  (hH : IsColimit (WithTerminal.cocone H))
+  (hH : IsColimit (WithTerminal.toCocone H))
 
 include hη hH in
 /-- **Replacements of strict coproducts are coproducts.** Let `H` be a coproduct cocone of
