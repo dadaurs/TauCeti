@@ -29,7 +29,7 @@ public noncomputable section
 open CategoryTheory Opposite AlgebraicTopology ComplexShape TauCeti
 open CategoryTheory.SimplicialObject.Augmented
 
-universe u
+universe u w
 
 namespace Algebra.CotangentComplex
 
@@ -188,6 +188,55 @@ The first index is the original simplicial degree and the second the resolution 
     SimplicialObject (RingPair C) ⥤ CochainComplex (ModuleCat.{u} C) ℤ :=
   diagonal C ⋙ alternatingFaceMapComplex _ ⋙ embeddingDownNat.extendFunctor _
 
+private lemma free_mvPolynomial {σ : Type u} (π : MvPolynomial σ A →+* C) :
+    Module.Free C (tensorDifferentials A π) := by
+  let := π.toAlgebra
+  have : Module.Free (MvPolynomial σ A) Ω[MvPolynomial σ A⁄A] :=
+    .of_basis (KaehlerDifferential.mvPolynomialBasis A σ)
+  exact Module.Free.of_equiv
+    (tensorDifferentials.isoTensorProduct (A := A) (π := π) rfl).symm.toLinearEquiv
+
+/-- All the terms of each standard row remain free after an arbitrary extension of coefficients. -/
+instance free_rows_obj (X : RingPair C) (n : SimplexCategoryᵒᵖ) :
+    Module.Free C (((rows C).obj X).obj n) := by
+  let P := polynomial X
+  have : Module.Free P.right (P.differentials.obj n) := by
+    have : Module.Free P.right
+        (tensorDifferentials X.left.left (RingHomClass.toRingHom (P.augmentation n))) :=
+      free_mvPolynomial (A := X.left.left) (C := P.right) _
+    exact Module.Free.of_equiv (differentials.objIso P n).symm.toLinearEquiv
+  exact ModuleCat.free_extendScalars_obj (R := P.right) X.right.hom.hom (P.differentials.obj n)
+
+/-- In every degree the diagonal term is a free `C`-module. -/
+instance free_diagonal_obj (S : SimplicialObject (RingPair C)) (n : SimplexCategoryᵒᵖ) :
+    Module.Free C (((diagonal C).obj S).obj n) :=
+  free_rows_obj (S.obj n) n
+
+/-- The diagonal complex has no terms in positive degrees. -/
+instance isStrictlyLE_complex (S : SimplicialObject (RingPair C)) :
+    ((complex C).obj S).IsStrictlyLE 0 := by
+  change CochainComplex.IsStrictlyLE (((alternatingFaceMapComplex _).obj
+    ((diagonal C).obj S)).extend embeddingDownNat) 0
+  infer_instance
+
+/-- Every cochain term is free, including the zero objects introduced in positive degrees. -/
+instance free_complex_X (S : SimplicialObject (RingPair C)) (i : ℤ) :
+    Module.Free C (((complex C).obj S).X i) := by
+  let K := (alternatingFaceMapComplex _).obj ((diagonal C).obj S)
+  by_cases hi : ∃ n : ℕ, embeddingDownNat.f n = i
+  · obtain ⟨n, rfl⟩ := hi
+    have : Module.Free C (K.X n) := free_diagonal_obj S (op (.mk n))
+    exact Module.Free.of_equiv (K.extendXIso embeddingDownNat (i := n) rfl).symm.toLinearEquiv
+  · have : Subsingleton (((complex C).obj S).X i) :=
+      ModuleCat.subsingleton_of_isZero (K.isZero_extend_X embeddingDownNat i
+        fun n hn ↦ hi ⟨n, hn⟩)
+    infer_instance
+
+/-- The diagonal complex is K-flat without flatness assumptions on the ring maps. -/
+instance isKFlat_complex (S : SimplicialObject (RingPair C)) :
+    ((complex C).obj S).IsKFlat :=
+  CochainComplex.isKFlat_of_boundedAbove_flat_moduleCat _ 0 fun _ ↦ inferInstance
+
 /-- The action of a simplex map is the horizontal map followed by the vertical map. -/
 lemma diagonal_map_D (S : SimplicialObject (RingPair C)) {n m : SimplexCategoryᵒᵖ}
     (θ : n ⟶ m) (t : (polynomial (S.obj n)).left.obj n) :
@@ -239,6 +288,12 @@ lemma comparison_naturality {S T : SimplicialObject (RingPair B)}
     (f : S ⟶ T) (α : T ⟶ constant A B) :
     (complex B).map f ≫ comparison A B α = comparison A B (f ≫ α) := by
   rw [comparison, comparison, Functor.map_comp, Category.assoc]
+
+/-- For a constant simplicial arrow, realization in the derived category recovers the full
+cotangent complex of discrete rings. -/
+def constantDerivedIso [HasDerivedCategory.{w} (ModuleCat.{u} B)] :
+    DerivedCategory.Q.obj ((complex B).obj (constant A B)) ≅ CotangentComplex A B :=
+  DerivedCategory.Q.mapIso (constantModelIso A B)
 
 end Diagonal
 
