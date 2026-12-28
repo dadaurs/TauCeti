@@ -53,7 +53,10 @@ private lemma hasColimits (D : QCat.{u + 1}) (hD : cocompleteStable.{u} D) :
     HasColimitsOfShapes smallShape.{u, u + 1} D.obj :=
   hasColimitsOfShapes_smallShape_iff.2 hD.2.1
 
-private lemma functors_coverCones (D : QCat.{u + 1}) (hD : cocompleteStable.{u} D) :
+/-- For a locally small stable quasicategory `D` with small colimits, the functors from light
+profinite sets to `D` which take finite disjoint unions to coproducts and hypercovers to colimit
+cocones form such a quasicategory. -/
+lemma cocompleteStable_functors_coverCones (D : QCat.{u + 1}) (hD : cocompleteStable.{u} D) :
     cocompleteStable.{u} ⟨(ofCones.{u} coverCones.{u}).functors D.obj, inferInstance⟩ := by
   obtain ⟨A, _, _, k, hk⟩ := exists_small_isWeakCategoricalEquivalence.{u}
   exact cocompleteStable_functors_ofCones hk small_of_nonempty_coverCones hD
@@ -77,7 +80,7 @@ theorem exists_tensor (S : Type) [Finite S] :
         (nerveProductOp LightProfinite.{u} S ≫ free.{u}) := by
   classical
   exact isUniversal_free.exists_tensor cocompleteStable_condensedSpectra
-    cocompleteStable_iff_of_isCategoricalEquivalence hasColimits functors_coverCones
+    cocompleteStable_iff_of_isCategoricalEquivalence hasColimits cocompleteStable_functors_coverCones
       exists_coverCones_partialProduct
 
 /-- The object of the opposite of the nerve of the opposite category given by a light profinite
@@ -128,7 +131,8 @@ theorem exists_commAlgebra :
         homMk (e a) ≫ homMk ((nerve.edgeMk β).map (ihomOver.obj₀Equiv R.val).val) =
           homMk (edgeMk g) ≫ homMk (e b) :=
   isUniversal_free.exists_commAlgebra carrierClass_condensedSpectra
-    cocompleteStable_iff_of_isCategoricalEquivalence hasColimits functors_coverCones
+    cocompleteStable_iff_of_isCategoricalEquivalence hasColimits
+      cocompleteStable_functors_coverCones
       fun R i ↦ exists_coverCones_partialProduct R i
 
 end LightProfinite.condensedSpectra
