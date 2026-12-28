@@ -58,6 +58,24 @@ structure square.HasEdges (τ : Δ[1] ⊗ Δ[1] ⟶ C) {w x y v : C _⦋0⦌} (a
   edgeSnd_one : (square.edgeSnd τ 1).edge = f.edge
   edgeFst_one : (square.edgeFst τ 1).edge = g.edge
 
+/-- The edges of the image of a square. -/
+lemma square.HasEdges.map {X Y : SSet.{u}} {τ : Δ[1] ⊗ Δ[1] ⟶ X} {w x y v : X _⦋0⦌}
+    {a : X.Edge w x} {b : X.Edge w y} {f : X.Edge x v} {g : X.Edge y v}
+    (h : square.HasEdges τ a b f g) (F : X ⟶ Y) :
+    square.HasEdges (τ ≫ F) (a.map F) (b.map F) (f.map F) (g.map F) where
+  edgeFst_zero := by
+    rw [Edge.map_edge, ← h.edgeFst_zero, square.edgeFst_edge, square.edgeFst_edge,
+      ← yonedaEquiv_comp, Category.assoc]
+  edgeSnd_zero := by
+    rw [Edge.map_edge, ← h.edgeSnd_zero, square.edgeSnd_edge, square.edgeSnd_edge,
+      ← yonedaEquiv_comp, Category.assoc]
+  edgeSnd_one := by
+    rw [Edge.map_edge, ← h.edgeSnd_one, square.edgeSnd_edge, square.edgeSnd_edge,
+      ← yonedaEquiv_comp, Category.assoc]
+  edgeFst_one := by
+    rw [Edge.map_edge, ← h.edgeFst_one, square.edgeFst_edge, square.edgeFst_edge,
+      ← yonedaEquiv_comp, Category.assoc]
+
 namespace HomotopyCategory
 
 /-- A square in the homotopy category of `C` is *bicartesian* if it is isomorphic to the image of a
@@ -106,6 +124,25 @@ lemma of_iso (h : IsBicartesian a b f g) (iw : W ≅ W') (ix : X ≅ X') (iy : Y
   exact ⟨w, x, y, v, a₁, b₁, f₁, g₁, τ, jw ≪≫ iw, jx ≪≫ ix, jy ≪≫ iy, jv ≪≫ iv, hτ, e,
     by simp [reassoc_of% ha₁, ha], by simp [reassoc_of% hb₁, hb], by simp [reassoc_of% hf₁, hf],
     by simp [reassoc_of% hg₁, hg]⟩
+
+/-- A map which preserves pullback squares preserves bicartesian squares. -/
+lemma map {D : SSet.{u}} {F : C ⟶ D}
+    (hF : ∀ τ : Δ[1] ⊗ Δ[1] ⟶ C, IsPullbackSquare τ → IsPullbackSquare (τ ≫ F))
+    (h : IsBicartesian a b f g) : IsBicartesian ((mapHomotopyCategory F).map a)
+      ((mapHomotopyCategory F).map b) ((mapHomotopyCategory F).map f)
+        ((mapHomotopyCategory F).map g) := by
+  obtain ⟨w, x, y, v, a', b', f', g', τ, iw, ix, iy, iv, hτ, e, ha, hb, hf, hg⟩ := h
+  refine ⟨_, _, _, _, a'.map F, b'.map F, f'.map F, g'.map F, τ ≫ F,
+    (mapHomotopyCategory F).mapIso iw, (mapHomotopyCategory F).mapIso ix,
+    (mapHomotopyCategory F).mapIso iy, (mapHomotopyCategory F).mapIso iv, hF τ hτ, e.map F, ?_⟩
+  have key {p q : C _⦋0⦌} {P R : C.HomotopyCategory} {i : mk p ≅ P} {j : mk q ≅ R}
+      {t : C.Edge p q} {t' : P ⟶ R} (h : homMk t ≫ j.hom = i.hom ≫ t') :
+      homMk (t.map F) ≫ ((mapHomotopyCategory F).mapIso j).hom =
+        ((mapHomotopyCategory F).mapIso i).hom ≫ (mapHomotopyCategory F).map t' := by
+    rw [← mapHomotopyCategory_map_homMk]
+    exact ((mapHomotopyCategory F).map_comp _ _).symm.trans
+      ((congrArg (mapHomotopyCategory F).map h).trans ((mapHomotopyCategory F).map_comp _ _))
+  exact ⟨key ha, key hb, key hf, key hg⟩
 
 /-- The transpose of a bicartesian square is bicartesian. -/
 lemma flip (h : IsBicartesian a b f g) : IsBicartesian b a g f := by

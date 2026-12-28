@@ -151,6 +151,10 @@ noncomputable def sequenceLimit : T ⟶ liftedSequence ⊗ T :=
 @[reassoc (attr := simp)]
 lemma sequenceLimit_snd : sequenceLimit T ≫ snd _ T = 𝟙 T := lift_snd _ _
 
+/-- The first component of the family of limit points is constant. -/
+lemma sequenceLimit_fst_eq_comp {T' : LightProfinite.{u}} (f : T ⟶ T') :
+    sequenceLimit T ≫ fst _ T = f ≫ sequenceLimit T' ≫ fst _ T' := (rfl)
+
 @[simp]
 lemma sequenceLimit_apply (t : T) : sequenceLimit T t = prodMk sequenceInfty t := (rfl)
 

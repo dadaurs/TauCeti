@@ -38,24 +38,6 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Simplicial
 
 namespace SSet
 
-/-- The edges of the image of a square. -/
-lemma square.HasEdges.map {X Y : SSet.{u}} {τ : Δ[1] ⊗ Δ[1] ⟶ X} {w x y v : X _⦋0⦌}
-    {a : X.Edge w x} {b : X.Edge w y} {f : X.Edge x v} {g : X.Edge y v}
-    (h : square.HasEdges τ a b f g) (F : X ⟶ Y) :
-    square.HasEdges (τ ≫ F) (a.map F) (b.map F) (f.map F) (g.map F) where
-  edgeFst_zero := by
-    rw [Edge.map_edge, ← h.edgeFst_zero, square.edgeFst_edge, square.edgeFst_edge,
-      ← yonedaEquiv_comp, Category.assoc]
-  edgeSnd_zero := by
-    rw [Edge.map_edge, ← h.edgeSnd_zero, square.edgeSnd_edge, square.edgeSnd_edge,
-      ← yonedaEquiv_comp, Category.assoc]
-  edgeSnd_one := by
-    rw [Edge.map_edge, ← h.edgeSnd_one, square.edgeSnd_edge, square.edgeSnd_edge,
-      ← yonedaEquiv_comp, Category.assoc]
-  edgeFst_one := by
-    rw [Edge.map_edge, ← h.edgeFst_one, square.edgeFst_edge, square.edgeFst_edge,
-      ← yonedaEquiv_comp, Category.assoc]
-
 namespace HomotopyCategory
 
 variable {C : SSet.{max u v}} {D : Type u} [Category.{v} D]
