@@ -35,7 +35,7 @@ public section
 
 open CategoryTheory Limits Opposite Simplicial SSet
 
-universe w v u
+universe v u
 
 namespace CategoryTheory.nerve
 
@@ -93,7 +93,7 @@ lemma join_hom_ext_of_isTerminal {K : Type u} [Category.{v} K] {X : SSet.{max u 
     exact ComposableArrows.ext₁ (F := F) (G := F') h₀ h₁
       ((ht.ofIso (eqToIso (h₁.trans ht').symm)).hom_ext _ _)
 
-private lemma exists_joinWithTerminal (D : Type w) [SmallCategory D] :
+private lemma exists_joinWithTerminal (D : Type u) [Category.{v} D] :
     ∃ φ : join (nerve D) Δ[0] ⟶ nerve (WithTerminal D),
     join.inl _ _ ≫ φ = nerveMap WithTerminal.incl ∧
       join.inr _ _ ≫ φ = const (nerveEquiv.symm WithTerminal.star) := by
@@ -105,11 +105,11 @@ private lemma exists_joinWithTerminal (D : Type w) [SmallCategory D] :
 
 /-- The cocone on the nerve of `D` in the nerve of the category obtained from `D` by adding a
 terminal object, as a map from the join. -/
-noncomputable def joinWithTerminal (D : Type w) [SmallCategory D] :
+noncomputable def joinWithTerminal (D : Type u) [Category.{v} D] :
     join (nerve D) Δ[0] ⟶ nerve (WithTerminal D) :=
   (exists_joinWithTerminal D).choose
 
-variable {D : Type w} [SmallCategory D]
+variable {D : Type u} [Category.{v} D]
 
 @[reassoc (attr := simp)]
 lemma inl_joinWithTerminal :
@@ -123,7 +123,7 @@ lemma inr_joinWithTerminal :
 
 /-- The cocone on the nerve of `D` is natural in `D`. -/
 @[reassoc]
-lemma join_map_nerveMap_joinWithTerminal {D' : Type w} [SmallCategory D'] (G : D' ⥤ D) :
+lemma join_map_nerveMap_joinWithTerminal {D' : Type u} [Category.{v} D'] (G : D' ⥤ D) :
     join.map (nerveMap G) (𝟙 _) ≫ joinWithTerminal D =
       joinWithTerminal D' ≫ nerveMap (WithTerminal.map G) := by
   refine join_hom_ext_of_isTerminal WithTerminal.starTerminal ?_ ?_ ?_

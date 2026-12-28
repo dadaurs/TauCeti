@@ -205,7 +205,8 @@ lemma nerveInverted_retraction {J : Type w} [LinearOrder J]
     (F : EnrichedFunctor SSet (SimplicialThickening J) C) {k : J} (hk : IsTop k) :
     nerveInverted Φ (retraction F hk h𝓜) :=
   MorphismProperty.of_precomp _ _ _ (nerveInverted_incl h𝓜 h₀ h₁ F hk)
-    ((congrArg (fun a ↦ nerveInverted Φ a) (incl_retraction F hk h𝓜)).mpr (MorphismProperty.id_mem _ _))
+    ((congrArg (fun a ↦ nerveInverted Φ a) (incl_retraction F hk h𝓜)).mpr
+      (MorphismProperty.id_mem _ _))
 
 /-- **Homotopy invariant functors factor through the homotopy coherent nerve.** Let `Φ` be a functor
 from simplicial sets with marked maps to a quasicategory that inverts the inclusions of the ends of
