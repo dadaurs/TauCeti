@@ -65,6 +65,16 @@ noncomputable def tensor :
   (piObj.finTwoIso fun _ : Fin 2 ↦ (condensedSpectra.{u} : SSet)).hom ≫
     (exists_tensor.{u} (Fin 2)).choose
 
+/-- The tensor product of two light condensed spectra is given by a tensor product of families. -/
+lemma exists_eq_tensor :
+    ∃ t : (piObj fun _ : Fin 2 ↦ (condensedSpectra.{u} : SSet)) ⟶ condensedSpectra.{u},
+      (ColimitSketch.pi fun _ : Fin 2 ↦
+        .ofSSet smallShape.{u, u + 1} (condensedSpectra.{u} : SSet)).IsContinuous t ∧
+      EquivalentFunctors (piObj.map (fun _ : Fin 2 ↦ free.{u}) ≫ t)
+        (nerveProductOp LightProfinite.{u} (Fin 2) ≫ free.{u}) ∧
+      tensor.{u} = (piObj.finTwoIso fun _ : Fin 2 ↦ (condensedSpectra.{u} : SSet)).hom ≫ t :=
+  ⟨_, (exists_tensor.{u} (Fin 2)).choose_spec.1, (exists_tensor.{u} (Fin 2)).choose_spec.2, rfl⟩
+
 /-- The sketch of all small colimits in light condensed spectra. -/
 private noncomputable abbrev A : ColimitSketch smallShape.{u, u + 1} :=
   .ofSSet _ (condensedSpectra.{u} : SSet)
