@@ -60,7 +60,6 @@ namespace CopresheafDiagram
 variable {L : Type u} [Category.{v} L] {D : Type u} [Category.{v} D] [SimplicialCategory D]
 
 /-- The objects of the cograph. -/
-@[nolint unusedArguments]
 inductive Cograph (_ : CopresheafDiagram L D) : Type u
   /-- An object of `L`. -/
   | left (l : L)

@@ -107,7 +107,7 @@ instance [Quasicategory X] (P : X _⦋0⦌ → Prop) :
   HomotopicalAlgebra.isFibrant_of_fibration (fullEnhancedSubcategory.coreIsoInf P).inv
 
 /-- An equivalence between objects of a full subcategory is an edge of its maximal Kan complex. -/
-lemma nonempty_edge_inf_core [Quasicategory X] {P : X _⦋0⦌ → Prop}
+lemma nonempty_edge_inf_core {P : X _⦋0⦌ → Prop}
     {x y : (X.fullEnhancedSubcategory P ⊓ X.core : X.Subcomplex).obj (Opposite.op ⦋0⦌)}
     (e : Edge x.val y.val) (he : e.IsEquivalence) :
     Nonempty (Edge (X := (X.fullEnhancedSubcategory P ⊓ X.core : X.Subcomplex)) x y) :=
