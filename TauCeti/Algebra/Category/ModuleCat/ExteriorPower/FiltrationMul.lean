@@ -81,6 +81,61 @@ def filtrationShuffleMul {X Y : SimplicialObject (ModuleCat.{u} R)} (g : X ⟶ Y
     (alternatingFaceMapComplex _).obj (filtration g (n + m) (i + k)) :=
   SimplicialObject.shuffle _ _ ≫ (alternatingFaceMapComplex _).map (filtrationMul g n m i k)
 
+/-- The unfiltered wedge product on a diagram. -/
+def diagramMul (L : J ⥤ ModuleCat.{u} R) (n m : ℕ) :
+    (L ⋙ functor R n) ⊗ (L ⋙ functor R m) ⟶ L ⋙ functor R (n + m) where
+  app a := mul (L.obj a) n m
+  naturality _ _ u := mul_naturality (L.map u) n m
+
+@[reassoc]
+lemma filtrationMul_comp_ι (n m i k : ℕ) :
+    filtrationMul f n m i k ≫ filtrationι f (n + m) (i + k) =
+      (filtrationι f n i ⊗ₘ filtrationι f m k) ≫ diagramMul L n m :=
+  NatTrans.ext (funext (filtrationMul_ι f n m i k))
+
+/-- Multiplication is natural in squares, including the maps of short exact sequences. -/
+@[reassoc]
+lemma filtrationMul_naturality {K' L' : J ⥤ ModuleCat.{u} R} {f' : K' ⟶ L'}
+    {α : K ⟶ K'} {β : L ⟶ L'} (h : f ≫ β = α ≫ f') (n m i k : ℕ) :
+    (filtrationMap h n i ⊗ₘ filtrationMap h m k) ≫ filtrationMul f' n m i k =
+      filtrationMul f n m i k ≫ filtrationMap h (n + m) (i + k) := by
+  refine NatTrans.ext (funext fun a ↦ ModuleCat.hom_ext
+    (TensorProduct.ext' fun x y ↦ Subtype.ext ?_))
+  exact _root_.exteriorPower.wedge_map_apply (β.app a).hom x.val y.val
+
+variable {X Y X' Y' : SimplicialObject (ModuleCat.{u} R)} (g : X ⟶ Y)
+
+/-- The shuffle product on alternating chains of exterior powers. -/
+def shuffleMul (Y : SimplicialObject (ModuleCat.{u} R)) (n m : ℕ) :
+    (alternatingFaceMapComplex _).obj (Y ⋙ functor R n) ⊗
+      (alternatingFaceMapComplex _).obj (Y ⋙ functor R m) ⟶
+    (alternatingFaceMapComplex _).obj (Y ⋙ functor R (n + m)) :=
+  SimplicialObject.shuffle _ _ ≫ (alternatingFaceMapComplex _).map (diagramMul Y n m)
+
+/-- The shuffle product on alternating chains takes filtration steps `i` and `k` to step
+`i + k`. -/
+@[reassoc]
+lemma filtrationShuffleMul_comp_ι (n m i k : ℕ) :
+    filtrationShuffleMul g n m i k ≫
+      (alternatingFaceMapComplex _).map (filtrationι g (n + m) (i + k)) =
+    ((alternatingFaceMapComplex _).map (filtrationι g n i) ⊗ₘ
+      (alternatingFaceMapComplex _).map (filtrationι g m k)) ≫ shuffleMul Y n m := by
+  rw [filtrationShuffleMul, shuffleMul, Category.assoc, ← Functor.map_comp,
+    filtrationMul_comp_ι, Functor.map_comp, ← Category.assoc,
+    ← SimplicialObject.shuffle_naturality, Category.assoc]
+
+/-- The filtered shuffle product commutes with morphisms of simplicial extensions. -/
+@[reassoc]
+lemma filtrationShuffleMul_naturality {g' : X' ⟶ Y'} {α : X ⟶ X'} {β : Y ⟶ Y'}
+    (h : g ≫ β = α ≫ g') (n m i k : ℕ) :
+    ((alternatingFaceMapComplex _).map (filtrationMap h n i) ⊗ₘ
+      (alternatingFaceMapComplex _).map (filtrationMap h m k)) ≫ filtrationShuffleMul g' n m i k =
+    filtrationShuffleMul g n m i k ≫
+      (alternatingFaceMapComplex _).map (filtrationMap h (n + m) (i + k)) := by
+  rw [filtrationShuffleMul, filtrationShuffleMul, ← Category.assoc,
+    SimplicialObject.shuffle_naturality, Category.assoc, Category.assoc,
+    ← Functor.map_comp, ← Functor.map_comp, filtrationMul_naturality]
+
 end ModuleCat.exteriorPower
 
 namespace Function.Exact
