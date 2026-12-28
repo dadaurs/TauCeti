@@ -146,7 +146,7 @@ theorem muEtaleSpanEquiv_map :
     let a := (algebraMap (WittVector p S) (Localization.Away (mu p ε))).comp (padicConstants p S)
     ∀ x, (muEtaleSpanEquiv f hf hε N ((extendScalars a).map ((etaleRealization j hj).map u) x)).val =
       (extendScalars c).map u.hom.hom (muEtaleSpanEquiv f hf hε M x).val := by
-  intro j hj c a x
+  intro j hj _ _ x
   have h := muEtaleSpanEquiv_map_fixedVectors f hf hε (M := M) (N := N)
     ((etaleModule j hj).map u) x
   erw [etaleModule_map_hom_f] at h
