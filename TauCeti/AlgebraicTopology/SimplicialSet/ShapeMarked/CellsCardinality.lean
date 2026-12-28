@@ -22,7 +22,8 @@ than `κ` morphisms between any two of these objects.
 
 ## Main results
 
-* `CategoryTheory.nerve.hasCardinalLT_simplices`, `CategoryTheory.nerve.small_simplices`: the cardinality of the nerve.
+* `CategoryTheory.nerve.hasCardinalLT_simplices`, `CategoryTheory.nerve.small_simplices`: the
+  cardinality of the nerve.
 * `SSet.ShapeMarked.hasCardinalLT_cells`, `SSet.ShapeMarked.cells.hasCardinalLT_hom`: the
   cardinality of the category of cells.
 -/

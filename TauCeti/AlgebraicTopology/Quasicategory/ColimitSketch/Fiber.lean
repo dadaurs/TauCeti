@@ -47,7 +47,8 @@ between them are the functors which preserve colimits of the shapes `K`. -/
 class IsLinearPart (PQ : ObjectProperty QCat.{u}) (W : QCat.FunctorProperty.{u}) : Prop where
   of_prop {X : QCat.{u}} (hX : PQ X) : P X.obj
   exists_prop {X : SSet.{u}} (hX : P X) : ∃ h : X.Quasicategory, PQ ⟨X, h⟩
-  functor_iff {X Y : QCat.{u}} (hX : PQ X) (hY : PQ Y) (f : X ⟶ Y) : W f ↔ PreservesColimitsOfShapes K f.hom
+  functor_iff {X Y : QCat.{u}} (hX : PQ X) (hY : PQ Y) (f : X ⟶ Y) :
+    W f ↔ PreservesColimitsOfShapes K f.hom
 
 variable (PQ : ObjectProperty QCat.{u}) (W : QCat.FunctorProperty.{u}) [W.IsMultiplicative]
 

@@ -24,6 +24,13 @@ regular cardinal `κ`. A left Kan extension from the cells of the simplicial set
 sends the `κ`-presentable objects to `κ`-compact objects, if it sends the cells to `κ`-compact
 objects.
 
+## Main results
+
+* `SSet.ShapeMarked.isCardinalCompact_app_of_cells`: compact values.
+* `SSet.ShapeMarked.exists_leftKanExtension_cells`, `SSet.ShapeMarked.equivalentFunctors_of_cells`,
+  `SSet.ShapeMarked.isColimit_pointwiseCocone_cells_comp`: existence, uniqueness and stability of
+  left Kan extensions from the cells.
+
 -/
 
 public section
@@ -190,7 +197,8 @@ theorem equivalentFunctors_of_cells {Φ Φ' : nerve (ShapeMarked T) ⟶ D}
     infer_instance
   have hj := QCat.nonempty_iso_mk_of_rlp
     (leftKanExtensions.rlp_restriction D fun M : (nerve (ShapeMarked T)) _⦋0⦌ ↦
-      cells T (nerveEquiv M)) ⟨(mapHomotopyCategory (leftKanExtendable D (cellsNerve T).ι).ι).preimageIso
+      cells T (nerveEquiv M))
+        ⟨(mapHomotopyCategory (leftKanExtendable D (cellsNerve T).ι).ι).preimageIso
         (X := HomotopyCategory.mk _) (Y := HomotopyCategory.mk _) h.some⟩
   have k := (mapHomotopyCategory (leftKanExtensions D (cellsNerve T).ι).ι).mapIso hj.some
   rw [EquivalentFunctors, ← hv₁, ← hv₁']

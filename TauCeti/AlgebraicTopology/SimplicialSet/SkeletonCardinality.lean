@@ -52,8 +52,8 @@ lemma hasCardinalLT_N_sigma [Fact κ.IsRegular] {I : Type u} (hI : HasCardinalLT
     {X : I → SSet.{u}} (hX : ∀ i, HasCardinalLT (X i).N κ) : HasCardinalLT (∐ X).N κ :=
   hasCardinalLT_N_of_jointly_surjective hI hX (Sigma.ι X) fun n y ↦ by
     obtain ⟨⟨i⟩, x, hx⟩ := Types.jointly_surjective _
-      (isColimitOfPreserves ((CategoryTheory.evaluation SimplexCategoryᵒᵖ (Type u)).obj (Opposite.op ⦋n⦌))
-        (coproductIsCoproduct X)) y
+      (isColimitOfPreserves ((CategoryTheory.evaluation SimplexCategoryᵒᵖ (Type u)).obj
+        (Opposite.op ⦋n⦌)) (coproductIsCoproduct X)) y
     exact ⟨i, x, hx⟩
 
 /-- A simplicial set with a small type of simplices has a small type of nondegenerate

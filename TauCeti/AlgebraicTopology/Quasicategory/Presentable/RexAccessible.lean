@@ -66,7 +66,8 @@ theorem isPresentable_rexCardinal (hκ : Cardinal.aleph0 < κ) :
     exists_cardinal := ⟨κ, isCardinalAccessible_rexCardinal.{w, u} hκ⟩ }
 
 omit [Fact κ.IsRegular] in
-/-- For an uncountable regular cardinal `κ`, the quasicategory `RexCardinal κ` is `κ`-presentable. -/
+/-- For an uncountable regular cardinal `κ`, the quasicategory `RexCardinal κ` is
+`κ`-presentable. -/
 theorem cardinalPresentableObjects_rexCardinal (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ) :
     cardinalPresentableObjects.{w, max w u + 1} κ
       ⟨RexCardinal.{w, max w u} κ, inferInstance⟩ :=

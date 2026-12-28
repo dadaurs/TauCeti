@@ -25,9 +25,9 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Join.Dimension
 /-!
 # Self-compactness of `Rex_κ` for successor cardinals
 
-Let `κ` be the successor of an infinite cardinal `ν`. We show that the quasicategory `Rex_κ` of small
-idempotent complete quasicategories with `κ`-small colimits, which is equivalent to `Pr^L_κ` by
-Gabriel–Ulmer duality, is a `κ`-compact object of `Pr^L_κ`.
+Let `κ` be the successor of an infinite cardinal `ν`. We show that the quasicategory `Rex_κ` of
+small idempotent complete quasicategories with `κ`-small colimits, which corresponds to `Pr^L_κ`
+under Gabriel–Ulmer duality, is a `κ`-compact object of `Pr^L_κ`.
 
 By `SSet.exists_compactStages`, the quasicategory `Rex_κ` is approximated by `κ`-presentable
 quasicategories `E d` whose compact objects form a `κ`-compact object of `Rex_κ`. The cells of the
@@ -110,7 +110,8 @@ private theorem exists_retract_stage (hκ : Cardinal.aleph0 < κ) (hK : IsCardin
       IsCategoricalEquivalence (R ≫ ψ) := by
   obtain ⟨T, e, P, η, hP, hη, hP'⟩ := exists_rexPresentationData.{w, w} hκ hK
   let e₀ : T i₀ ≅ Δ[1] := (e i₀ ≪≫ uliftFunctorTrivial.{w, w}.app (T i₀)).symm ≪≫
-    ⟨join.map k.hom (𝟙 _), join.map k.inv (𝟙 _), by simp [← join.map_comp], by simp [← join.map_comp]⟩ ≪≫ join.stdSimplexIso 0 0
+    ⟨join.map k.hom (𝟙 _), join.map k.inv (𝟙 _), by simp [← join.map_comp],
+      by simp [← join.map_comp]⟩ ≪≫ join.stdSimplexIso 0 0
   have hT (i) : IsCardinalPresentable (T i) κ := isCardinalPresentable_shape e hκ hK i
   have hTd (i) : (T i).HasDimensionLT (d + 1) :=
     (hasDimensionLT_iff_of_iso (e i ≪≫ uliftFunctorTrivial.{w, w}.app (T i)) _).1
@@ -173,7 +174,8 @@ private theorem exists_retract_stage (hκ : Cardinal.aleph0 < κ) (hK : IsCardin
       hΘ hΓ.preservesCellAttachments (max n (d + 1)) M fun i ↦
         have := hTd i
         hasDimensionLT_of_le _ (d + 1) _ (le_max_right _ _)
-    refine (hΦψ.nerveInverted_iff _).2 (nerveInverted_of_mem_isom Θ (g z) (hmem _ hX) (hmem _ hY) ?_)
+    refine (hΦψ.nerveInverted_iff _).2
+      (nerveInverted_of_mem_isom Θ (g z) (hmem _ hX) (hmem _ hY) ?_)
     rw [hΘ₁]
     exact (hrel (Φ := Γ)).1 hΓ z
   obtain ⟨c', H, hH, hHψ, hHg⟩ := hinv c Z hZ _ _ (fun z ↦ (nerve.edgeMk (g z)).map Φ)
@@ -191,7 +193,8 @@ private theorem exists_retract_stage (hκ : Cardinal.aleph0 < κ) (hK : IsCardin
         (WithTerminal.isColimitToCoconeOfCocone hc)) fun z ↦
           (Edge.isEquivalence_iff_of_edge_eq rfl).1 (hHg z)
   obtain ⟨R, hR, hR', hRc⟩ := hΦ'.exists_extension hκ hK k
-  refine ⟨E c', hE c', ObjectProperty.homMk R, ψ c', hEc c', ⟨(preservesSmallColimits_iff.{w, w + 1} _).2 hRc, fun x hx ↦ ?_⟩, hψ c', ?_⟩
+  refine ⟨E c', hE c', ObjectProperty.homMk R, ψ c', hEc c',
+    ⟨(preservesSmallColimits_iff.{w, w + 1} _).2 hRc, fun x hx ↦ ?_⟩, hψ c', ?_⟩
   · obtain ⟨M, hM, -, ⟨r⟩⟩ := IsCardinalCompact.exists_retract_saturatedVertex e hκ hK η hP hη hP' x
     rw [← hΓv] at r
     have hc : IsCardinalCompact ((Φ ≫ H.hom).app _ (nerveEquiv.symm M)) κ := hH.2 _ (hΦc M)
@@ -230,18 +233,22 @@ private theorem isCardinalCompact_vertex_of_retract {S E : QCat.{w + 1}}
   let r := CatInftyΔ.homMk P W hS hE R hR
   let p := CatInftyΔ.homMk P W hE hS ψ hψ
   have hrp : (SimplicialNerve.edgeMk (r ≫ p)).IsEquivalence := by
-    have he : SimplicialNerve.edgeMk (r ≫ p) = (edgeEquiv P W hS hS).symm ⟨R ≫ ψ, W.comp_mem _ _ hR hψ⟩ :=
+    have he : SimplicialNerve.edgeMk (r ≫ p) =
+        (edgeEquiv P W hS hS).symm ⟨R ≫ ψ, W.comp_mem _ _ hR hψ⟩ :=
       (Equiv.eq_symm_apply _).2 (edgeEquiv_edgeMk P W hS hS (r ≫ p))
     rw [he]
     refine isEquivalence_edgeEquiv_symm P W hS hS h _ fun G hG ↦ ?_
     obtain ⟨_, _, ⟨a⟩, _⟩ := hG.exists_mutual_adjunction
-    exact ⟨preservesSmallColimits_of_adjunction.{w, w + 1} a, fun x hx ↦ hG.isCardinalCompact_obj x κ⟩
-  have : IsIso (HomotopyCategory.homMk (SimplicialNerve.edgeMk r) ≫ HomotopyCategory.homMk (SimplicialNerve.edgeMk p)) := by
+    exact ⟨preservesSmallColimits_of_adjunction.{w, w + 1} a,
+      fun x hx ↦ hG.isCardinalCompact_obj x κ⟩
+  let i := HomotopyCategory.homMk (SimplicialNerve.edgeMk r)
+  let q := HomotopyCategory.homMk (SimplicialNerve.edgeMk p)
+  have : IsIso (i ≫ q) := by
     rw [homMk_edgeMk_comp]
     exact (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 hrp
   exact .of_retract
-    { i := HomotopyCategory.homMk (SimplicialNerve.edgeMk r)
-      r := HomotopyCategory.homMk (SimplicialNerve.edgeMk p) ≫ inv (HomotopyCategory.homMk (SimplicialNerve.edgeMk r) ≫ HomotopyCategory.homMk (SimplicialNerve.edgeMk p))
+    { i := i
+      r := q ≫ inv (i ≫ q)
       retract := by rw [← Category.assoc, IsIso.hom_inv_id] }
 
 omit [Fact κ.IsRegular] in

@@ -68,7 +68,8 @@ theorem exists_isCardinalShapeFamily_succ {ν : Cardinal.{w}} (hν : Cardinal.al
       coslice.IsColimit (q ≫ p) ((coslice.map (𝟙 _) p (Category.id_comp _)).app _ c) := by
     rw [← isColimitCocone_comp_iff, ← isColimitCocone_map_comp_iff e.hom, ← Category.assoc]
     exact hp i _ ((isColimitCocone_map_comp_iff _ _).2 ((isColimitCocone_iff c).2 hc))
-  refine ⟨Option J, K, ⟨fun i ↦ inferInstance, fun i ↦ ?_, fun X _ hX ↦ ?_, fun X Y _ _ _ p hp ↦ ?_⟩,
+  refine ⟨Option J, K, ⟨fun i ↦ inferInstance, fun i ↦ ?_, fun X _ hX ↦ ?_,
+    fun X Y _ _ _ p hp ↦ ?_⟩,
     ?_, fun i ↦ ?_, ?_⟩
   · obtain _ | j := i
     · exact hf Λ[2, 0]
