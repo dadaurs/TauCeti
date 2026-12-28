@@ -253,11 +253,13 @@ private lemma exists_relative_lift {Y Z : QCat.{max w u}} (hY : IsRexObject κ Y
   obtain ⟨a', b', ha', hb', haa', hbb', hab⟩ := H F.hom
     ((hK.hasColimitsOfShapes_iff _).2 hY.hasCardinalSmallColimits)
     ((hK.hasColimitsOfShapes_iff _).2 hZ.hasCardinalSmallColimits)
-    ((hK.preservesColimitsOfShapes_iff _).2 hF) a b h
+    (hK.preservesColimitsOfShapes hF) a b h
   let hM := isRexObject_saturatedQCat hκ hK M
   let hN' := isRexObject_saturatedQCat hκ hK N
   let α : saturatedQCat e M ⟶ Y := ObjectProperty.homMk a'
   let β : saturatedQCat e N ⟶ Z := ObjectProperty.homMk b'
+  have := hM.hasCardinalSmallColimits
+  have := hN'.hasCardinalSmallColimits
   have hα : PreservesCardinalSmallColimits α.hom κ := (hK.preservesColimitsOfShapes_iff _).1 ha'
   have hβ : PreservesCardinalSmallColimits β.hom κ := (hK.preservesColimitsOfShapes_iff _).1 hb'
   let f' := (saturatedToRex e hκ hK).map f

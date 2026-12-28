@@ -141,8 +141,8 @@ private lemma isWeakHomotopyEquivalence_map_uliftFunctor (hκ : κ.IsRegular)
   have := (preservesColimitsOfShapes_smallShape_iff _).1 hr
   have hlr : EquivalentFunctors (l ≫ r.hom) i := by
     refine equivalentFunctors_of_comp hk ((hK.hasColimitsOfShapes_iff _).2 hD)
-      (hl'.comp ((hK.preservesColimitsOfShapes_iff _).2 inferInstance))
-      ((hK.preservesColimitsOfShapes_iff _).2 hi) ?_
+      (hl'.comp (hK.preservesColimitsOfShapes inferInstance))
+      (hK.preservesColimitsOfShapes hi) ?_
     refine .trans (.of_eq (by rw [← Category.assoc, hl])) ?_
     exact EquivalentFunctors.iff_exists_edge.2 (QCat.exists_isEquivalence_of_iso j)
   refine isWeakHomotopyEquivalence_map_of_comp_of_comp k' l r.hom (fun a b ↦ ?_) (fun a b ↦
@@ -207,7 +207,7 @@ theorem isWeakHomotopyEquivalence_map_of_isColimitPresentation (hκ : κ.IsRegul
     rwa [uliftCocone_comp]
   have hlm : EquivalentFunctors (l ≫ m) (𝟙 B) :=
     equivalentFunctors_of_comp hk hk.hasColimitsOfShapes (hl'.comp hm')
-      ((hK.preservesColimitsOfShapes_iff _).2 inferInstance)
+      (hK.preservesColimitsOfShapes inferInstance)
       (.of_eq (by rw [Category.comp_id, reassoc_of% hl, hm]))
   refine isWeakHomotopyEquivalence_map_of_comp_of_comp k l m (fun a b ↦ ?_) (fun a b ↦
     (hlm.isWeakHomotopyEquivalence_map_iff a b).2 (by

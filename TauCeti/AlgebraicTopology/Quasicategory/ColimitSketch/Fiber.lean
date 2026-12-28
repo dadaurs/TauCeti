@@ -47,7 +47,7 @@ between them are the functors which preserve colimits of the shapes `K`. -/
 class IsLinearPart (PQ : ObjectProperty QCat.{u}) (W : QCat.FunctorProperty.{u}) : Prop where
   of_prop {X : QCat.{u}} (hX : PQ X) : P X.obj
   exists_prop {X : SSet.{u}} (hX : P X) : ∃ h : X.Quasicategory, PQ ⟨X, h⟩
-  functor_iff {X Y : QCat.{u}} (f : X ⟶ Y) : W f ↔ PreservesColimitsOfShapes K f.hom
+  functor_iff {X Y : QCat.{u}} (hX : PQ X) (hY : PQ Y) (f : X ⟶ Y) : W f ↔ PreservesColimitsOfShapes K f.hom
 
 variable (PQ : ObjectProperty QCat.{u}) (W : QCat.FunctorProperty.{u}) [W.IsMultiplicative]
 
@@ -73,7 +73,7 @@ lemma IsLinearPart.mem_iff (hL : IsLinearPart K P PQ W) (A B : Linear PQ W) {n :
   have key (z : (sHom A.obj.obj B.obj.obj) _⦋0⦌) :
       (W.inverseImage CatInftyΔ.toQCat) ((homEquiv' _ _).symm z) ↔
         PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ z.val) := by
-    refine Iff.trans (hL.functor_iff _) ?_
+    refine Iff.trans (hL.functor_iff A.property B.property _) ?_
     refine Iff.of_eq (congrArg (PreservesColimitsOfShapes K) ?_)
     refine (congrArg (·.hom) (CatInftyΔ.toQCat_map_symm_homEquiv' _ _ z)).trans ?_
     exact QCat.homEquiv'_symm_hom _

@@ -229,8 +229,9 @@ private lemma split_aug (hκ : Cardinal.aleph0 < κ) (q : idx 0 ⟶ aug) :
   have h₁ := (hK.hasColimitsOfShapes_iff _).2 (isRexObject_ob hS 1).hasCardinalSmallColimits
   have h₀ := (hK.hasColimitsOfShapes_iff _).2 (isRexObject_ob hS 0).hasCardinalSmallColimits
   have hd (i : Fin 2) :=
-    (hK.preservesColimitsOfShapes_iff _).2 (preserves_mor_opr hS (SimplexCategory.δ i))
+    hK.preservesColimitsOfShapes (preserves_mor_opr hS (SimplexCategory.δ i))
   have := (hK.hasColimitsOfShapes_iff _).1 (h.hasColimitsOfShapes h₁ h₀ (hd 0) (hd 1))
+  have := (isRexObject_ob hS 0).hasCardinalSmallColimits
   refine ⟨isRexObject_of_hasCardinalSmallColimits hκ _,
     (hK.preservesColimitsOfShapes_iff _).1 (h.preservesColimitsOfShapes h₁ h₀ (hd 0) (hd 1)),
     fun Z F ↦ ?_⟩
@@ -256,10 +257,11 @@ private lemma mor_to_aug (hκ : Cardinal.aleph0 < κ) (q : idx 0 ⟶ aug) {a : B
     let g : idx n ⟶ idx 0 := opr (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0)
     rw [isInitialAdjoinBotObjStar.op.hom_ext f (g ≫ q)]
     obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, w} κ
+    have := (isRexObject_ob hS n).hasCardinalSmallColimits
     rw [← hK.preservesColimitsOfShapes_iff,
       ← (mor_comp S g q).preservesColimitsOfShapes_iff K]
-    exact ((hK.preservesColimitsOfShapes_iff _).2 (preserves_mor_opr hS _)).comp
-      ((hK.preservesColimitsOfShapes_iff _).2 hq)
+    exact (hK.preservesColimitsOfShapes (preserves_mor_opr hS _)).comp
+      (hK.preservesColimitsOfShapes hq)
 
 include hS in
 /-- The colimit cocone of a split simplicial object lifts to `RexCardinal κ`. -/
@@ -323,6 +325,10 @@ private lemma exists_lift (hκ : Cardinal.aleph0 < κ) :
   have hfW : PreservesCardinalSmallColimits (catInfty.functor f).hom κ := by
     refine ((catInfty.prop_functor_iff_of_edge_eq (precompIff κ) he').1 hiff _).1 ?_
     obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, w} κ
+    have hx : S.app _ (vtx (idx 0)) = x := ((edg q).map S).src_eq.symm.trans
+      ((congrArg _ he').trans e.src_eq)
+    have hX : IsRexObject κ (catInfty.obj x) := hx ▸ isRexObject_ob hS 0
+    have := hX.hasCardinalSmallColimits
     rw [← hK.preservesColimitsOfShapes_iff] at hgW ⊢
     exact (h.preservesColimitsOfShapes_iff K).2 hgW
   obtain ⟨u, hu⟩ := CatInftyΔ.exists_comp_ι_eq (P := IsRexObject.{w, w} κ)

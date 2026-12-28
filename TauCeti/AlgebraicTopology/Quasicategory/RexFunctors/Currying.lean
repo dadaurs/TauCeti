@@ -44,6 +44,9 @@ private lemma comp_eq_id {X Y E F : SSet.{u}} {i : X ⟶ E} [Mono i] {j : Y ⟶ 
     (hg : g ≫ i = j ≫ e') : f ≫ g = 𝟙 X := by
   rw [← cancel_mono i, Category.assoc, hg, reassoc_of% hf, he, Category.comp_id, Category.id_comp]
 
+variable [A.Quasicategory] [A.HasCardinalSmallColimits κ] [T.Quasicategory]
+  [T.HasCardinalSmallColimits κ] [B.Quasicategory]
+
 include hK in
 /-- A map of two variables preserves `κ`-small colimits in each variable if and only if the curried
 map does so and takes values in the functors that preserve `κ`-small colimits. -/
@@ -55,12 +58,12 @@ lemma isContinuous_prod_iff_curry (g : A ⊗ T ⟶ B) :
     rw [ihomObj₀Equiv_app, uncurry_curry]
   have h₂ (a : A _⦋0⦌) : lift (const a) (𝟙 T) ≫ g = curry g ≫ evalAt a B := (curry_evalAt _ _).symm
   exact (isContinuous_prod_iff _).trans (and_congr
-    (forall_congr' fun t ↦ (hK.preservesColimitsOfShapes_iff _).trans
+    (forall_congr' fun t ↦ (hK.preservesColimitsOfShapes_iff (X := A) _).trans
       (iff_of_eq (congrArg (PreservesCardinalSmallColimits · κ) (h₁ t))))
-    (forall_congr' fun a ↦ (hK.preservesColimitsOfShapes_iff _).trans
+    (forall_congr' fun a ↦ (hK.preservesColimitsOfShapes_iff (X := T) _).trans
       (iff_of_eq (congrArg (PreservesCardinalSmallColimits · κ) (h₂ a)))))
 
-variable [B.Quasicategory] [B.HasCardinalSmallColimits κ]
+variable [B.HasCardinalSmallColimits κ]
 
 variable (A T B) in
 include hK in

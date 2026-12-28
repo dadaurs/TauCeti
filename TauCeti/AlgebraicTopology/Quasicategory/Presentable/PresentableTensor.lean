@@ -111,7 +111,7 @@ private lemma isPresentableTensor_of_isRexTensor [Finite J] {C : J → QCat.{w +
   have hK := RexTensor.isCardinalShapeFamily_shape.{w, w + 1} κ
   have hι : (ofSSet (RexTensor.shape.{w, w + 1} κ) (compactPart E κ).obj).IsContinuous
       (compactPartι E κ).hom :=
-    (hK.preservesColimitsOfShapes_iff _).2
+    hK.preservesColimitsOfShapes
       (inferInstanceAs (PreservesCardinalSmallColimits (E.obj.compactObjects κ).ι κ))
   have hr {D : SSet.{w + 1}} [Quasicategory D] [IsLocallySmall.{w} D]
       [HasColimitsOfSize.{w, w + 1} D] :=
@@ -173,6 +173,7 @@ quasicategories `C j`, with `κ`-compact objects the tensor product of the `(C j
 objects exactly when the corresponding functor `∏ C j ⟶ D` takes tuples of `κ`-compact objects to
 `κ`-compact objects. -/
 theorem IsRexTensor.preservesCompactObjects_iff {C : J → QCat.{w + 1}} {E D : QCat.{w + 1}}
+    (hC : ∀ j, cardinalPresentableObjects.{w, w + 1} κ (C j))
     (hE : cardinalPresentableObjects.{w, w + 1} κ E)
     (hD : cardinalPresentableObjects.{w, w + 1} κ D) {m : piObj (fun j ↦ (C j).obj) ⟶ E.obj}
     {m' : piObj (fun j ↦ (compactPart (C j) κ).obj) ⟶ (compactPart E κ).obj}
@@ -218,10 +219,12 @@ theorem IsRexTensor.preservesCompactObjects_iff {C : J → QCat.{w + 1}} {E D : 
   have hg₀' : (ColimitSketch.pi fun j ↦ .ofSSet (RexTensor.shape.{w, w + 1} κ)
       (compactPart (C j) κ).obj).IsContinuous g₀.hom := by
     refine (isContinuous_pi_iff (X := fun j ↦ .ofSSet (RexTensor.shape.{w, w + 1} κ)
-      (compactPart (C j) κ).obj) g₀.hom).2 fun j x ↦ (hK.preservesColimitsOfShapes_iff _).2 ?_
+      (compactPart (C j) κ).obj) g₀.hom).2 fun j x ↦ hK.preservesColimitsOfShapes ?_
     refine (IsCardinalAccessible.preservesCardinalSmallColimits_comp_compactObjects_ι_iff _).1 ?_
-    have := (hK.preservesColimitsOfShapes_iff _).1 ((isContinuous_pi_iff (X := fun j ↦
-      .ofSSet (RexTensor.shape.{w, w + 1} κ) (compactPart (C j) κ).obj) _).1
+    have := (hC j).isRexObject_compactPart.hasCardinalSmallColimits
+    have := (hK.preservesColimitsOfShapes_iff (X := (compactPart (C j) κ).obj) _).1
+      ((isContinuous_pi_iff (X := fun j ↦
+        .ofSSet (RexTensor.shape.{w, w + 1} κ) (compactPart (C j) κ).obj) _).1
         (hm'.isContinuous.comp ((hK.preservesColimitsOfShapes_iff ((compactPartι E κ).hom ≫
           F.hom)).2 inferInstance)) j x)
     refine (congrArg (PreservesCardinalSmallColimits · κ) ?_).mp this
@@ -237,8 +240,8 @@ theorem IsRexTensor.preservesCompactObjects_iff {C : J → QCat.{w + 1}} {E D : 
     (RexTensor.shape.{w, w + 1} κ) (compactPart (C j) κ).obj) (hX := A.property) (m := n)
     (B := compactPart E κ) (D := D) hm' ‹D.obj.HasCardinalSmallColimits κ›
     (f := g ≫ compactPartι D κ) (g := compactPartι E κ ≫ F)
-    ((hK.preservesColimitsOfShapes_iff _).2 (PreservesCardinalSmallColimits.comp _ _))
-    ((hK.preservesColimitsOfShapes_iff _).2 (PreservesCardinalSmallColimits.comp _ _))
+    (hK.preservesColimitsOfShapes (PreservesCardinalSmallColimits.comp _ _))
+    (hK.preservesColimitsOfShapes (PreservesCardinalSmallColimits.comp _ _))
     ⟨(Bicategory.associator n g (compactPartι D κ)).symm ≪≫
       Bicategory.whiskerRightIso a (compactPartι D κ) ≪≫ eqToIso hg₀⟩
   obtain ⟨α, hα⟩ := exists_isEquivalence_of_iso b

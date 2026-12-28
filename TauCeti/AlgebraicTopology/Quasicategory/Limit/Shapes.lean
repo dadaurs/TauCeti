@@ -148,17 +148,47 @@ theorem HasColimitsOfShapes.preservesColimitsOfShapes_pre_app (hY : HasColimitsO
 
 end Functors
 
-/-- A family of small simplicial sets with fewer than `κ` nondegenerate simplices such that having
-or preserving `κ`-small colimits is the same as having or preserving colimits of the shapes in the
-family. -/
+/-- A family of small simplicial sets with fewer than `κ` nondegenerate simplices such that a
+quasicategory with colimits of the shapes in the family has `κ`-small colimits, and a functor from
+such a quasicategory which preserves colimits of these shapes preserves `κ`-small colimits. -/
 structure IsCardinalShapeFamily (κ : Cardinal.{w}) (K : ι → SSet.{u}) : Prop where
   /-- The shapes are small. -/
   small (i : ι) : Small.{w} (Σ n : ℕ, K i _⦋n⦌)
   /-- The shapes have fewer than `κ` nondegenerate simplices. -/
   hasCardinalLT (i : ι) : HasCardinalLT (K i).N κ
-  hasColimitsOfShapes_iff (X : SSet.{u}) : HasColimitsOfShapes K X ↔ X.HasCardinalSmallColimits κ
-  preservesColimitsOfShapes_iff ⦃X Y : SSet.{u}⦄ (p : X ⟶ Y) :
-    PreservesColimitsOfShapes K p ↔ PreservesCardinalSmallColimits p κ
+  /-- Colimits of the shapes give all `κ`-small colimits. -/
+  hasCardinalSmallColimits (X : SSet.{u}) [Quasicategory X] (hX : HasColimitsOfShapes K X) :
+    X.HasCardinalSmallColimits κ
+  /-- Functors that preserve colimits of the shapes preserve all `κ`-small colimits. -/
+  preservesCardinalSmallColimits ⦃X Y : SSet.{u}⦄ [Quasicategory X] [Quasicategory Y]
+    [X.HasCardinalSmallColimits κ] (p : X ⟶ Y) (hp : PreservesColimitsOfShapes K p) :
+    PreservesCardinalSmallColimits p κ
+
+namespace IsCardinalShapeFamily
+
+variable {κ : Cardinal.{w}} (hK : IsCardinalShapeFamily κ K)
+
+include hK
+
+/-- Functors that preserve `κ`-small colimits preserve colimits of the shapes. -/
+lemma preservesColimitsOfShapes {p : X ⟶ Y} (hp : PreservesCardinalSmallColimits p κ) :
+    PreservesColimitsOfShapes K p := fun i φ hφ ↦ by
+  have := hp.isColimit_map (hK.hasCardinalLT i) (Category.id_comp _) hφ
+  rwa [← isColimitCocone_comp_iff, Equiv.apply_symm_apply] at this
+
+/-- A quasicategory has `κ`-small colimits if and only if it has colimits of the shapes. -/
+lemma hasColimitsOfShapes_iff (X : SSet.{u}) [Quasicategory X] :
+    HasColimitsOfShapes K X ↔ X.HasCardinalSmallColimits κ :=
+  ⟨hK.hasCardinalSmallColimits X, fun h i f ↦
+    (exists_isColimitCocone_iff f).2 (h.exists_isColimit (hK.hasCardinalLT i) f)⟩
+
+/-- A functor preserves `κ`-small colimits if and only if it preserves colimits of the shapes. -/
+lemma preservesColimitsOfShapes_iff [Quasicategory X] [Quasicategory Y]
+    [X.HasCardinalSmallColimits κ] (p : X ⟶ Y) :
+    PreservesColimitsOfShapes K p ↔ PreservesCardinalSmallColimits p κ :=
+  ⟨hK.preservesCardinalSmallColimits p, hK.preservesColimitsOfShapes⟩
+
+end IsCardinalShapeFamily
 
 /-- **Small colimits as colimits of a small family of shapes.** For a cardinal `κ` of the universe
 `w`, there is a `w`-small family of `w`-small simplicial sets such that having or preserving
@@ -170,9 +200,8 @@ theorem exists_isCardinalShapeFamily (κ : Cardinal.{w}) :
   have hI {L : SSet.{max w u}} (hL : HasCardinalLT L.N κ) {i : ι}
       (e : uliftFunctor.{u}.obj (T i) ≅ L) : HasCardinalLT (uliftFunctor.{u}.obj (T i)).N κ :=
     (hasCardinalLT_N_iff_of_iso e).2 hL
-  refine ⟨I, fun i ↦ uliftFunctor.{u}.obj (T i.val), fun i ↦ ?_, fun i ↦ i.property, fun X ↦
-    ⟨fun h ↦ ⟨fun L hL f ↦ ?_⟩, fun h i f ↦ ?_⟩, fun X Y p ↦
-    ⟨fun h ↦ ⟨fun L hL f g hg c hc ↦ ?_⟩, fun h i φ hφ ↦ ?_⟩⟩
+  refine ⟨I, fun i ↦ uliftFunctor.{u}.obj (T i.val), fun i ↦ ?_, fun i ↦ i.property, fun X _ h ↦
+    ⟨fun L hL f ↦ ?_⟩, fun X Y _ _ _ p h ↦ ⟨fun L hL f g hg c hc ↦ ?_⟩⟩
   · change Small.{w} (Σ n : ℕ, ULift.{u} ((T i.val) _⦋n⦌))
     infer_instance
   · obtain ⟨i, ⟨e⟩⟩ := hT L hL
@@ -180,11 +209,8 @@ theorem exists_isCardinalShapeFamily (κ : Cardinal.{w}) :
     refine (exists_isColimitCocone_iff f).1 ⟨join.map e.inv (𝟙 _) ≫ φ, ?_,
       (isColimitCocone_map_comp_iff _ _).2 hφ'⟩
     rw [join.inl_map_assoc, hφ, Iso.inv_hom_id_assoc]
-  · exact (exists_isColimitCocone_iff f).2 (h.exists_isColimit i.property f)
   · obtain ⟨i, ⟨e⟩⟩ := hT L hL
     rw [← isColimitCocone_comp_iff, ← isColimitCocone_map_comp_iff e.hom, ← Category.assoc]
     exact h ⟨i, hI hL e⟩ _ ((isColimitCocone_map_comp_iff _ _).2 ((isColimitCocone_iff c).2 hc))
-  · have := h.isColimit_map i.property (Category.id_comp _) hφ
-    rwa [← isColimitCocone_comp_iff, Equiv.apply_symm_apply] at this
 
 end SSet

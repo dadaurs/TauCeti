@@ -114,7 +114,7 @@ theorem preservesTensorColimits_compact (hκ : κ.IsRegular) (hκ' : Cardinal.al
     .of_hasColimitsOfSize.{w, w + 2} _ _
   have : CoCartesianFibration (proj.{w, w + 1} κ) :=
     (symmetricMonoidal.{w, w + 1} hκ').toCoCartesianFibration
-  have hK := ((isCardinalShapeFamily_shape.{w, w + 2} κ).preservesColimitsOfShapes_iff _).2
+  have hK := (isCardinalShapeFamily_shape.{w, w + 2} κ).preservesColimitsOfShapes
     (IsCardinalAccessible.preservesCardinalSmallColimits_compactObjects_ι
       (fiber (proj.{w, w + 1} κ) (FinPointed.mk 1).vertex : SSet) κ)
   exact (preservesTensorColimits hκ hκ').fullSubcategory

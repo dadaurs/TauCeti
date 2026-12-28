@@ -62,9 +62,11 @@ private lemma exists_coreIso {X Y : QCat.{w + 1}} (hX : IsRexObject κ X) (hY : 
   exact ⟨_, sHomIso_hom_ι_ι (IsRexObject κ) (preservesCardinalSmallColimits κ) hX hY⟩
 
 include hK in
-private lemma functors_ofSSet_eq (X Y : SSet.{w + 1}) :
+private lemma functors_ofSSet_eq (X Y : SSet.{w + 1}) [Quasicategory X]
+    [Quasicategory Y] [X.HasCardinalSmallColimits κ] :
     (ofSSet K X).functors Y = rexFunctors κ X Y :=
-  congrArg (fullEnhancedSubcategory _) (funext fun _ ↦ propext (hK.preservesColimitsOfShapes_iff _))
+  congrArg (fullEnhancedSubcategory _) (funext fun _ ↦ propext
+    (hK.preservesColimitsOfShapes_iff (X := X) _))
 
 private lemma comp_eq_of_iso {S A S' A' F F' B B' G : SSet.{w + 1}} (e₁ : S ≅ A) (e₂ : S' ≅ A')
     {m : A ⟶ A'} {i : A ⟶ F} {i' : A' ⟶ F'} {s : F ⟶ F'} {j : F' ⟶ B} {l : B ⟶ G}
@@ -92,6 +94,9 @@ private lemma exists_rlp (hk : IsLocalEquivalence (X := (ofSSet K A.obj).prod (o
       (monomorphisms SSet).rlp r ∧ r ≫ rexι hT (hA.rexFunctors hκ hY) ≫
         (ihom _).map (rexFunctors κ A.obj Y.obj).ι =
           rexι hE hY ≫ (pre k).app Y.obj ≫ ihomCurry A.obj T.obj Y.obj := by
+  have := hA.hasCardinalSmallColimits
+  have := hT.hasCardinalSmallColimits
+  have := hE.hasCardinalSmallColimits
   have := hY.hasCardinalSmallColimits
   have hQ : Quasicategory ((ofSSet K E.obj).functors Y.obj : SSet) :=
     (congrArg (fun S : ((ihom E.obj).obj Y.obj).Subcomplex ↦ Quasicategory (S : SSet))
@@ -145,10 +150,13 @@ theorem rlp_rexIhom_map_eHomWhiskerRight
 include hK in
 /-- A functor `k : A ⊗ T ⟶ E` that preserves `κ`-small colimits in each variable is given by a
 functor `T ⟶ rexFunctors κ A E` that preserves `κ`-small colimits. -/
-lemma exists_rexFunctors_ι_eq_curry (hE : IsRexObject κ E)
+lemma exists_rexFunctors_ι_eq_curry (hA : IsRexObject κ A) (hT : IsRexObject κ T)
+    (hE : IsRexObject κ E)
     (hk : ((ofSSet K A.obj).prod (ofSSet K T.obj)).IsContinuous k) :
     ∃ m : T ⟶ ⟨rexFunctors κ A.obj E.obj, inferInstance⟩, PreservesCardinalSmallColimits m.hom κ ∧
       m.hom ≫ (rexFunctors κ A.obj E.obj).ι = curry k := by
+  have := hA.hasCardinalSmallColimits
+  have := hT.hasCardinalSmallColimits
   have := hE.hasCardinalSmallColimits
   obtain ⟨v, hv⟩ := exists_functors_vertex
     (X := (ofSSet K A.obj).prod (ofSSet K T.obj)) (D := E.obj) k hk
@@ -181,7 +189,7 @@ theorem exists_isInitialVertex_comma_rexIhom {ι : Type w'} {K : ι → SSet.{w 
       k) :
     ∃ z : (comma (rexIhomFunctor hκ hA).hom ((vertexEquiv _).symm (rexMk T hT))) _⦋0⦌,
       IsInitialVertex z ∧ (comma.π _ _).app _ z = (vertexEquiv _).symm (rexMk E hE) := by
-  obtain ⟨m, hm, h⟩ := exists_rexFunctors_ι_eq_curry hK hE (hk.isContinuous_comp
+  obtain ⟨m, hm, h⟩ := exists_rexFunctors_ι_eq_curry hK hA hT hE (hk.isContinuous_comp
     ((hK.hasColimitsOfShapes_iff _).2 hE.hasCardinalSmallColimits) (f := 𝟙 _) fun _ _ hφ ↦ hφ)
   exact exists_isInitialVertex_comma (rexIhom hκ hA)
     (rexHom hT (hA.rexFunctors hκ hE) m hm) fun Y ↦

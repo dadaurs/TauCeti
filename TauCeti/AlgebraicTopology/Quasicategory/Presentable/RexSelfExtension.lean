@@ -108,6 +108,8 @@ private lemma preservesCardinalSmallColimits_upIso (Y : RexSimplicial.{w, w} κ)
     PreservesCardinalSmallColimits (upIso e hK Y).hom κ :=
   have := (toQCat.obj Y.obj.obj).property
   have := (saturatedQCat e ((saturatedMarking e hK).obj Y)).property
+  have : (toQCat.obj Y.obj.obj).obj.HasCardinalSmallColimits κ :=
+    Y.property.hasCardinalSmallColimits
   (hK.preservesColimitsOfShapes_iff _).1 (preservesColimitsOfShapes_of_iso K _)
 
 /-- Each object of `Rex_κ` is isomorphic to its saturated model. -/

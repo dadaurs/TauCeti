@@ -147,7 +147,7 @@ theorem exists_saturatedHom_comp_eq {L : SSet.{w}} [Quasicategory (uliftFunctor.
   obtain ⟨f, rfl⟩ := homMk_surjective f
   obtain ⟨E, _, hE, i, _, hi, b, hb, h⟩ := exists_mono_model.{w, u} hL a f
   exact ⟨⟨markedModel e E, saturated_markedModel e hK hE⟩, ObjectProperty.homMk
-    (markedModelMap e i ((hK.preservesColimitsOfShapes_iff _).2 hi)), homMk b,
+    (markedModelMap e i (hK.preservesColimitsOfShapes hi)), homMk b,
     (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 hb, h⟩
 
 end SSet

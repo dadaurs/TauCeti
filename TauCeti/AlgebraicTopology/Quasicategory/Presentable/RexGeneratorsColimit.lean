@@ -90,6 +90,9 @@ variable {e} in
 include hK in
 lemma preservesCardinalSmallColimits_saturatedQCatMap {M N : (saturated e).FullSubcategory}
     (f : M ⟶ N) : PreservesCardinalSmallColimits (saturatedQCatMap e f).hom κ :=
+  have : Quasicategory (uliftFunctor.{u}.obj M.obj.right) := M.property.quasicategory
+  have : (saturatedQCat e M).obj.HasCardinalSmallColimits κ :=
+    (hK.hasColimitsOfShapes_iff _).1 M.property.hasColimitsOfShapes
   (hK.preservesColimitsOfShapes_iff _).1 (M.property.preservesColimitsOfShapes_right N.property
     ((ShapeMarked.uliftFunctor.{w, u} e).map f.hom))
 

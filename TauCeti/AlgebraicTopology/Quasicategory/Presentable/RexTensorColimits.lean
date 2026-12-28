@@ -170,7 +170,7 @@ private lemma pairMap_comp_evaluation (hk)
   let u : (MultilinearOperators.mapping ((pairFunctor hA).obj (rexMk T hT))
       ((pairFunctor hA).obj (rexIhomObj hκ hA hE))) _⦋0⦌ :=
     ((pairFunctor hA).map (rexMk T hT) (rexIhomObj hκ hA hE)).app _ (homEquiv' _ _ f)
-  let v := pairHom hA (hA.rexFunctors hκ hE) hE (evalMap κ A E) (isContinuous_evalMap hE)
+  let v := pairHom hA (hA.rexFunctors hκ hE) hE (evalMap κ A E) (isContinuous_evalMap hA hE)
   have huv : pairMap hA f ≫ (evaluation hκ hA).app (rexMk E hE) =
       MultilinearOperators.compSimplex u v := rfl
   refine huv.trans ?_
@@ -182,7 +182,7 @@ private lemma pairMap_comp_evaluation (hk)
   let z₁ := z ⟨(1 : Fin 2), fold_toFun_two l 1⟩
   refine .trans ?_ (pairHom_vertex_app hA hk l c a z).symm
   refine (compSimplex_app u v l c a z).trans ?_
-  refine (pairHom_vertex_app hA (isContinuous_evalMap hE) l c a _).trans ?_
+  refine (pairHom_vertex_app hA (isContinuous_evalMap hA hE) l c a _).trans ?_
   refine .trans (b := (evalMap κ A E).app c (z₀, m.hom.app c z₁)) ?_ ?_
   · exact congrArg (fun y ↦ (evalMap κ A E).app c (z₀, y))
       (homEquiv'_rexHom_app hT (hA.rexFunctors hκ hE) m hm a z₁)
@@ -210,7 +210,7 @@ private lemma exists_isUniversalArrow {k : A.obj ⊗ T.obj ⟶ E.obj}
   have hK := isCardinalShapeFamily_shape.{w, w + 1} κ
   have hk' := hk.isContinuous_comp
     ((hK.hasColimitsOfShapes_iff _).2 hE.hasCardinalSmallColimits) (f := 𝟙 _) fun _ _ hφ ↦ hφ
-  obtain ⟨m, hm, h⟩ := exists_rexFunctors_ι_eq_curry hK hE hk'
+  obtain ⟨m, hm, h⟩ := exists_rexFunctors_ι_eq_curry hK hA hT hE hk'
   let m' := rexHom hT (hA.rexFunctors hκ hE) m hm
   refine ⟨arrowMk (rexIhom hκ hA) (d := rexMk E hE) m', isUniversalArrow_edgeMk _ _ fun Y ↦
     rlp_rexIhom_map_eHomWhiskerRight (hY := Y.property) hK hk m hm h, ?_⟩
@@ -286,7 +286,7 @@ theorem preservesTensorColimits (hκ' : Cardinal.aleph0 < κ) :
   · have h := (isCoCartesianPushforward_one hA).precomp U.inv
     rwa [U.inv_hom_id] at h
   · exact (isCoCartesianPushforward_fold hA hκ hκ' adj).precomp U.inv
-  · refine ((isCardinalShapeFamily_shape.{w, w + 2} κ).preservesColimitsOfShapes_iff _).2 ?_
+  · refine (isCardinalShapeFamily_shape.{w, w + 2} κ).preservesColimitsOfShapes ?_
     have := PreservesCardinalSmallColimits.of_preservesColimitsOfSize.{w, w + 2} L.hom κ
     have h₁ := PreservesCardinalSmallColimits.of_isIso.{w, w + 2} (κ := κ) U.inv
     have h₂ := PreservesCardinalSmallColimits.of_isIso.{w, w + 2} (κ := κ) U.hom

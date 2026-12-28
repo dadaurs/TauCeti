@@ -6,22 +6,28 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Dimension
+public import TauCeti.AlgebraicTopology.Quasicategory.CardinalSmallColimit
 public import TauCeti.AlgebraicTopology.Quasicategory.HasLimits
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Coproduct
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.ShapePushout
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Telescope
+import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.InfiniteSpine
+import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
 import TauCeti.AlgebraicTopology.SimplicialSet.Skeleton
+import TauCeti.AlgebraicTopology.SimplicialSet.SkeletonCardinality
 
 /-!
 # Colimits from pushouts and coproducts
 
-In a quasicategory with pushouts and coproducts indexed by `w`-small types, every diagram on a
-simplicial set whose simplices form a `w`-small type has a colimit (`SSet.exists_isColimit`), so
-the quasicategory has colimits of size `w`
-(`SSet.hasColimitsOfSize_of_pushouts_and_coproducts`). The indexing universe `w` is independent of
-the target's universe.
+Let `κ` be an uncountable regular cardinal. In a quasicategory with pushouts and coproducts indexed
+by types with fewer than `κ` elements, every diagram on a simplicial set with fewer than `κ`
+nondegenerate simplices has a colimit (`SSet.exists_isColimit`), so the quasicategory has
+`κ`-small colimits (`SSet.hasCardinalSmallColimits_of_pushouts_and_coproducts`). For the cardinality
+of the universe `w`, this shows that a quasicategory with pushouts and coproducts indexed by
+`w`-small types has colimits of size `w` (`SSet.hasColimitsOfSize_of_pushouts_and_coproducts`). The
+indexing universe `w` is independent of the target's universe.
 
 The skeletal induction uses the pushout attaching all the cells of one dimension at once, and
 gives the colimits of the bounded-dimensional diagrams (`SSet.exists_isColimit_of_hasDimensionLT`).
@@ -40,13 +46,14 @@ open CategoryTheory Limits Simplicial
 
 namespace SSet
 
-variable {X K : SSet.{u}}
+variable {X K : SSet.{u}} {κ : Cardinal.{w}} [Fact κ.IsRegular]
 
 variable
   (hpush : ∀ (q : (Λ[2, 0] : SSet.{u}) ⟶ X), ∃ c, coslice.IsColimit q c)
-  (hsum : ∀ (I : Type u) [Small.{w} I] (q : (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) ⟶ X),
+  (hsum : ∀ (I : Type u), HasCardinalLT I κ → ∀ (q : (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) ⟶ X),
     ∃ c, coslice.IsColimit q c)
 
+omit [Fact κ.IsRegular] in
 private lemma exists_isColimit_of_not_nonempty (p : K ⟶ X) (hK : ¬ K.Nonempty)
     (h₀ : ∀ (q : (∐ fun _ : PEmpty.{u + 1} ↦ (Δ[0] : SSet.{u})) ⟶ X),
       ∃ c, coslice.IsColimit q c) :
@@ -60,6 +67,7 @@ private lemma exists_isColimit_of_not_nonempty (p : K ⟶ X) (hK : ¬ K.Nonempty
 
 variable [Quasicategory X]
 
+omit [Fact κ.IsRegular] in
 private lemma exists_isColimit_sigmaStdSimplex (I : Type u)
     (h : ∀ (q : (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) ⟶ X), ∃ c, coslice.IsColimit q c) (n : ℕ)
     (p : (∐ fun _ : I ↦ (Δ[n] : SSet.{u})) ⟶ X) :
@@ -74,36 +82,39 @@ private lemma exists_isColimit_sigmaStdSimplex (I : Type u)
 
 open relativeCellComplexOfMono in
 include hpush hsum in
-/-- A restriction to any stage of the skeletal filtration of a `w`-small simplicial set has a
-colimit if the target quasicategory has pushouts and `w`-small coproducts. -/
-theorem exists_isColimit_skeleton [Small.{w} (Σ m : ℕ, K _⦋m⦌)] (n : ℕ) (p : K ⟶ X) :
+/-- A restriction to any stage of the skeletal filtration of a `κ`-small simplicial set has a
+colimit if the target quasicategory has pushouts and `κ`-small coproducts. -/
+theorem exists_isColimit_skeleton (hK : HasCardinalLT K.N κ) (n : ℕ) (p : K ⟶ X) :
     ∃ c, coslice.IsColimit ((K.skeleton n).ι ≫ p) c := by
-  suffices h : ∀ (n : ℕ) (K : SSet.{u}) [Small.{w} (Σ m : ℕ, K _⦋m⦌)] (p : K ⟶ X),
+  suffices h : ∀ (n : ℕ) (K : SSet.{u}) (_ : HasCardinalLT K.N κ) (p : K ⟶ X),
       ∃ c, coslice.IsColimit ((skeletonOfMono ((⊥ : K.Subcomplex).ι) n).ι ≫ p) c by
     rw [← skeletonOfMono_bot_eq_skeleton]
-    exact h n K p
+    exact h n K hK p
   intro n
   induction n with
   | zero =>
     intro K _ p
     rw [skeletonOfMono_bot_eq_skeleton, skeleton_zero]
-    exact exists_isColimit_of_not_nonempty _ Subcomplex.not_nonempty_bot (hsum PEmpty)
+    exact exists_isColimit_of_not_nonempty _ Subcomplex.not_nonempty_bot (hsum PEmpty
+      (hasCardinalLT_of_finite _ κ (Fact.out : κ.IsRegular).aleph0_le))
   | succ n ih =>
-    intro K _ p
+    intro K hK p
+    have hC := relativeCellComplexOfMono.hasCardinalLT_cell ((⊥ : K.Subcomplex).ι) n hK
     let i := (⊥ : K.Subcomplex).ι
     let q := (skeletonOfMono i (n + 1)).ι ≫ p
     have hL : ∃ c, coslice.IsColimit (r i n ≫ q) c := by
       have he : r i n ≫ q = (skeletonOfMono i n).ι ≫ p := by
         simp only [q, r, Subcomplex.homOfLE_ι_assoc]
       rw [he]
-      exact ih K p
+      exact ih K hK p
     have hB : ∃ c, coslice.IsColimit (l i n ≫ b i n ≫ q) c := by
-      have h := ih (sigmaBoundary i n) (l i n ≫ b i n ≫ q)
+      have h := ih (sigmaBoundary i n) (hasCardinalLT_N_sigma hC fun _ ↦
+        hasCardinalLT_of_finite _ κ (Fact.out : κ.IsRegular).aleph0_le) (l i n ≫ b i n ≫ q)
       rw [skeletonOfMono_bot_eq_skeleton, skeleton_eq_top_of_hasDimensionLT] at h
       exact (coslice.exists_isColimit_iff_of_isIso (Subcomplex.topIso _).hom (𝟙 X)
         (by simp only [Subcomplex.topIso_hom, Category.comp_id])).1 h
     have hR : ∃ c, coslice.IsColimit (b i n ≫ q) c := by
-      exact exists_isColimit_sigmaStdSimplex (Cell i n) (hsum _) n (b i n ≫ q)
+      exact exists_isColimit_sigmaStdSimplex (Cell i n) (hsum _ hC) n (b i n ≫ q)
     obtain ⟨cL, hcL⟩ := hL
     obtain ⟨cR, hcR⟩ := hR
     obtain ⟨cB, hcB⟩ := hB
@@ -114,27 +125,34 @@ theorem exists_isColimit_skeleton [Small.{w} (Σ m : ℕ, K _⦋m⦌)] (n : ℕ)
       (hpush F.pointSpan)
 
 include hpush hsum in
-/-- Pushouts and `w`-small coproducts suffice to construct the colimit of every
-bounded-dimensional diagram on a `w`-small simplicial set. The case `n = 0` includes the
+/-- Pushouts and `κ`-small coproducts suffice to construct the colimit of every
+bounded-dimensional diagram on a `κ`-small simplicial set. The case `n = 0` includes the
 empty diagram. -/
-theorem exists_isColimit_of_hasDimensionLT [Small.{w} (Σ m : ℕ, K _⦋m⦌)] (n : ℕ)
+theorem exists_isColimit_of_hasDimensionLT (hK : HasCardinalLT K.N κ) (n : ℕ)
     [K.HasDimensionLT n] (p : K ⟶ X) :
     ∃ c, coslice.IsColimit p c := by
-  have h := exists_isColimit_skeleton hpush hsum n p
+  have h := exists_isColimit_skeleton hpush hsum hK n p
   rw [skeleton_eq_top_of_hasDimensionLT] at h
   exact (coslice.exists_isColimit_iff_of_isIso (Subcomplex.topIso K).hom (𝟙 X)
     (by simp only [Subcomplex.topIso_hom, Category.comp_id])).1 h
 
 include hpush hsum in
 /-- **Colimits from pushouts and coproducts** (HTT, Proposition 4.4.2.6). In a quasicategory with
-pushouts and `w`-small coproducts, every diagram on a `w`-small simplicial set has a colimit. -/
-theorem exists_isColimit [Small.{w} (Σ m : ℕ, K _⦋m⦌)] (p : K ⟶ X) :
+pushouts and `κ`-small coproducts, every diagram on a `κ`-small simplicial set has a colimit. -/
+theorem exists_isColimit (hκ : Cardinal.aleph0 < κ) (hK : HasCardinalLT K.N κ) (p : K ⟶ X) :
     ∃ c, coslice.IsColimit p c :=
   -- The restrictions to the skeleta have colimits, and so does the diagram of their cone points,
   -- indexed by the infinite spine of dimension `< 2`.
   coslice.exists_isColimit_of_iSup_eq_top K.iSup_skeleton
-    (fun n ↦ exists_isColimit_skeleton hpush hsum n p)
-    (fun s ↦ exists_isColimit_of_hasDimensionLT hpush hsum 2 s)
+    (fun n ↦ exists_isColimit_skeleton hpush hsum hK n p)
+    (fun s ↦ exists_isColimit_of_hasDimensionLT hpush hsum (infiniteSpine.hasCardinalLT_N hκ) 2 s)
+
+include hpush hsum in
+/-- For an uncountable regular cardinal `κ`, a quasicategory with pushouts and `κ`-small coproducts
+has `κ`-small colimits. -/
+theorem hasCardinalSmallColimits_of_pushouts_and_coproducts (hκ : Cardinal.aleph0 < κ) :
+    X.HasCardinalSmallColimits κ where
+  exists_isColimit _ hK p := exists_isColimit hpush hsum hκ hK p
 
 end SSet
 
@@ -153,6 +171,8 @@ theorem hasColimitsOfSize_of_pushouts_and_coproducts {C : SSet.{max w u}} [Quasi
     have : Small.{w} (Σ m : ℕ, (uliftFunctor.{u}.obj K) _⦋m⦌) :=
       small_map (Equiv.sigmaCongrRight fun m ↦
         (Equiv.ulift : (uliftFunctor.{u}.obj K) _⦋m⦌ ≃ K _⦋m⦌))
-    exists_isColimit hpush hsum p⟩
+    exists_isColimit (κ := Cardinal.univ.{w, w + 1}) hpush
+      (fun I hI ↦ have := hasCardinalLT_univ_iff.1 hI; hsum I) Cardinal.aleph0_lt_univ
+        (hasCardinalLT_univ_N _) p⟩
 
 end SSet

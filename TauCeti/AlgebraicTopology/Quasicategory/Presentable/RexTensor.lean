@@ -76,7 +76,9 @@ instance : MultilinearOperators.IsLinearPart (shape.{w, u} κ) (objects.{w, u} �
     (IsRexObject.{w, max w u} κ) (preservesCardinalSmallColimits.{w, max w u} κ) where
   of_prop {X} hX := ⟨X.property, hX⟩
   exists_prop hX := hX
-  functor_iff f := ((isCardinalShapeFamily_shape.{w, u} κ).preservesColimitsOfShapes_iff f.hom).symm
+  functor_iff hX _ f :=
+    have := hX.hasCardinalSmallColimits
+    ((isCardinalShapeFamily_shape.{w, u} κ).preservesColimitsOfShapes_iff f.hom).symm
 
 /-- The lift of a simplicial set to its own universe. -/
 private def uliftIso (X : SSet.{max w u}) : uliftFunctor.{u, max w u}.obj X ≅ X where

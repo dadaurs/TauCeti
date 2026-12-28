@@ -175,7 +175,8 @@ theorem IsColimitPresentation.exists_comp_rexι_comp_pre_eq {Y : QCat.{u}}
   have hYK := (hK.hasColimitsOfShapes_iff _).2 hY.hasCardinalSmallColimits
   obtain ⟨l, hl₁, hl₂, hl₃⟩ := hk.exists_extension hYK i s (v ≫ rexι hB hY)
     (h.trans (Category.assoc _ _ _).symm) hs
-    fun x ↦ (hK.preservesColimitsOfShapes_iff _).2 (preservesCardinalSmallColimits_rexι hB hY _)
+    fun x ↦ hK.preservesColimitsOfShapes (preservesCardinalSmallColimits_rexι hB hY _)
+  have := hB.hasCardinalSmallColimits
   obtain ⟨g, hg⟩ := exists_comp_rexι_eq hB hY l
     (fun x ↦ (hK.preservesColimitsOfShapes_iff _).1 (hl₃ x)) fun x ↦ by
     have hδ (n : Fin 2) : PreservesColimitsOfShapes K
@@ -214,7 +215,7 @@ theorem IsColimitPresentation.exists_comp_eHomWhiskerRight_eq {J : Type*} {X : J
       intro x n φ hφ
       obtain ⟨j, ψ, hψ, rfl⟩ := hR _ _ hφ
       rw [Category.assoc, ← hpre, ← NatTrans.comp_app_apply, ← hu j]
-      exact (hK.preservesColimitsOfShapes_iff _).2
+      exact hK.preservesColimitsOfShapes
         (preservesCardinalSmallColimits_rexι (hX j) hY _) n ψ hψ) fun x ↦ by
     -- Equivalences are detected on the vertices of `A`, which come from the `X j`.
     refine (Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).2 fun z ↦ ?_
@@ -267,6 +268,7 @@ private theorem exists_rexPresentation_aux (hκ : Cardinal.aleph0 < κ) {J : Typ
   have hB : IsRexObject κ B' := isRexObject_uliftFunctor hκ B
   let f (j) : X j ⟶ B' := ObjectProperty.homMk (a j ≫ uliftFunctor.{u, w}.map k)
   have hf (j) : PreservesCardinalSmallColimits (f j).hom κ :=
+    have := (hX j).hasCardinalSmallColimits
     (hK.preservesColimitsOfShapes_iff _).1 fun i ψ hψ ↦ by
       have := hk.isColimitCocone _ ⟨j, ψ, hψ, rfl⟩
       rwa [Category.assoc] at this

@@ -78,8 +78,12 @@ theorem exists_restrict_presentableLeftFunctors (C D : QCat.{w + 1}) [IsCardinal
     refine congrArg _ (funext fun F ↦ propext ((preservesColimitsOfShapes_smallShape_iff _).trans
       (.trans ?_ (preservesSmallColimits_iff.{w, w + 1} _).symm)))
     exact iff_of_eq (congrArg PreservesColimitsOfSize.{w, w + 1} (homEquiv'_symm_hom F).symm)
+  have := HasCardinalSmallColimits.of_hasColimitsOfSize.{w, w + 1} C.obj κ
+  have : (compactPart C κ).obj.HasCardinalSmallColimits κ :=
+    inferInstanceAs ((C.obj.compactObjects κ : SSet).HasCardinalSmallColimits κ)
   have hB : B₁ = rexFunctors κ (compactPart C κ).obj D.obj :=
-    congrArg _ (funext fun F ↦ propext (hK.preservesColimitsOfShapes_iff _))
+    congrArg _ (funext fun F ↦ propext
+      (hK.preservesColimitsOfShapes_iff (X := (compactPart C κ).obj) _))
   exact exists_isCategoricalEquivalence_of_eq hA hB ⟨_,
     restrictFunctors_ι (X := .ofSSet K (C.obj.compactObjects κ))
       (Y := .ofSSet smallShape.{w, w + 1} C.obj) _ (isContinuous_ι_comp C.obj κ hK),

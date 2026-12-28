@@ -67,6 +67,7 @@ theorem IsColimitPresentation.isCardinalAccessible_rexFunctors {κ : Cardinal.{w
   have := HasCardinalSmallColimits.of_hasColimitsOfSize.{w, w + 1} D κ
   have := HasColimitsOfSize.hasCardinalFilteredColimits.{w, w + 1} D κ
   have hD : HasColimitsOfShapes K D := (hK.hasColimitsOfShapes_iff D).2 inferInstance
+  have := (hK.hasColimitsOfShapes_iff B).1 h.hasColimitsOfShapes
   have hP : (((ihom B).obj D).fullEnhancedSubcategory fun F ↦
       PreservesColimitsOfShapes K (ihomObj₀Equiv _ _ F)) = rexFunctors κ B D :=
     congrArg _ (funext fun F ↦ propext (hK.preservesColimitsOfShapes_iff _))
@@ -96,7 +97,7 @@ theorem IsColimitPresentation.isCardinalAccessible_rexFunctors {κ : Cardinal.{w
     rw [← hf, Equiv.apply_symm_apply] at hf'
     simp only [← hf, evalAt_app_ihomObj₀Equiv_symm] at *
   · exact (he.map f).isCardinalCompact_iff.1 hx
-  · have hc' : IsColimitCocone (ψ ≫ f) := (hK.preservesColimitsOfShapes_iff f).2 hf' i ψ hψ
+  · have hc' : IsColimitCocone (ψ ≫ f) := hK.preservesColimitsOfShapes hf' i ψ hψ
     have := IsCardinalCompact.of_isColimit (κ := κ) (hK.hasCardinalLT i)
       (fun a ↦ hi a) ((isColimitCocone_iff_of_eq (Category.assoc _ _ _).symm).1 hc')
     rw [coslice.π_app, Equiv.apply_symm_apply, ← Category.assoc, yonedaEquiv_comp] at this

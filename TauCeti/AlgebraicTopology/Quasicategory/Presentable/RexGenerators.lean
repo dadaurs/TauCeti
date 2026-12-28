@@ -91,7 +91,7 @@ lemma range_relationSubcomplex_le (hK : IsCardinalShapeFamily κ K) (Y Z : RexSi
         relationSubcomplex K R (toQCat.obj Z.obj.obj).obj := by
   refine le_inf ((range_le_fullEnhancedSubcategory_iff _ _).2 fun x i φ hφ ↦ ?_) ?_
   · obtain ⟨⟨F, hF⟩, G⟩ := x
-    have hG := (hK.preservesColimitsOfShapes_iff _).2
+    have hG := hK.preservesColimitsOfShapes
       (preservesCardinalSmallColimits_rexι Y.property Z.property G)
     have h := hG i _ (((mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 hF.1) i φ hφ)
     rw [Category.assoc] at h
@@ -151,7 +151,7 @@ private lemma range_rexι_pre_le (hk : ∀ i φ, R i φ → IsColimitCocone (φ 
     (hY : IsRexObject.{w, u} κ Y) :
     Subcomplex.range (rexι hB hY ≫ (pre k).app Y.obj) ≤ relationSubcomplex K R Y.obj :=
   (range_le_relationSubcomplex_iff _).2 ⟨fun x i φ hφ ↦ by
-    have h := (hK.preservesColimitsOfShapes_iff _).2
+    have h := hK.preservesColimitsOfShapes
       (preservesCardinalSmallColimits_rexι hB hY x) i _ (hk i φ hφ)
     rw [Category.assoc] at h
     exact (congrArg (fun f ↦ IsColimitCocone (φ ≫ f))

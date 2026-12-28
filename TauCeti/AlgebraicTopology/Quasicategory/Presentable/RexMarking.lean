@@ -116,7 +116,7 @@ noncomputable def rexMarking :
     Marking (toSSet (IsRexObject.{w, w} κ) (preservesCardinalSmallColimits κ)) T where
   IsMarked {i _} φ := IsColimitCocone ((selfModel e i).hom ≫ φ)
   isMarked_comp {i Y Y' φ} hφ f := by
-    have h := (hK.preservesColimitsOfShapes_iff _).2
+    have h := hK.preservesColimitsOfShapes
       (preservesCardinalSmallColimits_underlyingFunctor_map f) i _ hφ
     exact (congrArg IsColimitCocone (Category.assoc _ _ _)).mp h
 

@@ -176,9 +176,10 @@ variable (κ A Y) in
 abbrev evalMap : A.obj ⊗ (rexFunctors κ A.obj Y.obj : SSet) ⟶ Y.obj :=
   A.obj ◁ (rexFunctors κ A.obj Y.obj).ι ≫ (ihom.ev A.obj).app Y.obj
 
-include hY in
+include hA hY in
 lemma isContinuous_evalMap : ((ColimitSketch.ofSSet (shape.{w, w + 1} κ) A.obj).prod
     (.ofSSet _ (rexFunctors κ A.obj Y.obj : SSet))).IsContinuous (evalMap κ A Y) := by
+  have := hA.hasCardinalSmallColimits
   have := hY.hasCardinalSmallColimits
   have h : curry (evalMap κ A Y) = (rexFunctors κ A.obj Y.obj).ι :=
     (congrArg curry (uncurry_eq _).symm).trans (curry_uncurry _)
@@ -209,7 +210,7 @@ lemma pairHom_app {T E : QCat.{w + 1}} {hT : IsRexObject κ T} {hE : IsRexObject
 noncomputable def evaluation :
     SimplicialTransformation ((rexIhom hκ hA).comp SSet (pairFunctor hA)) (singleFunctor κ) where
   app Y := pairHom hA (hA.rexFunctors hκ Y.property) Y.property
-    (evalMap κ A (CatInftyΔ.toQCat.obj Y.obj.obj)) (isContinuous_evalMap Y.property)
+    (evalMap κ A (CatInftyΔ.toQCat.obj Y.obj.obj)) (isContinuous_evalMap hA Y.property)
   naturality Y Y' := by
     ext n x
     let u := (((rexIhom hκ hA).comp SSet (pairFunctor hA)).map Y Y').app n x
@@ -217,7 +218,7 @@ noncomputable def evaluation :
     let r (B : RexSimplicial.{w, w + 1} κ) := (MultilinearOperators.mapping _ _).map
       (SimplexCategory.const n.unop ⦋0⦌ 0).op
       (pairHom hA (hA.rexFunctors hκ B.property) B.property
-        (evalMap κ A (CatInftyΔ.toQCat.obj B.obj.obj)) (isContinuous_evalMap B.property))
+        (evalMap κ A (CatInftyΔ.toQCat.obj B.obj.obj)) (isContinuous_evalMap hA B.property))
     refine MultilinearOperators.mapping_ext
       (f := (MultilinearOperators.compSimplex u (r Y')).2)
       (g := (MultilinearOperators.compSimplex (r Y) v).2) fun l ↦ ?_
@@ -235,7 +236,7 @@ noncomputable def evaluation :
       rw [Category.comp_id]
       refine congrArg (y.app c a) ?_
       refine .trans ?_ (pairHom_app (hA := hA) (hT := hA.rexFunctors hκ Y.property)
-        (hE := Y.property) (hk := isContinuous_evalMap Y.property) l c a _).symm
+        (hE := Y.property) (hk := isContinuous_evalMap hA Y.property) l c a _).symm
       rfl
 
 end Evaluation

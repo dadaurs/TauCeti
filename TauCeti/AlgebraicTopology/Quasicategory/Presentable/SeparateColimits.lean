@@ -241,7 +241,7 @@ omit [Quasicategory D] in
 preserve `κ`-small colimits. -/
 lemma isContinuous_ι_comp (f : C ⟶ D) (hf : (ofSSet smallShape.{w, u} C).IsContinuous f) :
     (ofSSet K (C.compactObjects κ)).IsContinuous ((C.compactObjects κ).ι ≫ f) := by
-  refine (hK.preservesColimitsOfShapes_iff _).2 ?_
+  refine hK.preservesColimitsOfShapes ?_
   have : PreservesColimitsOfSize.{w, u} f := (preservesColimitsOfShapes_smallShape_iff _).1 hf
   have := PreservesCardinalSmallColimits.of_preservesColimitsOfSize.{w, u} f κ
   exact PreservesCardinalSmallColimits.comp (C.compactObjects κ).ι f
@@ -372,7 +372,7 @@ lemma isContinuous_piObjMap_ι_comp {ι : Type w'} {K : ι → SSet.{max w u}}
       (piObj.map (fun j ↦ ((C j).compactObjects κ).ι) ≫ f) := by
   classical
   refine (isContinuous_pi_iff (X := fun j ↦ .ofSSet K ((C j).compactObjects κ)) _).2 fun j x ↦ ?_
-  refine (hK.preservesColimitsOfShapes_iff _).2 ?_
+  refine hK.preservesColimitsOfShapes ?_
   refine (congrArg (PreservesCardinalSmallColimits · κ)
     (piObj.slice_map_assoc (fun j ↦ ((C j).compactObjects κ).ι) j x f)).mpr ?_
   have h : PreservesColimitsOfSize.{w, u} (piObj.slice j (fun j ↦ (x j).val) ≫ f) :=

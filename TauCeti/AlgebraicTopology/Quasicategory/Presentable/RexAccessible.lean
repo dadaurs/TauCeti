@@ -65,6 +65,14 @@ theorem isPresentable_rexCardinal (hκ : Cardinal.aleph0 < κ) :
   { hasColimitsOfSize_rexCardinal.{w, u} hκ with
     exists_cardinal := ⟨κ, isCardinalAccessible_rexCardinal.{w, u} hκ⟩ }
 
+omit [Fact κ.IsRegular] in
+/-- For an uncountable regular cardinal `κ`, the quasicategory `RexCardinal κ` is `κ`-presentable. -/
+theorem cardinalPresentableObjects_rexCardinal (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ) :
+    cardinalPresentableObjects.{w, max w u + 1} κ
+      ⟨RexCardinal.{w, max w u} κ, inferInstance⟩ :=
+  have : Fact κ.IsRegular := ⟨hκ⟩
+  ⟨isCardinalAccessible_rexCardinal.{w, u} hκ', hasColimitsOfSize_rexCardinal.{w, u} hκ'⟩
+
 /-- **Accessibility of `Pr^L_κ`.** For an uncountable regular cardinal `κ`, the quasicategory
 `PrLCardinal κ` of `κ`-accessible quasicategories with small colimits, and functors that preserve
 small colimits and `κ`-compact objects, is itself `κ`-accessible. -/
