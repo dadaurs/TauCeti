@@ -122,6 +122,33 @@ private theorem changeComparison_sum {R : Type*} {A D B : Type u} [CommRing R]
   rw [← map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
   rfl
 
+private theorem changeComparison_tmul {R : Type*} {A D B : Type u} [CommRing R]
+    [CommRing A] [CommRing D] [CommRing B] [Algebra A D] [Algebra A B] [Algebra R B]
+    (c : R →+* D) (j : D →+* B) (ha : algebraMap A B = j.comp (algebraMap A D))
+    (hc : algebraMap R B = j.comp c)
+    {X : ModuleCat.{u} A} {T : ModuleCat.{u} R}
+    (e : ((extendScalars (algebraMap A D)).obj X) ≃ₗ[D] ((extendScalars c).obj T))
+    (m : X) (t : T) (z : D)
+    (h : e (ExtendScalars.oneTmul (algebraMap A D) X m) = z • ExtendScalars.oneTmul c T t) :
+    changeComparison c j ha hc e (1 ⊗ₜ[A] m) = j z ⊗ₜ[R] t := by
+  let := c.toAlgebra
+  let := j.toAlgebra
+  have : IsScalarTower A D B := IsScalarTower.of_algebraMap_eq fun a ↦ RingHom.congr_fun ha a
+  have : IsScalarTower R D B := IsScalarTower.of_algebraMap_eq fun a ↦ RingHom.congr_fun hc a
+  have hm : (extendScalarsAlgebraMapIso (S := D) X).toLinearEquiv.symm (1 ⊗ₜ[A] m) =
+      ExtendScalars.oneTmul (algebraMap A D) X m := by
+    rw [ExtendScalars.oneTmul_apply]
+    exact extendScalarsAlgebraMapIso_inv_tmul X 1 m
+  have ht : (extendScalarsAlgebraMapIso (S := D) T).toLinearEquiv (ExtendScalars.oneTmul c T t) =
+      (1 : D) ⊗ₜ[R] t := by
+    rw [ExtendScalars.oneTmul_apply]
+    exact extendScalarsAlgebraMapIso_hom_tmul T 1 t
+  simp only [changeComparison, LinearEquiv.trans_apply, cancelBaseChange_symm_tmul,
+    LinearEquiv.baseChange_tmul, hm, h, map_smul, ht]
+  rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one, cancelBaseChange_tmul,
+    Algebra.smul_def, mul_one]
+  rfl
+
 variable {p : ℕ} [Fact p.Prime] {S k : Type u} [CommRing S] [CharP S p] [PerfectRing S p]
   [Field k] [CharP k p] [IsAlgClosed k] {Γ : Type*} [LinearOrderedCommGroupWithZero Γ]
   (f : S →+* k) (hf : Function.Injective f) (v : Valuation k Γ)
@@ -190,5 +217,25 @@ theorem etaleComparisonBaseChange_sum
   exact changeComparison_sum (a.comp (padicConstants p S)) q ha.symm
     (hc.trans (congrArg (fun r ↦ r.comp (padicConstants p S)) ha.symm))
     (muEtaleEquiv f hf v hv hε M) (muEtaleEquiv f hf v hv hε N) w m d z h
+
+/-- A single comparison coefficient is carried to its image in the period algebra. -/
+theorem etaleComparisonBaseChange_tmul (B : Type u) [CommRing B] [Algebra (WittVector p S) B]
+    [Algebra ℤ_[p] B] (hB : IsUnit (algebraMap (WittVector p S) B (mu p ε)))
+    (hc : algebraMap ℤ_[p] B = (algebraMap (WittVector p S) B).comp (padicConstants p S))
+    (m : M.carrier) (z : Localization.Away (mu p ε)) :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let a := algebraMap (WittVector p S) (Localization.Away (mu p ε))
+    let q := IsLocalization.Away.lift (S := Localization.Away (mu p ε)) _ hB
+    ∀ t : (etaleRealization j hj).obj M,
+      muEtaleEquiv f hf v hv hε M (ExtendScalars.oneTmul a M.carrier m) =
+        z • ExtendScalars.oneTmul (a.comp (padicConstants p S)) ((etaleRealization j hj).obj M) t →
+      etaleComparisonBaseChange f hf v hv hε M B hB hc (1 ⊗ₜ[WittVector p S] m) =
+        q z ⊗ₜ[ℤ_[p]] t := by
+  intro j hj a q t h
+  have ha : q.comp a = algebraMap (WittVector p S) B := IsLocalization.Away.lift_comp _ _
+  exact changeComparison_tmul (a.comp (padicConstants p S)) q ha.symm
+    (hc.trans (congrArg (fun r ↦ r.comp (padicConstants p S)) ha.symm))
+    (muEtaleEquiv f hf v hv hε M) m t z h
 
 end TauCeti.Perfectoid
