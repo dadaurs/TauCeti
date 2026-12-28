@@ -88,7 +88,8 @@ lemma saturated_rexMarking (Y : RexSimplicial.{w, w} κ) :
     exact (Category.assoc _ _ _).trans ((congrArg (f ≫ ·) u.inv_hom_id).trans (Category.comp_id _))
 
 /-- The functor that marks all colimit cocones, as a functor to saturated objects. -/
-private noncomputable def saturatedMarking : RexSimplicial.{w, w} κ ⥤ (saturated e).FullSubcategory :=
+private noncomputable def saturatedMarking :
+    RexSimplicial.{w, w} κ ⥤ (saturated e).FullSubcategory :=
   (saturated e).lift (rexMarking e hK).functor (saturated_rexMarking e hK)
 
 private lemma rexHom_congr {X Y : QCat.{w}} (hX : IsRexObject.{w, w} κ X)
@@ -125,7 +126,7 @@ private noncomputable def toSaturatedMarking :
     exact congrArg (fun a ↦ (upIso e hK Y).hom ≫ uliftFunctor.{w}.map a)
       (underlyingFunctor_map_rexHom Y.property Y'.property F hF).symm
 
-variable [Fact κ.IsRegular] {L : ShapeMarked T ⥤ (saturated e).FullSubcategory}
+variable {L : ShapeMarked T ⥤ (saturated e).FullSubcategory}
   (η : 𝟭 _ ⟶ L ⋙ (saturated e).ι) (hη : ∀ A, IsColimitCellular e (η.app A))
 
 include hη in
@@ -140,16 +141,17 @@ theorem equivalentFunctors_nerveMap_rexMarking_comp_replacementToRex :
   -- The replacement of a saturated object.
   let β : M ⟶ (rexMarking e hK).functor ⋙ L :=
     { app Y := ObjectProperty.homMk (η.app ((rexMarking e hK).functor.obj Y))
-      naturality Y Y' f := ObjectProperty.hom_ext _ (η.naturality ((rexMarking e hK).functor.map f)) }
+      naturality Y Y' f := ObjectProperty.hom_ext _
+        (η.naturality ((rexMarking e hK).functor.map f)) }
   have h₁ : EquivalentFunctors (nerveMap (M ⋙ S) ≫ P)
       (nerveMap (((rexMarking e hK).functor ⋙ L) ⋙ S) ≫ P) :=
-    equivalentFunctors_nerveMap_comp (Functor.whiskerRight β S) fun Y ↦
-      (nerveInverted_fromNerve_iff _).2 ((Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).2 (by
+    equivalentFunctors_nerveMap_comp (Functor.whiskerRight β S) fun Y ↦ (nerveInverted_fromNerve_iff _).2
+      ((Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).2 (by
         refine (congrArg (fun a ↦ IsIso a) (saturatedHom_def e hκ hK (β.app Y))).mp ?_
         exact isIso_saturatedHom_of_cellular e hκ hK (β.app Y) (hη _)))
   have h₂ : EquivalentFunctors (nerveMap (𝟭 _) ≫ P) (nerveMap (M ⋙ S) ≫ P) :=
-    equivalentFunctors_nerveMap_comp (toSaturatedMarking e hκ hK) fun Y ↦
-      (nerveInverted_fromNerve_iff _).2 ((congrArg Edge.IsEquivalence (edgeEquiv_symm_eq_edgeMk_rexHom Y.property
+    equivalentFunctors_nerveMap_comp (toSaturatedMarking e hκ hK) fun Y ↦ (nerveInverted_fromNerve_iff _).2
+      ((congrArg Edge.IsEquivalence (edgeEquiv_symm_eq_edgeMk_rexHom Y.property
         (isRexObject_saturatedQCat hκ hK (M.obj Y)) _
           (preservesCardinalSmallColimits_upIso e hK Y))).mp
         (isEquivalence_edgeEquiv_rexCardinal
@@ -161,7 +163,7 @@ theorem equivalentFunctors_nerveMap_rexMarking_comp_replacementToRex :
 
 include hη in
 /-- **The extension of `SSet.replacementToRex` to an endofunctor of `Rex_κ` is an equivalence.** -/
-theorem isCategoricalEquivalence_of_extension_replacementToRex
+theorem isCategoricalEquivalence_of_extension_replacementToRex [Fact κ.IsRegular]
     {R : RexCardinal.{w, w} κ ⟶ RexCardinal.{w, w} κ} [PreservesColimitsOfSize.{w, w + 1} R]
     (hR : EquivalentFunctors (fromNerve _ ≫ R)
       (nerveMap (rexMarking e hK).functor ≫ replacementToRex e hκ hK L)) :
