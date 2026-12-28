@@ -74,6 +74,13 @@ lemma joinPointUliftIso_hom_comp (φ : join K Δ[0] ⟶ C) :
     (joinPointUliftIso K).hom ≫ uliftFunctor.{v}.map φ = uliftCocone φ := by
   simp [joinPointUliftIso, uliftCocone, uliftJoin_eq]
 
+/-- The universe lift of cocones commutes with maps of the target. -/
+@[reassoc]
+lemma uliftCocone_comp {D : SSet.{u}} (φ : join K Δ[0] ⟶ C) (m : C ⟶ D) :
+    uliftCocone.{v} (φ ≫ m) = uliftCocone.{v} φ ≫ uliftFunctor.{v}.map m := by
+  rw [← joinPointUliftIso_hom_comp, ← joinPointUliftIso_hom_comp, Functor.map_comp,
+    Category.assoc]
+
 @[reassoc (attr := simp)]
 lemma inl_joinPointUliftIso_hom :
     join.inl _ _ ≫ (joinPointUliftIso.{v} K).hom = uliftFunctor.{v}.map (join.inl K Δ[0]) := by

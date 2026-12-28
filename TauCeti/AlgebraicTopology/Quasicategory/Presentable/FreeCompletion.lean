@@ -150,12 +150,6 @@ private lemma isWeakHomotopyEquivalence_map_uliftFunctor (hκ : κ.IsRegular)
   rw [hl]
   exact yonedaEmbedding.isWeakHomotopyEquivalence_map a b
 
-@[reassoc]
-private lemma uliftCocone_comp {K C D : SSet.{w}} (φ : join K Δ[0] ⟶ C) (m : C ⟶ D) :
-    uliftCocone.{u} (φ ≫ m) = uliftCocone.{u} φ ≫ uliftFunctor.{u}.map m := by
-  rw [← joinPointUliftIso_hom_comp, ← joinPointUliftIso_hom_comp, Functor.map_comp,
-    Category.assoc]
-
 /-- The universe lift of a simplicial set with `κ`-small colimits has `κ`-small colimits. -/
 lemma hasCardinalSmallColimits_uliftFunctor_obj (B : SSet.{w}) [B.HasCardinalSmallColimits κ] :
     (uliftFunctor.{u}.obj B).HasCardinalSmallColimits κ where

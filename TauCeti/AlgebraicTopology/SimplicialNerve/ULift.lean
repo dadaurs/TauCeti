@@ -10,6 +10,21 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Basic
 
 /-!
 # The universe lift of a simplicial category
+
+The universe lift of a simplicial category `C` has the same objects, and its mapping spaces are the
+universe lifts of the mapping spaces of `C`. We show that the simplicial nerve commutes with the
+universe lift.
+
+## Main definitions
+
+* `CategoryTheory.SimplicialULift C`: the universe lift of `C`.
+* `CategoryTheory.SimplicialULift.mapFunctor F`: the universe lift of a simplicial functor.
+* `CategoryTheory.SimplicialULift.nerveIso C`: the simplicial nerve of the universe lift of `C` is
+  the universe lift of the simplicial nerve of `C`.
+
+## References
+
+* J. Lurie, *Higher Topos Theory*, Section 1.1.5.
 -/
 
 public section
@@ -135,7 +150,8 @@ def liftSimplex {J : Type} [LinearOrder J]
     ext p
     refine ULift.ext (.trans ?_ (congr(($(σ.map_id ⟨⟨i.as.down⟩⟩)).app n PUnit.unit)))
     refine congrArg ((σ.map _ _).app n) (functor_path_ext fun k t ↦ ?_)
-    exact (ULift.ext_iff (x := ULift.up t.down)).trans (ULift.ext_iff (x := t) (y := ⟨i.as.down⟩)).symm
+    exact (ULift.ext_iff (x := ULift.up t.down)).trans
+      (ULift.ext_iff (x := t) (y := ⟨i.as.down⟩)).symm
   map_comp i j k := by
     refine SSet.hom_ext fun n ↦ ?_
     ext p
@@ -162,7 +178,8 @@ def lowerSimplex {J : Type} [LinearOrder J]
       (congr(($(σ.map_id ⟨⟨i.as.down⟩⟩)).app n PUnit.unit)))
     refine congrArg (fun z ↦ ((σ.map _ _).app n z).down)
       (functor_path_ext fun k t ↦ ?_)
-    exact (ULift.ext_iff (x := ULift.up t.down)).trans (ULift.ext_iff (x := t) (y := ⟨i.as.down⟩)).symm
+    exact (ULift.ext_iff (x := ULift.up t.down)).trans
+      (ULift.ext_iff (x := t) (y := ⟨i.as.down⟩)).symm
   map_comp i j k := by
     refine SSet.hom_ext fun n ↦ ?_
     ext p
