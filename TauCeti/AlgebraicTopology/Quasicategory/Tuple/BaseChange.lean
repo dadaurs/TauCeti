@@ -153,6 +153,73 @@ lemma act_fold_ne_zero (n : FinPointed.{u}) (a : ℕ) (ha : a < n.len + 1) (ha�
   rw [act_fold _ ha, ite_eq_right ha₀]
   exact one_ne_zero
 
+/-- The factorization of `α : ⟨k⟩ ⟶ ⟨1⟩` through `⟨2⟩` which separates the element `w` from the
+others. -/
+def separate (α : k ⟶ .mk 1) (w : ℕ) : k ⟶ .mk 2 :=
+  ⟨fun a ↦ if α.toFun a = 0 then 0 else if (a : ℕ) = w then 1 else 2, by simp⟩
+
+lemma act_separate (α : k ⟶ .mk 1) (w a : ℕ) :
+    (separate α w).act a = if α.act a = 0 then 0 else if a = w then 1 else 2 := by
+  by_cases ha : a < k.len + 1
+  · rw [FinPointed.Hom.act_of_lt _ ha, FinPointed.Hom.act_of_lt _ ha]
+    refine (apply_ite Fin.val (α.toFun ⟨a, ha⟩ = 0) (0 : Fin 3) _).trans
+      (if_congr Fin.ext_iff rfl ((apply_ite Fin.val (a = w) (1 : Fin 3) 2).trans rfl))
+  · have h (l : FinPointed.{u}) (f : k ⟶ l) : f.act a = 0 := dite_eq_right ha
+    rw [h, h, ite_eq_left rfl]
+
+lemma separate_fold (α : k ⟶ .mk 1) (w : ℕ) :
+    separate α w ≫ FinPointed.fold (.mk 2) = α := by
+  refine FinPointed.hom_ext_act fun a _ ↦ ?_
+  rw [FinPointed.act_comp, act_separate]
+  split_ifs with h h'
+  · rw [h, FinPointed.Hom.act_zero]
+  · rw [act_mk_one α h, act_fold _ (by decide), ite_eq_right one_ne_zero]
+  · rw [act_mk_one α h, act_fold _ (by decide), ite_eq_right two_ne_zero]
+
+lemma separate_ρ_zero (α : k ⟶ .mk 1) (w : ℕ) :
+    (∃ i, separate α w ≫ FinPointed.ρ (n := .mk 2) 0 = FinPointed.ρ i) ∨
+      ∀ a, (separate α w ≫ FinPointed.ρ (n := .mk 2) 0).act a = 0 := by
+  have key (a : ℕ) : (separate α w ≫ FinPointed.ρ (n := .mk 2) 0).act a =
+      if α.act a ≠ 0 ∧ a = w then 1 else 0 := by
+    rw [FinPointed.act_comp, act_separate]
+    split_ifs with h h₁ h₂ h₂ h₁
+    · exact absurd h h₁.1
+    · exact FinPointed.Hom.act_zero _
+    · rw [corrOperad.act_ρ _ (by decide)]
+      rfl
+    · exact absurd ⟨h, ‹a = w›⟩ ‹¬(α.act a ≠ 0 ∧ a = w)›
+    · exact absurd (‹α.act a ≠ 0 ∧ a = w›).2 ‹¬a = w›
+    · rw [corrOperad.act_ρ _ (by decide)]
+      rfl
+  by_cases h : α.act w = 0
+  · refine .inr fun a ↦ ?_
+    rw [key, ite_eq_right]
+    rintro ⟨h', rfl⟩
+    exact h' h
+  · have hw : w < k.len + 1 := by
+      by_contra hw
+      exact h (dite_eq_right hw)
+    have hw₀ : w ≠ 0 := by
+      rintro rfl
+      exact h (FinPointed.Hom.act_zero α)
+    refine .inl ⟨⟨w - 1, by omega⟩, FinPointed.hom_ext_act fun a ha ↦ ?_⟩
+    rw [key, corrOperad.act_ρ _ ha]
+    refine if_congr ⟨fun ⟨_, _⟩ ↦ ?_, fun h' ↦ ?_⟩ rfl rfl
+    · dsimp only
+      omega
+    · dsimp only at h'
+      obtain rfl : a = w := by omega
+      exact ⟨h, rfl⟩
+
+lemma separate_ρ_one (α : k ⟶ .mk 1) (w : ℕ) {a : ℕ}
+    (h : (separate α w ≫ FinPointed.ρ (n := .mk 2) 1).act a ≠ 0) : a ≠ w := by
+  rintro rfl
+  rw [FinPointed.act_comp, act_separate, ite_eq_left rfl] at h
+  split_ifs at h
+  · exact h (FinPointed.Hom.act_zero _)
+  · rw [corrOperad.act_ρ _ (by decide)] at h
+    exact h rfl
+
 /-- The entry `i` of the restriction is either trivial or that of `⟨k⟩`. -/
 lemma restrict_ρ (α : k ⟶ .mk 1) (i : Fin k.len) :
     (α.act (i + 1) ≠ 0 ∧ restrict α ≫ FinPointed.ρ i = FinPointed.ρ i) ∨
@@ -177,23 +244,38 @@ lemma restrict_ρ (α : k ⟶ .mk 1) (i : Fin k.len) :
 
 variable {f : (tuple C).Edge b W} {g : (tuple C).Edge ((single C).app _ c) W} {f' : (tuple C) _⦋1⦌}
 
+/-- A map out of a tuple of length one which sends every element to the basepoint factors through a
+map `h` out of the empty tuple, and every base change along `h` is an equivalence. -/
+theorem exists_split_of_act_eq_zero (hK : IsGeometricSetup C K)
+    (hf : f.edge ∈ edges K) {α : k ⟶ .mk 1} (hα : ∀ a, α.act a = 0)
+    (hg : (proj C).app _ g.edge = (nerve.edgeMk α.op).edge) :
+    ∃ (β : FinPointed.mk 0 ⟶ .mk 1)
+      (h : (tuple C).Edge ((diagonalAt C (ComposableArrows.mk₀ (op (.mk 0)))).app _ c) W)
+      (d : (tuple C) _⦋0⦌)
+      (f₂ : (tuple C).Edge d ((diagonalAt C (ComposableArrows.mk₀ (op (.mk 0)))).app _ c)),
+      Nonempty (Edge.CompStruct (constantEdge c β) h g) ∧ f₂.IsEquivalence ∧
+      IsBaseChange f.edge h.edge f₂.edge ∧
+      ∃ f', IsBaseChange f₂.edge (constantEdge c β).edge f' := by
+  let β : FinPointed.mk.{u} 0 ⟶ .mk 1 := ⟨fun _ ↦ 0, rfl⟩
+  let γ : k ⟶ FinPointed.mk 0 := ⟨fun _ ↦ 0, rfl⟩
+  obtain ⟨h, d, f₂, -, hc, hf₂, h₂, h'⟩ := exists_split hK f hf β
+    (fun a (ha : a < 1) ha₀ ↦ by omega) γ g (by
+      rw [hg, show γ ≫ β = α from FinPointed.hom_ext_act fun a _ ↦ ?_]
+      rw [hα, FinPointed.act_comp, show γ.act a = 0 by
+        have : γ.act a < 1 := FinPointed.Hom.act_lt γ a
+        omega, FinPointed.Hom.act_zero])
+  exact ⟨β, h, d, f₂, hc, (constantEntries _ (.mk 0)).isEquivalence_of_isBaseChange hK f₂ hf₂
+    fun i ↦ i.elim0, h₂, h'⟩
+
 /-- The base change of a map of tuples along a map out of a tuple of length one is an equivalence
 if the latter factors through the empty tuple. -/
 theorem isEquivalence_of_isBaseChange_of_act_eq_zero (hK : IsGeometricSetup C K)
     (hf : f.edge ∈ edges K) {α : k ⟶ .mk 1} (hα : ∀ a, α.act a = 0)
     (hg : (proj C).app _ g.edge = (nerve.edgeMk α.op).edge) (h : IsBaseChange f.edge g.edge f') :
     (Edge.mk' f').IsEquivalence := by
-  let β : FinPointed.mk.{u} 0 ⟶ .mk 1 := ⟨fun _ ↦ 0, rfl⟩
-  let γ : k ⟶ FinPointed.mk 0 := ⟨fun _ ↦ 0, rfl⟩
-  obtain ⟨_, _, f₂, -, ⟨c⟩, hf₂, h₂, _, h'⟩ := exists_split hK f hf β
-    (fun a (ha : a < 1) ha₀ ↦ by omega) γ g (by
-      rw [hg, show γ ≫ β = α from FinPointed.hom_ext_act fun a _ ↦ ?_]
-      rw [hα, FinPointed.act_comp, show γ.act a = 0 by
-        have : γ.act a < 1 := FinPointed.Hom.act_lt γ a
-        omega, FinPointed.Hom.act_zero])
-  refine (h₂.comp c h').isEquivalence_of_isBaseChange h (h'.isEquivalence ?_)
-  exact (Edge.isEquivalence_mk'_edge_iff _).2
-    ((constantEntries _ (.mk 0)).isEquivalence_of_isBaseChange hK f₂ hf₂ fun i ↦ i.elim0)
+  obtain ⟨β, _, _, f₂, ⟨c⟩, hf₂, h₂, _, h'⟩ := exists_split_of_act_eq_zero hK hf hα hg
+  exact (h₂.comp c h').isEquivalence_of_isBaseChange h
+    (h'.isEquivalence ((Edge.isEquivalence_mk'_edge_iff _).2 hf₂))
 
 /-- The base change of a map of tuples along a map out of a tuple of length one over an inert
 projection `ρ i` is an equivalence if the component at `i` is. -/

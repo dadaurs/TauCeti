@@ -277,6 +277,12 @@ theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E)
     rw [Equiv.symm_apply_apply]
 
 omit [Quasicategory C] in
+lemma Entries.proj_app_entry (e : Entries n a) (i : Fin n.len) :
+    (proj C).app _ (e.entry i) = nerveEquiv.symm (op (.mk 1)) := by
+  rw [← (e.edge i).src_eq, δ_naturality_apply, e.proj_app_edge]
+  exact (nerve.edgeMk _).src_eq
+
+omit [Quasicategory C] in
 lemma Entries.edgeAct_edge (e : Entries n a) (i : Fin n.len) :
     edgeAct ((proj C).app _ (e.edge i).edge) (i + 1) = 1 := by
   rw [e.proj_app_edge, edgeAct_edgeMk, corrOperad.act_ρ i (by omega), ite_eq_left rfl]
