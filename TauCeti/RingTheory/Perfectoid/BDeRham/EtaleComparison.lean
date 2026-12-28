@@ -42,7 +42,8 @@ variable {p : ℕ} [Fact p.Prime] {C : Type u} [Field C] [CharZero C] [IsAlgClos
   (M : TauCeti.BKFModule WittVector.frobenius (Localization.Away (xiTilde p ε))
     (p : WittVector p (PreTilt R p))) [Module.Free (WittVector p (PreTilt R p)) M.carrier]
 
-private theorem isUnit_mu_deRham (h : RingHom.ker (WittVector.fontaineTheta R p) =
+/-- The cyclotomic period μ becomes a unit over the de Rham period field. -/
+theorem isUnit_mu_deRham (h : RingHom.ker (WittVector.fontaineTheta R p) =
     span {xi p ε}) :
     IsUnit (algebraMap (WittVector p (PreTilt R p)) (BDeRham R p) (mu p ε)) := by
   rw [BDeRham.algebraMap_ainf_apply]
@@ -51,7 +52,8 @@ private theorem isUnit_mu_deRham (h : RingHom.ker (WittVector.fontaineTheta R p)
     (TauCeti.maximalIdeal_bDeRhamPlus_of_isAlgClosed p C R)
 
 omit [CharZero C] [IsAlgClosed C] in
-private theorem deRham_comp_constants :
+/-- The de Rham algebra structure on the constants factors through integral Witt vectors. -/
+theorem deRham_comp_constants :
     algebraMap ℤ_[p] (BDeRham R p) = (algebraMap (WittVector p (PreTilt R p))
       (BDeRham R p)).comp (padicConstants p (PreTilt R p)) := by
   rw [← algebraMap_eq_padicConstants]
@@ -59,7 +61,7 @@ private theorem deRham_comp_constants :
 
 /-- The image of the integral de Rham realization inside the étale realization
 tensored with the de Rham period field. -/
-def bDeRhamEtaleLattice :
+@[expose] def bDeRhamEtaleLattice :
     let f := algebraMap (PreTilt R p) k
     let j := xiTildeWittMap p f hε
     let hj := xiTildeWittMap_frobenius p f hε

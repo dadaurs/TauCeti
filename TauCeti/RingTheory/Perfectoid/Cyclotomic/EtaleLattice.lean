@@ -42,7 +42,7 @@ variable {p : ℕ} [Fact p.Prime] {S k : Type u} [CommRing S] [CharP S p] [Perfe
   (hc : algebraMap ℤ_[p] B = (algebraMap (WittVector p S) B).comp (padicConstants p S))
 
 /-- The lattice obtained by transporting the original module along the comparison. -/
-def etaleComparisonLattice :
+@[expose] def etaleComparisonLattice :
     let j := xiTildeWittMap p f hε
     let hj := xiTildeWittMap_frobenius p f hε
     Submodule A (B ⊗[ℤ_[p]] (etaleRealization j hj).obj M) :=
