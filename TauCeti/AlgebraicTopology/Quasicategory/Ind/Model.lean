@@ -47,7 +47,7 @@ def ofAccessible (C : QCat.{u}) (κ : Cardinal.{w}) [IsCardinalAccessible C.obj 
   ⟨C, inferInstance, .id _⟩
 
 /-- The generating functor. -/
-def inclusion : A ⟶ I.category := I.comparison.hom ≫ compactPartι I.category κ
+@[expose] def inclusion : A ⟶ I.category := I.comparison.hom ≫ compactPartι I.category κ
 
 /-- The generating functor lands in the compact objects. -/
 theorem isCardinalCompact_inclusion (x : A.obj _⦋0⦌) :
