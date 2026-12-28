@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.LeftFibration
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.LeftFibrationSpan
 public import TauCeti.AlgebraicTopology.SimplicialCategory.CopresheafLimit
 public import TauCeti.AlgebraicTopology.SimplicialNerve.ElementsTransport
 public import TauCeti.AlgebraicTopology.SimplicialNerve.Quasicategory
@@ -16,6 +17,7 @@ import TauCeti.AlgebraicTopology.SimplicialNerve.ElementsSection
 import TauCeti.AlgebraicTopology.SimplicialNerve.ElementsSimplex
 import TauCeti.AlgebraicTopology.SimplicialNerve.ElementsTerminal
 import TauCeti.AlgebraicTopology.SimplicialNerve.Initial
+import TauCeti.AlgebraicTopology.SimplicialNerve.WeakComma
 
 /-!
 # Coproducts and pushouts in the simplicial nerve
@@ -84,6 +86,14 @@ private lemma yonedaEquiv_symm_elementsVertex_idHom_comp {S X : C} {P : Simplici
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h).trans ?_)
   exact (eHomEquiv_comp_eHomWhiskerRight _ _).trans (by rw [Category.comp_id])
 
+omit [∀ X Y : C, SSet.KanComplex (X ⟶[SSet] Y)] in
+/-- The composite of two morphisms of simplicial copresheaves. -/
+private def _root_.CategoryTheory.SimplicialCopresheaf.Hom.comp {M N P : SimplicialCopresheaf C}
+    (φ : Hom M N) (ψ : Hom N P) : Hom M P where
+  app X := φ.app X ≫ ψ.app X
+  naturality X Y := by
+    rw [reassoc_of% φ.naturality X Y, ψ.naturality, MonoidalCategory.comp_whiskerRight_assoc]
+
 section Coproduct
 
 private lemma not_nonempty_sigma {I : Type w} [IsEmpty I] :
@@ -96,29 +106,29 @@ private lemma not_nonempty_sigma {I : Type w} [IsEmpty I] :
 
 variable {I : Type (max u v)} [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
 
-/-- The elements of `Hom(S, -)` map to the fibre product over `N(C)` of the elements of the
-`Hom(X i, -)`, and the identity of `S` is sent to an initial vertex. -/
-private theorem exists_isInitialVertex_widePullback_elements [Nonempty I] {X : I → C} {S : C}
-    (ι : ∀ i, X i ⟶ S) (h : ∀ Y, (monomorphisms SSet.{v}).rlp
-      (WidePullback.lift (toUnit _) (fun i ↦ eHomWhiskerRight SSet (ι i) Y)
-        (fun _ ↦ toUnit_unique _ _) :
-        (S ⟶[SSet] Y) ⟶ widePullback (𝟙_ SSet) (fun i ↦ (X i ⟶[SSet] Y)) fun _ ↦ toUnit _)) :
-    ∃ t : Δ[0] ⟶ widePullback (SimplicialNerve C) (fun i ↦ (corepresentable (X i)).elements)
-        fun i ↦ (corepresentable (X i)).elementsπ,
+/-- The elements of `Hom(S, -)` map to the fibre product over `N(C)` of the elements of copresheaves
+`P i`, and the identity of `S` is sent to an initial vertex, if `Hom(S, -)` maps to the product of
+the `P i` by pointwise trivial fibrations. -/
+private theorem exists_isInitialVertex_widePullback_elements [Nonempty I]
+    {P : I → SimplicialCopresheaf C} {S : C} (φ : ∀ i, Hom (corepresentable S) (P i))
+    (h : ∀ Y, (monomorphisms SSet.{v}).rlp
+      (WidePullback.lift (toUnit _) (fun i ↦ (φ i).app Y) (fun _ ↦ toUnit_unique _ _) :
+        (S ⟶[SSet] Y) ⟶ widePullback (𝟙_ SSet) (fun i ↦ (P i).obj Y) fun _ ↦ toUnit _)) :
+    ∃ t : Δ[0] ⟶ widePullback (SimplicialNerve C) (fun i ↦ (P i).elements)
+        fun i ↦ (P i).elementsπ,
       IsInitialVertex (SSet.yonedaEquiv t) ∧
-      (∀ i, t ≫ WidePullback.π _ i = SSet.yonedaEquiv.symm (elementsVertex
-        (coneHom (M := corepresentable (X i)) (eHomEquiv SSet (ι i))))) ∧
+      (∀ i, t ≫ WidePullback.π _ i =
+        SSet.yonedaEquiv.symm (elementsVertex (Collage.idHom S)) ≫ (φ i).elementsMap) ∧
       t ≫ WidePullback.base _ = SSet.yonedaEquiv.symm ((vertexEquiv C).symm S) := by
-  let ψ (i : I) : Hom (corepresentable (X i)) (point C) := (corepresentable (X i)).toPoint
+  let ψ (i : I) : Hom (P i) (point C) := (P i).toPoint
   have hψ := isWidePullback_widePullback ψ
   let θ : Hom (corepresentable S) (SimplicialCopresheaf.widePullback ψ) :=
-    widePullback.lift (corepresentable S).toPoint (fun i ↦ corepresentableMap (ι i))
-      fun _ _ ↦ toUnit_unique _ _
+    widePullback.lift (corepresentable S).toPoint φ fun _ _ ↦ toUnit_unique _ _
   have hθ : (monomorphisms SSet.{max u v}).rlp θ.elementsMap := θ.rlp_elementsMap h
   have : Mono (point C).elementsπ := mono_elementsπ fun _ _ _ _ ↦ toUnit_unique _ _
   -- The elements of the product are the fibre product of the elements over `N(C)`.
-  let W := widePullback (SimplicialNerve C) (fun i ↦ (corepresentable (X i)).elements)
-    fun i ↦ (corepresentable (X i)).elementsπ
+  let W := widePullback (SimplicialNerve C) (fun i ↦ (P i).elements)
+    fun i ↦ (P i).elementsπ
   let r : (SimplicialCopresheaf.widePullback ψ).elements ⟶ W :=
     WidePullback.lift (SimplicialCopresheaf.widePullback ψ).elementsπ
       (fun i ↦ (widePullback.proj ψ i).elementsMap) fun i ↦ Hom.elementsMap_π _
@@ -146,8 +156,7 @@ private theorem exists_isInitialVertex_widePullback_elements [Nonempty I] {X : I
       Equiv.apply_symm_apply]
     exact isInitialVertex_elementsVertex_idHom S
   · rw [Category.assoc, Category.assoc, WidePullback.lift_π]
-    exact yonedaEquiv_symm_elementsVertex_idHom_comp θ (widePullback.proj ψ i) (ι i)
-      (WidePullback.lift_π _ _ _ _ i)
+    exact congrArg (_ ≫ ·) (Hom.elementsMap_comp_of_app fun Y ↦ WidePullback.lift_π _ _ _ _ i)
   · rw [Category.assoc, Category.assoc, WidePullback.lift_base, Hom.elementsMap_π,
       SSet.yonedaEquiv_symm_comp, elementsπ_app_elementsVertex]
 
@@ -161,25 +170,25 @@ private theorem exists_isColimit_sigma_of_nonempty [Nonempty I] {X : I → C} {S
     ∃ c, coslice.IsColimit p c := by
   have (i : I) : LeftFibration (corepresentable (X i)).elementsπ :=
     leftFibration_elementsπ _ fun Y ↦ inferInstanceAs (SSet.KanComplex (X i ⟶[SSet] Y))
-  obtain ⟨t, ht, -⟩ := exists_isInitialVertex_widePullback_elements ι h
+  obtain ⟨t, ht, -⟩ := exists_isInitialVertex_widePullback_elements
+    (fun i ↦ corepresentableMap (ι i)) h
   exact coslice.exists_isColimit_sigma_of_leftFibration
     (fun i ↦ (corepresentable (X i)).elementsπ)
     (fun i ↦ isInitialVertex_elementsVertex_idHom (X i)) ⟨_, ht⟩
     fun i ↦ (hp i).trans (by rw [elementsπ_app_elementsVertex])
 
 omit [∀ X Y : C, SSet.KanComplex (X ⟶[SSet] Y)] in
-private lemma isInitialVertex_of_isEmpty [IsEmpty I] {X : I → C} {S : C} (ι : ∀ i, X i ⟶ S)
-    (h : ∀ Y, (monomorphisms SSet.{v}).rlp
-      (WidePullback.lift (toUnit _) (fun i ↦ eHomWhiskerRight SSet (ι i) Y)
-        (fun _ ↦ toUnit_unique _ _) :
-        (S ⟶[SSet] Y) ⟶ widePullback (𝟙_ SSet) (fun i ↦ (X i ⟶[SSet] Y)) fun _ ↦ toUnit _)) :
+private lemma isInitialVertex_of_isEmpty [IsEmpty I] {S : C} {E : I → C → SSet.{v}}
+    (φ : ∀ i Y, (S ⟶[SSet] Y) ⟶ E i Y) (h : ∀ Y, (monomorphisms SSet.{v}).rlp
+      (WidePullback.lift (toUnit _) (fun i ↦ φ i Y) (fun _ ↦ toUnit_unique _ _) :
+        (S ⟶[SSet] Y) ⟶ widePullback (𝟙_ SSet) (fun i ↦ E i Y) fun _ ↦ toUnit _)) :
     (SimplicialNerve C).IsInitialVertex ((vertexEquiv C).symm S) := by
   refine isInitialVertex_of_rlp (S := S) fun Y ↦ ?_
-  have : IsIso (WidePullback.base fun i : I ↦ toUnit (X i ⟶[SSet] Y)) :=
+  have : IsIso (WidePullback.base fun i : I ↦ toUnit (E i Y)) :=
     ⟨WidePullback.lift (𝟙 _) (fun i ↦ isEmptyElim i) fun i ↦ isEmptyElim i,
       WidePullback.hom_ext _ _ _ (fun i ↦ isEmptyElim i) (by simp), by simp⟩
   have h' := (monomorphisms SSet.{v}).rlp.comp_mem _ _ (h Y)
-    (rlp_of_isIso _ (WidePullback.base fun i : I ↦ toUnit (X i ⟶[SSet] Y)))
+    (rlp_of_isIso _ (WidePullback.base fun i : I ↦ toUnit (E i Y)))
   rwa [WidePullback.lift_base] at h'
 
 /-- **Coproducts in the simplicial nerve.** For an empty family, this says that an object `S` is
@@ -194,7 +203,7 @@ theorem exists_isColimit_sigma {X : I → C} {S : C} (ι : ∀ i, X i ⟶ S)
     ∃ c, coslice.IsColimit p c := by
   obtain hI | hI := isEmpty_or_nonempty I
   · exact (coslice.exists_isColimit_iff_exists_isInitialVertex p not_nonempty_sigma).2
-      ⟨_, isInitialVertex_of_isEmpty ι h⟩
+      ⟨_, isInitialVertex_of_isEmpty (fun i Y ↦ eHomWhiskerRight SSet (ι i) Y) h⟩
   · exact exists_isColimit_sigma_of_nonempty ι h hp
 
 end Coproduct
@@ -338,6 +347,21 @@ noncomputable def strictCocone (ρ : Λ ⟶ nerve W) (T : WithTerminal W ⥤ C) 
     join Λ Δ[0] ⟶ SimplicialNerve C :=
   join.map ρ (𝟙 _) ≫ nerve.joinWithTerminal W ≫ nerveToSimplicialNerve T
 
+private lemma rlp_pullbackLift_of_eq {R M P Q : SSet.{v}} {f : P ⟶ M} {g : Q ⟶ M} {k k' : R ⟶ P}
+    {l l' : R ⟶ Q} {w : k ≫ f = l ≫ g} (w' : k' ≫ f = l' ≫ g) (hk : k = k') (hl : l = l')
+    (h : (monomorphisms SSet.{v}).rlp (pullback.lift k l w)) :
+    (monomorphisms SSet.{v}).rlp (pullback.lift k' l' w') := by
+  subst hk hl
+  exact h
+
+private lemma rlp_widePullbackLift_of_eq {I : Type*} [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
+    {R M : SSet.{v}} {P : I → SSet.{v}} {f : ∀ i, P i ⟶ M} {r : R ⟶ M} {k k' : ∀ i, R ⟶ P i}
+    {w : ∀ i, k i ≫ f i = r} (w' : ∀ i, k' i ≫ f i = r) (hk : ∀ i, k i = k' i)
+    (h : (monomorphisms SSet.{v}).rlp (WidePullback.lift r k w)) :
+    (monomorphisms SSet.{v}).rlp (WidePullback.lift r k' w') := by
+  obtain rfl := funext hk
+  exact h
+
 /-- An initial object of `W` remains initial when a terminal object is added. -/
 private def isInitialIncl {W : Type*} [Category* W] {a : W} (ha : IsInitial a) :
     IsInitial (WithTerminal.incl.obj a) :=
@@ -414,6 +438,16 @@ private lemma inr_edgeElements : join.inr _ _ ≫ edgeElements T b =
     (coneHom (M := corepresentable (T.obj (.of b))) (eHomEquiv SSet x))))
       (T.congr_map ((inferInstance : Subsingleton (WithTerminal.of b ⟶ .star)).elim _ _))
 
+private lemma idHom_comp_elementsMap_corepresentableMap :
+    SSet.yonedaEquiv.symm (elementsVertex (Collage.idHom (T.obj .star))) ≫
+      (corepresentableMap (T.map (WithTerminal.homFrom b))).elementsMap =
+        join.inr _ _ ≫ edgeElements T b := by
+  rw [inr_edgeElements, Collage.idHom_eq]
+  refine (yonedaEquiv_symm_elementsVertex_comp _ _).trans ?_
+  refine congrArg (fun x ↦ SSet.yonedaEquiv.symm (elementsVertex
+    (coneHom (M := corepresentable (T.obj (.of b))) x))) ?_
+  exact (eHomEquiv_comp_eHomWhiskerRight _ _).trans (by rw [Category.comp_id])
+
 private lemma edgeElements_π : edgeElements T b ≫ (corepresentable (T.obj (.of b))).elementsπ =
     strictCocone (const (nerveEquiv.symm b)) T := by
   rw [edgeElements, strictCocone, Category.assoc, CompatibleVertices.toElements_π,
@@ -467,16 +501,135 @@ lemma strict_square {a : W} (ha : IsInitial a) (b d : W) :
   rw [← T.map_comp, ← T.map_comp]
   rfl
 
+/-- **Strict pushout cocones and copresheaves.** Let `T` be a functor on a category `W` with an added
+terminal object. Suppose that `W` has an initial object `a` and let `ρ` be the span formed by the
+morphisms from `a` to `b` and `d`. Suppose that `T a`, `T b` and `T d` corepresent copresheaves `M`,
+`P` and `Q` up to pointwise trivial fibrations `u`, `v` and `z`, and that the restrictions between
+the corepresented copresheaves are induced by maps `f : P ⟶ M` and `g : Q ⟶ M`, the first of which
+is a pointwise Kan fibration. If `Hom(T ∞, -)` maps to `P ×_M Q` by pointwise trivial fibrations,
+then the cocone given by `T` is a colimit cocone in the simplicial nerve. -/
+theorem isColimitCocone_horn₂₀_of_copresheaves {a b d : W} (ha : IsInitial a)
+    {ρ : (Λ[2, 0] : SSet.{max u v}) ⟶ nerve W}
+    (hρ₁ : horn₂₀.ι₀₁ ≫ ρ = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (ha.to b)))
+    (hρ₂ : horn₂₀.ι₀₂ ≫ ρ = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (ha.to d)))
+    {M P Q : SimplicialCopresheaf C} (hM : ∀ Y, SSet.KanComplex (M.obj Y))
+    (hQ : ∀ Y, SSet.KanComplex (Q.obj Y)) (f : Hom P M) (g : Hom Q M)
+    (hf : ∀ Y, Fibration (f.app Y))
+    (u : Hom (corepresentable (T.obj (.of a))) M)
+    (hu : ∀ Y, (monomorphisms SSet.{v}).rlp (u.app Y))
+    (y : Hom (corepresentable (T.obj (.of b))) P)
+    (hy : ∀ Y, (monomorphisms SSet.{v}).rlp (y.app Y))
+    (z : Hom (corepresentable (T.obj (.of d))) Q)
+    (hz : ∀ Y, (monomorphisms SSet.{v}).rlp (z.app Y))
+    (hyf : ∀ Y, y.app Y ≫ f.app Y =
+      eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to b))) Y ≫ u.app Y)
+    (hzg : ∀ Y, z.app Y ≫ g.app Y =
+      eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to d))) Y ≫ u.app Y)
+    (w : ∀ Y, (eHomWhiskerRight SSet (T.map (WithTerminal.homFrom b)) Y ≫ y.app Y) ≫ f.app Y =
+      (eHomWhiskerRight SSet (T.map (WithTerminal.homFrom d)) Y ≫ z.app Y) ≫ g.app Y)
+    (h : ∀ Y, (monomorphisms SSet.{v}).rlp (pullback.lift _ _ (w Y))) :
+    IsColimitCocone (strictCocone ρ T) := by
+  let A := T.obj (.of a)
+  let S := T.obj .star
+  have : LeftFibration M.elementsπ := leftFibration_elementsπ _ hM
+  have : LeftFibration Q.elementsπ := leftFibration_elementsπ _ hQ
+  have := f.leftFibration_elementsMap hf
+  have : LeftFibration (g.elementsMap ≫ M.elementsπ) := by
+    rw [Hom.elementsMap_π]
+    infer_instance
+  -- The strict fibre product of the copresheaves `P` and `Q`.
+  let N (c : Bool) : SimplicialCopresheaf C := cond c P Q
+  let ψ (c : Bool) : Hom (N c) M :=
+    match c with
+    | true => f
+    | false => g
+  have hψ := isWidePullback_widePullback ψ
+  let k (e : W) : Hom (corepresentable S) (corepresentable (T.obj (.of e))) :=
+    corepresentableMap (T.map (WithTerminal.homFrom e))
+  let θ : Hom (corepresentable S) (SimplicialCopresheaf.widePullback ψ) :=
+    widePullback.lift (((k b).comp y).comp f) (fun c ↦ match c with
+      | true => (k b).comp y
+      | false => (k d).comp z) fun c Y ↦ by
+        cases c
+        · exact (w Y).symm
+        · rfl
+  have hθ : (monomorphisms SSet.{max u v}).rlp θ.elementsMap := θ.rlp_elementsMap fun Y ↦
+    rlp_of_rlp_pullbackLift (fun c ↦ (ψ c).app Y) _ (h Y)
+      (WidePullback.lift_π _ _ _ _ true) (WidePullback.lift_π _ _ _ _ false)
+  let i (X : C) : Δ[0] ⟶ (corepresentable X).elements :=
+    SSet.yonedaEquiv.symm (elementsVertex (Collage.idHom X))
+  have hi (X : C) : (corepresentable X).elements.IsInitialVertex (SSet.yonedaEquiv (i X)) := by
+    rw [Equiv.apply_symm_apply]
+    exact isInitialVertex_elementsVertex_idHom X
+  have hi' {X : C} {R : SimplicialCopresheaf C} (φ : Hom (corepresentable X) R)
+      (hφ : ∀ Y, (monomorphisms SSet.{v}).rlp (φ.app Y)) :
+      R.elements.IsInitialVertex (SSet.yonedaEquiv (i X ≫ φ.elementsMap)) := by
+    rw [SSet.yonedaEquiv_comp,
+      isInitialVertex_app_iff_of_rlp_monomorphisms (φ.rlp_elementsMap hφ)]
+    exact hi X
+  have hk (e : W) : i S ≫ (k e).elementsMap = join.inr _ _ ≫ edgeElements T e :=
+    idHom_comp_elementsMap_corepresentableMap T e
+  let σ₀ : join (Λ[2, 0] : SSet.{max u v}) Δ[0] ⟶ (corepresentable A).elements :=
+    join.map ρ (𝟙 _) ≫ nerve.joinWithTerminal W ≫
+      (CompatibleVertices.ofIsInitial (isInitialIncl ha) T).toElements
+  have hσ : (σ₀ ≫ u.elementsMap) ≫ M.elementsπ = strictCocone ρ T := by
+    rw [Category.assoc, Hom.elementsMap_π]
+    dsimp only [σ₀, strictCocone]
+    rw [Category.assoc, Category.assoc]
+    exact congrArg (fun k ↦ _ ≫ _ ≫ k) (CompatibleVertices.toElements_π _)
+  have hσ₀ : stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ join.inl _ _ ≫ σ₀ = i A := by
+    dsimp only [σ₀]
+    rw [join.inl_map_assoc, nerve.inl_joinWithTerminal_assoc, ← Category.assoc, ← Category.assoc,
+      δ_one_comp hρ₁, ← Category.assoc]
+    refine (const_comp_toElements _ (WithTerminal.of a)).trans ?_
+    dsimp only [i]
+    rw [Collage.idHom_eq]
+    exact congrArg (fun x : A ⟶ A ↦ SSet.yonedaEquiv.symm (elementsVertex
+      (coneHom (M := corepresentable A) (eHomEquiv SSet x))))
+        ((T.congr_map ((isInitialIncl ha).hom_ext _ (𝟙 _))).trans (T.map_id _))
+  have hβ {e : W} {R : SimplicialCopresheaf C} (r : Hom (corepresentable (T.obj (.of e))) R)
+      (l : Hom R M) {j : Δ[1] ⟶ Λ[2, 0]}
+      (hj : j ≫ ρ = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (ha.to e)))
+      (hrl : ∀ Y, r.app Y ≫ l.app Y =
+        eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to e))) Y ≫ u.app Y) :
+      (edgeElements T e ≫ r.elementsMap) ≫ l.elementsMap =
+        join.map (stdSimplex.δ 0 ≫ j) (𝟙 _) ≫ σ₀ ≫ u.elementsMap := by
+    rw [Category.assoc, Hom.elementsMap_comp_of_app (ω := r.comp l) fun _ ↦ rfl,
+      ← Hom.elementsMap_comp_of_app (φ := corepresentableMap (T.map (WithTerminal.incl.map (ha.to e))))
+        (ψ := u) (ω := r.comp l) fun Y ↦ (hrl Y).symm, ← Category.assoc, ← Category.assoc]
+    refine congrArg (· ≫ u.elementsMap) ?_
+    exact (edgeElements_map T e ha).trans (join_map_comp_strict _ ρ e (δ_zero_comp hj) _).symm
+  rw [← hσ]
+  refine coslice.isColimitCocone_horn₂₀_of_leftFibration_comp M.elementsπ f.elementsMap
+    g.elementsMap hψ.isPullback_elements (β := edgeElements T b ≫ y.elementsMap)
+    (γ := edgeElements T d ≫ z.elementsMap) (t := i S ≫ θ.elementsMap) ?_ ?_ (hβ y f hρ₁ hyf) ?_
+    (hβ z g hρ₂ hzg) ?_ ?_ ?_
+  · refine (congrArg (fun k ↦ M.elements.IsInitialVertex (SSet.yonedaEquiv k)) ?_).mpr (hi' u hu)
+    rw [← hσ₀]
+    simp only [Category.assoc]
+  · rw [← Category.assoc, inl_edgeElements]
+    exact hi' y hy
+  · rw [← Category.assoc, inl_edgeElements]
+    exact hi' z hz
+  · rw [SSet.yonedaEquiv_comp, isInitialVertex_app_iff_of_rlp_monomorphisms hθ]
+    exact hi S
+  · rw [← Category.assoc, ← hk, Category.assoc, Category.assoc,
+      Hom.elementsMap_comp_of_app (ω := (k b).comp y) fun _ ↦ rfl]
+    exact congrArg (i S ≫ ·) (Hom.elementsMap_comp_of_app fun Y ↦ WidePullback.lift_π _ _ _ _ true)
+  · rw [← Category.assoc, ← hk, Category.assoc, Category.assoc,
+      Hom.elementsMap_comp_of_app (ω := (k d).comp z) fun _ ↦ rfl]
+    exact congrArg (i S ≫ ·) (Hom.elementsMap_comp_of_app fun Y ↦ WidePullback.lift_π _ _ _ _ false)
+
 /-- **Strict pushout cocones.** Let `T` be a functor on a category `W` with an added terminal
 object. Suppose that `W` has an initial object `a` and let `ρ` be the span formed by the morphisms
-from `a` to `b` and `d`. If the strict square formed by `T a`, `T b`, `T d` and the cone point is a
+from `a` to `b` and `d`. If `T a ⟶ T b` is a cofibration, in the sense that it induces Kan fibrations
+of mapping simplicial sets, and the strict square formed by `T a`, `T b`, `T d` and the cone point is a
 homotopy pushout, then the cocone given by `T` is a colimit cocone in the simplicial nerve. -/
 theorem isColimitCocone_horn₂₀ {a b d : W} (ha : IsInitial a)
     {ρ : (Λ[2, 0] : SSet.{max u v}) ⟶ nerve W}
     (hρ₁ : horn₂₀.ι₀₁ ≫ ρ = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (ha.to b)))
     (hρ₂ : horn₂₀.ι₀₂ ≫ ρ = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (ha.to d)))
     (hf : ∀ Y, Fibration (eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to b))) Y))
-    (hg : ∀ Y, Fibration (eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to d))) Y))
     (h : ∀ Y, (monomorphisms SSet.{v}).rlp
       (pullback.lift (eHomWhiskerRight SSet (T.map (WithTerminal.homFrom b)) Y)
         (eHomWhiskerRight SSet (T.map (WithTerminal.homFrom d)) Y)
@@ -484,46 +637,66 @@ theorem isColimitCocone_horn₂₀ {a b d : W} (ha : IsInitial a)
         (T.obj .star ⟶[SSet] Y) ⟶ pullback
           (eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to b))) Y)
           (eHomWhiskerRight SSet (T.map (WithTerminal.incl.map (ha.to d))) Y))) :
+    IsColimitCocone (strictCocone ρ T) :=
+  isColimitCocone_horn₂₀_of_copresheaves T ha hρ₁ hρ₂
+    (fun Y ↦ inferInstanceAs (SSet.KanComplex (T.obj (.of a) ⟶[SSet] Y)))
+    (fun Y ↦ inferInstanceAs (SSet.KanComplex (T.obj (.of d) ⟶[SSet] Y)))
+    (corepresentableMap (T.map (WithTerminal.incl.map (ha.to b))))
+    (corepresentableMap (T.map (WithTerminal.incl.map (ha.to d)))) hf
+    { app _ := 𝟙 _ } (fun _ ↦ rlp_of_isIso _ _) { app _ := 𝟙 _ } (fun _ ↦ rlp_of_isIso _ _)
+    { app _ := 𝟙 _ } (fun _ ↦ rlp_of_isIso _ _)
+    (fun _ ↦ (Category.id_comp _).trans (Category.comp_id _).symm)
+    (fun _ ↦ (Category.id_comp _).trans (Category.comp_id _).symm)
+    (fun Y ↦ (congrArg₂ (· ≫ ·) (Category.comp_id _) rfl).trans
+      ((eHomWhiskerRight_comp_eq (strict_square T ha b d) Y).trans
+        (congrArg₂ (· ≫ ·) (Category.comp_id _).symm rfl)))
+    fun Y ↦ rlp_pullbackLift_of_eq _ (Category.comp_id _).symm (Category.comp_id _).symm (h Y)
+
+/-- **Strict coproduct cocones and copresheaves.** Let `T` be a functor on a category `W` with an
+added terminal object, and let `b i` be a family of objects of `W`. Suppose that `T (b i)`
+corepresents a copresheaf `P i` up to a pointwise trivial fibration `y i`. If `Hom(T ∞, -)` maps to
+the product of the `P i` by pointwise trivial fibrations, then the cocone given by `T` is a colimit
+cocone in the simplicial nerve. -/
+theorem isColimitCocone_sigma_of_copresheaves {I : Type (max u v)} [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
+    {b : I → W} {ρ : (∐ fun _ : I ↦ (Δ[0] : SSet.{max u v})) ⟶ nerve W}
+    (hρ : ∀ i, Sigma.ι _ i ≫ ρ = const (nerveEquiv.symm (b i)))
+    {P : I → SimplicialCopresheaf C} (hP : ∀ i Y, SSet.KanComplex ((P i).obj Y))
+    (y : ∀ i, Hom (corepresentable (T.obj (.of (b i)))) (P i))
+    (hy : ∀ i Y, (monomorphisms SSet.{v}).rlp ((y i).app Y))
+    (h : ∀ Y, (monomorphisms SSet.{v}).rlp
+      (WidePullback.lift (toUnit _)
+        (fun i ↦ eHomWhiskerRight SSet (T.map (WithTerminal.homFrom (b i))) Y ≫ (y i).app Y)
+        (fun _ ↦ toUnit_unique _ _) :
+        (T.obj .star ⟶[SSet] Y) ⟶
+          widePullback (𝟙_ SSet) (fun i ↦ (P i).obj Y) fun _ ↦ toUnit _)) :
     IsColimitCocone (strictCocone ρ T) := by
-  let A := T.obj (.of a)
-  have : LeftFibration (corepresentable A).elementsπ :=
-    leftFibration_elementsπ _ fun Y ↦ inferInstanceAs (SSet.KanComplex (A ⟶[SSet] Y))
-  have := (corepresentableMap (T.map (WithTerminal.incl.map (ha.to b)))).leftFibration_elementsMap
-    hf
-  have := (corepresentableMap (T.map (WithTerminal.incl.map (ha.to d)))).leftFibration_elementsMap
-    hg
-  obtain ⟨P, t₁, t₂, t, sq, ht, ht₁, ht₂⟩ := exists_isPullback_elements _ _ _ _
-    (strict_square T ha b d) h
-  let σ : join (Λ[2, 0] : SSet.{max u v}) Δ[0] ⟶ (corepresentable A).elements :=
-    join.map ρ (𝟙 _) ≫ nerve.joinWithTerminal W ≫
-      (CompatibleVertices.ofIsInitial (isInitialIncl ha) T).toElements
-  have hσ : σ ≫ (corepresentable A).elementsπ = strictCocone ρ T := by
-    dsimp only [σ, strictCocone]
-    rw [Category.assoc, Category.assoc]
-    exact congrArg (fun k ↦ _ ≫ _ ≫ k) (CompatibleVertices.toElements_π _)
-  rw [← hσ]
-  refine coslice.isColimitCocone_horn₂₀_of_leftFibration _ _ _ sq (β := edgeElements T b)
-    (γ := edgeElements T d) ?_ ?_ ?_ ?_ ?_ ht ?_ ?_
-  · have h₁ : stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ join.inl _ _ ≫ σ =
-        SSet.yonedaEquiv.symm (elementsVertex (Collage.idHom A)) := by
-      dsimp only [σ]
-      rw [join.inl_map_assoc, nerve.inl_joinWithTerminal_assoc, ← Category.assoc, ← Category.assoc,
-        δ_one_comp hρ₁, ← Category.assoc]
-      refine (const_comp_toElements _ (WithTerminal.of a)).trans ?_
-      rw [Collage.idHom_eq]
-      exact congrArg (fun x : A ⟶ A ↦ SSet.yonedaEquiv.symm (elementsVertex
-        (coneHom (M := corepresentable A) (eHomEquiv SSet x))))
-          ((T.congr_map ((isInitialIncl ha).hom_ext _ (𝟙 _))).trans (T.map_id _))
-    rw [h₁, Equiv.apply_symm_apply]
-    exact isInitialVertex_elementsVertex_idHom A
-  · rw [inl_edgeElements, Equiv.apply_symm_apply]
-    exact isInitialVertex_elementsVertex_idHom _
-  · exact (edgeElements_map T b ha).trans (join_map_comp_strict _ ρ b (δ_zero_comp hρ₁) _).symm
-  · rw [inl_edgeElements, Equiv.apply_symm_apply]
-    exact isInitialVertex_elementsVertex_idHom _
-  · exact (edgeElements_map T d ha).trans (join_map_comp_strict _ ρ d (δ_zero_comp hρ₂) _).symm
-  · rw [ht₁, inr_edgeElements]
-  · rw [ht₂, inr_edgeElements]
+  have hr : join.inr _ _ ≫ strictCocone ρ T =
+      SSet.yonedaEquiv.symm ((vertexEquiv C).symm (T.obj .star)) := by
+    rw [strictCocone, join.inr_map_assoc, Category.id_comp, nerve.inr_joinWithTerminal_assoc,
+      ← nerveToSimplicialNerve_app_vertex, SSet.yonedaEquiv_symm_zero]
+    exact const_comp _ _
+  obtain hI | hI := isEmpty_or_nonempty I
+  · refine (coslice.isColimit_iff_isInitialVertex_π _ not_nonempty_sigma _).2 ?_
+    rw [coslice.π_app, Equiv.apply_symm_apply]
+    refine (congrArg _ ((congrArg SSet.yonedaEquiv hr).trans
+      (Equiv.apply_symm_apply _ _))).mpr (isInitialVertex_of_isEmpty
+      (fun i Y ↦ eHomWhiskerRight SSet (T.map (WithTerminal.homFrom (b i))) Y ≫ (y i).app Y) h)
+  · have (i : I) : LeftFibration (P i).elementsπ := leftFibration_elementsπ _ (hP i)
+    let k (i : I) : Hom (corepresentable (T.obj .star)) (corepresentable (T.obj (.of (b i)))) :=
+      corepresentableMap (T.map (WithTerminal.homFrom (b i)))
+    obtain ⟨t, ht, ht₁, ht₂⟩ :=
+      exists_isInitialVertex_widePullback_elements (fun i ↦ (k i).comp (y i)) h
+    refine coslice.isColimitCocone_sigma_of_leftFibration (fun i ↦ (P i).elementsπ)
+      (β := fun i ↦ edgeElements T (b i) ≫ (y i).elementsMap) (fun i ↦ ?_) ht (fun i ↦ ?_)
+      (fun i ↦ ?_) (hr.trans ht₂.symm)
+    · rw [← Category.assoc, inl_edgeElements, SSet.yonedaEquiv_comp,
+        isInitialVertex_app_iff_of_rlp_monomorphisms ((y i).rlp_elementsMap (hy i)),
+        Equiv.apply_symm_apply]
+      exact isInitialVertex_elementsVertex_idHom _
+    · rw [ht₁, ← Category.assoc, ← idHom_comp_elementsMap_corepresentableMap, Category.assoc]
+      exact congrArg (_ ≫ ·) (Hom.elementsMap_comp_of_app fun _ ↦ rfl).symm
+    · rw [Category.assoc, Hom.elementsMap_π, edgeElements_π]
+      exact join_map_comp_strict _ ρ (b i) (hρ i) _
 
 /-- **Strict coproduct cocones.** Let `T` be a functor on a category `W` with an added terminal
 object, and let `b i` be a family of objects of `W`. If the morphisms from the `T (b i)` to the cone
@@ -538,29 +711,12 @@ theorem isColimitCocone_sigma {I : Type (max u v)} [HasLimitsOfShape (WidePullba
         (fun _ ↦ toUnit_unique _ _) :
         (T.obj .star ⟶[SSet] Y) ⟶
           widePullback (𝟙_ SSet) (fun i ↦ (T.obj (.of (b i)) ⟶[SSet] Y)) fun _ ↦ toUnit _)) :
-    IsColimitCocone (strictCocone ρ T) := by
-  have hr : join.inr _ _ ≫ strictCocone ρ T =
-      SSet.yonedaEquiv.symm ((vertexEquiv C).symm (T.obj .star)) := by
-    rw [strictCocone, join.inr_map_assoc, Category.id_comp, nerve.inr_joinWithTerminal_assoc,
-      ← nerveToSimplicialNerve_app_vertex, SSet.yonedaEquiv_symm_zero]
-    exact const_comp _ _
-  obtain hI | hI := isEmpty_or_nonempty I
-  · refine (coslice.isColimit_iff_isInitialVertex_π _ not_nonempty_sigma _).2 ?_
-    rw [coslice.π_app, Equiv.apply_symm_apply]
-    refine (congrArg _ ((congrArg SSet.yonedaEquiv hr).trans
-      (Equiv.apply_symm_apply _ _))).mpr (isInitialVertex_of_isEmpty _ h)
-  · have (i : I) : LeftFibration (corepresentable (T.obj (.of (b i)))).elementsπ :=
-      leftFibration_elementsπ _ fun Y ↦
-        inferInstanceAs (SSet.KanComplex (T.obj (.of (b i)) ⟶[SSet] Y))
-    obtain ⟨t, ht, ht₁, ht₂⟩ := exists_isInitialVertex_widePullback_elements _ h
-    refine coslice.isColimitCocone_sigma_of_leftFibration
-      (fun i ↦ (corepresentable (T.obj (.of (b i)))).elementsπ) (β := fun i ↦ edgeElements T (b i))
-      (fun i ↦ ?_) ht (fun i ↦ ?_) (fun i ↦ ?_) (hr.trans ht₂.symm)
-    · rw [inl_edgeElements, Equiv.apply_symm_apply]
-      exact isInitialVertex_elementsVertex_idHom _
-    · exact (ht₁ i).trans (inr_edgeElements T (b i)).symm
-    · rw [edgeElements_π]
-      exact join_map_comp_strict _ ρ (b i) (hρ i) _
+    IsColimitCocone (strictCocone ρ T) :=
+  isColimitCocone_sigma_of_copresheaves T hρ (P := fun i ↦ corepresentable (T.obj (.of (b i))))
+    (fun i Y ↦ inferInstanceAs (SSet.KanComplex (T.obj (.of (b i)) ⟶[SSet] Y)))
+    (fun i ↦ { app _ := 𝟙 _ }) (fun _ _ ↦ rlp_of_isIso _ _) fun Y ↦
+      rlp_widePullbackLift_of_eq (fun _ ↦ toUnit_unique _ _) (fun _ ↦ (Category.comp_id _).symm)
+        (h Y)
 
 end Strict
 

@@ -260,11 +260,11 @@ theorem hasLiftingProperty_pullbackLift_span (Y : RexSimplicial.{w, max w u} κ)
     exact hl' (spanSome false))⟩⟩
 
 include hc₀ hq hf in
-/-- **Strict homotopy pushouts are pushouts.** Let `H` be a cocone on a span of monomorphisms
-between saturated simplicial sets with marked cocones, whose cone point is a cellular saturated
-replacement of the pushout. Then `H` gives a colimit cocone in `RexCardinal κ`. -/
+/-- **Strict homotopy pushouts are pushouts.** Let `H` be a cocone on a span of
+saturated simplicial sets with marked cocones, one leg of which is a monomorphism, and whose cone
+point is a cellular saturated replacement of the pushout. Then `H` gives a colimit cocone in `RexCardinal κ`. -/
 theorem isColimitCocone_strictCocone_span
-    (hH : ∀ j, Mono (uliftFunctor.{u}.map (spanLeg e H j).hom.right))
+    (hH : Mono (uliftFunctor.{u}.map (spanLeg e H true).hom.right))
     {ρ : (Λ[2, 0] : SSet.{max w u + 1}) ⟶ nerve (AsSmall.{max w u + 1} SpanShape.{w})}
     (hρ₁ : horn₂₀.ι₀₁ ≫ ρ = SSet.yonedaEquiv.symm
       (ComposableArrows.mk₁ (isInitialSpan.{w, u}.to (AsSmall.up.obj (spanSome true)))))
@@ -272,8 +272,7 @@ theorem isColimitCocone_strictCocone_span
       (ComposableArrows.mk₁ (isInitialSpan.{w, u}.to (AsSmall.up.obj (spanSome false))))) :
     IsColimitCocone (strictCocone ρ (liftDiagram e hκ hK H)) := by
   refine isColimitCocone_horn₂₀ _ isInitialSpan hρ₁ hρ₂
-    (fibration_eHomWhiskerRight_saturatedToRex e hκ hK _ (hH true))
-    (fibration_eHomWhiskerRight_saturatedToRex e hκ hK _ (hH false)) fun Y X Z i hi ↦ ?_
+    (fibration_eHomWhiskerRight_saturatedToRex e hκ hK _ hH) fun Y X Z i hi ↦ ?_
   have : Mono i := hi
   exact hasLiftingProperty_pullbackLift_span e hκ hK hc₀ q hq hf Y _ i
 

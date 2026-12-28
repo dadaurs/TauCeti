@@ -161,9 +161,7 @@ theorem isColimitCocone_spanCellularDiagram (s : ShapeMarkedSpan T) :
     (isColimitColimitCoconeAt e η hR (spanDiagram R i)
       (hasColimitExtensions_spanDiagram e i hR hF) s)
     (η.app _) (hη _) (cellularDiagram_map_homFrom e η hR _ _ s)
-    (fun j ↦ match j with
-      | true => hi (Arrow.mk (R.map s.left.hom))
-      | false => hi (Arrow.mk (R.map s.hom))) hρ₁ hρ₂
+    (hi (Arrow.mk (R.map s.left.hom))) hρ₁ hρ₂
 
 include hη hi hp hρ₁ hρ₂ in
 /-- **Decomposition of pushouts.** Every pushout cocone which is equivalent to a strict one is a
