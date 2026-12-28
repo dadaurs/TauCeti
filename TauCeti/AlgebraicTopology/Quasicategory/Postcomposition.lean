@@ -156,6 +156,16 @@ lemma tgt_comp_sliceFiberIso_inv_ι (g : Edge y z) :
       (postcompSpace x g).ι ≫ slice.map (stdSimplex.δ 0) (𝟙 X) (by simp) := by
   simp [tgt]
 
+/-- Source restriction, followed by the inclusion of the right mapping space into its slice,
+is restriction of the original cone along the source vertex. -/
+@[reassoc (attr := simp)]
+lemma src_comp_sliceFiberIso_inv_ι (g : Edge y z) :
+    src x g ≫ (sliceFiberIso x y).inv ≫ (fiber (slice.π (yonedaEquiv.symm y)) x).ι =
+      (postcompSpace x g).ι ≫ slice.map (stdSimplex.δ 1) (𝟙 X) (by simp) := by
+  refine (Category.assoc _ _ _).trans ?_
+  refine (congrArg (Subcomplex.fromPreimage _ _ ≫ ·) (Iso.hom_inv_id_assoc _ _)).trans ?_
+  exact Subcomplex.fromPreimage_ι _ _
+
 /-- The simplex of `Hom^R_X(x, y)` underlying the image under `src` of a cone
 `Δ[n] ⋆ Δ[1] ⟶ X` over `g` is its restriction to `Δ[n] ⋆ Δ[0]` along the source of `Δ[1]`, through
 `Δ[n + 1] ≅ Δ[n] ⋆ Δ[0]`. -/
