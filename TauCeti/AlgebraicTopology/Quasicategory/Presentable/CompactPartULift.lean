@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.ULift
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Cardinal
 import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.GabrielUlmer
@@ -34,15 +35,6 @@ namespace SSet
 open QCat
 
 variable {κ : Cardinal.{w}}
-
-/-- The universe lift of a quasicategory. -/
-@[expose]
-def QCat.ulift (X : QCat.{u}) : QCat.{max u v} := ⟨uliftFunctor.{v}.obj X.obj, inferInstance⟩
-
-/-- The universe lift of a functor. -/
-@[expose]
-def QCat.uliftMap {X Y : QCat.{u}} (f : X ⟶ Y) : QCat.ulift.{v} X ⟶ QCat.ulift.{v} Y :=
-  ObjectProperty.homMk (uliftFunctor.{v}.map f.hom)
 
 private lemma up_eq {X : SSet.{u}} {m : SimplexCategoryᵒᵖ} (x : X.obj m) :
     (ULift.up x : (uliftFunctor.{v}.obj X).obj m) = X.uliftFunctorObjEquiv.{v} m x :=
