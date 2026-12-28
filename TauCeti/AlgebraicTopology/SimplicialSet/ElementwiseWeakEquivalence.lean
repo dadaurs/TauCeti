@@ -43,7 +43,8 @@ equivalence. -/
 theorem piObj.isWeakHomotopyEquivalence_map {J : Type} {X Y : J → SSet.{u}}
     [∀ j, KanComplex (X j)] [∀ j, KanComplex (Y j)] (f : ∀ j, X j ⟶ Y j)
     [∀ j, IsWeakHomotopyEquivalence (f j)] : IsWeakHomotopyEquivalence (piObj.map f) := by
-  choose g H K using fun j ↦ (isWeakHomotopyEquivalence_iff_exists_homotopy_inverse (f j)).1 inferInstance
+  choose g H K using fun j ↦
+    (isWeakHomotopyEquivalence_iff_exists_homotopy_inverse (f j)).1 inferInstance
   exact .of_homotopy _ (g := piObj.map g) (piObj.homotopy fun j ↦ (H j).some)
     (piObj.homotopy fun j ↦ (K j).some)
 
@@ -82,7 +83,8 @@ equivalence. -/
 theorem isWeakHomotopyEquivalence_map [∀ s, KanComplex (X s)] [∀ s, KanComplex (Y s)]
     (f : ∀ s, X s ⟶ Y s) [∀ s, IsWeakHomotopyEquivalence (f s)] :
     IsWeakHomotopyEquivalence (map f) := by
-  choose g H K using fun s ↦ (isWeakHomotopyEquivalence_iff_exists_homotopy_inverse (f s)).1 inferInstance
+  choose g H K using fun s ↦
+    (isWeakHomotopyEquivalence_iff_exists_homotopy_inverse (f s)).1 inferInstance
   exact .of_homotopy _ (g := map g) (homotopy fun s ↦ (H s).some) (homotopy fun s ↦ (K s).some)
 
 end sigmaObj

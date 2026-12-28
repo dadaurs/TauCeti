@@ -222,7 +222,8 @@ theorem isWeakHomotopyEquivalence_corepMap (hA : P (M.obj (.mk 1)))
         (ObjectProperty.homMk (piObj.lift fun i ↦ M.map (FinPointed.ρ i))))
     (Y : MultilinearOperators K P) :
     IsWeakHomotopyEquivalence
-      (CopresheafDiagram.Cograph.corepMap (hM.diagram P) (l := .up n) (projections K M hA n) Y) := by
+      (CopresheafDiagram.Cograph.corepMap (hM.diagram P) (l := .up n)
+        (projections K M hA n) Y) := by
   rw [corepMap_projections]
   have (l : Fin Y.idx.len) : (Y.fam l).Quasicategory := IsColimitClass.quasicategory K (Y.prop l)
   have h (α : n ⟶ Y.idx) (l) : IsWeakHomotopyEquivalence

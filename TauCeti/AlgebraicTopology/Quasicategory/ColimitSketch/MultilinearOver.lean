@@ -159,7 +159,8 @@ lemma isMultilinearOver_self [Subsingleton I] (q : ∀ i, T ⟶ A i) (i : I) :
 
 /-- Families of equivalent functors have equivalent products. -/
 lemma nonempty_iso_mk_piObjLift {f g : ∀ j, T ⟶ B j} [∀ j, Quasicategory (B j)]
-    (h : ∀ j, Nonempty (mk ((ihomObj₀Equiv _ _).symm (f j)) ≅ mk ((ihomObj₀Equiv _ _).symm (g j)))) :
+    (h : ∀ j, Nonempty
+      (mk ((ihomObj₀Equiv _ _).symm (f j)) ≅ mk ((ihomObj₀Equiv _ _).symm (g j)))) :
     Nonempty (mk ((ihomObj₀Equiv _ _).symm (piObj.lift f)) ≅
       mk ((ihomObj₀Equiv _ _).symm (piObj.lift g))) := by
   choose α hα using fun j ↦ nonempty_iso_mk_iff.1 (h j)
@@ -200,8 +201,8 @@ lemma ihomObj₀Equiv_pre_app (p : T' ⟶ T) (F : ((ihom T).obj C) _⦋0⦌) :
   obtain ⟨F, rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F
   rw [pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
 
-/-- A map takes the maximal Kan complex of a full subcategory to that of another one if it does so on
-objects. -/
+/-- A map takes the maximal Kan complex of a full subcategory to that of another one if it does so
+on objects. -/
 lemma app_mem_inf_core {X Y : SSet.{u}} {P : X _⦋0⦌ → Prop} {Q : Y _⦋0⦌ → Prop} {f : X ⟶ Y}
     (h : ∀ x, P x → Q (f.app _ x)) {n : SimplexCategoryᵒᵖ} {x : X.obj n}
     (hx : x ∈ (X.fullEnhancedSubcategory P ⊓ X.core).obj n) :

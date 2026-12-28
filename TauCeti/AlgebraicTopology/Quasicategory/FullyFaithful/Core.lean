@@ -78,7 +78,8 @@ theorem QCat.IsCategoricalEquivalence.isWeakHomotopyEquivalence_core_map {X Y : 
     obtain ⟨H, -⟩ := core.exists_homotopy (a := core.map k.hom) (b := 𝟙 (Z.obj.core : SSet))
       (α := (α.map ((pre Z.obj.core.ι).app Z.obj)).ofEq
         ((pre_app_app_ihomObj₀Equiv_symm _ _).trans (congrArg _ (core.map_ι _).symm))
-        ((pre_app_app_ihomObj₀Equiv_symm _ _).trans (congrArg _ (Category.comp_id _)))) ((Edge.isEquivalence_ofEq_iff _ _).2 (hα.map _))
+        ((pre_app_app_ihomObj₀Equiv_symm _ _).trans (congrArg _ (Category.comp_id _))))
+        ((Edge.isEquivalence_ofEq_iff _ _).2 (hα.map _))
     exact ⟨H⟩
   obtain ⟨H₁⟩ := h e.unit.symm
   obtain ⟨H₂⟩ := h e.counit
@@ -95,7 +96,8 @@ noncomputable def fullEnhancedSubcategory.coreIsoInf [Quasicategory X] (P : X _�
         (range_le_core_of_kanComplex _))
   inv := Subcomplex.lift (Subcomplex.homOfLE inf_le_left) ((range_le_core_iff _).2 fun y ↦
     (Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff P _).1
-      ((Edge.isEquivalence_iff_of_edge_eq rfl).1 ((Edge.edge_mem_core_iff (Edge.mk' y.val)).1 y.property.2)))
+      ((Edge.isEquivalence_iff_of_edge_eq rfl).1
+        ((Edge.edge_mem_core_iff (Edge.mk' y.val)).1 y.property.2)))
   hom_inv_id := rfl
   inv_hom_id := rfl
 
@@ -104,13 +106,24 @@ instance [Quasicategory X] (P : X _⦋0⦌ → Prop) :
     KanComplex (X.fullEnhancedSubcategory P ⊓ X.core : X.Subcomplex) :=
   HomotopicalAlgebra.isFibrant_of_fibration (fullEnhancedSubcategory.coreIsoInf P).inv
 
+/-- An equivalence between objects of a full subcategory is an edge of its maximal Kan complex. -/
+lemma nonempty_edge_inf_core [Quasicategory X] {P : X _⦋0⦌ → Prop}
+    {x y : (X.fullEnhancedSubcategory P ⊓ X.core : X.Subcomplex).obj (Opposite.op ⦋0⦌)}
+    (e : Edge x.val y.val) (he : e.IsEquivalence) :
+    Nonempty (Edge (X := (X.fullEnhancedSubcategory P ⊓ X.core : X.Subcomplex)) x y) :=
+  ⟨.mk ⟨e.edge, (Edge.mem_fullEnhancedSubcategory_obj_iff _ e).2
+    ⟨(mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 x.property.1,
+      (mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 y.property.1⟩,
+    (Edge.edge_mem_core_iff e).2 he⟩ (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq)⟩
+
 /-- **Fully faithful functors and maximal Kan complexes.** Let `f : X ⟶ Y` be a fully faithful
 functor of quasicategories, let `P` and `Q` be properties of the objects of `X` and `Y`, and suppose
 that the objects of `Y` satisfying `Q` are up to equivalence the images of the objects of `X`
 satisfying `P`. Then `f` induces a weak homotopy equivalence of the maximal Kan complexes of the
 corresponding full subcategories. -/
 theorem isWeakHomotopyEquivalence_of_inf_core [Quasicategory X] [Quasicategory Y] {f : X ⟶ Y}
-    (hf : ∀ x y, IsWeakHomotopyEquivalence (rightMappingSpace.map x y f)) {P : X _⦋0⦌ → Prop} {Q : Y _⦋0⦌ → Prop}
+    (hf : ∀ x y, IsWeakHomotopyEquivalence (rightMappingSpace.map x y f))
+    {P : X _⦋0⦌ → Prop} {Q : Y _⦋0⦌ → Prop}
     {f' : ((X.fullEnhancedSubcategory P ⊓ X.core : X.Subcomplex) : SSet) ⟶
       (Y.fullEnhancedSubcategory Q ⊓ Y.core : Y.Subcomplex)}
     (hf' : f' ≫ Subcomplex.ι _ = Subcomplex.ι _ ≫ f) (hPQ : ∀ x, P x → Q (f.app _ x))

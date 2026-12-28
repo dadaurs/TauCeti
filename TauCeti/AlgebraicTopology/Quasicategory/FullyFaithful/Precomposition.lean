@@ -65,7 +65,8 @@ theorem isWeakHomotopyEquivalence_map_constMaps [Quasicategory B] [Quasicategory
   let F : P ⟶ B' := ObjectProperty.homMk (const b)
   let G : B' ⟶ P := ObjectProperty.homMk (stdSimplex.isTerminalObj₀.from B)
   let adj : Bicategory.Adjunction F G := QCat.adjunctionOfPointwise
-    (fun _ ↦ by simpa [F] using hb) fun _ ↦ isTerminalVertex_of_isTerminal stdSimplex.isTerminalObj₀ _
+    (fun _ ↦ by simpa [F] using hb)
+    fun _ ↦ isTerminalVertex_of_isTerminal stdSimplex.isTerminalObj₀ _
   let adj' := adj.precompose E'
   have h : (QCat.precomposition E' G).hom ≫ (QCat.precomposition E' F).hom = 𝟙 _ := by
     refine (NatTrans.congr_app (pre_map F.hom G.hom) E).symm.trans ?_
@@ -93,7 +94,8 @@ theorem isWeakHomotopyEquivalence_map_pre_fst [Quasicategory B] [Quasicategory E
   have h : (pre (fst A B)).app E ≫ (ihomCurryIso A B E).hom = constMaps B ((ihom A).obj E) := by
     apply uncurry_injective
     apply uncurry_injective
-    rw [uncurry_uncurry_comp_ihomCurryIso_hom, uncurry_pre, constMaps_eq_curry b, uncurry_curry, uncurry_eq,
+    rw [uncurry_uncurry_comp_ihomCurryIso_hom, uncurry_pre, constMaps_eq_curry b, uncurry_curry,
+      uncurry_eq,
       ← Category.assoc]
     congr 1
   have h' := isWeakHomotopyEquivalence_map_constMaps (E := (ihom A).obj E) hb x y
