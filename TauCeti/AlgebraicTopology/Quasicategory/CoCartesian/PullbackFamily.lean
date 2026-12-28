@@ -1,0 +1,104 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.PushforwardFamily
+import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.OfEdge
+import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Op
+
+/-!
+# Existence of Cartesian pullbacks of families
+
+Let `p : X ⟶ S` be a Cartesian fibration, `e : s ⟶ t` an edge of `S` and `v : A ⟶ X` a family of
+objects in the fibre over `t`. Then there is a family `u` in the fibre over `s` with a homotopy from
+`u` to `v` over `e` whose components are `p`-Cartesian. This is dual to the existence of coCartesian
+pushforwards, and is deduced from it by passing to opposites.
+
+## Main statements
+
+* `SSet.IsPushforward.op`: the opposite of a pushforward is a pullback for the opposite map.
+* `SSet.CartesianFibration.exists_isPullbackFamily`: existence of pullbacks of families.
+* `SSet.CartesianFibration.exists_fiberMap`: the pullback functor between the fibres.
+-/
+
+public section
+
+universe u
+
+open CategoryTheory CartesianMonoidalCategory MonoidalCategory Simplicial
+
+namespace SSet
+
+variable {X S A : SSet.{u}} {p : X ⟶ S} {e : S _⦋1⦌} {u v : A ⟶ X}
+
+/-- The opposite of a pushforward of a family is a pullback for the opposite map. -/
+theorem IsPushforward.op (h : IsPushforward p e u v) :
+    IsPullbackFamily (opFunctor.map p) (opObjEquiv.symm e) (opFunctor.map v) (opFunctor.map u) := by
+  obtain ⟨H, hp, hc⟩ := h
+  refine ⟨H.op, ?_, fun a ↦ ?_⟩
+  · rw [Homotopy.op_h]
+    have h' : opFunctor.map H.h ≫ opFunctor.map p =
+        opFunctor.map (snd A Δ[1]) ≫ opFunctor.map (yonedaEquiv.symm e) := by
+      rw [← opFunctor.map_comp, hp, opFunctor.map_comp]
+    -- The composites pass through `(A ⊗ Δ[1]).op`, which is by definition `A.op ⊗ Δ[1].op`.
+    refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h').trans ?_)
+    exact (whiskerLeft_snd_assoc _ _ _).trans (congrArg (snd _ _ ≫ ·)
+      (stdSimplex.opIso_inv_comp_opFunctor_map_yonedaEquiv_symm _))
+  · rw [Homotopy.component_op]
+    exact ((Edge.isCoCartesian_iff_isCartesian_opEquiv _ _).1 (hc _)).of_edge_eq
+      ((Edge.opEquiv_edge _).trans (Edge.op_edge _).symm)
+
+/-- Pullbacks of families can be computed after an isomorphism of maps. -/
+theorem IsPullbackFamily.of_iso {X' S' : SSet.{u}} {p' : X' ⟶ S'} {i : X ⟶ X'} [IsIso i]
+    {j : S ⟶ S'} [IsIso j] (sq : CommSq i p p' j)
+    (h : IsPullbackFamily p' (j.app _ e) (u ≫ i) (v ≫ i)) : IsPullbackFamily p e u v := by
+  obtain ⟨H, hp, hc⟩ := h
+  have sq' : CommSq (inv i) p' p (inv j) := ⟨by simp [← sq.w]⟩
+  let K : Homotopy u v := .mk' (H.h ≫ inv i) (by simp) (by simp)
+  refine ⟨K, ?_, fun a ↦ ?_⟩
+  · rw [Homotopy.mk'_h, Category.assoc, sq'.w, reassoc_of% hp, ← yonedaEquiv_symm_comp]
+    simp
+  · refine ((Edge.isCartesian_map_iff_of_iso (i := asIso (inv i)) (j := asIso (inv j)) sq' _).2
+      (hc a)).of_edge_eq ?_
+    rw [Edge.map_edge, Homotopy.component_edge, Homotopy.component_edge, Homotopy.mk'_h,
+      ← yonedaEquiv_comp, Category.assoc]
+    rfl
+
+/-- **Families of objects can be pulled back along edges of the base of a Cartesian
+fibration.** -/
+theorem CartesianFibration.exists_isPullbackFamily (p : X ⟶ S) [CartesianFibration p]
+    {s t : S _⦋0⦌} (e : Edge s t) (v : A ⟶ X) (hv : v ≫ p = const t) :
+    ∃ u : A ⟶ X, IsPullbackFamily p e.edge u v := by
+  obtain ⟨H, h₀, hp, hc⟩ := CoCartesianFibration.exists_lift_homotopy (opFunctor.map p)
+    (opFunctor.map v) (snd _ _ ≫ yonedaEquiv.symm (Edge.opEquiv e).edge) (by
+      rw [Edge.ι₀_snd_yonedaEquiv_symm_edge, ← opFunctor.map_comp, hv]
+      rfl)
+  have h : IsPushforward (opFunctor.map p) (opObjEquiv.symm e.edge) (opFunctor.map v) (ι₁ ≫ H) :=
+    ⟨.mk' H h₀ rfl, by rw [Homotopy.mk'_h, hp, Edge.opEquiv_edge],
+      fun a ↦ (hc a).of_edge_eq (by rw [Homotopy.component_edge]; rfl)⟩
+  let i (Z : SSet.{u}) : Z ≅ Z.op.op := opFunctorCompOpFunctorIso.symm.app Z
+  refine ⟨(i A).hom ≫ opFunctor.map (ι₁ ≫ H) ≫ (i X).inv,
+    .of_iso (i := (i X).hom) (j := (i S).hom) (p' := opFunctor.map (opFunctor.map p))
+      ⟨(opFunctorCompOpFunctorIso.inv.naturality p).symm⟩ ?_⟩
+  have := h.op.precomp (i A).hom
+  rw [show v ≫ (i X).hom = (i A).hom ≫ opFunctor.map (opFunctor.map v) from
+    opFunctorCompOpFunctorIso.inv.naturality v]
+  refine Eq.subst (motive := fun x ↦ IsPullbackFamily _ x _ _)
+    (opFunctorCompOpFunctorIso_inv_app_app_hom_apply S _ e.edge).symm ?_
+  simpa using this
+
+/-- The fibres of a Cartesian fibration are related by pullback functors. -/
+theorem CartesianFibration.exists_fiberMap (p : X ⟶ S) [CartesianFibration p]
+    {s t : S _⦋0⦌} (e : Edge s t) : ∃ u : (fiber p t : SSet) ⟶ (fiber p s : SSet),
+      IsPullbackFamily p e.edge (u ≫ (fiber p s).ι) (fiber p t).ι := by
+  obtain ⟨u, H, hp, hc⟩ := exists_isPullbackFamily p e (fiber p t).ι (fiber.ι_comp p t)
+  refine ⟨fiber.lift u p s ?_, ?_⟩
+  · rw [← H.h₀, Category.assoc, hp, Edge.ι₀_snd_yonedaEquiv_symm_edge]
+  · rw [fiber.lift_ι]
+    exact ⟨H, hp, hc⟩
+
+end SSet

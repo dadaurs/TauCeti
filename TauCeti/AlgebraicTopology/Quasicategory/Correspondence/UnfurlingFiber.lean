@@ -298,6 +298,14 @@ def fiberMapOfEq (p : X ⟶ S) [InnerFibration p] (g : twistedArrow.obj T ⟶ S)
 lemma fiberMapOfEq_rfl (s : T _⦋0⦌) : fiberMapOfEq p g (rfl : base g s = _) = fiberMap p g s :=
   Category.id_comp _
 
+/-- The diagrams in the total space given by the comparison of the fibres are constant. -/
+lemma twistedArrow_map_fiberMapOfEq_toTotal {s : T _⦋0⦌} {c : S _⦋0⦌} (h : base g s = c) :
+    twistedArrow.map (fiberMapOfEq p g h ≫ (fiber (proj p g) s).ι) ≫ toTotal p g =
+      twistedArrowFst _ ≫ (fiber p c).ι := by
+  subst h
+  rw [fiberMapOfEq_rfl]
+  exact twistedArrow_map_fiberMap_toTotal s
+
 lemma isCategoricalEquivalence_fiberMapOfEq {s : T _⦋0⦌} {c : S _⦋0⦌} (h : base g s = c)
     [Quasicategory (fiber p c : SSet)] [Quasicategory (fiber (proj p g) s : SSet)] :
     QCat.IsCategoricalEquivalence (X := ⟨(fiber p c : SSet), inferInstance⟩)

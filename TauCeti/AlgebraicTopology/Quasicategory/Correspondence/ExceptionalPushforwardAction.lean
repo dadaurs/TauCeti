@@ -48,6 +48,14 @@ def unfurlFiberMap (p : X ⟶ C) [InnerFibration p] (hI : IsGeometricSetup C I) 
     (fiber p c : SSet) ⟶ (fiber (unfurlProj p I) ((objEquiv hI).symm c) : SSet) :=
   unfurling.fiberMapOfEq p _ (base_toTwistedArrow_objEquiv_symm hI c)
 
+/-- The diagrams in the total space given by the comparison of the fibres are constant. -/
+lemma twistedArrow_map_unfurlFiberMap_toTotal (p : X ⟶ C) [InnerFibration p]
+    (hI : IsGeometricSetup C I) (c : C _⦋0⦌) :
+    twistedArrow.map (unfurlFiberMap p hI c ≫ (fiber (unfurlProj p I) _).ι) ≫
+      unfurling.toTotal p (toTwistedArrow (𝟙 (corr C I))) =
+        twistedArrowFst _ ≫ (fiber p c).ι :=
+  unfurling.twistedArrow_map_fiberMapOfEq_toTotal _
+
 lemma isCategoricalEquivalence_unfurlFiberMap (p : X ⟶ C) [InnerFibration p]
     (hI : IsGeometricSetup C I) (c : C _⦋0⦌)
     [Quasicategory (fiber (unfurlProj p I) ((objEquiv hI).symm c) : SSet)] :
