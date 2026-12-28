@@ -125,7 +125,8 @@ private lemma isGeneratingPoint [Quasicategory A] (hA : IsTerminal A.op) :
   have := hQ' (by
     rw [hasCardinalLT_N_op_iff, hasCardinalLT_N_iff_of_iso (asIso (totalMap f (const y) hf))]
     exact hy) _ _ (fun k ↦ by
-      rw [NatTrans.comp_app_apply, NatTrans.comp_app_apply, Subsingleton.elim (r.app _ k) default]
+      rw [NatTrans.comp_app_apply, NatTrans.comp_app_apply,
+        Subsingleton.elim ((twistedArrow.opProj (A := A) (fibration (const y)).proj).app _ k) default]
       exact hQ) hc'
   have h₀ : (evalAt a smallSpaces.{w}).app _ ((ihomObj₀Equiv A.op smallSpaces.{w}).symm
       (const y)) = y := by

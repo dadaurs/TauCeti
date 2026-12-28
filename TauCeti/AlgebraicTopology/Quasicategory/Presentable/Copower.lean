@@ -27,7 +27,8 @@ mapping space functor `Map(b, -)`. If `b` is `κ`-compact, then `T` preserves `�
 
 * `SSet.smallSpaces.IsGeneratingPoint.isEquivalence`: equivalences of spaces are detected
   by the maps out of the point.
-* `SSet.exists_copower`: the copower functor and its right adjoint.
+* `SSet.exists_copower_adjunction`, `SSet.exists_copower`: the copower functor and its right
+  adjoint.
 -/
 
 public section
@@ -38,7 +39,7 @@ open CategoryTheory Simplicial
 
 namespace SSet
 
-open QCat HomotopyCategory
+open QCat HomotopyCategory smallSpaces
 open ColimitSketch hiding mk
 
 namespace smallSpaces
@@ -67,20 +68,17 @@ theorem IsGeneratingPoint.isEquivalence {x : smallSpaces.{w} _⦋0⦌} (hx : IsG
 
 end smallSpaces
 
-/-- **Copowers.** Let `b` be an object of a locally small quasicategory `D` with small colimits.
-There is an adjunction `T ⊣ M` between the quasicategory of spaces and `D` in which `T` takes a
-point to `b`. An edge of `D` is taken to an equivalence by `M` exactly when it is an equivalence as
-seen from `b`. If `b` is `κ`-compact, then `T` preserves `κ`-compact objects. -/
-theorem exists_copower (D : QCat.{w + 1}) [IsLocallySmall.{w} D.obj]
+/-- The copower functor of an object `b` of a locally small quasicategory `D` with small colimits,
+and its right adjoint `Map(b, -)`, together with a point `x` of the quasicategory of spaces which is
+taken to `b`. -/
+theorem exists_copower_adjunction (D : QCat.{w + 1}) [IsLocallySmall.{w} D.obj]
     [HasColimitsOfSize.{w, w + 1} D.obj] (b : D.obj _⦋0⦌) :
-    ∃ (T : (⟨smallSpaces.{w}, inferInstance⟩ : QCat.{w + 1}) ⟶ D)
+    ∃ (x : smallSpaces.{w} _⦋0⦌) (T : (⟨smallSpaces.{w}, inferInstance⟩ : QCat.{w + 1}) ⟶ D)
       (M : D ⟶ (⟨smallSpaces.{w}, inferInstance⟩ : QCat.{w + 1})),
-      Nonempty (Bicategory.Adjunction T M) ∧
-      (∀ ⦃y z : D.obj _⦋0⦌⦄ (e : Edge y z), e.IsEquivalenceFrom b ↔
-        (e.map M.hom).IsEquivalence) ∧
-      ∀ κ : Cardinal.{w}, κ.IsRegular → Cardinal.aleph0 < κ → IsCardinalCompact b κ →
-        ∀ y, IsCardinalCompact y κ → IsCardinalCompact (T.hom.app _ y) κ := by
-  obtain ⟨x, -, hx, hx', hu⟩ := smallSpaces.exists_isPresentableTensor_const.{w}
+      IsIso (fibration (const x : Δ[0] ⟶ smallSpaces.{w})).proj ∧
+      (∀ κ : Cardinal.{w}, IsCardinalCompact x κ) ∧ IsGeneratingPoint x ∧
+      Nonempty (Bicategory.Adjunction T M) ∧ Nonempty (mk (T.hom.app _ x) ≅ mk b) := by
+  obtain ⟨x, h₀, hx, hx', hu⟩ := smallSpaces.exists_isPresentableTensor_const.{w}
   let C : Empty → SSet.{w + 1} := isEmptyElim
   have : ∀ j, Quasicategory (C j) := isEmptyElim
   let v : (piObj C) _⦋0⦌ := fun j ↦ j.elim
@@ -101,6 +99,22 @@ theorem exists_copower (D : QCat.{w + 1}) [IsLocallySmall.{w} D.obj]
     { (inferInstance : HasColimitsOfSize.{w, w + 1} smallSpaces.{w}) with
       exists_cardinal := ⟨_, this⟩ }
   obtain ⟨M, ⟨adj⟩⟩ := exists_adjunction_of_preservesColimitsOfSize.{w, w + 1} T
+  exact ⟨x, T, M, h₀, hx, hx', ⟨adj⟩, ⟨a⟩⟩
+
+/-- **Copowers.** Let `b` be an object of a locally small quasicategory `D` with small colimits.
+There is an adjunction `T ⊣ M` between the quasicategory of spaces and `D` in which `T` takes a
+point to `b`. An edge of `D` is taken to an equivalence by `M` exactly when it is an equivalence as
+seen from `b`. If `b` is `κ`-compact, then `T` preserves `κ`-compact objects. -/
+theorem exists_copower (D : QCat.{w + 1}) [IsLocallySmall.{w} D.obj]
+    [HasColimitsOfSize.{w, w + 1} D.obj] (b : D.obj _⦋0⦌) :
+    ∃ (T : (⟨smallSpaces.{w}, inferInstance⟩ : QCat.{w + 1}) ⟶ D)
+      (M : D ⟶ (⟨smallSpaces.{w}, inferInstance⟩ : QCat.{w + 1})),
+      Nonempty (Bicategory.Adjunction T M) ∧
+      (∀ ⦃y z : D.obj _⦋0⦌⦄ (e : Edge y z), e.IsEquivalenceFrom b ↔
+        (e.map M.hom).IsEquivalence) ∧
+      ∀ κ : Cardinal.{w}, κ.IsRegular → Cardinal.aleph0 < κ → IsCardinalCompact b κ →
+        ∀ y, IsCardinalCompact y κ → IsCardinalCompact (T.hom.app _ y) κ := by
+  obtain ⟨x, T, M, -, hx, hx', ⟨adj⟩, ⟨a⟩⟩ := exists_copower_adjunction D b
   refine ⟨T, M, ⟨adj⟩, fun y z e ↦ ⟨fun he ↦ hx'.isEquivalence _ ?_, fun he ↦ ?_⟩,
     fun κ hκ hκ' hb y hy ↦ ?_⟩
   · exact (Edge.isEquivalenceFrom_iff_of_adjunction adj e x).1

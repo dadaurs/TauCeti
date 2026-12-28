@@ -16,7 +16,8 @@ The opposite of a weak homotopy equivalence of simplicial sets is a weak homotop
 (`SSet.IsWeakHomotopyEquivalence.op`). We apply this to the maps of fibres induced by a commutative
 square: they are weak homotopy equivalences for the opposite square if they are for the given one
 (`SSet.fiber.isWeakHomotopyEquivalence_mapOfCommSq_op`), and isomorphisms if the square is a
-pullback (`SSet.fiber.isIso_mapOfCommSq`).
+pullback (`SSet.fiber.isIso_mapOfCommSq`). A square with this property is called a fibrewise weak
+homotopy equivalence (`CategoryTheory.CommSq.IsFiberwiseEquivalence`).
 -/
 
 public section
@@ -98,6 +99,50 @@ lemma isWeakHomotopyEquivalence_mapOfCommSq_op (sq : CommSq t q q' b) (y : Y _�
       (.comp (opFunctor.map (mapOfCommSq sq y)) b'.hom)
   exact .of_precomp a.hom _
 
+/-- A commutative square is a *fibrewise weak homotopy equivalence* if it induces weak homotopy
+equivalences on the fibres over all vertices. -/
+@[expose] def _root_.CategoryTheory.CommSq.IsFiberwiseEquivalence (sq : CommSq t q q' b) : Prop :=
+  ∀ y : Y _⦋0⦌, IsWeakHomotopyEquivalence (mapOfCommSq sq y)
+
 end fiber
 
 end SSet
+
+namespace CategoryTheory.CommSq.IsFiberwiseEquivalence
+
+open SSet
+
+variable {X Y X' Y' X'' Y'' : SSet.{u}} {t : X ⟶ X'} {q : X ⟶ Y} {q' : X' ⟶ Y'} {b : Y ⟶ Y'}
+  {t' : X' ⟶ X''} {q'' : X'' ⟶ Y''} {b' : Y' ⟶ Y''}
+
+/-- A pullback square is a fibrewise weak homotopy equivalence. -/
+lemma of_isPullback (sq : IsPullback t q q' b) : sq.toCommSq.IsFiberwiseEquivalence := fun y ↦
+  have := fiber.isIso_mapOfCommSq sq y
+  inferInstance
+
+/-- Fibrewise weak homotopy equivalences compose. -/
+lemma horiz_comp {sq : CommSq t q q' b} {sq' : CommSq t' q' q'' b'}
+    (h : sq.IsFiberwiseEquivalence) (h' : sq'.IsFiberwiseEquivalence) :
+    (sq.horiz_comp sq').IsFiberwiseEquivalence := fun y ↦ by
+  have := h y
+  have := h' (b.app _ y)
+  exact (congrArg IsWeakHomotopyEquivalence (fiber.mapOfCommSq_comp sq sq' y)).mp
+    (.comp (fiber.mapOfCommSq sq y) (fiber.mapOfCommSq sq' (b.app _ y)))
+
+/-- If the composite of a square with a pullback square is a fibrewise weak homotopy equivalence,
+then so is the square. -/
+lemma of_horiz_comp {sq : CommSq t q q' b} {sq' : IsPullback t' q' q'' b'} {t₁ : X ⟶ X''}
+    {b₁ : Y ⟶ Y''} {sq₁ : CommSq t₁ q q'' b₁} (h : sq₁.IsFiberwiseEquivalence) (ht : t ≫ t' = t₁)
+    (hb : b ≫ b' = b₁) : sq.IsFiberwiseEquivalence := fun y ↦ by
+  subst ht hb
+  have := fiber.isIso_mapOfCommSq sq' (b.app _ y)
+  have := (congrArg IsWeakHomotopyEquivalence (fiber.mapOfCommSq_comp sq sq'.toCommSq y)).mpr (h y)
+  exact .of_postcomp _ (fiber.mapOfCommSq sq'.toCommSq (b.app _ y))
+
+/-- The opposite of a fibrewise weak homotopy equivalence is one. -/
+lemma op {sq : CommSq t q q' b} (h : sq.IsFiberwiseEquivalence) :
+    (sq.map opFunctor).IsFiberwiseEquivalence := fun y ↦ by
+  obtain ⟨y, rfl⟩ := Y.opObjEquiv.symm.surjective y
+  exact fiber.isWeakHomotopyEquivalence_mapOfCommSq_op sq y (h y)
+
+end CategoryTheory.CommSq.IsFiberwiseEquivalence
