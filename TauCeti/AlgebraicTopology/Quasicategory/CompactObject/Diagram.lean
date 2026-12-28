@@ -32,6 +32,11 @@ variable {C D : QCat.{u}} {κ : Cardinal.{w}}
 def PreservesCompactObjects (F : C ⟶ D) (κ : Cardinal.{w}) : Prop :=
   ∀ x : C.obj _⦋0⦌, IsCardinalCompact x κ → IsCardinalCompact (F.hom.app _ x) κ
 
+theorem preservesCompactObjects_iff (F : C ⟶ D) (κ : Cardinal.{w}) :
+    PreservesCompactObjects F κ ↔
+      ∀ x : C.obj _⦋0⦌, IsCardinalCompact x κ → IsCardinalCompact (F.hom.app _ x) κ :=
+  Iff.rfl
+
 /-- The full quasicategory of compact objects, bundled as a quasicategory. -/
 abbrev compactPart (C : QCat.{u}) (κ : Cardinal.{w}) : QCat.{u} :=
   ⟨C.obj.compactObjects κ, inferInstance⟩
