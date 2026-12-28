@@ -62,6 +62,10 @@ def toHom : Hom D E where
     change E.incl (i + 1) _ = E.incl (i + 1) _
     rw [incl_componentMap, ← u_smul_incl, ← u_smul_incl, incl_componentMap, map_smul]
 
+theorem incl_toHom_map (i : ℤ) (x : D.M i) :
+    E.incl i (f.toHom.map i x) = f.val (D.incl i x) :=
+  f.incl_componentMap i x
+
 end GradedHom
 
 /-- The gauge diagram construction is fully faithful for graded maps. -/

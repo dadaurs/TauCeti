@@ -31,6 +31,8 @@ def grade (j : ℤ) : Submodule W D.Total := LinearMap.range (D.incl (-j))
 def gradeEquiv (j : ℤ) : D.M (-j) ≃ₗ[W] D.grade j :=
   LinearEquiv.ofInjective (D.incl (-j)) (DirectSum.of_injective _)
 
+theorem grade_neg (i : ℤ) : D.grade (-i) = LinearMap.range (D.incl i) := by rw [grade, neg_neg]
+
 theorem isInternal_grade : DirectSum.IsInternal D.grade :=
   TauCeti.DirectSum.isInternal_of_lof D.gradeEquiv
     (DirectSum.lequivCongrLeft W (M := D.M) (Equiv.neg ℤ)).symm fun _ _ ↦
