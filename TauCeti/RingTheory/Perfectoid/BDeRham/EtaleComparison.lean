@@ -197,4 +197,37 @@ theorem bDeRhamEtaleLatticeEquiv_naturality
     (fun z ↦ (ValuationRing.mem_integer_iff (PreTilt R p) k z).symm) hε M
     (BDeRhamPlus R p) (BDeRham R p) (isUnit_mu_deRham hker) deRham_comp_constants u
 
+/-- For a cyclic BKF module, the de Rham lattice is spanned by the image
+of the period of a generator in the μ-inverted comparison. -/
+theorem bDeRhamEtaleLattice_eq_span (m : M.carrier)
+    (hm : Submodule.span (WittVector p (PreTilt R p)) {m} = ⊤)
+    (z : Localization.Away (mu p ε))
+    (q : Localization.Away (mu p ε) →+* BDeRham R p)
+    (hq : q.comp (algebraMap _ (Localization.Away (mu p ε))) =
+      algebraMap (WittVector p (PreTilt R p)) (BDeRham R p)) :
+    let f := algebraMap (PreTilt R p) k
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let a := algebraMap (WittVector p (PreTilt R p)) (Localization.Away (mu p ε))
+    ∀ t : (etaleRealization j hj).obj M,
+      muEtaleEquiv f (IsFractionRing.injective _ _) (ValuationRing.valuation (PreTilt R p) k)
+        (fun x ↦ (ValuationRing.mem_integer_iff (PreTilt R p) k x).symm) hε M
+        (ModuleCat.ExtendScalars.oneTmul a M.carrier m) =
+        z • ModuleCat.ExtendScalars.oneTmul (a.comp (padicConstants p (PreTilt R p)))
+          ((etaleRealization j hj).obj M) t →
+      bDeRhamEtaleLattice hε hker M = Submodule.span (BDeRhamPlus R p) {q z ⊗ₜ[ℤ_[p]] t} := by
+  intro f j hj a t ht
+  let := (TauCeti.toBDeRhamPlus R p).toAlgebra
+  have : IsScalarTower (WittVector p (PreTilt R p)) (BDeRhamPlus R p) (BDeRham R p) :=
+    IsScalarTower.of_algebraMap_eq BDeRham.algebraMap_ainf_apply
+  have eq : q = IsLocalization.Away.lift (S := Localization.Away (mu p ε)) _
+      (isUnit_mu_deRham hker) :=
+    IsLocalization.ringHom_ext (Submonoid.powers (mu p ε))
+      (hq.trans (IsLocalization.Away.lift_comp _ _).symm)
+  rw [eq]
+  exact etaleComparisonLattice_eq_span f (IsFractionRing.injective _ _)
+    (ValuationRing.valuation (PreTilt R p) k)
+    (fun x ↦ (ValuationRing.mem_integer_iff (PreTilt R p) k x).symm) hε M
+    (BDeRhamPlus R p) (BDeRham R p) (isUnit_mu_deRham hker) deRham_comp_constants m hm z t ht
+
 end TauCeti.Perfectoid
