@@ -103,7 +103,10 @@ theorem isCardinalAccessible_rexCardinal_and {ι : Type w} {K : ι → SSet.{max
       (hP' y hy).of_iso hxy⟩
   refine isCardinalAccessible_of_isColimitOfCocones.{w, u + 1} (Fact.out : κ.IsRegular) hκ S hSP
     hPS hPcolim (fun y z E hE ↦ isEquivalence_of_isWeakHomotopyEquivalence_postcomp_generators
-      e hκ hK η hR hη hPiso hP E hE) (fun r hr ↦ ?_) fun I _ r hr ↦ ?_
+      e hκ hK η hR hη hPiso (fun A _ ↦
+        have := isCardinalPresentable_shape e hκ hK
+        have := isCardinalPresentable_unmarked hκ T A
+        hP _) E hE) (fun r hr ↦ ?_) fun I _ r hr ↦ ?_
   · obtain ⟨ρ, hρ₁, hρ₂⟩ := exists_horn₂₀_span.{w, u}
     obtain ⟨s, a, ha⟩ := exists_isEquivalence_strictCocone_span e hκ hK η hR hη i p hip hF hp hi
       hρ₁ hρ₂ hr

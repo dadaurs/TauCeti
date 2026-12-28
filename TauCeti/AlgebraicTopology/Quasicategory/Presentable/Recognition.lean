@@ -356,14 +356,13 @@ lemma isColimitCocone_comp_rightAdjoint_of_cocones (hg : IsCategoricalEquivalenc
   rw [Homotopy.component_postcomp, Homotopy.component_eq_ofEq_map_evalAt, Equiv.symm_apply_apply]
   exact ((Edge.isEquivalence_ofEq_iff _ _).2 (he.map _)).map _
 
-/-- The right adjoint `N` detects equivalences if mapping out of the full subcategory does. -/
-lemma isEquivalence_of_isEquivalence_map_rightAdjoint (hg : IsCategoricalEquivalence g)
+/-- If the right adjoint `N` takes an edge to an equivalence, then postcomposition with this edge is
+a weak homotopy equivalence on the mapping spaces out of the full subcategory. -/
+lemma isWeakHomotopyEquivalence_postcomp_of_map_rightAdjoint (hg : IsCategoricalEquivalence g)
     (adj : Bicategory.Adjunction L N) [PreservesCardinalFilteredColimits L.hom κ]
     (hL : compactPartι D κ ≫ L = g ≫ partι P)
-    (hP : ∀ ⦃y z : C.obj _⦋0⦌⦄ (e : Edge y z), (∀ x, P x →
-      IsWeakHomotopyEquivalence (rightMappingSpace.postcomp x e)) → e.IsEquivalence)
-    {y z : C.obj _⦋0⦌} (e : Edge y z) (he : (e.map N.hom).IsEquivalence) : e.IsEquivalence := by
-  refine hP e fun x hx ↦ ?_
+    {y z : C.obj _⦋0⦌} (e : Edge y z) (he : (e.map N.hom).IsEquivalence) (x : C.obj _⦋0⦌)
+    (hx : P x) : IsWeakHomotopyEquivalence (rightMappingSpace.postcomp x e) := by
   have hN (d) : IsWeakHomotopyEquivalence (rightMappingSpace.map x d N.hom) := by
     let s : (part P).obj _⦋0⦌ := ⟨x, (mem_fullEnhancedSubcategory_obj_zero_iff P _).2 hx⟩
     obtain ⟨a, b, hb⟩ := hg.exists_isEquivalence s
@@ -377,6 +376,15 @@ lemma isEquivalence_of_isEquivalence_map_rightAdjoint (hg : IsCategoricalEquival
     exact (nonempty_iso_mk_iff.2 ⟨_, hb.map (partι P).hom⟩).some
   refine (rightMappingSpace.isWeakHomotopyEquivalence_postcomp_map_iff x e N.hom (hN y) (hN z)).1 ?_
   exact rightMappingSpace.isWeakHomotopyEquivalence_postcomp _ _ he
+
+/-- The right adjoint `N` detects equivalences if mapping out of the full subcategory does. -/
+lemma isEquivalence_of_isEquivalence_map_rightAdjoint (hg : IsCategoricalEquivalence g)
+    (adj : Bicategory.Adjunction L N) [PreservesCardinalFilteredColimits L.hom κ]
+    (hL : compactPartι D κ ≫ L = g ≫ partι P)
+    (hP : ∀ ⦃y z : C.obj _⦋0⦌⦄ (e : Edge y z), (∀ x, P x →
+      IsWeakHomotopyEquivalence (rightMappingSpace.postcomp x e)) → e.IsEquivalence)
+    {y z : C.obj _⦋0⦌} (e : Edge y z) (he : (e.map N.hom).IsEquivalence) : e.IsEquivalence :=
+  hP e fun x hx ↦ isWeakHomotopyEquivalence_postcomp_of_map_rightAdjoint hg adj hL e he x hx
 
 /-- The unit of `L ⊣ N` is an equivalence everywhere if it is one at the `κ`-compact objects and
 `N` preserves `κ`-filtered colimits. -/
@@ -692,17 +700,15 @@ public theorem isCardinalAccessible_of_isColimitOfCocones (hκ : κ.IsRegular)
     obtain ⟨a, ha⟩ := nonempty_iso_mk_iff.1 hxy
     exact ha.isCardinalCompact_iff.2 (h y hy)
 
-/-- **Compact generation.** Let `κ` be an uncountable regular cardinal, `C` a locally small
-quasicategory with small colimits and `S` a small set of `κ`-compact objects of `C` such that an
-edge of `C` is an equivalence if it is one as seen from all members of `S`. Then `C` is
-`κ`-accessible, and a property of vertices which holds on `S` and is closed under isomorphism in the
-homotopy category and under `κ`-small colimits holds for all `κ`-compact objects. -/
-public theorem isCardinalAccessible_of_isCardinalCompact_generators (hκ : κ.IsRegular)
+/-- Auxiliary form of `isCardinalAccessible_of_isCardinalCompact_generators`, with both descriptions
+of the equivalences seen from an object. -/
+private theorem isCardinalAccessible_of_isCardinalCompact_generators_aux (hκ : κ.IsRegular)
     (hκ' : Cardinal.aleph0 < κ) {C : SSet.{max (w + 1) v}} [Quasicategory C]
     [IsLocallySmall.{w} C] [HasColimitsOfSize.{w, max (w + 1) v} C]
     (S : Set (C _⦋0⦌)) [Small.{w} S] (hS : ∀ x ∈ S, IsCardinalCompact x κ)
     (hS' : ∀ ⦃y z : C _⦋0⦌⦄ (e : Edge y z), (∀ x ∈ S, e.IsEquivalenceFrom x) →
-      e.IsEquivalence) :
+      (∀ x, (∃ y ∈ S, Nonempty (mk x ≅ mk y)) →
+        IsWeakHomotopyEquivalence (rightMappingSpace.postcomp x e)) → e.IsEquivalence) :
     IsCardinalAccessible C κ ∧ ∀ Q : C _⦋0⦌ → Prop, (∀ x ∈ S, Q x) →
       (∀ x y, Nonempty (mk x ≅ mk y) → Q y → Q x) →
       (∀ ⦃K : SSet.{max (w + 1) v}⦄, HasCardinalLT K.N κ → ∀ (p : K ⟶ C) (c : (coslice p) _⦋0⦌),
@@ -732,18 +738,57 @@ public theorem isCardinalAccessible_of_isCardinalCompact_generators (hκ : κ.Is
   have := adj.preservesCardinalFilteredColimits_right (κ := κ) fun d hd ↦ hPc _ (hLP d hd)
   have hL' := isCategoricalEquivalence_of_preservesCardinalFilteredColimits_rightAdjoint.{
     w, max (w + 1) v} hg adj hL
-    fun y z e he ↦ hS' e fun x hx ↦ by
+    fun y z e he ↦ hS' e (fun x hx ↦ by
       obtain ⟨a, b, hb⟩ :=
         hg.exists_isEquivalence ⟨x, (mem_fullEnhancedSubcategory_obj_zero_iff P _).2 (hSP x hx)⟩
       have h : L.hom.app _ a.val = (g.hom.app _ a).val := congr(($(hL).hom).app _ a)
       have := (Edge.isEquivalenceFrom_iff_of_adjunction adj e a.val).2 (he.isEquivalenceFrom _)
       rw [h] at this
       exact (Edge.isEquivalenceFrom_iff_of_iso e (nonempty_iso_mk_iff.2
-        ⟨_, hb.map (C.fullEnhancedSubcategory P).ι⟩).some).1 this
+        ⟨_, hb.map (C.fullEnhancedSubcategory P).ι⟩).some).1 this)
+      fun x ⟨y, hy, hxy⟩ ↦ isWeakHomotopyEquivalence_postcomp_of_map_rightAdjoint.{
+        w, max (w + 1) v} hg adj hL e he x (hPiso x y hxy (hSP y hy))
   refine ⟨(hL'.isCardinalAccessible_iff κ).1 inferInstance, fun Q hQ hQ' hQ'' x hx ↦
     hPmin Q hQ hQ' hQ'' x ?_⟩
   obtain ⟨d, e, he⟩ := hL'.exists_isEquivalence x
   refine hPiso _ _ ((nonempty_iso_mk_iff.2 ⟨e, he⟩).map .symm) (hLP d ?_)
   exact (hL'.isCardinalCompact_iff d κ).1 (he.isCardinalCompact_iff.2 hx)
+
+/-- **Compact generation.** Let `κ` be an uncountable regular cardinal, `C` a locally small
+quasicategory with small colimits and `S` a small set of `κ`-compact objects of `C` such that an
+edge of `C` is an equivalence if it is one as seen from all members of `S`. Then `C` is
+`κ`-accessible, and a property of vertices which holds on `S` and is closed under isomorphism in the
+homotopy category and under `κ`-small colimits holds for all `κ`-compact objects. -/
+public theorem isCardinalAccessible_of_isCardinalCompact_generators (hκ : κ.IsRegular)
+    (hκ' : Cardinal.aleph0 < κ) {C : SSet.{max (w + 1) v}} [Quasicategory C]
+    [IsLocallySmall.{w} C] [HasColimitsOfSize.{w, max (w + 1) v} C]
+    (S : Set (C _⦋0⦌)) [Small.{w} S] (hS : ∀ x ∈ S, IsCardinalCompact x κ)
+    (hS' : ∀ ⦃y z : C _⦋0⦌⦄ (e : Edge y z), (∀ x ∈ S, e.IsEquivalenceFrom x) →
+      e.IsEquivalence) :
+    IsCardinalAccessible C κ ∧ ∀ Q : C _⦋0⦌ → Prop, (∀ x ∈ S, Q x) →
+      (∀ x y, Nonempty (mk x ≅ mk y) → Q y → Q x) →
+      (∀ ⦃K : SSet.{max (w + 1) v}⦄, HasCardinalLT K.N κ → ∀ (p : K ⟶ C) (c : (coslice p) _⦋0⦌),
+        (∀ k, Q (p.app _ k)) → coslice.IsColimit p c → Q ((coslice.π p).app _ c)) →
+      ∀ x, IsCardinalCompact x κ → Q x :=
+  isCardinalAccessible_of_isCardinalCompact_generators_aux.{w, v} hκ hκ' S hS fun _ _ e he _ ↦
+    hS' e he
+
+/-- **Compact generation**, for the mapping spaces: the version of
+`isCardinalAccessible_of_isCardinalCompact_generators` where equivalences are detected by
+postcomposition on the mapping spaces out of the objects equivalent to members of `S`. -/
+public theorem isCardinalAccessible_of_isCardinalCompact_generators_postcomp (hκ : κ.IsRegular)
+    (hκ' : Cardinal.aleph0 < κ) {C : SSet.{max (w + 1) v}} [Quasicategory C]
+    [IsLocallySmall.{w} C] [HasColimitsOfSize.{w, max (w + 1) v} C]
+    (S : Set (C _⦋0⦌)) [Small.{w} S] (hS : ∀ x ∈ S, IsCardinalCompact x κ)
+    (hS' : ∀ ⦃y z : C _⦋0⦌⦄ (e : Edge y z),
+      (∀ x, (∃ y ∈ S, Nonempty (mk x ≅ mk y)) →
+        IsWeakHomotopyEquivalence (rightMappingSpace.postcomp x e)) → e.IsEquivalence) :
+    IsCardinalAccessible C κ ∧ ∀ Q : C _⦋0⦌ → Prop, (∀ x ∈ S, Q x) →
+      (∀ x y, Nonempty (mk x ≅ mk y) → Q y → Q x) →
+      (∀ ⦃K : SSet.{max (w + 1) v}⦄, HasCardinalLT K.N κ → ∀ (p : K ⟶ C) (c : (coslice p) _⦋0⦌),
+        (∀ k, Q (p.app _ k)) → coslice.IsColimit p c → Q ((coslice.π p).app _ c)) →
+      ∀ x, IsCardinalCompact x κ → Q x :=
+  isCardinalAccessible_of_isCardinalCompact_generators_aux.{w, v} hκ hκ' S hS fun _ _ e _ he ↦
+    hS' e he
 
 end SSet
