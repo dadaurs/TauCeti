@@ -120,7 +120,7 @@ namespace SSet
 
 open CategoryTheory.nerve SimplicialNerve
 
-private lemma isIso_nerveMapHetero_down_up (W : Type w) [SmallCategory W] :
+lemma isIso_nerveMapHetero_down_up (W : Type w) [SmallCategory W] :
     IsIso (nerveMapHetero.{w + 1, w, w + 1}
       ((AsSmall.down : AsSmall.{w + 1} W ⥤ W) ⋙ ULift.upFunctor.{w, w, w + 1})) :=
   ⟨nerveMapHetero.{w, w + 1, w + 1} (ULift.downFunctor.{w, w, w + 1} ⋙ AsSmall.up),
@@ -145,7 +145,7 @@ private def spanOrder : SpanShape.{w} ⥤ Fin 3 where
     | id => exact le_rfl
     | init j => exact Fin.zero_le _
 
-private lemma isIso_of_span {ρ : (Λ[2, 0] : SSet.{w + 1}) ⟶
+lemma isIso_of_span {ρ : (Λ[2, 0] : SSet.{w + 1}) ⟶
       nerve (AsSmall.{w + 1} SpanShape.{w})}
     (hρ₁ : horn₂₀.ι₀₁ ≫ ρ = SSet.yonedaEquiv.symm
       (ComposableArrows.mk₁ (isInitialSpan.{w, w}.to (AsSmall.up.obj (spanSome true)))))
@@ -193,6 +193,9 @@ variable {κ : Cardinal.{w}} {ι : Type w} {K : ι → SSet.{w}}
 with `κ`-small colimits given by a saturated replacement. -/
 noncomputable def replacementToRex : nerve (ShapeMarked T) ⟶ RexCardinal.{w, w} κ :=
   nerveMap (L ⋙ saturatedToRex e hκ hK) ≫ fromNerve _
+
+lemma replacementToRex_eq : replacementToRex e hκ hK L =
+    nerveMap (L ⋙ saturatedToRex e hκ hK) ≫ fromNerve _ := (rfl)
 
 lemma smallCocone_comp_replacementToRex {W : Type w} [SmallCategory W]
     (H : WithTerminal W ⥤ ShapeMarked T) : smallCocone H ≫ replacementToRex e hκ hK L =

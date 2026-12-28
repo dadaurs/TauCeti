@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexStrictColimit
+public import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.Generation
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.ULift
 import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.Replacement
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallTrivialFibration
@@ -99,6 +100,73 @@ lemma mono_uliftFunctor_map_right {Z : Type*}
   have : Mono (uliftFunctor.{u}.map i.right ≫ sq.lift.right) := h ▸ SSet.mono_uliftFunctor_map j
   exact mono_of_mono _ sq.lift.right
 
+/-- A morphism that lifts against all the morphisms against which a family of morphisms that are
+injective on labels lifts is injective on labels. -/
+private lemma injective_label_of_lift {Z : Type*}
+    {X Y : Z → ShapeMarked fun i ↦ join (K i) Δ[0]} (f : ∀ z, X z ⟶ Y z)
+    (hf : ∀ z i, Function.Injective ((f z).left.app ⟨i⟩ : (X z).Label i → (Y z).Label i))
+    {A B : ShapeMarked T} (a : A ⟶ B)
+    (ha : ∀ ⦃M N : ShapeMarked fun i ↦ join (K i) Δ[0]⦄ (q : M ⟶ N),
+      (∀ z, HasLiftingProperty (f z) q) →
+        HasLiftingProperty ((ShapeMarked.uliftFunctor.{w, u} e).map a) q) (i : ι) :
+    Function.Injective (a.left.app ⟨i⟩ : A.Label i → B.Label i) := by
+  let U := ShapeMarked.uliftFunctor.{w, u} e
+  let C (L : ι → Type (max w u)) : ShapeMarked fun i ↦ join (K i) Δ[0] :=
+    .mk (⊤_ _) L fun _ _ ↦ terminal.from _
+  let E := C fun i ↦ Option ((U.obj A).Label i)
+  let P := C fun _ ↦ PUnit
+  have hC {M : ShapeMarked fun i ↦ join (K i) Δ[0]} {L : ι → Type (max w u)} {g h : M ⟶ C L}
+      (H : ∀ i (m : M.Label i), g.left.app ⟨i⟩ m = h.left.app ⟨i⟩ m) : g = h :=
+    ShapeMarked.hom_ext (terminal.hom_ext _ _) H
+  let q : E ⟶ P := ShapeMarked.homMk (𝟙 _) (fun _ _ ↦ PUnit.unit) fun _ _ ↦ terminal.hom_ext _ _
+  let t : U.obj A ⟶ E := ShapeMarked.homMk (terminal.from _) (fun _ ↦ some)
+    fun _ _ ↦ terminal.hom_ext _ _
+  let b : U.obj B ⟶ P := ShapeMarked.homMk (terminal.from _) (fun _ _ ↦ PUnit.unit)
+    fun _ _ ↦ terminal.hom_ext _ _
+  have := ha q fun z ↦ ⟨fun {s r} sq ↦ by
+    classical
+    let l : Y z ⟶ E := ShapeMarked.homMk (terminal.from _)
+      (fun i y ↦ if h : ∃ x : (X z).Label i, (f z).left.app ⟨i⟩ x = y then
+        s.left.app ⟨i⟩ h.choose else none) fun _ _ ↦ terminal.hom_ext _ _
+    refine ⟨⟨l, hC fun i x ↦ ?_, hC fun _ _ ↦ rfl⟩⟩
+    have h : ∃ x' : (X z).Label i, (f z).left.app ⟨i⟩ x' = (f z).left.app ⟨i⟩ x := ⟨x, rfl⟩
+    exact (dite_eq_left h).trans (congrArg (s.left.app ⟨i⟩) (hf z i h.choose_spec))⟩
+  have sq : CommSq t (U.map a) q b := ⟨hC fun _ _ ↦ rfl⟩
+  intro x y hxy
+  have h (x : A.Label i) : sq.lift.left.app ⟨i⟩ (ULift.up (a.left.app ⟨i⟩ x)) =
+      some (ULift.up x) :=
+    congrArg (fun g ↦ g.left.app ⟨i⟩ (ULift.up x)) sq.fac_left
+  have h' := (h x).symm.trans ((congrArg (fun z ↦ sq.lift.left.app ⟨i⟩ (ULift.up z)) hxy).trans
+    (h y))
+  exact ULift.up_injective (Option.some_injective _ h')
+
+lemma isMono_colimitCellMap (z : ColimitCell ι) : ShapeMarked.IsMono (colimitCellMap K z) where
+  mono_right := mono_colimitCellMap_right K z
+  injective_label i := by
+    have := subsingleton_label_colimitCellSrc (K := K) z
+    have := (sigma_mk_injective (β := fun i ↦ (colimitCellSrc K z).Label i) (i := i)).subsingleton
+    exact Function.injective_of_subsingleton _
+
+/-- A morphism that lifts against all the morphisms against which a family of monomorphisms lifts
+is a monomorphism, also on labels. -/
+lemma isMono_of_lift {Z : Type*}
+    {X Y : Z → ShapeMarked fun i ↦ join (K i) Δ[0]} (f : ∀ z, X z ⟶ Y z)
+    (hf : ∀ z, ShapeMarked.IsMono (f z)) {A B : ShapeMarked T} (a : A ⟶ B)
+    (ha : ∀ ⦃M N : ShapeMarked fun i ↦ join (K i) Δ[0]⦄ (q : M ⟶ N),
+      (∀ z, HasLiftingProperty (f z) q) →
+        HasLiftingProperty ((ShapeMarked.uliftFunctor.{w, u} e).map a) q) :
+    ShapeMarked.IsMono a where
+  mono_right :=
+    have := mono_uliftFunctor_map_right e f (fun z ↦ (hf z).mono_right) a ha
+    uliftFunctor.{u}.mono_of_mono_map this
+  injective_label := injective_label_of_lift e f (fun z ↦ (hf z).injective_label) a ha
+
+variable {e} in
+/-- Cellular morphisms are monomorphisms. -/
+lemma IsColimitCellular.isMono {A B : ShapeMarked T} {q : A ⟶ B} (hq : IsColimitCellular e q) :
+    ShapeMarked.IsMono q :=
+  isMono_of_lift e (colimitCellMap K) isMono_colimitCellMap q hq
+
 include hκ hK
 
 include e in
@@ -127,7 +195,7 @@ theorem exists_saturated_factorization :
       (p : F ⟶ Arrow.rightFunc), i ≫ p = Arrow.leftToRight ∧
       (∀ φ, HasColimitExtensions e φ.right → HasColimitExtensions e (F.obj φ)) ∧
       (∀ φ, (monomorphisms SSet).rlp (uliftFunctor.{u}.map (p.app φ).right)) ∧
-      (∀ φ, Mono (uliftFunctor.{u}.map (i.app φ).right)) ∧
+      (∀ φ, ShapeMarked.IsMono (i.app φ)) ∧
       ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
         PreservesColimitsOfShape J F := by
   have := hK.small
@@ -190,9 +258,10 @@ theorem exists_saturated_factorization :
   · rw [rlp_monomorphisms]
     rintro _ _ _ ⟨n⟩
     exact (ShapeMarked.hasLiftingProperty_unmarkedDesc_iff _ _).1 (h₁ φ (.inr ⟨n⟩))
-  · exact mono_uliftFunctor_map_right e f (fun z ↦ match z with
-      | .inl z => mono_colimitCellMap_right K z
-      | .inr n => hm n.down)
+  · exact isMono_of_lift e f (fun z ↦ match z with
+      | .inl z => isMono_colimitCellMap z
+      | .inr n => ⟨hm n.down, fun i x ↦ isEmptyElim (show (ShapeMarked.unmarked
+        (fun i ↦ join (K i) Δ[0]) ∂Δ[n.down]).Label i from x)⟩)
       _ fun M N q hq ↦ h₂ φ q hq
 
 end SSet

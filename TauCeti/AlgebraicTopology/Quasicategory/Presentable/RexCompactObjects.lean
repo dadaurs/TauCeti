@@ -89,7 +89,10 @@ theorem isCardinalAccessible_rexCardinal_and {ι : Type w} {K : ι → SSet.{max
       (∀ (A : ShapeMarked T) [IsCardinalPresentable A κ],
         IsCardinalCompact (saturatedVertex e hκ hK ⟨R.obj A, (hR A).saturated⟩) κ) ∧
       ∀ x, IsCardinalCompact x κ → IsExactAt e hκ hK x := by
-  obtain ⟨F, i, p, hip, hF, hp, hi, hF'⟩ := exists_saturated_factorization e hκ hK
+  obtain ⟨F, i, p, hip, hF, hp, hi', hF'⟩ := exists_saturated_factorization e hκ hK
+  have hi φ : Mono (uliftFunctor.{u}.map (i.app φ).right) :=
+    have := (hi' φ).mono_right
+    mono_uliftFunctor_map _
   obtain ⟨P, S, hS, hSP, hPS, hPiso, hPcolim, hP, hP'⟩ := exists_rexGenerators e hκ hK η hR hη
   have := hasColimitsOfSize_rexCardinal.{w, u} hκ
   have := isLocallySmall_rexCardinal.{w, max w u} (κ := κ)

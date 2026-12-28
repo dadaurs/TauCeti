@@ -71,7 +71,7 @@ def unmarkedAdjunction : unmarkedFunctor T ⊣ Comma.snd _ _ :=
 instance : (unmarkedFunctor T).IsLeftAdjoint := (unmarkedAdjunction T).isLeftAdjoint
 
 /-- Morphisms that are injective on simplices and on labels. -/
-structure IsMono {A B : ShapeMarked T} (f : A ⟶ B) : Prop where
+structure IsMono {ι : Type*} {T : ι → SSet.{u}} {A B : ShapeMarked T} (f : A ⟶ B) : Prop where
   /-- The map of simplicial sets is a monomorphism. -/
   mono_right : Mono f.right
   /-- The map of labels is injective. -/
