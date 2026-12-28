@@ -20,7 +20,9 @@ functorially in the category of simplices of `E`, and that the models of the sim
 compared with the images under `G` of the last vertices. Then every functor `Φ : N(M) ⟶ D` to a
 quasicategory that inverts the comparison maps, and the maps between the models of simplices which
 preserve the last vertex, induces a functor `R : E ⟶ D` whose restriction along `Γ` is equivalent to
-the restriction of `Φ` along `G` (`SSet.exists_equivalentFunctors_of_simplexModel`).
+the restriction of `Φ` along `G` (`SSet.exists_equivalentFunctors_of_simplexModel`). The functor `R`
+is determined by its composite with the last vertex map
+(`SSet.EquivalentFunctors.of_lastVertexMap_comp`).
 
 This constructs functors out of a quasicategory of homotopy theoretic origin from functors on the
 ordinary category of its strict models.
@@ -46,6 +48,12 @@ private lemma edgeMk_map_edge {A : Type (w + 1)} [Category.{0} A] (F : A ⥤ M) 
   obtain ⟨a, b, f, rfl⟩ := ComposableArrows.mk₁_surjective f
   exact congrArg (Φ.app _) (nerve.edgeMk_map_nerveMapHetero_edge F f).symm
 
+/-- Functors out of a simplicial set are determined by their composites with the last vertex map. -/
+theorem EquivalentFunctors.of_lastVertexMap_comp {E D : SSet.{w}} [Quasicategory D] {R R' : E ⟶ D}
+    (h : EquivalentFunctors (lastVertexMap.app E ≫ R) (lastVertexMap.app E ≫ R')) :
+    EquivalentFunctors R R' :=
+  ((isLocalization_lastVertexMap E).nonempty_iso_comp_iff _ _).1 h
+
 /-- **Factorization through strict models of simplices.** -/
 theorem exists_equivalentFunctors_of_simplexModel [Quasicategory D] (Γ : nerve C ⟶ E)
     (G : C ⥤ M) (Φ : nerve M ⟶ D) (F : E.Elementsᵒᵖ ⥤ M)
@@ -54,14 +62,15 @@ theorem exists_equivalentFunctors_of_simplexModel [Quasicategory D] (Γ : nerve 
         ((nerve.edgeMk (F.map f)).map Φ).IsEquivalence)
     (u : (NatTrans.mapElements Γ).op ⋙ F ⟶ nerve.lastObject C ⋙ G)
     (hu : ∀ x, ((nerve.edgeMk (u.app x)).map Φ).IsEquivalence) :
-    ∃ R : E ⟶ D, EquivalentFunctors (Γ ≫ R) (nerveMap G ≫ Φ) := by
+    ∃ R : E ⟶ D, EquivalentFunctors (Γ ≫ R) (nerveMap G ≫ Φ) ∧
+      EquivalentFunctors (lastVertexMap.app E ≫ R) (nerveMapHetero.{0, w, w + 1} F ≫ Φ) := by
   obtain ⟨R, e, he⟩ := (isLocalization_lastVertexMap E).exists_factorization_up_to_equivalence
     (nerveMapHetero.{0, w, w + 1} F ≫ Φ) (fun f hf ↦
       (Edge.isEquivalence_iff_of_edge_eq (edgeMk_map_edge F Φ f)).1
         (hF (ComposableArrows.hom f) ((mem_lastVertexEdges_iff f).1 hf)))
   have h₁ : EquivalentFunctors (lastVertexMap.app E ≫ R) (nerveMapHetero.{0, w, w + 1} F ≫ Φ) :=
     EquivalentFunctors.iff_exists_edge.2 ⟨e, he⟩
-  refine ⟨R, ((isLocalization_lastVertexMap (nerve C)).nonempty_iso_comp_iff _ _).1 ?_⟩
+  refine ⟨R, .of_lastVertexMap_comp ?_, h₁⟩
   have h₂ := h₁.comp_left (simplicesNerve.map Γ)
   have h₃ := HomotopyCategory.nonempty_iso_mk_nerveMapHetero_comp (L := Φ) (.rel _ _ ⟨u, hu⟩)
   have h₄ : lastVertexMap.app (nerve C) ≫ Γ ≫ R = simplicesNerve.map Γ ≫ lastVertexMap.app E ≫ R :=

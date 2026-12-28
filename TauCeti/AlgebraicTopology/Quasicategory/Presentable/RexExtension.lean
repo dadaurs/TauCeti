@@ -215,13 +215,16 @@ theorem preservesColimitsOfSize [Fact κ.IsRegular] : PreservesColimitsOfSize.{w
 omit hR in
 include hκ in
 /-- **The extension theorem.** A functor on simplicial sets with marked cocones that inverts the
-relations of `Rex_κ` extends to a functor on `Rex_κ` that preserves small colimits. -/
+relations of `Rex_κ` extends to a functor on `Rex_κ` that preserves small colimits. The extension is
+characterized by its composite with the last vertex map. -/
 theorem exists_extension [Fact κ.IsRegular] : ∃ R : RexCardinal.{w, w} κ ⟶ D,
     EquivalentFunctors (fromNerve _ ≫ R) (nerveMap (rexMarking e hK).functor ≫ Φ) ∧
+      EquivalentFunctors (TauCeti.SSet.lastVertexMap.app (RexCardinal.{w, w} κ) ≫ R)
+        (nerveMapHetero.{0, w, w + 1} ((rexMarking e hK).model e₀) ≫ Φ) ∧
       PreservesColimitsOfSize.{w, w + 1} R := by
-  obtain ⟨R, hR⟩ := Marking.exists_equivalentFunctors (𝓜 := rexMarking e hK) (e₀ := e₀)
+  obtain ⟨R, hR, hR'⟩ := Marking.exists_equivalentFunctors (𝓜 := rexMarking e hK) (e₀ := e₀)
     (edgesMarked_rexMarking e hK k e₀) (hΦ.cylinder · _) (hΦ.cylinder · _)
-  exact ⟨R, hR, hΦ.preservesColimitsOfSize hκ hK k hR⟩
+  exact ⟨R, hR, hR', hΦ.preservesColimitsOfSize hκ hK k hR⟩
 
 /-- The extension restricts to `Φ` along the functor given by a saturated replacement. -/
 theorem equivalentFunctors_replacementToRex_comp

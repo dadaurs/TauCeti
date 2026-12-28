@@ -211,9 +211,12 @@ lemma nerveInverted_retraction {J : Type w} [LinearOrder J]
 /-- **Homotopy invariant functors factor through the homotopy coherent nerve.** Let `Φ` be a functor
 from simplicial sets with marked maps to a quasicategory that inverts the inclusions of the ends of
 all cylinders. Then its restriction to the ordinary category underlying `C` extends to the homotopy
-coherent nerve of `C`, up to equivalence. -/
+coherent nerve of `C`, up to equivalence. The extension is characterized by its composite with the
+last vertex map. -/
 theorem exists_equivalentFunctors : ∃ R : SimplicialNerve C ⟶ D,
-    EquivalentFunctors (SimplicialNerve.fromNerve C ≫ R) (nerveMap 𝓜.functor ≫ Φ) := by
+    EquivalentFunctors (SimplicialNerve.fromNerve C ≫ R) (nerveMap 𝓜.functor ≫ Φ) ∧
+      EquivalentFunctors (TauCeti.SSet.lastVertexMap.app (SimplicialNerve C) ≫ R)
+        (nerveMapHetero.{0, w, w + 1} (𝓜.model e₀) ≫ Φ) := by
   refine exists_equivalentFunctors_of_simplexModel (SimplicialNerve.fromNerve C) 𝓜.functor Φ
     (𝓜.model e₀) ?_ (modelRetraction h𝓜) fun x ↦
       nerveInverted_retraction h𝓜 h₀ h₁ _ (isTop_lastVertex _)
