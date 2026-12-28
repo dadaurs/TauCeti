@@ -176,6 +176,17 @@ lemma isCardinalPresentable_shape (i : ι) : IsCardinalPresentable (T i) κ :=
     ((hasCardinalLT_N_iff_of_iso (e i)).1 (hasCardinalLT_N_join (hK.hasCardinalLT i)
       (hasCardinalLT_of_finite _ κ hκ.le))))
 
+/-- The colimit cells have models between `κ`-presentable objects in the smaller universe. -/
+theorem exists_arrow_iso_colimitCellMap (z : ColimitCell ι) :
+    ∃ (A B : ShapeMarked T) (g : A ⟶ B), IsCardinalPresentable A κ ∧ IsCardinalPresentable B κ ∧
+      Nonempty (CategoryTheory.Arrow.mk ((ShapeMarked.uliftFunctor.{w, u} e).map g) ≅
+        CategoryTheory.Arrow.mk (colimitCellMap K z)) :=
+  have := hK.small
+  have := isCardinalPresentable_shape e hκ hK
+  ShapeMarked.exists_arrow_iso_of_hasCardinalLT e hκ _
+    (hasCardinalLT_N_colimitCellSrc hK.hasCardinalLT z) (hasCardinalLT_label_colimitCellSrc hκ z)
+    (hasCardinalLT_N_colimitCellTgt hK.hasCardinalLT z) (hasCardinalLT_label_colimitCellTgt hκ z)
+
 /-- **Functorial saturated replacement.** -/
 theorem exists_saturated_replacement :
     ∃ (R : ShapeMarked T ⥤ ShapeMarked T) (η : 𝟭 _ ⟶ R),

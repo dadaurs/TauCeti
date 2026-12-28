@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 public import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.Coslice
 public import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.Single
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
+import TauCeti.AlgebraicTopology.SimplicialSet.Join.Dimension
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.Small
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
 
@@ -335,6 +336,20 @@ lemma hasCardinalLT_N_colimitCellTgt (hK : ∀ i, HasCardinalLT (K i).N κ) (z :
   · exact hasCardinalLT_N_join (hK _) (hasCardinalLT_N_stdSimplex 0)
   · exact hasCardinalLT_N_join
       (hasCardinalLT_N_join (hK _) (hasCardinalLT_N_stdSimplex 0)) (hasCardinalLT_N_stdSimplex _)
+
+omit [Fact κ.IsRegular] in
+/-- The colimit cells are of finite dimension if the `K i` are. -/
+lemma exists_hasDimensionLT_colimitCell {a : ℕ} (hK : ∀ i, (K i).HasDimensionLT a)
+    (z : ColimitCell ι) : ∃ n, (colimitCellSrc K z).right.HasDimensionLT n ∧
+      (colimitCellTgt K z).right.HasDimensionLT n := by
+  have h (i : ι) : (join (K i) Δ[0]).HasDimensionLT (a + 1) := hasDimensionLT_join a 1
+  obtain x | i | x := z
+  · exact ⟨x.down.val.1 + 2 + 1,
+      inferInstanceAs (HasDimensionLT Λ[x.down.val.1 + 2, x.down.val.2] _),
+      inferInstanceAs (HasDimensionLT Δ[x.down.val.1 + 2] _)⟩
+  · exact ⟨a + 1, hasDimensionLT_of_le (K i) a _, h i⟩
+  · have := hasDimensionLT_join (K := join (K x.1) Δ[0]) (L := Δ[x.2]) (a + 1) (x.2 + 1)
+    exact ⟨_, inferInstanceAs (HasDimensionLT (pushoutJoin (K x.1) x.2) _), this⟩
 
 private lemma subsingleton_sigma_label_unmarked (X : SSet.{u}) :
     Subsingleton (Σ i, (ShapeMarked.unmarked (fun i ↦ join (K i) Δ[0]) X).Label i) :=

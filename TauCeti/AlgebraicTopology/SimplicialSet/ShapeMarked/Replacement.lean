@@ -58,6 +58,22 @@ private lemma exists_iso_of_hasCardinalLT (hκ : Cardinal.aleph0 < κ) (B : Shap
     exact congrArg (Sigma.mk i) ((uliftLabelEquiv e A i).symm.injective
       ((ha _).symm.trans (hm'.trans (ha _))))
 
+/-- A morphism between `κ`-small objects is isomorphic to the universe lift of a morphism between
+`κ`-presentable objects. -/
+theorem exists_arrow_iso_of_hasCardinalLT (hκ : Cardinal.aleph0 < κ) {A B : ShapeMarked T'}
+    (f : A ⟶ B) [Small.{w} (Σ n : ℕ, A.right _⦋n⦌)] [Small.{w} (Σ n : ℕ, B.right _⦋n⦌)]
+    [∀ i, Small.{w} (A.Label i)] [∀ i, Small.{w} (B.Label i)]
+    (hA : HasCardinalLT A.right.N κ) (hA' : HasCardinalLT (Σ i, A.Label i) κ)
+    (hB : HasCardinalLT B.right.N κ) (hB' : HasCardinalLT (Σ i, B.Label i) κ) :
+    ∃ (A₀ B₀ : ShapeMarked T) (g : A₀ ⟶ B₀), IsCardinalPresentable A₀ κ ∧
+      IsCardinalPresentable B₀ κ ∧
+        Nonempty (Arrow.mk ((uliftFunctor.{w, u} e).map g) ≅ Arrow.mk f) := by
+  obtain ⟨A₀, hA₀, ⟨a⟩⟩ := exists_iso_of_hasCardinalLT e hκ A hA hA'
+  obtain ⟨B₀, hB₀, ⟨b⟩⟩ := exists_iso_of_hasCardinalLT e hκ B hB hB'
+  refine ⟨A₀, B₀, (uliftFunctor.{w, u} e).preimage (a.hom ≫ f ≫ b.inv), hA₀, hB₀,
+    ⟨Arrow.isoMk a b ?_⟩⟩
+  simp
+
 variable {Z : Type w} {X Y : Z → ShapeMarked T'} (f : ∀ z, X z ⟶ Y z)
 
 /-- The descent of a family of morphisms to the smaller universe. -/
@@ -103,7 +119,8 @@ private lemma exists_small_family (hκ : Cardinal.aleph0 < κ)
     rw [Functor.map_comp, hf', hg', Category.assoc, Category.assoc, cancel_epi] at h
     exact h
 
-private lemma hasLiftingProperty_map_map {A B M N : ShapeMarked T} (i : A ⟶ B) (p : M ⟶ N)
+/-- The universe lift preserves lifting properties. -/
+lemma hasLiftingProperty_map_map {A B M N : ShapeMarked T} (i : A ⟶ B) (p : M ⟶ N)
     [HasLiftingProperty i p] : HasLiftingProperty ((uliftFunctor.{w, u} e).map i)
       ((uliftFunctor.{w, u} e).map p) := by
   let U := uliftFunctor.{w, u} e
