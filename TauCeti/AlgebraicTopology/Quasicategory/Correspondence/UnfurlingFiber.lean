@@ -29,8 +29,8 @@ the vertical edges.
 
 ## Main results
 
-* `SSet.unfurling.constant`: the constant diagrams on a family of objects of a fibre of `p`.
 * `SSet.unfurling.fiberMap`: the map from the fibre of `p` to the fibre of the unfurling.
+* `SSet.unfurling.fiberMapOfEq`: the same map, for a vertex equal to the image of the given one.
 * `SSet.unfurling.isCategoricalEquivalence_fiberMap`: it is a categorical equivalence.
 -/
 
@@ -283,6 +283,26 @@ theorem isCategoricalEquivalence_fiberMap (s : T _⦋0⦌)
     rw [map_fiberLift_fiberDiagram, CategoryTheory.Functor.map_id, Category.id_comp])
   exact QCat.isCategoricalEquivalence_of_isEquivalence_comp (ObjectProperty.homMk r) (α := β) hβ
     (β := γ.ofEq (congrArg _ e₁) (congrArg _ e₂)) ((Edge.isEquivalence_ofEq_iff _ _).2 hγ)
+
+/-- The map `SSet.unfurling.fiberMap`, with the vertex of the base of `p` rewritten along an
+equality. -/
+def fiberMapOfEq (p : X ⟶ S) [InnerFibration p] (g : twistedArrow.obj T ⟶ S) {s : T _⦋0⦌}
+    {c : S _⦋0⦌} (h : base g s = c) :
+    (fiber p c : SSet) ⟶ (fiber (proj p g) s : SSet) :=
+  (Subcomplex.eqToIso (congrArg (fiber p) h)).inv ≫ fiberMap p g s
+
+@[simp]
+lemma fiberMapOfEq_rfl (s : T _⦋0⦌) : fiberMapOfEq p g (rfl : base g s = _) = fiberMap p g s :=
+  Category.id_comp _
+
+lemma isCategoricalEquivalence_fiberMapOfEq {s : T _⦋0⦌} {c : S _⦋0⦌} (h : base g s = c)
+    [Quasicategory (fiber p c : SSet)] [Quasicategory (fiber (proj p g) s : SSet)] :
+    QCat.IsCategoricalEquivalence (X := ⟨(fiber p c : SSet), inferInstance⟩)
+      (Y := ⟨(fiber (proj p g) s : SSet), inferInstance⟩)
+      (ObjectProperty.homMk (fiberMapOfEq p g h)) := by
+  subst h
+  rw [fiberMapOfEq_rfl]
+  exact isCategoricalEquivalence_fiberMap s
 
 end unfurling
 

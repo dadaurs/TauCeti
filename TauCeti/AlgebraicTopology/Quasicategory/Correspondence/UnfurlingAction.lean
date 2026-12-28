@@ -205,6 +205,20 @@ theorem isPushforward [Quasicategory S] [InnerFibration p] (H : IsUnfurlable p g
     rw [Edge.mk'_edge, Homotopy.component_edge]
     rfl
 
+/-- The statement of `SSet.unfurling.isPushforward` for given names of the vertices and edges. -/
+theorem isPushforward_of_eq [Quasicategory S] [InnerFibration p] (H : IsUnfurlable p g)
+    {t : T _⦋1⦌} {s₀ s₁ : T _⦋0⦌} (hs₀ : T.δ 1 t = s₀) (hs₁ : T.δ 0 t = s₁) {c₀ c₁ : S _⦋0⦌}
+    (hc₀ : base g s₀ = c₀) (hc₁ : base g s₁ = c₁) {e₀ e₁ : S _⦋1⦌}
+    (he₀ : yonedaEquiv (left ≫ diagram g t) = e₀) (he₁ : yonedaEquiv (right ≫ diagram g t) = e₁)
+    {v : A ⟶ X} {u₀ : A ⟶ (fiber p c₀ : SSet)} {u₁ : A ⟶ (fiber p c₁ : SSet)}
+    (h₀ : IsPullbackFamily p e₀ v (u₀ ≫ (fiber p _).ι))
+    (h₁ : IsPushforward p e₁ v (u₁ ≫ (fiber p _).ι)) :
+    IsPushforward (proj p g) t (u₀ ≫ fiberMapOfEq p g hc₀ ≫ (fiber (proj p g) _).ι)
+      (u₁ ≫ fiberMapOfEq p g hc₁ ≫ (fiber (proj p g) _).ι) := by
+  subst hs₀ hs₁ hc₀ hc₁ he₀ he₁
+  rw [fiberMapOfEq_rfl, fiberMapOfEq_rfl]
+  exact isPushforward H t h₀ h₁
+
 end unfurling
 
 end SSet
