@@ -222,7 +222,7 @@ theorem exists_isColimit_leftComma_cells (F : ((nerve (ShapeMarked T)).fullEnhan
       fun M ↦ cells T (nerveEquiv M)).ι M ≫ F) c := by
   let S : Set ((nerve (ShapeMarked T)) _⦋0⦌) := {M | cells T (nerveEquiv M)}
   have : Small.{w} S := small_of_injective (β := Subtype (cells T))
-    (f := fun M ↦ ⟨nerveEquiv M.1, M.2⟩) fun M N h ↦
+    (f := fun M ↦ ⟨nerveEquiv M.val, M.property⟩) fun M N h ↦
       Subtype.ext (nerveEquiv.injective (congrArg Subtype.val h))
   have := isLocallySmall_fullEnhancedSubcategory.{w} (nerve (ShapeMarked T)) (· ∈ S)
   have := essentiallySmall_homotopyCategory_fullEnhancedSubcategory.{w, w + 1} S

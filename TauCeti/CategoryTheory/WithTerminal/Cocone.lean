@@ -104,7 +104,8 @@ def ofIsPushout {A B B' P : D} {t : A ⟶ B} {l : A ⟶ B'} {r : B ⟶ P} {b : B
 
 /-- A pushout square gives a colimit cocone on the shape of spans. -/
 noncomputable def isColimitToCoconeOfIsPushout {A B B' P : D} {t : A ⟶ B} {l : A ⟶ B'}
-    {r : B ⟶ P} {b : B' ⟶ P} (h : IsPushout t l r b) : IsColimit (toCocone (ofIsPushout.{w} h)) := by
+    {r : B ⟶ P} {b : B' ⟶ P} (h : IsPushout t l r b) :
+    IsColimit (toCocone (ofIsPushout.{w} h)) := by
   refine isColimitToCoconeOfCocone ?_
   have w (s : Cocone (WidePushoutShape.wideSpan A (fun k : ULift.{w} Bool ↦ match k with
       | ⟨true⟩ => B
