@@ -24,7 +24,7 @@ endpoint of an interval in the chain whose lower endpoint is larger than `k`. Th
 inner horns, except for those of the chains which end with `[i, j]` and `[i, k]`.
 -/
 
-public section
+@[expose] public section
 
 universe u
 
