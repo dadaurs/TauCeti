@@ -7,8 +7,12 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.PushforwardFamily
+import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
+import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
+public import TauCeti.AlgebraicTopology.Quasicategory.HomotopyComponent
 import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.OfEdge
 import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Op
+import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
 
 /-!
 # Existence of Cartesian pullbacks of families
@@ -21,6 +25,9 @@ pushforwards, and is deduced from it by passing to opposites.
 ## Main statements
 
 * `SSet.IsPushforward.op`: the opposite of a pushforward is a pullback for the opposite map.
+* `SSet.IsPullbackFamily.of_isEquivalence`: pullbacks of families are invariant under equivalence.
+* `SSet.IsPushforward.of_isPullback`, `SSet.IsPullbackFamily.of_isPullback`: pushforwards and
+  pullbacks of families in a base change.
 * `SSet.CartesianFibration.exists_isPullbackFamily`: existence of pullbacks of families.
 * `SSet.CartesianFibration.exists_fiberMap`: the pullback functor between the fibres.
 -/
@@ -29,7 +36,7 @@ public section
 
 universe u
 
-open CategoryTheory CartesianMonoidalCategory MonoidalCategory Simplicial
+open CategoryTheory CartesianMonoidalCategory MonoidalCategory MonoidalClosed Simplicial
 
 namespace SSet
 
@@ -67,6 +74,90 @@ theorem IsPullbackFamily.of_iso {X' S' : SSet.{u}} {p' : X' ⟶ S'} {i : X ⟶ X
     rw [Edge.map_edge, Homotopy.component_edge, Homotopy.component_edge, Homotopy.mk'_h,
       ← yonedaEquiv_comp, Category.assoc]
     rfl
+
+/-- A family of objects of the fibre which is equivalent to a pullback of a family is a pullback of
+that family. -/
+theorem IsPullbackFamily.of_isEquivalence [Quasicategory S] [InnerFibration p] {s : S _⦋0⦌}
+    (hs : S.δ 1 e = s) {w w' : A ⟶ (fiber p s : SSet)}
+    (h : IsPullbackFamily p e (w ≫ (fiber p s).ι) v)
+    {α : Edge ((ihomObj₀Equiv _ _).symm w') ((ihomObj₀Equiv _ _).symm w)} (hα : α.IsEquivalence) :
+    IsPullbackFamily p e (w' ≫ (fiber p s).ι) v := by
+  subst hs
+  have := quasicategory_of_innerFibration p
+  obtain ⟨H, hp, hc⟩ := h
+  obtain ⟨J, hJ⟩ := Homotopy.exists_of_isEquivalence α hα
+  let J' := J.postcomp (fiber p _).ι
+  let c := Edge.CompStruct.idComp (Edge.mk' e)
+  have hJ' (x : A _⦋0⦌) : (J'.component x).IsCartesian p := by
+    rw [Homotopy.component_postcomp]
+    exact ((hJ x).map _).isCartesian p
+  -- Compose the two homotopies over the degenerate triangle of the base.
+  obtain ⟨G, d, hd⟩ := InnerFibration.exists_compStruct ((ihom A).map p)
+    (yonedaEquiv (curry (snd _ _ ≫ yonedaEquiv.symm c.simplex)))
+    ((ihomEdgeEquiv _ _).symm J') ((ihomEdgeEquiv _ _).symm H)
+    (by
+      rw [δ_yonedaEquiv_curry_snd_comp_yonedaEquiv_symm, c.d₂,
+        ihom_map_app_ihomEdgeEquiv_symm_edge, Homotopy.postcomp_h,
+        Category.assoc, fiber.ι_comp, comp_const, Edge.id_edge]
+      exact congrArg (fun f ↦ yonedaEquiv (curry (snd A Δ[1] ≫ f)))
+        (yonedaEquiv.symm_apply_eq.2 (yonedaEquiv_const_one _).symm))
+    (by
+      rw [δ_yonedaEquiv_curry_snd_comp_yonedaEquiv_symm, c.d₀,
+        ihom_map_app_ihomEdgeEquiv_symm_edge, hp, Edge.mk'_edge])
+  obtain ⟨K, rfl⟩ := (ihomEdgeEquiv _ _).symm.surjective G
+  refine ⟨K, ?_, fun x ↦ ?_⟩
+  · have h := δ_naturality_apply ((ihom A).map p) 1 d.simplex
+    rw [hd, d.d₁, δ_yonedaEquiv_curry_snd_comp_yonedaEquiv_symm, c.d₁,
+      ihom_map_app_ihomEdgeEquiv_symm_edge] at h
+    exact curry_injective (yonedaEquiv.injective h)
+  · have h₁ : (((ihomEdgeEquiv _ _).symm J').map (evalAt x X)).IsCartesian p :=
+      (hJ' x).of_edge_eq (by rw [ihomEdgeEquiv_symm_map_evalAt_edge, Homotopy.component_edge])
+    have h₂ : (((ihomEdgeEquiv _ _).symm H).map (evalAt x X)).IsCartesian p :=
+      (hc x).of_edge_eq (by rw [ihomEdgeEquiv_symm_map_evalAt_edge, Homotopy.component_edge])
+    exact (h₁.of_compStruct h₂ (d.map (evalAt x X))).of_edge_eq
+      (by rw [ihomEdgeEquiv_symm_map_evalAt_edge, Homotopy.component_edge])
+
+section isPullback
+
+variable {X' S' : SSet.{u}} {t : X' ⟶ X} {p' : X' ⟶ S'} {b : S' ⟶ S} {e' : S' _⦋1⦌}
+  {u' v' : A ⟶ X'}
+
+/-- A homotopy over an edge lifts to a base change. -/
+private lemma exists_homotopy_of_isPullback (sq : IsPullback t p' p b)
+    (hu : u' ≫ p' = const (S'.δ 1 e')) (hv : v' ≫ p' = const (S'.δ 0 e'))
+    (H : Homotopy (u' ≫ t) (v' ≫ t)) (hH : H.h ≫ p = snd _ _ ≫ yonedaEquiv.symm (b.app _ e')) :
+    ∃ H' : Homotopy u' v', H'.h ≫ p' = snd _ _ ≫ yonedaEquiv.symm e' ∧ H'.postcomp t = H := by
+  have hw : H.h ≫ p = (snd _ _ ≫ yonedaEquiv.symm e') ≫ b := by
+    rw [hH, Category.assoc, yonedaEquiv_symm_comp]
+  refine ⟨.mk' (sq.lift H.h (snd _ _ ≫ yonedaEquiv.symm e') hw) (sq.hom_ext ?_ ?_)
+    (sq.hom_ext ?_ ?_), ?_, ?_⟩
+  · rw [Category.assoc, sq.lift_fst, H.h₀]
+  · rw [Category.assoc, sq.lift_snd, hu]
+    exact Edge.ι₀_snd_yonedaEquiv_symm_edge (Edge.mk' e')
+  · rw [Category.assoc, sq.lift_fst, H.h₁]
+  · rw [Category.assoc, sq.lift_snd, hv]
+    exact Edge.ι₁_snd_yonedaEquiv_symm_edge (Edge.mk' e')
+  · rw [Homotopy.mk'_h, sq.lift_snd]
+  · apply RelativeMorphism.Homotopy.ext
+    rw [Homotopy.postcomp_h, Homotopy.mk'_h, sq.lift_fst]
+
+/-- Pushforwards of families in a base change can be tested in the original fibration. -/
+theorem IsPushforward.of_isPullback (sq : IsPullback t p' p b)
+    (hu : u' ≫ p' = const (S'.δ 1 e')) (hv : v' ≫ p' = const (S'.δ 0 e'))
+    (h : IsPushforward p (b.app _ e') (u' ≫ t) (v' ≫ t)) : IsPushforward p' e' u' v' := by
+  obtain ⟨H, hH, hc⟩ := h
+  obtain ⟨H', hH', rfl⟩ := exists_homotopy_of_isPullback sq hu hv H hH
+  exact ⟨H', hH', fun a ↦ .of_isPullback sq (by rw [← Homotopy.component_postcomp]; exact hc a)⟩
+
+/-- Pullbacks of families in a base change can be tested in the original fibration. -/
+theorem IsPullbackFamily.of_isPullback (sq : IsPullback t p' p b)
+    (hu : u' ≫ p' = const (S'.δ 1 e')) (hv : v' ≫ p' = const (S'.δ 0 e'))
+    (h : IsPullbackFamily p (b.app _ e') (u' ≫ t) (v' ≫ t)) : IsPullbackFamily p' e' u' v' := by
+  obtain ⟨H, hH, hc⟩ := h
+  obtain ⟨H', hH', rfl⟩ := exists_homotopy_of_isPullback sq hu hv H hH
+  exact ⟨H', hH', fun a ↦ .of_isPullback sq (by rw [← Homotopy.component_postcomp]; exact hc a)⟩
+
+end isPullback
 
 /-- **Families of objects can be pulled back along edges of the base of a Cartesian
 fibration.** -/
