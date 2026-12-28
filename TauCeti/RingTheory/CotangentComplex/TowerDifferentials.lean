@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.RingTheory.Smooth.Basic
 import TauCeti.RingTheory.Kaehler.BaseChange
 
@@ -20,7 +21,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory
+open CategoryTheory TensorProduct
 
 universe u
 
@@ -54,5 +55,55 @@ def kaehlerTowerSplitting [Algebra.FormallySmooth S T] :
   let h := KaehlerDifferential.exists_retraction_mapBaseChange A S T
   ShortComplex.Splitting.ofExactOfRetraction _ (kaehlerTower_exact A S T)
     (ModuleCat.ofHom h.choose) (ModuleCat.hom_ext h.choose_spec) inferInstance
+
+variable (C : Type u) [CommRing C] [Algebra S C] [Algebra T C] [IsScalarTower S T C]
+
+/-- The first transitivity map with coefficients in `C`. -/
+def firstWithCoefficients : C ⊗[S] Ω[S⁄A] →ₗ[C] C ⊗[T] Ω[T⁄A] :=
+  (KaehlerDifferential.mapBaseChange A S T).baseChange C ∘ₗ
+    (AlgebraTensorModule.cancelBaseChange S T C C Ω[S⁄A]).symm.toLinearMap
+
+@[simp]
+lemma firstWithCoefficients_tmul_D (c : C) (s : S) :
+    firstWithCoefficients A S T C (c ⊗ₜ[S] KaehlerDifferential.D A S s) =
+      c ⊗ₜ[T] KaehlerDifferential.D A T (algebraMap S T s) := by
+  simp [firstWithCoefficients]
+
+lemma exact_firstWithCoefficients :
+    Function.Exact (firstWithCoefficients A S T C)
+      ((KaehlerDifferential.map A S T T).baseChange C) := by
+  rw [firstWithCoefficients, LinearEquiv.precomp_exact_iff_exact,
+    LinearMap.baseChange_eq_lTensor, LinearMap.baseChange_eq_lTensor]
+  exact lTensor_exact C (KaehlerDifferential.exact_mapBaseChange_map A S T)
+    (KaehlerDifferential.map_surjective A S T)
+
+/-- The differential sequence `C ⊗[S] Ω[S⁄A] → C ⊗[T] Ω[T⁄A] → C ⊗[T] Ω[T⁄S]`. -/
+@[expose] def withCoefficients : ShortComplex (ModuleCat.{u} C) :=
+  ShortComplex.moduleCatMk (firstWithCoefficients A S T C)
+    ((KaehlerDifferential.map A S T T).baseChange C)
+    (exact_firstWithCoefficients A S T C).linearMap_comp_eq_zero
+
+lemma withCoefficients_exact : (withCoefficients A S T C).Exact :=
+  ModuleCat.shortComplex_exact _ (exact_firstWithCoefficients A S T C)
+
+instance withCoefficients_epi : Epi (withCoefficients A S T C).g :=
+  (ModuleCat.epi_iff_surjective _).mpr
+    (LinearMap.baseChange_surjective C (KaehlerDifferential.map_surjective A S T))
+
+/-- Splitting after extension of scalars to an arbitrary coefficient algebra. Flatness
+of `C` over `T` is unnecessary because we can extend a retraction over `T`. -/
+def withCoefficientsSplitting [Algebra.FormallySmooth S T] :
+    (withCoefficients A S T C).Splitting := by
+  let h := KaehlerDifferential.exists_retraction_mapBaseChange A S T
+  let e := AlgebraTensorModule.cancelBaseChange S T C C Ω[S⁄A]
+  refine ShortComplex.Splitting.ofExactOfRetraction _ (withCoefficients_exact A S T C)
+    (ModuleCat.ofHom (e.toLinearMap ∘ₗ h.choose.baseChange C)) ?_ inferInstance
+  apply ModuleCat.hom_ext
+  change (e.toLinearMap ∘ₗ h.choose.baseChange C) ∘ₗ
+    firstWithCoefficients A S T C = LinearMap.id
+  rw [firstWithCoefficients, LinearMap.comp_assoc, ← LinearMap.comp_assoc _ _
+    (h.choose.baseChange C), ← LinearMap.baseChange_comp, h.choose_spec,
+    LinearMap.baseChange_id, LinearMap.id_comp]
+  exact LinearMap.ext e.apply_symm_apply
 
 end TauCeti.tensorDifferentials
