@@ -33,7 +33,8 @@ open BKFModule
 variable (p : ℕ) [Fact p.Prime] {S k : Type u} [CommRing S] [CharP S p] [PerfectRing S p]
   [Field k] [CharP k p] [IsAlgClosed k] (f : S →+* k) {ε : S} (hε : f ε ≠ 1)
 
-private theorem map_twist_multiplier (n : ℤ) :
+/-- Specialization transports every integral power of the shifted generator. -/
+theorem map_twist_multiplier (n : ℤ) :
     xiTildeWittMap p f hε
         (↑((IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (xiTilde p ε))
           (xiTilde p ε)).unit ^ n) : Localization.Away (xiTilde p ε)) =
