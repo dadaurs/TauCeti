@@ -69,6 +69,22 @@ attribute [reassoc (attr := simp)] ι₀_homotopy homotopy_comp
 
 variable {q : Y ⟶ B} {t : K ⟶ Y} {r : K ⟶ T} {θ : T ⊗ Δ[1] ⟶ B}
 
+/-- The restriction of a relative transport along a map `i : A ⟶ K`. -/
+def precomp (R : RelativeTransport q t r θ) {A : SSet.{u}} (i : A ⟶ K) :
+    RelativeTransport q (i ≫ t) (i ≫ r) θ where
+  homotopy := i ▷ _ ≫ R.homotopy
+  ι₀_homotopy := by rw [ι₀_comp_assoc, R.ι₀_homotopy]
+  homotopy_comp := by rw [Category.assoc, R.homotopy_comp, comp_whiskerRight_assoc]
+  isCoCartesian x := by
+    refine (R.isCoCartesian (i.app _ x)).of_edge_eq ?_
+    simp only [Edge.mk'_edge]
+    rw [lift_whiskerRight_assoc, const_comp]
+
+@[simp]
+lemma precomp_homotopy (R : RelativeTransport q t r θ) {A : SSet.{u}} (i : A ⟶ K) :
+    (R.precomp i).homotopy = i ▷ _ ≫ R.homotopy :=
+  (rfl)
+
 /-- Relative transports along a coCartesian fibration exist, and can be chosen to extend a given
 one along a monomorphism `i : A ⟶ K`. -/
 theorem exists_extension [CoCartesianFibration q] (ht : t ≫ q = r ≫ ι₀ ≫ θ) {A : SSet.{u}}
@@ -97,6 +113,12 @@ lemma functor_fst : R.functor ≫ pullback.fst _ _ = ι₁ ≫ R.homotopy := pul
 
 @[reassoc (attr := simp)]
 lemma functor_snd : R.functor ≫ pullback.snd _ _ = r := pullback.lift_snd _ _ _
+
+/-- The transport of the simplex of `K` given by a map `i : Δ[n] ⟶ K`. -/
+lemma functor_fst_app_yonedaEquiv {n : ℕ} (i : Δ[n] ⟶ K) :
+    (R.functor ≫ pullback.fst _ _).app _ (yonedaEquiv i) =
+      yonedaEquiv (ι₁ ≫ i ▷ _ ≫ R.homotopy) := by
+  rw [← yonedaEquiv_comp, functor_fst, ι₁_comp_assoc]
 
 /-- The square in `Y` given by an edge of `K`: it connects the image of this edge under `t` with the
 transported edge by coCartesian edges. -/

@@ -277,7 +277,8 @@ lemma exists_edge_of_isWeakHomotopyEquivalence_piLift [X.Quasicategory] {ι : Ty
     (F : ∀ i, X ⟶ Y i) {x y : X _⦋0⦌}
     (H : IsWeakHomotopyEquivalence (Pi.lift fun i ↦ rightMappingSpace.map x y (F i)))
     (h : ∀ i, Edge ((F i).app _ x) ((F i).app _ y)) :
-    ∃ f : Edge x y, ∀ i, Nonempty (Edge.CompStruct (.id _) (f.map (F i)) (h i)) := by
+    ∃ f : Edge x y, ∀ i,
+      HomotopyCategory.homMk (f.map (F i)) = HomotopyCategory.homMk (h i) := by
   let A (i : ι) : SSet.{u} := (Y i).rightMappingSpace ((F i).app _ x) ((F i).app _ y)
   let P : Δ[0] ⟶ ∏ᶜ A := Pi.lift fun i ↦ yonedaEquiv.symm (rightMappingSpace.obj₀Equiv.symm (h i))
   have hP (i : ι) : (Pi.π A i).app _ (yonedaEquiv P) = rightMappingSpace.obj₀Equiv.symm (h i) := by
@@ -294,10 +295,8 @@ lemma exists_edge_of_isWeakHomotopyEquivalence_piLift [X.Quasicategory] {ι : Ty
     rw [mapπ₀_mk, ← this]
     simp [A]
   have := congrArg (rightMappingSpace.π₀Equiv _ _) hi
-  rw [mapπ₀_mk, rightMappingSpace.π₀Equiv_mk, rightMappingSpace.π₀Equiv_mk,
+  rwa [mapπ₀_mk, rightMappingSpace.π₀Equiv_mk, rightMappingSpace.π₀Equiv_mk,
     rightMappingSpace.obj₀Equiv_map_app, Equiv.apply_symm_apply] at this
-  refine (HomotopyCategory.homMk_comp_homMk_eq_iff _ _ _).1 ?_
-  rw [HomotopyCategory.homMk_id, Category.id_comp, this]
 
 /-- **Joint full faithfulness and fibres.** Let `F i : X ⟶ Y i` be maps over a standard simplex which
 preserve coCartesian edges, where `X` is a coCartesian fibration. If the `F i` are jointly fully
