@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Pullback
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Reindex
 public import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.OfBaseChange
+import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Cartesian
 
 /-!
 # The geometric setup on tuples
@@ -227,10 +228,11 @@ private theorem edges_induction_of_finset (hE : IsGeometricSetup C E) {P : (tupl
       {h : (tuple C).Edge x z}, Edge.CompStruct f g h → f.edge ∈ edges E → g.edge ∈ edges E →
         P f.edge → P g.edge → P h.edge)
     (pullback : ∀ {s : Δ[1] ⊗ Δ[1] ⟶ tuple C}, IsPullbackSquare s →
-      (square.edgeFst s 1).edge ∈ edges E → P (square.edgeFst s 1).edge →
-        P (square.edgeFst s 0).edge)
-    (single : ∀ {x z : (tuple C) _⦋0⦌} (f : (tuple C).Edge x z), f.edge ∈ edges E →
-      (∀ a, IsValid ((proj C).app _ z) a → a ≠ 0 → a = 1) → P f.edge) (S : Finset ℕ) :
+      (square.edgeFst s 1).edge ∈ edges E →
+      (∀ a, IsValid ((proj C).app _ (square.vertex s 1 1)) a → a ≠ 0 → a = 1) →
+      (square.edgeFst s 0).edge ∈ edges E →
+      (∃ w, ∀ a h, a ≠ w → (Edge.mk' (component (square.edgeFst s 0).edge a h)).IsEquivalence) →
+        P (square.edgeFst s 0).edge) (S : Finset ℕ) :
     ∀ {x z : (tuple C) _⦋0⦌} (f : (tuple C).Edge x z), f.edge ∈ edges E →
       (∀ a h, edgeAct ((proj C).app _ f.edge) a ∉ S →
         (Edge.mk' (component f.edge a h)).IsEquivalence) → P f.edge := by
@@ -257,7 +259,18 @@ private theorem edges_induction_of_finset (hE : IsGeometricSetup C E) {P : (tupl
     -- The component of `f` at `w` has the property, and so does its pullback along `π`.
     obtain ⟨s, h₁, h₂, h₃, hs, h₄, h₅, -⟩ := exists_isPullbackSquare_of_edge hE π f₀ hf₀E
       (eq_of_forall_eq_one hz₀ π)
-    have hpb := pullback hs (h₂ ▸ hf₀E) (h₂ ▸ single f₀ hf₀E hz₀)
+    have hs₁ : square.vertex s 1 1 = z₀ := by rw [← (square.edgeSnd s 1).tgt_eq, h₁, π.tgt_eq]
+    have hpb := pullback hs (h₂ ▸ hf₀E) (hs₁ ▸ hz₀) h₃ ⟨w, fun a ha haw ↦ h₄ a ha fun v hv ↦ haw ?_⟩
+    swap
+    · have ha' := isValid_of_edgeAct_ne_zero _ ha
+      rw [← δ_naturality_apply, (square.edgeFst s 0).tgt_eq, ← (square.edgeSnd s 1).src_eq, h₁,
+        π.src_eq] at ha'
+      have hv' : edgeAct ((proj C).app _ π.edge) (edgeAct (Edge.id ((proj C).app _ z₀)).edge v) =
+          edgeAct ((proj C).app _ π.edge) v := edgeAct_edgeAct (.compId (π.map (proj C))) v
+      have h1 : edgeAct (Edge.id ((proj C).app _ z₀)).edge v = 1 := by
+        refine hz₀ _ (isValid_iff.2 (edgeAct_id_edgeAct (Edge.id _) v)) fun h0 ↦ ha ?_
+        rw [← ha', ← hv, ← hv', h0, edgeAct_zero, edgeAct_zero]
+      rw [← ha', ← hv, ← hv', h1, hπ]
     let p : (tuple C).Edge (square.vertex s 0 0) z := (square.edgeFst s 0).ofEq rfl
       (by rw [← (square.edgeSnd s 1).src_eq, h₁, π.src_eq])
     let t : (tuple C).Edge (square.vertex s 0 0) x₀ := (square.edgeSnd s 0).ofEq rfl
@@ -327,8 +340,27 @@ theorem edges_induction (hE : IsGeometricSetup C E) {P : (tuple C) _⦋1⦌ → 
   obtain ⟨S, hS⟩ : ∃ S : Finset ℕ, ∀ a, edgeAct ((proj C).app _ f) a ∈ S :=
     ⟨Finset.range _, fun a ↦ Finset.mem_range.2
       (FinPointed.Hom.act_lt (transition (n := op ⦋1⦌) ((proj C).app _ f) (Fin.zero_le 1)) a)⟩
-  exact edges_induction_of_finset hE equivalence comp pullback single S (Edge.mk' f) hf
+  exact edges_induction_of_finset hE equivalence comp
+    (fun hs h h₁ _ _ ↦ pullback hs h (single _ h h₁)) S (Edge.mk' f) hf
     fun a _ h ↦ (h (hS a)).elim
+
+/-- **Induction on maps of tuples, by changing one component at a time.** A property of the maps of
+tuples with components in a geometric setup holds for all of them if it holds for the equivalences
+and for the maps with at most one component which is not an equivalence, and if it is stable under
+composition. -/
+theorem edges_induction_component (hE : IsGeometricSetup C E) {P : (tuple C) _⦋1⦌ → Prop}
+    (equivalence : ∀ {x y : (tuple C) _⦋0⦌} (e : (tuple C).Edge x y), e.IsEquivalence → P e.edge)
+    (comp : ∀ {x y z : (tuple C) _⦋0⦌} {f : (tuple C).Edge x y} {g : (tuple C).Edge y z}
+      {h : (tuple C).Edge x z}, Edge.CompStruct f g h → f.edge ∈ edges E → g.edge ∈ edges E →
+        P f.edge → P g.edge → P h.edge)
+    (component : ∀ f ∈ edges E,
+      (∃ w, ∀ a h, a ≠ w → (Edge.mk' (component f a h)).IsEquivalence) → P f)
+    {f : (tuple C) _⦋1⦌} (hf : f ∈ edges E) : P f := by
+  obtain ⟨S, hS⟩ : ∃ S : Finset ℕ, ∀ a, edgeAct ((proj C).app _ f) a ∈ S :=
+    ⟨Finset.range _, fun a ↦ Finset.mem_range.2
+      (FinPointed.Hom.act_lt (transition (n := op ⦋1⦌) ((proj C).app _ f) (Fin.zero_le 1)) a)⟩
+  exact edges_induction_of_finset hE equivalence comp (fun _ _ _ h h' ↦ component _ h h') S
+    (Edge.mk' f) hf fun a _ h ↦ (h (hS a)).elim
 
 /-- **The geometric setup on tuples**: if `E` is a geometric setup on a quasicategory `C`, the maps
 of finite tuples of objects of `C` which lie over isomorphisms of finite pointed sets and whose
