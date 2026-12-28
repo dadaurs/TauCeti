@@ -48,7 +48,7 @@ lemma EquivalentFunctors.nonempty_iso_app {X Y : SSet.{u}} [Quasicategory Y] {f 
 namespace QCat
 
 /-- A trivial fibration detects equivalent vertices. -/
-private lemma nonempty_iso_mk_of_rlp {X Y : SSet.{u}} [Quasicategory X] [Quasicategory Y]
+lemma nonempty_iso_mk_of_rlp {X Y : SSet.{u}} [Quasicategory X] [Quasicategory Y]
     {F : X ⟶ Y} (hF : (MorphismProperty.monomorphisms SSet.{u}).rlp F) {a b : X _⦋0⦌}
     (h : Nonempty (mk (F.app _ a) ≅ mk (F.app _ b))) : Nonempty (mk a ≅ mk b) := by
   have := (IsCategoricalEquivalence.of_rlp_monomorphisms (X := ⟨X, inferInstance⟩)

@@ -266,7 +266,8 @@ theorem exists_compactStages (hκ : Cardinal.aleph0 < κ) {S : QCat.{w + 1}}
     let b : d ⟶ d' := a z₀ ≫ homOfLE (h₂ z₀)
     obtain ⟨H, hH, hH'⟩ := hext d (E d') (hE d') (saturatedQCatMap e (G.map b) ≫ f d')
       (have := preservesCardinalSmallColimits_saturatedQCatMap hK (G.map b);
-        have : PreservesCardinalSmallColimits (f d').hom κ := (hf d').preservesCardinalSmallColimits;
+        have : PreservesCardinalSmallColimits (f d').hom κ :=
+          (hf d').preservesCardinalSmallColimits;
         PreservesCardinalSmallColimits.comp (saturatedQCatMap e (G.map b)).hom (f d').hom)
     have := (hE d).1
     have := hS.2
