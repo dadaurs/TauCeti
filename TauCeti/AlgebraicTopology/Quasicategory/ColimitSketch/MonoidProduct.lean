@@ -81,12 +81,19 @@ variable {K M} [∀ n, Quasicategory (M.obj n)]
   (hS : ∀ n : FinPointed.{u}, QCat.IsCategoricalEquivalence (X := ⟨M.obj n, inferInstance⟩)
     (Y := ⟨piObj fun _ : Fin n.len ↦ M.obj (.mk 1), inferInstance⟩)
       (ObjectProperty.homMk (piObj.lift fun i ↦ M.map (FinPointed.ρ i))))
+
+variable (M) in
+/-- The functors given by the inert projections at the elements of a fibre. -/
+private abbrev fiberMaps {m n : FinPointed.{u}} (α : m ⟶ n) (l : Fin n.len)
+    (i : FinPointed.Hom.Over α l) : M.obj m ⟶ M.obj (.mk 1) :=
+  M.map (FinPointed.ρ i.val)
+
 include hS
 
 /-- The operation without variables. -/
 private lemma isMultilinearOver_of_isEmpty {m : FinPointed.{u}} (γ : m ⟶ .mk 1)
     [hγ : IsEmpty (FinPointed.Hom.Over γ (0 : Fin 1))] :
-    IsMultilinearOver K (fiberProjections M γ (0 : Fin 1)) (M.map γ) := by
+    IsMultilinearOver K (fiberMaps M γ (0 : Fin 1)) (M.map γ) := by
   let z : m ⟶ .mk 0 := .mk (fun _ ↦ 0) rfl
   let z' : FinPointed.mk 0 ⟶ .mk 1 := .mk (fun _ ↦ 0) rfl
   have h : γ = z ≫ z' := by
@@ -99,7 +106,7 @@ private lemma isMultilinearOver_of_isEmpty {m : FinPointed.{u}} (γ : m ⟶ .mk 
   let t : (piObj fun _ : FinPointed.Hom.Over γ (0 : Fin 1) ↦ M.obj (.mk 1)) ⟶
       piObj fun _ : Fin 0 ↦ M.obj (.mk 1) := piObj.lift fun i ↦ i.elim0
   refine ⟨t ≫ G ≫ M.map z', fun k φ ⟨i, _⟩ ↦ hγ.elim i, ?_⟩
-  have h₁ : piObj.lift (fiberProjections M γ (0 : Fin 1)) ≫ t =
+  have h₁ : piObj.lift (fiberMaps M γ (0 : Fin 1)) ≫ t =
       M.map z ≫ piObj.lift fun i : Fin 0 ↦ M.map (FinPointed.ρ (n := .mk 0) i) :=
     piObj.hom_ext fun i ↦ i.elim0
   refine EquivalentFunctors.trans (g := M.map z ≫ M.map z')
@@ -191,9 +198,9 @@ private lemma comp_ρ_toFun_iff {m n : FinPointed.{u}} (β : m ⟶ n) (j : Fin n
 omit hS in
 /-- The components of an operation are its composites with the inert projections. -/
 private lemma isMultilinearOver_of_comp_ρ {m n : FinPointed.{u}} (β : m ⟶ n) (j : Fin n.len)
-    (h : IsMultilinearOver K (fiberProjections M (β ≫ FinPointed.ρ j) (0 : Fin 1))
+    (h : IsMultilinearOver K (fiberMaps M (β ≫ FinPointed.ρ j) (0 : Fin 1))
       (M.map (β ≫ FinPointed.ρ j))) :
-    IsMultilinearOver K (fiberProjections M β j) (M.map β ≫ M.map (FinPointed.ρ j)) := by
+    IsMultilinearOver K (fiberMaps M β j) (M.map β ≫ M.map (FinPointed.ρ j)) := by
   rw [M.map_comp] at h
   exact h.reindex (e := fun i : FinPointed.Hom.Over β j ↦
     ⟨i.val, (comp_ρ_toFun_iff β j _).2 i.property⟩)
@@ -202,7 +209,7 @@ private lemma isMultilinearOver_of_comp_ρ {m n : FinPointed.{u}} (β : m ⟶ n)
 
 private lemma isMultilinearOver_one (h : PreservesProductColimits K M) (N : ℕ) :
     ∀ {m : FinPointed.{u}} (γ : m ⟶ .mk 1), Nat.card (FinPointed.Hom.Over γ (0 : Fin 1)) ≤ N →
-    IsMultilinearOver K (fiberProjections M γ (0 : Fin 1)) (M.map γ) := by
+    IsMultilinearOver K (fiberMaps M γ (0 : Fin 1)) (M.map γ) := by
   induction N with
   | zero =>
     intro m γ hγ
@@ -247,7 +254,7 @@ private lemma isMultilinearOver_one (h : PreservesProductColimits K M) (N : ℕ)
         γ.toFun i.succ = (0 : Fin 1).succ := by
       refine Fin.eq_one_of_ne_zero _ fun h ↦ Fin.succ_ne_zero j ?_
       rw [← hi, hβx, ite_eq_left h]
-    have key := IsMultilinearOver.precomp (q' := fiberProjections M γ (0 : Fin 1))
+    have key := IsMultilinearOver.precomp (q' := fiberMaps M γ (0 : Fin 1))
       (R := fun j : Fin 2 ↦ FinPointed.Hom.Over β j)
       (fun j i ↦ ⟨i.val, hγβ _ _ i.property⟩) ?_ (M.map β) (fun j ↦ ?_) h₂
     · rwa [← M.map_comp, ← hβ] at key
@@ -280,8 +287,12 @@ private lemma isMultilinearOver_one (h : PreservesProductColimits K M) (N : ℕ)
 
 /-- **Operations of several variables.** If multiplication by each object preserves colimits,
 the operations preserve them in each variable. -/
-theorem isMultilinearMonoid (h : PreservesProductColimits K M) : IsMultilinearMonoid K M :=
-  fun _ _ β j ↦ isMultilinearOver_of_comp_ρ β j (isMultilinearOver_one hS h _ _ le_rfl)
+theorem isMultilinearMonoid (h : PreservesProductColimits K M) :
+    IsMultilinearMonoid K (𝟙 (M.obj (.mk 1))) := fun _ _ β j ↦ by
+  have key := isMultilinearOver_of_comp_ρ β j (isMultilinearOver_one hS h _ _ le_rfl)
+  have h₁ : fiberProjections (𝟙 (M.obj (.mk 1))) β j = fiberMaps M β j :=
+    funext fun i ↦ Category.comp_id _
+  rwa [h₁, Category.comp_id]
 
 end PreservesProductColimits
 

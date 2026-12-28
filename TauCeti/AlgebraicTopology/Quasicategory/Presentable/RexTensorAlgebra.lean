@@ -80,15 +80,15 @@ theorem exists_commAlgebra (hκ : Cardinal.aleph0 < κ) {X : SSet.{max w u}}
     ∃ (hM : objects.{w, u} κ ((strictModel q).obj (.mk 1)))
       (R : (commAlgebras (proj.{w, u} κ) : SSet) _⦋0⦌)
       (e : ∀ n : FinPointed.{max w u + 1}, Edge
-        ((vertexEquiv _).symm (constantSequence (shape.{w, u} κ) (strictModel q) hM (.mk n.len)))
+        ((vertexEquiv _).symm (constantSequence (shape.{w, u} κ) hM (.mk n.len)))
         ((ihomOver.obj₀Equiv R.val).val.app _ n.vertex)),
       Nonempty (mk ((commAlgebras.forget (proj.{w, u} κ)).app _ R) ≅
         mk ((underlyingIso.{w, u} κ).hom.app _ ((vertexEquiv _).symm (rexMk _ hC)))) ∧
       (∀ n, (e n).IsEquivalence) ∧
       ∀ ⦃m n : FinPointed.{max w u + 1}⦄ (β : m ⟶ n)
-        (g : constantSequence (shape.{w, u} κ) (strictModel q) hM (.mk m.len) ⟶
-          constantSequence (shape.{w, u} κ) (strictModel q) hM (.mk n.len)),
-        Represents hM (.mk β.toFun β.map_zero) g →
+        (g : constantSequence (shape.{w, u} κ) hM (.mk m.len) ⟶
+          constantSequence (shape.{w, u} κ) hM (.mk n.len)),
+        Represents (𝟙 ((strictModel q).obj (.mk 1))) hM (.mk β.toFun β.map_zero) g →
           homMk (e m) ≫ homMk ((nerve.edgeMk β).map (ihomOver.obj₀Equiv R.val).val) =
             homMk (edgeMk g) ≫ homMk (e n) := by
   have he := strictModel.isCategoricalEquivalence_eval q (.mk 1)
@@ -107,11 +107,12 @@ theorem exists_commAlgebra (hκ : Cardinal.aleph0 < κ) {X : SSet.{max w u}}
       (hasCardinalLT_of_finite _ κ hκ.le)
         ((isInitialOfNotNonempty h₀).to ((strictModel q).obj (.mk 1)))
     exact ⟨_, (coslice.isColimit_iff_isInitialVertex_π _ h₀ c).1 hc⟩
-  have := hasTensors.{w, u} hκ
-  have hcc : CoCartesianFibration (proj.{w, u} κ) :=
-    (symmetricMonoidal.{w, u} hκ).toCoCartesianFibration
+  have : ((strictModel q).obj (.mk 1)).Quasicategory := inferInstance
   obtain ⟨R, e, he₁, he₂, he₃⟩ :=
-    (h.preservesProductColimits.isMultilinearMonoid hS).exists_commAlgebra hM' ha hS
+    (h.preservesProductColimits.isMultilinearMonoid hS).exists_commAlgebra hM'
+      fun m n α l D hD ↦ by
+        have := IsColimitClass.quasicategory (shape.{w, u} κ) hD
+        exact isWeakHomotopyEquivalence_toMultilinearOver_fiberProjections _ ha (hS n) α l D
   refine ⟨hM', R, e, ?_, he₁, he₃⟩
   -- The underlying object.
   let U := (underlyingIso.{w, u} κ).hom

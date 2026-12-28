@@ -27,6 +27,8 @@ against this comparison map can be solved if the edges at the vertices are coCar
 
 * `SSet.CoCartesianFibration.exists_lift_homotopy`: the existence of coCartesian lifts.
 * `SSet.CoCartesianFibration.exists_lift_homotopy_extension`: the relative form.
+* `SSet.InnerFibration.exists_lift_homotopy`, `SSet.InnerFibration.exists_lift_homotopy_extension`:
+  the same for inner fibrations, if the edges of the homotopy have coCartesian lifts.
 * `SSet.CoCartesianFibration.exists_transport`: the existence of transports of the fibres.
 
 ## References
@@ -91,12 +93,15 @@ private lemma exists_lift_boundary (p : X ⟶ S) [InnerFibration p] {n : ℕ}
     rwa [lift_whiskerRight_assoc, horn_one_ι_eq_const, comp_const, lift_snd_assoc,
       Category.id_comp] at h₅
 
-/-- **CoCartesian lifts of homotopies, relative form.** Let `p : X ⟶ S` be a coCartesian fibration
-and `h : K × Δ[1] ⟶ S` a homotopy whose initial map lifts to `f : K ⟶ X`. A lift of the restriction
+/-- **CoCartesian lifts of homotopies, relative form.** Let `p : X ⟶ S` be an inner fibration
+and `h : K × Δ[1] ⟶ S` a homotopy whose initial map lifts to `f : K ⟶ X`. Suppose that each edge
+`h ({x} × Δ[1])` has a `p`-coCartesian lift with source `f x`. A lift of the restriction
 of `h` to `A × Δ[1]`, for `A ⟶ K` a monomorphism, whose edges `{a} × Δ[1]` are all `p`-coCartesian,
 extends to such a lift of `h` with initial map `f`. -/
-theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCartesianFibration p]
+theorem InnerFibration.exists_lift_homotopy_extension (p : X ⟶ S) [InnerFibration p]
     {A K : SSet.{u}} (i : A ⟶ K) [Mono i] (f : K ⟶ X) (h : K ⊗ Δ[1] ⟶ S) (hf : ι₀ ≫ h = f ≫ p)
+    (hl : ∀ x, ∃ (y : X _⦋0⦌) (g : Edge (f.app _ x) y), g.IsCoCartesian p ∧
+      p.app _ g.edge = yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ h))
     (H₀ : A ⊗ Δ[1] ⟶ X) (h₀ : ι₀ ≫ H₀ = i ≫ f) (h₀' : H₀ ≫ p = i ▷ _ ≫ h)
     (hH₀ : ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H₀))).IsCoCartesian p) :
     ∃ H : K ⊗ Δ[1] ⟶ X, i ▷ _ ≫ H = H₀ ∧ ι₀ ≫ H = f ∧ H ≫ p = h ∧
@@ -130,17 +135,7 @@ theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCar
     · rw [Category.assoc, pullback.lift_fst, curry_evalAt, hl₂]
     · rw [Category.assoc, pullback.lift_snd, ← curry_natural_right, hl₃, curry_uncurry]
   have hb (x : K _⦋0⦌) : ∃ a, Q a ∧ ρ.app _ a = b.app _ x := by
-    let e := yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ h)
-    have he : S.δ 1 e = p.app _ (f.app _ x) := by
-      have hx : (const x : Δ[0] ⟶ K) ≫ ι₀ =
-          stdSimplex.δ 1 ≫ lift (const x) (𝟙 Δ[1]) :=
-        CartesianMonoidalCategory.hom_ext _ _ (by simp [comp_const, -const_comp])
-          (by simp [comp_const, stdSimplex.δ_one_eq_const, -const_comp])
-      rw [← stdSimplex.yonedaEquiv_δ_comp, ← reassoc_of% hx, hf, const_comp,
-        yonedaEquiv_const]
-      rfl
-    obtain ⟨y, g, hg, hge⟩ := CoCartesianFibration.exists_isCoCartesian_lift (p := p)
-      (x := f.app _ x) (Edge.mk e he rfl)
+    obtain ⟨y, g, hg, hge⟩ := hl x
     refine ⟨(ihomObj₀Equiv _ _).symm (yonedaEquiv.symm g.edge), ?_, ?_⟩
     · refine hg.of_edge_eq ?_
       rw [Edge.mk'_edge, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
@@ -154,7 +149,7 @@ theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCar
         refine congrArg _ ((ihomObj₀Equiv _ _).injective ?_)
         rw [ihomObj₀Equiv_ihom_map_app, ihomObj₀Equiv_app, uncurry_curry, Equiv.apply_symm_apply]
         have h₁ := congrArg yonedaEquiv.symm hge
-        rw [Edge.map_edge, ← yonedaEquiv_symm_comp] at h₁
+        rw [← yonedaEquiv_symm_comp] at h₁
         refine h₁.trans ((Equiv.symm_apply_apply _ _).trans ?_)
         rw [← Category.assoc]
         congr 1
@@ -189,21 +184,63 @@ theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCar
   · rw [Category.assoc, ← uncurry_natural_right, h₂, uncurry_curry,
       SymmetricCategory.symmetry_assoc]
 
+/-- The source of an edge of the homotopy. -/
+private lemma δ_one_yonedaEquiv_lift_const {K : SSet.{u}} {p : X ⟶ S} {f : K ⟶ X}
+    {h : K ⊗ Δ[1] ⟶ S} (hf : ι₀ ≫ h = f ≫ p) (x : K _⦋0⦌) :
+    S.δ 1 (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ h)) = p.app _ (f.app _ x) := by
+  have hx : (const x : Δ[0] ⟶ K) ≫ ι₀ =
+      stdSimplex.δ 1 ≫ lift (const x) (𝟙 Δ[1]) :=
+    CartesianMonoidalCategory.hom_ext _ _ (by simp [comp_const, -const_comp])
+      (by simp [comp_const, stdSimplex.δ_one_eq_const, -const_comp])
+  rw [← stdSimplex.yonedaEquiv_δ_comp, ← reassoc_of% hx, hf, const_comp,
+    yonedaEquiv_const]
+  rfl
+
+/-- **CoCartesian lifts of homotopies, relative form.** Let `p : X ⟶ S` be a coCartesian fibration
+and `h : K × Δ[1] ⟶ S` a homotopy whose initial map lifts to `f : K ⟶ X`. A lift of the restriction
+of `h` to `A × Δ[1]`, for `A ⟶ K` a monomorphism, whose edges `{a} × Δ[1]` are all `p`-coCartesian,
+extends to such a lift of `h` with initial map `f`. -/
+theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCartesianFibration p]
+    {A K : SSet.{u}} (i : A ⟶ K) [Mono i] (f : K ⟶ X) (h : K ⊗ Δ[1] ⟶ S) (hf : ι₀ ≫ h = f ≫ p)
+    (H₀ : A ⊗ Δ[1] ⟶ X) (h₀ : ι₀ ≫ H₀ = i ≫ f) (h₀' : H₀ ≫ p = i ▷ _ ≫ h)
+    (hH₀ : ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H₀))).IsCoCartesian p) :
+    ∃ H : K ⊗ Δ[1] ⟶ X, i ▷ _ ≫ H = H₀ ∧ ι₀ ≫ H = f ∧ H ≫ p = h ∧
+      ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H))).IsCoCartesian p :=
+  InnerFibration.exists_lift_homotopy_extension p i f h hf (fun x ↦ by
+    obtain ⟨y, g, hg, hge⟩ := CoCartesianFibration.exists_isCoCartesian_lift (p := p)
+      (x := f.app _ x) (Edge.mk _ (δ_one_yonedaEquiv_lift_const hf x) rfl)
+    exact ⟨y, g, hg, hge⟩) H₀ h₀ h₀' hH₀
+
+/-- **CoCartesian lifts of homotopies.** Let `p : X ⟶ S` be an inner fibration and
+`h : K × Δ[1] ⟶ S` a homotopy whose initial map lifts to `f : K ⟶ X`. If each edge
+`h ({x} × Δ[1])` has a `p`-coCartesian lift with source `f x`, then `h` lifts to a homotopy with
+initial map `f` whose edges `{x} × Δ[1]` are all `p`-coCartesian. -/
+theorem InnerFibration.exists_lift_homotopy (p : X ⟶ S) [InnerFibration p]
+    {K : SSet.{u}} (f : K ⟶ X) (h : K ⊗ Δ[1] ⟶ S) (hf : ι₀ ≫ h = f ≫ p)
+    (hl : ∀ x, ∃ (y : X _⦋0⦌) (g : Edge (f.app _ x) y), g.IsCoCartesian p ∧
+      p.app _ g.edge = yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ h)) :
+    ∃ H : K ⊗ Δ[1] ⟶ X, ι₀ ≫ H = f ∧ H ≫ p = h ∧
+      ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H))).IsCoCartesian p := by
+  have h₀ {n} (y : ((⊥ : K.Subcomplex) : SSet).obj n) : False := y.property
+  have hT {T : SSet.{u}} (a b : ((⊥ : K.Subcomplex) : SSet) ⊗ Δ[1] ⟶ T) : a = b :=
+    NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun y ↦ (h₀ y.1).elim)
+  obtain ⟨H, -, hH⟩ := exists_lift_homotopy_extension p (⊥ : K.Subcomplex).ι f h hf hl
+    { app _ := ↾fun y ↦ (h₀ y.1).elim, naturality _ _ _ := by ext y; exact (h₀ y.1).elim }
+    (NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun y ↦ (h₀ y).elim)) (hT _ _)
+    (fun y ↦ (h₀ y).elim)
+  exact ⟨H, hH⟩
+
 /-- **CoCartesian lifts of homotopies.** Let `p : X ⟶ S` be a coCartesian fibration. A homotopy
 `h : K × Δ[1] ⟶ S` whose initial map lifts to `f : K ⟶ X` lifts to a homotopy with initial map `f`
 whose edges `{x} × Δ[1]` are all `p`-coCartesian. -/
 theorem CoCartesianFibration.exists_lift_homotopy (p : X ⟶ S) [CoCartesianFibration p]
     {K : SSet.{u}} (f : K ⟶ X) (h : K ⊗ Δ[1] ⟶ S) (hf : ι₀ ≫ h = f ≫ p) :
     ∃ H : K ⊗ Δ[1] ⟶ X, ι₀ ≫ H = f ∧ H ≫ p = h ∧
-      ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H))).IsCoCartesian p := by
-  have h₀ {n} (y : ((⊥ : K.Subcomplex) : SSet).obj n) : False := y.property
-  have hT {T : SSet.{u}} (a b : ((⊥ : K.Subcomplex) : SSet) ⊗ Δ[1] ⟶ T) : a = b :=
-    NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun y ↦ (h₀ y.1).elim)
-  obtain ⟨H, -, hH⟩ := exists_lift_homotopy_extension p (⊥ : K.Subcomplex).ι f h hf
-    { app _ := ↾fun y ↦ (h₀ y.1).elim, naturality _ _ _ := by ext y; exact (h₀ y.1).elim }
-    (NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun y ↦ (h₀ y).elim)) (hT _ _)
-    (fun y ↦ (h₀ y).elim)
-  exact ⟨H, hH⟩
+      ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H))).IsCoCartesian p :=
+  InnerFibration.exists_lift_homotopy p f h hf fun x ↦ by
+    obtain ⟨y, g, hg, hge⟩ := CoCartesianFibration.exists_isCoCartesian_lift (p := p)
+      (x := f.app _ x) (Edge.mk _ (δ_one_yonedaEquiv_lift_const hf x) rfl)
+    exact ⟨y, g, hg, hge⟩
 
 /-- **Transport of fibres.** Along every edge of the base of a coCartesian fibration there is a
 coCartesian transport of the fibres. -/

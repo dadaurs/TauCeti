@@ -151,16 +151,16 @@ theorem exists_commAlgebra_prLCardinal (hκ : κ.IsRegular) (hκ' : Cardinal.ale
       (R : (commAlgebras (proj.{w, w + 2} κ) : SSet) _⦋0⦌)
       (e : ∀ n : FinPointed.{w + 3}, Edge
         ((vertexEquiv _).symm
-          (constantSequence (shape.{w, w + 2} κ) (strictModel (compactProj κ)) hM (.mk n.len)))
+          (constantSequence (shape.{w, w + 2} κ) hM (.mk n.len)))
         ((ihomOver.obj₀Equiv R.val).val.app _ n.vertex)),
       Nonempty (mk ((commAlgebras.forget (proj.{w, w + 2} κ)).app _ R) ≅
         mk ((prLUnderlying.{w, w + 2} κ).app _
           (CatInftyΔ.vertex _ _ _ (cardinalPresentableObjects_prLCardinal hκ hκ')))) ∧
       (∀ n, (e n).IsEquivalence) ∧
       ∀ ⦃m n : FinPointed.{w + 3}⦄ (β : m ⟶ n)
-        (g : constantSequence (shape.{w, w + 2} κ) (strictModel (compactProj κ)) hM (.mk m.len) ⟶
-          constantSequence (shape.{w, w + 2} κ) (strictModel (compactProj κ)) hM (.mk n.len)),
-        Represents hM (.mk β.toFun β.map_zero) g →
+        (g : constantSequence (shape.{w, w + 2} κ) hM (.mk m.len) ⟶
+          constantSequence (shape.{w, w + 2} κ) hM (.mk n.len)),
+        Represents (𝟙 ((strictModel (compactProj κ)).obj (.mk 1))) hM (.mk β.toFun β.map_zero) g →
           homMk (e m) ≫ homMk ((nerve.edgeMk β).map (ihomOver.obj₀Equiv R.val).val) =
             homMk (edgeMk g) ≫ homMk (e n) := by
   have hsm := symmetricMonoidal_compact hκ hκ'
