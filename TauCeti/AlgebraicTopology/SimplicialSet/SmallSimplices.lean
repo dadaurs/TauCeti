@@ -120,16 +120,6 @@ lemma small_sigma_tensorObj [Small.{w} (Σ n : ℕ, X _⦋n⦌)] [Small.{w} (Σ 
     exact inferInstanceAs (Small.{w} (X _⦋n⦌ × Y _⦋n⦌))
   infer_instance
 
-/-- The set of maps between small simplicial sets is small. -/
-lemma small_hom (A B : SSet.{u}) [Small.{w} (Σ n : ℕ, A _⦋n⦌)] [Small.{w} (Σ n : ℕ, B _⦋n⦌)] :
-    Small.{w} (A ⟶ B) := by
-  have (n : ℕ) := small_obj_of_small_sigma.{w} A n
-  have (n : ℕ) := small_obj_of_small_sigma.{w} B n
-  refine small_of_injective (β := ∀ n : ℕ, A _⦋n⦌ → B _⦋n⦌) (f := fun f n ↦ f.app (.op ⦋n⦌))
-    fun f g h ↦ ?_
-  ext ⟨⟨n⟩⟩ x
-  exact congrFun (congrFun h n) x
-
 /-- A map from a small simplicial set has small fibres. -/
 lemma HasSmallFibers.of_small (p : X ⟶ Y) [Small.{w} (Σ n : ℕ, X _⦋n⦌)] :
     HasSmallFibers.{w} p where
