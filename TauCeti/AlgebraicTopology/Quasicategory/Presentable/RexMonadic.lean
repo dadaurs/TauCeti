@@ -55,7 +55,7 @@ abbrev IsFreeCompletion {ι : Type w} (K : ι → SSet.{w}) {X B : SSet.{w}} (k 
   IsColimitPresentation K (fun _ _ ↦ False) k
 
 /-- Every small simplicial set has a free completion. -/
-theorem exists_isFreeCompletion {ι : Type w} [Small.{w} ι] (K : ι → SSet.{w}) (X : SSet.{w}) :
+theorem exists_isFreeCompletion {ι : Type w} (K : ι → SSet.{w}) (X : SSet.{w}) :
     ∃ (B : SSet.{w}) (k : X ⟶ B), IsFreeCompletion K k := by
   obtain ⟨L, ⟨e⟩⟩ := exists_iso_uliftFunctor_obj.{w, w} X
   obtain ⟨B, k, hk⟩ := exists_isColimitPresentation.{w, w} K L (fun _ _ ↦ False)

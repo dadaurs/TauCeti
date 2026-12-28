@@ -78,7 +78,7 @@ private lemma IsInitialVertex.exists_contraction {X : SSet.{u}} {x : X _⦋0⦌}
   · rw [join.ι₁_cylinderToCone_assoc, ← coslice.comp_π, sq.fac_right]
 
 /-- Edges out of initial vertices to a fixed vertex are inverted together by a functor. -/
-private lemma isEquivalence_map_of_isInitialVertex {X : SSet.{u}} [Quasicategory X]
+private lemma isEquivalence_map_of_isInitialVertex {X : SSet.{u}}
     {x x' y : X _⦋0⦌}
     (hx : X.IsInitialVertex x) (hx' : X.IsInitialVertex x') (e : Edge x y) (e' : Edge x' y)
     (f : X ⟶ Y) (he : (e.map f).IsEquivalence) : (e'.map f).IsEquivalence := by
