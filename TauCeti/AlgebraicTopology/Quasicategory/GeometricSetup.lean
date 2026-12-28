@@ -37,15 +37,15 @@ unique up to homotopy; the axiom asks for all of them to lie in `E`
 (`SSet.IsGeometricSetup.diagonal_mem`).
 
 Membership in `E` only depends on the class of an edge in the homotopy category
-(`SSet.IsGeometricSetup.mem_of_homMk_eq`), and `E` is stable under base change along both edges
-of a cospan (`SSet.IsGeometricSetup.edgeSnd_mem_of_isPullbackSquare`). The quasicategory with all
+(`SSet.IsBaseChangeStable.mem_of_homMk_eq`), and `E` is stable under base change along both edges
+of a cospan (`SSet.IsBaseChangeStable.edgeSnd_mem_of_isPullbackSquare`). The quasicategory with all
 of its edges is a geometric setup exactly when every cospan has a pullback
 (`SSet.isGeometricSetup_univ_iff`); a smaller class
 of edges, containing the equivalences and closed under composition, base change and diagonals, is
 a geometric setup as soon as a larger one is (`SSet.IsGeometricSetup.of_subset`), and so is the
 intersection of two geometric setups (`SSet.IsGeometricSetup.inter`). The equivalences of any
 quasicategory, the edges of its core `SSet.core`, form a geometric setup
-(`SSet.isGeometricSetup_core`), the smallest one (`SSet.IsGeometricSetup.core_obj_subset`):
+(`SSet.isGeometricSetup_core`), the smallest one (`SSet.IsBaseChangeStable.core_obj_subset`):
 pullbacks along equivalences exist and are equivalences, and the diagonal of an equivalence is an
 equivalence, since the diagonal square of an equivalence is itself a pullback square, so that the
 diagonal is a morphism between limit cones.
@@ -81,26 +81,31 @@ namespace SSet
 
 /-! ### Geometric setups -/
 
+/-- A class of edges which contains the equivalences and is closed under composition and base
+change. -/
+structure IsBaseChangeStable {C : SSet.{u}} (E : Set (C _⦋1⦌)) : Prop where
+  /-- Every equivalence lies in `E`. -/
+  mem_of_isEquivalence {x y : C _⦋0⦌} (e : C.Edge x y) (he : e.IsEquivalence) : e.edge ∈ E
+  /-- `E` is closed under composition. -/
+  mem_of_compStruct {x y z : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z}
+    (hfg : Edge.CompStruct f g h) (hf : f.edge ∈ E) (hg : g.edge ∈ E) : h.edge ∈ E
+  /-- `E` is stable under base change: in a pullback square whose edge from `(0, 1)` to `(1, 1)`
+  lies in `E`, so does the edge from `(0, 0)` to `(1, 0)`. -/
+  mem_of_isPullbackSquare {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsPullbackSquare σ)
+    (h : (square.edgeFst σ 1).edge ∈ E) : (square.edgeFst σ 0).edge ∈ E
+
 /-- A *geometric setup* `(C, E)`: a class `E` of edges of a simplicial set `C`, typically a
 quasicategory, which contains the equivalences, is closed under composition, admits pullbacks
 along its edges, is stable under base change, and contains the diagonals of its edges (Heyer–Mann,
 Definition 2.1.1). Pullback squares are those of `SSet.IsPullbackSquare`; the diagonal of
 `f : y ⟶ x` is the image in `C` of any morphism of cones from the diagonal square of `f`, the cone
 `(id, id)` over the cospan `y ⟶ x ⟵ y`, to a limit cone over this cospan. -/
-structure IsGeometricSetup (C : SSet.{u}) (E : Set (C _⦋1⦌)) : Prop where
-  /-- Every equivalence lies in `E`. -/
-  mem_of_isEquivalence {x y : C _⦋0⦌} (e : C.Edge x y) (he : e.IsEquivalence) : e.edge ∈ E
-  /-- `E` is closed under composition. -/
-  mem_of_compStruct {x y z : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z}
-    (hfg : Edge.CompStruct f g h) (hf : f.edge ∈ E) (hg : g.edge ∈ E) : h.edge ∈ E
+structure IsGeometricSetup (C : SSet.{u}) (E : Set (C _⦋1⦌)) : Prop
+    extends IsBaseChangeStable E where
   /-- A cospan `x ⟶ z ⟵ y` whose edge `y ⟶ z` lies in `E` has a pullback. -/
   exists_isPullbackSquare (q : (Λ[2, 2] : SSet.{u}) ⟶ C)
     (hq : yonedaEquiv (horn₂₂.ι₁₂ ≫ q) ∈ E) :
     ∃ σ : Δ[1] ⊗ Δ[1] ⟶ C, square.cospan σ = q ∧ IsPullbackSquare σ
-  /-- `E` is stable under base change: in a pullback square whose edge from `(0, 1)` to `(1, 1)`
-  lies in `E`, so does the edge from `(0, 0)` to `(1, 0)`. -/
-  mem_of_isPullbackSquare {σ : Δ[1] ⊗ Δ[1] ⟶ C} (hσ : IsPullbackSquare σ)
-    (h : (square.edgeFst σ 1).edge ∈ E) : (square.edgeFst σ 0).edge ∈ E
   /-- The diagonal of an edge `f : y ⟶ x` of `E`, a morphism from the cone `(id, id)` over
   `y ⟶ x ⟵ y` to a limit cone, lies in `E`. -/
   diagonal_mem {f : C _⦋1⦌} (hf : f ∈ E)
@@ -112,24 +117,48 @@ structure IsGeometricSetup (C : SSet.{u}) (E : Set (C _⦋1⦌)) : Prop where
 
 variable {C : SSet.{u}} {E E' : Set (C _⦋1⦌)}
 
-namespace IsGeometricSetup
+namespace IsBaseChangeStable
 
-/-- In a geometric setup on a quasicategory, membership in `E` only depends on the class of an edge
-in the homotopy category. -/
-lemma mem_of_homMk_eq [Quasicategory C] (hE : IsGeometricSetup C E) {x y : C _⦋0⦌}
+/-- For a stable class of edges of a quasicategory, membership in `E` only depends on the class of
+an edge in the homotopy category. -/
+lemma mem_of_homMk_eq [Quasicategory C] (hE : IsBaseChangeStable E) {x y : C _⦋0⦌}
     {e e' : C.Edge x y} (h : HomotopyCategory.homMk e = HomotopyCategory.homMk e')
     (he : e.edge ∈ E) : e'.edge ∈ E :=
   have ⟨s⟩ := (HomotopyCategory.homMk_eq_homMk_iff e e').1 h
   hE.mem_of_compStruct s (hE.mem_of_isEquivalence _ (Edge.isEquivalence_id x)) he
 
+/-- A stable class of edges contains an edge as soon as it contains its composite with an
+equivalence. -/
+lemma mem_of_compStruct_of_isEquivalence [Quasicategory C] (hE : IsBaseChangeStable E)
+    {x y z : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z}
+    (s : Edge.CompStruct f g h) (hg : g.IsEquivalence) (hh : h.edge ∈ E) : f.edge ∈ E := by
+  obtain ⟨g', i, i'⟩ := hg.invStruct
+  obtain ⟨k, ⟨t⟩⟩ := h.exists_compStruct g'
+  refine hE.mem_of_homMk_eq ?_ (hE.mem_of_compStruct t hh (hE.mem_of_isEquivalence g'
+    (Edge.InvStruct.isEquivalence ⟨g, i', i⟩)))
+  rw [← HomotopyCategory.homMk_comp_homMk t, ← HomotopyCategory.homMk_comp_homMk s, Category.assoc,
+    HomotopyCategory.homMk_comp_homMk i, HomotopyCategory.homMk_id, Category.comp_id]
+
 /-- Base change along the other edge of a cospan: in a pullback square whose edge from `(1, 0)` to
 `(1, 1)` lies in `E`, so does the edge from `(0, 0)` to `(0, 1)`. -/
-lemma edgeSnd_mem_of_isPullbackSquare (hE : IsGeometricSetup C E) {σ : Δ[1] ⊗ Δ[1] ⟶ C}
+lemma edgeSnd_mem_of_isPullbackSquare (hE : IsBaseChangeStable E) {σ : Δ[1] ⊗ Δ[1] ⟶ C}
     (hσ : IsPullbackSquare σ) (h : (square.edgeSnd σ 1).edge ∈ E) :
     (square.edgeSnd σ 0).edge ∈ E := by
   have := hE.mem_of_isPullbackSquare ((square.isPullbackSquare_flip_iff σ).2 hσ)
     (by rwa [square.edgeFst_flip_edge])
   rwa [square.edgeFst_flip_edge] at this
+
+lemma inter (hE : IsBaseChangeStable E) (hE' : IsBaseChangeStable E') :
+    IsBaseChangeStable (E ∩ E') where
+  mem_of_isEquivalence e he := ⟨hE.mem_of_isEquivalence e he, hE'.mem_of_isEquivalence e he⟩
+  mem_of_compStruct s hf hg :=
+    ⟨hE.mem_of_compStruct s hf.1 hg.1, hE'.mem_of_compStruct s hf.2 hg.2⟩
+  mem_of_isPullbackSquare hσ h :=
+    ⟨hE.mem_of_isPullbackSquare hσ h.1, hE'.mem_of_isPullbackSquare hσ h.2⟩
+
+end IsBaseChangeStable
+
+namespace IsGeometricSetup
 
 /-- A class `E'` of edges contained in a geometric setup `E` is a geometric setup as soon as it
 contains the equivalences and is closed under composition, base change and diagonals: pullbacks
@@ -176,7 +205,7 @@ theorem isGeometricSetup_univ_iff :
       diagonal_mem {_} _ {_} _ _ := Set.mem_univ _ }⟩
 
 /-- Every geometric setup contains the equivalences, the edges of the core of `C`. -/
-lemma IsGeometricSetup.core_obj_subset (hE : IsGeometricSetup C E) :
+lemma IsBaseChangeStable.core_obj_subset (hE : IsBaseChangeStable E) :
     C.core.obj (Opposite.op ⦋1⦌) ⊆ E :=
   fun s hs ↦ hE.mem_of_isEquivalence (Edge.mk' s) ((Edge.edge_mem_core_iff (Edge.mk' s)).1 hs)
 
@@ -202,6 +231,44 @@ theorem isGeometricSetup_core [Quasicategory C] :
     -- So the diagonal is a morphism between limit cones, an equivalence.
     exact (Edge.edge_mem_core_iff _).2
       ((((isPullbackSquare_iff _).1 hD).isEquivalence hc η).map _)
+
+/-- A stable class of edges of a simplicial set with pullbacks which satisfies right cancellation is
+a geometric setup: the diagonal of an edge `f` of `E` is a section of a base change of `f`. -/
+theorem IsBaseChangeStable.isGeometricSetup_of_postcomp
+    (hE : IsBaseChangeStable E) (hC : IsGeometricSetup C Set.univ)
+    (hE' : ∀ {x y z : C _⦋0⦌} {g : C.Edge z y} {f : C.Edge y x} {h : C.Edge z x},
+      Edge.CompStruct g f h → f.edge ∈ E → h.edge ∈ E → g.edge ∈ E) :
+    IsGeometricSetup C E where
+  toIsBaseChangeStable := hE
+  exists_isPullbackSquare q _ := hC.exists_isPullbackSquare q (Set.mem_univ _)
+  diagonal_mem {f} hf c hc η := by
+    let D := square.diagonal (yonedaEquiv.symm f)
+    -- The limit cone `c` is a pullback square `σ` on the cospan of the diagonal square.
+    let σ : Δ[1] ⊗ Δ[1] ⟶ C := square.coneIso.inv ≫ (slice.objEquiv c).val
+    have hσc : (slice.objEquiv c).val = square.coneIso.hom ≫ σ := by simp [σ]
+    have hσ : square.cospan σ = square.cospan D := by
+      rw [square.cospan_def, ← hσc, (slice.objEquiv c).property]
+    have hP : IsPullbackSquare σ := (isPullbackSquare_iff_isLimit hσ).2 (by
+      convert hc
+      exact (Equiv.symm_apply_eq _).2 (Subtype.ext hσc.symm))
+    have h₁ : (square.edgeFst σ 1).edge = f := by
+      rw [square.edgeFst_edge, ← square.ι_zero_comp_cospan, hσ, square.ι_zero_comp_cospan,
+        ← square.edgeFst_edge]
+      simp [D]
+    have h₂ : (square.edgeSnd σ 1).edge = f := by
+      rw [square.edgeSnd_edge, ← square.ι_one_comp_cospan, hσ, square.ι_one_comp_cospan,
+        ← square.edgeSnd_edge]
+      simp [D]
+    let t : C.Edge _ (C.δ 1 f) :=
+      (square.edgeFst σ 0).ofEq rfl (by rw [← (square.edgeSnd σ 1).src_eq, h₂])
+    let l : C.Edge _ (C.δ 1 f) :=
+      (square.edgeSnd σ 0).ofEq rfl (by rw [← (square.edgeFst σ 1).src_eq, h₁])
+    obtain ⟨δ, hδ, ⟨s⟩, -⟩ := square.exists_compStruct_of_edge η hσc (square.objEquiv_cone D)
+      (u := Edge.id (C.δ 1 f)) (u' := Edge.id (C.δ 1 f)) (p := t) (p' := l)
+      (by simp [D]) (by simp [D]) rfl rfl
+    rw [← hδ]
+    exact hE' s (hE.mem_of_isPullbackSquare hP (h₁ ▸ hf))
+      (hE.mem_of_isEquivalence _ (Edge.isEquivalence_id _))
 
 /-! ### Base change and right cancellation -/
 

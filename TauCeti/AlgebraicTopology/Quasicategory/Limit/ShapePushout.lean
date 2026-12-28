@@ -241,6 +241,18 @@ lemma toSpan_map_π :
     F.toSpan ≫ map (𝟙 _) (π (l ≫ b ≫ p)) (Category.id_comp _) = F.toCoslicePointSpan := by
   rw [toCoslicePointSpan]
 
+/-- The glued cocone of a compatible cocone and its cocone under the span of cone points have the
+same cone point. -/
+@[reassoc]
+lemma toCoslice_π : F.toCoslice ≫ π p = F.toCoslicePointSpan ≫ π _ := by
+  have h₁ : F.toCoslice ≫ π p = F.toLeft ≫ π _ ≫ π _ := by
+    have hr : map r (𝟙 X) rfl ≫ π (r ≫ p) = π p := (map_π r (𝟙 X) _).trans (Category.comp_id _)
+    rw [← toCoslice_map_left_assoc, hr]
+  have h₂ : F.toLeft ≫ π _ ≫ π _ = F.toSpan ≫ π _ ≫ π _ := by
+    have := F.toLeft_π =≫ π _
+    simpa only [Category.assoc, map_π, Category.comp_id] using this
+  rw [h₁, h₂, toCoslicePointSpan, Category.assoc, map_π]
+
 /-- A map to the compatible cocones, from its three components. -/
 noncomputable def mkHom {Q : SSet.{u}} (x : Q ⟶ coslice (yonedaEquiv.symm F.coconeLeft))
     (σ : Q ⟶ coslice F.span) (y : Q ⟶ coslice (yonedaEquiv.symm F.coconeRight))

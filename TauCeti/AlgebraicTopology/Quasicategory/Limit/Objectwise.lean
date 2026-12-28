@@ -50,6 +50,8 @@ The results on colimits are dual, through the isomorphism `Fun(S, C)ᵒᵖ ≅ F
 
 * `SSet.slice.isLimit_of_forall_evalAt`, `SSet.coslice.isColimit_of_forall_evalAt`: limit cones and
   colimit cocones are detected objectwise.
+* `SSet.slice.exists_forall_isLimit_evalAt_of_mono`: a family of limit cones parametrized by a
+  simplicial subset of `S` extends to one parametrized by `S`.
 * `SSet.slice.exists_forall_isLimit_evalAt`, `SSet.coslice.exists_forall_isColimit_evalAt`:
   objectwise limits and colimits assemble to a cone, respectively a cocone.
 * `SSet.slice.exists_isLimit_of_forall_evalAt`, `SSet.coslice.exists_isColimit_of_forall_evalAt`:
@@ -155,42 +157,70 @@ namespace slice
 
 variable [C.Quasicategory] {p : K ⟶ (ihom S).obj C}
 
+/-- **Objectwise limits extend a family of limit cones.** Let `C` be a quasicategory, let
+`p : K ⟶ Fun(S, C)` be a diagram such that `p ≫ evalAt s C` has a limit cone for every vertex `s`
+of `S`, and let `j : R ⟶ S` be a monomorphism. A cone over the restriction of `p` to `Fun(R, C)`
+whose value at every vertex of `R` is a limit cone is the restriction of a cone over `p` whose
+value at every vertex of `S` is a limit cone. -/
+theorem exists_forall_isLimit_evalAt_of_mono {R : SSet.{u}} (j : R ⟶ S) [Mono j]
+    (b : (slice (p ≫ (pre j).app C)) _⦋0⦌)
+    (hb : ∀ r : R _⦋0⦌, IsLimit ((p ≫ (pre j).app C) ≫ evalAt r C)
+      ((map (𝟙 K) (evalAt r C) (Category.id_comp _)).app _ b))
+    (h : ∀ s : S _⦋0⦌, ∃ c, IsLimit (p ≫ evalAt s C) c) :
+    ∃ c : (slice p) _⦋0⦌, (map (𝟙 K) ((pre j).app C) (Category.id_comp _)).app _ c = b ∧
+      ∀ s : S _⦋0⦌, IsLimit (p ≫ evalAt s C)
+        ((map (𝟙 K) (evalAt s C) (Category.id_comp _)).app _ c) := by
+  let i : join ∂Δ[0] K ⟶ join Δ[0] K := join.map ∂Δ[0].ι (𝟙 K)
+  -- The diagram `p`, indexed by `∂Δ[0] ⋆ K ≅ K`.
+  let k : K ⟶ join (∂Δ[0] : SSet) K := join.inr _ _
+  have : IsIso k := join.isIso_inr (by simp [boundary_zero])
+  have hi : k ≫ i = join.inr _ _ := by simp [i, k]
+  let p' : join ∂Δ[0] K ⟶ (ihom S).obj C := inv k ≫ p
+  -- The vertices of `Fun(Δ[0] ⋆ K, C)` that are limit cones.
+  let Q : ((ihom (join Δ[0] K)).obj C) _⦋0⦌ → Prop := fun z ↦
+    ∃ (q : K ⟶ C) (d : (slice q) _⦋0⦌), IsLimit q d ∧ (objEquiv d).val = ihomObj₀Equiv _ C z
+  obtain ⟨l, hjl, hl, hQ⟩ := exists_lift_of_forall_boundary_succ ((pre i).app C) Q
+    (fun m t b w ht ↦ by
+      obtain ⟨q, d, hd, hdv⟩ := ht (boundary.vertex m (Fin.last (m + 1)))
+      exact exists_lift_pre_join_boundary_zero t b w hd hdv)
+    j (ihomSwapEquiv _ _ _ (objEquiv b).val) (ihomSwapEquiv _ _ _ p') (by
+      rw [← ihomSwapEquiv_comp, ← ihomSwapEquiv_comp_pre_app]
+      congr 1
+      rw [← cancel_epi k, reassoc_of% hi, (objEquiv b).property]
+      simp [p'])
+    (fun r ↦ ⟨_, _, hb r, by
+      rw [ihomObj₀Equiv_ihomSwapEquiv_app, objEquiv_map_app_coe, join.map_id,
+        Category.id_comp]⟩) fun s ↦ by
+      obtain ⟨c, hc⟩ := h s
+      refine ⟨(ihomObj₀Equiv _ C).symm (objEquiv c).val, ⟨_, c, hc, by simp⟩,
+        (ihomObj₀Equiv _ C).injective ?_⟩
+      rw [pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply, ihomObj₀Equiv_ihomSwapEquiv_app,
+        ← cancel_epi k, reassoc_of% hi, (objEquiv c).property]
+      simp [p']
+  have hg : i ≫ ihomSwapEquiv _ _ _ l = p' := comp_ihomSwapEquiv_eq_of_comp_pre i hl
+  refine ⟨objEquiv.symm ⟨ihomSwapEquiv _ _ _ l, by
+    rw [← hi, Category.assoc, hg, IsIso.hom_inv_id_assoc]⟩, objEquiv.injective
+      (Subtype.ext ?_), fun s ↦ ?_⟩
+  · rw [objEquiv_map_app_coe, Equiv.apply_symm_apply, join.map_id, Category.id_comp,
+      ← ihomSwapEquiv_comp, hjl, ← ihomSwapEquiv_symm, Equiv.symm_apply_apply]
+  obtain ⟨q, d, hd, hdv⟩ := hQ s
+  refine hd.of_val_eq ?_
+  have hs := ihomObj₀Equiv_ihomSwapEquiv_app (ihomSwapEquiv _ _ _ l) s
+  rw [← ihomSwapEquiv_symm, Equiv.symm_apply_apply] at hs
+  rw [hdv, objEquiv_map_app_coe, Equiv.apply_symm_apply, join.map_id, Category.id_comp, hs]
+
 /-- **Objectwise limits assemble to a cone.** Let `C` be a quasicategory and `p : K ⟶ Fun(S, C)` a
 diagram such that `p ≫ evalAt s C` has a limit cone for every vertex `s` of `S`. Then there is a
 cone over `p` whose image under evaluation at every vertex `s` of `S` is a limit cone. -/
 theorem exists_forall_isLimit_evalAt (h : ∀ s : S _⦋0⦌, ∃ c, IsLimit (p ≫ evalAt s C) c) :
     ∃ c : (slice p) _⦋0⦌, ∀ s : S _⦋0⦌, IsLimit (p ≫ evalAt s C)
       ((map (𝟙 K) (evalAt s C) (Category.id_comp _)).app _ c) := by
-  let i : join ∂Δ[0] K ⟶ join Δ[0] K := join.map ∂Δ[0].ι (𝟙 K)
-  -- The diagram `p`, indexed by `∂Δ[0] ⋆ K ≅ K`.
-  let j : K ⟶ join (∂Δ[0] : SSet) K := join.inr _ _
-  have : IsIso j := join.isIso_inr (by simp [boundary_zero])
-  have hi : j ≫ i = join.inr _ _ := by simp [i, j]
-  let p' : join ∂Δ[0] K ⟶ (ihom S).obj C := inv j ≫ p
-  -- The vertices of `Fun(Δ[0] ⋆ K, C)` that are limit cones.
-  let Q : ((ihom (join Δ[0] K)).obj C) _⦋0⦌ → Prop := fun z ↦
-    ∃ (q : K ⟶ C) (d : (slice q) _⦋0⦌), IsLimit q d ∧ (objEquiv d).val = ihomObj₀Equiv _ C z
-  obtain ⟨l, -, hl, hQ⟩ := exists_lift_of_forall_boundary_succ ((pre i).app C) Q
-    (fun m t b w ht ↦ by
-      obtain ⟨q, d, hd, hdv⟩ := ht (boundary.vertex m (Fin.last (m + 1)))
-      exact exists_lift_pre_join_boundary_zero t b w hd hdv)
-    (initial.to S) (initial.to _) (ihomSwapEquiv _ _ _ p') (initial.hom_ext _ _)
-    (fun y ↦ (Subcomplex.not_nonempty_bot (X := S)
-      ⟨(initial.to ((⊥ : S.Subcomplex) : SSet)).app _ y⟩).elim) fun s ↦ by
-      obtain ⟨c, hc⟩ := h s
-      refine ⟨(ihomObj₀Equiv _ C).symm (objEquiv c).val, ⟨_, c, hc, by simp⟩,
-        (ihomObj₀Equiv _ C).injective ?_⟩
-      rw [pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply, ihomObj₀Equiv_ihomSwapEquiv_app,
-        ← cancel_epi j, reassoc_of% hi, (objEquiv c).property]
-      simp [p']
-  have hg : i ≫ ihomSwapEquiv _ _ _ l = p' := comp_ihomSwapEquiv_eq_of_comp_pre i hl
-  refine ⟨objEquiv.symm ⟨ihomSwapEquiv _ _ _ l, by
-    rw [← hi, Category.assoc, hg, IsIso.hom_inv_id_assoc]⟩, fun s ↦ ?_⟩
-  obtain ⟨q, d, hd, hdv⟩ := hQ s
-  refine hd.of_val_eq ?_
-  have hs := ihomObj₀Equiv_ihomSwapEquiv_app (ihomSwapEquiv _ _ _ l) s
-  rw [← ihomSwapEquiv_symm, Equiv.symm_apply_apply] at hs
-  rw [hdv, objEquiv_map_app_coe, Equiv.apply_symm_apply, join.map_id, Category.id_comp, hs]
+  obtain ⟨c, -, hc⟩ := exists_forall_isLimit_evalAt_of_mono (initial.to S)
+    (objEquiv.symm ⟨ihomSwapEquiv _ _ _ (initial.to _), (ihomSwapEquiv _ _ _).symm.injective
+      (initial.hom_ext _ _)⟩)
+    (fun r ↦ (Subcomplex.not_nonempty_bot (X := S)
+      ⟨(initial.to ((⊥ : S.Subcomplex) : SSet)).app _ r⟩).elim) h
+  exact ⟨c, hc⟩
 
 /-- **Existence of limits in functor quasicategories.** Let `C` be a quasicategory. A diagram `p` in
 `Fun(S, C)` has a limit cone when `p ≫ evalAt s C` has a limit cone for every vertex `s` of `S`. -/

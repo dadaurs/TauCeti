@@ -25,6 +25,7 @@ nor any finiteness or Kan condition on the simplicial sets which are glued.
   maps into one fixed Kan complex.
 * `SSet.isWeakHomotopyEquivalence_inl_of_isPushout`, **left properness**: weak homotopy
   equivalences are stable under cobase change along monomorphisms.
+* Monic weak homotopy equivalences are stable under cobase change along arbitrary maps.
 * `SSet.isWeakHomotopyEquivalence_of_sup_eq_top`: let a map send two subcomplexes `A` and `B`
   covering the source into two subcomplexes `A'` and `B'` covering the target. If its restrictions
   `A ⟶ A'`, `B ⟶ B'` and `A ⊓ B ⟶ A' ⊓ B'` are weak homotopy equivalences, then so is the map.
@@ -114,6 +115,16 @@ theorem isWeakHomotopyEquivalence_inl_of_isPushout {A B C P : SSet.{u}} {i : A �
     IsWeakHomotopyEquivalence l :=
   isWeakHomotopyEquivalence_of_isPushout_of_isPushout (.of_id_snd (f := i)) sq (a := 𝟙 A)
     (b := 𝟙 B) (c := g) (by simp) rfl sq.w
+
+/-- Monic weak homotopy equivalences are stable under cobase change. -/
+instance : (monomorphisms SSet.{u} ⊓ weakHomotopyEquivalences).IsStableUnderCobaseChange where
+  of_isPushout {_ _ _ _ f g _ _} sq h := by
+    have : Mono f := h.1
+    have : IsWeakHomotopyEquivalence f := (weakHomotopyEquivalences_iff f).mp h.2
+    exact ⟨(monomorphisms SSet.{u}).of_isPushout sq h.1,
+      (weakHomotopyEquivalences_iff _).mpr <|
+        isWeakHomotopyEquivalence_of_isPushout_of_isPushout (IsPushout.id_horiz g) sq.flip
+          (a := 𝟙 _) (b := f) (c := 𝟙 _) (by simp) sq.w (by simp)⟩
 
 section Subcomplex
 

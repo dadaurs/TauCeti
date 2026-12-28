@@ -421,23 +421,21 @@ theorem exists_of_squares_of_compStruct [Quasicategory C] (b : Fin 2)
     (s : Edge.CompStruct f g h) :
     ∃ p : Δ[2] ⊗ Δ[1] ⟶ C, face 2 ≫ p = σ ∧ face 0 ≫ p = τ ∧
       yonedaEquiv (lift (𝟙 Δ[2]) (const (stdSimplex.const 1 b _)) ≫ p) = s.simplex := by
-  have hι (X : SSet.{u}) : X ◁ (stdSimplex.δ b.rev : Δ[0] ⟶ Δ[1]) =
-      fst _ _ ≫ lift (𝟙 X) (const (stdSimplex.const 1 b _)) := by
-    fin_cases b
-    · exact whiskerLeft_stdSimplex_δ_one X
-    · exact whiskerLeft_stdSimplex_δ_zero X
+  let v : (Δ[0] : SSet.{u}) ⟶ Δ[1] := const (stdSimplex.const 1 b _)
+  have : Mono v := stdSimplex.isTerminalObj₀.mono_from v
+  have hι (X : SSet.{u}) : X ◁ v = fst _ _ ≫ lift (𝟙 X) (const (stdSimplex.const 1 b _)) := by
+    ext : 1 <;> simp [v, comp_const]
   -- Glue the two squares along `Λ[2, 1] ⊗ Δ[1]` to the `2`-simplex on the row `b`.
   let sq := horn₂₁.isPushout.{u}.map (tensorRight (Δ[1] : SSet.{u}))
   let d : Λ[2, 1].toSSet ⊗ Δ[1] ⟶ C :=
     sq.desc σ τ ((square.δ_rev_tensorHom_id_comp_eq_iff σ τ 1 0).2 hστ)
-  let P := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) Λ[2, 1].ι
-    (stdSimplex.δ b.rev : Δ[0] ⟶ Δ[1])
+  let P := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) Λ[2, 1].ι v
   have hP : innerAnodyneExtensions P.ι := innerAnodyneExtensions_pushoutObjObjι' P
     (innerAnodyneExtensions.horn_ι (n := 2) (i := 1) (by decide) (by decide))
-  have hrow (ρ : Δ[1] ⊗ Δ[1] ⟶ C) {v w : C _⦋0⦌} (e : C.Edge v w) (j : Fin 3)
+  have hrow (ρ : Δ[1] ⊗ Δ[1] ⟶ C) {x y : C _⦋0⦌} (e : C.Edge x y) (j : Fin 3)
       (i : Δ[1] ⟶ Λ[2, 1].toSSet) (hi : i ≫ Λ[2, 1].ι = stdSimplex.δ j) (hd : i ▷ Δ[1] ≫ d = ρ)
       (hρ : (square.edgeFst ρ b).edge = e.edge) (he : C.δ j s.simplex = e.edge) :
-      i ▷ Δ[0] ≫ Λ[2, 1].toSSet ◁ stdSimplex.δ b.rev ≫ d =
+      i ▷ Δ[0] ≫ Λ[2, 1].toSSet ◁ v ≫ d =
         i ▷ Δ[0] ≫ Λ[2, 1].ι ▷ Δ[0] ≫ fst _ _ ≫ yonedaEquiv.symm s.simplex := by
     have hρ' : lift (𝟙 Δ[1]) (const (stdSimplex.const 1 b _)) ≫ ρ =
         stdSimplex.δ j ≫ yonedaEquiv.symm s.simplex := by
@@ -445,7 +443,7 @@ theorem exists_of_squares_of_compStruct [Quasicategory C] (b : Fin 2)
         Equiv.symm_apply_apply]
     rw [← whisker_exchange_assoc, hd, hι]
     simp only [Category.assoc, hρ', whiskerRight_fst_assoc, reassoc_of% hi]
-  have hw : Λ[2, 1].toSSet ◁ stdSimplex.δ b.rev ≫ d =
+  have hw : Λ[2, 1].toSSet ◁ v ≫ d =
       Λ[2, 1].ι ▷ Δ[0] ≫ fst _ _ ≫ yonedaEquiv.symm s.simplex := by
     apply (horn₂₁.isPushout.{u}.map (tensorRight (Δ[0] : SSet.{u}))).hom_ext
     · exact hrow σ f 2 _ (horn.ι_ι ..) (sq.inl_desc _ _ _) hf s.d₂
@@ -456,7 +454,7 @@ theorem exists_of_squares_of_compStruct [Quasicategory C] (b : Fin 2)
   have hd : Λ[2, 1].ι ▷ Δ[1] ≫ c.lift = d := by
     have h := P.inr ≫= c.fac_left
     rwa [P.inr_ι_assoc, P.isPushout.inr_desc] at h
-  have hs : Δ[2] ◁ stdSimplex.δ b.rev ≫ c.lift = fst _ _ ≫ yonedaEquiv.symm s.simplex := by
+  have hs : Δ[2] ◁ v ≫ c.lift = fst _ _ ≫ yonedaEquiv.symm s.simplex := by
     have h := P.inl ≫= c.fac_left
     rwa [P.inl_ι_assoc, P.isPushout.inl_desc] at h
   have hface (j : Fin 3) (i : Δ[1] ⟶ Λ[2, 1].toSSet) (hi : i ≫ Λ[2, 1].ι = stdSimplex.δ j) :
@@ -466,7 +464,7 @@ theorem exists_of_squares_of_compStruct [Quasicategory C] (b : Fin 2)
   refine ⟨c.lift, (hface 2 _ (horn.ι_ι ..)).trans (sq.inl_desc _ _ _),
     (hface 0 _ (horn.ι_ι ..)).trans (sq.inr_desc _ _ _), ?_⟩
   have e : lift (𝟙 Δ[2]) (const (stdSimplex.const 1 b _)) =
-      lift (𝟙 Δ[2]) (stdSimplex.isTerminalObj₀.from _) ≫ Δ[2] ◁ stdSimplex.δ b.rev := by
+      lift (𝟙 Δ[2]) (stdSimplex.isTerminalObj₀.from _) ≫ Δ[2] ◁ v := by
     rw [hι, lift_fst_assoc, Category.id_comp]
   rw [e, Category.assoc, hs, lift_fst_assoc, Category.id_comp, Equiv.apply_symm_apply]
 
