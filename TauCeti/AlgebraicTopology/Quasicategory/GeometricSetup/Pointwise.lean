@@ -30,6 +30,11 @@ lemma square.edgeFst_comp_edge {D : SSet.{u}} (s : Δ[1] ⊗ Δ[1] ⟶ C)
     (square.edgeFst (s ≫ f) b).edge = f.app _ (square.edgeFst s b).edge := by
   rw [square.edgeFst_edge, square.edgeFst_edge, ← Category.assoc, yonedaEquiv_comp]
 
+lemma square.edgeSnd_comp_edge {D : SSet.{u}} (s : Δ[1] ⊗ Δ[1] ⟶ C)
+    (f : C ⟶ D) (a : Fin 2) :
+    (square.edgeSnd (s ≫ f) a).edge = f.app _ (square.edgeSnd s a).edge := by
+  rw [square.edgeSnd_edge, square.edgeSnd_edge, ← Category.assoc, yonedaEquiv_comp]
+
 /-- A constructor using right cancellation in place of the diagonal axiom. -/
 theorem IsGeometricSetup.of_rightCancellation
     (he : ∀ {x y} (f : C.Edge x y), f.IsEquivalence → f.edge ∈ E)

@@ -162,4 +162,14 @@ theorem isCartesian_constant [Quasicategory C] (x : C _⦋0⦌) {k k' : finPoint
   · refine (Edge.isEquivalence_iff_of_edge_eq (e := Edge.id x) ?_).1 (Edge.isEquivalence_id x)
     exact (component_constant_app x f.edge a h).symm
 
+/-! ### Tuples of length one -/
+
+variable (C) in
+/-- The inclusion of the objects of `C` as the tuples of length one. -/
+abbrev single : C ⟶ tuple C := diagonalAt C (ComposableArrows.mk₀ (op (FinPointed.mk 1)))
+
+/-- The inclusion of the tuples of length one is a morphism of geometric setups. -/
+lemma isGeometricSetupHom_single [Quasicategory C] (E : Set (C _⦋1⦌)) :
+    IsGeometricSetupHom E (edges E) (single C) := isGeometricSetupHom_diagonalAt E _
+
 end SSet.tuple
