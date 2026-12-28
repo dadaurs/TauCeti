@@ -30,7 +30,7 @@ variable (A S T : Type u) [CommRing A] [CommRing S] [CommRing T]
   [Algebra A S] [Algebra A T] [Algebra S T] [IsScalarTower A S T]
 
 /-- The ordinary transitivity sequence over the top ring, before extension of scalars. -/
-def kaehlerTower : ShortComplex (ModuleCat.{u} T) :=
+@[expose] def kaehlerTower : ShortComplex (ModuleCat.{u} T) :=
   ShortComplex.moduleCatMk (KaehlerDifferential.mapBaseChange A S T)
     (KaehlerDifferential.map A S T T)
     (KaehlerDifferential.exact_mapBaseChange_map A S T).linearMap_comp_eq_zero
