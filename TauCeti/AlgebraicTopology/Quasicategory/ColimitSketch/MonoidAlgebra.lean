@@ -196,6 +196,29 @@ lemma exists_represents_of_isInert (hA : P A) {m n : FinPointed.{u}} {β : m ⟶
       (ihomObj₀Equiv_projSimplex _ _)).mpr
       (isLocalEquivalence_proj (fun _ ↦ A) (i l) K)
 
+omit [A.Quasicategory] in
+/-- An edge which is given by a universal multilinear functor, under equivalences of its endpoints
+with sequences, is coCartesian. -/
+lemma isCoCartesian_of_homMk_comp_eq {X Y : MultilinearOperators K P}
+    {x y : (SimplicialNerve (MultilinearOperators K P)) _⦋0⦌} {a : Edge ((vertexEquiv _).symm X) x}
+    (ha : a.IsEquivalence) {b : Edge ((vertexEquiv _).symm Y) y} (hb : b.IsEquivalence)
+    {g : X ⟶ Y} (hg : IsUniversal g) {ε : Edge x y}
+    (h : homMk a ≫ homMk ε = homMk (edgeMk g) ≫ homMk b) :
+    ε.IsCoCartesian (projection (toFinPointed K P)) := by
+  have := quasicategory_of_innerFibration (projection (toFinPointed K P))
+  obtain ⟨c, hc⟩ := homMk_surjective (homMk (edgeMk g) ≫ homMk b)
+  have hc' : c.IsCoCartesian (projection (toFinPointed K P)) :=
+    (isCoCartesian_edgeMk g hg).of_compStruct (hb.isCoCartesian _)
+      ((homMk_comp_homMk_eq_iff _ _ _).1 hc.symm).some
+  -- The edge `ε` is the composite of `c` with an inverse of `a`.
+  have hm := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 ha
+  obtain ⟨i, hi⟩ := homMk_surjective (inv (homMk a))
+  have hi' : i.IsEquivalence := by
+    rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk, hi]
+    infer_instance
+  refine (hi'.isCoCartesian _).of_compStruct hc' ((homMk_comp_homMk_eq_iff _ _ _).1 ?_).some
+  rw [hi, hc, ← h, IsIso.inv_hom_id_assoc]
+
 include hM
 
 omit [A.Quasicategory] [IsColimitClass K P] in
@@ -243,20 +266,7 @@ theorem exists_commAlgebra (hA : P A)
     (β := .mk (m := .mk m.len) (n := .mk n.len) β.toFun β.map_zero)
     ((FinPointed.Hom.isInert_iff _).2
       ((FinPointed.Hom.isInert_iff β).1 ((FinPointed.inert_iff β).1 hε)))
-  have hβ := h β g hg
-  have := quasicategory_of_innerFibration (projection (toFinPointed K P))
-  obtain ⟨c, hc⟩ := homMk_surjective (homMk (edgeMk g) ≫ homMk (e n))
-  have hc' : c.IsCoCartesian (projection (toFinPointed K P)) :=
-    (isCoCartesian_edgeMk g hg').of_compStruct ((he n).isCoCartesian _)
-      ((homMk_comp_homMk_eq_iff _ _ _).1 hc.symm).some
-  -- The edge of `R` over `β` is the composite of `c` with an inverse of `e m`.
-  have hm := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 (he m)
-  obtain ⟨i, hi⟩ := homMk_surjective (inv (homMk (e m)))
-  have hi' : i.IsEquivalence := by
-    rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk, hi]
-    infer_instance
-  refine (hi'.isCoCartesian _).of_compStruct hc' ((homMk_comp_homMk_eq_iff _ _ _).1 ?_).some
-  rw [hi, hc, ← hβ, IsIso.inv_hom_id_assoc]
+  exact isCoCartesian_of_homMk_comp_eq (he m) (he n) hg' (h β g hg)
 
 end IsMultilinearMonoid
 
