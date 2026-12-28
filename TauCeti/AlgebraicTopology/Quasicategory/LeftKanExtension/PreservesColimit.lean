@@ -99,7 +99,7 @@ theorem rlp_baseChange (sq : IsPullback s j i σ) [RightFibration σ] (e : E _�
   exact (isPullback j e).flip.paste_vert sq.flip
 
 /-- Left Kan extensions are stable under base change along right fibrations. -/
-private lemma isColimit_pointwiseCocone_baseChange [Quasicategory C] [Quasicategory D]
+theorem isColimit_pointwiseCocone_baseChange [Quasicategory C] [Quasicategory D]
     [Quasicategory S] (sq : IsPullback s j i σ) [RightFibration σ] {G : C ⟶ D} (e : E _⦋0⦌)
     (h : coslice.IsColimit _ (pointwiseCocone i (σ.app _ e) G)) :
     coslice.IsColimit _ (pointwiseCocone j e (σ ≫ G)) := by
