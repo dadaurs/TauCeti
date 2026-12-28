@@ -75,4 +75,40 @@ def pseudoconeEquivalence : (D ⥤ TowerSection R) ≌ Pseudocone R D where
   counitIso := Iso.refl _
   functor_unitIso_comp _ := Category.id_comp _
 
+variable (E : Type*) [Category* E]
+
+/-- Change the vertex by precomposing every leg. A natural transformation between changes
+of vertex induces a modification on each pseudocone. -/
+@[simps]
+def precomp : (E ⥤ D) ⥤ Pseudocone R D ⥤ Pseudocone R E where
+  obj K :=
+    { obj P :=
+        { obj n := K ⋙ P.obj n
+          step n := isoWhiskerLeft K (P.step n) }
+      map α :=
+        { app n := whiskerLeft K (α.app n)
+          comm n := NatTrans.ext (funext fun e ↦ NatTrans.congr_app (α.comm n) (K.obj e)) }
+      map_id _ := rfl
+      map_comp _ _ := rfl }
+  map η :=
+    { app P :=
+        { app n := whiskerRight η (P.obj n)
+          comm n := NatTrans.ext (funext fun e ↦ ((P.step n).hom.naturality (η.app e)).symm) }
+      naturality _ _ α := hom_ext fun n ↦
+        NatTrans.ext (funext fun e ↦ ((α.app n).naturality (η.app e)).symm) }
+  map_id _ := NatTrans.ext (funext fun P ↦ hom_ext fun n ↦ whiskerRight_id' (P.obj n))
+  map_comp η θ := NatTrans.ext (funext fun P ↦ hom_ext fun n ↦ whiskerRight_comp η θ (P.obj n))
+
+@[simp]
+lemma precomp_id : (precomp R D D).obj (𝟭 D) = 𝟭 _ := rfl
+
+lemma precomp_comp {B : Type*} [Category* B] (F : B ⥤ E) (G : E ⥤ D) :
+    (precomp R D B).obj (F ⋙ G) = (precomp R D E).obj G ⋙ (precomp R E B).obj F := rfl
+
+/-- The pseudolimit equivalence is natural in the vertex, simultaneously on functors and on
+natural transformations between them. -/
+lemma toPseudocone_naturality :
+    whiskeringLeft E D (TowerSection R) ⋙ (whiskeringRight _ _ _).obj (toPseudocone R E) =
+      precomp R D E ⋙ (whiskeringLeft _ _ _).obj (toPseudocone R D) := rfl
+
 end CategoryTheory.TowerSection
