@@ -83,7 +83,8 @@ theorem IsHypercover.partialProduct {X : SimplicialObject.Augmented LightProfini
   rw [isHypercover_iff] at hX ⊢
   exact fun n ↦ @IsPullback.hasLiftingProperty _ _ _ _ _ _ _ _ _ _ h _ _ _ (hX n)
 
-/-- **Products with light profinite sets preserve the cones that define light condensed objects.** -/
+/-- **Products with light profinite sets preserve the cones that define light condensed objects.**
+-/
 theorem exists_coverCones_partialProduct ⦃J : SSet.{u + 1}⦄ (q : J ⟶ nerve LightProfinite.{u}ᵒᵖ) :
     ∀ e ∈ coverCones q, ∃ q' : J ⟶ nerve LightProfinite.{u}ᵒᵖ, ∃ e' ∈ coverCones q',
       (slice.objEquiv e').val =

@@ -84,7 +84,8 @@ theorem exists_isUniversal_of_isInert (X : MultilinearOperators K P) {n : FinPoi
     (isLocalEquivalence_proj (fun j : FinPointed.Hom.Over β l ↦ X.fam j.val) (i l) K)
 
 /-- **CoCartesian lifts of inert maps.** -/
-theorem exists_isCoCartesian_of_isInert [IsColimitClass K P] (X : MultilinearOperators K P) {n : FinPointed.{u + 1}}
+theorem exists_isCoCartesian_of_isInert [IsColimitClass K P] (X : MultilinearOperators K P)
+    {n : FinPointed.{u + 1}}
     {β : (toFinPointed K P).obj X ⟶ n} (hβ : β.IsInert) :
     ∃ (y : (SimplicialNerve (MultilinearOperators K P)) _⦋0⦌) (g : Edge ((vertexEquiv _).symm X) y),
       g.IsCoCartesian (projection (toFinPointed K P)) ∧

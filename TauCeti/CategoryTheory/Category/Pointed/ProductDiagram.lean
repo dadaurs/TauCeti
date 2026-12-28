@@ -16,8 +16,8 @@ Let `C` be a category with finite products. The product makes `C` a commutative 
 isomorphism. We construct a strictly functorial model of this monoid, as a functor from finite
 pointed sets to categories. Its value at `⟨n⟩` consists of the contravariant functors `F` on the
 partially ordered set of subsets `T` of `{1, …, n}` for which `F(T)` is the product of the objects
-`F({i})` for `i ∈ T`. It is equivalent to `C ^ n`. A map `β : ⟨m⟩ ⟶ ⟨n⟩` of finite pointed sets sends
-`F` to the functor `T ↦ F(β⁻¹(T))`. As taking preimages is strictly functorial, so is this
+`F({i})` for `i ∈ T`. It is equivalent to `C ^ n`. A map `β : ⟨m⟩ ⟶ ⟨n⟩` of finite pointed sets
+sends `F` to the functor `T ↦ F(β⁻¹(T))`. As taking preimages is strictly functorial, so is this
 construction.
 
 ## Main definitions
@@ -105,7 +105,8 @@ lemma isProductDiagram_comap {m n : FinPointed.{w}} (β : m ⟶ n) {F : (Subsets
   have hj (i : {i : Fin m.len // i.succ ∈ ((Subsets.comap β).obj T).val}) :
       ∃ j : {j : Fin n.len // j.succ ∈ T.val}, β.toFun i.val.succ = j.val.succ := by
     have hi : β.toFun i.val.succ ∈ T.val := i.property
-    obtain ⟨j, hj⟩ := Fin.exists_succ_eq.2 fun h : β.toFun i.val.succ = 0 ↦ T.property (by rwa [h] at hi)
+    obtain ⟨j, hj⟩ := Fin.exists_succ_eq.2 fun h : β.toFun i.val.succ = 0 ↦ T.property
+        (by rwa [h] at hi)
     exact ⟨⟨j, by rwa [hj]⟩, hj.symm⟩
   choose j hj using hj
   have hj' (i) : i.val.succ ∈ ((Subsets.comap β).obj (Subsets.single (j i).val)).val :=

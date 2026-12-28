@@ -220,7 +220,8 @@ lemma pointedObjects.isZeroVertex_iff (x : (pointedObjects C : SSet) _⦋0⦌) :
     (pointedObjects C : SSet).IsZeroVertex x ↔
       C.IsTerminalVertex ((underlying C).app _ x) := by
   have hz : (pointedObjects C : SSet).HasZeroVertex := hasZeroVertex h₀
-  rw [← isLimitCone_pointCone_comp_iff, isLimitCone_comp_underlying_iff h₀.exists_isLimit_emptyShape]
+  rw [← isLimitCone_pointCone_comp_iff,
+    isLimitCone_comp_underlying_iff h₀.exists_isLimit_emptyShape]
   have := isLimitCone_pointCone_comp_iff x (𝟙 _)
   rw [Category.comp_id] at this
   rw [this]

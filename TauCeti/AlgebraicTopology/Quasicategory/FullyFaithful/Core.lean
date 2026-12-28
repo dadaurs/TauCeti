@@ -117,10 +117,10 @@ lemma nonempty_edge_inf_core {P : X _⦋0⦌ → Prop}
     (Edge.edge_mem_core_iff e).2 he⟩ (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq)⟩
 
 /-- **Fully faithful functors and maximal Kan complexes.** Let `f : X ⟶ Y` be a functor of
-quasicategories, let `P` and `Q` be properties of the objects of `X` and `Y`, and suppose
-that `f` is fully faithful on the objects satisfying `P` and that the objects of `Y` satisfying `Q` are up to equivalence the images of the objects of `X`
-satisfying `P`. Then `f` induces a weak homotopy equivalence of the maximal Kan complexes of the
-corresponding full subcategories. -/
+quasicategories, let `P` and `Q` be properties of the objects of `X` and `Y`, and suppose that `f`
+is fully faithful on the objects satisfying `P` and that the objects of `Y` satisfying `Q` are up to
+equivalence the images of the objects of `X` satisfying `P`. Then `f` induces a weak homotopy
+equivalence of the maximal Kan complexes of the corresponding full subcategories. -/
 theorem isWeakHomotopyEquivalence_of_inf_core [Quasicategory X] [Quasicategory Y] {f : X ⟶ Y}
     {P : X _⦋0⦌ → Prop} {Q : Y _⦋0⦌ → Prop}
     (hf : ∀ x y, P x → P y → IsWeakHomotopyEquivalence (rightMappingSpace.map x y f))

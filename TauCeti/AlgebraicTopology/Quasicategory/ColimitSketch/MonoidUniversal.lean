@@ -13,13 +13,13 @@ import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Precomposition
 # Extending a commutative monoid along a universal functor
 
 Let `M` be a functor from finite pointed sets to quasicategories, let `X` be a quasicategory with
-distinguished cocones, and let `w : M⟨1⟩ ⟶ X` be a functor for which the functors `M⟨n⟩ ⟶ X ^ n` given
-by the inert projections are equivalences. So `X` is a commutative monoid up to coherent homotopy.
-Let `m : X ⟶ A` be a functor which is universal among the functors to a class of quasicategories that
-send the distinguished cocones to colimit cocones. If the operations of `X` followed by `m` have this
-property in each variable, then they extend to multilinear functors on `A`, and `M` satisfies the
-assumptions of `SSet.IsMultilinearMonoid.exists_commAlgebra`. This is the construction of the
-convolution product.
+distinguished cocones, and let `w : M⟨1⟩ ⟶ X` be a functor for which the functors `M⟨n⟩ ⟶ X ^ n`
+given by the inert projections are equivalences. So `X` is a commutative monoid up to coherent
+homotopy. Let `m : X ⟶ A` be a functor which is universal among the functors to a class of
+quasicategories that send the distinguished cocones to colimit cocones. If the operations of `X`
+followed by `m` have this property in each variable, then they extend to multilinear functors on
+`A`, and `M` satisfies the assumptions of `SSet.IsMultilinearMonoid.exists_commAlgebra`. This is the
+construction of the convolution product.
 
 ## Main results
 
@@ -52,9 +52,9 @@ private lemma fiberProjections_comp {n k : FinPointed.{u}} (α : n ⟶ k) (l : F
     fiberProjections (w ≫ m) α l = fun i ↦ (fiberLift w α l ≫ piObj.proj _ i) ≫ m :=
   funext fun i ↦ (Category.assoc (M.map (FinPointed.ρ i.val)) w m).symm
 
-/-- **Extension of operations.** Let `m : X ⟶ A` be a universal functor. If the operations of `M` are
-given by functors `X ^ S ⟶ X` whose composites with `m` are continuous in each variable, then they
-are induced by functors `A ^ S ⟶ A` that preserve colimits in each variable. -/
+/-- **Extension of operations.** Let `m : X ⟶ A` be a universal functor. If the operations of `M`
+are given by functors `X ^ S ⟶ X` whose composites with `m` are continuous in each variable, then
+they are induced by functors `A ^ S ⟶ A` that preserve colimits in each variable. -/
 theorem IsMultilinearMonoid.of_isRestrictionEquivalence [A.Quasicategory]
     (hm : ∀ (S : Type) [Finite S], ColimitSketch.IsRestrictionEquivalence (.pi fun _ : S ↦ X)
       (.pi fun _ ↦ .ofSSet K A) (piObj.map fun _ : S ↦ m) A)
@@ -74,8 +74,8 @@ theorem IsMultilinearMonoid.of_isRestrictionEquivalence [A.Quasicategory]
 
 /-- **Multilinear functors over a universal functor.** Let `m : X ⟶ A` be a universal functor.
 Suppose that the functors `M⟨n⟩ ⟶ X ^ n` are equivalences, and that `X` has an initial object. Then
-restriction along `M⟨n⟩ ⟶ A ^ S`, for the fibres `S` of maps out of `⟨n⟩`, is an equivalence from the
-multilinear functors to the functors that are multilinear over the projections. -/
+restriction along `M⟨n⟩ ⟶ A ^ S`, for the fibres `S` of maps out of `⟨n⟩`, is an equivalence from
+the multilinear functors to the functors that are multilinear over the projections. -/
 theorem ColimitSketch.isWeakHomotopyEquivalence_toMultilinearOver_fiberProjections
     [X.carrier.Quasicategory] {D : SSet.{u}} [D.Quasicategory]
     (hm : ∀ (S : Type) [Finite S], ColimitSketch.IsRestrictionEquivalence (.pi fun _ : S ↦ X)

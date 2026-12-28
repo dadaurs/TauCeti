@@ -17,8 +17,8 @@ quasicategory such that restriction along `m ^ I` is an equivalence from the fun
 that preserve colimits in each variable to the functors `X ^ I ⟶ D` that are continuous in each
 variable. Let `p : T ⟶ X ^ I` be a map such that restriction of functors to `D` along `p` is fully
 faithful. We show that the functors `T ⟶ D` which are multilinear over the family
-`T ⟶ X ^ I ⟶ A ^ I` are the composites of `p` with functors that are continuous in each variable, and
-that they are equivalent to the multilinear functors `A ^ I ⟶ D`.
+`T ⟶ X ^ I ⟶ A ^ I` are the composites of `p` with functors that are continuous in each variable,
+and that they are equivalent to the multilinear functors `A ^ I ⟶ D`.
 
 ## Main results
 
@@ -60,7 +60,8 @@ lemma exists_equivalentFunctors (h : IsRestrictionEquivalence X Y k D) {F : X.ca
       (k ≫ ihomObj₀Equiv _ _ G.val) :=
     (congrArg (fun f ↦ f.app _ G) (restrictFunctors_ι k hk)).trans
       ((Equiv.eq_symm_apply _).2 (ihomObj₀Equiv_pre_app k G.val))
-  have h₁ : Nonempty (HomotopyCategory.mk ((X.functors D).ι.app _ ((restrictFunctors k hk).app _ G)) ≅
+  have h₁ : Nonempty (HomotopyCategory.mk ((X.functors D).ι.app _
+      ((restrictFunctors k hk).app _ G)) ≅
       HomotopyCategory.mk ((X.functors D).ι.app _ F')) := nonempty_iso_mk_iff.2 ⟨_, he.map _⟩
   rw [h₂] at h₁
   exact h₁

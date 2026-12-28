@@ -145,11 +145,13 @@ theorem equivalentFunctors_of_fiber {φ ψ : X ⟶ smallSpaces.{w}}
   have hεδ₁ : stdSimplex.δ 1 ≫ ε = const s ≫ φ := by
     change _ ≫ l ≫ homTotal.proj φ ≫ evalAt s _ = _
     rw [stdSimplex.δ_one_eq_const, const_comp, const_comp, NatTrans.comp_app_apply,
-      NatTrans.comp_app_apply, Edge.yonedaEquiv_symm_edge_app_zero, hx, evalAt_app_ihomObj₀Equiv_symm]
+      NatTrans.comp_app_apply, Edge.yonedaEquiv_symm_edge_app_zero, hx,
+      evalAt_app_ihomObj₀Equiv_symm]
   have hεδ₀ : stdSimplex.δ 0 ≫ ε = const s ≫ ψ := by
     change _ ≫ l ≫ homTotal.proj φ ≫ evalAt s _ = _
     rw [stdSimplex.δ_zero_eq_const, const_comp, const_comp, NatTrans.comp_app_apply,
-      NatTrans.comp_app_apply, Edge.yonedaEquiv_symm_edge_app_one, hy, evalAt_app_ihomObj₀Equiv_symm]
+      NatTrans.comp_app_apply, Edge.yonedaEquiv_symm_edge_app_one, hy,
+      evalAt_app_ihomObj₀Equiv_symm]
   have T (χ : X ⟶ smallSpaces.{w}) (i : Fin 2) (hχ : stdSimplex.δ i ≫ ε = const s ≫ χ) :
       ∃ j : (fiber (fibration χ).proj s : SSet) ⟶ (fibration ε).total,
         j ≫ totalMap ε (𝟙 _) (Category.comp_id _) = (fiber (fibration χ).proj s).ι ≫
@@ -165,12 +167,14 @@ theorem equivalentFunctors_of_fiber {φ ψ : X ⟶ smallSpaces.{w}}
   refine isEquivalence_of_homotopy ε H sq₀ sq₁ (a₀ := 𝟙 _) (a₁ := fiber.map θ hθ s) ?_ ?_
     inferInstance (h s)
   · refine sqε.hom_ext ?_ ?_
-    · rw [Category.id_comp, hi₀, Category.assoc, sqε.lift_fst, ← hxr, ← hl₀, ← lift_whiskerLeft_assoc]
+    · rw [Category.id_comp, hi₀, Category.assoc, sqε.lift_fst, ← hxr, ← hl₀,
+        ← lift_whiskerLeft_assoc]
       rfl
     · rw [Category.id_comp, sq₀.w, Category.assoc, sqε.lift_snd, ι₀_snd, stdSimplex.δ_one_eq_const,
         comp_const]
   · refine sqε.hom_ext ?_ ?_
-    · rw [Category.assoc, hi₁, fiber.map_ι_assoc, Category.assoc, sqε.lift_fst, ← hyr, ← hl₁, ← lift_whiskerLeft_assoc]
+    · rw [Category.assoc, hi₁, fiber.map_ι_assoc, Category.assoc, sqε.lift_fst, ← hyr, ← hl₁,
+        ← lift_whiskerLeft_assoc]
       rfl
     · rw [Category.assoc, sq₁.w, Category.assoc, sqε.lift_snd, ι₁_snd, stdSimplex.δ_zero_eq_const,
         comp_const, comp_const]

@@ -65,7 +65,8 @@ theorem equifibered_productFunctorπ (F : S → C ⥤ C) (i : S)
         fun h' ↦ (h h').elim⟩
   choose t ht ht' using h
   refine IsPullback.of_isLimit' ⟨(productFunctorπ F i).naturality f⟩
-    (PullbackCone.IsLimit.mk _ (fun s ↦ Pi.lift (t s)) (fun s ↦ ?_) (fun s ↦ ?_) fun s m hm hm' ↦ ?_)
+    (PullbackCone.IsLimit.mk _ (fun s ↦ Pi.lift (t s)) (fun s ↦ ?_) (fun s ↦ ?_)
+      fun s m hm hm' ↦ ?_)
   · refine Pi.hom_ext _ _ fun j ↦ ?_
     refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Limits.Pi.map_π _ j)).trans ?_)
     rw [Pi.lift_comp_π_assoc]
@@ -112,7 +113,8 @@ noncomputable def partialProductπ (R : S → C) (i : S) : partialProduct R i �
 /-- **The projection from a product to the factor that varies is cartesian.** -/
 theorem equifibered_partialProductπ (R : S → C) (i : S) :
     NatTrans.Equifibered (partialProductπ R i) := by
-  refine (equifibered_productFunctorπ _ i fun j h T T' f ↦ ?_).comp (.of_isIso (eqToHom (updateConst_self R i)))
+  refine (equifibered_productFunctorπ _ i fun j h T T' f ↦ ?_).comp
+      (.of_isIso (eqToHom (updateConst_self R i)))
   rw [updateConst_of_ne R h]
   exact inferInstanceAs (IsIso (𝟙 (R j)))
 

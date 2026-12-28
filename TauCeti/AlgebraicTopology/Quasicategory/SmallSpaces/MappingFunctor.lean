@@ -99,7 +99,8 @@ private lemma equivalentFunctors_of_isInitialVertex (φ : A.op ⟶ smallSpaces.{
   let p : (comma M x).op ⟶ P := opFunctor.map (comma.π M x) ≫ o.hom
   have : RightFibration p := inferInstance
   obtain ⟨θ, sq, hθ⟩ := exists_fiberwise_of_isTerminalVertex φ p
-    (t := opObjEquiv.symm z) ((isInitialVertex_iff_isTerminalVertex_op z).1 hz) (congrArg opObjEquiv hzφ)
+    (t := opObjEquiv.symm z) ((isInitialVertex_iff_isTerminalVertex_op z).1 hz)
+    (congrArg opObjEquiv hzφ)
   let ρ := (fibration φ).proj
   let K : SSet := (fibration φ).total
   let q : ((comma M x).op).op ⟶ P.op := opFunctor.map p
@@ -111,7 +112,8 @@ private lemma equivalentFunctors_of_isInitialVertex (φ : A.op ⟶ smallSpaces.{
   have s₃ := (comma.isPullback M x).flip
   -- Compare the coslice under `x` with the universal left fibration.
   have hid := coslice.isInitialVertex_idVertex x
-  have sqζ : CommSq (const u) (const (coslice.idVertex x) : Δ[0] ⟶ _) universalProj (coslice.π (const x)) :=
+  have sqζ : CommSq (const u) (const (coslice.idVertex x) : Δ[0] ⟶ _) universalProj
+      (coslice.π (const x)) :=
     ⟨by rw [const_comp, const_comp, hu, coslice.π_app_idVertex]⟩
   have := hid.leftAnodyneExtensions_const.hasLiftingProperty universalProj.{w}
   have hζ : sqζ.lift.app _ (coslice.idVertex x) = u := by

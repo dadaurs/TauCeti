@@ -120,7 +120,8 @@ noncomputable def nerveProduct [Limits.HasFiniteProducts C] (S : Type) [Finite S
   (nerve.piIso C S).inv ≫ nerveMap (productFunctor C S)
 
 /-- The restriction of the product to a family of functors. -/
-lemma lift_nerveProduct [Limits.HasFiniteProducts C] {S : Type} [Finite S] {E : Type u} [Category.{v} E]
+lemma lift_nerveProduct [Limits.HasFiniteProducts C] {S : Type} [Finite S] {E : Type u}
+    [Category.{v} E]
     (F : S → E ⥤ C) : piObj.lift (fun i ↦ nerveMap (F i)) ≫ nerveProduct C S =
       nerveMap (Functor.pi' F ⋙ productFunctor C S) := rfl
 

@@ -23,11 +23,11 @@ variables on `A` that preserve certain colimits in each variable, and that restr
 `M⟨n⟩ ⟶ A ^ n` is an equivalence on multilinear functors. We show that `A` underlies a commutative
 algebra object in the `∞`-operad of multilinear functors.
 
-This `∞`-operad consists of the quasicategories in a given class. We do not assume that the class has
-tensor products, so the `∞`-operad need not be a symmetric monoidal `∞`-category.
+This `∞`-operad consists of the quasicategories in a given class. We do not assume that the class
+has tensor products, so the `∞`-operad need not be a symmetric monoidal `∞`-category.
 
-If `M⟨n⟩ ⟶ M⟨1⟩ ^ n` is an equivalence for all `n` and the operations of `M` preserve the colimits in
-each variable, then the assumptions hold for the identity of `M⟨1⟩`, provided that `M⟨1⟩` has an
+If `M⟨n⟩ ⟶ M⟨1⟩ ^ n` is an equivalence for all `n` and the operations of `M` preserve the colimits
+in each variable, then the assumptions hold for the identity of `M⟨1⟩`, provided that `M⟨1⟩` has an
 initial object.
 
 ## Main results
@@ -184,7 +184,7 @@ lemma exists_represents_of_isInert (hA : P A) {m n : FinPointed.{u}} {β : m ⟶
       Represents q hA β g ∧ IsUniversal g := by
   let i l := (hβ.nonempty_over l).some
   have := hβ.subsingleton_over
-  refine ⟨⟨β, fun l ↦ ⟨projSimplex (fun _ ↦ A) (i l) _, 
+  refine ⟨⟨β, fun l ↦ ⟨projSimplex (fun _ ↦ A) (i l) _,
     @projSimplex_mem _ _ (FinPointed.Hom.Over β l) (this l) _ _ _⟩⟩,
     ⟨rfl, fun l ↦ ⟨eqToIso (congrArg (fun F ↦ mk ((ihomObj₀Equiv _ _).symm F)) ?_)⟩⟩, fun l ↦ ?_⟩
   · refine (congrArg (piObj.lift _ ≫ ·) (ihomObj₀Equiv_projSimplex _ _)).trans ?_

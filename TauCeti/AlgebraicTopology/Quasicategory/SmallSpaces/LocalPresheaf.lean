@@ -75,7 +75,8 @@ theorem exists_comparison {K : SSet.{w + 1}} [Small.{w} (Σ n : ℕ, K _⦋n⦌)
         [PreservesColimitsOfSize.{w, w + 1} H],
           IsColimitCocone (G ≫ yonedaEmbedding A ≫ H) ↔ ((Edge.mk' v).map H).IsEquivalence := by
   let y := yonedaEmbedding A
-  obtain ⟨c, hc⟩ := HasColimitsOfSize.exists_isColimit_of_small.{w, w + 1} (C := presheaves A) (join.inl K Δ[0] ≫ G ≫ y)
+  obtain ⟨c, hc⟩ := HasColimitsOfSize.exists_isColimit_of_small.{w, w + 1} (C := presheaves A)
+      (join.inl K Δ[0] ≫ G ≫ y)
   have hψ := (isColimitCocone_iff c).2 hc
   obtain ⟨v, hv⟩ := hψ.exists_isColimitCocone_comp_iff (φ' := G ≫ y)
     (coslice.objEquiv c).property

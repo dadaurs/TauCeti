@@ -27,8 +27,8 @@ variable, and they are the same as the functors from `L` to the quasicategory of
 ## Main results
 
 * `SSet.preservesCones_prod_iff`: preservation of cones in each variable.
-* `SSet.ColimitSketch.isContinuous_ofCones_prod_iff`: the corresponding colimit sketch is the product
-  of the sketches of `W₁` and `W₂`.
+* `SSet.ColimitSketch.isContinuous_ofCones_prod_iff`: the corresponding colimit sketch is the
+  product of the sketches of `W₁` and `W₂`.
 * `SSet.conePreserving.nonempty_iso_prod`: currying.
 
 ## References

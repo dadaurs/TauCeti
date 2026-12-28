@@ -129,7 +129,8 @@ theorem op {k : K ⟶ A} (hk : IsWeakCategoricalEquivalence k) :
   exact (isCatEquiv_iff_of_comm_iso (X := ((ihom A.op).obj D).op.op)
     (Y := ((ihom K.op).obj D).op.op) (X' := (ihom A.op).obj D) (Y' := (ihom K.op).obj D)
     (opFunctorCompOpFunctorIso.app ((ihom A.op).obj D))
-    (opFunctorCompOpFunctorIso.app ((ihom K.op).obj D)) (opFunctorCompOpFunctorIso.hom.naturality _)).1
+    (opFunctorCompOpFunctorIso.app ((ihom K.op).obj D))
+    (opFunctorCompOpFunctorIso.hom.naturality _)).1
       (QCat.IsCategoricalEquivalence.op h)
 
 end IsWeakCategoricalEquivalence

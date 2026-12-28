@@ -47,8 +47,9 @@ variable {K A : SSet.{w + 1}} {k : K ⟶ A} {W : ConeClass K}
 variable (hW : ∀ ⦃J : SSet.{w + 1}⦄ (q : J ⟶ K), (W q).Nonempty → Small.{w} (Σ n : ℕ, J _⦋n⦌))
 
 include hW in
-/-- A presheaf on `A.op` takes the images of the opposites of the cones in `W` to limit cones exactly
-when the corresponding functor on `A` takes the images of the cones in `W` to limit cones. -/
+/-- A presheaf on `A.op` takes the images of the opposites of the cones in `W` to limit cones
+exactly when the corresponding functor on `A` takes the images of the cones in `W` to limit
+cones. -/
 private lemma isContinuous_toOp_iff (φ : (presheaves A.op) _⦋0⦌) :
     ((ofCones W).map (opFunctor.map k)).IsContinuous (presheaves.toOp φ) ↔
       PreservesCones (W.map (k ≫ (opFunctorCompOpFunctorIso.app A).inv))

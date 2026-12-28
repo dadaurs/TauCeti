@@ -87,7 +87,8 @@ private lemma isContinuous_sketch_iff {D : SSet.{w + 1}} (f : presheaves X.carri
     exact h i _ (.inr ⟨g, hg, rfl⟩)
   · obtain hφ | ⟨g, hg, rfl⟩ := hφ
     · exact h.1 i φ hφ
-    · exact (congrArg IsColimitCocone (Category.assoc g (yonedaEmbedding X.carrier) f)).mpr (h.2 i g hg)
+    · exact (congrArg IsColimitCocone (Category.assoc g (yonedaEmbedding X.carrier) f)).mpr
+          (h.2 i g hg)
 
 variable (adj : Bicategory.Adjunction L G) [IsFullyFaithful G.hom]
   (hG : ∀ φ : (presheaves X.carrier) _⦋0⦌, X.IsContinuous (toOp φ) ↔
@@ -166,7 +167,8 @@ private lemma isCategoricalEquivalence_restrictFunctors_yonedaEmbedding
   refine IsCategoricalEquivalence.fullEnhancedSubcategory_of_le_of_le (fun f hf ↦ ?_)
     (fun _ _ _ _ (h : False) ↦ h.elim) (fun _ _ ↦ isContinuous_of_isEquivalence (Y := X))
     (restrictFunctors_ι (X := .discrete smallShape X.carrier)
-      (Y := .ofSSet smallShape (presheaves X.carrier)) _ _) h (fun f hf ↦ ?_) (restrictFunctors_ι _ _)
+      (Y := .ofSSet smallShape (presheaves X.carrier)) _ _) h (fun f hf ↦ ?_)
+      (restrictFunctors_ι _ _)
   · exact ((isContinuous_sketch_iff _).1 hf).1
   · refine (isContinuous_sketch_iff _).trans ((and_iff_right hf).trans (Iff.of_eq ?_))
     obtain ⟨f, rfl⟩ := (ihomObj₀Equiv (presheaves X.carrier) D.obj).symm.surjective f

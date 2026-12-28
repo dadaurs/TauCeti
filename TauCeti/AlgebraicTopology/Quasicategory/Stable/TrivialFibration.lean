@@ -43,7 +43,8 @@ theorem isStable_iff_of_rlp (hf : (monomorphisms SSet.{u}).rlp f) : X.IsStable �
     (isZeroVertex_iff _).trans ((and_congr (isInitialVertex_app_iff_of_rlp_monomorphisms hf x)
       (isTerminalVertex_iff_of_rlp_monomorphisms hf x)).trans (isZeroVertex_iff x).symm)
   have hσ (σ : Δ[1] ⊗ Δ[1] ⟶ Y) : (σ ≫ section_ f) ≫ f = σ := by simp
-  refine ⟨fun _ ↦ ⟨?_, fun q ↦ ?_, fun q ↦ ?_, fun σ ↦ ?_⟩, fun _ ↦ ⟨?_, fun q ↦ ?_, fun q ↦ ?_, ?_⟩⟩
+  refine ⟨fun _ ↦ ⟨?_, fun q ↦ ?_, fun q ↦ ?_, fun σ ↦ ?_⟩,
+    fun _ ↦ ⟨?_, fun q ↦ ?_, fun q ↦ ?_, ?_⟩⟩
   · obtain ⟨x, hx⟩ := hasZeroVertex_iff.1 (IsStable.hasZeroVertex (X := X))
     exact hasZeroVertex_iff.2 ⟨_, (hz x).2 hx⟩
   · obtain ⟨c, hc⟩ := IsStable.exists_isLimit (q ≫ section_ f)

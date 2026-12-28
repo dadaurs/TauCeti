@@ -93,8 +93,8 @@ theorem exists_tensor [A.Quasicategory] (hm : IsUniversal (X := ofCones.{w} W) Q
 
 /-- **The convolution product.** The quasicategory `A` is a commutative algebra in the `∞`-operad of
 the members of `Q` and the functors which preserve small colimits in each variable. More precisely,
-there are such an algebra `R` and equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩` over the
-identity of `⟨n⟩`. Under these equivalences, the operation of `R` given by a map `β` of finite
+there are such an algebra `R` and equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩` over
+the identity of `⟨n⟩`. Under these equivalences, the operation of `R` given by a map `β` of finite
 pointed sets is each morphism over `β` whose components extend the products in `C` along `m`. -/
 theorem exists_commAlgebra [A.Quasicategory] (hm : IsUniversal (X := ofCones.{w} W) Q m)
     [IsColimitClass smallShape.{w, w + 1} (QCat.carrierClass Q)] (hA : QCat.carrierClass Q A)

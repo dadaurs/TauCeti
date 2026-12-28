@@ -81,7 +81,7 @@ private lemma exists_lift_boundary (p : X ⟶ S) [InnerFibration p] {n : ℕ}
       refine .trans ?_ (congrArg (fun q ↦ q.app _
         (stdSimplex.edge 1 0 1 (Fin.zero_le _), (∂Δ[n + 1] : SSet).σ 0 v)) h₄).symm
       refine (yonedaEquiv_comp _ _).trans (congrArg (t.app _) ?_)
-      refine Prod.ext (stdSimplex.ext _ _ fun j ↦ ?_) 
+      refine Prod.ext (stdSimplex.ext _ _ fun j ↦ ?_)
         (const_app_one (W := Δ[1]) v (yonedaEquiv (𝟙 Δ[1])))
       fin_cases j <;> rfl)
   refine ⟨l, ?_, ?_, hl₂⟩
