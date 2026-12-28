@@ -23,6 +23,7 @@ equivalence of functors.
 * `SSet.EquivalentFunctors.of_comp_fullyFaithful`
 * `SSet.exists_equivalentFunctors_comp`
 * `SSet.equivalentFunctors_curry_iff`
+* `SSet.EquivalentFunctors.whiskerLeft_comp`, `SSet.EquivalentFunctors.whiskerRight_comp`
 
 ## References
 
@@ -58,6 +59,21 @@ theorem equivalentFunctors_curry_iff {f g : X ⊗ Y ⟶ Z} :
     rw [← key, ← NatTrans.comp_app_apply, Iso.hom_inv_id]
     rfl
   exact ⟨nonempty_iso_of_app_eq _ (key' f) (key' g), nonempty_iso_of_app_eq _ (key f) (key g)⟩
+
+/-- Equivalent functors may be substituted in the second variable of a functor. -/
+lemma EquivalentFunctors.whiskerLeft_comp {W : SSet.{u}} {f g : X ⟶ Y}
+    (h : EquivalentFunctors f g) (T : W ⊗ Y ⟶ Z) :
+    EquivalentFunctors (W ◁ f ≫ T) (W ◁ g ≫ T) := by
+  rw [← equivalentFunctors_curry_iff, curry_natural_left, curry_natural_left]
+  exact h.comp_right _
+
+/-- Equivalent functors may be substituted in the first variable of a functor. -/
+lemma EquivalentFunctors.whiskerRight_comp {W : SSet.{u}} {f g : X ⟶ Y}
+    (h : EquivalentFunctors f g) (T : Y ⊗ W ⟶ Z) :
+    EquivalentFunctors (f ▷ W ≫ T) (g ▷ W ≫ T) := by
+  have key (f : X ⟶ Y) : f ▷ W ≫ T = (β_ X W).hom ≫ W ◁ f ≫ (β_ W Y).hom ≫ T := by simp
+  rw [key, key]
+  exact (h.whiskerLeft_comp _).comp_left _
 
 variable [Quasicategory Y] [Quasicategory Z]
 
