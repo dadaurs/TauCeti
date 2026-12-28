@@ -110,7 +110,7 @@ theorem exists_isCoCartesian_lift (hE : IsGeometricSetup C E) {x : (corrOperad C
     (he : FinPointed.inert e.edge.hom) :
     ∃ (y : (corrOperad C E) _⦋0⦌) (f : (corrOperad C E).Edge x y),
       f.IsCoCartesian (proj C E) ∧ (f.map (proj C E)).edge = e.edge := by
-  obtain ⟨w, f, hf, hfe, -⟩ := tuple.exists_isCartesian_lift_of_existsUnique (corr.obj x)
+  obtain ⟨w, f, hf, hfe, -, -⟩ := tuple.exists_isCartesian_lift_of_existsUnique (corr.obj x)
     (edgeOp e) (existsUnique_edgeAct_edgeOp e he)
   obtain ⟨y, g, hg, hge, -⟩ := exists_isCoCartesian_lift_of_isCartesian hE e f hf hfe
   exact ⟨y, g, hg, hge⟩

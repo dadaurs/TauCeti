@@ -88,7 +88,7 @@ morphism of geometric setups induces a map of `∞`-operads. -/
   hom := map hE hφ
   hom_comp := map_proj hE hφ
   isCoCartesian_map {x _} g hg hi := by
-    obtain ⟨w, f, hf, hfe, hf'⟩ := tuple.exists_isCartesian_lift_of_existsUnique (corr.obj x)
+    obtain ⟨w, f, hf, hfe, -, hf'⟩ := tuple.exists_isCartesian_lift_of_existsUnique (corr.obj x)
       (edgeOp (g.map (proj C E))) (existsUnique_edgeAct_edgeOp _ hi)
     exact isCoCartesian_map hE hF hφ hg f hf hfe (hf' φ)
 

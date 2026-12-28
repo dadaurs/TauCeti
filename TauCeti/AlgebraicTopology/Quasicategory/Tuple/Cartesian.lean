@@ -132,7 +132,8 @@ theorem exists_isCartesian_lift {k : finPointedOp.{u} _⦋0⦌} (y : (tuple C) _
     (hγ : ∀ x hx, join.inr _ _ ≫ γ x hx = (S x hx).diagram _ hq)
     (hγ' : ∀ x hx, IsLimitCone (γ x hx)) :
     ∃ (w : (tuple C) _⦋0⦌) (f : (tuple C).Edge w y), f.IsCartesian (proj C) ∧
-      (proj C).app _ f.edge = e.edge ∧ ∀ {D : SSet.{u}} (φ : C ⟶ D),
+      (proj C).app _ f.edge = e.edge ∧
+      (∃ h, ∀ x hx, (S x hx).cone (edgeCone f.edge) h = γ x hx) ∧ ∀ {D : SSet.{u}} (φ : C ⟶ D),
         (∀ x hx, IsLimitCone (γ x hx ≫ φ)) → (f.map (map φ)).IsCartesian (proj D) := by
   generalize hb : edgeCone e.edge = b at *
   obtain ⟨c, hc, hcq, hcone⟩ := exists_cone _ hq S γ hγ
@@ -146,10 +147,14 @@ theorem exists_isCartesian_lift {k : finPointedOp.{u} _⦋0⦌} (y : (tuple C) _
     rw [← edgeCone_app_mixed e.edge conePoint conePoint, hb, ← hc]
     rfl
   subst hc
-  refine ⟨_, .mk _ rfl hf, ?_, hfe, fun φ hφ ↦ ?_⟩
+  have hc' : c = edgeCone (c.app _ (join.mixed conePoint conePoint)) := eq_edgeCone _ _ _
+  refine ⟨_, .mk _ rfl hf, ?_, hfe, ⟨congrArg (· ≫ proj C) hc'.symm, fun x hx ↦ ?_⟩, fun φ hφ ↦ ?_⟩
   · refine (isCartesian_proj_of_cone c S fun x hx ↦ ?_).of_edge_eq rfl
     rw [hcone]
     exact hγ' x hx
+  · refine .trans ?_ (hcone x hx)
+    congr 1
+    exact hc'.symm
   · refine (isCartesian_proj_of_cone (c ≫ map φ) S
       fun x (hx : IsElement (c ≫ proj C) x) ↦ ?_).of_edge_eq rfl
     exact (congrArg (fun γ ↦ IsLimitCone (γ ≫ φ)) (hcone x hx)).mpr (hφ x hx)
@@ -164,6 +169,16 @@ lemma isValid_of_isElement_edgeCone {k k' : finPointedOp.{u} _⦋0⦌} (e : finP
   rw [← σ_naturality_apply, ← σ_naturality_apply]
   refine congrArg ((edgeCone e.edge).app _) (congrArg ((join.inl _ _).app _) ?_)
   exact stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _
+
+/-- An element which is not sent to the basepoint is an element of the pointed set. -/
+lemma isValid_of_edgeAct_ne_zero (e : finPointedOp.{u} _⦋1⦌) {a : ℕ} (h : edgeAct e a ≠ 0) :
+    IsValid (finPointedOp.δ 0 e) a := by
+  have key : edgeAct (finPointedOp.σ 0 (finPointedOp.δ 0 e)) a =
+      TauCeti.FinPointed.Hom.act (𝟙 (e.obj 1).unop) a :=
+    congrArg (fun f : e.obj 1 ⟶ e.obj 1 ↦ f.unop.act a) (e.map_id 1)
+  refine key.trans (TauCeti.FinPointed.act_id_of_lt ?_)
+  by_contra ha
+  exact h (dite_eq_right ha)
 
 /-- The coordinate of a map of pointed sets at an element `x` with only one preimage `a`. -/
 noncomputable def coordinateOfPreimage {k k' : finPointedOp.{u} _⦋0⦌} (e : finPointedOp.Edge k k')
@@ -205,13 +220,16 @@ theorem isCartesian_proj_of_existsUnique [Quasicategory C] {x y : (tuple C) _⦋
   exact isCartesian_proj_of_coordinate_of_eq f h S hS
 
 /-- There are Cartesian lifts of the maps of pointed sets for which every element other than the
-basepoint has exactly one preimage. These lifts are preserved by all maps `C ⟶ D`. -/
+basepoint has exactly one preimage. The components of these lifts are
+equivalences, and the lifts are preserved by all maps `C ⟶ D`. -/
 theorem exists_isCartesian_lift_of_existsUnique [Quasicategory C] {k : finPointedOp.{u} _⦋0⦌}
     (y : (tuple C) _⦋0⦌) (e : finPointedOp.Edge k ((proj C).app _ y))
     (he : ∀ x, IsValid k x → x ≠ 0 →
       ∃! a, IsValid ((proj C).app _ y) a ∧ edgeAct e.edge a = x) :
     ∃ (w : (tuple C) _⦋0⦌) (f : (tuple C).Edge w y), f.IsCartesian (proj C) ∧
-      (proj C).app _ f.edge = e.edge ∧ ∀ {D : SSet.{u}} [Quasicategory D] (φ : C ⟶ D),
+      (proj C).app _ f.edge = e.edge ∧
+      (∀ a h, (Edge.mk' (component f.edge a h)).IsEquivalence) ∧
+      ∀ {D : SSet.{u}} [Quasicategory D] (φ : C ⟶ D),
         (f.map (map φ)).IsCartesian (proj D) := by
   have hq : yonedaEquiv.symm y ≫ proj C = join.inr _ _ ≫ edgeCone e.edge := by
     rw [inr_edgeCone, yonedaEquiv_symm_comp]
@@ -228,9 +246,36 @@ theorem exists_isCartesian_lift_of_existsUnique [Quasicategory C] {k : finPointe
     refine (Category.assoc _ _ _).symm.trans ?_
     exact (congrArg (· ≫ _) (stdSimplex.isTerminalObj₀.hom_ext _ (𝟙 _))).trans
       (Category.id_comp _)
-  obtain ⟨w, f, hf, hfe, hf'⟩ := exists_isCartesian_lift y e hq S
+  obtain ⟨w, f, hf, hfe, ⟨hb, hcone⟩, hf'⟩ := exists_isCartesian_lift y e hq S
     (fun x hx ↦ stdSimplex.isTerminalObj₀.from _ ≫ D x hx) hγ fun x hx ↦ hD (D x hx)
-  exact ⟨w, f, hf, hfe, fun φ ↦ hf' φ fun x hx ↦ hD (D x hx ≫ φ)⟩
+  refine ⟨w, f, hf, hfe, fun b h ↦ ?_, fun φ ↦ hf' φ fun x hx ↦ hD (D x hx ≫ φ)⟩
+  have hbe : edgeAct e.edge b = edgeAct ((proj C).app _ f.edge) b := by rw [hfe]
+  have hx : IsElement (edgeCone e.edge) (edgeAct e.edge b) := by
+    refine ⟨?_, hbe.trans_ne h⟩
+    have h₁ := isValid_edgeAct e.edge b
+    refine .trans (congrArg (edgeAct · _) ?_) h₁
+    rw [NatTrans.comp_app, ConcreteCategory.comp_apply]
+    refine .trans ?_ (congrArg (fun v ↦ finPointedOp.σ 0 v) ((edgeCone_app_inl e conePoint).trans
+      e.src_eq.symm))
+    beta_reduce
+    rw [← σ_naturality_apply, ← σ_naturality_apply]
+    refine congrArg ((edgeCone e.edge).app _) (congrArg ((join.inl _ _).app _) ?_)
+    exact stdSimplex.ext _ _ fun _ ↦ Subsingleton.elim (α := Fin 1) _ _
+  have hab : a _ hx = b := by
+    refine (ha' _ hx b ⟨?_, rfl⟩).symm
+    rw [← e.tgt_eq]
+    exact isValid_of_edgeAct_ne_zero _ (hbe.trans_ne h)
+  have e₀ : (edgeCone f.edge).app _ (join.mixed conePoint conePoint) = f.edge :=
+    edgeCone_app_mixed _ _ _
+  have hn : edgeAct ((proj C).app _ ((edgeCone f.edge).app _
+      (join.mixed conePoint conePoint))) (a _ hx) ≠ 0 := by
+    rw [e₀, hab]
+    exact h
+  have := ((S _ hx).cone_app_mixed (edgeCone f.edge) hb conePoint conePoint hn).trans
+    (component_congr e₀ hab hn)
+  refine (Edge.isEquivalence_iff_of_edge_eq (e := Edge.mk' _) (e' := Edge.mk' _) this).1 ?_
+  rw [hcone]
+  exact isEquivalence_app_of_point (D _ hx) _
 
 /-- The projection from tuples to finite pointed sets is a categorical fibration. -/
 instance categoricalFibration_proj [Quasicategory C] : CategoricalFibration (proj C) where
@@ -239,7 +284,7 @@ instance categoricalFibration_proj [Quasicategory C] : CategoricalFibration (pro
     let I := he.invStruct
     have hI : (Edge.mk' I.inv.edge).IsEquivalence :=
       (Edge.isEquivalence_mk'_edge_iff _).2 I.invStructInv.isEquivalence
-    obtain ⟨w, f, hf, hfe, -⟩ := exists_isCartesian_lift_of_existsUnique x I.inv fun a ha _ ↦ by
+    obtain ⟨w, f, hf, hfe, -, -⟩ := exists_isCartesian_lift_of_existsUnique x I.inv fun a ha _ ↦ by
       obtain ⟨b, hb, hb'⟩ := exists_isValid_edgeAct_eq hI (a := a) (by rwa [I.inv.src_eq])
       rw [I.inv.tgt_eq] at hb
       refine ⟨b, ⟨hb, hb'⟩, fun c hc ↦ eq_of_edgeAct_eq hI ?_ ?_ (hc.2.trans hb'.symm)⟩

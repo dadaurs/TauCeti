@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.SixFunctors.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.CommAlgebra
+public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Entries
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Product
 import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Cartesian
 
@@ -34,57 +35,6 @@ open CategoryTheory Limits Opposite Simplicial TauCeti
 namespace SSet
 
 variable {C : SSet.{u}} [Quasicategory C] {E : Set (C _⦋1⦌)}
-
-namespace tuple
-
-/-- The inclusions `x_i ⟶ a` of the entries of a tuple `a` indexed by `⟨n⟩`: maps over the inert
-projections `ρ i` all of whose components are equivalences. -/
-structure Entries (n : FinPointed.{u}) (a : (tuple C) _⦋0⦌) where
-  /-- The tuple is indexed by `⟨n⟩`. -/
-  proj_app : (proj C).app _ a = nerveEquiv.symm (op n)
-  /-- The entries, as tuples of length one. -/
-  entry : Fin n.len → (tuple C) _⦋0⦌
-  /-- The inclusions of the entries. -/
-  edge (i : Fin n.len) : (tuple C).Edge (entry i) a
-  proj_app_edge (i : Fin n.len) :
-    (proj C).app _ (edge i).edge = (nerve.edgeMk (FinPointed.ρ i).op).edge
-  isEquivalence_component (i : Fin n.len) (b : ℕ) (h) :
-    (Edge.mk' (component (edge i).edge b h)).IsEquivalence
-
-/-- The entries of a tuple of length two. -/
-def Entries.pair {a b₁ b₂ : (tuple C) _⦋0⦌} (j₁ : (tuple C).Edge b₁ a) (j₂ : (tuple C).Edge b₂ a)
-    (ha : (proj C).app _ a = nerveEquiv.symm (op (.mk 2)))
-    (h₁ : (proj C).app _ j₁.edge = (nerve.edgeMk (FinPointed.ρ (n := .mk 2) 0).op).edge)
-    (h₂ : (proj C).app _ j₂.edge = (nerve.edgeMk (FinPointed.ρ (n := .mk 2) 1).op).edge)
-    (hc₁ : ∀ b h, (Edge.mk' (component j₁.edge b h)).IsEquivalence)
-    (hc₂ : ∀ b h, (Edge.mk' (component j₂.edge b h)).IsEquivalence) : Entries (.mk 2) a where
-  proj_app := ha
-  entry (i : Fin 2) := match i with
-    | 0 => b₁
-    | 1 => b₂
-  edge (i : Fin 2) := match i with
-    | 0 => j₁
-    | 1 => j₂
-  proj_app_edge (i : Fin 2) := match i with
-    | 0 => h₁
-    | 1 => h₂
-  isEquivalence_component (i : Fin 2) := match i with
-    | 0 => hc₁
-    | 1 => hc₂
-
-/-- The entries of the constant tuple `(x, …, x)`. -/
-def constantEntries (x : C _⦋0⦌) (n : FinPointed.{u}) :
-    Entries n ((diagonalAt C (ComposableArrows.mk₀ (op n))).app _ x) where
-  proj_app := (congrArg ((proj C).app _) (diagonalAt_app_zero _ x)).trans
-    (proj_app_diagonal_app (n := op ⦋0⦌) _)
-  entry _ := (single C).app _ x
-  edge i := constantEdge x (FinPointed.ρ i)
-  proj_app_edge _ := proj_app_diagonal_app _
-  isEquivalence_component _ b h :=
-    (Edge.isEquivalence_iff_of_edge_eq (e := Edge.id x) (e' := Edge.mk' _)
-      (component_diagonal_app _ b h).symm).1 (Edge.isEquivalence_id x)
-
-end tuple
 
 namespace corrOperad
 

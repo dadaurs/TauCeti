@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.GeometricSetup
+import TauCeti.AlgebraicTopology.Quasicategory.Tuple.Cartesian
 
 /-!
 # Factorizations of maps of tuples
@@ -42,16 +43,6 @@ lemma edgeAct_ne_zero_of_isEquivalence {x y : finPointedOp.{u} _⦋0⦌} {f : fi
   intro h
   refine ha₀ ?_
   rw [← ha, ← Edge.id_edge, ← edgeAct_edgeAct hf.invStruct.invHomId, h, edgeAct_zero]
-
-/-- An element which is not sent to the basepoint is an element of the pointed set. -/
-lemma isValid_of_edgeAct_ne_zero (e : finPointedOp.{u} _⦋1⦌) {a : ℕ} (h : edgeAct e a ≠ 0) :
-    IsValid (finPointedOp.δ 0 e) a := by
-  have key : edgeAct (finPointedOp.σ 0 (finPointedOp.δ 0 e)) a =
-      TauCeti.FinPointed.Hom.act (𝟙 (e.obj 1).unop) a :=
-    congrArg (fun f : e.obj 1 ⟶ e.obj 1 ↦ f.unop.act a) (e.map_id 1)
-  refine key.trans (TauCeti.FinPointed.act_id_of_lt ?_)
-  by_contra ha
-  exact h (dite_eq_right ha)
 
 section
 
