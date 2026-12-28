@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.OverEdge
 public import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.RightComparison
+import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.Product
 public import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Product
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.PushforwardComposition
 import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFibration
@@ -161,6 +162,41 @@ lemma mappingSpaceOver_eq_mappingSpace {x y : X _⦋0⦌} {σ : Δ[1] ⟶ Δ[n]}
   fin_cases a
   · exact (congrArg (p.app _) h₁).trans hσ₀.symm
   · exact (congrArg (p.app _) h₀).trans hσ₁.symm
+
+/-- Over a standard simplex, the inclusion `κ : A ⟶ X` of a fibre is an isomorphism on mapping
+spaces. Here the fibre is given by its universal property. -/
+lemma mappingSpace.isIso_map_of_forall_exists_comp_eq {A : SSet.{u}} (κ : A ⟶ X) [Mono κ]
+    {j : (Δ[n] : SSet.{u}) _⦋0⦌} (hκ : κ ≫ p = const j)
+    (h : ∀ {W : SSet.{u}} (g : W ⟶ X), g ≫ p = const j → ∃ g' : W ⟶ A, g' ≫ κ = g)
+    (a b : A _⦋0⦌) : IsIso (mappingSpace.map a b κ) := by
+  have hj (a : A _⦋0⦌) : (const j : Δ[1] ⟶ Δ[n]).app _ (stdSimplex.obj₀Equiv.symm 0) =
+      p.app _ (κ.app _ a) := by
+    rw [← NatTrans.comp_app_apply, hκ, const_app, const_app]
+    simp [SimplexCategory.const_eq_id]
+  have hj' (a : A _⦋0⦌) : (const j : Δ[1] ⟶ Δ[n]).app _ (stdSimplex.obj₀Equiv.symm 1) =
+      p.app _ (κ.app _ a) := by
+    rw [← NatTrans.comp_app_apply, hκ, const_app, const_app]
+    simp [SimplexCategory.const_eq_id]
+  have he := mappingSpaceOver_eq_mappingSpace (p := p) (hj a) (hj' b)
+  have hι : uncurry (X.mappingSpace (κ.app _ a) (κ.app _ b)).ι ≫ p = const j := by
+    have := ((range_le_mappingSpaceOver_iff (p := p) _).1
+      ((Subfunctor.range_ι (X.mappingSpace (κ.app _ a) (κ.app _ b))).le.trans he.ge)).2
+    rw [this, comp_const]
+  obtain ⟨g, hg⟩ := h _ hι
+  let r : (X.mappingSpace (κ.app _ a) (κ.app _ b) : SSet.{u}) ⟶ (A.mappingSpace a b : SSet.{u}) :=
+    Subcomplex.lift (curry g) ((range_le_mappingSpace_iff _).2 (by
+      rw [uncurry_curry, ← cancel_mono κ, ← cancel_mono κ, Category.assoc, Category.assoc, hg,
+        const_comp, const_comp]
+      exact ⟨whiskerRight_δ_one_uncurry_ι _ _, whiskerRight_δ_zero_uncurry_ι _ _⟩))
+  have hr : r ≫ mappingSpace.map a b κ = 𝟙 _ := by
+    rw [← cancel_mono (X.mappingSpace _ _).ι]
+    refine uncurry_injective ?_
+    rw [uncurry_comp_map_ι, Subcomplex.lift_ι, uncurry_curry, hg, Category.id_comp]
+  refine ⟨r, ?_, hr⟩
+  rw [← cancel_mono (A.mappingSpace a b).ι]
+  refine uncurry_injective ?_
+  rw [← cancel_mono κ, ← uncurry_comp_map_ι, ← uncurry_comp_map_ι]
+  simp only [Category.assoc, reassoc_of% hr, Category.id_comp]
 
 /-- Over a standard simplex, a family of maps is jointly a weak homotopy equivalence on the mapping
 spaces over the edge between two vertices if and only if it is so on the mapping spaces. -/
