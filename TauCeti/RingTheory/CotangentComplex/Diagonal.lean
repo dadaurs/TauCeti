@@ -68,6 +68,23 @@ lemma row_map_D {n m : SimplexCategoryᵒᵖ} (θ : n ⟶ m) (t : P.left.obj n) 
     (differentials.D P n t)).trans (congrArg (ModuleCat.ExtendScalars.oneTmul π
       (P.differentials.obj m)) (differentials_map_D P θ t))
 
+/-- Extending coefficients by the identity gives back the original differential module. -/
+def rowIdIso (P : SimplicialObject.Augmented (CommAlgCat.{u} A)) :
+    row P (RingHom.id P.right) ≅ P.differentials :=
+  Functor.isoWhiskerLeft P.differentials (ModuleCat.extendScalarsId P.right) ≪≫
+    Functor.rightUnitor _
+
+@[simp]
+lemma rowIdIso_hom_D (n : SimplexCategoryᵒᵖ) (t : P.left.obj n) :
+    ((rowIdIso P).hom.app n).hom (D P (RingHom.id P.right) n t) = differentials.D P n t :=
+  ModuleCat.extendScalarsId_hom_app_oneTmul _ _
+
+@[simp]
+lemma rowIdIso_inv_D (n : SimplexCategoryᵒᵖ) (t : P.left.obj n) :
+    ((rowIdIso P).inv.app n).hom (differentials.D P n t) = D P (RingHom.id P.right) n t :=
+  (congrArg ((rowIdIso P).inv.app n).hom (rowIdIso_hom_D n t).symm).trans
+    (ConcreteCategory.congr_hom (congr_app (rowIdIso P).hom_inv_id n) _)
+
 section Maps
 
 variable {φ : (toCommRingCat A).obj P ⟶ (toCommRingCat A').obj P'}
@@ -204,8 +221,7 @@ def constantIso : (diagonal B).obj (constant A B) ≅ (resolution A B).different
         row (resolution A B) (RingHom.id B) from by
       change row (@resolution A B _ _ (algebraMap A B).toAlgebra) (RingHom.id B) = _
       rw [toAlgebra_algebraMap])) ≪≫
-    Functor.isoWhiskerLeft (resolution A B).differentials (ModuleCat.extendScalarsId B) ≪≫
-    Functor.rightUnitor _
+    rowIdIso (resolution A B)
 
 /-- On a constant arrow the diagonal cochain complex recovers the full cotangent model. -/
 def constantModelIso : (complex B).obj (constant A B) ≅ model A B :=
