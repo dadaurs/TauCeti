@@ -27,7 +27,7 @@ with faces and degeneracies even when the splittings in different degrees are un
 This is the diagram-level exterior filtration of DerivedModuleAlgebra §0.17.
 -/
 
-public section
+@[expose] public section
 
 noncomputable section
 
@@ -52,7 +52,7 @@ def exteriorPowerFiltrationMap (h : β ∘ₗ f = f' ∘ₗ α) (n i : ℕ) :
 lemma coe_exteriorPowerFiltrationMap (h : β ∘ₗ f = f' ∘ₗ α) {n i : ℕ}
     (x : (range f).exteriorPowerFiltration n i) :
     (exteriorPowerFiltrationMap h n i x : ⋀[R]^n B') = exteriorPower.map n β x :=
-  (rfl)
+  rfl
 
 end LinearMap
 
@@ -138,7 +138,7 @@ def filtrationInclusion (n : ℕ) {i k : ℕ} (h : i ≤ k) :
 @[reassoc (attr := simp)]
 lemma filtrationInclusion_ι (n : ℕ) {i k : ℕ} (h : i ≤ k) :
     filtrationInclusion f n h ≫ filtrationι f n i = filtrationι f n k :=
-  (rfl)
+  rfl
 
 instance (n : ℕ) {i k : ℕ} (h : i ≤ k) : Mono (filtrationInclusion f n h) :=
   mono_of_mono_fac (filtrationInclusion_ι f n h)
@@ -159,12 +159,12 @@ def filtrationMap (h : f ≫ β = α ≫ f') (n i : ℕ) : filtration f n i ⟶ 
 lemma filtrationMap_ι (h : f ≫ β = α ≫ f') (n i : ℕ) :
     filtrationMap h n i ≫ filtrationι f' n i =
       filtrationι f n i ≫ Functor.whiskerRight β (functor R n) :=
-  (rfl)
+  rfl
 
 @[reassoc]
 lemma filtrationInclusion_naturality (h : f ≫ β = α ≫ f') (n : ℕ) {i k : ℕ} (hik : i ≤ k) :
     filtrationInclusion f n hik ≫ filtrationMap h n i =
       filtrationMap h n k ≫ filtrationInclusion f' n hik :=
-  (rfl)
+  rfl
 
 end ModuleCat.exteriorPower
