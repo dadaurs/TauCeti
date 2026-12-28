@@ -116,21 +116,19 @@ theorem isCardinalAccessible_rexCardinal_and {ι : Type w} {K : ι → SSet.{max
     exact exists_isColimitOfCocones_family e hκ hK η hR hη b hρ hR' hPiso hP hP' X
       ⟨a, ha⟩
 
-variable (κ) in
-/-- The data for the presentations of the objects of `RexCardinal κ`: a family of `κ`-small shapes,
-and a functorial replacement of simplicial sets with marked cocones by saturated ones, which
-preserves `κ`-filtered colimits. -/
-theorem exists_rexPresentationData (hκ : Cardinal.aleph0 < κ) :
-    ∃ (ι : Type w) (K : ι → SSet.{max w u}) (_ : IsCardinalShapeFamily κ K) (T : ι → SSet.{w})
-      (e : ∀ i, join (K i) Δ[0] ≅ uliftFunctor.{u}.obj (T i))
+/-- The data for the presentations of the objects of `RexCardinal κ`: models of the shapes in the
+smaller universe, and a functorial replacement of simplicial sets with marked cocones by saturated
+ones, which preserves `κ`-filtered colimits. -/
+theorem exists_rexPresentationData (hκ : Cardinal.aleph0 < κ) {ι : Type w} {K : ι → SSet.{max w u}}
+    (hK : IsCardinalShapeFamily κ K) :
+    ∃ (T : ι → SSet.{w}) (e : ∀ i, join (K i) Δ[0] ≅ uliftFunctor.{u}.obj (T i))
       (R : ShapeMarked T ⥤ ShapeMarked T) (η : 𝟭 _ ⟶ R),
       (∀ A, HasColimitExtensions e (R.obj A)) ∧ (∀ A, IsColimitCellular e (η.app A)) ∧
       ∀ (J : Type w) [SmallCategory J] [CategoryTheory.IsCardinalFiltered J κ],
         PreservesColimitsOfShape J R := by
-  obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, u} κ
   have := hK.small
   choose T e' using fun i ↦ exists_iso_uliftFunctor_obj_join.{w, u} (K i)
-  exact ⟨ι, K, hK, T, fun i ↦ (e' i).some, exists_saturated_replacement _ hκ hK⟩
+  exact ⟨T, fun i ↦ (e' i).some, exists_saturated_replacement _ hκ hK⟩
 
 /-- The nerve of a universe lift of a small category is small. -/
 private lemma small_nerve_asSmall (D : Type w) [SmallCategory D] :

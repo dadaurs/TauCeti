@@ -160,7 +160,8 @@ theorem IsRexObject.isCardinalAccessible_rexFunctors {κ : Cardinal.{w}} (hκ : 
     IsCardinalAccessible (rexFunctors κ A.obj D : SSet) κ ∧
       ∀ F : (rexFunctors κ A.obj D : SSet) _⦋0⦌,
         IsCardinalCompact F κ ↔ ∀ a, IsCardinalCompact ((evalAt a D).app _ F.val) κ := by
-  obtain ⟨ι, K, hK, T, e, R, η, hR, hη, hR'⟩ := exists_rexPresentationData.{w, w + 1} κ hκ'
+  obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, w + 1} κ
+  obtain ⟨T, e, R, η, hR, hη, hR'⟩ := exists_rexPresentationData.{w, w + 1} hκ' hK
   obtain ⟨X, hX, _, ⟨r⟩⟩ := IsCardinalCompact.exists_retract_saturatedVertex e hκ' hK η hR hη hR'
     (CatInftyΔ.vertex _ _ A hA : RexCardinal.{w, w + 1} κ _⦋0⦌)
   have := isCardinalPresentable_shape e hκ' hK

@@ -80,6 +80,18 @@ lemma comp_eq {f : K ⟶ X} {g : K ⟶ (fiber p t : SSet)} (h : IsCoCartesianPus
   rw [← H.h₀, Category.assoc, hH]
   exact Edge.ι₀_snd_yonedaEquiv_symm_edge e
 
+/-- The members of the families are related by coCartesian edges. -/
+lemma exists_edge {f : K ⟶ X} {g : K ⟶ (fiber p t : SSet)} (h : IsCoCartesianPushforward p e f g)
+    (x : K _⦋0⦌) : ∃ c : Edge (f.app _ x) (g.app _ x).val,
+      c.IsCoCartesian p ∧ (c.map p).edge = e.edge := by
+  obtain ⟨H, hH, hc⟩ := h
+  have h' : (H.component x).edge = yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H.h) :=
+    H.component_edge x
+  refine ⟨H.component x, (hc x).of_edge_eq h'.symm, ?_⟩
+  refine (Edge.map_edge _ _).trans ((congrArg (p.app _) h').trans ?_)
+  rw [← yonedaEquiv_comp, Category.assoc, hH, lift_snd_assoc, Category.id_comp,
+    Equiv.apply_symm_apply]
+
 end IsCoCartesianPushforward
 
 /-- Transports are pushforwards. -/

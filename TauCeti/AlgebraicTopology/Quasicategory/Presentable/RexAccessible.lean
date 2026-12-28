@@ -53,7 +53,8 @@ variable {κ : Cardinal.{w}} [Fact κ.IsRegular]
 small idempotent complete quasicategories with `κ`-small colimits is `κ`-accessible. -/
 theorem isCardinalAccessible_rexCardinal (hκ : Cardinal.aleph0 < κ) :
     IsCardinalAccessible (RexCardinal.{w, max w u} κ : SSet.{max w u + 1}) κ := by
-  obtain ⟨ι, K, hK, T, e, R, η, hR, hη, hR'⟩ := exists_rexPresentationData.{w, u} κ hκ
+  obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, u} κ
+  obtain ⟨T, e, R, η, hR, hη, hR'⟩ := exists_rexPresentationData.{w, u} hκ hK
   exact (isCardinalAccessible_rexCardinal_and e hκ hK η hR hη hR').1
 
 /-- For an uncountable regular cardinal `κ`, the quasicategory of small idempotent complete
