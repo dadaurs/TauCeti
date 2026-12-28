@@ -67,7 +67,8 @@ private lemma good_stdSimplex (n : ℕ) : Good (Δ[n] : SSet.{u}) := by
     have := HomotopyCategory.nonempty_iso_mk_nerveMap_comp (L := g)
       (.symm _ _ (.rel (𝟭 _) (stdSimplex.lastObject n ⋙ stdSimplex.initialSegment n)
         ⟨(stdSimplex.lastObjectAdjunction n).unit, fun a ↦
-          (Edge.isEquivalence_iff_of_edge_eq (by rfl)).1 (hg (nerve.edgeMk ((stdSimplex.lastObjectAdjunction n).unit.app a)).edge
+          (Edge.isEquivalence_iff_of_edge_eq (by rfl)).1
+            (hg (nerve.edgeMk ((stdSimplex.lastObjectAdjunction n).unit.app a)).edge
             ((mk₁_mem_lastVertexEdges_iff _).2
               (stdSimplex.preservesTop_lastObjectAdjunction_unit_app a)))⟩))
     exact this.map fun i ↦ i
@@ -79,7 +80,8 @@ private lemma good_stdSimplex (n : ℕ) : Good (Δ[n] : SSet.{u}) := by
     exact ⟨j⟩
 
 private lemma Good.of_iso {S T : SSet.{u}} (h : Good S) (e : S ≅ T) : Good T := by
-  have H := IsLocalization.of_iso_preimage (f := lastVertexMap.app T) h (simplicesNerve.mapIso e) e (by
+  have H := IsLocalization.of_iso_preimage (f := lastVertexMap.app T) h
+    (simplicesNerve.mapIso e) e (by
     rw [Functor.mapIso_inv, lastVertexMap.naturality_assoc, Functor.id_map, e.inv_hom_id]
     exact Category.comp_id _)
   refine (congrArg (IsLocalization (lastVertexMap.app T)) (Set.ext fun w ↦ ?_)).mp H
@@ -99,7 +101,8 @@ private lemma good_of_isPushout {X₀ X₁ X₂ X : SSet.{u}} {t : X₀ ⟶ X₁
     {b : X₂ ⟶ X} (hX : IsPushout t l r b) [Mono t] (h₀ : Good X₀) (h₁ : Good X₁)
     (h₂ : Good X₂) : Good X := by
   refine (IsLocalization.of_isPushout (hX.map simplicesNerve) hX (lastVertexMap.naturality _)
-    (lastVertexMap.naturality _) (lastVertexMap.naturality _) h₀ h₁ h₂).of_subset ?_ fun _ ↦ isIso_homMk_map_lastVertexMap _
+    (lastVertexMap.naturality _) (lastVertexMap.naturality _) h₀ h₁ h₂).of_subset ?_
+      fun _ ↦ isIso_homMk_map_lastVertexMap _
   rintro w (⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩)
   exacts [(simplicesNerve_map_app_mem_lastVertexEdges_iff _ _).2 hw,
     (simplicesNerve_map_app_mem_lastVertexEdges_iff _ _).2 hw]
@@ -138,7 +141,8 @@ theorem isLocalization_lastVertexMap (S : SSet.{u}) :
   refine (IsLocalization.of_isColimit_nat (isColimitOfPreserves simplicesNerve c.isColimit)
     c.isColimit (Functor.whiskerLeft c.F lastVertexMap) (f := lastVertexMap.app S)
     (W := fun n ↦ (c.F.obj n).lastVertexEdges)
-    (fun n ↦ lastVertexMap.naturality _) (fun n ↦ ?_)).of_subset ?_ fun _ ↦ isIso_homMk_map_lastVertexMap _
+    (fun n ↦ lastVertexMap.naturality _) (fun n ↦ ?_)).of_subset ?_
+      fun _ ↦ isIso_homMk_map_lastVertexMap _
   · change Good (skeletonOfMono (⊥ : S.Subcomplex).ι n : SSet.{u})
     rw [skeletonOfMono_bot_eq_skeleton]
     exact good_skeleton n S
