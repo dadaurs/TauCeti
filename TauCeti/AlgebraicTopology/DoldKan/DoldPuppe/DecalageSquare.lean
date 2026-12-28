@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.DoldKan.DoldPuppe.DecalageConnectivity
 public import TauCeti.LinearAlgebra.ExteriorPower.Square
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import TauCeti.LinearAlgebra.ExteriorPower.Basic
 
 /-!
@@ -174,5 +175,53 @@ def normalizedMixedEquiv :
       (exterior M 2).normalizedQuotientComplex.X 2 :=
   LinearEquiv.ofBijective (normalizedMixed (model M))
     ⟨normalizedMixed_injective (isZero_model_zero M), normalizedMixed_surjective M⟩
+
+private lemma mixed_cycle_iff (t : (model M) _⦋1⦌ ⊗[R] (model M) _⦋1⦌) :
+    (exterior M 2).normalizedQuotientComplex.d 2 1 (normalizedMixedEquiv M t) = 0 ↔
+      wedgeTwo t = 0 := by
+  let π := (exterior M 2).normalizedQuotientComplexπ
+  have : IsIso (π.f 1) :=
+    (exterior M 2).isIso_normalizedQuotientComplexπ_f_iff.mpr <|
+      (exterior M 2).degenerateChains_eq_bot_of_isZero fun m hm ↦ by
+        obtain rfl : m = 0 := by omega
+        exact isZero_exterior_zero M (show 0 < 2 by decide)
+  have h := ConcreteCategory.congr_hom (π.comm 2 1) (mixed (model M) t)
+  have e : K[exterior M 2].d 2 1 (mixed (model M) t) = -wedgeTwo t :=
+    mixed_d (isZero_model_zero M) t
+  refine Iff.trans (Eq.congr_left h) ?_
+  refine Iff.trans ((asIso (π.f 1)).toLinearEquiv.map_eq_zero_iff) ?_
+  exact (Eq.congr_left e).trans neg_eq_zero
+
+/-- The normalized cycles in degree two coincide with the kernel of the wedge
+projection. -/
+def exteriorSquareCyclesEquiv :
+    LinearMap.ker (wedgeTwo (R := R) (M := M)) ≃ₗ[R]
+      LinearMap.ker ((exterior M 2).normalizedQuotientComplex.d 2 1).hom := by
+  let e : M ≃ₗ[R] (model M) _⦋1⦌ :=
+    (LinearEquiv.funUnique (Fin 1) R M).symm.trans (coordIso M 1).toLinearEquiv.symm
+  let f := (TensorProduct.congr e e).trans (normalizedMixedEquiv M)
+  refine f.ofSubmodules _ _ ?_
+  rw [Submodule.map_equiv_eq_comap_symm]
+  ext t
+  obtain ⟨t, rfl⟩ := f.surjective t
+  rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, LinearMap.mem_ker,
+    LinearMap.mem_ker]
+  refine Iff.trans ?_ (mixed_cycle_iff M (TensorProduct.congr e e t)).symm
+  have h : wedgeTwo (TensorProduct.congr e e t) = (e.exteriorPower 2) (wedgeTwo t) :=
+    LinearMap.congr_fun (wedgeTwo_comp_map e.toLinearMap) t
+  rw [h, LinearEquiv.map_eq_zero_iff]
+
+/-- In degree two, the homology of the strict exterior square on `Γ₀(M[1])` is
+the kernel of `M ⊗ M → ⋀²M`. No flatness is needed for this kernel description. -/
+def exteriorSquareHomologyIso :
+    K[exterior M 2].homology 2 ≅
+      ModuleCat.of R (LinearMap.ker (wedgeTwo (R := R) (M := M))) := by
+  let C := (exterior M 2).normalizedQuotientComplex
+  have hd : C.d 3 2 = 0 :=
+    (isZero_normalized_exterior_of_lt M (show 2 < 3 by decide)).eq_of_src _ _
+  exact (exterior M 2).homotopyEquivNormalizedQuotientComplex.toHomologyIso 2 ≪≫
+    (C.isoHomologyπ 3 2 (by simp) hd).symm ≪≫
+      C.cyclesIsoSc' 3 2 1 (by simp) (by simp) ≪≫ (C.sc' 3 2 1).moduleCatCyclesIso ≪≫
+      (exteriorSquareCyclesEquiv M).symm.toModuleIso
 
 end AlgebraicTopology.DoldKan.SingleOne

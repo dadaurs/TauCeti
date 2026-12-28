@@ -122,20 +122,21 @@ lemma isZero_model_zero : IsZero ((model M) _⦋0⦌) := by
   apply (coordIso M 0).isZero_iff.mpr
   exact ModuleCat.isZero_iff_subsingleton.mpr (inferInstanceAs (Subsingleton (Fin 0 → M)))
 
+/-- In positive weight the exterior power of the degree-zero term is zero. -/
+lemma isZero_exterior_zero {n : ℕ} (hn : 0 < n) : IsZero ((exterior M n) _⦋0⦌) := by
+  have hs := ModuleCat.isZero_iff_subsingleton.mp (isZero_model_zero M)
+  apply ModuleCat.isZero_iff_subsingleton.mpr
+  exact exteriorPower.subsingleton_of_span_eq_top_of_card_lt
+    (R := R) (fun _ : Fin 0 ↦ (0 : (model M) _⦋0⦌)) (Subsingleton.elim _ _) n (by simpa)
+
 /-- The exterior square of the strict model of a shifted module has homology
 concentrated in degree two. -/
 theorem isZero_homology_exterior_square {k : ℕ} (hk : k ≠ 2) :
     IsZero (K[exterior M 2].homology k) := by
-  have h := isZero_model_zero M
   match k with
-  | 0 =>
-    have hs := ModuleCat.isZero_iff_subsingleton.mp h
-    have hz : IsZero ((exterior M 2) _⦋0⦌) := by
-      apply ModuleCat.isZero_iff_subsingleton.mpr
-      exact exteriorPower.subsingleton_of_span_eq_top_of_card_lt
-        (R := R) (fun _ : Fin 1 ↦ (0 : (model M) _⦋0⦌)) (Subsingleton.elim _ _) 2 (by simp)
-    exact (ExactAt.of_isZero (K := K[exterior M 2]) (i := 0) hz).isZero_homology
-  | 1 => exact isZero_homology_one_of_reduced h (n := 2) le_rfl
+  | 0 => exact (ExactAt.of_isZero (K := K[exterior M 2]) (i := 0)
+      (isZero_exterior_zero M (show 0 < 2 by decide))).isZero_homology
+  | 1 => exact isZero_homology_one_of_reduced (isZero_model_zero M) (n := 2) le_rfl
   | k + 2 => exact isZero_homology_exterior_of_lt M (by omega)
 
 end AlgebraicTopology.DoldKan.SingleOne
