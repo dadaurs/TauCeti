@@ -28,7 +28,7 @@ variable (W : Type*) [CommRing W] (p : ℕ) (s : ℤ)
 local notation "L" => line W p s
 
 /-- Rees action with the shift explicit, since the summands of all lines are W. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def lineModule : Module (ReesRing W p) (L).Total := (L).reesModule
 
 attribute [local instance] lineModule
