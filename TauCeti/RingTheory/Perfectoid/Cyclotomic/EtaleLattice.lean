@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.Perfectoid.Cyclotomic.EtaleBaseChange
 public import TauCeti.Algebra.Module.Lattice.StandardLattice
+import Mathlib.LinearAlgebra.Basis.Submodule
 
 /-!
 # The lattice of a finite free Breuil–Kisin–Fargues module
@@ -89,5 +90,41 @@ theorem etaleComparisonLattice_map
     standardLattice (WittVector p S) A B N.carrier
   rw [LinearMap.baseChange_tmul]
   exact one_tmul_mem_standardLattice _ _ _ _
+
+/-- Lattice preservation forces the entries of the μ-localized map to be integral
+after specialization. The original and étale bases need not coincide. -/
+theorem mem_range_of_etaleComparisonLattice_map [IsDomain A]
+    {N : TauCeti.BKFModule WittVector.frobenius (Localization.Away (xiTilde p ε))
+      (p : WittVector p S)} [Module.Free (WittVector p S) N.carrier]
+    {ι : Type*} [Fintype ι] (m : M.carrier) (d : Module.Basis ι (WittVector p S) N.carrier)
+    (z : ι → Localization.Away (mu p ε)) :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let a := algebraMap (WittVector p S) (Localization.Away (mu p ε))
+    let q := IsLocalization.Away.lift (S := Localization.Away (mu p ε)) _ hB
+    ∀ w : (etaleRealization j hj).obj M ⟶ (etaleRealization j hj).obj N,
+      (∀ x ∈ etaleComparisonLattice f hf v hv hε M A B hB hc,
+        w.hom.baseChange B x ∈ etaleComparisonLattice f hf v hv hε N A B hB hc) →
+      (ModuleCat.extendScalars (a.comp (padicConstants p S))).map w
+        (muEtaleEquiv f hf v hv hε M (ModuleCat.ExtendScalars.oneTmul a M.carrier m)) =
+        ∑ i, z i • muEtaleEquiv f hf v hv hε N (ModuleCat.ExtendScalars.oneTmul a N.carrier (d i)) →
+      ∀ i, q (z i) ∈ Set.range (algebraMap A B) := by
+  intro j hj a q w hw h i
+  let e := etaleComparisonBaseChange f hf v hv hε M B hB hc
+  let e' := etaleComparisonBaseChange f hf v hv hε N B hB hc
+  have hx := hw (e (1 ⊗ₜ[WittVector p S] m))
+    ⟨_, one_tmul_mem_standardLattice _ _ _ m, rfl⟩
+  obtain ⟨y, hy, he⟩ := hx
+  have hy' : y = ∑ l, q (z l) • d.baseChange B l := by
+    apply e'.injective
+    simp only [Module.Basis.baseChange_apply]
+    exact he.trans (etaleComparisonBaseChange_sum f hf v hv hε M B hB hc m d z w h)
+  rw [standardLattice_eq_span_baseChange A B d] at hy
+  have : IsDomain B := IsFractionRing.isDomain A
+  have : Module.IsTorsionFree A B :=
+    Module.isTorsionFree_iff_algebraMap_injective.mpr (IsFractionRing.injective A B)
+  have hi := ((d.baseChange B).mem_span_iff_repr_mem A y).mp hy i
+  rw [hy', congrFun ((d.baseChange B).repr_sum_self (fun l ↦ q (z l))) i] at hi
+  exact hi
 
 end TauCeti.Perfectoid
