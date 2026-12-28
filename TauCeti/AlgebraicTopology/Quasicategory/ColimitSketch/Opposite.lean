@@ -82,6 +82,20 @@ noncomputable def ihomOpTransposeIso : ((ihom K.op).obj D).op ≅ (ihom K).obj D
         rw [← NatTrans.comp_app, ← pre_map, Iso.inv_hom_id, pre_id, NatTrans.id_app]
         rfl }
 
+/-- `SSet.ihomOpTransposeIso` is natural in the source. -/
+@[reassoc]
+lemma opFunctor_map_pre_app_comp_ihomOpTransposeIso_hom {A : SSet.{u}} (k : K ⟶ A) :
+    opFunctor.map ((pre (opFunctor.map k)).app D) ≫ (ihomOpTransposeIso K D).hom =
+      (ihomOpTransposeIso A D).hom ≫ (pre k).app D.op := by
+  rw [ihomOpTransposeIso, ihomOpTransposeIso, Iso.trans_hom, Iso.trans_hom,
+    opFunctor_map_pre_app_comp_ihomOpIso_hom_assoc, Category.assoc]
+  refine congrArg (_ ≫ ·) ?_
+  have h := opFunctorCompOpFunctorIso.inv.naturality k
+  have h' {T U V : SSet.{u}} (f : T ⟶ U) (g : U ⟶ V) :
+      (pre g).app D.op ≫ (pre f).app D.op = (pre (f ≫ g)).app D.op := by
+    rw [← NatTrans.comp_app, ← pre_map]
+  exact (h' _ _).trans ((congrArg (fun f ↦ (pre f).app D.op) h.symm).trans (h' _ _).symm)
+
 lemma ihomObj₀Equiv_ihomOpTransposeIso (F : ((ihom K.op).obj D) _⦋0⦌) :
     ihomObj₀Equiv _ _ ((ihomOpTransposeIso K D).hom.app _ (opObjEquiv.symm F)) =
       opTranspose (ihomObj₀Equiv _ _ F) := by
