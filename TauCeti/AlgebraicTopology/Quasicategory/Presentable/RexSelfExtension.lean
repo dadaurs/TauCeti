@@ -145,14 +145,15 @@ theorem equivalentFunctors_nerveMap_rexMarking_comp_replacementToRex :
         (η.naturality ((rexMarking e hK).functor.map f)) }
   have h₁ : EquivalentFunctors (nerveMap (M ⋙ S) ≫ P)
       (nerveMap (((rexMarking e hK).functor ⋙ L) ⋙ S) ≫ P) :=
-    equivalentFunctors_nerveMap_comp (Functor.whiskerRight β S) fun Y ↦ (nerveInverted_fromNerve_iff _).2
-      ((Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).2 (by
+    equivalentFunctors_nerveMap_comp (Functor.whiskerRight β S) fun Y ↦
+      (nerveInverted_fromNerve_iff _).2 (by
+        refine (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).2 ?_
         refine (congrArg (fun a ↦ IsIso a) (saturatedHom_def e hκ hK (β.app Y))).mp ?_
-        exact isIso_saturatedHom_of_cellular e hκ hK (β.app Y) (hη _)))
+        exact isIso_saturatedHom_of_cellular e hκ hK (β.app Y) (hη _))
   have h₂ : EquivalentFunctors (nerveMap (𝟭 _) ≫ P) (nerveMap (M ⋙ S) ≫ P) :=
-    equivalentFunctors_nerveMap_comp (toSaturatedMarking e hκ hK) fun Y ↦ (nerveInverted_fromNerve_iff _).2
-      ((congrArg Edge.IsEquivalence (edgeEquiv_symm_eq_edgeMk_rexHom Y.property
-        (isRexObject_saturatedQCat hκ hK (M.obj Y)) _
+    equivalentFunctors_nerveMap_comp (toSaturatedMarking e hκ hK) fun Y ↦
+      (nerveInverted_fromNerve_iff _).2 ((congrArg Edge.IsEquivalence
+        (edgeEquiv_symm_eq_edgeMk_rexHom Y.property (isRexObject_saturatedQCat hκ hK (M.obj Y)) _
           (preservesCardinalSmallColimits_upIso e hK Y))).mp
         (isEquivalence_edgeEquiv_rexCardinal
           (isCategoricalEquivalence_of_iso (X := toQCat.obj Y.obj.obj) (upIso e hK Y)) Y.property
