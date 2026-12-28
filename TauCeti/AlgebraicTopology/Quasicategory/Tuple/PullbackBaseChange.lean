@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Tau Ceti contributors. All rights reserved.
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
 -/
 module
 
@@ -18,8 +19,8 @@ setup, and assume that (`SSet.tuple.SatisfiesProjectionFormula`)
 
 * the pullback `f^*` has a right adjoint `f_*` for `f ∈ K`;
 * `f_*` satisfies base change along all edges of `C`;
-* `f_*` satisfies base change along `(c) ⟶ (c, c)` for the map of tuples `(f, id) : (u, c) ⟶ (c, c)`;
-  this is the projection formula for `f_*`.
+* `f_*` satisfies base change along `(c) ⟶ (c, c)` for the map of tuples
+  `(f, id) : (u, c) ⟶ (c, c)`; this is the projection formula for `f_*`.
 
 Then pullback along every map of tuples with components in `K` has a right adjoint, which satisfies
 base change along all maps of tuples

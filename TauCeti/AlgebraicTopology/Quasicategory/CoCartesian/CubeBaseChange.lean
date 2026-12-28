@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Tau Ceti contributors. All rights reserved.
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
 -/
 module
 
@@ -72,7 +73,8 @@ theorem of_isSegalAlong_cube {ι : Type v} [Finite ι] {b : Δ[1] ⊗ Δ[1] ⟶ 
     refine h₁ k _ (by rw [Category.assoc, (R k).homotopy_comp, id_whiskerRight, Category.id_comp])
       (fun i ↦ ?_) ?_
     · let c := square.edgeFst (𝟙 (Δ[1] ⊗ Δ[1] : SSet.{u})) i
-      have hc' {X : SSet.{u}} (τ : Δ[1] ⊗ Δ[1] ⟶ X) : (square.edgeFst τ i).edge = τ.app _ c.edge := by
+      have hc' {X : SSet.{u}} (τ : Δ[1] ⊗ Δ[1] ⟶ X) : (square.edgeFst τ i).edge =
+          τ.app _ c.edge := by
         rw [square.edgeFst_edge, square.edgeFst_edge, Category.comp_id, yonedaEquiv_comp]
       obtain ⟨d, s, s', -, -⟩ := square.exists_compStruct ((R k).square c)
       have hd := CoCartesianFibration.isCoCartesian_of_compStruct

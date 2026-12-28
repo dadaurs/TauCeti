@@ -123,7 +123,7 @@ theorem exists_isCartesian_lift_of_hasFiniteProducts [HasFiniteProducts C]
   choose γ hγ using fun (x : ℕ) (hx : IsElement (edgeCone e.edge) x) ↦
     HasFiniteProducts.exists_isLimit (J := Preimage e x)
       ((coordinateOfPreimages e hx).diagram _ hq)
-  obtain ⟨w, f, hf, hfe, hf'⟩ := exists_isCartesian_lift y e hq
+  obtain ⟨w, f, hf, hfe, -, hf'⟩ := exists_isCartesian_lift y e hq
     (fun x hx ↦ coordinateOfPreimages e hx) (fun x hx ↦ (slice.objEquiv (γ x hx)).val)
     (fun x hx ↦ (slice.objEquiv (γ x hx)).property)
     fun x hx ↦ (slice.isLimit_iff_isLimitCone _).1 (hγ x hx)

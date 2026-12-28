@@ -17,8 +17,8 @@ Let `c` be an object of `C`, and `β : ⟨n⟩ ⟶ ⟨m⟩` a map of finite poin
 basepoint to the basepoint. It gives a map `(c, …, c) ⟶ (c, …, c)` of constant tuples, and every map
 of tuples `g` from the first one over a composite `γ ≫ β` factors through it by a map over `γ` with
 the same components as `g` (`SSet.tuple.exists_compStruct_constantEdge`). For example, a map from
-`(c)` to a tuple factors through the diagonal `(c) ⟶ (c, c)`, as soon as the entries of the tuple are
-distributed on the two copies of `c`.
+`(c)` to a tuple factors through the diagonal `(c) ⟶ (c, c)`, as soon as the entries of the tuple
+are distributed on the two copies of `c`.
 -/
 
 public section

@@ -21,9 +21,9 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Join.ConeCylinder
 Let `q : Y ⟶ B` be a coCartesian fibration. The condition that pushforward along a square of `B`
 preserves Cartesian edges (`SSet.PushforwardPreservesCartesian`) is invariant under equivalence of
 squares (`SSet.PushforwardPreservesCartesian.of_homotopy`). Two pushout squares on the same span are
-equivalent (`SSet.IsPushoutSquare.exists_homotopy`), hence the condition holds for one of them if and
-only if it holds for the other (`SSet.PushforwardPreservesCartesian.of_isPushoutSquare`). It also
-holds for the squares whose edges in the second direction are equivalences
+equivalent (`SSet.IsPushoutSquare.exists_homotopy`), hence the condition holds for one of them if
+and only if it holds for the other (`SSet.PushforwardPreservesCartesian.of_isPushoutSquare`).
+It also holds for the squares whose edges in the second direction are equivalences
 (`SSet.PushforwardPreservesCartesian.of_isEquivalence`).
 -/
 
@@ -92,8 +92,8 @@ namespace PushforwardPreservesCartesian
 
 variable [Quasicategory B] [CoCartesianFibration q]
 
-/-- **Invariance under equivalence.** Pushforward along a square preserves Cartesian edges if it does
-so for an equivalent square. -/
+/-- **Invariance under equivalence.** Pushforward along a square preserves Cartesian edges if
+it does so for an equivalent square. -/
 theorem of_homotopy {b b' : Δ[1] ⊗ Δ[1] ⟶ B} (hb : PushforwardPreservesCartesian q b')
     (H : (Δ[1] ⊗ Δ[1]) ⊗ Δ[1] ⟶ B) (h₀ : ι₀ ≫ H = b) (h₁ : ι₁ ≫ H = b')
     (he : ∀ x : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌,

@@ -12,10 +12,10 @@ import TauCeti.AlgebraicTopology.Quasicategory.GeometricSetup.OfBaseChange
 /-!
 # Base changes of an edge
 
-An edge `f'` of a simplicial set is a base change of `f` along `g` if there is a pullback square with
-`f` and `g` as the edges into the last vertex and `f'` as the edge opposite to `f`
-(`SSet.IsBaseChange`). In a quasicategory base changes compose, and two base changes of `f` along `g`
-differ by an equivalence.
+An edge `f'` of a simplicial set is a base change of `f` along `g` if there is a pullback square
+with `f` and `g` as the edges into the last vertex and `f'` as the edge opposite to `f`
+(`SSet.IsBaseChange`). In a quasicategory base changes compose, and two base changes of `f` along
+`g` differ by an equivalence.
 -/
 
 public section

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Tau Ceti contributors. All rights reserved.
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
 -/
 module
 
@@ -76,7 +77,8 @@ lemma isGrid_of_forall_edge (hE : IsGeometricSetup C E) {φ : Δ[1] ⊗ B ⟶ C}
   · intro a b
     refine Set.mem_of_eq_of_mem ?_ ((key (B.σ 0 b)).mem a (stdSimplex.const 1 0 _))
     refine congrArg (φ.app _) (Prod.ext rfl ?_)
-    change B.σ 0 b = (yonedaEquiv.symm (B.σ 0 b)).app _ ((Δ[1] : SSet.{u}).σ 0 (stdSimplex.const 1 0 _))
+    change B.σ 0 b = (yonedaEquiv.symm (B.σ 0 b)).app _
+      ((Δ[1] : SSet.{u}).σ 0 (stdSimplex.const 1 0 _))
     rw [σ_naturality_apply]
     exact congrArg _ ((δ_comp_σ_succ_apply (0 : Fin 1) b).symm.trans
       (Edge.mk' (B.σ 0 b)).yonedaEquiv_symm_edge_app_zero.symm)
@@ -166,7 +168,8 @@ theorem exists_isGrid_cube (hC : IsGeometricSetup C Set.univ) (hE : IsGeometricS
     rw [hp, h₁, hφ, h₂]
   refine ⟨π ≫ uncurry ζ, isGrid_of_forall_edge hE (fun b ↦ ?_) (fun b ↦ ?_), ?_, ?_⟩
   · obtain ⟨t, x⟩ := b
-    have : const (X := Δ[1]) ((t, x) : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) = lift (const t) (const x) := rfl
+    have : const (X := Δ[1]) ((t, x) : (Δ[1] ⊗ Δ[1] : SSet.{u}) _⦋0⦌) =
+        lift (const t) (const x) := rfl
     rw [this, hφ, hc, yonedaEquiv_comp]
     refine Set.mem_of_eq_of_mem (congrArg _ ?_) ((hζE.mem (yonedaEquiv (𝟙 _)) t).1 x)
     rw [yonedaEquiv_comp]

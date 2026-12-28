@@ -51,7 +51,8 @@ theorem IsPushforward.exists_isEquivalence [InnerFibration q] {A : SSet.{u}} {e 
     (fun x ↦ (hc x).of_edge_eq (H.component_edge x))
     fun x ↦ (hc' x).of_edge_eq (H'.component_edge x)
 
-variable [CoCartesianFibration q] {ι : Type v} {s : B _⦋0⦌} {r : ι → B _⦋0⦌} {e : ∀ i, B.Edge s (r i)}
+variable [CoCartesianFibration q] {ι : Type v} {s : B _⦋0⦌} {r : ι → B _⦋0⦌}
+  {e : ∀ i, B.Edge s (r i)}
   [HasProduct fun i ↦ (fiber q (r i) : SSet)] {Z : QCat.{u}} {W : ι → QCat.{u}}
   [HasProduct fun i ↦ (W i).obj]
 

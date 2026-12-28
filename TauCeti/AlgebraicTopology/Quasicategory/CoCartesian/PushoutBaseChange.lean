@@ -185,7 +185,8 @@ theorem comp_fst [CoCartesianFibration q] (Θ : Δ[2] ⊗ Δ[1] ⟶ B)
       isCoCartesian := by
         rw [← S.precomp_homotopy]
         exact (S.precomp _).isCoCartesian }
-  have hP (i : Fin 3) : yonedaEquiv (ι₁ ≫ (P i).homotopy) = Y.δ i (yonedaEquiv (ι₁ ≫ S.homotopy)) := by
+  have hP (i : Fin 3) : yonedaEquiv (ι₁ ≫ (P i).homotopy) =
+      Y.δ i (yonedaEquiv (ι₁ ≫ S.homotopy)) := by
     rw [← stdSimplex.yonedaEquiv_δ_comp, ι₁_comp_assoc]
   obtain ⟨a₀, a₁, a₂, e, e', e'', c, hc⟩ := Edge.CompStruct.exists_of_simplex (yonedaEquiv τ)
   have hτ₂ : (Edge.mk' (yonedaEquiv (stdSimplex.δ 2 ≫ τ))).IsCartesian q := by

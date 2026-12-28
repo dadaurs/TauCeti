@@ -57,7 +57,8 @@ theorem nonempty_adjunction_of_bijective {i : a ⟶ c} {j : b ⟶ c} {L : a ⟶ 
   let t : LeftLift R (𝟙 a) := .mk L η
   refine ⟨LeftLift.IsAbsKan.adjunction t fun {x} u ↦ .mk (fun s ↦ LeftLift.homMk
     ((hH u s.lift).2 (((ρ_ u).inv ≫ s.unit) ▷ i ≫ (α_ _ R i).hom ≫ s.lift ◁ K)).choose ?_) ?_⟩
-  · have h := ((hH u s.lift).2 (((ρ_ u).inv ≫ s.unit) ▷ i ≫ (α_ _ R i).hom ≫ s.lift ◁ K)).choose_spec
+  · have h := ((hH u s.lift).2 (((ρ_ u).inv ≫ s.unit) ▷ i ≫ (α_ _ R i).hom ≫
+      s.lift ◁ K)).choose_spec
     dsimp only at h
     rw [← key] at h
     have h' := (hK u s.lift).1 h

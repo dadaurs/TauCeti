@@ -21,14 +21,15 @@ object `x` of `T` a quasicategory `q⁻¹(x)` and every edge `f : x ⟶ y` a fun
 commute with `g^*` and its base change (`SSet.SatisfiesPullbackBaseChange`).
 
 This file translates the results on pushout squares in the base to pullback squares in `T`: base
-change is stable under composition in `f` and in `g`, and the existence of the right adjoint and base
-change can be checked on components if `q` satisfies the Segal condition.
+change is stable under composition in `f` and in `g`, and the existence of the right adjoint and
+base change can be checked on components if `q` satisfies the Segal condition.
 
 ## Main results
 
 * `SSet.SatisfiesPullbackBaseChange.comp_left`, `SSet.SatisfiesPullbackBaseChange.comp_right`:
   composition in the two variables.
-* `SSet.SatisfiesPullbackBaseChange.of_isSegalFamily`: detection on components in the second variable.
+* `SSet.SatisfiesPullbackBaseChange.of_isSegalFamily`: detection on components in the second
+  variable.
 * `SSet.hasCartesianLifts_of_isSegalFamily`, `SSet.satisfiesPullbackBaseChange_of_isSegalFamily`:
   existence of the right adjoint, and base change to the components.
 -/
@@ -261,7 +262,8 @@ theorem satisfiesPullbackBaseChange_of_isSegalFamily {k : ι} (h : IsPullbackSqu
     SatisfiesPullbackBaseChange q f (square.edgeSnd (σ k) 1).edge := by
   rw [← hσ k]
   exact .of_isPullbackSquare h (pushforwardPreservesCartesian_of_isSegalAlong
-    (ι₀_comp_opSquare hσ) (isSegalAlong_homotopyEdge hσ hs₀ hs₁) (exists_lift_of_hasCartesianLifts hl) k)
+    (ι₀_comp_opSquare hσ) (isSegalAlong_homotopyEdge hσ hs₀ hs₁)
+    (exists_lift_of_hasCartesianLifts hl) k)
 
 end Segal
 

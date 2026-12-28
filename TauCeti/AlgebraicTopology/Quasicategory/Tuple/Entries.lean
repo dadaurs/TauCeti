@@ -221,9 +221,9 @@ lemma exists_single_app_eq_of_mem_edges {f : (tuple C) _⦋1⦌} (hf : f ∈ edg
   exact ⟨g, Set.mem_of_eq_of_mem (component_diagonalAt_app _ g 1 _).symm (hf.2 1 h), rfl⟩
 
 /-- **Base change of a map of tuples to an entry of the target.** Let `f : b ⟶ a` be a map of tuples
-over an isomorphism whose components lie in `E`, and `x_k` the entries of `a`. The base change of `f`
-along the inclusion `x_k ⟶ a` is an edge of `C` in `E`, and its projection to `b` is the inclusion of
-the entry of `b` which corresponds to `k`. -/
+over an isomorphism whose components lie in `E`, and `x_k` the entries of `a`. The base change of
+`f` along the inclusion `x_k ⟶ a` is an edge of `C` in `E`, and its projection to `b` is the
+inclusion of the entry of `b` which corresponds to `k`. -/
 theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E)
     (e : Entries n a) (f : (tuple C).Edge b a) (hf : f.edge ∈ edges E) :
     ∃ (e' : Entries n b) (σ : Equiv.Perm (Fin n.len)) (s : Fin n.len → (Δ[1] ⊗ Δ[1] ⟶ tuple C))
@@ -270,7 +270,8 @@ theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E)
           rw [← FinPointed.act_comp, IsIso.inv_hom_id, FinPointed.act_id_of_lt ha]
         have h := hc ((inv α).act a)
         rw [hα a ha] at h
-        rw [h, corrOperad.act_ρ k (FinPointed.Hom.act_lt _ _), corrOperad.act_ρ _ ha, permOfIso_apply]
+        rw [h, corrOperad.act_ρ k (FinPointed.Hom.act_lt _ _), corrOperad.act_ρ _ ha,
+          permOfIso_apply]
         refine if_congr ⟨fun h ↦ ?_, fun h ↦ ?_⟩ rfl rfl
         · rw [← h, hα a ha]
         · rw [h, act_inv_act α (by omega)]

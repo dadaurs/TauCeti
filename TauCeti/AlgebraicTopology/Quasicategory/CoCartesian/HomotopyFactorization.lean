@@ -177,7 +177,8 @@ private lemma exists_lift_ihom_horn_zero (H : Homotopy f g)
       ((ihomObjEquiv Z _).symm (snd _ _ ≫ β))) :
     ∃ σ : Δ[n + 2] ⟶ (ihom Z).obj E, Λ[n + 2, 0].ι ≫ σ = σ₀ ∧
       σ ≫ (ihom Z).map π = yonedaEquiv.symm ((ihomObjEquiv Z _).symm (snd _ _ ≫ β)) := by
-  have hβ : yonedaEquiv.symm ((ihomObjEquiv Z _).symm (snd _ _ ≫ β)) = MonoidalClosed.curry (snd _ _ ≫ β) := by
+  have hβ : yonedaEquiv.symm ((ihomObjEquiv Z _).symm (snd _ _ ≫ β)) =
+      MonoidalClosed.curry (snd _ _ ≫ β) := by
     rw [ihomObjEquiv_symm_apply, Equiv.symm_apply_apply]
   rw [hβ] at hσ ⊢
   obtain ⟨l, hl, hlp⟩ := exists_lift_tensor_horn_zero π β (MonoidalClosed.uncurry σ₀)

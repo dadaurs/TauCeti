@@ -52,7 +52,8 @@ classes of maps of tuples with components in `E`, `I` and `P`.
 ## Main statements
 
 * `SSet.IsSuitableDecomposition.edges`: a suitable decomposition induces one on tuples.
-* `SSet.exists_threeFunctorFormalism`: the construction theorem.
+* `SSet.exists_threeFunctorFormalism`: the construction theorem. The form in terms of adjunctions is
+  `SSet.exists_threeFunctorFormalism_adjunction`.
 
 ## References
 

@@ -12,10 +12,10 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Correspondence.Pushforward
 # Left adjoints of pullback functors by passage to opposites
 
 Let `p : X ⟶ S` be a Cartesian fibration, with pullback functors `f^* : X_b ⟶ X_a` for `f : a ⟶ b`.
-The opposite of `p` is a coCartesian fibration whose fibres are the opposites of those of `p`. A left
-adjoint of `f^*` is a right adjoint of its opposite, so the results on right adjoints of pullback
-functors in `TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.PullbackBaseChange` apply to left
-adjoints as well.
+The opposite of `p` is a coCartesian fibration whose fibres are the opposites of those of `p`. A
+left adjoint of `f^*` is a right adjoint of its opposite, so the results on right adjoints of
+pullback functors in `TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.PullbackBaseChange` apply
+to left adjoints as well.
 
 ## Main results
 
@@ -81,7 +81,8 @@ theorem HasExceptionalPushforward.of_op [Quasicategory S] {I : Set (S _⦋1⦌)}
     · exact (Edge.isCoCartesian_opEquiv_symm_iff (x := x) (y := X.opObjEquiv y) g p).2 hg
   baseChange {σ} hσ hf := pushforwardPreservesCartesian_of_op
     ((h' _ hf (square.edgeSnd σ 1).edge
-      (by rw [(square.edgeSnd σ 1).tgt_eq, (square.edgeFst σ 1).tgt_eq])).pushforwardPreservesCartesian
+      (by rw [(square.edgeSnd σ 1).tgt_eq,
+        (square.edgeFst σ 1).tgt_eq])).pushforwardPreservesCartesian
         hσ rfl rfl)
 
 end SSet
