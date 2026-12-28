@@ -106,4 +106,60 @@ lemma polynomialResolution_map_right (S : SimplicialObject (RingPair C))
     ((polynomialResolution S).map θ).right = (S.map θ).right.left :=
   CommRingCat.hom_ext (isOver_polynomialMap (S.map θ)).right_hom
 
+/-! ## Input from a morphism of simplicial rings -/
+
+variable {R S R' S' : SimplicialObject CommRingCat.{u}}
+  (φ : R ⟶ S) (π : S ⟶ (Functor.const _).obj (CommRingCat.of C))
+
+/-- Bundle an arbitrary morphism of simplicial rings with a compatible augmentation of its
+target to `C` as a simplicial arrow over `C`. -/
+@[expose] def diagram : SimplicialObject (RingPair C) where
+  obj n := pair (φ.app n).hom (π.app n).hom
+  map θ := Arrow.homMk
+    (Over.homMk (R.map θ) (((φ ≫ π).naturality θ).trans (Category.comp_id _)))
+    (Over.homMk (S.map θ) ((π.naturality θ).trans (Category.comp_id _)))
+    (Over.OverMorphism.ext (φ.naturality θ))
+  map_id n := Arrow.hom_ext _ _ (Over.OverMorphism.ext (R.map_id n))
+    (Over.OverMorphism.ext (S.map_id n))
+  map_comp θ η := Arrow.hom_ext _ _ (Over.OverMorphism.ext (R.map_comp θ η))
+    (Over.OverMorphism.ext (S.map_comp θ η))
+
+/-- A commuting square of simplicial rings compatible with the augmentations gives a map
+between their diagrams over `C`. -/
+@[expose] def diagramMap (φ' : R' ⟶ S')
+    (π' : S' ⟶ (Functor.const _).obj (CommRingCat.of C)) (f : R ⟶ R') (g : S ⟶ S')
+    (w : f ≫ φ' = φ ≫ g) (h : g ≫ π' = π) : diagram φ π ⟶ diagram φ' π' where
+  app n := Arrow.homMk
+    (Over.homMk (f.app n)
+      (congr_app (show f ≫ φ' ≫ π' = φ ≫ π by rw [← Category.assoc, w, Category.assoc, h]) n))
+    (Over.homMk (g.app n) (congr_app h n)) (Over.OverMorphism.ext (congr_app w n))
+  naturality _ _ θ := Arrow.hom_ext _ _ (Over.OverMorphism.ext (f.naturality θ))
+    (Over.OverMorphism.ext (g.naturality θ))
+
+/-- Compatible augmentations of the two simplicial rings give a comparison with the constant
+arrow. The target augmentation becomes the coefficient map. -/
+@[expose] def toConstant (a : A →+* C) (ε : R ⟶ (Functor.const _).obj (CommRingCat.of A))
+    (w : ε ≫ (Functor.const _).map (CommRingCat.ofHom a) = φ ≫ π) :
+    diagram φ π ⟶ (Functor.const _).obj (pair a (RingHom.id C)) where
+  app n := Arrow.homMk
+    (Over.homMk (ε.app n) (by
+      change ε.app n ≫ CommRingCat.ofHom a ≫ 𝟙 _ = φ.app n ≫ π.app n
+      rw [Category.comp_id]
+      exact congr_app w n))
+    (Over.homMk (π.app n) (Category.comp_id _)) (Over.OverMorphism.ext (congr_app w n))
+  naturality _ _ θ := Arrow.hom_ext _ _ (Over.OverMorphism.ext (ε.naturality θ))
+    (Over.OverMorphism.ext (π.naturality θ))
+
+variable (P : SimplicialObject.Augmented CommRingCat.{u}) (b : P.right →+* C)
+
+/-- In the transitivity tower `A → B → C`, replacing `B` by an augmented simplicial ring
+`P• → B` gives the simplicial arrow `P• → C` with constant target. -/
+@[expose] def tower : SimplicialObject (RingPair C) :=
+  diagram (P.hom ≫ (Functor.const _).map (CommRingCat.ofHom b)) (𝟙 _)
+
+/-- The map of simplicial arrows `(P• → C) ⟶ (B → C)` induced by the augmentation. -/
+@[expose] def towerAugmentation :
+    tower P b ⟶ (Functor.const _).obj (pair b (RingHom.id C)) :=
+  toConstant _ _ b P.hom (Category.comp_id _).symm
+
 end Algebra.CotangentComplex.Diagonal
