@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Correspondence.Exceptional
 public import TauCeti.AlgebraicTopology.Quasicategory.Correspondence.UnfurlingFiber
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.LocallyCartesian
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.PullbackFamily
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.PushforwardInvariance
 import TauCeti.AlgebraicTopology.Quasicategory.Correspondence.ExceptionalPushforward
 import TauCeti.AlgebraicTopology.Quasicategory.Correspondence.Quasicategory
@@ -36,6 +37,8 @@ correspondences to the reversed edges of `C`.
 * `SSet.coCartesianDual.isPullback_proj`: it is the restriction of the unfurling along
   `SSet.corr.contravariant`.
 * `SSet.coCartesianDual.coCartesianFibration_proj`: it is a coCartesian fibration.
+* `SSet.coCartesianDual.isPushforward_proj`: its pushforward functors are the pullback functors
+  of `p`.
 
 ## References
 
@@ -161,5 +164,25 @@ instance coCartesianDual.coCartesianFibration_proj [Quasicategory C] (p : X ⟶ 
     [CartesianFibration p] : CoCartesianFibration (coCartesianDual.proj p) :=
   have := (hasExceptionalPushforward_core p).coCartesianFibration_unfurlProj
   .of_isPullback (isPullback_proj isGeometricSetup_core p)
+
+/-- **Pullback along `f` in a Cartesian fibration is pushforward along the reversed edge in its
+dual.** -/
+theorem coCartesianDual.isPushforward_proj [Quasicategory C] {p : X ⟶ C} [CartesianFibration p]
+    {A : SSet.{u}} (f : C _⦋1⦌) {u : A ⟶ (fiber p (C.δ 1 f) : SSet)}
+    {v : A ⟶ (fiber p (C.δ 0 f) : SSet)}
+    (h : IsPullbackFamily p f (u ≫ (fiber p _).ι) (v ≫ (fiber p _).ι)) :
+    IsPushforward (coCartesianDual.proj p) (opObjEquiv.symm f)
+      (v ≫ coCartesianDual.fiberMap p _ ≫ (fiber _ _).ι)
+      (u ≫ coCartesianDual.fiberMap p _ ≫ (fiber _ _).ι) := by
+  refine .of_isPullback (isPullback_proj isGeometricSetup_core p) ?_ ?_ ?_
+  · rw [Category.assoc, Category.assoc, fiber.ι_comp, comp_const, comp_const, op_δ,
+      Equiv.apply_symm_apply]
+    rfl
+  · rw [Category.assoc, Category.assoc, fiber.ι_comp, comp_const, comp_const, op_δ,
+      Equiv.apply_symm_apply]
+    rfl
+  · simp only [Category.assoc, fiberMap_ι_toUnfurl]
+    exact (hasExceptionalPushforward_core p).isPushforward_contravariantEdge
+      isGeometricSetup_core f h
 
 end SSet
