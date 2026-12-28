@@ -99,7 +99,6 @@ include adj hG
 /-- A functor which preserves small colimits and is compatible with the distinguished cocones
 inverts the maps inverted by the reflector. -/
 private lemma isEquivalence_map {D : QCat.{w + 1}} [IsLocallySmall.{w} D.obj]
-    [HasColimitsOfSize.{w, w + 1} D.obj]
     (H : (⟨presheaves X.carrier, inferInstance⟩ : QCat.{w + 1}) ⟶ D)
     [PreservesColimitsOfSize.{w, w + 1} H.hom]
     (hH : X.IsContinuous (yonedaEmbedding X.carrier ≫ H.hom)) :
@@ -130,7 +129,7 @@ private lemma isContinuous_comp_reflector_iff [IsLocallySmall.{w} Z.obj] {D : SS
 
 /-- Restriction along the reflector. -/
 private lemma isCategoricalEquivalence_restrictFunctors_reflector [IsLocallySmall.{w} Z.obj]
-    (D : QCat.{w + 1}) [IsLocallySmall.{w} D.obj] [HasColimitsOfSize.{w, w + 1} D.obj] :
+    (D : QCat.{w + 1}) [IsLocallySmall.{w} D.obj] :
     IsCategoricalEquivalence
       (X := ⟨(ofSSet smallShape.{w, w + 1} Z.obj).functors D.obj, inferInstance⟩)
       (Y := ⟨(sketch X).functors D.obj, inferInstance⟩) (ObjectProperty.homMk
