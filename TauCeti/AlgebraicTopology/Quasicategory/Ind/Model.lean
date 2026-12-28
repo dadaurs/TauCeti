@@ -68,7 +68,7 @@ instance : IsFullyFaithful I.inclusion.hom := by
 variable (D : SSet.{u}) [D.Quasicategory]
 
 /-- Restrict a filtered-colimit-preserving functor to the given generators. -/
-noncomputable def restrict :
+@[expose] noncomputable def restrict :
     (cardinalFilteredColimitFunctors I.category.obj D κ : SSet) ⟶ (ihom A.obj).obj D :=
   (cardinalFilteredColimitFunctors I.category.obj D κ).ι ≫ (pre I.inclusion.hom).app D
 
