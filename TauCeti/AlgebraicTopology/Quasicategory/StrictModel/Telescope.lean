@@ -24,7 +24,8 @@ simplicial set with marked maps.
 
 ## Main definitions
 
-* `SSet.Marking U T`: marked maps out of the shapes `T i` that are preserved by the morphisms of `C`.
+* `SSet.Marking U T`: marked maps out of the shapes `T i` that are preserved by the
+  morphisms of `C`.
 * `SSet.Marking.functor`: the functor from `C` to simplicial sets with marked maps.
 * `SSet.ShapeMarked.cylinder`: the product of a simplicial set with marked maps and an interval.
 * `SSet.Marking.telescope`: the telescope of a diagram with its marked maps, with the functoriality
@@ -38,7 +39,8 @@ simplicial set with marked maps.
 
 public section
 
-open CategoryTheory Opposite Simplicial MonoidalCategory CartesianMonoidalCategory SimplicialCategory
+open CategoryTheory Opposite Simplicial MonoidalCategory CartesianMonoidalCategory
+  SimplicialCategory
 
 universe v u w
 
@@ -214,7 +216,8 @@ def homotopy (h𝓜 : 𝓜.EdgesMarked e₀) :
         obtain ⟨v, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
         fin_cases v
         · refine (congrArg 𝓜.IsMarked ?_).mpr (φ.property g hg)
-          refine (congrArg (· ≫ _) h₀).trans ((Category.assoc _ _ _).trans (congrArg (φ.val ≫ ·) ?_))
+          refine (congrArg (· ≫ _) h₀).trans ((Category.assoc _ _ _).trans
+            (congrArg (φ.val ≫ ·) ?_))
           exact (action U F).ι₀_homotopy_assoc hk g
         · refine (congrArg 𝓜.IsMarked ?_).mpr (hg.slice (.refl k _)
             (φ.property _ (isMarkedCocone_retraction F hk h𝓜)))

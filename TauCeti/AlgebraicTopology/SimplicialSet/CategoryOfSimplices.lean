@@ -318,6 +318,7 @@ variable (C) in
 /-- The last object functor from the category of simplices of `nerve C` to `C`: it sends a string of
 composable arrows to its last object, and a map `(n, x) ⟶ (m, y)` over `α : ⦋n⦌ ⟶ ⦋m⦌` to the arrow
 of the string `y` from the position `α n` to the end. -/
+@[expose]
 def lastObject : (nerve C).Elementsᵒᵖ ⥤ C where
   obj x := x.unop.val.obj (Fin.last _)
   map {x y} g :=

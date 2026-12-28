@@ -120,6 +120,7 @@ variable (C)
 /-- The comparison map from the ordinary nerve of the underlying category of a simplicial
 category `C` to its simplicial nerve. An `n`-simplex `G : Fin (n + 1) ⥤ C` is sent to the
 simplicial functor `SimplicialThickening.ofFunctor G`. -/
+@[expose]
 def fromNerve : nerve C ⟶ SimplicialNerve C where
   app n := ↾fun G ↦ SimplicialThickening.ofFunctor
     ((Monotone.functor (f := (ULift.down : ULift.{v} (Fin (n.unop.len + 1)) → _))

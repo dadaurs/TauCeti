@@ -19,8 +19,8 @@ poset of subsets of `[i, j]` that contain both endpoints. Its *telescope* is the
 given by the quotient of `∐ i, X i × N(P(i))`, where `P(i)` is the poset of subsets of `[i, ∞)` that
 contain `i`, by the relations `(x · p, r) ∼ (x, p ∪ r)`.
 
-The telescope is strictly functorial in `J`, and when `J` has a greatest element `k`, then `X k` is a
-deformation retract of the telescope. So the telescopes of the simplices of a homotopy coherent
+The telescope is strictly functorial in `J`, and when `J` has a greatest element `k`, then `X k` is
+a deformation retract of the telescope. So the telescopes of the simplices of a homotopy coherent
 nerve are strict models of their last vertices.
 
 ## Main definitions
@@ -28,7 +28,8 @@ nerve are strict models of their last vertices.
 * `SSet.PathChain i j n`, `SSet.RayChain i n`: chains of paths, and of rays.
 * `SSet.CoherentAction J`: homotopy coherent diagrams of simplicial sets.
 * `SSet.CoherentAction.telescope`: the telescope, with
-  `SSet.CoherentAction.slice` and `SSet.CoherentAction.incl` the maps from the simplicial sets of the diagram,
+  `SSet.CoherentAction.slice` and `SSet.CoherentAction.incl` the maps from the simplicial sets of
+  the diagram,
   `SSet.CoherentAction.telescopeMap` the functoriality in the linear order,
   `SSet.CoherentAction.retraction` the retraction to the last object and
   `SSet.CoherentAction.homotopy` the homotopy between the identity and this retraction.
