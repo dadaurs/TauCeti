@@ -224,6 +224,11 @@ theorem nonempty_pullbackFunctor_id_iso (x : C _⦋0⦌) :
   rw [CoCartesianTransport.ofEdgeEq_functor, CoCartesianTransport.id_functor]
   rfl
 
+/-- Pushforward along the identity is the identity. -/
+theorem nonempty_pushforwardFunctor_id_iso (x : C _⦋0⦌) (h : (Edge.id x).edge ∈ E) :
+    Nonempty (pushforwardFunctor hE p (Edge.id x) h ≅ 𝟙 _) :=
+  nonempty_pullbackFunctor_id_iso hE p x
+
 /-- **Functoriality of pullback**: `(g ∘ f)^* ≃ f^* ∘ g^*`. -/
 theorem nonempty_pullbackFunctor_comp_iso {f : C.Edge x y} {g : C.Edge y z} {h : C.Edge x z}
     (c : Edge.CompStruct f g h) :

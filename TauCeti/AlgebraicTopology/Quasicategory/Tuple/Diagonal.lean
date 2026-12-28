@@ -107,6 +107,10 @@ lemma diagonalAt_app_zero (k : finPointedOp.{u} _⦋0⦌) (x : C _⦋0⦌) :
     _ = yonedaEquiv (yonedaEquiv.symm x ≫ const k) := (yonedaEquiv_comp _ _).symm
     _ = k := by rw [comp_const, yonedaEquiv_const]
 
+lemma diagonalAt_app_one (k : finPointedOp.{u} _⦋0⦌) (e : C _⦋1⦌) :
+    (diagonalAt C k).app _ e = (diagonal C).app _ (e, (Edge.id k).edge) :=
+  congrArg ((diagonal C).app (op ⦋1⦌)) (Prod.ext rfl (const_app_one k e))
+
 /-- The map of constant tuples of the object `x` given by a map of pointed sets in the opposite
 direction. -/
 def constantEdge (x : C _⦋0⦌) {m n : FinPointed.{u}} (α : n ⟶ m) :

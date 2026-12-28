@@ -23,8 +23,8 @@ mention `Cat∞`, and it is our definition (`SSet.ThreeFunctorFormalism`).
 The fibre `D(x)` over an object `x` of `C` is the `∞`-category of sheaves on `x`. A map `f : x ⟶ y`
 of `C` gives the correspondence `y ⟵ x ⟶ x` and the pullback functor `f^* : D(y) ⟶ D(x)`. If `f` is
 in `E`, the correspondence `x ⟵ x ⟶ y` gives the exceptional pushforward `f_! : D(x) ⟶ D(y)`. The
-object `x` is a commutative algebra in `Corr(C, E)^⊗`, so `D(x)` is a symmetric monoidal
-quasicategory.
+object `x` is a commutative algebra in `Corr(C, E)^⊗` (`SSet.corrOperad.commAlgebra`), which gives
+the tensor product of `D(x)`; see `TauCeti.AlgebraicTopology.Quasicategory.SixFunctors.Tensor`.
 
 ## Main definitions
 
@@ -32,7 +32,6 @@ quasicategory.
 * `SSet.ThreeFunctorFormalism.obj`: the quasicategory `D(x)`.
 * `SSet.ThreeFunctorFormalism.pullback`, `SSet.ThreeFunctorFormalism.exceptionalPushforward`: the
   functors `f^*` and `f_!`.
-* `SSet.ThreeFunctorFormalism.monoidal`: the symmetric monoidal structure of `D(x)`.
 
 ## Main results
 

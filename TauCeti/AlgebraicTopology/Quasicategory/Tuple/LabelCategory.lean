@@ -133,6 +133,37 @@ lemma edge_edge_of_const {A B : Labels P} (f : A ⟶ B) {p q : P} (hpq : p ≤ q
     · exact hA a
     · exact hB a
 
+/-- A tuple with constant labels gives a constant tuple. -/
+lemma toTuple_app_of_const {A : Labels P} {p : P} (hA : ∀ a, A.label a = p) :
+    (toTuple g).app (op ⦋0⦌) (nerveEquiv.symm A) =
+      (diagonalAt C (ComposableArrows.mk₀ (op A.base))).app _ (g.app (op ⦋0⦌) (nerveEquiv.symm p)) := by
+  have h := edge_edge_of_const g (𝟙 A) (le_refl p) hA hA
+  refine (edge g (𝟙 A)).src_eq.symm.trans ((congrArg ((tuple C).δ 1) h).trans
+    ((δ_naturality_apply (diagonal C) 1 _).symm.trans (.trans ?_ (diagonalAt_app_zero _ _).symm)))
+  refine congrArg ((diagonal C).app _) (Prod.ext ?_ (nerve.edgeMk (𝟙 (op A.base))).src_eq)
+  exact (δ_naturality_apply g 1 _).symm.trans (congrArg (g.app _) (nerve.leEdge le_rfl).src_eq)
+
+/-- The components of a map between tuples of labels are equivalences if it preserves labels. -/
+lemma isEquivalence_component_edge {A B : Labels P} (f : A ⟶ B)
+    (hf : ∀ a, f.base.act a ≠ 0 → A.label (f.base.act a) = B.label a) (a : ℕ) (h) :
+    (Edge.mk' (component (edge g f).edge a h)).IsEquivalence :=
+  isEquivalence_component_labelled g (isLabelling P) (nerve.edgeMk f).edge (fun a _ h ↦ hf a h) h
+
+lemma proj_toTuple_app (A : Labels P) :
+    (proj C).app (op ⦋0⦌) ((toTuple g).app (op ⦋0⦌) (nerveEquiv.symm A)) =
+      nerveEquiv.symm (op A.base) :=
+  (proj_app_labelled_app (n := op ⦋0⦌) g (isLabelling P) _).trans (ComposableArrows.ext₀ rfl)
+
+/-- A map of tuples of labels lies over its map of indexing sets. -/
+lemma proj_app_edge {A B : Labels P} (f : A ⟶ B) :
+    (proj C).app _ (edge g f).edge = (nerve.edgeMk f.base.op).edge :=
+  (proj_app_labelled_app g (isLabelling P) (nerve.edgeMk f).edge).trans
+    (ComposableArrows.ext₁ rfl rfl rfl)
+
+lemma edge_id (A : Labels P) : edge g (𝟙 A) = Edge.id _ := by
+  rw [edge, nerve.edgeMk_id]
+  exact Edge.map_id _ _
+
 /-! ### Squares -/
 
 section square
@@ -195,6 +226,17 @@ sets. -/
 def homOfLE {s t : ℕ → P} (h : ∀ a, s a ≤ t a) : (⟨m, s⟩ : Labels P) ⟶ ⟨m, t⟩ where
   base := 𝟙 _
   le a h' := (FinPointed.act_id_of_lt (FinPointed.act_id_ne_zero_iff.1 h').2).symm ▸ h a
+
+/-- If the diagram takes values in `E`, then a map of tuples of labels which is the identity on the
+indexing sets gives a map of tuples in the class defined by `E`. -/
+lemma edge_homOfLE_mem_edges {E : Set (C _⦋1⦌)}
+    (hg : ∀ {x y : P} (hxy : x ≤ y), g.app _ (nerve.leEdge hxy).edge ∈ E) {s t : ℕ → P}
+    (h : ∀ a, s a ≤ t a) : (edge g (homOfLE (m := m) h)).edge ∈ edges E := by
+  refine labelled_app_mem_edges g (isLabelling P) (nerve.edgeMk (homOfLE (m := m) h)).edge ?_ hg
+  refine (Edge.isEquivalence_iff_of_edge_eq (e := Edge.id (nerveEquiv.symm (op m))) ?_).1
+    (Edge.isEquivalence_id _)
+  rw [← nerve.edgeMk_id]
+  exact ComposableArrows.ext₁ rfl rfl rfl
 
 variable (hs : ∀ a, s 0 a ≤ s 1 a) (ht : ∀ a, t 0 a ≤ t 1 a)
     (hα : ∀ i a, α.act a ≠ 0 → s i (α.act a) ≤ t i a)
