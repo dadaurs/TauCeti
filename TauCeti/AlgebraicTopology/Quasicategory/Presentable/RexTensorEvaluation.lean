@@ -187,14 +187,16 @@ lemma isContinuous_evalMap : ((ColimitSketch.ofSSet (shape.{w, w + 1} κ) A.obj)
   exact ⟨fun t ↦ rexFunctors.preserves t, fun a ↦ inferInstance⟩
 
 open MultilinearOperators in
-private lemma compSimplex_app {X Y Z : Operators κ} {n : SimplexCategoryᵒᵖ}
+/-- The values of a composite of simplices. -/
+lemma compSimplex_app {X Y Z : Operators κ} {n : SimplexCategoryᵒᵖ}
     (g : (mapping X Y).obj n) (f : (mapping Y Z).obj n) (l) (c) (a : n ⟶ c) (z) :
     ((compSimplex g f).2 l).val.app c a z = (f.2 l).val.app c a fun j ↦
       (g.2 j.val).val.app c a fun i ↦ z (overIncl g.1 f.1 l j i) := rfl
 
 variable {hA} in
 open MultilinearOperators in
-private lemma pairHom_app {T E : QCat.{w + 1}} {hT : IsRexObject κ T} {hE : IsRexObject κ E}
+/-- The values of the morphism given by a functor of two variables, and of its degeneracies. -/
+lemma pairHom_app {T E : QCat.{w + 1}} {hT : IsRexObject κ T} {hE : IsRexObject κ E}
     {k : A.obj ⊗ T.obj ⟶ E.obj} {hk} {n : SimplexCategoryᵒᵖ} (l) (c) (a : n ⟶ c) (v) :
     (((mapping ((pairFunctor hA).obj (rexMk T hT)) ((singleFunctor κ).obj (rexMk E hE))).map
       (SimplexCategory.const n.unop ⦋0⦌ 0).op (pairHom hA hT hE k hk)).2 l).val.app c a v =

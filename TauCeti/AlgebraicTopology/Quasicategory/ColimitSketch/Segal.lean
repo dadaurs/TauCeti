@@ -172,6 +172,19 @@ noncomputable def underlyingIso :
   (asIso (simplicialNerveMap (Power.eval (C := Linear PQ W) (0 : Fin 1)))).symm ≪≫
     fiberIso K P PQ W (.mk 1)
 
+omit [IsColimitClass K P] in
+/-- A functor to the underlying quasicategory as a functor to the fiber over `⟨1⟩`. -/
+lemma simplicialNerveMap_underlyingIso_hom {D : Type (u + 1)} [Category.{u} D]
+    [SimplicialCategory D] (F : EnrichedFunctor SSet.{u} D (Linear PQ W)) :
+    simplicialNerveMap F ≫ (underlyingIso K P PQ W).hom =
+      simplicialNerveMap (Power.lift fun _ : Fin 1 ↦ F) ≫ (fiberIso K P PQ W (.mk 1)).hom := by
+  have h : simplicialNerveMap (Power.lift fun _ : Fin 1 ↦ F) ≫
+      simplicialNerveMap (Power.eval (0 : Fin 1)) = simplicialNerveMap F :=
+    (simplicialNerveMap_comp _ _).symm
+  rw [← h, Category.assoc]
+  exact congrArg (_ ≫ ·) (IsIso.hom_inv_id_assoc
+    (simplicialNerveMap (Power.eval (C := Linear PQ W) (0 : Fin 1))) _)
+
 /-- The Segal map is an isomorphism. -/
 lemma isIso_piFunctor (n : FinPointed.{u + 1}) :
     IsIso (CoCartesianTransport.piFunctor (transport K P PQ W n)) := by

@@ -139,6 +139,7 @@ theorem symmetricMonoidal (hκ : Cardinal.aleph0 < κ) : SymmetricMonoidal (proj
 
 variable (κ) in
 /-- The underlying quasicategory of `RexTensor κ` is `RexCardinal κ`. -/
+@[expose]
 noncomputable def underlyingIso :
     RexCardinal.{w, max w u} κ ≅ fiber (proj.{w, u} κ) (FinPointed.mk 1).vertex :=
   MultilinearOperators.underlyingIso (shape.{w, u} κ) (objects.{w, u} κ)

@@ -145,7 +145,7 @@ theorem rlp_rexIhom_map_eHomWhiskerRight
 include hK in
 /-- A functor `k : A ⊗ T ⟶ E` that preserves `κ`-small colimits in each variable is given by a
 functor `T ⟶ rexFunctors κ A E` that preserves `κ`-small colimits. -/
-private lemma exists_curried (hE : IsRexObject κ E)
+lemma exists_rexFunctors_ι_eq_curry (hE : IsRexObject κ E)
     (hk : ((ofSSet K A.obj).prod (ofSSet K T.obj)).IsContinuous k) :
     ∃ m : T ⟶ ⟨rexFunctors κ A.obj E.obj, inferInstance⟩, PreservesCardinalSmallColimits m.hom κ ∧
       m.hom ≫ (rexFunctors κ A.obj E.obj).ι = curry k := by
@@ -181,7 +181,7 @@ theorem exists_isInitialVertex_comma_rexIhom {ι : Type w'} {K : ι → SSet.{w 
       k) :
     ∃ z : (comma (rexIhomFunctor hκ hA).hom ((vertexEquiv _).symm (rexMk T hT))) _⦋0⦌,
       IsInitialVertex z ∧ (comma.π _ _).app _ z = (vertexEquiv _).symm (rexMk E hE) := by
-  obtain ⟨m, hm, h⟩ := exists_curried hK hE (hk.isContinuous_comp
+  obtain ⟨m, hm, h⟩ := exists_rexFunctors_ι_eq_curry hK hE (hk.isContinuous_comp
     ((hK.hasColimitsOfShapes_iff _).2 hE.hasCardinalSmallColimits) (f := 𝟙 _) fun _ _ hφ ↦ hφ)
   exact exists_isInitialVertex_comma (rexIhom hκ hA)
     (rexHom hT (hA.rexFunctors hκ hE) m hm) fun Y ↦
