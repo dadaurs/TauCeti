@@ -26,7 +26,7 @@ contractible, and even that the entire restriction map is a trivial fibration.
 * Y. Liu, W. Zheng, *Gluing restricted nerves of ∞-categories*, Definition 5.21 and Remark 5.22.
 -/
 
-public section
+@[expose] public section
 
 universe u
 

@@ -52,7 +52,8 @@ private noncomputable def orderToCoslice :
     nerve {p : P // nerveEquiv b ≤ f p} ⟶ coslice (const b : Δ[0] ⟶ nerve Q) :=
   homOfVertex (fun x ↦ ⟨f (nerveEquiv x).val, by
     rintro _ ⟨k, rfl⟩
-    exact (nerveEquiv x).property⟩) (fun _ _ e ↦ f.monotone (homEquiv e).le) ≫ (upperBoundsCosliceIso _).hom
+    exact (nerveEquiv x).property⟩) (fun _ _ e ↦ f.monotone (homEquiv e).le) ≫
+      (upperBoundsCosliceIso _).hom
 
 private lemma orderToCoslice_comp :
     orderToCoslice f b ≫ coslice.π _ =
