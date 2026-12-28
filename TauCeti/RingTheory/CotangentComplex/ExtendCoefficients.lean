@@ -136,4 +136,40 @@ def extendDifferentialsComplexIso :
           (alternatingFaceMapComplex _).mapIso (P.extendDifferentialsIso b q h)) ≪≫
             (P.withAugmentation q).differentialsComplexIso.symm
 
+/-- The comparison in degree `-n` is the comparison of the differential modules in
+simplicial degree `n`. -/
+lemma extendDifferentialsComplexIso_hom_f (n : ℕ) :
+    (extendScalars b).map (differentialsComplex.XIso P n).inv ≫
+      (P.extendDifferentialsComplexIso b q h).hom.f (-n) =
+        (P.extendDifferentialsObjIso b q h (op (.mk n))).hom ≫
+          (differentialsComplex.XIso (P.withAugmentation q) n).inv := by
+  have hn : embeddingDownNat.f n = (-n : ℤ) := rfl
+  simp only [extendDifferentialsComplexIso, differentialsComplex.XIso_def, Iso.trans_inv,
+    Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv, Functor.mapIso_hom, HomologicalComplex.comp_f,
+    HomologicalComplex.eval_map, Functor.mapHomologicalComplex_map_f,
+    Embedding.extendFunctor_map, HomologicalComplex.mapExtendIso_hom_f _ _ _ hn,
+    HomologicalComplex.extendMap_f _ _ hn, alternatingFaceMapComplex_map_f,
+    Iso.app_hom, alternatingFaceMapComplexCompMapHomologicalComplexIso_hom_app_f,
+    Category.assoc, Iso.inv_hom_id_assoc, Functor.map_comp]
+  rw [← Category.assoc ((extendScalars b).map (P.differentialsComplexIso.inv.f (-n))),
+    ← Functor.map_comp, ← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f,
+    Functor.map_id, Category.id_comp, ← Category.assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    Functor.map_id, Category.id_comp]
+  rfl
+
+/-- On generators the comparison sends `1 ⊗ (1 ⊗ dt)` to `1 ⊗ dt`. -/
+@[simp]
+lemma extendDifferentialsComplexIso_hom_D (n : ℕ) (t : P.left.obj (op (.mk n))) :
+    ((P.extendDifferentialsComplexIso b q h).hom.f (-n)).hom
+      (ExtendScalars.oneTmul b _ (differentialsComplex.D P n t)) =
+        differentialsComplex.D (P.withAugmentation q) n t := by
+  have key := ConcreteCategory.congr_hom (P.extendDifferentialsComplexIso_hom_f b q h n)
+    (ExtendScalars.oneTmul b _ (differentials.D P _ t))
+  refine Eq.trans ?_ (key.trans ?_)
+  · exact congrArg ((P.extendDifferentialsComplexIso b q h).hom.f (-n)).hom
+      ((ExtendScalars.map_oneTmul b (differentialsComplex.XIso P n).inv _).trans
+        (congrArg (ExtendScalars.oneTmul b _) (differentialsComplex.XIso_inv_D P n t))).symm
+  · exact (congrArg (differentialsComplex.XIso (P.withAugmentation q) n).inv.hom
+      (P.extendDifferentialsObjIso_hom_D b q h _ t)).trans (differentialsComplex.XIso_inv_D ..)
+
 end CategoryTheory.SimplicialObject.Augmented
