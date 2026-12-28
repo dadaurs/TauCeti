@@ -259,7 +259,8 @@ theorem isWeakHomotopyEquivalence_toMultilinearOver_fiberProjections
     {m : FinPointed.{u}} (α : n ⟶ m) (l : Fin m.len) (D : SSet.{u}) [D.Quasicategory] :
     IsWeakHomotopyEquivalence
       (toMultilinearOver K D (fiberProjections (𝟙 (M.obj (.mk 1))) α l)) := by
-  refine isWeakHomotopyEquivalence_toMultilinearOver fun x y ↦ ?_
+  refine isWeakHomotopyEquivalence_toMultilinearOver
+    fun (x y : ((ihom (piObj fun _ ↦ M.obj (.mk 1))).obj D) _⦋0⦌) _ _ ↦ ?_
   have h₀ : piObj.lift (fiberProjections (𝟙 (M.obj (.mk 1))) α l) =
       piObj.lift (fun i ↦ M.map (FinPointed.ρ i)) ≫
         piObj.reindex (Subtype.val : FinPointed.Hom.Over α l → _) fun _ ↦ M.obj (.mk 1) :=
@@ -270,13 +271,16 @@ theorem isWeakHomotopyEquivalence_toMultilinearOver_fiberProjections
           (pre (piObj.lift fun i ↦ M.map (FinPointed.ρ i))).app D := by
     rw [h₀, pre_map]
     rfl
-  rw [h₁, rightMappingSpace.map_comp]
   have h₂ := isWeakHomotopyEquivalence_map_pre_reindex (E := D) ha
     (fun i : Fin n.len ↦ α.toFun i.succ = l.succ) x y
   have h₃ := (hn.pre_app D).isWeakHomotopyEquivalence_rightMappingSpace_map
     (((pre (piObj.reindex Subtype.val fun _ ↦ M.obj (.mk 1))).app D).app _ x)
     (((pre (piObj.reindex Subtype.val fun _ ↦ M.obj (.mk 1))).app D).app _ y)
-  exact @IsWeakHomotopyEquivalence.comp _ _ _ _ _ h₂ h₃
+  have h₄ : IsWeakHomotopyEquivalence (rightMappingSpace.map x y
+      ((pre (piObj.lift (fiberProjections (𝟙 (M.obj (.mk 1))) α l))).app D)) := by
+    rw [h₁, rightMappingSpace.map_comp]
+    exact @IsWeakHomotopyEquivalence.comp _ _ _ _ _ h₂ h₃
+  exact h₄
 
 end SSet
 

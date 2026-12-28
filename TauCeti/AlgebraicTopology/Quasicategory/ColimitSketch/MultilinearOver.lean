@@ -293,12 +293,13 @@ lemma familyComp_app_symm_eq_toMultilinearOver {n : SimplexCategoryᵒᵖ}
   rw [← hy]
   exact familyComp_app_const T A D y x.val
 
-/-- **Comparison with multilinear functors.** If precomposition with `T ⟶ ∏ A i` is fully faithful,
-the space of functors that are multilinear over the family is weakly equivalent to the space
-of multilinear functors on `∏ A i`. -/
+/-- **Comparison with multilinear functors.** If precomposition with `T ⟶ ∏ A i` is fully faithful
+on the multilinear functors, the space of functors that are multilinear over the family is weakly
+equivalent to the space of multilinear functors on `∏ A i`. -/
 theorem isWeakHomotopyEquivalence_toMultilinearOver [D.Quasicategory]
-    (hq : ∀ x y, IsWeakHomotopyEquivalence
-      (rightMappingSpace.map x y ((pre (piObj.lift q)).app D))) :
+    (hq : ∀ x y, (ColimitSketch.pi fun i ↦ .ofSSet K (A i)).IsContinuous (ihomObj₀Equiv _ _ x) →
+      (ColimitSketch.pi fun i ↦ .ofSSet K (A i)).IsContinuous (ihomObj₀Equiv _ _ y) →
+      IsWeakHomotopyEquivalence (rightMappingSpace.map x y ((pre (piObj.lift q)).app D))) :
     IsWeakHomotopyEquivalence (toMultilinearOver K D q) := by
   refine isWeakHomotopyEquivalence_of_inf_core hq (Subcomplex.lift_ι _ _) (fun F hF ↦ ?_)
     fun F ⟨g, hg, h⟩ ↦ ?_

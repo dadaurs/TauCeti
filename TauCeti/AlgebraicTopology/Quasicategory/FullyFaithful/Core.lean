@@ -116,14 +116,14 @@ lemma nonempty_edge_inf_core {P : X _⦋0⦌ → Prop}
       (mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 y.property.1⟩,
     (Edge.edge_mem_core_iff e).2 he⟩ (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq)⟩
 
-/-- **Fully faithful functors and maximal Kan complexes.** Let `f : X ⟶ Y` be a fully faithful
-functor of quasicategories, let `P` and `Q` be properties of the objects of `X` and `Y`, and suppose
-that the objects of `Y` satisfying `Q` are up to equivalence the images of the objects of `X`
+/-- **Fully faithful functors and maximal Kan complexes.** Let `f : X ⟶ Y` be a functor of
+quasicategories, let `P` and `Q` be properties of the objects of `X` and `Y`, and suppose
+that `f` is fully faithful on the objects satisfying `P` and that the objects of `Y` satisfying `Q` are up to equivalence the images of the objects of `X`
 satisfying `P`. Then `f` induces a weak homotopy equivalence of the maximal Kan complexes of the
 corresponding full subcategories. -/
 theorem isWeakHomotopyEquivalence_of_inf_core [Quasicategory X] [Quasicategory Y] {f : X ⟶ Y}
-    (hf : ∀ x y, IsWeakHomotopyEquivalence (rightMappingSpace.map x y f))
     {P : X _⦋0⦌ → Prop} {Q : Y _⦋0⦌ → Prop}
+    (hf : ∀ x y, P x → P y → IsWeakHomotopyEquivalence (rightMappingSpace.map x y f))
     {f' : ((X.fullEnhancedSubcategory P ⊓ X.core : X.Subcomplex) : SSet) ⟶
       (Y.fullEnhancedSubcategory Q ⊓ Y.core : Y.Subcomplex)}
     (hf' : f' ≫ Subcomplex.ι _ = Subcomplex.ι _ ≫ f) (hPQ : ∀ x, P x → Q (f.app _ x))
@@ -138,7 +138,10 @@ theorem isWeakHomotopyEquivalence_of_inf_core [Quasicategory X] [Quasicategory Y
     Subcomplex.lift_ι _ _
   have h : QCat.IsCategoricalEquivalence (X := X') (Y := Y') (ObjectProperty.homMk g) := by
     refine (QCat.isCategoricalEquivalence_iff _).2 ⟨fun x y ↦ ?_, fun y ↦ ?_⟩
-    · have := hf x.val y.val
+    · have : IsWeakHomotopyEquivalence (rightMappingSpace.map
+          ((X.fullEnhancedSubcategory P).ι.app _ x) ((X.fullEnhancedSubcategory P).ι.app _ y) f) :=
+        hf x.val y.val ((mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 x.property)
+          ((mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 y.property)
       have h' : IsWeakHomotopyEquivalence (rightMappingSpace.map x y
           (g ≫ (Y.fullEnhancedSubcategory Q).ι)) := by
         have := rightMappingSpace.isIso_map_fullEnhancedSubcategory_ι P x y
