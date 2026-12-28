@@ -124,4 +124,25 @@ def symmetricPowerBaseChangeIso :
       .of_split _ _ (homogeneousProj_comp_subtype (SymmetricAlgebra.homogeneousSubmodule R M) n)
     exact Module.Flat.of_projective (R := R) (M := ↥(SymmetricAlgebra.homogeneousSubmodule R M n))
 
+/-- The exterior power comparison is the component of the natural base change map. -/
+@[simp]
+lemma exteriorPowerBaseChangeIso_hom :
+    (exteriorPowerBaseChangeIso.{u, w, w'} f n K).hom =
+      (doldPuppeBaseChangeHom f (extendScalarsExteriorPowerNatIso.{u, u, u} f n)).app K :=
+  (rfl)
+
+/-- The divided power comparison is the component of the natural base change map. -/
+@[simp]
+lemma dividedPowerBaseChangeIso_hom :
+    (dividedPowerBaseChangeIso.{u, w, w'} f n K).hom =
+      (doldPuppeBaseChangeHom f (RingHom.extendScalarsDividedPowerNatIso.{u, u, u} f n)).app K :=
+  (rfl)
+
+/-- The symmetric power comparison is the component of the natural base change map. -/
+@[simp]
+lemma symmetricPowerBaseChangeIso_hom :
+    (symmetricPowerBaseChangeIso.{u, w, w'} f n K).hom =
+      (doldPuppeBaseChangeHom f (RingHom.extendScalarsSymmetricPowerNatIso.{u, u, u} f n)).app K :=
+  (rfl)
+
 end TauCeti.DerivedDeRham
