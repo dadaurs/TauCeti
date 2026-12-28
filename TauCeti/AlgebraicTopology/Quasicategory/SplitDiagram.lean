@@ -29,6 +29,7 @@ is equivalent to a split one is split.
 
 ## Main results
 
+* `SSet.simplicialShape.exists_cocone`: the absolute colimit cocone of the split shape.
 * `SSet.IsSplitSimplicialObject.exists_isColimitCocone`.
 * `SSet.IsSplitSimplicialObject.isColimitCocone_comp`.
 * `SSet.IsSplitSimplicialObject.of_isEquivalence`.
@@ -95,11 +96,15 @@ theorem exists_isColimitCocone [C.Quasicategory] (hp : IsSplitSimplicialObject p
   obtain ⟨c, -, hc⟩ := exists_isColimit_inclusion_comp_adjoinBot_op S
   exact ⟨(coslice.objEquiv c).val, (coslice.objEquiv c).property, (isColimitCocone_iff c).2 hc⟩
 
-/-- Every functor preserves colimits of split simplicial objects. -/
-theorem isColimitCocone_comp [C.Quasicategory] [D.Quasicategory]
-    {φ : join simplicialShape.{u} Δ[0] ⟶ C} (hp : IsSplitSimplicialObject (join.inl _ _ ≫ φ))
-    (hφ : IsColimitCocone φ) (f : C ⟶ D) : IsColimitCocone (φ ≫ f) := by
-  obtain ⟨S, hS⟩ := hp
+/-- In the shape of split simplicial objects, the cocone under the simplicial indices whose cone
+point is the augmentation index is an absolute colimit cocone. -/
+theorem _root_.SSet.simplicialShape.exists_cocone :
+    ∃ φ : join simplicialShape.{u} Δ[0] ⟶ splitSimplicialShape.{u},
+      join.inl _ _ ≫ φ = simplicialShape.toSplit ∧
+      yonedaEquiv (join.inr _ _ ≫ φ) = (nerve BotPreservingᵒᵖ).uliftFunctorObjEquiv (op ⦋0⦌)
+        (nerveEquiv.symm (op (adjoinBot.obj .star))) ∧
+      ∀ ⦃E : SSet.{u}⦄ [E.Quasicategory] (T : splitSimplicialShape.{u} ⟶ E),
+        IsColimitCocone (φ ≫ T) := by
   obtain ⟨c, hc, -⟩ := exists_isColimit_inclusion_comp_adjoinBot_op (𝟙 splitSimplicialShape.{u})
   let c' : (coslice simplicialShape.toSplit.{u}) _⦋0⦌ := coslice.objEquiv.symm
     ⟨(coslice.objEquiv c).val, (coslice.objEquiv c).property.trans (Category.comp_id _)⟩
@@ -107,12 +112,19 @@ theorem isColimitCocone_comp [C.Quasicategory] [D.Quasicategory]
       (nerveEquiv.symm (op (adjoinBot.obj .star))) := by
     rw [coslice.π_app, Equiv.apply_symm_apply, ← coslice.π_app]
     exact hc
-  have h {E : SSet.{u}} [E.Quasicategory] (T : splitSimplicialShape.{u} ⟶ E) :
-      IsColimitCocone ((coslice.objEquiv c').val ≫ T) :=
-    (isColimitCocone_comp_iff c' T (Category.id_comp _)).2
+  refine ⟨(coslice.objEquiv c').val, (coslice.objEquiv c').property, ?_, fun E _ T ↦ ?_⟩
+  · rw [← hc', coslice.π_app]
+  · exact (isColimitCocone_comp_iff c' T (Category.id_comp _)).2
       (isColimit_map_inclusion_comp_adjoinBot_op T hc' _)
+
+/-- Every functor preserves colimits of split simplicial objects. -/
+theorem isColimitCocone_comp [C.Quasicategory] [D.Quasicategory]
+    {φ : join simplicialShape.{u} Δ[0] ⟶ C} (hp : IsSplitSimplicialObject (join.inl _ _ ≫ φ))
+    (hφ : IsColimitCocone φ) (f : C ⟶ D) : IsColimitCocone (φ ≫ f) := by
+  obtain ⟨S, hS⟩ := hp
+  obtain ⟨φ₀, hφ₀, -, h⟩ := simplicialShape.exists_cocone.{u}
   refine (h S).comp_of_comp hφ ?_ (by rw [Category.assoc]; exact h (S ≫ f))
-  rw [← hS, ← Category.assoc, (coslice.objEquiv c').property]
+  rw [← hS, ← Category.assoc, hφ₀]
 
 /-- A simplicial object that is equivalent to a split one is split. -/
 theorem of_isEquivalence [C.Quasicategory] {q : simplicialShape.{u} ⟶ C}
