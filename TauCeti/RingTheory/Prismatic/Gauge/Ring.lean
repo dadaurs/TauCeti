@@ -40,6 +40,12 @@ def t : ReesRing W p :=
 def u : ReesRing W p :=
   Ideal.Quotient.mk _ (X true)
 
+theorem mk_X_false :
+    Ideal.Quotient.mk (Ideal.span {relation W p}) (X false) = t W p := by rfl
+
+theorem mk_X_true :
+    Ideal.Quotient.mk (Ideal.span {relation W p}) (X true) = u W p := by rfl
+
 @[simp]
 theorem t_mul_u : t W p * u W p = p := by
   rw [t, u, ← map_mul, ← map_natCast (Ideal.Quotient.mk _), Ideal.Quotient.eq]
