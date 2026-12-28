@@ -60,6 +60,26 @@ lemma vertex_surjective : Function.Surjective (vertex (K := K) (Q := Q)) := by
 
 variable [Q.Quasicategory]
 
+/-- Two compatible paths of restrictions can be lifted simultaneously. If their final
+endpoints extend to a single diagram, then so do their initial endpoints. -/
+theorem exists_comp_eq_of_core_paths (j : A ⟶ B) [Mono j] (f : L ⟶ K) [Mono f]
+    (v : L ⟶ (ihom B).obj Q) (a : K ⟶ (ihom A).obj Q) (b : K ⟶ (ihom B).obj Q)
+    (H : Δ[1] ⟶ ((ihom L).obj ((ihom B).obj Q)).core)
+    (G : Δ[1] ⟶ ((ihom K).obj ((ihom A).obj Q)).core)
+    (h₀ : stdSimplex.δ 1 ≫ H = vertex v) (h₁ : stdSimplex.δ 0 ≫ H = vertex (f ≫ b))
+    (g₀ : stdSimplex.δ 1 ≫ G = vertex a) (g₁ : stdSimplex.δ 0 ≫ G = vertex (b ≫ (pre j).app Q))
+    (he : H ≫ core.map ((ihom L).map ((pre j).app Q)) =
+      G ≫ core.map ((pre f).app ((ihom A).obj Q))) :
+    ∃ u : K ⟶ (ihom B).obj Q, f ≫ u = v ∧ u ≫ (pre j).app Q = a := by
+  have : IsWeakHomotopyEquivalence (stdSimplex.δ 0 : Δ[0] ⟶ Δ[1]) :=
+    .of_postcomp _ (stdSimplex.isTerminalObj₀.from Δ[1])
+  obtain ⟨t, -, ht, hw⟩ := exists_lift_pre (stdSimplex.δ 0) j f (vertex b)
+    G H (by rw [vertex_comp_pre, h₁]) (by rw [vertex_comp_ihom_map, g₁]) he
+  obtain ⟨u, hu⟩ := vertex_surjective (stdSimplex.δ 1 ≫ t)
+  refine ⟨u, vertex_injective ?_, vertex_injective ?_⟩
+  · rw [← vertex_comp_pre, hu, Category.assoc, ht, h₀]
+  · rw [← vertex_comp_ihom_map, hu, Category.assoc, hw, g₀]
+
 /-- A comparison of the restriction of a diagram to a prescribed one, constant over
 the parameter subcomplex, lifts to a strict extension with the same parameter values. -/
 theorem exists_comp_eq_of_core_path (j : A ⟶ B) [Mono j] (f : L ⟶ K) [Mono f]
@@ -69,20 +89,12 @@ theorem exists_comp_eq_of_core_path (j : A ⟶ B) [Mono j] (f : L ⟶ K) [Mono f
     (he : H ≫ core.map ((ihom L).map ((pre j).app Q)) =
       stdSimplex.isTerminalObj₀.from _ ≫ vertex (f ≫ a)) :
     ∃ u : K ⟶ (ihom B).obj Q, f ≫ u = v ∧ u ≫ (pre j).app Q = a := by
-  let p := stdSimplex.isTerminalObj₀.from Δ[1]
-  have : IsWeakHomotopyEquivalence (stdSimplex.δ 0 : Δ[0] ⟶ Δ[1]) :=
-    .of_postcomp _ p
-  have hp : ∀ i : Fin 2, stdSimplex.δ i ≫ p = 𝟙 Δ[0] :=
+  have hp : ∀ i : Fin 2, stdSimplex.δ i ≫ stdSimplex.isTerminalObj₀.from Δ[1] = 𝟙 Δ[0] :=
     fun _ ↦ stdSimplex.isTerminalObj₀.hom_ext _ _
-  obtain ⟨t, -, ht, hw⟩ := exists_lift_pre (stdSimplex.δ 0) j f (vertex b)
-    (p ≫ vertex a) H (by rw [vertex_comp_pre, h₁])
-    (by rw [vertex_comp_ihom_map, hb, ← Category.assoc, hp, Category.id_comp])
+  exact exists_comp_eq_of_core_paths j f v a b H (stdSimplex.isTerminalObj₀.from _ ≫ vertex a)
+    h₀ h₁ (by rw [← Category.assoc, hp, Category.id_comp])
+    (by rw [← Category.assoc, hp, Category.id_comp, hb])
     (by rw [he, Category.assoc, vertex_comp_pre])
-  obtain ⟨u, hu⟩ := vertex_surjective (stdSimplex.δ 1 ≫ t)
-  refine ⟨u, vertex_injective ?_, vertex_injective ?_⟩
-  · rw [← vertex_comp_pre, hu, Category.assoc, ht, h₀]
-  · rw [← vertex_comp_ihom_map, hu, Category.assoc, hw, ← Category.assoc, hp,
-      Category.id_comp]
 
 /-- Glue a weakly contractible family of diagrams, strictly realizing the diagram
 specified by a section over a subcomplex. Both restrictions are simultaneous. -/
