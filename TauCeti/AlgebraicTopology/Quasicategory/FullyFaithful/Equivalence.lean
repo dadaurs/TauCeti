@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence
+import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Boundary
 
 /-!
 # Fully faithful and essentially surjective functors of quasicategories
@@ -56,26 +57,6 @@ theorem rlp_monomorphisms_of_isWeakHomotopyEquivalence_rightMappingSpace_map [Y.
     rw [yonedaEquiv_symm_comp, hx, Equiv.symm_apply_apply]
   · exact rightMappingSpace.hasLiftingProperty_boundary_succ p h n
 
-/-- The faces of a map out of `∂Δ[1]` are its values at the vertices. -/
-private lemma yonedaEquiv_ι_comp {Z : SSet.{u}} (g : (∂Δ[1] : SSet.{u}) ⟶ Z) (j : Fin 2) :
-    yonedaEquiv (boundary.ι (n := 0) j ≫ g) = g.app _ (boundary.vertex 0 (j.succAbove 0)) := by
-  rw [yonedaEquiv_comp, ← boundary.map_const_yonedaEquiv_ι]
-  congr 1
-  have : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 _ := by ext i; fin_cases i; rfl
-  rw [this, op_id]
-  exact (congrArg (fun k : (∂Δ[1] : SSet.{u}) _⦋0⦌ ⟶ _ ↦ (ConcreteCategory.hom k) _) ((∂Δ[1] : SSet.{u}).map_id _)).symm
-
-/-- Maps to `Fun(∂Δ[1], Y)` agree when they agree after evaluation at both vertices. -/
-private lemma ihom_boundary_one_hom_ext {Z : SSet.{u}}
-    {a b : Z ⟶ (ihom (∂Δ[1] : SSet.{u})).obj Y}
-    (h : ∀ i, a ≫ evalAt (boundary.vertex 0 i) Y = b ≫ evalAt (boundary.vertex 0 i) Y) :
-    a = b := by
-  apply (ihomSwapEquiv _ _ _).injective
-  refine boundary.hom_ext fun j ↦ yonedaEquiv.injective ?_
-  rw [yonedaEquiv_ι_comp, yonedaEquiv_ι_comp]
-  apply (ihomObj₀Equiv _ _).injective
-  rw [ihomObj₀Equiv_ihomSwapEquiv_app, ihomObj₀Equiv_ihomSwapEquiv_app, h]
-
 variable (Y) in
 /-- The source of an equivalence. -/
 private noncomputable abbrev isomSource : (isom Y : SSet.{u}) ⟶ Y :=
@@ -94,20 +75,7 @@ private lemma exists_lift_isom [Y.Quasicategory] {n : ℕ} {i : Fin (n + 3)} (h0
     ∃ l : Δ[n + 2] ⟶ isom Y,
       Λ[n + 2, i].ι ≫ l = t ∧ l ≫ isomSource Y = a ∧ l ≫ isomTarget Y = b := by
   have : InnerFibration (isom Y).ι := by rw [isom_def]; infer_instance
-  let e : Δ[n + 2] ⟶ (ihom (∂Δ[1] : SSet.{u})).obj Y := (ihomSwapEquiv _ _ _).symm
-    (boundary.descOne ((ihomObj₀Equiv _ Y).symm a) ((ihomObj₀Equiv _ Y).symm b))
-  have he₀ : e ≫ evalAt (boundary.vertex 0 0) Y = a := by
-    have h := yonedaEquiv_ι_comp (boundary.descOne ((ihomObj₀Equiv _ Y).symm a)
-      ((ihomObj₀Equiv _ Y).symm b)) 1
-    rw [boundary.ι_one_comp_descOne, Equiv.apply_symm_apply] at h
-    rw [← ihomObj₀Equiv_ihomSwapEquiv_app, Equiv.apply_symm_apply]
-    exact ((Equiv.symm_apply_eq _).1 h).symm
-  have he₁ : e ≫ evalAt (boundary.vertex 0 1) Y = b := by
-    have h := yonedaEquiv_ι_comp (boundary.descOne ((ihomObj₀Equiv _ Y).symm a)
-      ((ihomObj₀Equiv _ Y).symm b)) 0
-    rw [boundary.ι_zero_comp_descOne, Equiv.apply_symm_apply] at h
-    rw [← ihomObj₀Equiv_ihomSwapEquiv_app, Equiv.apply_symm_apply]
-    exact ((Equiv.symm_apply_eq _).1 h).symm
+  obtain ⟨e, he₀, he₁⟩ := exists_ihom_boundary_one a b
   have hv (j : Fin 2) : ∂Δ[1].ι.app _ (boundary.vertex.{u} 0 j) = stdSimplex.obj₀Equiv.symm j :=
     boundary.vertex_val 0 j
   have sq : CommSq t Λ[n + 2, i].ι ((isom Y).ι ≫ (pre ∂Δ[1].ι).app Y) e := ⟨by

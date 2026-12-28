@@ -9,7 +9,6 @@ public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.SimplicialSet.Fiber
 public import TauCeti.AlgebraicTopology.SimplicialSet.TrivialFibration
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
-import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FaceLocalization
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Local
 import TauCeti.AlgebraicTopology.Quasicategory.OuterHorn.Parametrized
@@ -53,7 +52,10 @@ private lemma exists_lift_boundary_succ [Quasicategory S] [InnerFibration f]
     ∃ l, ∂Δ[n + 1].ι ≫ l = u ∧ l ≫ f = σ := by
   have : Quasicategory E := quasicategory_of_innerFibration q
   have : Quasicategory P := quasicategory_of_innerFibration f
-  obtain ⟨c, hc₀, hc₁, hc₂⟩ := stdSimplex.exists_contraction_last.{u} (n + 1)
+  let c := (stdSimplex.contractionLast.{u} (n + 1)).h
+  have hc₀ : ι₀ ≫ c = 𝟙 _ := (stdSimplex.contractionLast (n + 1)).h₀
+  have hc₁ : ι₁ ≫ c = const (stdSimplex.obj₀Equiv.symm (Fin.last (n + 1))) :=
+    (stdSimplex.contractionLast (n + 1)).h₁
   -- Push `u` and `σ` to the fibre over the last vertex.
   obtain ⟨H, hH₀, hHq, hH⟩ := exists_lift_homotopy (f ≫ q) u (∂Δ[n + 1].ι ▷ _ ≫ c ≫ σ ≫ q)
     (by rw [ι₀_comp_assoc, reassoc_of% hc₀, reassoc_of% h])
@@ -80,7 +82,7 @@ private lemma exists_lift_boundary_succ [Quasicategory S] [InnerFibration f]
   have hvc : lift (const v) (𝟙 Δ[1]) ≫ ∂Δ[n + 1].ι ▷ _ ≫ c =
       const (stdSimplex.obj₀Equiv.symm (Fin.last _)) := by
     rw [lift_whiskerRight_assoc, const_comp]
-    exact hc₂
+    exact stdSimplex.lift_const_last_contractionLast_h _ _
   -- The edge at the last vertex is an equivalence, since it lies over a degenerate edge.
   have he : (Edge.mk' (yonedaEquiv (lift (const v) (𝟙 Δ[1]) ≫ H))).IsEquivalence := by
     refine (Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map _ (f ≫ q)).2 ⟨hH v, ?_⟩
