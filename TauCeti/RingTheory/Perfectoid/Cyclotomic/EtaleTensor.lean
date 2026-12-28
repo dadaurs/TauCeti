@@ -28,12 +28,6 @@ universe u
 
 namespace TauCeti
 
-instance BKFModule.free_tensorObj {A L : Type u} [CommRing A] [CommRing L] [Algebra A L]
-    {φ : A →+* A} {ϖ : A} (M N : BKFModule φ L ϖ)
-    [Module.Free A M.carrier] [Module.Free A N.carrier] :
-    Module.Free A (M ⊗ N).carrier :=
-  inferInstanceAs (Module.Free A (M.carrier ⊗[A] N.carrier))
-
 namespace Perfectoid
 
 open BKFModule TauCeti.WittVector

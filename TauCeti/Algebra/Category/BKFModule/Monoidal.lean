@@ -98,6 +98,21 @@ variable (M N : BKFModule φ L ϖ)
 
 @[simp] theorem tensorUnit_carrier : (𝟙_ (BKFModule φ L ϖ)).carrier = 𝟙_ (ModuleCat A) := (rfl)
 
+instance free_tensorObj [Module.Free A M.carrier] [Module.Free A N.carrier] :
+    Module.Free A (M ⊗ N).carrier :=
+  inferInstanceAs (Module.Free A (M.carrier ⊗[A] N.carrier))
+
+instance free_tensorUnit : Module.Free A (𝟙_ (BKFModule φ L ϖ)).carrier :=
+  inferInstanceAs (Module.Free A A)
+
+/-- Finite free BKF modules form a symmetric monoidal full subcategory. -/
+instance isFree_isMonoidal : (isFree φ L ϖ).IsMonoidal where
+  prop_unit := free_tensorUnit
+  prop_tensor M N hM hN := by
+    have : Module.Free A M.carrier := hM
+    have : Module.Free A N.carrier := hN
+    exact free_tensorObj M N
+
 /-- The linearized Frobenius of a tensor product is the tensor product of the linearized
 Frobenii. -/
 theorem tensorObj_linearization_hom : (M ⊗ N).linearization.hom =
@@ -151,6 +166,12 @@ def tensorUnitIso : 𝟙_ (BKFModule φ L ϖ) ≅ unit φ L ϖ :=
     (ConcreteCategory.congr_hom ((ModuleCat.extendScalars (algebraMap A L)).map_id
       (ModuleCat.of A A)) _).trans
         ((tensorUnit_frobenius_apply a).trans (unit_frobenius_apply ϖ a).symm)
+
+@[simp]
+theorem tensorUnitIso_inv_hom_hom :
+    (tensorUnitIso (φ := φ) (L := L) (ϖ := ϖ)).inv.hom.hom = 𝟙 (ModuleCat.of A A) := by
+  unfold tensorUnitIso
+  exact isoMk_inv_hom_hom _ _
 
 variable {M N} in
 /-- A module map out of a tensor product commutes with the Frobenii as soon as it does so on pure
