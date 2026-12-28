@@ -63,6 +63,20 @@ private lemma toMax_app_apply (t : Fin (n + 1)) {m : ℕ} (x : (Δ[n] : SSet.{u}
     dsimp% ((toMax t).app _ (x, e) : (Δ[n] : SSet.{u}) _⦋m⦌) k =
       if e k = 0 then x k else max (x k) t := rfl
 
+/-- The standard simplex contracts to its last vertex, relative to this vertex. -/
+lemma exists_contraction_last (n : ℕ) : ∃ c : (Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[n], ι₀ ≫ c = 𝟙 _ ∧
+    ι₁ ≫ c = SSet.const (obj₀Equiv.symm (Fin.last n)) ∧
+      lift (SSet.const (obj₀Equiv.symm (Fin.last n))) (𝟙 Δ[1]) ≫ c =
+        SSet.const (obj₀Equiv.symm (Fin.last n)) := by
+  refine ⟨toMax (Fin.last n), ?_, ?_, ?_⟩
+  · ext ⟨⟨m⟩⟩ x
+    rfl
+  · ext ⟨⟨m⟩⟩ x k
+    exact congrArg Fin.val (max_eq_right (Fin.le_last (x k)))
+  · ext ⟨⟨m⟩⟩ e k
+    refine congrArg Fin.val ((toMax_app_apply.{u} (Fin.last n) _ e k).trans ?_)
+    exact (if_congr Iff.rfl rfl (max_self (Fin.last n))).trans (ite_self _)
+
 /-- A face contracts to its last vertex. -/
 private lemma exists_contraction_face (T : Finset (Fin (n + 1))) {t : Fin (n + 1)} (ht : t ∈ T)
     (htT : ∀ x ∈ T, x ≤ t) :
