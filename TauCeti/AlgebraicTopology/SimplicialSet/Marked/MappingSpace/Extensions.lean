@@ -25,7 +25,8 @@ projection is objectwise a trivial fibration whenever restriction is.
 
 @[expose] public section
 
-open SSet.modelCategoryQuillen CategoryTheory Limits MorphismProperty Opposite SSet HomotopicalAlgebra
+open CategoryTheory Limits MorphismProperty Opposite SSet HomotopicalAlgebra
+open SSet.modelCategoryQuillen
 
 universe u v w
 
