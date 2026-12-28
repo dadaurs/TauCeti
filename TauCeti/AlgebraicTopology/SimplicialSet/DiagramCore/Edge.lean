@@ -34,6 +34,7 @@ variable {A B X : SSet.{u}}
 
 /-- A path in the core of the diagram quasicategory from one extension to
 another, constant on the prescribed restriction. -/
+@[expose]
 def HasRelativeCorePath (i : A ⟶ B) (a : A ⟶ X) (v w : B ⟶ X) : Prop :=
   ∃ H : Δ[1] ⟶ ((ihom B).obj X).core,
     stdSimplex.δ 1 ≫ H = diagramCore.vertex v ∧
