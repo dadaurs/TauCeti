@@ -277,7 +277,6 @@ theorem nerveInverted_replacementToRex {A B : ShapeMarked T} (f : A ⟶ B)
 /-- The functor to `Rex_κ` inverts the cellular morphisms. -/
 theorem nerveInverted_replacementToRex_of_cellular {A B : ShapeMarked T} (q : A ⟶ B)
     (hq : IsColimitCellular e q) : nerveInverted (replacementToRex e hκ hK L) q := by
-  let S := saturatedToRex e hκ hK
   have hq' : IsColimitCellular e (q ≫ η.app B) := fun M N p hp ↦ by
     have := hq p hp
     have := hη B p hp
