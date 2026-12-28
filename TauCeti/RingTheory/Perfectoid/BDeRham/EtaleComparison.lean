@@ -175,4 +175,26 @@ theorem exists_etaleModule_map_of_lattice_map
     (BDeRhamPlus R p) (BDeRham R p) (isUnit_mu_deRham hker) deRham_comp_constants
     (N := N) (b i) d z (T.map w) hw he l
 
+/-- Under the integral de Rham comparison the map on lattices is base change of
+the BKF morphism over the integral de Rham period ring. -/
+theorem bDeRhamEtaleLatticeEquiv_naturality
+    {N : TauCeti.BKFModule WittVector.frobenius (Localization.Away (xiTilde p ε))
+      (p : WittVector p (PreTilt R p))} [Module.Free (WittVector p (PreTilt R p)) N.carrier]
+    (u : M ⟶ N) :
+    letI := (TauCeti.toBDeRhamPlus R p).toAlgebra
+    let f := algebraMap (PreTilt R p) k
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    ∀ x, (bDeRhamEtaleLatticeEquiv hε hker N (u.hom.hom.hom.baseChange (BDeRhamPlus R p) x)).val =
+      ((etaleRealization j hj).map u).hom.baseChange (BDeRham R p)
+        (bDeRhamEtaleLatticeEquiv hε hker M x).val :=
+  letI := (TauCeti.toBDeRhamPlus R p).toAlgebra
+  haveI : IsScalarTower (WittVector p (PreTilt R p)) (BDeRhamPlus R p) (BDeRham R p) :=
+    IsScalarTower.of_algebraMap_eq BDeRham.algebraMap_ainf_apply
+  haveI := TauCeti.bDeRham_isFractionRing p C R
+  etaleComparisonLatticeEquiv_naturality (algebraMap (PreTilt R p) k)
+    (IsFractionRing.injective _ _) (ValuationRing.valuation (PreTilt R p) k)
+    (fun z ↦ (ValuationRing.mem_integer_iff (PreTilt R p) k z).symm) hε M
+    (BDeRhamPlus R p) (BDeRham R p) (isUnit_mu_deRham hker) deRham_comp_constants u
+
 end TauCeti.Perfectoid

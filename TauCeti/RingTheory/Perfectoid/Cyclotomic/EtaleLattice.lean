@@ -127,4 +127,32 @@ theorem mem_range_of_etaleComparisonLattice_map [IsDomain A]
   rw [hy', congrFun ((d.baseChange B).repr_sum_self (fun l ↦ q (z l))) i] at hi
   exact hi
 
+/-- The identification of the comparison lattice with integral base change
+intertwines the original and realized maps. -/
+theorem etaleComparisonLatticeEquiv_naturality
+    {N : TauCeti.BKFModule WittVector.frobenius (Localization.Away (xiTilde p ε))
+      (p : WittVector p S)} [Module.Free (WittVector p S) N.carrier] (u : M ⟶ N) :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    ∀ x, (etaleComparisonLatticeEquiv f hf v hv hε N A B hB hc
+        (u.hom.hom.hom.baseChange A x)).val =
+      ((etaleRealization j hj).map u).hom.baseChange B
+        (etaleComparisonLatticeEquiv f hf v hv hε M A B hB hc x).val := by
+  intro j hj x
+  induction x using TensorProduct.inductionOn with
+  | add x y hx hy =>
+    rw [map_add, map_add, map_add, Submodule.coe_add, Submodule.coe_add, map_add, hx, hy]
+  | tmul a m =>
+    rw [LinearMap.baseChange_tmul]
+    change etaleComparisonBaseChange f hf v hv hε N B hB hc
+      (a • (toStandardLattice (WittVector p S) A B (u.hom.hom.hom m)).val) =
+      ((etaleRealization j hj).map u).hom.baseChange B
+        (etaleComparisonBaseChange f hf v hv hε M B hB hc
+          (a • (toStandardLattice (WittVector p S) A B m).val))
+    rw [coe_toStandardLattice, coe_toStandardLattice, TensorProduct.smul_tmul',
+      TensorProduct.smul_tmul', Algebra.smul_def, mul_one]
+    simpa only [LinearMap.baseChange_tmul] using
+      etaleComparisonBaseChange_naturality f hf v hv hε M u B hB hc
+        (algebraMap A B a ⊗ₜ[WittVector p S] m)
+
 end TauCeti.Perfectoid
