@@ -59,7 +59,7 @@ private noncomputable def homotopyConstMapsEvalAt {K : SSet.{u}} {x : K _⦋0⦌
     simp
 
 /-- Naturality of the components of a homotopy, in the homotopy category. -/
-private lemma Homotopy.homMk_component_naturality {X Y : SSet.{u}} {f g : X ⟶ Y}
+lemma Homotopy.homMk_component_naturality {X Y : SSet.{u}} {f g : X ⟶ Y}
     (H : Homotopy f g) {x y : X _⦋0⦌} (e : Edge x y) :
     homMk (e.map f) ≫ homMk (H.component y) = homMk (H.component x) ≫ homMk (e.map g) := by
   have key {x y₁ y₂ z x' y₁' y₂' z' : Y _⦋0⦌} {e₁ : Edge x y₁} {f₁ : Edge y₁ z} {e₂ : Edge x y₂}
