@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.RingTheory.Perfectoid.Cyclotomic.EtaleLattice
+public import TauCeti.RingTheory.Perfectoid.BDeRham.BKFPeriodCriterion
 public import TauCeti.RingTheory.Perfectoid.BDeRham.Ainf
 public import TauCeti.RingTheory.Perfectoid.BDeRham.Logarithm
 public import TauCeti.RingTheory.Perfectoid.PreTilt.ValuationRing
@@ -128,5 +129,50 @@ theorem bDeRhamEtaleLattice_map
     (ValuationRing.valuation (PreTilt R p) k)
     (fun z ↦ (ValuationRing.mem_integer_iff (PreTilt R p) k z).symm) hε M
     (BDeRhamPlus R p) (BDeRham R p) (isUnit_mu_deRham hker) deRham_comp_constants u
+
+/-- Lattice preservation gives an integral BKF lift of a Witt-specialized
+Frobenius morphism. The rank-one hypothesis on the valuation ring enters in the
+infinite Witt specialization kernel. -/
+theorem exists_etaleModule_map_of_lattice_map
+    {N : TauCeti.BKFModule WittVector.frobenius (Localization.Away (xiTilde p ε))
+      (p : WittVector p (PreTilt R p))} [Module.Free (WittVector p (PreTilt R p)) N.carrier]
+    (hR : ∀ ⦃x d : R⦄, ¬IsUnit x → d ≠ 0 → ∃ n, d ∣ x ^ n)
+    (hζ : IsPrimitiveRoot (PreTilt.untilt ((_root_.frobeniusEquiv (PreTilt R p) p).symm ε)) p) :
+    let f := algebraMap (PreTilt R p) k
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let T := FrobeniusModuleCat.fixedVectors (padicConstants p k) frobenius_padicConstants
+    ∀ w : (etaleModule j hj).obj M ⟶ (etaleModule j hj).obj N,
+      (∀ x ∈ bDeRhamEtaleLattice hε hker M,
+        (T.map w).hom.baseChange (BDeRham R p) x ∈ bDeRhamEtaleLattice hε hker N) →
+      ∃ a : M ⟶ N, (etaleModule j hj).map a = w := by
+  intro f j hj T w hw
+  let b := Module.Free.chooseBasis (WittVector p (PreTilt R p)) M.carrier
+  let d := Module.Free.chooseBasis (WittVector p (PreTilt R p)) N.carrier
+  have hf : Function.Injective f := IsFractionRing.injective _ _
+  apply (exists_etaleModule_map_iff_period hker hR hζ f hf hε b d w).mpr
+  intro i l
+  let v := ValuationRing.valuation (PreTilt R p) k
+  have hv : ∀ z, z ∈ Set.range f ↔ v z ≤ 1 :=
+    fun z ↦ (ValuationRing.mem_integer_iff (PreTilt R p) k z).symm
+  obtain ⟨z, hz, he⟩ := exists_muEtaleEquiv_sum f hf v hv hε (M := M) (N := N) (b i) d w
+  refine ⟨z l, ?_, ?_⟩
+  · erw [ModuleCat.ExtendScalars.basis_apply]
+    exact hz l
+  let := (TauCeti.toBDeRhamPlus R p).toAlgebra
+  have : IsScalarTower (WittVector p (PreTilt R p)) (BDeRhamPlus R p) (BDeRham R p) :=
+    IsScalarTower.of_algebraMap_eq BDeRham.algebraMap_ainf_apply
+  have := TauCeti.bDeRham_isFractionRing p C R
+  have hq : muPeriodMap (ε.untilt_eq_one_of_isPrimitiveRoot hζ) hker 0 =
+      IsLocalization.Away.lift (S := Localization.Away (mu p ε)) _ (isUnit_mu_deRham hker) := by
+    apply IsLocalization.ringHom_ext (Submonoid.powers (mu p ε))
+    rw [IsLocalization.Away.lift_comp]
+    ext a
+    rw [RingHom.comp_apply, muPeriodMap_algebraMap, Function.iterate_zero_apply,
+      BDeRham.algebraMap_ainf_apply]
+  rw [hq]
+  exact mem_range_of_etaleComparisonLattice_map f hf v hv hε M
+    (BDeRhamPlus R p) (BDeRham R p) (isUnit_mu_deRham hker) deRham_comp_constants
+    (N := N) (b i) d z (T.map w) hw he l
 
 end TauCeti.Perfectoid
