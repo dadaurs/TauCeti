@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexCompactGenerators
+public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.PresentedCompact
 public import TauCeti.AlgebraicTopology.Quasicategory.RexFunctors.TensorHom
 public import TauCeti.AlgebraicTopology.SimplicialSet.ShapeMarked.Product
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Existence
@@ -51,25 +52,6 @@ section Presented
 
 variable {κ : Cardinal.{w}} {ι : Type w} {K : ι → SSet.{max w u}} {T : ι → SSet.{w}}
   (e : ∀ i, join (K i) Δ[0] ≅ uliftFunctor.{u}.obj (T i))
-
-/-- The sketch given by a simplicial set with marked cocones. -/
-private def markedSketch (A : ShapeMarked T) : ColimitSketch K where
-  carrier := uliftFunctor.{u}.obj A.right
-  rel i φ := ∃ m : A.Label i, (e i).hom ≫ uliftFunctor.{u}.map (A.marked m) = φ
-
-private lemma isLocalEquivalence_cellular {A B : ShapeMarked T} {q : A ⟶ B}
-    (hq : IsColimitCellular e q) (hB : saturated e B) :
-    IsLocalEquivalence (X := markedSketch e A) (Y := ofSSet K (uliftFunctor.{u}.obj B.right))
-      (uliftFunctor.{u}.map q.right) := by
-  have h := (IsSaturated.isColimitPresentation (B := (ShapeMarked.uliftFunctor.{w, u} e).obj B) hB
-    ((ShapeMarked.uliftFunctor.{w, u} e).map q) hq)
-  refine IsColimitPresentation.isLocalEquivalence (X := markedSketch e A)
-    ((congrArg (fun r ↦ IsColimitPresentation K r _) (funext fun i ↦ funext fun φ ↦
-      propext ⟨?_, ?_⟩)).mp h)
-  · rintro ⟨m, rfl⟩
-    exact ⟨m.down, rfl⟩
-  · rintro ⟨m, rfl⟩
-    exact ⟨⟨m⟩, rfl⟩
 
 /-- Universe lifts preserve products. -/
 private def uliftProdIso (X Y : SSet.{w}) :
