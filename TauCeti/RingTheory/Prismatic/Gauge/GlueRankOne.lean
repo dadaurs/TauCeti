@@ -30,6 +30,8 @@ def gluing : (line W p s).Gluing σ W W where
   uEnd := uEnd W p s
   τ := σ.toSemilinearEquiv.trans (LinearEquiv.smulOfUnit a)
 
+theorem gluing_tEnd : (gluing p s σ a).tEnd = tEnd W p s := by rfl
+
 theorem gluing_apply (x : W) : (gluing p s σ a).τ x = a.val * σ x := by rfl
 
 theorem gluing_tEnd_ι (i : ℤ) (x : W) :

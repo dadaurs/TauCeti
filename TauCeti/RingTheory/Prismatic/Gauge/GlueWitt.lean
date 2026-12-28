@@ -31,6 +31,15 @@ def witt (s : ℤ) (a : (WittVector p k)ˣ) :
       (WittVector p k) (WittVector p k) :=
   gluing p s (WittVector.frobeniusEquiv p k) a
 
+theorem witt_tEnd (s : ℤ) (a : (WittVector p k)ˣ) :
+    (witt p k s a).tEnd = tEnd (WittVector p k) p s :=
+  gluing_tEnd p s (WittVector.frobeniusEquiv p k) a
+
+theorem witt_dividedFrobenius (s i : ℤ) (a : (WittVector p k)ˣ) (x : WittVector p k) :
+    (witt p k s a).dividedFrobenius i x =
+      (p : WittVector p k) ^ (s - i).toNat * (a.val * WittVector.frobenius x) :=
+  dividedFrobenius_apply p s (WittVector.frobeniusEquiv p k) a i x
+
 theorem witt_difference (s i : ℤ) (a : (WittVector p k)ˣ) (x : WittVector p k) :
     (witt p k s a).difference i x =
       (p : WittVector p k) ^ (i - s).toNat * x -
