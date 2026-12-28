@@ -159,15 +159,16 @@ theorem exists_section (hA : P (M.obj (.mk 1)))
 omit hM
 
 /-- The fibres of an inert map have at most one element. -/
-private lemma subsingleton_over {m n : FinPointed.{u}} {β : m ⟶ n} (hβ : β.IsInert) (l : Fin n.len) :
-    Subsingleton (FinPointed.Hom.Over β l) :=
+private lemma subsingleton_over {m n : FinPointed.{u}} {β : m ⟶ n} (hβ : β.IsInert)
+    (l : Fin n.len) : Subsingleton (FinPointed.Hom.Over β l) :=
   ⟨fun i j ↦ Subtype.ext (hβ.eq_of_toFun_succ_eq i.property j.property)⟩
 
 /-- An inert map followed by an inert projection is an inert projection. -/
 private lemma comp_ρ_eq {m n : FinPointed.{u}} {β : m ⟶ n} (hβ : β.IsInert) {l : Fin n.len}
     (i : FinPointed.Hom.Over β l) : β ≫ FinPointed.ρ l = FinPointed.ρ i.val := by
   obtain ⟨j, hj⟩ := ((FinPointed.inert_iff _).1 (FinPointed.inert.comp_mem _ _
-    ((FinPointed.inert_iff _).2 hβ) ((FinPointed.inert_iff _).2 (FinPointed.isInert_ρ l)))).exists_eq_ρ
+    ((FinPointed.inert_iff _).2 hβ)
+      ((FinPointed.inert_iff _).2 (FinPointed.isInert_ρ l)))).exists_eq_ρ
   have h : (β ≫ FinPointed.ρ l).toFun i.val.succ = 1 := by simp [i.property]
   rw [hj, FinPointed.ρ_toFun] at h
   have h' : i.val = j := by
@@ -194,14 +195,26 @@ lemma exists_represents_of_isInert (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u
     refine (piObj.lift_proj _ _).trans ?_
     exact (congrArg M.map (comp_ρ_eq hβ (i l)).symm).trans (M.map_comp _ _)
   · have := this l
-    exact (congrArg (fun F ↦ ColimitSketch.IsLocalEquivalence F) (ihomObj₀Equiv_projSimplex _ _)).mpr
+    exact (congrArg (fun F ↦ ColimitSketch.IsLocalEquivalence F)
+      (ihomObj₀Equiv_projSimplex _ _)).mpr
       (isLocalEquivalence_proj (fun _ ↦ M.obj (.mk 1)) (i l) K)
 
 include hM
 
-/-- **Homotopy commutative monoids are commutative algebras.** Let `A = M⟨1⟩`. There is a commutative
-algebra object `R` in the symmetric monoidal `∞`-category of multilinear functors with equivalences
-`e n` from the sequence `(A, …, A)` to `R⟨n⟩` over the identity of `⟨n⟩`; for `n = 1` this
+omit [∀ n, Quasicategory (M.obj n)] [IsColimitClass K P] in
+/-- Every operation is represented by a multilinear functor. -/
+lemma exists_represents (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u}} (β : m ⟶ n) :
+    ∃ g : constantSequence K M hA m ⟶ constantSequence K M hA n, Represents hA β g := by
+  choose G hG hG' using hM β
+  refine ⟨⟨β, fun l ↦ ⟨(ihomObj₀Equiv _ _).symm (G l), (mem_multilinear_obj_zero_iff _).2
+    ((congrArg (ColimitSketch.IsContinuous _) (Equiv.apply_symm_apply _ _)).mpr (hG l))⟩⟩,
+      rfl, fun l ↦ ?_⟩
+  refine ⟨eqToIso (congrArg (fun F ↦ mk ((ihomObj₀Equiv _ _).symm F)) ?_) ≪≫ (hG' l).some.symm⟩
+  exact congrArg (piObj.lift _ ≫ ·) (Equiv.apply_symm_apply _ _)
+
+/-- **Homotopy commutative monoids are commutative algebras.** Let `A = M⟨1⟩`. There is a
+commutative algebra object `R` in the symmetric monoidal `∞`-category of multilinear functors with
+equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩` over the identity of `⟨n⟩`; for `n = 1` this
 identifies the underlying object of `R` with `A`. Under these equivalences, the operation of `R`
 given by a map `β` of finite pointed sets is each morphism whose components are the components of
 `M β`. -/
@@ -232,7 +245,8 @@ theorem exists_commAlgebra (hA : P (M.obj (.mk 1)))
   obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective y
   obtain ⟨β, rfl⟩ := nerve.edgeMk_surjective ε
   obtain ⟨g, hg, hg'⟩ := exists_represents_of_isInert (K := K) hA
-    (β := .mk (m := .mk m.len) (n := .mk n.len) β.toFun β.map_zero) ((FinPointed.Hom.isInert_iff _).2
+    (β := .mk (m := .mk m.len) (n := .mk n.len) β.toFun β.map_zero)
+    ((FinPointed.Hom.isInert_iff _).2
       ((FinPointed.Hom.isInert_iff β).1 ((FinPointed.inert_iff β).1 hε)))
   have hβ := h β g hg
   have := quasicategory_of_innerFibration (projection (toFinPointed K P))
