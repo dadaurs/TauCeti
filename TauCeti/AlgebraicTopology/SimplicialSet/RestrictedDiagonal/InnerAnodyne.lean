@@ -22,7 +22,7 @@ We use Mathlib's `SSet.Subcomplex.PairingCore` to pair the missing chains. If th
 interval ends at `k`, take the first interval `[i,j]` starting strictly after `k`. Insert
 or delete `[k,j]` just before it. Neither the first interval nor `[i,j]` changes.
 Since both coordinates of the inserted interval already occur in the chain, the pairing
-also works relative to the union of the images of the cofaces of `[n]`.
+also works relative to the union of the images of any family of cofaces of `[n]`.
 
 ## References
 
@@ -498,9 +498,10 @@ private lemma mem_faceImage_iff (i : Fin (n + 2))
       (congrArg (fun g => g.toOrderHom j)
         (SimplexCategory.factor_δ_spec b i fun l => (h _ ⟨l, rfl⟩).2))
 
-private lemma upperSimplex_mem_faces (x : Lower.{u} (n + 1))
-    (h : x.val.simplex ∈ (⨆ i : Fin (n + 2), faceImage i).obj _) :
-    upperSimplex x ∈ (⨆ i : Fin (n + 2), faceImage i).obj _ := by
+private lemma upperSimplex_mem_faces {I : Type*} (f : I → Fin (n + 2))
+    (x : Lower.{u} (n + 1))
+    (h : x.val.simplex ∈ (⨆ i, faceImage (f i)).obj _) :
+    upperSimplex x ∈ (⨆ i, faceImage (f i)).obj _ := by
   rw [Subfunctor.iSup_obj, Set.mem_iUnion] at h ⊢
   obtain ⟨i, hi⟩ := h
   rw [mem_faceImage_iff] at hi
@@ -512,14 +513,15 @@ private lemma upperSimplex_mem_faces (x : Lower.{u} (n + 1))
   · exact hi v hv
 
 /-- The ordinary diagonal of a compactification bisimplex, together with the restricted
-diagonals of all its cofaces, includes into the restricted diagonal by a strong inner
+diagonals of any family of its cofaces, includes into the restricted diagonal by a strong inner
 anodyne extension. -/
-public theorem strongInnerAnodyneExtensions_relative_restrictedDiagonalMap (n : ℕ) :
+public theorem strongInnerAnodyneExtensions_relative_restrictedDiagonalMap (n : ℕ)
+    {I : Type*} (f : I → Fin (n + 2)) :
     strongInnerAnodyneExtensions
       (Subcomplex.range (restrictedDiagonalMap (compactificationBisimplex.{u}.obj ⦋n + 1⦌)) ⊔
-        ⨆ i : Fin (n + 2), Subcomplex.range (restrictedDiagonalFunctor.map
-          (compactificationBisimplex.map (SimplexCategory.δ i)))).ι := by
-  let B := ⨆ i : Fin (n + 2), faceImage.{u} i
+        ⨆ i, Subcomplex.range (restrictedDiagonalFunctor.map
+          (compactificationBisimplex.map (SimplexCategory.δ (f i))))).ι := by
+  let B := ⨆ i, faceImage.{u} (f i)
   have hB : ∀ x : (pairingCore.{u} (n + 1)).ι,
       (nerve (Interval.{u} (n + 1))).δ ((pairingCore (n + 1)).index x)
         ((pairingCore (n + 1)).simplex x) ∈ B.obj _ →
@@ -528,7 +530,7 @@ public theorem strongInnerAnodyneExtensions_relative_restrictedDiagonalMap (n : 
       (cut x.val).castSucc (upperSimplex x) ∈ B.obj _ → upperSimplex x ∈ B.obj _
     intro x
     rw [δ_upperSimplex]
-    exact upperSimplex_mem_faces x
+    exact upperSimplex_mem_faces f x
   have := (weakRank.{u} (n + 1)).isRegular
   let P := relativePairing (pairingCore.{u} (n + 1)) hB
   refine (P.pairing.ofIso (restrictedDiagonalCompactificationBisimplexIso (n + 1))
@@ -543,7 +545,7 @@ public theorem strongInnerAnodyneExtensions_relative_restrictedDiagonalMap (n : 
 
 /-- Retract the ordinal onto a nonempty subset by rounding down, using the least element
 of the subset below the first breakpoint. -/
-private lemma exists_retraction (S : Set (Fin (n + 1))) (hS : S.Nonempty) :
+public lemma exists_retraction (S : Set (Fin (n + 1))) (hS : S.Nonempty) :
     ∃ r : ⦋n⦌ ⟶ ⦋n⦌, (∀ i ∈ S, r.toOrderHom i = i) ∧ ∀ j, r.toOrderHom j ∈ S := by
   classical
   let s := S.toFinset

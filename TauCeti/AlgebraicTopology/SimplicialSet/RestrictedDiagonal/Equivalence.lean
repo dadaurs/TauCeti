@@ -47,14 +47,19 @@ public def diagonal : SimplexCategory ⥤ SSet.{u} where
   map_id n := by simp
   map_comp _ _ := by simp
 
+/-- The cosimplicial comparison from ordinary to restricted diagonals for the
+compactification bisimplices. -/
+@[expose]
+public def diagonalInclusion :
+    diagonal.{u} ⟶ compactificationBisimplex ⋙ restrictedDiagonalFunctor where
+  app n := restrictedDiagonalMap (compactificationBisimplex.obj n)
+  naturality _ _ _ := (restrictedDiagonalMap_naturality _ _).symm
+
 /-- Restrict diagrams on the interval posets to the ordinary diagonals. -/
 public def diagramRestriction (Q : SSet.{u}) :
     (compactificationBisimplex ⋙ restrictedDiagonalFunctor).op ⋙ yoneda.obj Q ⟶
       diagonal.op ⋙ yoneda.obj Q :=
-  Functor.whiskerRight (NatTrans.op
-    (F := diagonal) (G := compactificationBisimplex ⋙ restrictedDiagonalFunctor)
-    { app n := restrictedDiagonalMap (compactificationBisimplex.obj n)
-      naturality _ _ _ := (restrictedDiagonalMap_naturality _ _).symm }) (yoneda.obj Q)
+  Functor.whiskerRight (NatTrans.op diagonalInclusion) (yoneda.obj Q)
 
 public lemma diagramRestriction_app_apply (Q : SSet.{u}) {n : SimplexCategoryᵒᵖ}
     (φ : restrictedDiagonal (compactificationBisimplex.obj n.unop) ⟶ Q) :
@@ -72,7 +77,7 @@ public theorem rlp_monomorphisms_diagramRestriction (Q : SSet.{u}) [Q.Quasicateg
       (strongInnerAnodyneExtensions_restrictedDiagonalMap 0)
   · exact fun n ↦ (strongInnerAnodyneExtensions_restrictedDiagonalMap (n + 1)).mono
   · exact fun n ↦ strongInnerAnodyneExtensions_le_innerAnodyneExtensions _
-      (strongInnerAnodyneExtensions_relative_restrictedDiagonalMap n)
+      (strongInnerAnodyneExtensions_relative_restrictedDiagonalMap n id)
   · exact fun _ _ x ↦ exists_common_retraction x
 
 private abbrev diagrams (Q : SSet.{u}) : SSet.{u} :=
