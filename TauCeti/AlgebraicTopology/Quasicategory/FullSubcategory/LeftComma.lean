@@ -21,6 +21,9 @@ Let `S` be the full enhanced subcategory of a simplicial set `C` on the vertices
 (`SSet.leftComma.fullEnhancedSubcategoryIso`). Hence finality of a map to `S ×_C C_{/x}` can be
 tested in the slice (`SSet.leftComma.isFinal_iff_of_fullEnhancedSubcategory`).
 
+The comma simplicial set `K ×_S S_{/y}` of a map `K ⟶ S` over a vertex `y` of `S` is that of the
+composite map `K ⟶ C` (`SSet.leftComma.fullSubcategoryIso`).
+
 ## References
 
 * J. Lurie, *Higher Topos Theory*, §1.2.11 and Theorem 4.1.3.1.
@@ -94,7 +97,7 @@ noncomputable def fullSubcategoryIso {C K : SSet.{u}} (P : C _⦋0⦌ → Prop)
       (by rw [Category.id_comp, const_comp])).flip.flip).isoIsPullback _ _
       (leftComma.isPullback _ _).flip
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma fullSubcategoryIso_hom_π {C K : SSet.{u}} (P : C _⦋0⦌ → Prop)
     (f : K ⟶ C.fullEnhancedSubcategory P) (y : (C.fullEnhancedSubcategory P : SSet) _⦋0⦌) :
     (fullSubcategoryIso P f y).hom ≫ π _ _ = π f y :=

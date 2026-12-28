@@ -56,12 +56,6 @@ private lemma isLocallyPresentable_over (B : SSet.{w}) : IsLocallyPresentable.{w
     (overEquivPresheafCostructuredArrow B').symm.isLocallyPresentable
   exact (Over.postEquiv (T := SimplexCategoryᵒᵖ ⥤ Type w) B E).symm.isLocallyPresentable
 
-private lemma preservesColimitsOfShape_uliftFunctor (J : Type*) [Category* J]
-    [HasColimitsOfShape J (Type w)] : PreservesColimitsOfShape J (uliftFunctor.{u, w}) :=
-  inferInstanceAs (PreservesColimitsOfShape J
-    ((Functor.whiskeringRight SimplexCategoryᵒᵖ (Type w) (Type max w u)).obj
-      CategoryTheory.uliftFunctor.{u, w}))
-
 /-- The functor sending `X ⟶ B` to the composite of its universe lift with `r`. -/
 private def overUlift {B : SSet.{w}} {C : SSet.{max w u}} (r : uliftFunctor.{u}.obj B ⟶ C) :
     Over B ⥤ Over C :=
@@ -70,7 +64,6 @@ private def overUlift {B : SSet.{w}} {C : SSet.{max w u}} (r : uliftFunctor.{u}.
 private lemma preservesColimitsOfShape_overUlift {B : SSet.{w}} {C : SSet.{max w u}}
     (r : uliftFunctor.{u}.obj B ⟶ C) (J : Type*) [Category* J] [HasColimitsOfShape J (Type w)] :
     PreservesColimitsOfShape J (overUlift r) := by
-  have := preservesColimitsOfShape_uliftFunctor.{w, u} J
   have : PreservesColimitsOfShape J (overUlift r ⋙ Over.forget C) :=
     inferInstanceAs (PreservesColimitsOfShape J (Over.forget B ⋙ uliftFunctor.{u}))
   exact preservesColimitsOfShape_of_reflects_of_preserves _ (Over.forget C)

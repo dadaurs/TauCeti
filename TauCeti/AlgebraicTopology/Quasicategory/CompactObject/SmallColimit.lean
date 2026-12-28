@@ -89,6 +89,31 @@ theorem isCardinalCompact_iff_isWeaklyContractible_comma [Quasicategory C]
     exact (comma.isWeakHomotopyEquivalence_map_inl_iff ht q hqt (coslice.objEquiv a).property
       hq x).2 (h ha hq ht hqt)
 
+/-- Let `q : K ⋆ Δ[0] ⟶ C` be a cocone over a `κ`-filtered diagram in a quasicategory. If the
+mapping spaces out of the values of a `κ`-small diagram `d` commute with the cocone `q`, so do the
+mapping spaces out of the vertex of any colimit cocone of `d`. -/
+theorem isWeakHomotopyEquivalence_comma_map_of_isColimit [Quasicategory C] [Fact κ.IsRegular]
+    [K.IsCardinalFiltered κ] {q : join K Δ[0] ⟶ C}
+    {p : K ⟶ C} (hp : join.inl _ _ ≫ q = p) (hY : HasCardinalLT Y.N κ) {d : Y ⟶ C}
+    (hd : ∀ y : Y _⦋0⦌, IsWeakHomotopyEquivalence
+      (comma.map (i := q) (b := d.app _ y) (join.inl _ Δ[0]) hp))
+    {b : (coslice d) _⦋0⦌} (hb : coslice.IsColimit d b) : IsWeakHomotopyEquivalence
+      (comma.map (i := q) (b := (coslice.π d).app _ b) (join.inl _ Δ[0]) hp) := by
+  obtain ⟨q', t, hq, ht, hqt⟩ := exists_lift_slice q (c := yonedaEquiv (join.inr _ _ ≫ q))
+    ((Equiv.symm_apply_apply yonedaEquiv _).symm.trans (yonedaEquiv_symm_zero _))
+  refine (comma.isWeakHomotopyEquivalence_map_inl_iff ht q' hqt hp hq _).2 fun x hx ↦ ?_
+  -- Lift the colimit cocone to `C_{/c}`, with vertex `x`.
+  obtain ⟨d', b', rfl, hb', rfl⟩ := slice.exists_isColimit_of_π_app_eq hb x hx
+  rw [coslice.IsColimit.isWeaklyContractible_comma_iff hb']
+  have hκ : Cardinal.aleph0 ≤ κ := (Fact.out : κ.IsRegular).aleph0_le
+  have : Fact Cardinal.aleph0.{w}.IsRegular := ⟨Cardinal.isRegular_aleph0⟩
+  have := IsCardinalFiltered.of_le K hκ
+  have := isCardinalFiltered_pullback_coslice hκ (𝟙 K) (join.inl K Δ[0] ≫ q') hY d' fun y ↦ by
+    have := (comma.isWeakHomotopyEquivalence_map_inl_iff ht q' hqt hp hq _).1 (hd y)
+      (d'.app _ y) rfl
+    exact LeftFibration.isCardinalFiltered_aleph0 (comma.π _ _)
+  exact IsCardinalFiltered.isWeaklyContractible (κ := Cardinal.aleph0.{w}) le_rfl
+
 /-- **`κ`-small colimits of `κ`-compact objects are `κ`-compact.** Let `C` be a quasicategory with
 `κ`-filtered colimits, for a regular cardinal `κ`, and let `d : Y ⟶ C` be a `κ`-small diagram whose
 values on vertices are `κ`-compact. Then the vertex of any colimit cocone of `d` is `κ`-compact. -/
@@ -96,17 +121,7 @@ theorem IsCardinalCompact.of_isColimit [Quasicategory C] [Fact κ.IsRegular]
     [C.HasCardinalFilteredColimits κ] (hY : HasCardinalLT Y.N κ) {d : Y ⟶ C}
     (hd : ∀ y : Y _⦋0⦌, IsCardinalCompact (d.app _ y) κ) {b : (coslice d) _⦋0⦌}
     (hb : coslice.IsColimit d b) : IsCardinalCompact ((coslice.π d).app _ b) κ := by
-  refine isCardinalCompact_iff_isWeaklyContractible_comma.2
-    fun K _ _ p a ha c q hq t ht hqt x hx ↦ ?_
-  -- Lift the colimit cocone to `C_{/c}`, with vertex `x`.
-  obtain ⟨d', b', rfl, hb', rfl⟩ := slice.exists_isColimit_of_π_app_eq hb x hx
-  rw [coslice.IsColimit.isWeaklyContractible_comma_iff hb']
-  have hκ : Cardinal.aleph0 ≤ κ := (Fact.out : κ.IsRegular).aleph0_le
-  have : Fact Cardinal.aleph0.{w}.IsRegular := ⟨Cardinal.isRegular_aleph0⟩
-  have := IsCardinalFiltered.of_le K hκ
-  have := isCardinalFiltered_pullback_coslice hκ (𝟙 K) (join.inl K Δ[0] ≫ q) hY d' fun y ↦ by
-    have := isCardinalCompact_iff_isWeaklyContractible_comma.1 (hd y) ha hq ht hqt (d'.app _ y) rfl
-    exact LeftFibration.isCardinalFiltered_aleph0 (comma.π _ _)
-  exact IsCardinalFiltered.isWeaklyContractible (κ := Cardinal.aleph0.{w}) le_rfl
+  exact ⟨‹_›, fun K _ _ p a ha ↦ isWeakHomotopyEquivalence_comma_map_of_isColimit _ hY
+    (fun y ↦ have := hd y; IsCardinalCompact.isWeakHomotopyEquivalence_map κ ha) hb⟩
 
 end SSet

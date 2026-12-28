@@ -440,4 +440,12 @@ theorem quasicategory_uliftFunctor_obj_iff (X : SSet.{u}) :
 instance (X : SSet.{u}) [Quasicategory X] : Quasicategory (uliftFunctor.{v}.obj X) :=
   (quasicategory_uliftFunctor_obj_iff X).2 inferInstance
 
+/-- The universe lift preserves colimits. -/
+instance preservesColimitsOfShape_uliftFunctor (J : Type*) [Category* J]
+    [Limits.HasColimitsOfShape J (Type u)] :
+    Limits.PreservesColimitsOfShape J uliftFunctor.{v, u} :=
+  inferInstanceAs (Limits.PreservesColimitsOfShape J
+    ((Functor.whiskeringRight SimplexCategoryᵒᵖ (Type u) (Type max u v)).obj
+      CategoryTheory.uliftFunctor.{v, u}))
+
 end SSet

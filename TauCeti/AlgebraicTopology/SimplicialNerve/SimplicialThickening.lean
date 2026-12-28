@@ -99,6 +99,12 @@ element in between. -/
 def pathVertex {i j : SimplicialThickening J} (h : i.as ≤ j.as) : 𝟙_ SSet.{u} ⟶ (i ⟶[SSet] j) :=
   (SSet.unitHomEquiv _).symm (ComposableArrows.mk₀ (Path.Icc h))
 
+/-- The path vertex as a vertex of the nerve of the poset of paths. -/
+lemma unitHomEquiv_pathVertex {i j : SimplicialThickening J} (h : i.as ≤ j.as) :
+    SSet.unitHomEquiv _ (pathVertex h) =
+      (nerveEquiv (C := Path i.as j.as)).symm (Path.Icc h) :=
+  (SSet.unitHomEquiv _).apply_symm_apply _
+
 /-- Maps into a mapping simplicial set of the simplicial thickening are equal when there is at
 most one path between its endpoints. -/
 lemma hom_ext_of_subsingleton {X : SSet.{u}} {i j : SimplicialThickening J}
@@ -234,6 +240,16 @@ lemma eHomEquiv_toFunctor_map (F : EnrichedFunctor SSet (SimplicialThickening J)
       pathVertex (i := ⟨i⟩) (j := ⟨j⟩) (leOfHom h) ≫ F.map ⟨i⟩ ⟨j⟩ :=
   Equiv.apply_symm_apply _ _
 
+/-- The functor underlying the simplicial functor given by a functor `G` is `G`. -/
+@[simp]
+lemma toFunctor_ofFunctor (G : J ⥤ C) : toFunctor (ofFunctor G) = G :=
+  Functor.ext (fun _ ↦ rfl) fun i j h ↦ by
+    dsimp only [toFunctor]
+    rw [ofFunctor_map_eq _ (leOfHom h), comp_toUnit_assoc, toUnit_unit, Category.id_comp]
+    exact (Equiv.symm_apply_apply _ _).trans (by
+      simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+      exact congrArg G.map (Subsingleton.elim _ _))
+
 section Subsingleton
 
 variable [∀ i j : J, Subsingleton (Path i j)]
@@ -244,12 +260,7 @@ with at most two elements, which give the vertices and edges of the simplicial n
 def functorEquiv : (J ⥤ C) ≃ EnrichedFunctor SSet (SimplicialThickening J) C where
   toFun := ofFunctor
   invFun := toFunctor
-  left_inv G := Functor.ext (fun _ ↦ rfl) fun i j h ↦ by
-    dsimp only [toFunctor]
-    rw [ofFunctor_map_eq _ (leOfHom h), comp_toUnit_assoc, toUnit_unit, Category.id_comp]
-    exact (Equiv.symm_apply_apply _ _).trans (by
-      simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-      exact congrArg G.map (Subsingleton.elim _ _))
+  left_inv := toFunctor_ofFunctor
   right_inv F := by
     refine EnrichedFunctor.ext SSet (fun _ ↦ rfl) fun ⟨i⟩ ⟨j⟩ ↦ ?_
     by_cases h : i ≤ j

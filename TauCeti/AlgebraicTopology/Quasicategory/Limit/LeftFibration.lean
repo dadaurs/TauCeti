@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.WidePullbacks
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Coproduct
+public import TauCeti.AlgebraicTopology.Quasicategory.Limit.RelativeColimit
 import TauCeti.AlgebraicTopology.Quasicategory.InitialVertex
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.ShapePushout
 
@@ -32,6 +33,8 @@ vertices, by trivial fibrations.
 
 * `SSet.coslice.exists_isColimit_sigma_of_leftFibration`: coproducts.
 * `SSet.coslice.exists_isColimit_horn₂₀_of_leftFibration`: pushouts.
+* `SSet.coslice.isColimitCocone_sigma_of_leftFibration` and
+  `SSet.coslice.isColimitCocone_horn₂₀_of_leftFibration`: given cocones are colimit cocones.
 
 ## References
 
@@ -72,22 +75,37 @@ private lemma rlp_of_isPullback {P P' E₁ E₂ V₁ V₂ T : SSet.{u}} {f₁ : 
 
 namespace coslice
 
+@[reassoc]
+private lemma homEquiv_symm_comp_π {K X C : SSet.{u}} {p : K ⟶ C}
+    (τ : {τ : join K X ⟶ C // join.inl K X ≫ τ = p}) :
+    homEquiv.symm τ ≫ π p = join.inr K X ≫ τ.val := by
+  rw [comp_π, Equiv.apply_symm_apply]
+
+private lemma isColimitCocone_of_isInitialVertex {K C : SSet.{u}} {φ : join K Δ[0] ⟶ C}
+    (h : (coslice (join.inl K Δ[0] ≫ φ)).IsInitialVertex
+      (yonedaEquiv (homEquiv.symm ⟨φ, rfl⟩))) : IsColimitCocone φ := by
+  have := (isColimitCocone_iff _).2 ((isColimit_iff _).2 h)
+  rwa [objEquiv_apply, Equiv.symm_apply_apply, Equiv.apply_symm_apply] at this
+
 section Coproduct
 
 variable {I : Type u} {F : I → SSet.{u}} (q : ∀ i, F i ⟶ S) [∀ i, LeftFibration (q i)]
 
-/-- **Coproducts from left fibrations.** Let `q i : F i ⟶ S` be left fibrations with initial
-vertices `x i`. If the fibre product of the `F i` over `S` has an initial vertex, then the diagram
-of the vertices `q i (x i)` has a colimit. -/
-theorem exists_isColimit_sigma_of_leftFibration {x : ∀ i, F i _⦋0⦌}
-    (hx : ∀ i, (F i).IsInitialVertex (x i))
-    (hT : ∃ t, (widePullback S F q).IsInitialVertex t)
-    {p : (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) ⟶ S}
-    (hp : ∀ i, Sigma.ι _ i ≫ p = yonedaEquiv.symm ((q i).app _ (x i))) :
-    ∃ c, IsColimit p c := by
-  let x' (i : I) : Δ[0] ⟶ F i := yonedaEquiv.symm (x i)
+/-- **Coproduct cocones from left fibrations.** Let `q i : F i ⟶ S` be left fibrations and let
+`β i : Δ[0] ⋆ Δ[0] ⟶ F i` be edges whose sources are initial and whose targets form an initial
+vertex `t` of the fibre product of the `F i` over `S`. Then the images of the `β i` in `S` form a
+colimit cocone. -/
+theorem isColimitCocone_sigma_of_leftFibration {β : ∀ i, join Δ[0] Δ[0] ⟶ F i}
+    (hβ : ∀ i, (F i).IsInitialVertex (yonedaEquiv (join.inl _ _ ≫ β i)))
+    {t : Δ[0] ⟶ widePullback S F q} (ht : (widePullback S F q).IsInitialVertex (yonedaEquiv t))
+    (ht' : ∀ i, t ≫ WidePullback.π q i = join.inr _ _ ≫ β i)
+    {r : join (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) Δ[0] ⟶ S}
+    (hr : ∀ i, join.map (Sigma.ι _ i) (𝟙 _) ≫ r = β i ≫ q i)
+    (hr' : join.inr _ _ ≫ r = t ≫ WidePullback.base q) : IsColimitCocone r := by
+  let x' (i : I) : Δ[0] ⟶ F i := join.inl _ _ ≫ β i
+  let p := join.inl _ _ ≫ r
   have hx' (i : I) : 𝟙 Δ[0] ≫ x' i ≫ q i = Sigma.ι _ i ≫ p := by
-    rw [hp, Category.id_comp, yonedaEquiv_symm_comp]
+    rw [Category.id_comp, Category.assoc, ← hr, join.inl_map_assoc]
   -- The fibre product over `S` of the coslices under the initial vertices.
   let W := widePullback S (fun i ↦ coslice (x' i)) fun i ↦ π (x' i) ≫ q i
   let u : W ⟶ widePullback S F q :=
@@ -96,7 +114,9 @@ theorem exists_isColimit_sigma_of_leftFibration {x : ∀ i, F i _⦋0⦌}
   have hu : (monomorphisms SSet.{u}).rlp u := by
     intro M N j hj
     refine ⟨fun {a b} sq ↦ ⟨⟨?_⟩⟩⟩
-    have (i : I) := (isInitialVertex_iff_rlp_monomorphisms_π (x i)).1 (hx i) j hj
+    have (i : I) : HasLiftingProperty j (π (x' i)) := by
+      have := (isInitialVertex_iff_rlp_monomorphisms_π _).1 (hβ i) j hj
+      rwa [Equiv.symm_apply_apply] at this
     have sq' (i : I) : CommSq (a ≫ WidePullback.π _ i) j (π (x' i)) (b ≫ WidePullback.π _ i) := ⟨by
       rw [← sq.w_assoc, WidePullback.lift_π, Category.assoc]⟩
     refine { l := WidePullback.lift (b ≫ WidePullback.base _) (fun i ↦ (sq' i).lift) fun i ↦ ?_,
@@ -130,8 +150,57 @@ theorem exists_isColimit_sigma_of_leftFibration {x : ∀ i, F i _⦋0⦌}
       · rw [Category.assoc, hv, WidePullback.lift_base]
       · intro i
         rw [Category.assoc, hv', WidePullback.lift_π_assoc, (sq' i).fac_right]
-  simp only [isColimit_iff]
-  exact (exists_isInitialVertex_iff_of_rlp hv₀).1 ((exists_isInitialVertex_iff_of_rlp hu).2 hT)
+  -- The edges `β i` form a vertex that maps to `t` and to the cocone `r`.
+  let y : Δ[0] ⟶ W := WidePullback.lift (t ≫ WidePullback.base q)
+    (fun i ↦ homEquiv.symm ⟨β i, rfl⟩) fun i ↦ by
+      rw [homEquiv_symm_comp_π_assoc, ← reassoc_of% ht' i, WidePullback.π_arrow]
+  have hyu : y ≫ u = t := by
+    apply WidePullback.hom_ext
+    · intro i
+      rw [Category.assoc, WidePullback.lift_π, WidePullback.lift_π_assoc,
+        homEquiv_symm_comp_π, ht']
+    · rw [Category.assoc, WidePullback.lift_base, WidePullback.lift_base]
+  have hyv : y ≫ v = homEquiv.symm ⟨r, rfl⟩ := by
+    apply sigma_hom_ext
+    · rw [Category.assoc, hv, WidePullback.lift_base, homEquiv_symm_comp_π, hr']
+    · intro i
+      refine hom_ext ?_
+      rw [Category.assoc, hv', WidePullback.lift_π_assoc, homEquiv_comp_map_id_coe,
+        Equiv.apply_symm_apply]
+      refine .trans ?_ (homEquiv_comp_sigmaRestrict_coe p i _).symm
+      rw [Equiv.apply_symm_apply, hr]
+  rw [← hyu, yonedaEquiv_comp, isInitialVertex_app_iff_of_rlp_monomorphisms hu,
+    ← isInitialVertex_app_iff_of_rlp_monomorphisms hv₀, ← yonedaEquiv_comp, hyv] at ht
+  exact isColimitCocone_of_isInitialVertex ht
+
+/-- **Coproducts from left fibrations.** Let `q i : F i ⟶ S` be left fibrations with initial
+vertices `x i`. If the fibre product of the `F i` over `S` has an initial vertex, then the diagram
+of the vertices `q i (x i)` has a colimit. -/
+theorem exists_isColimit_sigma_of_leftFibration {x : ∀ i, F i _⦋0⦌}
+    (hx : ∀ i, (F i).IsInitialVertex (x i))
+    (hT : ∃ t, (widePullback S F q).IsInitialVertex t)
+    {p : (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) ⟶ S}
+    (hp : ∀ i, Sigma.ι _ i ≫ p = yonedaEquiv.symm ((q i).app _ (x i))) :
+    ∃ c, IsColimit p c := by
+  obtain ⟨t, ht⟩ := hT
+  have h (i : I) := (isInitialVertex_iff_rlp_monomorphisms_π _).1 (hx i)
+  choose b hb using fun i ↦ exists_app_eq_of_rlp (h i) ((WidePullback.π q i).app _ t)
+  let β (i : I) := (homEquiv (yonedaEquiv.symm (b i))).val
+  have hβ (i : I) : join.inl _ _ ≫ β i = yonedaEquiv.symm (x i) := (homEquiv _).property
+  have hβ' (i : I) : yonedaEquiv.symm t ≫ WidePullback.π q i = join.inr _ _ ≫ β i := by
+    rw [← comp_π, yonedaEquiv_symm_comp, yonedaEquiv_symm_comp, hb]
+  obtain ⟨F, hF, hF'⟩ := exists_sigma_hom (p := p) (yonedaEquiv.symm t ≫ WidePullback.base q)
+    (fun i ↦ homEquiv.symm ⟨β i ≫ q i, by
+      rw [reassoc_of% hβ i, hp, yonedaEquiv_symm_comp]⟩) fun i ↦ by
+        rw [homEquiv_symm_comp_π, ← reassoc_of% hβ' i, WidePullback.π_arrow]
+  refine ⟨yonedaEquiv F, (isColimitCocone_iff _).1 (isColimitCocone_sigma_of_leftFibration q
+    (β := β) (t := yonedaEquiv.symm t) (fun i ↦ ?_) ?_ hβ' (fun i ↦ ?_) ?_)⟩
+  · rw [hβ, Equiv.apply_symm_apply]
+    exact hx i
+  · rwa [Equiv.apply_symm_apply]
+  · rw [objEquiv_apply, Equiv.symm_apply_apply, ← homEquiv_comp_sigmaRestrict_coe, hF',
+      Equiv.apply_symm_apply]
+  · rw [objEquiv_apply, Equiv.symm_apply_apply, ← comp_π, hF]
 
 end Coproduct
 
@@ -152,6 +221,79 @@ private lemma rlp_map_horn₂₀_of_leftFibration {F : SSet.{u}} (q : F ⟶ S) [
 
 variable {F G H T : SSet.{u}} [Quasicategory S]
 
+/-- **Pushout cocones from left fibrations.** Let `q : F ⟶ S`, `g : G ⟶ F` and `h : H ⟶ F` be left
+fibrations, and let `σ : Λ[2, 0] ⋆ Δ[0] ⟶ F` be a cocone under a span whose source is initial. Let
+`β` and `γ` be edges of `G` and `H` with initial sources which lift the edges of `σ` to the cone
+point. If their targets form an initial vertex of the fibre product of `G` and `H` over `F`, then
+the image of `σ` in `S` is a colimit cocone. -/
+theorem isColimitCocone_horn₂₀_of_leftFibration (q : F ⟶ S) [LeftFibration q] (g : G ⟶ F)
+    [LeftFibration g] (h : H ⟶ F) [LeftFibration h] {t₁ : T ⟶ G} {t₂ : T ⟶ H}
+    (sq : IsPullback t₁ t₂ g h) {σ : join (Λ[2, 0] : SSet.{u}) Δ[0] ⟶ F}
+    (hσ : F.IsInitialVertex
+      (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ join.inl _ _ ≫ σ)))
+    {β : join Δ[0] Δ[0] ⟶ G} (hβ : G.IsInitialVertex (yonedaEquiv (join.inl _ _ ≫ β)))
+    (hβ' : β ≫ g = join.map (stdSimplex.δ 0 ≫ horn₂₀.ι₀₁) (𝟙 _) ≫ σ)
+    {γ : join Δ[0] Δ[0] ⟶ H} (hγ : H.IsInitialVertex (yonedaEquiv (join.inl _ _ ≫ γ)))
+    (hγ' : γ ≫ h = join.map (stdSimplex.δ 0 ≫ horn₂₀.ι₀₂) (𝟙 _) ≫ σ)
+    {t : Δ[0] ⟶ T} (ht : T.IsInitialVertex (yonedaEquiv t)) (ht₁ : t ≫ t₁ = join.inr _ _ ≫ β)
+    (ht₂ : t ≫ t₂ = join.inr _ _ ≫ γ) : IsColimitCocone (σ ≫ q) := by
+  have : Quasicategory F := quasicategory_of_innerFibration q
+  let s := join.inl _ _ ≫ σ
+  let b := join.inl _ _ ≫ β
+  let c := join.inl _ _ ≫ γ
+  have hb' : 𝟙 Δ[0] ≫ b ≫ g = stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ s := by
+    rw [Category.id_comp, Category.assoc, hβ', join.inl_map_assoc, Category.assoc]
+  have hc' : 𝟙 Δ[0] ≫ c ≫ h = stdSimplex.δ 0 ≫ horn₂₀.ι₀₂ ≫ s := by
+    rw [Category.id_comp, Category.assoc, hγ', join.inl_map_assoc, Category.assoc]
+  have hπ {X : SSet.{u}} {x : Δ[0] ⟶ X} (hx : X.IsInitialVertex (yonedaEquiv x)) :
+      (monomorphisms SSet.{u}).rlp (π x) := by
+    rwa [isInitialVertex_iff_rlp_monomorphisms_π, Equiv.symm_apply_apply] at hx
+  -- The fibre product over `F` of the coslices under `b` and `c`.
+  let W := pullback (π b ≫ g) (π c ≫ h)
+  let u : W ⟶ T := sq.lift (pullback.fst _ _ ≫ π _) (pullback.snd _ _ ≫ π _) (by
+    rw [Category.assoc, Category.assoc, pullback.condition])
+  have hu : (monomorphisms SSet.{u}).rlp u :=
+    rlp_of_isPullback (IsPullback.of_hasPullback _ _) sq (hπ hβ) (hπ hγ) rfl rfl
+      (sq.lift_fst _ _ _) (sq.lift_snd _ _ _)
+  let v : W ⟶ pullback (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ s))
+      (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₂ ≫ s)) :=
+    pullback.lift (pullback.fst _ _ ≫ map (𝟙 _) g hb') (pullback.snd _ _ ≫ map (𝟙 _) h hc') (by
+      rw [Category.assoc, Category.assoc, map_π, map_π, pullback.condition])
+  have hv : (monomorphisms SSet.{u}).rlp v :=
+    rlp_of_isPullback (IsPullback.of_hasPullback _ _) (IsPullback.of_hasPullback _ _)
+      (rlp_map_of_leftFibration g _ hb') (rlp_map_of_leftFibration h _ hc') (map_π _ _ _)
+      (map_π _ _ _) (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
+  -- The edges `β` and `γ` form a vertex that maps to `t` and to the restrictions of `σ`.
+  let y : Δ[0] ⟶ W := pullback.lift (homEquiv.symm ⟨β, rfl⟩) (homEquiv.symm ⟨γ, rfl⟩) (by
+    rw [homEquiv_symm_comp_π_assoc, homEquiv_symm_comp_π_assoc, ← reassoc_of% ht₁,
+      ← reassoc_of% ht₂, sq.w])
+  have hyu : y ≫ u = t := by
+    apply sq.hom_ext
+    · rw [Category.assoc, sq.lift_fst, pullback.lift_fst_assoc, homEquiv_symm_comp_π, ht₁]
+    · rw [Category.assoc, sq.lift_snd, pullback.lift_snd_assoc, homEquiv_symm_comp_π, ht₂]
+  let z : Δ[0] ⟶ coslice s := homEquiv.symm ⟨σ, rfl⟩
+  have hyz : y ≫ v = z ≫ pullback.lift
+      (map (stdSimplex.δ 0 ≫ horn₂₀.ι₀₁) (𝟙 F) (by simp))
+      (map (stdSimplex.δ 0 ≫ horn₂₀.ι₀₂) (𝟙 F) (by simp)) (by simp only [map_π]) := by
+    apply pullback.hom_ext
+    · refine hom_ext ?_
+      rw [Category.assoc, Category.assoc, pullback.lift_fst, pullback.lift_fst,
+        pullback.lift_fst_assoc, homEquiv_comp_map_id_coe, homEquiv_comp_map_coe,
+        Equiv.apply_symm_apply, Equiv.apply_symm_apply, hβ', Category.comp_id]
+    · refine hom_ext ?_
+      rw [Category.assoc, Category.assoc, pullback.lift_snd, pullback.lift_snd,
+        pullback.lift_snd_assoc, homEquiv_comp_map_id_coe, homEquiv_comp_map_coe,
+        Equiv.apply_symm_apply, Equiv.apply_symm_apply, hγ', Category.comp_id]
+  have hz : z ≫ map (𝟙 _) q (by rw [Category.id_comp, Category.assoc]) =
+      homEquiv.symm ⟨σ ≫ q, rfl⟩ :=
+    hom_ext (by rw [homEquiv_comp_map_id_coe, Equiv.apply_symm_apply, Equiv.apply_symm_apply])
+  rw [← hyu, yonedaEquiv_comp, isInitialVertex_app_iff_of_rlp_monomorphisms hu,
+    ← isInitialVertex_app_iff_of_rlp_monomorphisms hv, ← yonedaEquiv_comp, hyz, yonedaEquiv_comp,
+    isInitialVertex_app_iff_of_rlp_monomorphisms (rlp_lift_map_horn₂₀ hσ),
+    ← isInitialVertex_app_iff_of_rlp_monomorphisms (rlp_map_horn₂₀_of_leftFibration q s
+      (by rw [Category.id_comp, Category.assoc])), ← yonedaEquiv_comp, hz] at ht
+  exact isColimitCocone_of_isInitialVertex ht
+
 /-- **Pushouts from left fibrations.** Let `q : F ⟶ S` be a left fibration with initial vertex `a`,
 and let `g : G ⟶ F` and `h : H ⟶ F` be left fibrations with initial vertices `b` and `c`. If the
 fibre product of `G` and `H` over `F` has an initial vertex, then the span in `S` formed by the
@@ -170,40 +312,51 @@ theorem exists_isColimit_horn₂₀_of_leftFibration (q : F ⟶ S) [LeftFibratio
     (yonedaEquiv.symm e₂.edge) (by
       rw [stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, e₁.src_eq,
         e₂.src_eq])
-  have hs : 𝟙 _ ≫ s ≫ q = p := by
-    rw [Category.id_comp]
+  have hs : s ≫ q = p := by
     apply horn₂₀.isPushout.hom_ext
     · rw [reassoc_of% hs₁, hp₁, yonedaEquiv_symm_comp]
     · rw [reassoc_of% hs₂, hp₂, yonedaEquiv_symm_comp]
   have hs₀ : F.IsInitialVertex (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ s)) := by
     rwa [hs₁, stdSimplex.δ_comp_yonedaEquiv_symm, e₁.src_eq, Equiv.apply_symm_apply]
-  have hb' : 𝟙 Δ[0] ≫ yonedaEquiv.symm b ≫ g = stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ s := by
-    rw [hs₁, stdSimplex.δ_comp_yonedaEquiv_symm, e₁.tgt_eq, Category.id_comp,
-      yonedaEquiv_symm_comp]
-  have hc' : 𝟙 Δ[0] ≫ yonedaEquiv.symm c ≫ h = stdSimplex.δ 0 ≫ horn₂₀.ι₀₂ ≫ s := by
-    rw [hs₂, stdSimplex.δ_comp_yonedaEquiv_symm, e₂.tgt_eq, Category.id_comp,
-      yonedaEquiv_symm_comp]
-  -- The fibre product over `F` of the coslices under `b` and `c`.
-  let W := pullback (π (yonedaEquiv.symm b) ≫ g) (π (yonedaEquiv.symm c) ≫ h)
-  let u : W ⟶ T := sq.lift (pullback.fst _ _ ≫ π _) (pullback.snd _ _ ≫ π _) (by
-    rw [Category.assoc, Category.assoc, pullback.condition])
-  have hu : (monomorphisms SSet.{u}).rlp u :=
-    rlp_of_isPullback (IsPullback.of_hasPullback _ _) sq
-      ((isInitialVertex_iff_rlp_monomorphisms_π b).1 hb)
-      ((isInitialVertex_iff_rlp_monomorphisms_π c).1 hc) rfl rfl (sq.lift_fst _ _ _)
-      (sq.lift_snd _ _ _)
-  let v : W ⟶ pullback (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ s))
+  have hb' : yonedaEquiv.symm b ≫ g = stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ s := by
+    rw [hs₁, stdSimplex.δ_comp_yonedaEquiv_symm, e₁.tgt_eq, yonedaEquiv_symm_comp]
+  have hc' : yonedaEquiv.symm c ≫ h = stdSimplex.δ 0 ≫ horn₂₀.ι₀₂ ≫ s := by
+    rw [hs₂, stdSimplex.δ_comp_yonedaEquiv_symm, e₂.tgt_eq, yonedaEquiv_symm_comp]
+  -- Its cocones correspond to pairs of edges of `G` and `H` starting at `b` and `c`.
+  obtain ⟨t, ht⟩ := hT
+  obtain ⟨β, hβ⟩ := exists_app_eq_of_rlp ((isInitialVertex_iff_rlp_monomorphisms_π b).1 hb)
+    (t₁.app _ t)
+  obtain ⟨γ, hγ⟩ := exists_app_eq_of_rlp ((isInitialVertex_iff_rlp_monomorphisms_π c).1 hc)
+    (t₂.app _ t)
+  let β' : Δ[0] ⟶ coslice (yonedaEquiv.symm b) := yonedaEquiv.symm β
+  let γ' : Δ[0] ⟶ coslice (yonedaEquiv.symm c) := yonedaEquiv.symm γ
+  have hβ' : yonedaEquiv.symm t ≫ t₁ = β' ≫ π _ := by
+    rw [yonedaEquiv_symm_comp, yonedaEquiv_symm_comp, hβ]
+  have hγ' : yonedaEquiv.symm t ≫ t₂ = γ' ≫ π _ := by
+    rw [yonedaEquiv_symm_comp, yonedaEquiv_symm_comp, hγ]
+  let w : Δ[0] ⟶ pullback (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₁ ≫ s))
       (π (stdSimplex.δ 0 ≫ horn₂₀.ι₀₂ ≫ s)) :=
-    pullback.lift (pullback.fst _ _ ≫ map (𝟙 _) g hb') (pullback.snd _ _ ≫ map (𝟙 _) h hc') (by
-      rw [Category.assoc, Category.assoc, map_π, map_π, pullback.condition])
-  have hv : (monomorphisms SSet.{u}).rlp v :=
-    rlp_of_isPullback (IsPullback.of_hasPullback _ _) (IsPullback.of_hasPullback _ _)
-      (rlp_map_of_leftFibration g _ hb') (rlp_map_of_leftFibration h _ hc') (map_π _ _ _)
-      (map_π _ _ _) (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
-  simp only [isColimit_iff]
-  exact (exists_isInitialVertex_iff_of_rlp (rlp_map_horn₂₀_of_leftFibration q s hs)).1
-    ((exists_isInitialVertex_iff_of_rlp (rlp_lift_map_horn₂₀ hs₀)).2
-      ((exists_isInitialVertex_iff_of_rlp hv).1 ((exists_isInitialVertex_iff_of_rlp hu).2 hT)))
+    pullback.lift (β' ≫ map (𝟙 _) g (by rw [Category.id_comp, hb']))
+      (γ' ≫ map (𝟙 _) h (by rw [Category.id_comp, hc'])) (by
+        rw [Category.assoc, Category.assoc, map_π, map_π, ← reassoc_of% hβ', ← reassoc_of% hγ',
+          sq.w])
+  obtain ⟨z, hz⟩ := exists_app_eq_of_rlp (rlp_lift_map_horn₂₀ hs₀) (yonedaEquiv w)
+  let z' : Δ[0] ⟶ coslice s := yonedaEquiv.symm z
+  have hz' : z' ≫ pullback.lift (map (stdSimplex.δ 0 ≫ horn₂₀.ι₀₁) (𝟙 F) (by simp))
+      (map (stdSimplex.δ 0 ≫ horn₂₀.ι₀₂) (𝟙 F) (by simp)) (by simp only [map_π]) = w := by
+    rw [yonedaEquiv_symm_comp, hz, Equiv.symm_apply_apply]
+  have hz₁ := congrArg (fun k ↦ (homEquiv (k ≫ pullback.fst _ _)).val) hz'
+  have hz₂ := congrArg (fun k ↦ (homEquiv (k ≫ pullback.snd _ _)).val) hz'
+  simp only [Category.assoc, w, pullback.lift_fst, pullback.lift_snd, homEquiv_comp_map_coe,
+    join.map_id, Category.id_comp, Category.comp_id] at hz₁ hz₂
+  refine ⟨_, (isColimitCocone_iff_of_eq (φ := (homEquiv z').val ≫ q) (by
+    rw [reassoc_of% (homEquiv z').property, hs])).1 (isColimitCocone_horn₂₀_of_leftFibration q g h
+      sq (β := (homEquiv β').val) (γ := (homEquiv γ').val) (t := yonedaEquiv.symm t) ?_ ?_
+        hz₁.symm ?_ hz₂.symm ?_ (by rw [hβ', comp_π]) (by rw [hγ', comp_π]))⟩
+  · rwa [(homEquiv z').property]
+  · rwa [(homEquiv β').property, Equiv.apply_symm_apply]
+  · rwa [(homEquiv γ').property, Equiv.apply_symm_apply]
+  · rwa [Equiv.apply_symm_apply]
 
 end Pushout
 

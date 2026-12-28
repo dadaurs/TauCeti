@@ -49,10 +49,6 @@ private lemma isPushout_uliftFunctor_map {A B D P : SSet.{w}} {f : A ⟶ B} {g :
     {l : D ⟶ P} (h : IsPushout f g k l) :
     IsPushout (uliftFunctor.{u}.map f) (uliftFunctor.{u}.map g) (uliftFunctor.{u}.map k)
       (uliftFunctor.{u}.map l) :=
-  have : PreservesColimitsOfShape WalkingSpan SSet.uliftFunctor.{u, w} :=
-    inferInstanceAs (PreservesColimitsOfShape _
-      ((Functor.whiskeringRight SimplexCategoryᵒᵖ (Type w) (Type max w u)).obj
-        CategoryTheory.uliftFunctor.{u, w}))
   h.map _
 
 /-- Pushouts in `RexCardinal κ` of monomorphisms between small quasicategories. -/
@@ -137,7 +133,7 @@ private theorem exists_isColimit_of_mono (hκ : Cardinal.aleph0 < κ) {A B D : S
 /-- **Replacement by monomorphisms.** Let `A` be a small quasicategory, `a` an equivalence from `A`
 to a vertex `x` of `RexCardinal κ`, and `e` an edge from `x` to `y`. Then `e` can be replaced by a
 monomorphism from `A` to a small quasicategory. -/
-private theorem exists_mono_model {A : SSet.{w}} [Quasicategory (uliftFunctor.{u}.obj A)]
+theorem exists_mono_model {A : SSet.{w}} [Quasicategory (uliftFunctor.{u}.obj A)]
     (hA : IsRexObject κ (⟨uliftFunctor.{u}.obj A, inferInstance⟩ : QCat.{max w u}))
     {x y : RexCardinal.{w, max w u} κ _⦋0⦌} (a : Edge (CatInftyΔ.vertex _ _ _ hA) x)
     (e : Edge x y) :

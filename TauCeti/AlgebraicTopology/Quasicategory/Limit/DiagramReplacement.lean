@@ -21,8 +21,9 @@ category.
 
 ## Main results
 
-* `SSet.coslice.exists_isColimit_iff_of_sigma`: discrete diagrams.
-* `SSet.coslice.exists_isColimit_iff_of_horn₂₀`: spans.
+* `SSet.coslice.exists_homotopy_sigma`, `SSet.coslice.exists_isColimit_iff_of_sigma`: discrete
+  diagrams.
+* `SSet.coslice.exists_homotopy_of_horn₂₀`, `SSet.coslice.exists_isColimit_iff_of_horn₂₀`: spans.
 -/
 
 public section
@@ -37,14 +38,14 @@ open HomotopyCategory
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-/-- Two discrete diagrams whose values are related by a family of equivalences have colimits
-simultaneously. -/
-theorem exists_isColimit_iff_of_sigma {I : Type w} [HasCoproduct fun _ : I ↦ (Δ[0] : SSet.{u})]
+omit [C.Quasicategory] in
+/-- Two discrete diagrams whose values are related by a family of equivalences are equivalent. -/
+theorem exists_homotopy_sigma {I : Type w} [HasCoproduct fun _ : I ↦ (Δ[0] : SSet.{u})]
     {p q : (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) ⟶ C} {x y : I → C _⦋0⦌}
     (hp : ∀ i, Sigma.ι _ i ≫ p = yonedaEquiv.symm (x i))
     (hq : ∀ i, Sigma.ι _ i ≫ q = yonedaEquiv.symm (y i))
     (e : ∀ i, C.Edge (x i) (y i)) (he : ∀ i, (e i).IsEquivalence) :
-    (∃ c, IsColimit p c) ↔ ∃ c, IsColimit q c := by
+    ∃ H : Homotopy p q, ∀ k, (H.component k).IsEquivalence := by
   let c := isColimitCofanMkObjOfIsColimit (tensorRight (Δ[1] : SSet.{u})) _ _
     (coproductIsCoproduct fun _ : I ↦ (Δ[0] : SSet.{u}))
   let h : (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) ⊗ Δ[1] ⟶ C :=
@@ -58,7 +59,7 @@ theorem exists_isColimit_iff_of_sigma {I : Type w} [HasCoproduct fun _ : I ↦ (
     (Sigma.hom_ext _ _ fun i ↦ by
       rw [← ι₁_comp_assoc, hι, ι₁_snd_assoc, hq i, const_comp, yonedaEquiv_symm_zero,
         (e i).yonedaEquiv_symm_edge_app_one])
-  refine exists_isColimit_iff_of_pointwiseEquivalence H fun k ↦ ?_
+  refine ⟨H, fun k ↦ ?_⟩
   obtain ⟨⟨i⟩, v, rfl⟩ := exists_ι_app_eq_of_isColimit
     (coproductIsCoproduct fun _ : I ↦ (Δ[0] : SSet.{u})) k
   refine (Edge.isEquivalence_iff_of_edge_eq ?_).2 (he i)
@@ -66,6 +67,17 @@ theorem exists_isColimit_iff_of_sigma {I : Type w} [HasCoproduct fun _ : I ↦ (
   have := congrArg (lift (const v) (𝟙 Δ[1]) ≫ ·) (hι i)
   change _ ≫ h = _
   simpa using this
+
+/-- Two discrete diagrams whose values are related by a family of equivalences have colimits
+simultaneously. -/
+theorem exists_isColimit_iff_of_sigma {I : Type w} [HasCoproduct fun _ : I ↦ (Δ[0] : SSet.{u})]
+    {p q : (∐ fun _ : I ↦ (Δ[0] : SSet.{u})) ⟶ C} {x y : I → C _⦋0⦌}
+    (hp : ∀ i, Sigma.ι _ i ≫ p = yonedaEquiv.symm (x i))
+    (hq : ∀ i, Sigma.ι _ i ≫ q = yonedaEquiv.symm (y i))
+    (e : ∀ i, C.Edge (x i) (y i)) (he : ∀ i, (e i).IsEquivalence) :
+    (∃ c, IsColimit p c) ↔ ∃ c, IsColimit q c :=
+  have ⟨H, hH⟩ := exists_homotopy_sigma hp hq e he
+  exists_isColimit_iff_of_pointwiseEquivalence H hH
 
 omit [C.Quasicategory] in
 /-- Two squares `Δ[1] ⊗ Δ[1] ⟶ C` with a common edge give a homotopy of spans. -/
@@ -108,6 +120,32 @@ private lemma exists_homotopy_horn₂₀ {p q : (Λ[2, 0] : SSet.{u}) ⟶ C} (σ
   · exact key _ _ hτ h₂ v
 
 /-- Two spans whose vertices are related by equivalences, such that the two squares commute in the
+homotopy category, are equivalent. -/
+theorem exists_homotopy_of_horn₂₀ {p q : (Λ[2, 0] : SSet.{u}) ⟶ C}
+    {x y z x' y' z' : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge x z} {f' : C.Edge x' y'}
+    {g' : C.Edge x' z'} (hp₁ : horn₂₀.ι₀₁ ≫ p = yonedaEquiv.symm f.edge)
+    (hp₂ : horn₂₀.ι₀₂ ≫ p = yonedaEquiv.symm g.edge)
+    (hq₁ : horn₂₀.ι₀₁ ≫ q = yonedaEquiv.symm f'.edge)
+    (hq₂ : horn₂₀.ι₀₂ ≫ q = yonedaEquiv.symm g'.edge)
+    {a : C.Edge x x'} {b : C.Edge y y'} {d : C.Edge z z'} (ha : a.IsEquivalence)
+    (hb : b.IsEquivalence) (hd : d.IsEquivalence)
+    (h₁ : homMk f ≫ homMk b = homMk a ≫ homMk f')
+    (h₂ : homMk g ≫ homMk d = homMk a ≫ homMk g') :
+    ∃ H : Homotopy p q, ∀ k, (H.component k).IsEquivalence := by
+  obtain ⟨m, ⟨s⟩⟩ := f.exists_compStruct b
+  obtain ⟨m', ⟨t⟩⟩ := g.exists_compStruct d
+  obtain ⟨s'⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 (h₁.symm.trans (homMk_comp_homMk s))
+  obtain ⟨t'⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 (h₂.symm.trans (homMk_comp_homMk t))
+  obtain ⟨σ, -, -, hσ₁, hσ₂, hσ₃, hσ₄⟩ := s.exists_square s'
+  obtain ⟨τ, -, -, hτ₁, hτ₂, hτ₃, hτ₄⟩ := t.exists_square t'
+  exact exists_homotopy_horn₂₀ (p := p) (q := q) σ τ (hσ₃.trans hτ₃.symm)
+    (hσ₁ ▸ hp₁) (hτ₁ ▸ hp₂) (hσ₄ ▸ hq₁) (hτ₄ ▸ hq₂)
+    (Fin.forall_fin_two.2 ⟨(Edge.isEquivalence_iff_of_edge_eq hσ₃).2 ha,
+      (Edge.isEquivalence_iff_of_edge_eq hσ₂).2 hb⟩)
+    (Fin.forall_fin_two.2 ⟨(Edge.isEquivalence_iff_of_edge_eq hτ₃).2 ha,
+      (Edge.isEquivalence_iff_of_edge_eq hτ₂).2 hd⟩)
+
+/-- Two spans whose vertices are related by equivalences, such that the two squares commute in the
 homotopy category, have colimits simultaneously. -/
 theorem exists_isColimit_iff_of_horn₂₀ {p q : (Λ[2, 0] : SSet.{u}) ⟶ C}
     {x y z x' y' z' : C _⦋0⦌} {f : C.Edge x y} {g : C.Edge x z} {f' : C.Edge x' y'}
@@ -119,19 +157,8 @@ theorem exists_isColimit_iff_of_horn₂₀ {p q : (Λ[2, 0] : SSet.{u}) ⟶ C}
     (hb : b.IsEquivalence) (hd : d.IsEquivalence)
     (h₁ : homMk f ≫ homMk b = homMk a ≫ homMk f')
     (h₂ : homMk g ≫ homMk d = homMk a ≫ homMk g') :
-    (∃ c, IsColimit p c) ↔ ∃ c, IsColimit q c := by
-  obtain ⟨m, ⟨s⟩⟩ := f.exists_compStruct b
-  obtain ⟨m', ⟨t⟩⟩ := g.exists_compStruct d
-  obtain ⟨s'⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 (h₁.symm.trans (homMk_comp_homMk s))
-  obtain ⟨t'⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 (h₂.symm.trans (homMk_comp_homMk t))
-  obtain ⟨σ, -, -, hσ₁, hσ₂, hσ₃, hσ₄⟩ := s.exists_square s'
-  obtain ⟨τ, -, -, hτ₁, hτ₂, hτ₃, hτ₄⟩ := t.exists_square t'
-  obtain ⟨H, hH⟩ := exists_homotopy_horn₂₀ (p := p) (q := q) σ τ (hσ₃.trans hτ₃.symm)
-    (hσ₁ ▸ hp₁) (hτ₁ ▸ hp₂) (hσ₄ ▸ hq₁) (hτ₄ ▸ hq₂)
-    (Fin.forall_fin_two.2 ⟨(Edge.isEquivalence_iff_of_edge_eq hσ₃).2 ha,
-      (Edge.isEquivalence_iff_of_edge_eq hσ₂).2 hb⟩)
-    (Fin.forall_fin_two.2 ⟨(Edge.isEquivalence_iff_of_edge_eq hτ₃).2 ha,
-      (Edge.isEquivalence_iff_of_edge_eq hτ₂).2 hd⟩)
-  exact exists_isColimit_iff_of_pointwiseEquivalence H hH
+    (∃ c, IsColimit p c) ↔ ∃ c, IsColimit q c :=
+  have ⟨H, hH⟩ := exists_homotopy_of_horn₂₀ hp₁ hp₂ hq₁ hq₂ ha hb hd h₁ h₂
+  exists_isColimit_iff_of_pointwiseEquivalence H hH
 
 end SSet.coslice

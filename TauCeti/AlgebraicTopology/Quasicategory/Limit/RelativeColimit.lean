@@ -134,18 +134,20 @@ theorem isColimitCocone_of_exists_extension {φ : join K Δ[0] ⟶ X}
   exact ⟨⟨coslice.homEquiv.symm ⟨l, hl⟩, coslice.hom_ext (by simp [hl₁]),
     coslice.hom_ext (by simp [hl₂])⟩⟩
 
-/-- A map of quasicategories that preserves one colimit cocone of a diagram preserves all of
-them. -/
-theorem IsColimitCocone.comp_of_comp [Quasicategory X] [Quasicategory S] {φ φ' : join K Δ[0] ⟶ X}
-    (hφ : IsColimitCocone φ) (hφ' : IsColimitCocone φ')
-    (h : join.inl K Δ[0] ≫ φ = join.inl K Δ[0] ≫ φ') (hφp : IsColimitCocone (φ ≫ p)) :
-    IsColimitCocone (φ' ≫ p) := by
+/-- **Comparison of a cocone with a colimit cocone.** Let `φ` be a colimit cocone and `φ'` a cocone
+of the same diagram. There is an edge between the cone points such that the image of `φ'` under a
+map that preserves the colimit cocone `φ` is a colimit cocone if and only if the image of the edge
+is an equivalence. -/
+theorem IsColimitCocone.exists_isColimitCocone_comp_iff {φ φ' : join K Δ[0] ⟶ X}
+    (hφ : IsColimitCocone φ) (h : join.inl K Δ[0] ≫ φ = join.inl K Δ[0] ≫ φ') :
+    ∃ s : X _⦋1⦌, ∀ ⦃S : SSet.{u}⦄ [Quasicategory S] (p : X ⟶ S), IsColimitCocone (φ ≫ p) →
+      (IsColimitCocone (φ' ≫ p) ↔ (Edge.mk' (p.app _ s)).IsEquivalence) := by
   let f := join.inl K Δ[0] ≫ φ'
   let c : (coslice f) _⦋0⦌ := coslice.objEquiv.symm ⟨φ, h⟩
   let c' : (coslice f) _⦋0⦌ := coslice.objEquiv.symm ⟨φ', rfl⟩
   have hc : coslice.IsColimit f c := (isColimitCocone_iff_of_eq h).1 hφ
-  have hc' : coslice.IsColimit f c' := (isColimitCocone_iff_of_eq rfl).1 hφ'
   obtain ⟨e⟩ := hc.nonempty_edge c'
+  refine ⟨(e.map (coslice.π f)).edge, fun S _ p hφp ↦ ?_⟩
   let P := coslice.map (q := f ≫ p) (𝟙 K) p (Category.id_comp _)
   have key (d : (coslice f) _⦋0⦌) : (coslice.objEquiv (P.app _ d)).val =
       (coslice.objEquiv d).val ≫ p := by
@@ -154,10 +156,22 @@ theorem IsColimitCocone.comp_of_comp [Quasicategory X] [Quasicategory S] {φ φ'
   have hPc : coslice.IsColimit (f ≫ p) (P.app _ c) := by
     rw [← isColimitCocone_iff, key, Equiv.apply_symm_apply]
     exact hφp
-  have hPc' : coslice.IsColimit (f ≫ p) (P.app _ c') :=
-    (hPc.isColimit_iff_isEquivalence_map_π (e.map P)).2
-      (((hc.isEquivalence hc' e).map P).map (coslice.π _))
-  rwa [← isColimitCocone_iff, key, Equiv.apply_symm_apply] at hPc'
+  have h₁ : IsColimitCocone (φ' ≫ p) ↔ coslice.IsColimit (f ≫ p) (P.app _ c') := by
+    rw [← isColimitCocone_iff, key, Equiv.apply_symm_apply]
+  refine h₁.trans ((hPc.isColimit_iff_isEquivalence_map_π (e.map P)).trans
+    (Edge.isEquivalence_iff_of_edge_eq ?_))
+  exact ConcreteCategory.congr_hom (NatTrans.congr_app (coslice.map_π (𝟙 K) p
+    (Category.id_comp (f ≫ p))) _) e.edge
+
+/-- A map of quasicategories that preserves one colimit cocone of a diagram preserves all of
+them. -/
+theorem IsColimitCocone.comp_of_comp [Quasicategory X] [Quasicategory S] {φ φ' : join K Δ[0] ⟶ X}
+    (hφ : IsColimitCocone φ) (hφ' : IsColimitCocone φ')
+    (h : join.inl K Δ[0] ≫ φ = join.inl K Δ[0] ≫ φ') (hφp : IsColimitCocone (φ ≫ p)) :
+    IsColimitCocone (φ' ≫ p) := by
+  obtain ⟨s, hs⟩ := hφ.exists_isColimitCocone_comp_iff h
+  refine (hs p hφp).2 (((hs (𝟙 X) (by rwa [Category.comp_id])).1 ?_).mk'_app p)
+  rwa [Category.comp_id]
 
 /-- **Lifting colimit cocones along categorical fibrations.** Let `p` be a categorical fibration of
 quasicategories and `f : K ⟶ X` a diagram that has a colimit cocone preserved by `p`. Every colimit

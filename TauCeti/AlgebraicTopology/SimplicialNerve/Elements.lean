@@ -121,6 +121,10 @@ lemma coneMap_comp : M.coneMap ≫ simplicialNerveMap φ.collageMap = N.coneMap 
 noncomputable def cosliceMap : coslice M.coneMap ⟶ coslice N.coneMap :=
   coslice.map (𝟙 _) (simplicialNerveMap φ.collageMap) (by rw [Category.id_comp, coneMap_comp])
 
+lemma cosliceMap_eq : φ.cosliceMap = coslice.map (𝟙 _) (simplicialNerveMap φ.collageMap)
+    (by rw [Category.id_comp, coneMap_comp]) :=
+  (rfl)
+
 lemma cosliceMap_π :
     φ.cosliceMap ≫ coslice.π _ = coslice.π _ ≫ simplicialNerveMap φ.collageMap :=
   coslice.map_π _ _ _

@@ -54,6 +54,10 @@ is anodyne, so that relative coslice maps along it are trivial fibrations
   directions: colimits of `p` are pushouts of the span of cone points.
 * `SSet.coslice.ComparisonSpan.exists_of_isColimit`: colimit cocones on the pieces extend to a
   comparison span.
+* `SSet.coslice.ComparisonSpan.forall_isColimit_map_iff`: a map `G : X ⟶ Y` preserves the colimits
+  of `p` if and only if it preserves the pushouts of the span of cone points, provided that it
+  preserves the given colimits on the pieces. It uses the image `SSet.coslice.ComparisonSpan.map`
+  of a comparison span under `G`.
 * `SSet.coslice.exists_isLimit_iff`: the dual statement for limits.
 * `SSet.coslice.exists_isColimit_iff_of_isPushout_boundary`: the case of attaching a simplex along
   its boundary.
@@ -474,7 +478,6 @@ lemma map_span : (F.map G).span =
 
 /-- The span of cone points of the image of a comparison span is the image of its span of cone
 points. -/
-@[simp]
 lemma map_pointSpan : (F.map G).pointSpan = F.pointSpan ≫ G := by
   rw [pointSpan, pointSpan, map_span, Category.assoc, Category.assoc, map_π]
 
@@ -530,7 +533,8 @@ lemma mapCocones_toCoslice :
   refine (isPullback sq (p ≫ G)).hom_ext ?_ ?_
   · have e : coslice.map (𝟙 K) G (Category.id_comp (p ≫ G)) ≫ coslice.map r (𝟙 Y) rfl =
         coslice.map r (𝟙 X) rfl ≫
-          coslice.map (𝟙 _) G (by simp only [Category.id_comp, Category.assoc, Category.comp_id]) := by
+          coslice.map (𝟙 _) G
+            (by simp only [Category.id_comp, Category.assoc, Category.comp_id]) := by
       rw [coslice.map_comp, coslice.map_comp]
       exact map_eq_map (by simp) (by simp) _ _
     rw [Category.assoc, toCoslice_map_left, mapCocones, mkHom_toLeft_assoc,
@@ -538,7 +542,8 @@ lemma mapCocones_toCoslice :
     exact congrArg (F.toLeft ≫ ·) (map_π _ _ _)
   · have e : coslice.map (𝟙 K) G (Category.id_comp (p ≫ G)) ≫ coslice.map b (𝟙 Y) rfl =
         coslice.map b (𝟙 X) rfl ≫
-          coslice.map (𝟙 _) G (by simp only [Category.id_comp, Category.assoc, Category.comp_id]) := by
+          coslice.map (𝟙 _) G
+            (by simp only [Category.id_comp, Category.assoc, Category.comp_id]) := by
       rw [coslice.map_comp, coslice.map_comp]
       exact map_eq_map (by simp) (by simp) _ _
     rw [Category.assoc, toCoslice_map_right, mapCocones, mkHom_toRight_assoc,

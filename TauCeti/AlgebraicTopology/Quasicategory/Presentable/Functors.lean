@@ -89,6 +89,12 @@ theorem exists_pointwiseEquivalence_of_iso (i : F ≅ G) :
     Equiv.symm_apply_apply]
   exact hα.map _
 
+/-- Isomorphic functors take isomorphic values. -/
+theorem nonempty_iso_app (i : F ≅ G) (x : C.obj _⦋0⦌) :
+    Nonempty (HomotopyCategory.mk (F.hom.app _ x) ≅ HomotopyCategory.mk (G.hom.app _ x)) := by
+  obtain ⟨H, hH⟩ := exists_pointwiseEquivalence_of_iso i
+  exact HomotopyCategory.nonempty_iso_mk_iff.2 ⟨_, hH x⟩
+
 theorem accessibleRightAdjoints_iff_of_iso (i : F ≅ G) :
     accessibleRightAdjoints.{w} F ↔ accessibleRightAdjoints.{w} G := by
   obtain ⟨H, hH⟩ := exists_pointwiseEquivalence_of_iso i

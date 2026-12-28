@@ -21,6 +21,8 @@ positive dimension.
 * `SSet.rlp_monomorphisms_of_isWeakHomotopyEquivalence_rightMappingSpace_map`: an inner fibration
   to a quasicategory is a trivial fibration when it is surjective on vertices and induces weak
   homotopy equivalences of right mapping spaces.
+* `SSet.QCat.isCategoricalEquivalence_of_rlp_pathTarget`: a map is a categorical equivalence if its
+  path fibration is a trivial fibration.
 * `SSet.QCat.isCategoricalEquivalence_iff`: the characterization of categorical equivalences.
 
 Full faithfulness is stated with `SSet.IsWeakHomotopyEquivalence`, which implies the condition
@@ -79,12 +81,12 @@ private lemma ihom_boundary_one_hom_ext {Z : SSet.{u}}
 
 variable (Y) in
 /-- The source of an equivalence. -/
-private noncomputable abbrev isomSource : (isom Y : SSet.{u}) ⟶ Y :=
+noncomputable abbrev isomSource : (isom Y : SSet.{u}) ⟶ Y :=
   (isom Y).ι ≫ evalAt (stdSimplex.obj₀Equiv.symm 0) Y
 
 variable (Y) in
 /-- The target of an equivalence. -/
-private noncomputable abbrev isomTarget : (isom Y : SSet.{u}) ⟶ Y :=
+noncomputable abbrev isomTarget : (isom Y : SSet.{u}) ⟶ Y :=
   (isom Y).ι ≫ evalAt (stdSimplex.obj₀Equiv.symm 1) Y
 
 /-- Families of equivalences with prescribed sources and targets extend along inner horn
@@ -128,10 +130,10 @@ private lemma exists_lift_isom [Y.Quasicategory] {n : ℕ} {i : Fin (n + 3)} (h0
 
 /-- The path fibration of `f`: pairs of a point `x` of `X` and an equivalence of `Y` out of its
 image, sent to the target of the equivalence. -/
-private noncomputable abbrev pathTarget (f : X ⟶ Y) : pullback f (isomSource Y) ⟶ Y :=
+noncomputable abbrev pathTarget (f : X ⟶ Y) : pullback f (isomSource Y) ⟶ Y :=
   pullback.snd _ _ ≫ isomTarget Y
 
-private instance [X.Quasicategory] [Y.Quasicategory] (f : X ⟶ Y) :
+instance [X.Quasicategory] [Y.Quasicategory] (f : X ⟶ Y) :
     InnerFibration (pathTarget f) := by
   refine ⟨?_⟩
   rintro _ _ _ ⟨i, h0, hn⟩
@@ -193,16 +195,10 @@ private lemma rlp_pathTarget [X.Quasicategory] [Y.Quasicategory] (f : X ⟶ Y)
 
 namespace QCat
 
-/-- **A map of quasicategories is a categorical equivalence exactly when it is fully faithful and
-essentially surjective**: it induces weak homotopy equivalences of right mapping spaces, and every
-vertex of the target receives an equivalence from a vertex of the image. -/
-theorem isCategoricalEquivalence_iff {X Y : QCat.{u}} (f : X ⟶ Y) :
-    IsCategoricalEquivalence f ↔
-      (∀ x y : X.obj _⦋0⦌, IsWeakHomotopyEquivalence (rightMappingSpace.map x y f.hom)) ∧
-      ∀ y : Y.obj _⦋0⦌, ∃ (x : X.obj _⦋0⦌) (e : Edge (f.hom.app _ x) y), e.IsEquivalence := by
-  refine ⟨fun hf ↦ ⟨hf.isWeakHomotopyEquivalence_rightMappingSpace_map, hf.exists_isEquivalence⟩,
-    fun ⟨h, hf⟩ ↦ ?_⟩
-  have hq := rlp_pathTarget f.hom h hf
+/-- A map of quasicategories is a categorical equivalence if its path fibration is a trivial
+fibration. -/
+theorem isCategoricalEquivalence_of_rlp_pathTarget {X Y : QCat.{u}} (f : X ⟶ Y)
+    (hq : (monomorphisms SSet.{u}).rlp (pathTarget f.hom)) : IsCategoricalEquivalence f := by
   have := quasicategory_of_innerFibration (pathTarget f.hom)
   let P : QCat.{u} := ⟨pullback f.hom (isomSource Y.obj), this⟩
   let π : P ⟶ X := ObjectProperty.homMk (pullback.fst _ _)
@@ -223,6 +219,17 @@ theorem isCategoricalEquivalence_iff {X Y : QCat.{u}} (f : X ⟶ Y) :
     .of_comp_right (g := π) (.of_rlp_monomorphisms
       (MorphismProperty.pullback_fst _ _ (isom.rlp_evalAt (C := Y.obj) 0))) (hsπ ▸ .id X)
   exact hsq ▸ hs.comp (.of_rlp_monomorphisms hq)
+
+/-- **A map of quasicategories is a categorical equivalence exactly when it is fully faithful and
+essentially surjective**: it induces weak homotopy equivalences of right mapping spaces, and every
+vertex of the target receives an equivalence from a vertex of the image. -/
+theorem isCategoricalEquivalence_iff {X Y : QCat.{u}} (f : X ⟶ Y) :
+    IsCategoricalEquivalence f ↔
+      (∀ x y : X.obj _⦋0⦌, IsWeakHomotopyEquivalence (rightMappingSpace.map x y f.hom)) ∧
+      ∀ y : Y.obj _⦋0⦌, ∃ (x : X.obj _⦋0⦌) (e : Edge (f.hom.app _ x) y), e.IsEquivalence := by
+  refine ⟨fun hf ↦ ⟨hf.isWeakHomotopyEquivalence_rightMappingSpace_map, hf.exists_isEquivalence⟩,
+    fun ⟨h, hf⟩ ↦ ?_⟩
+  exact isCategoricalEquivalence_of_rlp_pathTarget f (rlp_pathTarget f.hom h hf)
 
 end QCat
 

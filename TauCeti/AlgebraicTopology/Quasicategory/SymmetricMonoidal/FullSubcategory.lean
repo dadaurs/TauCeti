@@ -587,6 +587,12 @@ theorem IsTensorClosed.coCartesianFibration [CoCartesianFibration q] (hT : IsTen
       ((mem_fullSubcategory_obj_zero_iff _).1 (hT.mem_of_isCoCartesian x.property g hg))
     exact ⟨y, f, hf, hfq.trans hge⟩
 
+/-- An edge of `C^⊗_P` is coCartesian if it is `q`-coCartesian. -/
+lemma isCoCartesian_of_map_fullSubcategory_ι {x y : (fullSubcategory q P : SSet) _⦋0⦌}
+    {f : Edge x y} (hf : (f.map (fullSubcategory q P).ι).IsCoCartesian q) :
+    f.IsCoCartesian ((fullSubcategory q P).ι ≫ q) :=
+  .of_map_fullEnhancedSubcategory_ι hf
+
 /-- **The coCartesian edges of `C^⊗_P` are the `q`-coCartesian edges** between its vertices, when
 `P` is closed under the tensor product. -/
 theorem IsTensorClosed.isCoCartesian_iff [CoCartesianFibration q] (hT : IsTensorClosed q P)
@@ -598,7 +604,7 @@ theorem IsTensorClosed.isCoCartesian_iff [CoCartesianFibration q] (hT : IsTensor
         (x := x.val) (f.map ((fullSubcategory q P).ι ≫ q))
       exact hf.map_fullEnhancedSubcategory_ι hg ((mem_fullSubcategory_obj_zero_iff _).1
         (hT.mem_of_isCoCartesian x.property g hg)) hge,
-    Edge.IsCoCartesian.of_map_fullEnhancedSubcategory_ι⟩
+    isCoCartesian_of_map_fullSubcategory_ι⟩
 
 variable (q P) in
 /-- **The inclusion of `C^⊗_P` as a map of `∞`-operads**, for an arbitrary property `P`: a map over
@@ -661,6 +667,22 @@ section Segal
 open MonoidalCategory CartesianMonoidalCategory Limits CoCartesianTransport
 
 variable {n : FinPointed.{u}}
+
+/-- A vertex over `⟨n⟩` lies in `C^⊗_P` if for each inert projection `⟨n⟩ ⟶ ⟨1⟩` there is one
+coCartesian edge whose target has `P`. -/
+lemma mem_fullSubcategory_of_forall_ρ (hP : IsClosedUnderEquivalences P) {y : Y _⦋0⦌}
+    (hy : q.app _ y = n.vertex)
+    (h : ∀ i : Fin n.len, ∃ (z : (fiber q (FinPointed.mk 1).vertex : SSet) _⦋0⦌)
+      (f : Edge y z.val), f.IsCoCartesian q ∧
+        (f.map q).edge = (nerve.edgeMk (FinPointed.ρ i)).edge ∧ P z) :
+    y ∈ (fullSubcategory q P).obj (op ⦋0⦌) := by
+  refine (mem_fullSubcategory_obj_zero_iff _).2 fun z f hf hi hz ↦ ?_
+  obtain ⟨φ, hφ⟩ := nerve.exists_edge_eq_edgeMk (f.map q) hy hz
+  obtain ⟨i, hρ⟩ := (isInert_of_edge_eq_edgeMk hφ hi).exists_eq_ρ
+  obtain ⟨z', g, hg, hge, hz'⟩ := h i
+  refine hP.prop_of_isCoCartesian hg hf (by rw [hge, hφ, hρ]) (fiber.app_coe_obj₀ q z') hz ?_
+  rwa [show fiber.basePoint q (fiber.app_coe_obj₀ q z') = z' from
+    Subtype.ext (fiber.coe_basePoint _ _)]
 
 /-- A vertex over `⟨n⟩` lies in the full subcomplex `C^⊗_P` exactly when each of its
 images under the chosen inert transports belongs to `P`. -/

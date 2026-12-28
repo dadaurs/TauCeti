@@ -223,6 +223,13 @@ instance : (uliftFunctor.{w, u} e).Full where
       apply (uliftLabelEquiv e B i).injective
       rw [uliftLabelEquiv_map, homMk_left_app, Equiv.symm_apply_apply]
 
+instance : (uliftFunctor.{w, u} e).Faithful where
+  map_injective {A B} f g h := by
+    refine hom_ext (SSet.uliftFunctor.{u}.map_injective (congrArg (·.right) h)) fun i m ↦ ?_
+    have h' := uliftLabelEquiv_map e f ((uliftLabelEquiv e A i).symm m)
+    rw [h, uliftLabelEquiv_map, Equiv.apply_symm_apply] at h'
+    exact h'.symm
+
 /-- Every object of the larger universe with small sets of simplices and labels is a universe
 lift. -/
 theorem exists_iso_uliftFunctor_obj (B : ShapeMarked T') [Small.{w} (Σ n : ℕ, B.right _⦋n⦌)]
@@ -254,10 +261,6 @@ theorem preservesColimitsOfShape_uliftFunctor (J : Type*) [Category* J]
   preservesColimit {F} := by
     refine preservesColimit_of_preserves_colimit_cocone
       (Comma.coconeOfPreservesIsColimit F (colimit.isColimit _) (colimit.isColimit _)) ?_
-    have : PreservesColimitsOfShape J SSet.uliftFunctor.{u, w} :=
-      inferInstanceAs (PreservesColimitsOfShape J
-        ((Functor.whiskeringRight SimplexCategoryᵒᵖ (Type w) (Type max w u)).obj
-          CategoryTheory.uliftFunctor.{u, w}))
     refine Comma.fstSndJointlyReflectColimit ?_ ?_
     · exact isColimitOfPreserves ((Functor.whiskeringRight (Discrete ι) _ _).obj
         CategoryTheory.uliftFunctor.{u, w}) (colimit.isColimit (F ⋙ Comma.fst _ _))

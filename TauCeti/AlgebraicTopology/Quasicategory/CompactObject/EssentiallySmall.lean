@@ -60,6 +60,23 @@ private theorem nonempty_retract_of_map {D E : Type*} [Category* D] [Category* E
   obtain ⟨r⟩ := h
   exact ⟨⟨F.preimage r.i, F.preimage r.r, F.map_injective (by simp)⟩⟩
 
+/-- If every object of a full subcategory of a locally small quasicategory is a retract of a member
+of a small set of objects of the subcategory, then the homotopy category of the subcategory is
+essentially small. -/
+theorem essentiallySmall_homotopyCategory_fullEnhancedSubcategory_of_retracts (C : SSet.{u})
+    [C.Quasicategory] [IsLocallySmall.{w} C] {P : C _⦋0⦌ → Prop} (S : Set (C _⦋0⦌)) [Small.{w} S]
+    (hS : ∀ y ∈ S, P y) (h : ∀ x, P x → ∃ y ∈ S, Nonempty (Retract (mk x) (mk y))) :
+    EssentiallySmall.{w} (C.fullEnhancedSubcategory P : SSet).HomotopyCategory := by
+  have := IsLocallySmall.locallySmall_homotopyCategory.{w} (C.fullEnhancedSubcategory P : SSet)
+  let s : S → (C.fullEnhancedSubcategory P : SSet) _⦋0⦌ := fun y ↦ ⟨y.val,
+    (mem_fullEnhancedSubcategory_obj_zero_iff _ _).2 (hS _ y.property)⟩
+  apply essentiallySmall_of_retracts (fun y ↦ HomotopyCategory.mk (s y))
+  intro x
+  induction x with | mk x => ?_
+  obtain ⟨y, hy, r⟩ := h x.val ((mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 x.property)
+  exact ⟨⟨y, hy⟩, nonempty_retract_of_map
+    (mapHomotopyCategory (C.fullEnhancedSubcategory P).ι) r⟩
+
 /-- At an accessibility cardinal the homotopy category of compact objects is
 essentially small in the indexing universe. -/
 theorem IsCardinalAccessible.essentiallySmall_compactObjects (C : SSet.{u}) [C.Quasicategory]
@@ -68,16 +85,8 @@ theorem IsCardinalAccessible.essentiallySmall_compactObjects (C : SSet.{u}) [C.Q
   obtain ⟨S, hS, hc, hg⟩ := exists_generators (C := C) (κ := κ)
   have := IsCardinalAccessible.isLocallySmall (C := C) (κ := κ)
   rw [compactObjects_eq]
-  let P := C.fullEnhancedSubcategory (IsCardinalCompact · κ)
-  have := IsLocallySmall.locallySmall_homotopyCategory.{w} (P : SSet)
-  let s : S → (P : SSet) _⦋0⦌ := fun y ↦ ⟨y.val,
-    (mem_fullEnhancedSubcategory_obj_zero_iff _ _).2 (hc _ y.property)⟩
-  apply essentiallySmall_of_retracts (fun y ↦ HomotopyCategory.mk (s y))
-  intro x
-  induction x with | mk x => ?_
-  obtain ⟨y, hy, r⟩ := (hg.isCardinalCompact_iff hc x.val).1
-    ((mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 x.property)
-  exact ⟨⟨y, hy⟩, nonempty_retract_of_map (mapHomotopyCategory P.ι) r⟩
+  exact essentiallySmall_homotopyCategory_fullEnhancedSubcategory_of_retracts C S hc
+    fun x hx ↦ (hg.isCardinalCompact_iff hc x).1 hx
 
 /-- A small family of vertices meets every equivalence class when the homotopy
 category is essentially small. -/

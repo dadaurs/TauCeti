@@ -71,7 +71,7 @@ private lemma small_ihom_obj (X Y : SSet.{u}) [Small.{w} (Σ n : ℕ, X _⦋n⦌
   exact small_of_injective.{w} (ihomObjEquiv X Y).injective
 
 /-- A quasicategory with a small set of simplices is essentially small. -/
-private lemma isLocallySmall_and_essentiallySmall_of_small (X : SSet.{max w u}) [X.Quasicategory]
+theorem isLocallySmall_and_essentiallySmall_of_small (X : SSet.{max w u}) [X.Quasicategory]
     [Small.{w} (Σ n : ℕ, X _⦋n⦌)] :
     IsLocallySmall.{w} X ∧ EssentiallySmall.{w} X.HomotopyCategory := by
   have h : IsLocallySmall.{w} X := by
