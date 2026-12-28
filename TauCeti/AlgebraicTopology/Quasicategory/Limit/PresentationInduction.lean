@@ -47,6 +47,14 @@ lemma categoricalFibration_fullEnhancedSubcategory_ι {P : X _⦋0⦌ → Prop}
       .mk ⟨e.edge, hPe⟩ (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq)
     exact ⟨_, e', (Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff P e').1 he, rfl⟩
 
+/-- The inclusion of a full subcategory reflects colimit cocones. -/
+lemma isColimitCocone_of_comp_fullEnhancedSubcategory_ι {L X : SSet.{u}} (P : X _⦋0⦌ → Prop)
+    (φ : join L Δ[0] ⟶ X.fullEnhancedSubcategory P)
+    (hφ : IsColimitCocone (φ ≫ (X.fullEnhancedSubcategory P).ι)) : IsColimitCocone φ := by
+  rw [isColimitCocone_iff_of_eq rfl]
+  refine coslice.isColimit_of_map_fullEnhancedSubcategory_ι P _ _ ?_
+  rwa [← isColimitCocone_comp_iff, Equiv.apply_symm_apply]
+
 section Shapes
 
 variable [X.Quasicategory] {P : X _⦋0⦌ → Prop}

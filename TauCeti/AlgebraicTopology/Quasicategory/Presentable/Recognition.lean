@@ -37,6 +37,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.PostcompositionEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactPartULift
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexSmallModel
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.PresentationInduction
 import TauCeti.AlgebraicTopology.Quasicategory.RexFunctors.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.SmallClosureProperty
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallSimplices
@@ -94,13 +95,6 @@ lemma IsColimitCocone.comp_of_preservesCardinalSmallColimits {φ : join K Δ[0] 
   have := PreservesCardinalSmallColimits.isColimit_map (f := f) κ hK (Category.id_comp _)
     ((isColimitCocone_iff_of_eq rfl).1 hφ)
   rwa [← isColimitCocone_comp_iff, Equiv.apply_symm_apply] at this
-
-lemma isColimitCocone_of_comp_fullEnhancedSubcategory_ι (P : X _⦋0⦌ → Prop)
-    (φ : join K Δ[0] ⟶ X.fullEnhancedSubcategory P)
-    (hφ : IsColimitCocone (φ ≫ (X.fullEnhancedSubcategory P).ι)) : IsColimitCocone φ := by
-  rw [isColimitCocone_iff_of_eq rfl]
-  refine coslice.isColimit_of_map_fullEnhancedSubcategory_ι P _ _ ?_
-  rwa [← isColimitCocone_comp_iff, Equiv.apply_symm_apply]
 
 /-- **Colimits of colimit cocones are colimit cocones.** -/
 lemma isColimitCocone_of_forall_isColimitCocone [Quasicategory Y] {L : SSet.{u}}
