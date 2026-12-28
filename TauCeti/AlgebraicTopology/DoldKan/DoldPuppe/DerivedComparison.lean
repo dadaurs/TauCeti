@@ -27,6 +27,7 @@ variable {C D : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
 
 /-- Extension by zero followed by localization sends a chain homotopy equivalence
 to an isomorphism. -/
+@[expose]
 def HomotopyEquiv.ofChainsIso {K L : ChainComplex C ℕ} (e : HomotopyEquiv K L) :
     (ofChains C).obj K ≅ (ofChains C).obj L where
   hom := (ofChains C).map e.hom
