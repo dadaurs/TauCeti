@@ -71,7 +71,8 @@ variable {q}
 
 /-- The value of the evaluation on a commutative algebra object. -/
 lemma eval_app (n : FinPointed.{u}) (R : (commAlgebras q : SSet) _⦋0⦌) :
-    (eval q n).app (op ⦋0⦌) R = (ihomOver.obj₀Equiv R.val).val.app (op ⦋0⦌) (nerveEquiv.symm n) := by
+    (eval q n).app (op ⦋0⦌) R =
+      (ihomOver.obj₀Equiv R.val).val.app (op ⦋0⦌) (nerveEquiv.symm n) := by
   refine Eq.trans ?_ (congrArg (fun k : nerve FinPointed.{u} ⟶ Y ↦
     k.app (op ⦋0⦌) (nerveEquiv.symm n)) (ihomOver.obj₀Equiv_app_coe (commAlgebras q).ι R)).symm
   exact congrArg ((ihomOver.homEquiv (commAlgebras q).ι).val.app (op ⦋0⦌))
@@ -95,7 +96,8 @@ private lemma prodIso_inv_app_eq {C D : Type u} [Category.{u} C] [Category.{u} D
 
 private lemma const_app_one {C D : Type u} [Category.{u} C] [Category.{u} D] (c : C)
     {z : (nerve D) _⦋1⦌} :
-    (const (nerveEquiv.symm c) : nerve D ⟶ nerve C).app (op ⦋1⦌) z = ComposableArrows.mk₁ (𝟙 c) := by
+    (const (nerveEquiv.symm c) : nerve D ⟶ nerve C).app (op ⦋1⦌) z =
+      ComposableArrows.mk₁ (𝟙 c) := by
   have h := congrArg Edge.edge (nerve.edgeMk_id c)
   exact h.symm
 
@@ -205,8 +207,8 @@ theorem exists_family {I : Type u} [SmallCategory I] (s : nerve (FinPointed.{u} 
       ((nerve.edgeMk (x := (m, i)) (y := (n, i)) (β, 𝟙 i)).map s).IsCoCartesian q) :
     ∃ F : nerve I ⟶ commAlgebras q,
       (∀ (i : I) (n : FinPointed.{u}),
-        (ihomOver.obj₀Equiv (F.app (op ⦋0⦌) (nerveEquiv.symm i)).val).val.app (op ⦋0⦌) (nerveEquiv.symm n) =
-          s.app (op ⦋0⦌) (nerveEquiv.symm (n, i))) ∧
+        (ihomOver.obj₀Equiv (F.app (op ⦋0⦌) (nerveEquiv.symm i)).val).val.app (op ⦋0⦌)
+          (nerveEquiv.symm n) = s.app (op ⦋0⦌) (nerveEquiv.symm (n, i))) ∧
       (∀ (i : I) ⦃m n : FinPointed.{u}⦄ (β : m ⟶ n), ((nerve.edgeMk β).map
         (ihomOver.obj₀Equiv (F.app (op ⦋0⦌) (nerveEquiv.symm i)).val).val).edge =
           ((nerve.edgeMk (x := (m, i)) (y := (n, i)) (β, 𝟙 i)).map s).edge) ∧

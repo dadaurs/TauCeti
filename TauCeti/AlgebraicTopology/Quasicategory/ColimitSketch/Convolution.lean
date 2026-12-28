@@ -100,9 +100,10 @@ section
 
 variable (C : Type (w + 1)) [Category.{w} C] [Limits.HasFiniteProducts C]
 
-/-- The functor from the value at `⟨1⟩` of the monoid given by the products in `C` to the opposite of
-the nerve of `Cᵒᵖ`. -/
-noncomputable abbrev productEval : (FinPointed.productMonoid.{w, w + 1} C).obj (.mk 1) ⟶ (nerve Cᵒᵖ).op :=
+/-- The functor from the value at `⟨1⟩` of the monoid given by the products in `C` to the opposite
+of the nerve of `Cᵒᵖ`. -/
+noncomputable abbrev productEval :
+    (FinPointed.productMonoid.{w, w + 1} C).obj (.mk 1) ⟶ (nerve Cᵒᵖ).op :=
   FinPointed.productMonoid.evalOne.{w, w + 1} C ≫ (nerve.opOpIso.{w, w + 1} C).hom
 
 /-- The operations of the monoid given by the products in `C` are products. -/
@@ -147,7 +148,7 @@ theorem isMultilinearMonoid [A.Quasicategory] (hm : IsUniversal (X := ofCones.{w
 
 /-- Functors on powers of `C` which are multilinear over `A` are given by multilinear functors on
 the powers of `A`. -/
-theorem isWeakHomotopyEquivalence_toMultilinearOver [A.Quasicategory]
+theorem isWeakHomotopyEquivalence_toMultilinearOver
     (hm : IsUniversal (X := ofCones.{w} W) Q m)
     (hQ : ∀ ⦃D D' : QCat.{w + 1}⦄ (f : D ⟶ D'), QCat.IsCategoricalEquivalence f → (Q D ↔ Q D'))
     (hQ' : ∀ D, Q D → HasColimitsOfShapes smallShape.{w, w + 1} D.obj)
@@ -181,7 +182,7 @@ theorem isWeakHomotopyEquivalence_toMultilinearOver [A.Quasicategory]
 
 /-- A morphism whose components extend the products in `C` represents the operations of the monoid
 given by these products. -/
-lemma represents [IsColimitClass smallShape.{w, w + 1} (QCat.carrierClass Q)]
+lemma represents
     (hA : QCat.carrierClass Q A) {a b : FinPointed.{w + 1}} (β : a ⟶ b)
     (g : constantSequence smallShape.{w, w + 1} hA a ⟶ constantSequence smallShape.{w, w + 1} hA b)
     (hg : g.1 = β) (hg' : ∀ l, EquivalentFunctors
@@ -197,8 +198,8 @@ end IsUniversal
 
 /-- **Convolution algebras.** Let `m : C ⟶ A` be a functor to an object `A` of the class `Q`. A
 commutative algebra `R` in the `∞`-operad of the members of `Q` and the functors which preserve
-small colimits in each variable, with equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩` over
-the identity of `⟨n⟩`, is a convolution algebra if its operations extend the products in `C`: under
+small colimits in each variable, with equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩`
+over the identity of `⟨n⟩`, is a convolution algebra if its operations extend the products in `C`: under
 these equivalences, the operation of `R` given by a map `β` of finite pointed sets is each
 morphism over `β` whose components extend the products in `C` along `m`. -/
 structure IsConvolutionAlgebra {C : Type (w + 1)} [Category.{w} C] [Limits.HasFiniteProducts C]

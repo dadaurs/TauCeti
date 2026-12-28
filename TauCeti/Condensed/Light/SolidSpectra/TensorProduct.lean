@@ -193,8 +193,8 @@ given at `⟨n⟩` by the family of functors `(M₁, …, Mₙ) ↦ (M₁^■, �
 coherences. -/
 theorem exists_edge_solidification :
     ∃ R e R' e' a,
-      IsConvolutionAlgebra condensedSpectra.free.{u} condensedSpectra.carrierClass_condensedSpectra.{u}
-        R e ∧
+      IsConvolutionAlgebra condensedSpectra.free.{u}
+        condensedSpectra.carrierClass_condensedSpectra.{u} R e ∧
       IsConvolutionAlgebra free.{u} carrierClass_solidSpectra.{u} R' e' ∧
       ∀ n : FinPointed.{u + 2},
         homMk (e n) ≫ homMk (((show Edge (X := InfinityOperad.commAlgebras (projection

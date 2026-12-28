@@ -80,8 +80,8 @@ theorem nonempty_iso_map_nullSequencesShift (adj : Bicategory.Adjunction F G)
       Functor.map_comp_assoc]
   have : IsIso φ := ⟨ψ, h₁, h₂⟩
   have h₄ : H.map (𝟙 _ - nullSequencesShift M T) ≫ φ = φ ≫ (𝟙 _ - nullSequencesShift M' T') := by
-    rw [Functor.map_sub, CategoryTheory.Functor.map_id, Preadditive.sub_comp, Preadditive.comp_sub, h₃,
-      Category.id_comp, Category.comp_id]
+    rw [Functor.map_sub, CategoryTheory.Functor.map_id, Preadditive.sub_comp, Preadditive.comp_sub,
+      h₃, Category.id_comp, Category.comp_id]
   exact ⟨Arrow.isoMk (asIso φ) (asIso φ) h₄.symm⟩
 
 /-- If `M ≫ G` and `M'` are equivalent, then `G` takes the endomorphism `1 - σ*` of null sequences

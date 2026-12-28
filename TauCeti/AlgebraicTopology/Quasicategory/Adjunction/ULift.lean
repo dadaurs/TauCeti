@@ -64,7 +64,8 @@ private lemma ulift_postcomp (H : Homotopy f g) (k : Y ⟶ Z) :
   ext m p
   exact ((ulift_h_app_apply (H.postcomp k) m p).trans (congrArg ULift.up
     congr($(H.postcomp_h k).app m (p.1.down, stdSimplex.objEquiv.symm
-      (stdSimplex.objEquiv p.2))))).trans (congrArg ((uliftFunctor.{v}.map k).app m) (ulift_h_app_apply H m p).symm)
+      (stdSimplex.objEquiv p.2))))).trans
+        (congrArg ((uliftFunctor.{v}.map k).app m) (ulift_h_app_apply H m p).symm)
 
 /-- The universe lift of a map `X ⊗ Δ[2] ⟶ Y`. -/
 private def uliftTriangle (T : X ⊗ Δ[2] ⟶ Y) :

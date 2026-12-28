@@ -224,7 +224,8 @@ theorem exists_section (hM : ∀ ⦃i j : J⦄ (_ : i ⟶ j), IsMultilinearAlong
       (e : ∀ x : FinPointed.{u + 1} × I, Edge
         ((vertexEquiv _).symm (constantSequence K (hA (E.obj x.2)) (.mk x.1.len)))
           (s.app _ (nerveEquiv.symm x))),
-      s ≫ projection (toFinPointed K P) = nerveMap (CategoryTheory.Prod.fst FinPointed.{u + 1} I) ∧ (∀ x, (e x).IsEquivalence) ∧
+      s ≫ projection (toFinPointed K P) = nerveMap (CategoryTheory.Prod.fst FinPointed.{u + 1} I) ∧
+      (∀ x, (e x).IsEquivalence) ∧
       (∀ x, ((e x).map (projection (toFinPointed K P))).edge =
         (nerve.edgeMk (𝟙 (FinPointed.mk.{u + 1} x.1.len))).edge) ∧
       ∀ ⦃x y : FinPointed.{u + 1} × I⦄ (f : x ⟶ y)
@@ -233,7 +234,8 @@ theorem exists_section (hM : ∀ ⦃i j : J⦄ (_ : i ⟶ j), IsMultilinearAlong
         Represents q hA (E.obj x.2) (E.obj y.2) (.mk f.1.toFun f.1.map_zero) g →
         homMk (e x) ≫ homMk ((nerve.edgeMk f).map s) = homMk (edgeMk g) ≫ homMk (e y) := by
   have key := CopresheafDiagram.Cograph.exists_diagram_of_isWeakHomotopyEquivalence
-    (Θ := diagram P hM) (πL := CategoryTheory.Prod.fst _ _ ⋙ liftFinPointed) (πD := toFinPointed K P)
+    (Θ := diagram P hM) (πL := CategoryTheory.Prod.fst _ _ ⋙ liftFinPointed)
+    (πD := toFinPointed K P)
     (deg := fun n Y x ↦ degree x) (a := fun n ↦ constantSequence K (hA n.2) n.1.down)
     (r := fun n ↦ projections K (q n.2) (hA n.2) n.1.down) ?_ ?_
     ?_ ?_ ?_ ?_ (lowerFinPointed.prod E)
@@ -261,7 +263,7 @@ theorem exists_section (hM : ∀ ⦃i j : J⦄ (_ : i ⟶ j), IsMultilinearAlong
     exact inferInstanceAs (IsIso (𝟙 (FinPointed.mk.{u + 1} n.1.down.len)))
 
 omit [∀ i, (A i).Quasicategory] in
-private lemma homMk_comp_ofEq {X : SSet.{u}} [X.Quasicategory] {x x' y y' z z' : X _⦋0⦌}
+private lemma homMk_comp_ofEq {X : SSet.{u}} {x x' y y' z z' : X _⦋0⦌}
     {a : Edge x y} {c : Edge y z} {g : Edge x x'} {b : Edge x' z} {c' : Edge y' z'}
     (h : homMk a ≫ homMk c = homMk g ≫ homMk b) (hy : y = y') (hz : z = z')
     (hc : c'.edge = c.edge) :

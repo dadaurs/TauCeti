@@ -51,7 +51,8 @@ def arrow (x : (twistedArrow A) _⦋0⦌) :
     ((congrArg (fun f : ⦋0⦌ ⟶ ⦋1⦌ ↦ A.map f.op (objEquiv x))
       (Hom.ext_zero_left (δ 1) (twistInl 0) (by rw [twistInl_apply]; rfl))).trans (left_app x).symm)
     ((congrArg (fun f : ⦋0⦌ ⟶ ⦋1⦌ ↦ A.map f.op (objEquiv x))
-      (Hom.ext_zero_left (δ 0) (twistInr 0) (by rw [twistInr_apply]; rfl))).trans (right_app x).symm)
+      (Hom.ext_zero_left (δ 0) (twistInr 0) (by rw [twistInr_apply]; rfl))).trans
+        (right_app x).symm)
 
 lemma arrow_edge (x : (twistedArrow A) _⦋0⦌) : (arrow x).edge = objEquiv x := (rfl)
 

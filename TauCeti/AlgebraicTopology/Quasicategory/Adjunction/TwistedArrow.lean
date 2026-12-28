@@ -153,7 +153,8 @@ theorem exists_fiberwise_twistedArrow {E₁ E₂ : SSet.{u}} {k₁ : E₁ ⟶ tw
     rw [← hH]
     symm
     exact Homotopy.homotopyCategoryMap₂_homotopyClass₂_app (f := 𝟙 C) (g := F ≫ G) H c)
-  have hx : (pullback.fst q₁ j ≫ k₁).app _ (ρ.app _ e) = θ₀.app _ ((pullback.fst q₂ j).app _ e) := by
+  have hx : (pullback.fst q₁ j ≫ k₁).app _ (ρ.app _ e) =
+      θ₀.app _ ((pullback.fst q₂ j).app _ e) := by
     rw [← hθ₁]
     exact congr(($(hρ₁) ≫ k₁).app _ e)
   have hρe : (pullback.snd q₁ j).app _ (ρ.app _ e) = F.hom.app _ c :=
@@ -170,8 +171,8 @@ theorem exists_fiberwise_twistedArrow {E₁ E₂ : SSet.{u}} {k₁ : E₁ ⟶ tw
       (arrow (θ₀.app _ ((pullback.fst q₂ j).app _ e))).ofEq
         (congrArg (fun p : (C.obj.op ⊗ C.obj : SSet) _⦋0⦌ ↦ opObjEquiv p.1) hy)
         (congrArg (fun p : (C.obj.op ⊗ C.obj : SSet) _⦋0⦌ ↦ p.2) hy)
-    refine isInitialVertex_of_isPullback sq₁' hρe (f := f) (congrArg twistedArrow.objEquiv hx).symm hz hzπ
-      (f' := (H.component c).ofEq rfl rfl) ?_ ?_
+    refine isInitialVertex_of_isPullback sq₁' hρe (f := f)
+      (congrArg twistedArrow.objEquiv hx).symm hz hzπ (f' := (H.component c).ofEq rfl rfl) ?_ ?_
     · refine hzη.symm.trans ?_
       rw [slice.leg_edge, comma.leg_edge, comma.objEquiv_cone_coe]
     · refine (hθ₀' _ c _ hxe (Edge.id _) f

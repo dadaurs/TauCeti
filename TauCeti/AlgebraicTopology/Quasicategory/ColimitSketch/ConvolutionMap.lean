@@ -47,8 +47,8 @@ open MultilinearOperators HomotopyCategory IsMultilinearMonoid
 
 attribute [local instance] uliftCategory
 
-/-- A projection, followed by a functor which preserves colimits, is multilinear if there is only one
-variable. -/
+/-- A projection, followed by a functor which preserves colimits, is multilinear if there is only
+one variable. -/
 lemma ColimitSketch.isContinuous_proj_comp {ι : Type*} {K : ι → SSet.{w}} {S : Type}
     [Subsingleton S] {A : S → SSet.{w}} {A' : SSet.{w}} (i : S) {L : A i ⟶ A'}
     (hL : PreservesColimitsOfShapes K L) :
@@ -122,7 +122,8 @@ theorem exists_family_commAlgebras {J : Type (w + 2)} [Category.{w + 1} J]
     (fun i n k α l D hD ↦
       (hm i).isWeakHomotopyEquivalence_toMultilinearOver hQ hQ' (hX i) α l hD) E
   refine ⟨F, e, fun i ↦ ⟨he i, he' i, fun a b β g hg hg' ↦ h i β g
-    (represents (hA (E.obj i)) _ g hg hg')⟩, fun i j f n ↦ h' f n _ ⟨rfl, fun l ↦ EquivalentFunctors.of_eq ?_⟩⟩
+    (represents (hA (E.obj i)) _ g hg hg')⟩, fun i j f n ↦ h' f n _ ⟨rfl, fun l ↦
+      EquivalentFunctors.of_eq ?_⟩⟩
   have h₀ : functor (constantSequenceMap (K := smallShape.{w, w + 1}) (hA (E.obj i)) (hA (E.obj j))
       (hL (E.map f)) (.mk n.len)) l = piObj.proj _ ⟨l, rfl⟩ ≫ L (E.map f) :=
     Equiv.apply_symm_apply _ _
@@ -179,7 +180,8 @@ theorem exists_edge_commAlgebras [A.Quasicategory] [A'.Quasicategory]
   let W₂ : Fin 2 → ConeClass (nerve Cᵒᵖ) := Fin.cases W fun _ ↦ W'
   have : ∀ i, (pairObj A A' i).Quasicategory :=
     Fin.cases ‹A.Quasicategory› fun _ ↦ ‹A'.Quasicategory›
-  have h₁ : ∀ i, IsUniversal (X := ofCones.{w} (W₂ i)) Q (pairHom m m' i) := Fin.cases hm fun _ ↦ hm'
+  have h₁ : ∀ i, IsUniversal (X := ofCones.{w} (W₂ i)) Q (pairHom m m' i) :=
+    Fin.cases hm fun _ ↦ hm'
   have h₂ : ∀ i, QCat.carrierClass Q (pairObj A A' i) := Fin.cases hA fun _ ↦ hA'
   have h₃ : ∀ i D, Q D → Q ⟨(ofCones.{w} (W₂ i)).functors D.obj, inferInstance⟩ :=
     Fin.cases hX fun _ ↦ hX'

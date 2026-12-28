@@ -86,7 +86,8 @@ noncomputable abbrev internalHomFrom (N : (condensedSpectra.{u} : SSet) _⦋0⦌
 
 /-- The functor `N ↦ Hom(N, M)`, from the opposite of light condensed spectra. -/
 noncomputable abbrev internalHomTo (M : (condensedSpectra.{u} : SSet) _⦋0⦌) :
-    (condensedSpectra.{u} : SSet).op ⟶ condensedSpectra.{u} := lift (𝟙 _) (const M) ≫ internalHom.{u}
+    (condensedSpectra.{u} : SSet).op ⟶ condensedSpectra.{u} :=
+  lift (𝟙 _) (const M) ≫ internalHom.{u}
 
 /-- **The tensor-Hom adjunction.** The functor `- ⊗ N` is left adjoint to `Hom(N, -)`. -/
 theorem nonempty_adjunction_internalHom (N : (condensedSpectra.{u} : SSet) _⦋0⦌) :
@@ -120,7 +121,8 @@ theorem isEquivalence_internalHomTo_map_iff (M : (condensedSpectra.{u} : SSet) _
       (α.map (opFunctor.map (tensorLeftFunctor X))).IsEquivalenceFrom
         ((condensedSpectra.{u} : SSet).opObjEquiv.symm M) := by
   simp_rw [← isEquivalenceFrom_internalHomTo_map_iff]
-  exact ⟨fun h X ↦ h.isEquivalenceFrom X, fun h ↦ Edge.isEquivalence_of_isEquivalenceFrom (h _) (h _)⟩
+  exact ⟨fun h X ↦ h.isEquivalenceFrom X, fun h ↦
+    Edge.isEquivalence_of_isEquivalenceFrom (h _) (h _)⟩
 
 end LightProfinite.condensedSpectra
 

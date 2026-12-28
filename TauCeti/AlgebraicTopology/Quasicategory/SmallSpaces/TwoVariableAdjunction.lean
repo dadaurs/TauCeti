@@ -87,7 +87,7 @@ private lemma lift_const_homFrom (F : X.obj ⊗ N ⟶ D.obj) (n : N _⦋0⦌) (d
 omit [Small.{w} (Σ n : ℕ, D.obj _⦋n⦌)] in
 /-- If the functor `Map(x, G -)` is corepresentable, then there is a universal arrow from `x` to
 `G`, with the corepresenting object as its target. -/
-private lemma exists_isInitialVertex_comma {A B : SSet.{w + 1}} [Quasicategory A] [Quasicategory B]
+private lemma exists_isInitialVertex_comma {A B : SSet.{w + 1}} [Quasicategory A]
     [Small.{w} (Σ n : ℕ, A _⦋n⦌)] (G : B ⟶ A) (x : A _⦋0⦌)
     {e : ((smallSpaces.fibration (lift (const (opObjEquiv.symm x)) G ≫ homFunctor A)).total :
       SSet) _⦋0⦌} (he : IsInitialVertex e) : ∃ z, (comma G x).IsInitialVertex z ∧

@@ -113,7 +113,8 @@ private lemma hasTrivialFibrationSpan_of_coherentIso {X T T₀ : SSet.{u}} {p : 
       · rw [← Category.assoc, fiber.map_ι, Category.assoc, sq.w_assoc, lift_snd, comp_const,
           comp_const, comp_const]
     exact (rightAnodyneExtensions_le_anodyneExtensions _
-      ((rightAnodyneExtensions_const_coherentIso j).of_isPullback h₂.flip)).isWeakHomotopyEquivalence
+      ((rightAnodyneExtensions_const_coherentIso j).of_isPullback
+        h₂.flip)).isWeakHomotopyEquivalence
   obtain ⟨Z, i, a, b, -, -, hab, ha, -, hb⟩ :=
     LeftFibration.exists_trivial_graph_factorization hq h
   exact hasTrivialFibrationSpan_iff.2 ⟨Z, a, b, hab.symm, ha, hb⟩

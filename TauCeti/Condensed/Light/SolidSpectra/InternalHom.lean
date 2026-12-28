@@ -39,8 +39,8 @@ For the proof, suppose first that `M` is solid. Solidification inverts `1 - σ`,
 `X ⊗ (1 - σ)` since it is compatible with tensor products. So precomposition with `X ⊗ (1 - σ)`
 is an equivalence on spaces of maps to `M`. Suppose conversely that `1 - σ*` is invertible on
 `Hom(P, M)`. Then it is invertible on `Hom(𝕊[T] ⊗ P, M)` for every light profinite set `T`. Hence
-the functor `T ↦ Hom(𝕊[T], M)` takes solid squares to pullback squares, and by the universal property
-of solid spectra the functor `Hom(-, M)` factors through solidification. So it inverts the unit
+the functor `T ↦ Hom(𝕊[T], M)` takes solid squares to pullback squares, and by the universal
+property of solid spectra the functor `Hom(-, M)` factors through solidification. So it inverts the unit
 `M ⟶ M^■`, and `M` is a retract of `M^■`.
 
 ## Main definitions
@@ -68,8 +68,8 @@ namespace LightProfinite.condensedSpectra
 
 /-! ### The functor `S ↦ 𝕊[S]` with values in the opposite category -/
 
-/-- The functor `S ↦ 𝕊[S]`, from the opposite of the category of light profinite sets to the opposite
-of light condensed spectra. -/
+/-- The functor `S ↦ 𝕊[S]`, from the opposite of the category of light profinite sets to the
+opposite of light condensed spectra. -/
 noncomputable def freeOp : nerve LightProfinite.{u}ᵒᵖ ⟶ (condensedSpectra.{u} : SSet).op :=
   opTranspose free.{u}
 
@@ -101,10 +101,11 @@ private lemma freeOp_tensorLeftFunctor (T : LightProfinite.{u}) :
     ← Category.assoc, ← freeOp_eq, opComparison_comp, Category.assoc, ← freeOp_eq] at h
   exact h
 
+/-- The functor `𝕊[-]`, as a functor on the opposite category, preserves the cones of the covers. -/
 lemma preservesCones_freeOp : PreservesCones coverCones freeOp.{u} :=
   (isContinuous_ofCones_iff small_of_nonempty_coverCones _).1 isUniversal_free.isContinuous
 
-private lemma isEquivalence_map_iff {X Y : SSet.{u}} [Quasicategory X] [Quasicategory Y]
+private lemma isEquivalence_map_iff {X Y : SSet.{u}} [Quasicategory Y]
     {x y : X _⦋0⦌} (e : Edge x y) (G : X ⟶ Y) :
     (e.map G).IsEquivalence ↔ IsIso ((mapHomotopyCategory G).map (homMk e)) := by
   rw [mapHomotopyCategory_map_homMk]
@@ -232,7 +233,8 @@ private lemma preservesColimits_homOp :
     (Y := QCat.opposite (QCat.opposite qCat.{u}))
     (p := ObjectProperty.homMk (opFunctorCompOpFunctorIso.app (condensedSpectra.{u} : SSet)).inv)
     (MorphismProperty.rlp_of_isIso _
-      (opFunctorCompOpFunctorIso.app (condensedSpectra.{u} : SSet)).inv)).preservesColimitsOfShapes smallShape.{u, u + 1}
+      (opFunctorCompOpFunctorIso.app (condensedSpectra.{u} : SSet)).inv)).preservesColimitsOfShapes
+        smallShape.{u, u + 1}
   exact h'.comp h
 
 private lemma free_comp_homOp :
