@@ -64,7 +64,8 @@ private lemma edgeAct_const_app (e : K _⦋1⦌) {a : ℕ} (ha : a < 2) :
 
 /-- **The tuples of length one.** A diagram of tuples over the constant diagram at `⟨1⟩` comes from
 a diagram in `C`. -/
-theorem exists_comp_single_eq (g : K ⟶ tuple C) (hg : g ≫ proj C = const (ComposableArrows.mk₀ (op (FinPointed.mk 1)))) :
+theorem exists_comp_single_eq (g : K ⟶ tuple C)
+    (hg : g ≫ proj C = const (ComposableArrows.mk₀ (op (FinPointed.mk 1)))) :
     ∃ g' : K ⟶ C, g' ≫ single C = g := by
   refine ⟨elements.lift (𝟙 K) (fun _ ↦ 1) (fun e ↦ ⟨edgeAct_const_app e one_lt_two, one_ne_zero⟩) ≫
     evalOver g hg, hom_ext ?_ fun n s x hs hs' ↦ ?_⟩

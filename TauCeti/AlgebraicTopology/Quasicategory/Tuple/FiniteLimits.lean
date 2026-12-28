@@ -19,8 +19,8 @@ If a quasicategory `C` has finite limits, then the quasicategory `tuple C` of fi
 objects of `C` has pullbacks (`SSet.tuple.isGeometricSetup_univ`). The index set of a pullback is a
 pushout of finite pointed sets, and its entries are limits of finite diagrams in `C`, formed by all
 entries which are sent to a given element of this pushout. These diagrams need not be cospans, so
-pullbacks in `C` do not suffice: the pullback of the diagonal `x ⟶ (y, y)` of a pair of parallel maps
-along the fold `y ⟶ (y, y)` is their equalizer. We state the existence of finite limits as the
+pullbacks in `C` do not suffice: the pullback of the diagonal `x ⟶ (y, y)` of a pair of parallel
+maps along the fold `y ⟶ (y, y)` is their equalizer. We state the existence of finite limits as the
 existence of pullbacks and of a terminal object.
 
 ## References

@@ -11,8 +11,8 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Tuple.GeometricSetup
 # Factorizations of maps of tuples
 
 Let `m : x ⟶ z` be a map of finite tuples of objects of `C`, with components `m_a`. If for every
-component a factorization `m_a = p_a ∘ q_a` is given, then `m` is a composite `p ∘ q`, where `p` lies
-over an identity and has the components `p_a`, and `q` has the components `q_a`
+component a factorization `m_a = p_a ∘ q_a` is given, then `m` is a composite `p ∘ q`, where `p`
+lies over an identity and has the components `p_a`, and `q` has the components `q_a`
 (`SSet.tuple.exists_compStruct_of_component`). In particular, if every edge in `E` is an edge in `I`
 followed by an edge in `P`, the same is true for the classes of maps of tuples defined by `E`, `I`
 and `P` (`SSet.tuple.exists_factorization_edges`).

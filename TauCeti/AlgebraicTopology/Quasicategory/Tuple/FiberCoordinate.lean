@@ -141,9 +141,11 @@ noncomputable def Coordinate.fiber (hx : IsElement b x) : Coordinate b x where
         (Z.map (SimplexCategory.const ⦋0⦌ n.unop i).op s))
       refine congrArg (fun k ↦ edgeAct (b.app _ (join.mixed _ k)) _) ?_
       exact (ConcreteCategory.congr_hom (r.naturality _) s).symm
-    refine ⟨(Subcomplex.lift r' hr' : Z ⟶ fiberElements b x), ⟨rfl, fun v ↦ SSet.elements.num_lift_app r z hz v⟩, fun t ht ↦ ?_⟩
+    refine ⟨(Subcomplex.lift r' hr' : Z ⟶ fiberElements b x),
+      ⟨rfl, fun v ↦ SSet.elements.num_lift_app r z hz v⟩, fun t ht ↦ ?_⟩
     rw [← cancel_mono (fiberElements b x).ι]
-    exact SSet.elements.hom_ext ht.1 fun v ↦ (ht.2 v).trans (SSet.elements.num_lift_app r z hz v).symm
+    exact SSet.elements.hom_ext ht.1 fun v ↦
+      (ht.2 v).trans (SSet.elements.num_lift_app r z hz v).symm
 
 /-- The coordinates of a cone over a finite simplicial set are finite. -/
 instance Coordinate.finite_fiber_shape [K.Finite] (hx : IsElement b x) :
