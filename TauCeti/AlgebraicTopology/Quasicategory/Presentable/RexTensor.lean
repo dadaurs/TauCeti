@@ -84,7 +84,8 @@ private def uliftIso (X : SSet.{max w u}) : uliftFunctor.{u, max w u}.obj X ≅ 
   inv := { app _ := ↾fun x ↦ ⟨x⟩ }
 
 /-- Universe lifts commute with products. -/
-private def uliftPiIso {J : Type} (L : J → SSet.{w}) :
+@[expose]
+def uliftPiIso {J : Type} (L : J → SSet.{w}) :
     uliftFunctor.{u, w}.obj (piObj L) ≅ piObj fun j ↦ uliftFunctor.{u, w}.obj (L j) where
   hom := { app _ := ↾fun x j ↦ ⟨x.down j⟩ }
   inv := { app _ := ↾fun x ↦ ⟨fun j ↦ (x j).down⟩ }
