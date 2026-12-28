@@ -27,7 +27,8 @@ operations of the strict model of `q`, a functor from finite pointed sets to qua
 
 * `SSet.strictModel.isCategoricalEquivalence_segal`: the Segal maps of the strict model are
   equivalences.
-* `SSet.PreservesTensorColimits.isMultilinearMonoid_strictModel`.
+* `SSet.PreservesTensorColimits.preservesProductColimits`: the strict model is a homotopy
+  commutative monoid whose multiplication preserves colimits in each variable.
 
 ## References
 

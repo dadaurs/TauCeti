@@ -214,10 +214,10 @@ lemma exists_represents (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u}} (β : m 
 
 /-- **Homotopy commutative monoids are commutative algebras.** Let `A = M⟨1⟩`. There is a
 commutative algebra object `R` in the symmetric monoidal `∞`-category of multilinear functors with
-equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩` over the identity of `⟨n⟩`; for `n = 1` this
-identifies the underlying object of `R` with `A`. Under these equivalences, the operation of `R`
-given by a map `β` of finite pointed sets is each morphism whose components are the components of
-`M β`. -/
+equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩` over the identity of `⟨n⟩`; for `n = 1`
+this identifies the underlying object of `R` with `A`. Under these equivalences, the operation of
+`R` given by a map `β` of finite pointed sets is each morphism whose components are the components
+of `M β`. -/
 theorem exists_commAlgebra (hA : P (M.obj (.mk 1)))
     {a : (M.obj (.mk 1)) _⦋0⦌} (ha : (M.obj (.mk 1)).IsInitialVertex a)
     (hS : ∀ n : FinPointed.{u}, QCat.IsCategoricalEquivalence (X := ⟨M.obj n, inferInstance⟩)
