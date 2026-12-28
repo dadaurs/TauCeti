@@ -99,7 +99,7 @@ private lemma EquivalentFunctors.exists_homotopy {X : SSet.{u}} {f g : X ⟶ Y}
     exact (Edge.isEquivalence_ofEq_iff _ _).2 (he.map _)⟩
 
 /-- Equivalent functors invert the same edges. -/
-private lemma EquivalentFunctors.isEquivalence_map_iff {X : SSet.{u}} {f g : X ⟶ Y}
+lemma EquivalentFunctors.isEquivalence_map_iff {X : SSet.{u}} {f g : X ⟶ Y}
     (h : EquivalentFunctors f g) [Quasicategory X] {x y : X _⦋0⦌} (e : Edge x y) :
     (e.map f).IsEquivalence ↔ (e.map g).IsEquivalence := by
   obtain ⟨α, hα⟩ := iff_exists_edge.1 h
