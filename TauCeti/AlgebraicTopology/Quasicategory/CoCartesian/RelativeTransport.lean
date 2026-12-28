@@ -138,11 +138,15 @@ lemma square_edgeFst_one : (square.edgeFst (R.square c) 1).edge =
     ← stdSimplex.obj₀Equiv_symm_apply, lift_const_one_eq_comp_ι₁, Category.id_comp, Category.assoc,
     R.functor_fst, yonedaEquiv_comp, Equiv.apply_symm_apply]
 
+lemma square_edgeSnd (i : Fin 2) : (square.edgeSnd (R.square c) i).edge =
+    yonedaEquiv (lift (const ((yonedaEquiv.symm c.edge).app _ (stdSimplex.const 1 i _))) (𝟙 Δ[1]) ≫
+      R.homotopy) := by
+  rw [square.edgeSnd_edge, square, lift_whiskerRight_assoc, const_comp]
+
 lemma isCoCartesian_edgeSnd_square (i : Fin 2) :
     (square.edgeSnd (R.square c) i).IsCoCartesian q := by
   refine (R.isCoCartesian ((yonedaEquiv.symm c.edge).app _ (stdSimplex.const 1 i _))).of_edge_eq ?_
-  rw [square.edgeSnd_edge, square, lift_whiskerRight_assoc, const_comp]
-  rfl
+  rw [square_edgeSnd, Edge.mk'_edge]
 
 lemma square_comp : R.square c ≫ q = yonedaEquiv.symm (r.app _ c.edge) ▷ _ ≫ θ := by
   rw [square, Category.assoc, R.homotopy_comp, ← comp_whiskerRight_assoc, yonedaEquiv_symm_comp]
