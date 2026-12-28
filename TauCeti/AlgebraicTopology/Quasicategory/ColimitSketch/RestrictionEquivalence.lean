@@ -110,7 +110,8 @@ private lemma isCategoricalEquivalence_homMk_hom {A B : SSet.{u}} [A.Quasicatego
   .of_isIso (ObjectProperty.isoMk (P := Quasicategory) (X := (⟨A, inferInstance⟩ : QCat.{u}))
     (Y := (⟨B, inferInstance⟩ : QCat.{u})) e).hom
 
-private lemma braiding (X Z : ColimitSketch K) : IsLocalEquivalence (X := X.prod Z)
+/-- Exchanging the factors of a product of sketches is a local equivalence. -/
+lemma _root_.SSet.ColimitSketch.isLocalEquivalence_braiding (X Z : ColimitSketch K) : IsLocalEquivalence (X := X.prod Z)
     (Y := Z.prod X) (β_ X.carrier Z.carrier).hom := by
   refine .of_iso (X := X.prod Z) (Y := Z.prod X) (β_ X.carrier Z.carrier) ?_ ?_
   · rintro i φ (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩)
@@ -122,8 +123,8 @@ private lemma braiding (X Z : ColimitSketch K) : IsLocalEquivalence (X := X.prod
 theorem prodRight (Z : ColimitSketch K) (hD : HasColimitsOfShapes K D) {k : X.carrier ⟶ Y.carrier}
     (hk : IsRestrictionEquivalence X Y k (Z.functors D)) :
     IsRestrictionEquivalence (X.prod Z) (Y.prod Z) (k ▷ Z.carrier) D :=
-  (((braiding X Z).isRestrictionEquivalence hD).comp (hk.prodLeft Z hD)).comp
-    ((braiding Z Y).isRestrictionEquivalence hD)
+  (((isLocalEquivalence_braiding X Z).isRestrictionEquivalence hD).comp (hk.prodLeft Z hD)).comp
+    ((isLocalEquivalence_braiding Z Y).isRestrictionEquivalence hD)
 
 /-- **Finite products of restriction equivalences.** Let `Q` be a class of quasicategories with
 colimits, which is invariant under categorical equivalences and closed under continuous functors

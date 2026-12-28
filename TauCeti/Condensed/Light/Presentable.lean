@@ -5,10 +5,10 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Weak
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable
 public import TauCeti.Condensed.Light.Spectra
 import Mathlib.CategoryTheory.EssentiallySmall
-import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.ConePreservation
 
 /-!
@@ -121,6 +121,27 @@ private lemma exists_smallSite :
       ⟨nerve LightProfinite.{u}ᵒᵖ, inferInstance⟩ := ObjectProperty.isoMk _ nerveLiftIso
   exact ⟨_, ((QCat.isCategoricalEquivalence_homMk_nerveMap_iff
     smallSiteEquivalence.{u}.functor).2 inferInstance).comp (.of_isIso i.hom)⟩
+
+/-- The nerve of the opposite of the category of light profinite sets is equivalent to a small
+quasicategory. -/
+theorem exists_small_isWeakCategoricalEquivalence :
+    ∃ (A : SSet.{u + 1}) (_ : A.Quasicategory) (_ : Small.{u} (Σ n : ℕ, A _⦋n⦌))
+      (k : nerve LightProfinite.{u}ᵒᵖ ⟶ A), IsWeakCategoricalEquivalence k := by
+  obtain ⟨r, hr⟩ := exists_smallSite.{u}
+  obtain ⟨e, -⟩ := (QCat.isCategoricalEquivalence_iff_exists_equivalence _).1 hr
+  have h : QCat.IsCategoricalEquivalence e.inv :=
+    (QCat.isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩
+  exact ⟨nerve SmallSite.{u}, inferInstance, inferInstance, e.inv.hom,
+    h.isWeakCategoricalEquivalence⟩
+
+/-- The shapes of the cones which define light condensed objects are small quasicategories, and form
+a countable set up to isomorphism. -/
+theorem exists_shapes_coverCones :
+    ∃ (J : Option ℕ → SSet.{u + 1}) (_ : ∀ i, (J i).Quasicategory)
+      (_ : ∀ i, Small.{u} (Σ n : ℕ, (J i) _⦋n⦌)),
+      ∀ ⦃T : SSet.{u + 1}⦄ (q : T ⟶ nerve LightProfinite.{u}ᵒᵖ), ∀ e ∈ coverCones q,
+        ∃ i, Nonempty (T ≅ J i) :=
+  ⟨coverShape, inferInstance, inferInstance, exists_iso_coverShape⟩
 
 namespace condensedObjects
 

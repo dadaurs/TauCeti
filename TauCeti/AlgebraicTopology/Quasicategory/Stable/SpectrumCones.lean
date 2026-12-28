@@ -174,6 +174,13 @@ noncomputable def spectrumCones : ConeClass (Δ[1] ⊗ staircase.{u}) :=
     .generate (J := fun _ : ℕ ↦ (Λ[2, 2] : SSet.{u})) fun n ↦ square.coneIso.hom ≫
       staircase.square n ≫ lift (const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _)
 
+/-- The shapes of the cones in `spectrumCones` are the empty simplicial set and `Λ[2, 2]`. -/
+lemma nonempty_iso_of_mem_spectrumCones ⦃T : SSet.{u}⦄ (q : T ⟶ Δ[1] ⊗ staircase.{u})
+    (e : (slice q) _⦋0⦌) (he : e ∈ spectrumCones q) :
+    Nonempty (T ≅ emptyShape) ∨ Nonempty (T ≅ Λ[2, 2]) := by
+  obtain ⟨_, t, -⟩ | ⟨_, t, -⟩ := he
+  exacts [.inl ⟨t⟩, .inr ⟨t⟩]
+
 /-- The functors which preserve the cones in `spectrumCones`. -/
 theorem preservesCones_spectrumCones_iff (f : Δ[1] ⊗ staircase.{u} ⟶ C) :
     PreservesCones spectrumCones f ↔

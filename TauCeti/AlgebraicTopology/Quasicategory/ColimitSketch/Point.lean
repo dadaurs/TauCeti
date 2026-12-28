@@ -5,7 +5,9 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.OppositeProduct
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.RestrictionEquivalence
+import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Pushforward
 import TauCeti.AlgebraicTopology.Quasicategory.InitialVertex
 import TauCeti.CategoryTheory.Monoidal.Closed.InternalCurrying
 
@@ -21,6 +23,8 @@ by its restriction to `X × {s}`.
 
 * `SSet.ColimitSketch.isRestrictionEquivalence_lift_const`: the inclusion of `X × {s}` into
   `X ⊗ Y` is a restriction equivalence.
+* `SSet.ColimitSketch.isRestrictionEquivalence_opInclusion`: the corresponding statement for the
+  opposites of classes of cones.
 
 ## References
 
@@ -29,7 +33,7 @@ by its restriction to `X × {s}`.
 
 public section
 
-universe w' u
+universe w' w u
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory MonoidalClosed Opposite Simplicial
   MorphismProperty
@@ -80,6 +84,42 @@ theorem isRestrictionEquivalence_lift_const (hD : HasColimitsOfShapes K D) (s : 
   refine ⟨h, .of_rlp_monomorphisms ?_⟩
   have := (monomorphisms SSet.{u}).rlp.comp_mem _ _ (rlp_of_isIso _ (curryIso X Y hD).hom) hs
   exact h' ▸ this
+
+end ColimitSketch
+
+namespace ColimitSketch
+
+variable {K L : SSet.{w + 1}} {W₁ : ConeClass K} {W₂ : ConeClass L}
+  (h₁ : ∀ ⦃J : SSet.{w + 1}⦄ (q : J ⟶ K), (W₁ q).Nonempty → Small.{w} (Σ n : ℕ, J _⦋n⦌))
+  (h₂ : ∀ ⦃J : SSet.{w + 1}⦄ (q : J ⟶ L), (W₂ q).Nonempty → Small.{w} (Σ n : ℕ, J _⦋n⦌))
+
+/-- The inclusion of `L.op` in `(K ⊗ L).op` at a vertex of `K.op`. -/
+@[expose]
+def opInclusion (s : K.op _⦋0⦌) : L.op ⟶ (K ⊗ L).op :=
+  (lift (const s) (𝟙 L.op) : L.op ⟶ K.op ⊗ L.op)
+
+include h₁ h₂ in
+private lemma isRestrictionEquivalence_id {D : SSet.{w + 1}} [D.Quasicategory] :
+    IsRestrictionEquivalence ((ofCones.{w} W₁).prod (ofCones W₂)) (ofCones (W₁.prod W₂))
+      (𝟙 (K.op ⊗ L.op)) D :=
+  (IsWeakCategoricalEquivalence.of_isIso (𝟙 (K.op ⊗ L.op))).isRestrictionEquivalence
+    (X := (ofCones.{w} W₁).prod (ofCones W₂)) (Y := ofCones (W₁.prod W₂)) fun f ↦
+      (isContinuous_ofCones_prod_iff h₁ h₂ f).symm
+
+include h₁ h₂ in
+/-- **Omitting a factor of a product of limit sketches.** Suppose that the functors from `K.op` to
+the continuous functors on `L.op` which take the opposites of the cones in `W₁` to colimit cocones
+are determined by their value at `s`. Then the inclusion of `L.op` at `s` is a restriction
+equivalence from the opposites of the cones in `W₂` to those of the cones in the product. -/
+theorem isRestrictionEquivalence_opInclusion {D : SSet.{w + 1}} [D.Quasicategory]
+    (hD : HasColimitsOfShapes smallShape.{w, w + 1} D) (s : K.op _⦋0⦌)
+    (hs : (monomorphisms SSet.{w + 1}).rlp
+      (((ofCones.{w} W₁).functors ((ofCones.{w} W₂).functors D : SSet)).ι ≫ evalAt s _)) :
+    IsRestrictionEquivalence (ofCones.{w} W₂) (ofCones (W₁.prod W₂)) (opInclusion s) D := by
+  have h : (lift (𝟙 L.op) (const s) ≫ (β_ L.op K.op).hom) ≫ 𝟙 (K.op ⊗ L.op) = opInclusion s := rfl
+  exact h ▸ ((isRestrictionEquivalence_lift_const (ofCones W₂) (ofCones W₁) hD s hs).comp
+    ((isLocalEquivalence_braiding (ofCones W₂) (ofCones W₁)).isRestrictionEquivalence hD)).comp
+      (isRestrictionEquivalence_id h₁ h₂)
 
 end ColimitSketch
 

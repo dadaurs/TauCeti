@@ -79,19 +79,25 @@ lemma isContinuous_map_iff {k : X.carrier ⟶ A} (f : A ⟶ D) :
   · rintro h i _ ⟨φ, hφ, rfl⟩
     exact (congrArg IsColimitCocone (Category.assoc φ k f)).mpr (h i φ hφ)
 
-/-- A categorical equivalence is a restriction equivalence to the image sketch. -/
-theorem isRestrictionEquivalence_map {k : X.carrier ⟶ A} (hk : IsWeakCategoricalEquivalence k) :
-    IsRestrictionEquivalence X (X.map k) k D := by
-  have h (f : A ⟶ D) (hf : (X.map k).IsContinuous f) : X.IsContinuous (k ≫ f) :=
-    (isContinuous_map_iff f).1 hf
-  refine ⟨h, isCatEquiv_fullEnhancedSubcategory (hk D) (fun F F' e he hF ↦ ?_) (fun F ↦ ?_)
-    (restrictFunctors_ι (X := X) (Y := X.map k) k h)⟩
+variable {X} in
+/-- A categorical equivalence `k : X ⟶ Y` is a restriction equivalence if functors on `Y` are
+continuous exactly when their restrictions to `X` are continuous. -/
+theorem _root_.SSet.IsWeakCategoricalEquivalence.isRestrictionEquivalence {Y : ColimitSketch S}
+    {k : X.carrier ⟶ Y.carrier} (hk : IsWeakCategoricalEquivalence k)
+    (h : ∀ f : Y.carrier ⟶ D, Y.IsContinuous f ↔ X.IsContinuous (k ≫ f)) :
+    IsRestrictionEquivalence X Y k D := by
+  refine ⟨fun f ↦ (h f).1, isCatEquiv_fullEnhancedSubcategory (hk D) (fun F F' e he hF ↦ ?_)
+    (fun F ↦ ?_) (restrictFunctors_ι k _)⟩
   · obtain ⟨F, rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F
     obtain ⟨F', rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective F'
     rw [Equiv.apply_symm_apply] at hF ⊢
     exact (isContinuous_iff_of_isEquivalence he).1 hF
-  · exact (isContinuous_map_iff _).trans
-      (Iff.of_eq (congrArg X.IsContinuous (ihomObj₀Equiv_pre_app_app k F).symm))
+  · exact (h _).trans (Iff.of_eq (congrArg X.IsContinuous (ihomObj₀Equiv_pre_app_app k F).symm))
+
+/-- A categorical equivalence is a restriction equivalence to the image sketch. -/
+theorem isRestrictionEquivalence_map {k : X.carrier ⟶ A} (hk : IsWeakCategoricalEquivalence k) :
+    IsRestrictionEquivalence X (X.map k) k D :=
+  hk.isRestrictionEquivalence (Y := X.map k) isContinuous_map_iff
 
 variable {X} in
 /-- A continuous map which is a restriction equivalence for all members of `P` is universal. -/
