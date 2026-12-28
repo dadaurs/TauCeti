@@ -36,13 +36,13 @@ section
 
 variable (f g : X ⟶ nerve P) (h : ∀ x : X _⦋0⦌, nerveEquiv (f.app _ x) ≤ nerveEquiv (g.app _ x))
 
-/-- The value at the start of an edge of `Δ[1]` is at most the value at its end. -/
-lemma le_of_edge_stdSimplex {s t : (Δ[1] : SSet.{u}) _⦋0⦌}
-    (e : (Δ[1] : SSet.{u}).Edge s t) :
+/-- The value at the start of an edge of a standard simplex is at most the value at its end. -/
+lemma le_of_edge_stdSimplex {n : ℕ} {s t : (Δ[n] : SSet.{u}) _⦋0⦌}
+    (e : (Δ[n] : SSet.{u}).Edge s t) :
     s 0 ≤ t 0 := by
   have h := stdSimplex.monotone_apply e.edge (Fin.zero_le 1)
-  have hs := congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ z 0) e.src_eq
-  have ht := congrArg (fun z : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ z 0) e.tgt_eq
+  have hs := congrArg (fun z : (Δ[n] : SSet.{u}) _⦋0⦌ ↦ z 0) e.src_eq
+  have ht := congrArg (fun z : (Δ[n] : SSet.{u}) _⦋0⦌ ↦ z 0) e.tgt_eq
   rw [← hs, ← ht]
   exact h
 

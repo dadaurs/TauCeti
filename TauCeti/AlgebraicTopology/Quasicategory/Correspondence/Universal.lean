@@ -56,31 +56,46 @@ def ofTwistedArrow (g : twistedArrow.obj X ⟶ C) (h : IsAdmissible E g) : X ⟶
   app _ := ↾fun x ↦ ⟨_, h _ x⟩
   naturality _ _ f := ConcreteCategory.hom_ext _ _ fun x ↦ Subtype.ext (diagram_map g f.unop x)
 
-lemma eval_chain (p : X ⟶ corr C E) (x : X.obj (op n)) (f : Double.ord m ⟶ n) :
-    (p.app _ (X.map f.op x)).val.app (op m) (Double.chain (𝟙 (Double.ord m))) =
-      (p.app _ x).val.app _ (Double.chain f) :=
-  congrArg (fun s : (corr C E).obj (op (Double.ord m)) ↦
-    s.val.app (op m) (Double.chain (𝟙 (Double.ord m)))) (p.naturality_apply f.op x)
+section OfDiagrams
 
-/-- Assemble a map on twisted arrows, using the chain of intervals in
-`[m] ⋆ [m]ᵒᵖ` with endpoints the two copies of each vertex of `[m]`. -/
-def toTwistedArrow (p : X ⟶ corr C E) : twistedArrow.obj X ⟶ C where
-  app n := ↾fun x ↦ (p.app _ x).val.app n (Double.chain (𝟙 (Double.ord n.unop)))
+variable (D : ∀ n : SimplexCategory, X.obj (op n) → (shape.obj n ⟶ C))
+  (hD : ∀ (m n : SimplexCategory) (f : m ⟶ n) (x : X.obj (op n)),
+    D m (X.map f.op x) = shape.map f ≫ D n x)
+
+include hD in
+lemma eval_chain (x : X.obj (op n)) (f : Double.ord m ⟶ n) :
+    (D _ (X.map f.op x)).app (op m) (Double.chain (𝟙 (Double.ord m))) =
+      (D _ x).app _ (Double.chain f) :=
+  congrArg (fun s : shape.obj (Double.ord m) ⟶ C ↦
+    s.app (op m) (Double.chain (𝟙 (Double.ord m)))) (hD _ _ f x)
+
+/-- Assemble a natural family of interval diagrams into a map on twisted arrows, using the chain of
+intervals in `[m] ⋆ [m]ᵒᵖ` with endpoints the two copies of each vertex of `[m]`. -/
+def ofDiagrams : twistedArrow.obj X ⟶ C where
+  app n := ↾fun x ↦ (D _ x).app n (Double.chain (𝟙 (Double.ord n.unop)))
   naturality n m f := by
     ext x
-    refine (eval_chain p x (Double.map f.unop)).trans ?_
-    refine Eq.trans ?_ ((p.app _ x).val.naturality_apply f
-      (Double.chain (𝟙 (Double.ord n.unop))))
-    exact congrArg ((p.app _ x).val.app m)
-      (Double.chain_pre f.unop (𝟙 (Double.ord n.unop)))
+    refine (eval_chain D hD x (Double.map f.unop)).trans ?_
+    refine Eq.trans ?_ ((D _ x).naturality_apply f (Double.chain (𝟙 (Double.ord n.unop))))
+    exact congrArg ((D _ x).app m) (Double.chain_pre f.unop (𝟙 (Double.ord n.unop)))
+
+/-- Recover each of the original interval diagrams. -/
+lemma diagram_ofDiagrams (x : X.obj (op n)) : diagram (ofDiagrams D hD) x = D n x := by
+  ext m s
+  obtain ⟨f, rfl⟩ := Double.chainEquiv.surjective s
+  exact (diagram_chain (ofDiagrams D hD) x f).trans (eval_chain D hD x f)
+
+end OfDiagrams
+
+/-- The map on twisted arrows given by the interval diagrams of a map to correspondences. -/
+def toTwistedArrow (p : X ⟶ corr C E) : twistedArrow.obj X ⟶ C :=
+  ofDiagrams (fun _ x ↦ (p.app _ x).val)
+    fun _ _ f x ↦ congrArg Subtype.val (p.naturality_apply f.op x)
 
 /-- Recover each of the original interval diagrams. -/
 lemma diagram_toTwistedArrow (p : X ⟶ corr C E) (x : X.obj (op n)) :
-    diagram (toTwistedArrow p) x = (p.app _ x).val := by
-  ext m s
-  obtain ⟨f, rfl⟩ := Double.chainEquiv.surjective s
-  refine (diagram_chain (toTwistedArrow p) x f).trans ?_
-  exact eval_chain p x f
+    diagram (toTwistedArrow p) x = (p.app _ x).val :=
+  diagram_ofDiagrams _ _ x
 
 lemma isAdmissible_toTwistedArrow (p : X ⟶ corr C E) : IsAdmissible E (toTwistedArrow p) := by
   intro n x
