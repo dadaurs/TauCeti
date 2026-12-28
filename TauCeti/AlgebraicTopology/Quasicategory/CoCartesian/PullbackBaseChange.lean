@@ -98,6 +98,28 @@ theorem of_isPullbackSquare {σ : Δ[1] ⊗ Δ[1] ⟶ T} (hσ : IsPullbackSquare
   have := SatisfiesBaseChange.of_isPushoutSquare hσ.isPushoutSquare_opSquare h
   rwa [edgeFst_opSquare_edge, edgeSnd_opSquare_edge] at this
 
+omit [Quasicategory T] [CoCartesianFibration q] in
+/-- Base change along a pullback square whose first edge is `f`. -/
+theorem pushforwardPreservesCartesian {f g : T _⦋1⦌} (h : SatisfiesPullbackBaseChange q f g)
+    {σ : Δ[1] ⊗ Δ[1] ⟶ T} (hσ : IsPullbackSquare σ) (h₁ : (square.edgeFst σ 1).edge = f)
+    (h₂ : (square.edgeSnd σ 1).edge = g) :
+    PushforwardPreservesCartesian q ((β_ _ _).hom ≫ opSquare σ) :=
+  SatisfiesBaseChange.pushforwardPreservesCartesian h hσ.isPushoutSquare_opSquare
+    (by rw [edgeFst_opSquare_edge]; exact congrArg _ h₁)
+    (by rw [edgeSnd_opSquare_edge]; exact congrArg _ h₂)
+
+omit [Quasicategory T] [CoCartesianFibration q] in
+/-- Base change along a pullback square whose second edge is `f`. -/
+theorem pushforwardPreservesCartesian_opSquare {f g : T _⦋1⦌}
+    (h : SatisfiesPullbackBaseChange q f g) {σ : Δ[1] ⊗ Δ[1] ⟶ T} (hσ : IsPullbackSquare σ)
+    (h₁ : (square.edgeSnd σ 1).edge = f) (h₂ : (square.edgeFst σ 1).edge = g) :
+    PushforwardPreservesCartesian q (opSquare σ) := by
+  have := SatisfiesBaseChange.pushforwardPreservesCartesian h (θ := (β_ _ _).hom ≫ opSquare σ)
+    ((square.isPushoutSquare_flip_iff _).2 hσ.isPushoutSquare_opSquare)
+    (by rw [square.edgeFst_flip_edge, edgeSnd_opSquare_edge]; exact congrArg _ h₁)
+    (by rw [square.edgeSnd_flip_edge, edgeFst_opSquare_edge]; exact congrArg _ h₂)
+  rwa [SymmetricCategory.symmetry_assoc] at this
+
 /-- Equivalences satisfy base change. -/
 theorem of_isEquivalence {f : T _⦋1⦌} (hf : (Edge.mk' f).IsEquivalence) (g : T _⦋1⦌) :
     SatisfiesPullbackBaseChange q f g :=

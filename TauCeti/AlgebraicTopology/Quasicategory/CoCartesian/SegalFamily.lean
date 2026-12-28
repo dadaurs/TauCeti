@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalCondition
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.CategoricalEquivalence
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
 
 /-!
 # The Segal condition along a family of simplices
@@ -70,6 +71,19 @@ lemma reindex [Finite ι'] {s : B _⦋0⦌} {e : ι → B _⦋1⦌} (h : IsSegal
     IsSegalFamily q s fun i ↦ e (σ i) := by
   obtain ⟨r, e', he, h⟩ := h
   exact (h.reindex σ).isSegalFamily rfl fun i ↦ he (σ i)
+
+/-- The Segal condition along a family of edges can be checked after base change. -/
+theorem map_of_isPullback {Y' B' : SSet.{u}} {t : Y' ⟶ Y} {q : Y ⟶ B} {q' : Y' ⟶ B'} {b : B' ⟶ B}
+    [CoCartesianFibration q] [InnerFibration q'] (sq : IsPullback t q' q b) {s : B' _⦋0⦌}
+    {e : ι → B' _⦋1⦌} (h : IsSegalFamily q' s e) :
+    IsSegalFamily q (b.app _ s) fun i ↦ b.app _ (e i) := by
+  obtain ⟨r, e', he, h⟩ := h
+  let T i := (CoCartesianFibration.exists_transport q ((e' i).map b)).some
+  refine IsSegalAlong.isSegalFamily (e := fun i ↦ (e' i).map b) ?_ rfl fun i ↦ ?_
+  · exact (isSegalAlong_iff _ _).2 ⟨T,
+      (CoCartesianTransport.isCategoricalEquivalence_piFunctor_baseChange_iff T sq).1
+        (h.isCategoricalEquivalence_piFunctor _)⟩
+  · rw [Edge.map_edge, he]
 
 end IsSegalFamily
 

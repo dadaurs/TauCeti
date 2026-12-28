@@ -193,6 +193,33 @@ theorem exists_entries (a : (tuple C) _⦋0⦌) : ∃ n, Nonempty (Entries n a) 
 
 variable {n : FinPointed.{u}} {b a : (tuple C) _⦋0⦌}
 
+omit [Quasicategory C] in
+private lemma isIso_of_mem_edges {m n : FinPointed.{u}} {α : n ⟶ m} {t : (tuple C) _⦋1⦌}
+    (ht : t ∈ edges E) (h : (proj C).app _ t = (nerve.edgeMk α.op).edge) : IsIso α := by
+  have := ht.1
+  rw [Edge.isEquivalence_iff_of_edge_eq (e' := nerve.edgeMk α.op) (by exact h),
+    nerve.isEquivalence_edgeMk_iff] at this
+  exact (isIso_op_iff _).1 this
+
+omit [Quasicategory C] in
+/-- A map of tuples over an isomorphism whose target has length one is given by an edge of `C`. -/
+lemma exists_single_app_eq_of_mem_edges {f : (tuple C) _⦋1⦌} (hf : f ∈ edges E)
+    (h : (proj C).app _ ((tuple C).δ 0 f) = nerveEquiv.symm (op (.mk 1))) :
+    ∃ g ∈ E, f = (single C).app _ g := by
+  obtain ⟨l, hl⟩ := exists_proj_app_eq ((tuple C).δ 1 f)
+  obtain ⟨β, hβ⟩ := exists_proj_app_edge_eq (Edge.mk' f) hl h
+  rw [Edge.mk'_edge] at hβ
+  have := isIso_of_mem_edges hf hβ
+  obtain rfl := eq_of_isIso β
+  obtain rfl := eq_id_of_isIso β
+  obtain ⟨g, rfl⟩ := exists_single_app_eq (C := C) (t := f) (by
+    rw [hβ, op_id, nerve.edgeMk_id]
+    rfl)
+  have h : edgeAct ((proj C).app _ ((single C).app _ g)) 1 ≠ 0 := by
+    rw [hβ, edgeAct_edgeMk, FinPointed.act_id_of_lt (by decide)]
+    exact one_ne_zero
+  exact ⟨g, Set.mem_of_eq_of_mem (component_diagonalAt_app _ g 1 _).symm (hf.2 1 h), rfl⟩
+
 /-- **Base change of a map of tuples to an entry of the target.** Let `f : b ⟶ a` be a map of tuples
 over an isomorphism whose components lie in `E`, and `x_k` the entries of `a`. The base change of `f`
 along the inclusion `x_k ⟶ a` is an edge of `C` in `E`, and its projection to `b` is the inclusion of
@@ -207,13 +234,7 @@ theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E)
         g k ∈ E ∧ (square.edgeFst (s k) 0).edge = (single C).app _ (g k) := by
   obtain ⟨m, hm⟩ := exists_proj_app_eq b
   obtain ⟨α, hα⟩ := exists_proj_app_edge_eq f hm e.proj_app
-  have hiso {m n : FinPointed.{u}} {α : n ⟶ m} {t : (tuple C) _⦋1⦌} (ht : t ∈ edges E)
-      (h : (proj C).app _ t = (nerve.edgeMk α.op).edge) : IsIso α := by
-    have := ht.1
-    rw [Edge.isEquivalence_iff_of_edge_eq (e' := nerve.edgeMk α.op) (by exact h),
-      nerve.isEquivalence_edgeMk_iff] at this
-    exact (isIso_op_iff _).1 this
-  have := hiso hf hα
+  have := isIso_of_mem_edges hf hα
   obtain rfl := eq_of_isIso α
   choose s hs using fun k ↦ exists_isPullbackSquare_of_edge hE (e.edge k) f hf (by
     intro w w' hw hw' h h₀
@@ -234,7 +255,7 @@ theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E)
       rw [← (square.edgeFst (s k) 1).src_eq, h₂, f.src_eq, hm]
     obtain ⟨β, hβ⟩ := exists_proj_app_edge_eq (square.edgeFst (s k) 0) hl h₁₀
     obtain ⟨γ, hγ⟩ := exists_proj_app_edge_eq (square.edgeSnd (s k) 0) hl h₀₁
-    have := hiso (h₃ k) hβ
+    have := isIso_of_mem_edges (h₃ k) hβ
     obtain rfl := eq_of_isIso β
     obtain rfl := eq_id_of_isIso β
     refine ⟨?_, ?_⟩
@@ -254,16 +275,8 @@ theorem Entries.exists_isPullbackSquare (hE : IsGeometricSetup C E)
         · rw [← h, hα a ha]
         · rw [h, act_inv_act α (by omega)]
       rw [hγ, this]
-    · obtain ⟨g, hg⟩ := exists_single_app_eq (C := C) (t := (square.edgeFst (s k) 0).edge) (by
-        rw [hβ, op_id, nerve.edgeMk_id]
-        rfl)
-      refine ⟨g, ?_, hg.symm⟩
-      have h : edgeAct ((proj C).app _ (square.edgeFst (s k) 0).edge) 1 ≠ 0 := by
-        rw [hβ, edgeAct_edgeMk, FinPointed.act_id_of_lt (by decide)]
-        exact one_ne_zero
-      have := (h₃ k).2 1 h
-      rw [component_congr hg.symm rfl h] at this
-      exact Set.mem_of_eq_of_mem (component_diagonalAt_app _ g 1 _).symm this
+    · exact exists_single_app_eq_of_mem_edges (h₃ k)
+        ((congrArg _ (square.edgeFst (s k) 0).tgt_eq).trans h₁₀)
   choose hγ g hg hgE using key
   have hv (j : Fin m.len) : square.vertex (s j) 0 1 = b := by
     rw [← (square.edgeFst (s j) 1).src_eq, h₂, f.src_eq]

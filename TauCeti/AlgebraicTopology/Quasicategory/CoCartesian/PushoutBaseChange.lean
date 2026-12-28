@@ -274,6 +274,13 @@ namespace SatisfiesBaseChange
 
 variable [Quasicategory B] [CoCartesianFibration q]
 
+omit [Quasicategory B] [CoCartesianFibration q] in
+/-- Base change along a pushout square. -/
+theorem pushforwardPreservesCartesian {f g : B _⦋1⦌} (h : SatisfiesBaseChange q f g)
+    {θ : Δ[1] ⊗ Δ[1] ⟶ B} (hθ : IsPushoutSquare θ) (h₁ : (square.edgeFst θ 0).edge = f)
+    (h₂ : (square.edgeSnd θ 0).edge = g) : PushforwardPreservesCartesian q ((β_ _ _).hom ≫ θ) :=
+  h hθ h₁ h₂
+
 /-- Base change can be checked on one pushout square. -/
 theorem of_isPushoutSquare {θ : Δ[1] ⊗ Δ[1] ⟶ B} (hθ : IsPushoutSquare θ)
     (h : PushforwardPreservesCartesian q ((β_ _ _).hom ≫ θ)) :
