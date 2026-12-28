@@ -98,6 +98,7 @@ lemma map_eq {f g : P.complex ⟶ T.complex} (h : (ofChains C).map f = (ofChains
   Q_map_eq_of_homotopy D ((F.doldPuppeMapHomotopy (P.homotopyOfEq T h)).extend embeddingDownNat)
 
 /-- Apply the Dold–Puppe construction to a lifted morphism. -/
+@[expose]
 def map (f : X ⟶ Y) : (ofChains D).obj (F.doldPuppeFunctor.obj P.complex) ⟶
     (ofChains D).obj (F.doldPuppeFunctor.obj T.complex) :=
   (ofChains D).map (F.doldPuppeFunctor.map (P.lift T f))
