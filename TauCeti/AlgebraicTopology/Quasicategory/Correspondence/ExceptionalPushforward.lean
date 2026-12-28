@@ -64,8 +64,8 @@ lemma HasExceptionalPushforward.isUnfurlable [CartesianFibration p]
 
 /-- **Barwick's unfurling theorem.** Let `p : X ⟶ C` be a Cartesian fibration over a quasicategory
 such that the pullback functors along the edges in `I` have left adjoints satisfying base change.
-Then the unfurling of `p` is a coCartesian fibration over the correspondences in `C` whose second leg
-is in `I`. -/
+Then the unfurling of `p` is a coCartesian fibration over the correspondences in `C` whose second
+leg is in `I`. -/
 theorem HasExceptionalPushforward.coCartesianFibration_unfurlProj [Quasicategory C]
     [CartesianFibration p] (H : HasExceptionalPushforward p I) :
     CoCartesianFibration (unfurlProj p I) :=

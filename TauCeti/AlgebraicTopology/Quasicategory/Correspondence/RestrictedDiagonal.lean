@@ -12,10 +12,10 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.RestrictedDiagonal.Basic
 # Correspondences as a restricted diagonal
 
 Let `X` be the bisimplicial set whose `(p, q)`-bisimplices are the grids of pullback squares
-`Δ[p] × Δ[q]ᵒᵖ ⟶ C` with first edges in `E`. An interval diagram `[i, j] ↦ s [i, j]` restricts to a
-grid on every rectangle of intervals `{[α a, β b]}` with `α a ≤ β b` for all `a` and `b`, that is, on
-every bisimplex of `Cpt_n`. Every chain of intervals lies in such a rectangle, and we deduce that
-the simplicial set `corr C E` of correspondences is the restricted diagonal of `X`
+`Δ[p] × Δ[q]ᵒᵖ ⟶ C` with first edges in `E`. An interval diagram `[i, j] ↦ s [i, j]` restricts to
+a grid on every rectangle of intervals `{[α a, β b]}` with `α a ≤ β b` for all `a` and `b`, that
+is, on every bisimplex of `Cpt_n`. Every chain of intervals lies in such a rectangle, and we deduce
+that the simplicial set `corr C E` of correspondences is the restricted diagonal of `X`
 (`SSet.corr.toRestrictedDiagonal`, `SSet.corr.isIso_toRestrictedDiagonal`).
 -/
 
@@ -44,7 +44,8 @@ variable (C E) in
 /-- The bisimplicial set of grids in `C`, contravariant in the second direction. -/
 def gridBinerve : SimplexCategoryᵒᵖ × SimplexCategoryᵒᵖ ⥤ Type u where
   obj pq := {φ : (stdSimplex.obj pq.1.unop ⊗ stdSimplex.obj pq.2.unop : SSet.{u}) ⟶ C // IsGrid E φ}
-  map f := ↾fun φ ↦ ⟨(stdSimplex.map f.1.unop ⊗ₘ stdSimplex.map (SimplexCategory.rev.map f.2.unop)) ≫
+  map f := ↾fun φ ↦ ⟨
+    (stdSimplex.map f.1.unop ⊗ₘ stdSimplex.map (SimplexCategory.rev.map f.2.unop)) ≫
     φ.val, φ.property.tensorHom_comp _ _⟩
   map_id _ := by ext φ; simp
   map_comp _ _ := by ext φ; simp
@@ -61,12 +62,14 @@ def gridRect (x : (compactificationBisimplex.{u}.obj n).obj pq) :
     (x.val.down.1.toOrderHom (z.1.down.toOrderHom i))
     (x.val.down.2.toOrderHom (z.2.down.toOrderHom i).rev) (x.property _ _)) from
     fun _ _ h ↦ ⟨x.val.down.1.toOrderHom.monotone (z.1.down.toOrderHom.monotone h),
-      x.val.down.2.toOrderHom.monotone (Fin.rev_le_rev.mpr (z.2.down.toOrderHom.monotone h))⟩).functor
+      x.val.down.2.toOrderHom.monotone
+        (Fin.rev_le_rev.mpr (z.2.down.toOrderHom.monotone h))⟩).functor
   naturality _ _ _ := rfl
 
 lemma gridRect_map (f : pq ⟶ pq') (x : (compactificationBisimplex.{u}.obj n).obj pq) :
     gridRect ((compactificationBisimplex.{u}.obj n).map f x) =
-      (stdSimplex.map f.1.unop ⊗ₘ stdSimplex.map (SimplexCategory.rev.map f.2.unop)) ≫ gridRect x := by
+      (stdSimplex.map f.1.unop ⊗ₘ stdSimplex.map (SimplexCategory.rev.map f.2.unop)) ≫
+        gridRect x := by
   refine NatTrans.ext (funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun z ↦ ?_)
   refine nerve.ext_of_isThin (funext fun i ↦ interval_congr rfl ?_)
   exact congrArg x.val.down.2.toOrderHom (Fin.rev_rev _).symm
@@ -110,7 +113,8 @@ def chainRect {d : SimplexCategory} (v : (shape.{u}.obj n).obj (op d)) :
       fun _ _ h ↦ (v.monotone h).1⟩,
     SimplexCategory.mkHom ⟨fun i ↦ (OrderDual.ofDual (v.obj i.rev).down).snd,
       fun _ _ h ↦ (v.monotone (Fin.rev_le_rev.mpr h)).2⟩)⟩, fun i j ↦
-    (v.monotone (Fin.le_last i)).1.trans ((OrderDual.ofDual (v.obj (Fin.last _)).down).fst_le_snd.trans
+    (v.monotone (Fin.le_last i)).1.trans
+      ((OrderDual.ofDual (v.obj (Fin.last _)).down).fst_le_snd.trans
       (v.monotone (Fin.le_last j.rev)).2)⟩
 
 /-- Every chain of intervals is the diagonal of its rectangle. -/
@@ -119,7 +123,8 @@ lemma gridRect_chainRect {d : SimplexCategory} (v : (shape.{u}.obj n).obj (op d)
   refine nerve.hom_ext_of_preorder fun w ↦ ?_
   let k : Fin (d.len + 1) := w.down.toOrderHom 0
   exact interval_congr (i' := (OrderDual.ofDual (v.obj k).down).fst)
-    (j' := (OrderDual.ofDual (v.obj k).down).snd) (h' := (OrderDual.ofDual (v.obj k).down).fst_le_snd)
+    (j' := (OrderDual.ofDual (v.obj k).down).snd)
+    (h' := (OrderDual.ofDual (v.obj k).down).fst_le_snd)
     rfl (congrArg (fun k ↦ (OrderDual.ofDual (v.obj k).down).snd) (Fin.rev_rev k))
 
 /-- The rectangle of a chain of intervals in a given rectangle. -/
@@ -183,7 +188,8 @@ lemma gridRect_comp_ofRestrictedDiagonal (x : (compactificationBisimplex.{u}.obj
 lemma isSimplex_ofRestrictedDiagonal : IsSimplex E (ofRestrictedDiagonal ψ) where
   mem a j h := by
     let x : (compactificationBisimplex.{u}.obj n).obj (op ⦋1⦌, op ⦋0⦌) :=
-      ⟨⟨(a, SimplexCategory.const _ _ j)⟩, fun i _ ↦ (a.toOrderHom.monotone (Fin.le_last i)).trans h⟩
+      ⟨⟨(a, SimplexCategory.const _ _ j)⟩,
+        fun i _ ↦ (a.toOrderHom.monotone (Fin.le_last i)).trans h⟩
     have := (ψ.app _ x).property.mem (stdSimplex.objEquiv.symm (𝟙 ⦋1⦌))
       (stdSimplex.objEquiv.symm (𝟙 ⦋0⦌))
     rw [← gridRect_comp_ofRestrictedDiagonal] at this

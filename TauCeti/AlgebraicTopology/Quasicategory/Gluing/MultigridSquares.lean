@@ -82,7 +82,8 @@ theorem isPullbackSquare_of_eq (hF : IsCartesianMultigrid E F) {i : ι} (hi : i 
   classical
   let u (v : MultiIndex L n) (a : Fin (n + 1)) : MultiIndex L n := fun j ↦ if j = i then a else v j
   have hi' (v : MultiIndex L n) (a : Fin (n + 1)) : u v a i = a := ite_eq_left rfl
-  have hu₀ (v : MultiIndex L n) (a : Fin (n + 1)) {j : ι} (hj : j ≠ i) : u v a j = v j := ite_eq_right hj
+  have hu₀ (v : MultiIndex L n) (a : Fin (n + 1)) {j : ι} (hj : j ≠ i) : u v a j = v j :=
+    ite_eq_right hj
   have hu (v : MultiIndex L n) {a b : Fin (n + 1)} (hab : a ≤ b) : u v a ≤ u v b := fun j ↦ by
     by_cases hj : j = i
     · rw [hj, hi', hi']

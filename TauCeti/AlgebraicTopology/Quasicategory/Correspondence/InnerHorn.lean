@@ -46,7 +46,8 @@ variable {n : SimplexCategory}
 open Classical in
 /-- The largest value of `f` on the intervals in `T` which satisfy `q`, or `0` if there is no such
 interval. -/
-noncomputable def maxOn (q : Index.{u} n → Prop) (f : Index.{u} n → ℕ) (T : Set (Index.{u} n)) : ℕ :=
+noncomputable def maxOn (q : Index.{u} n → Prop) (f : Index.{u} n → ℕ)
+    (T : Set (Index.{u} n)) : ℕ :=
   ((Set.toFinite {I | I ∈ T ∧ q I}).toFinset).sup f
 
 variable {q : Index.{u} n → Prop} {f : Index.{u} n → ℕ} {T U : Set (Index.{u} n)}
@@ -130,7 +131,8 @@ variable (k) in
 /-- The element which is added to a missing chain or removed from it. -/
 noncomputable def innerToggled (T : Set (Index.{u} ⦋N + 2⦌)) : Index.{u} ⦋N + 2⦌ :=
   if h : maxLo k T ≤ k then interval ⟨maxLo k T, h.trans_lt k.is_lt⟩ k h
-  else interval k ⟨max (k : ℕ) (maxHi k T), max_lt k.is_lt (maxHi_lt T)⟩ (Fin.le_def.2 (le_max_left _ _))
+  else interval k ⟨max (k : ℕ) (maxHi k T), max_lt k.is_lt (maxHi_lt T)⟩
+    (Fin.le_def.2 (le_max_left _ _))
 
 lemma lo_innerToggled_of_le {T : Set (Index.{u} ⦋N + 2⦌)} (h : maxLo k T ≤ k) :
     lo (innerToggled k T) = maxLo k T ∧ hi (innerToggled k T) = k := by

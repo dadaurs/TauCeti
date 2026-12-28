@@ -46,6 +46,8 @@ equivalences in `TauCeti.AlgebraicTopology.Quasicategory.Isom`.
   equivalences extends to `Δ[1] ⊗ Δ[n + 1]`. For `i = 0` this is the case `m = 0` of
   `SSet.prodStdSimplex.exists_ext_unionProd_horn_zero`; for `i = 1` it follows by reversing the
   vertices of the prism.
+* `SSet.prodStdSimplex.exists_lift_unionProd_horn_one_one`: the relative form for `i = 1`, along an
+  inner fibration, when the vertical edge at the last vertex is sent to a Cartesian edge.
 * `SSet.Quasicategory.exists_ext_cylinder_boundary`: a cylinder on a simplex extends a given
   start and boundary cylinder when its initial vertical edge is an equivalence.
 * `SSet.Quasicategory.exists_lift_pre_horn_zero`: over the horns whose initial edge is an
@@ -145,39 +147,66 @@ private lemma isoOfPreimageEq_opIso_hom_app {n : ℕ} (t : Fin (n + 2)) :
   refine Prod.ext (stdSimplex.ext _ _ fun i ↦ ?_) (stdSimplex.ext _ _ fun i ↦ ?_) <;>
     fin_cases i <;> rfl
 
-/-- **Extension along a prism over the target vertex.** Let `C` be a quasicategory. A map
-`(Λ[1, 1] ⊗ Δ[n + 1]) ∪ (Δ[1] ⊗ ∂Δ[n + 1]) ⟶ C` extends to `Δ[1] ⊗ Δ[n + 1]` provided that it
-sends every vertical edge `(0, t) ⟶ (1, t)` to an equivalence. Reversing the vertices of
-`Δ[1] ⊗ Δ[n + 1]` exchanges `Λ[1, 1]` with `Λ[1, 0]`, so this is
-`SSet.prodStdSimplex.exists_ext_unionProd_horn_one_zero` for the opposite of `C`. -/
-theorem exists_ext_unionProd_horn_one_one [Quasicategory C] {n : ℕ}
-    (a : (unionProd Λ[1, 1] ∂Δ[n + 1] : SSet.{u}) ⟶ C)
-    (ha : ∀ t : Fin (n + 2), (Edge.mk' (a.app _ ⟨(stdSimplex.edge 1 0 1 (Fin.zero_le _),
-      stdSimplex.const (n + 1) t _), const_mem_unionProd_boundary _ t _⟩)).IsEquivalence) :
-    ∃ b : Δ[1] ⊗ Δ[n + 1] ⟶ C, (unionProd Λ[1, 1] ∂Δ[n + 1]).ι ≫ b = a := by
+/-- **Lifting along a prism over the target vertex.** Let `p : C ⟶ S` be an inner fibration. A map
+`(Λ[1, 1] ⊗ Δ[n + 1]) ∪ (Δ[1] ⊗ ∂Δ[n + 1]) ⟶ C` over a map `Δ[1] ⊗ Δ[n + 1] ⟶ S` extends to
+`Δ[1] ⊗ Δ[n + 1]` over `S` provided that it sends the vertical edge at the last vertex of
+`Δ[n + 1]` to a `p`-Cartesian edge. Reversing the vertices of `Δ[1] ⊗ Δ[n + 1]` exchanges `Λ[1, 1]`
+with `Λ[1, 0]`, so this is `SSet.prodStdSimplex.exists_lift_unionProd_horn_zero` for the opposite
+of `p`. -/
+theorem exists_lift_unionProd_horn_one_one {S : SSet.{u}} (p : C ⟶ S) [InnerFibration p] {n : ℕ}
+    (a : (unionProd Λ[1, 1] ∂Δ[n + 1] : SSet.{u}) ⟶ C) (b : Δ[1] ⊗ Δ[n + 1] ⟶ S)
+    (hab : a ≫ p = (unionProd Λ[1, 1] ∂Δ[n + 1]).ι ≫ b)
+    (ha : (Edge.mk' (a.app _ ⟨(stdSimplex.edge 1 0 1 (Fin.zero_le _),
+      stdSimplex.const (n + 1) (Fin.last _) _),
+        const_mem_unionProd_boundary _ (Fin.last _) _⟩)).IsCartesian p) :
+    ∃ l : Δ[1] ⊗ Δ[n + 1] ⟶ C, (unionProd Λ[1, 1] ∂Δ[n + 1]).ι ≫ l = a ∧ l ≫ p = b := by
   let E := isoOfPreimageEq (opIso.{u} 1 (n + 1)) (preimage_opIso_inv n)
   -- Maps from the opposite of a simplicial set to `C` are maps to the opposite of `C`.
   let adj : opFunctor.{u} ⊣ opFunctor := opEquivalence.toAdjunction
   let ψ : (unionProd Λ[1, 0] ∂Δ[n + 1] : SSet.{u}) ⟶ C.op :=
     adj.homEquiv _ _ ((Subcomplex.opIso _).hom ≫ E.hom ≫ a)
-  obtain ⟨b, hb⟩ := exists_ext_unionProd_horn_one_zero (C := C.op) ψ fun t ↦ by
-    -- The reversal sends the vertical edge at `t` to the vertical edge at `t.rev`.
-    have hψ : ψ.app _ ⟨(stdSimplex.edge 1 0 1 (Fin.zero_le _), stdSimplex.const (n + 1) t _),
-        const_mem_unionProd_boundary _ t _⟩ = C.opObjEquiv.symm (a.app _
-          ⟨(stdSimplex.edge 1 0 1 (Fin.zero_le _), stdSimplex.const (n + 1) t.rev _),
-            const_mem_unionProd_boundary _ t.rev _⟩) := by
+  let β : (Δ[1] ⊗ Δ[n + 1] : SSet.{u}) ⟶ S.op := adj.homEquiv _ _ ((opIso 1 (n + 1)).hom ≫ b)
+  have h₁ : (unionProd Λ[1, 1] ∂Δ[n + 1]).ι ≫ (opIso 1 (n + 1)).inv =
+      E.inv ≫ (Subcomplex.opIso _).inv ≫ opFunctor.map (unionProd Λ[1, 0] ∂Δ[n + 1]).ι := by
+    rw [Subcomplex.opIso_inv_opFunctor_map_ι, isoOfPreimageEq_inv_ι]
+  have h₂ : (Subcomplex.opIso _).hom ≫ E.hom ≫ (unionProd Λ[1, 1] ∂Δ[n + 1]).ι =
+      opFunctor.map (unionProd Λ[1, 0] ∂Δ[n + 1]).ι ≫ (opIso 1 (n + 1)).hom := by
+    rw [isoOfPreimageEq_hom_ι, Subcomplex.opIso_hom_ι_assoc]
+  obtain ⟨l, hl, hl'⟩ := exists_lift_unionProd_horn_zero (opFunctor.map p) ψ β (by
+      rw [← Adjunction.homEquiv_naturality_right, ← Adjunction.homEquiv_naturality_left,
+        ← reassoc_of% h₂, ← hab]
+      simp only [Category.assoc]) (const_mem_unionProd_boundary _ 0 _) (by
+    -- The reversal sends the vertical edge at the first vertex to the one at the last vertex.
+    have hψ : ψ.app _ ⟨(stdSimplex.edge 1 0 1 (Fin.zero_le _), stdSimplex.const (n + 1) 0 _),
+        const_mem_unionProd_boundary _ 0 _⟩ = C.opObjEquiv.symm (a.app _
+          ⟨(stdSimplex.edge 1 0 1 (Fin.zero_le _), stdSimplex.const (n + 1) (Fin.rev 0) _),
+            const_mem_unionProd_boundary _ (Fin.rev 0) _⟩) := by
       dsimp only [ψ, adj]
       rw [opEquivalence_toAdjunction_homEquiv_app, NatTrans.comp_app, NatTrans.comp_app,
         ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
         isoOfPreimageEq_opIso_hom_app]
-    rw [hψ, Edge.isEquivalence_mk'_opObjEquiv_symm_iff]
-    exact ha t.rev
-  refine ⟨(opIso 1 (n + 1)).inv ≫ (adj.homEquiv _ _).symm b, ?_⟩
-  have h₁ : (unionProd Λ[1, 1] ∂Δ[n + 1]).ι ≫ (opIso 1 (n + 1)).inv =
-      E.inv ≫ (Subcomplex.opIso _).inv ≫ opFunctor.map (unionProd Λ[1, 0] ∂Δ[n + 1]).ι := by
-    rw [Subcomplex.opIso_inv_opFunctor_map_ι, isoOfPreimageEq_inv_ι]
-  rw [reassoc_of% h₁, ← Adjunction.homEquiv_naturality_left_symm, hb, Equiv.symm_apply_apply,
-    Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc]
+    simp only [Fin.rev_zero] at hψ
+    refine ((Edge.isCartesian_iff_isCoCartesian_opEquiv _ p).1 ha).of_edge_eq ?_
+    simp only [Edge.opEquiv_edge, Edge.mk'_edge]
+    exact hψ.symm)
+  refine ⟨(opIso 1 (n + 1)).inv ≫ (adj.homEquiv _ _).symm l, ?_, ?_⟩
+  · rw [reassoc_of% h₁, ← Adjunction.homEquiv_naturality_left_symm, hl, Equiv.symm_apply_apply,
+      Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc]
+  · rw [Category.assoc, ← Adjunction.homEquiv_naturality_right_symm, hl', Equiv.symm_apply_apply,
+      Iso.inv_hom_id_assoc]
+
+/-- **Extension along a prism over the target vertex.** Let `C` be a quasicategory. A map
+`(Λ[1, 1] ⊗ Δ[n + 1]) ∪ (Δ[1] ⊗ ∂Δ[n + 1]) ⟶ C` extends to `Δ[1] ⊗ Δ[n + 1]` provided that it
+sends every vertical edge `(0, t) ⟶ (1, t)` to an equivalence. This is the case of
+`SSet.prodStdSimplex.exists_lift_unionProd_horn_one_one` over a point. -/
+theorem exists_ext_unionProd_horn_one_one [Quasicategory C] {n : ℕ}
+    (a : (unionProd Λ[1, 1] ∂Δ[n + 1] : SSet.{u}) ⟶ C)
+    (ha : ∀ t : Fin (n + 2), (Edge.mk' (a.app _ ⟨(stdSimplex.edge 1 0 1 (Fin.zero_le _),
+      stdSimplex.const (n + 1) t _), const_mem_unionProd_boundary _ t _⟩)).IsEquivalence) :
+    ∃ b : Δ[1] ⊗ Δ[n + 1] ⟶ C, (unionProd Λ[1, 1] ∂Δ[n + 1]).ι ≫ b = a := by
+  obtain ⟨b, hb, -⟩ := exists_lift_unionProd_horn_one_one (terminal.from C) a (terminal.from _)
+    (terminal.hom_ext _ _) ((Edge.isEquivalence_iff_isCartesian _ _ terminalIsTerminal).1 (ha _))
+  exact ⟨b, hb⟩
 
 end prodStdSimplex
 

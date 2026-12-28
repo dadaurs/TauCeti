@@ -12,8 +12,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.Limit.EquivalenceSquare
 # Correspondences given by Cartesian grids
 
 Let `φ : A ⊗ B ⟶ C` be a map of simplicial sets which sends the edges in the direction of `A` to
-edges in `E`, and the products of an edge of `A` and an edge of `B` to pullback squares. Edges of `A`
-then act covariantly and edges of `B` contravariantly on correspondences: there is a map
+edges in `E`, and the products of an edge of `A` and an edge of `B` to pullback squares. Edges of
+`A` then act covariantly and edges of `B` contravariantly on correspondences: there is a map
 `A ⊗ Bᵒᵖ ⟶ corr C E` (`SSet.corr.ofGrid`).
 -/
 
@@ -37,8 +37,8 @@ structure IsGrid (E : Set (C _⦋1⦌)) (φ : A ⊗ B ⟶ C) : Prop where
     IsPullbackSquare ((yonedaEquiv.symm a ⊗ₘ yonedaEquiv.symm b) ≫ φ)
 
 /-- The interval diagram given by a map `φ : A ⊗ B ⟶ C` and a pair of simplices: the interval
-`[i, j]` is sent to the value of `φ` at the vertex `i` of the first simplex and the vertex `j` of the
-second one, in the reversed numbering. -/
+`[i, j]` is sent to the value of `φ` at the vertex `i` of the first simplex and the vertex `j` of
+the second one, in the reversed numbering. -/
 def gridDiagram (φ : A ⊗ B ⟶ C) (a : A.obj (op n)) (b : B.obj (op n)) : shape.obj n ⟶ C :=
   CartesianMonoidalCategory.lift (lower n ≫ yonedaEquiv.symm a) (upper n ≫ yonedaEquiv.symm b) ≫ φ
 

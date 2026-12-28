@@ -52,7 +52,8 @@ open corr
 
 variable {C : SSet.{u}} {κ : Type u} {n : ℕ}
 
-/-- The vertices of the image of a simplex under a map from the square to the nerve of a preorder. -/
+/-- The vertices of the image of a simplex under a map from the square to the nerve of a
+preorder. -/
 private lemma square_app_obj {Q : Type u} [Preorder Q] (f : Δ[1] ⊗ Δ[1] ⟶ nerve Q)
     {m : SimplexCategory} (z : (Δ[1] ⊗ Δ[1] : SSet.{u}).obj (op m)) (j : Fin (m.len + 1))
     {a b : Fin 2} (ha : z.1.down.toOrderHom j = a) (hb : z.2.down.toOrderHom j = b) :
@@ -118,8 +119,8 @@ variable [Quasicategory C] [Finite κ] {P I : Set (C _⦋1⦌)} {E : κ → Set 
   {F : nerve (MultiIndex (some '' (some '' (Set.univ : Set κ))) n) ⟶ C}
   (hF : IsCartesianMultigrid (fun i : Option (Option κ) ↦ i.elim P fun j ↦ j.elim I E) F)
 
-/-- A square of multi-indices with constant second coordinate gives a square of correspondences which
-is contravariant in both directions. -/
+/-- A square of multi-indices with constant second coordinate gives a square of correspondences
+which is contravariant in both directions. -/
 lemma multigridCorr_contravariantSquare (hI : IsGeometricSetup C I)
     (p : Δ[1] ⊗ Δ[1] ⟶ nerve (CorrIndex κ n))
     (q : Δ[1] ⊗ Δ[1] ⟶ nerve (MultiIndex (some '' (some '' (Set.univ : Set κ))) n))
@@ -304,11 +305,12 @@ theorem HasProperPushforward.coCartesianFibration_proj {U : SSet.{u}} {hI : IsGe
   have := corr.quasicategory hI
   H.isUnfurlable.coCartesianFibration_proj
 
-/-- **Coherent passage to adjoints.** Let `p : X ⟶ C` be a Cartesian fibration such that the pullback
-functors along `I` have left adjoints and those along `P` have right adjoints, and suppose that the
-former satisfy base change and that the latter satisfy base change and commute with the former. Then
-the two unfurlings give a coCartesian fibration over the cartesian multinerve of `C`, in which `P`
-acts by right adjoints, `I` by left adjoints, and the reversed directions by pullback. -/
+/-- **Coherent passage to adjoints.** Let `p : X ⟶ C` be a Cartesian fibration such that the
+pullback functors along `I` have left adjoints and those along `P` have right adjoints, and suppose
+that the former satisfy base change and that the latter satisfy base change and commute with the
+former. Then the two unfurlings give a coCartesian fibration over the cartesian multinerve of `C`,
+in which `P` acts by right adjoints, `I` by left adjoints, and the reversed directions by
+pullback. -/
 theorem HasExceptionalPushforward.coCartesianFibration_multigrid {X : SSet.{u}} {p : X ⟶ C}
     [CartesianFibration p] (hI : IsGeometricSetup C I) (H : HasExceptionalPushforward p I)
     (H' : HasProperPushforward hI (unfurlProj p I) P) :

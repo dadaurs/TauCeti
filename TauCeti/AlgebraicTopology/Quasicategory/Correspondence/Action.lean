@@ -196,7 +196,8 @@ theorem nonempty_action_comp_iso {s : Span E x y} {t : Span E y z} {r : Span E x
     Nonempty (action hE p s ≫ action hE p t ≅ action hE p r) := by
   have := corr.quasicategory hE
   obtain ⟨_, hα⟩ :=
-    (transport hE p s).exists_isEquivalence_comp (transport hE p t) (transport hE p r) h
+    CoCartesianTransport.exists_isEquivalence_comp h (transport hE p s) (transport hE p t)
+      (transport hE p r)
   exact QCat.nonempty_iso_of_isEquivalence hα
 
 /-- The functor `f^* : D(y) ⟶ D(x)` associated to a map `f : x ⟶ y`. -/
@@ -219,7 +220,7 @@ theorem nonempty_pullbackFunctor_id_iso (x : C _⦋0⦌) :
     · rw [sndLeg_spanEdge, sndLeg_id, obj_vertex]
       rfl
   obtain ⟨α⟩ := nonempty_action_iso_of_transport hE p
-    ((CoCartesianTransport.id p (vertex hE x)).ofEdgeEq h)
+    ((CoCartesianTransport.id (p := p) (vertex hE x)).ofEdgeEq h)
   refine ⟨α ≪≫ eqToIso ?_⟩
   rw [CoCartesianTransport.ofEdgeEq_functor, CoCartesianTransport.id_functor]
   rfl
