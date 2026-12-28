@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.ModuleCat.DoldPuppe.Powers
+public import TauCeti.Algebra.Homology.ModuleCat.DoldPuppe.Decalage
 public import TauCeti.AlgebraicTopology.DoldKan.DoldPuppe.DecalageSquare
 public import TauCeti.LinearAlgebra.ExteriorPower.DividedSquare
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
@@ -114,5 +114,15 @@ def derivedExteriorSquareShiftedIso (M : ModuleCat.{u} R) [Module.Projective R M
   (shiftedResolution M 1).doldPuppeIso (ModuleCat.exteriorPower.functor R 2) ≪≫
     (asIso (Q.map (HomologicalComplex.extendMap (exteriorSquareDecalageMap M)
       ComplexShape.embeddingDownNat))).symm ≪≫ ofChainsSingleIso _ 2
+
+/-- Exterior décalage in weight two on any discrete projective module. -/
+def exteriorDecalageSquare (M : ModuleCat.{u} R) [Module.Projective R M] :
+    (derivedExteriorPower R 2).obj (suspension (shifted M 0)) ≅
+      ((derivedDividedPower R 2).obj (shifted M 0))⟦(2 : ℤ)⟧ :=
+  (derivedExteriorPower R 2).mapIso (suspensionShiftedZeroIso M) ≪≫
+    derivedExteriorSquareShiftedIso R M ≪≫
+    ((singleFunctors _).shiftIso (2 : ℤ) (-2) 0 (by decide)).symm.app _ ≪≫
+    (shiftFunctor _ (2 : ℤ)).mapIso
+      (projectiveIso (ModuleCat.dividedPower.functor R 2) M).symm
 
 end TauCeti.DerivedDeRham
