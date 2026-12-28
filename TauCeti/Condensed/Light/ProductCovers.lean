@@ -21,6 +21,8 @@ universal, and hypercovers are stable under base change.
 
 ## Main results
 
+* `LightProfinite.nonempty_isColimit_of_equifibered`, `LightProfinite.IsHypercover.of_equifibered`:
+  finite disjoint unions and hypercovers are stable under base change.
 * `LightProfinite.nonempty_isColimit_partialProduct`: disjoint unions.
 * `LightProfinite.IsHypercover.partialProduct`: hypercovers.
 * `LightProfinite.exists_coverCones_partialProduct`: both, for the cones that define light condensed
@@ -41,21 +43,26 @@ namespace LightProfinite
 
 variable {S : Type} [Finite S] [DecidableEq S] (R : S → LightProfinite.{u}) (i : S)
 
+/-- **Finite disjoint unions are universal.** Let `α : F ⟶ G` be a cartesian natural transformation
+between functors to light profinite sets. If `G` takes a finite cofan to a disjoint union, then so
+does `F`. -/
+theorem nonempty_isColimit_of_equifibered {A : Type*} [Category* A] {F G : A ⥤ LightProfinite.{u}}
+    {α : F ⟶ G} (hα : α.Equifibered) {I : Type} [Finite I] {T : I → A} (c : Cofan T)
+    (hc : IsColimit (Cofan.mk (G.obj c.pt) fun k ↦ G.map (c.inj k))) :
+    Nonempty (IsColimit (Cofan.mk (F.obj c.pt) fun k ↦ F.map (c.inj k))) :=
+  FinitaryPreExtensive.isUniversal_finiteCoproducts hc _ (Discrete.natTrans fun k ↦ α.app (T k.as))
+    (α.app c.pt) (by
+      ext k : 2
+      exact (α.naturality (c.inj k.as)).symm)
+    (.of_discrete _) fun k ↦ hα (c.inj k.as)
+
 /-- Products with light profinite sets preserve finite disjoint unions. -/
 theorem nonempty_isColimit_partialProduct {I : Type} [Finite I] {T : I → LightProfinite.{u}}
     (c : Cofan T) (hc : IsColimit c) :
     Nonempty (IsColimit (Cofan.mk ((partialProduct R i).obj c.pt)
-      fun k ↦ (partialProduct R i).map (c.inj k))) := by
-  have h (k : Discrete I) := (equifibered_partialProductπ R i (c.ι.app k))
-  obtain ⟨h'⟩ := FinitaryPreExtensive.isUniversal_finiteCoproducts hc
-    ((partialProduct R i).mapCocone c) (Functor.whiskerLeft _ (partialProductπ R i))
-    ((partialProductπ R i).app c.pt) (by
-      ext k : 2
-      exact ((partialProductπ R i).naturality (c.ι.app k)).symm)
-    ((equifibered_partialProductπ R i).whiskerLeft _) h
-  exact ⟨(IsColimit.precomposeHomEquiv
-    (Discrete.natIso fun k ↦ Iso.refl ((partialProduct R i).obj (T k.as))) _ (h'.ofIsoColimit
-      (Cocone.ext (Iso.refl _))))⟩
+      fun k ↦ (partialProduct R i).map (c.inj k))) :=
+  nonempty_isColimit_of_equifibered (equifibered_partialProductπ R i) c
+    (hc.ofIsoColimit (Cofan.ext (Iso.refl _) fun _ ↦ Category.comp_id _))
 
 /-- The underlying set of a light profinite set is the set of its maps from the point. -/
 instance : PreservesLimits (forget LightProfinite.{u}) :=
@@ -67,21 +74,28 @@ instance : PreservesLimits (forget LightProfinite.{u}) :=
   preservesLimits_of_natIso (F := coyoneda.obj (op (LightProfinite.of PUnit.{u + 1})))
     (NatIso.ofComponents (fun X ↦ (e X).toIso) fun _ ↦ rfl)
 
+/-- **Hypercovers are stable under base change.** Let `α : F ⟶ G` be a cartesian natural
+transformation between functors to light profinite sets. If `G` takes an augmented simplicial object
+to a hypercover, then so does `F`. -/
+theorem IsHypercover.of_equifibered {A : Type*} [Category* A] {F G : A ⥤ LightProfinite.{u}}
+    {α : F ⟶ G} (hα : α.Equifibered) {X : SimplicialObject.Augmented A}
+    (hX : IsHypercover (((SimplicialObject.Augmented.whiskering _ _).obj G).obj X)) :
+    IsHypercover (((SimplicialObject.Augmented.whiskering _ _).obj F).obj X) := by
+  let U := forget LightProfinite.{u}
+  let W := (SimplicialObject.Augmented.whiskering _ _).obj U
+  have h : IsPullback (Functor.whiskerRight (Functor.whiskerLeft X.left α) U)
+      (W.obj (((SimplicialObject.Augmented.whiskering _ _).obj F).obj X)).hom
+      (W.obj (((SimplicialObject.Augmented.whiskering _ _).obj G).obj X)).hom
+      ((SimplicialObject.const (Type u)).map (U.map (α.app X.right))) :=
+    IsPullback.of_forall_isPullback_app fun n ↦ ((hα (X.hom.app n)).map U).flip
+  rw [isHypercover_iff] at hX ⊢
+  exact fun n ↦ @IsPullback.hasLiftingProperty _ _ _ _ _ _ _ _ _ _ h _ _ _ (hX n)
+
 /-- Products with light profinite sets preserve hypercovers. -/
 theorem IsHypercover.partialProduct {X : SimplicialObject.Augmented LightProfinite.{u}}
     (hX : IsHypercover X) : IsHypercover (((SimplicialObject.Augmented.whiskering _ _).obj
-      (TauCeti.partialProduct R i)).obj X) := by
-  let F := forget LightProfinite.{u}
-  let α := partialProductπ R i
-  let W := (SimplicialObject.Augmented.whiskering _ _).obj F
-  have h : IsPullback (Functor.whiskerRight (Functor.whiskerLeft X.left α) F)
-      (W.obj (((SimplicialObject.Augmented.whiskering _ _).obj
-        (TauCeti.partialProduct R i)).obj X)).hom (W.obj X).hom
-      ((SimplicialObject.const (Type u)).map (F.map (α.app X.right))) :=
-    IsPullback.of_forall_isPullback_app fun n ↦
-      ((equifibered_partialProductπ R i (X.hom.app n)).map F).flip
-  rw [isHypercover_iff] at hX ⊢
-  exact fun n ↦ @IsPullback.hasLiftingProperty _ _ _ _ _ _ _ _ _ _ h _ _ _ (hX n)
+      (TauCeti.partialProduct R i)).obj X) :=
+  .of_equifibered (equifibered_partialProductπ R i) hX
 
 /-- **Products with light profinite sets preserve the cones that define light condensed objects.**
 -/
