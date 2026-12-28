@@ -56,6 +56,10 @@ lemma Edge.IsEquivalence.op {x y : T _⦋0⦌} {f : T.Edge x y} (hf : f.IsEquiva
 noncomputable def opSquare (σ : Δ[1] ⊗ Δ[1] ⟶ T) : Δ[1] ⊗ Δ[1] ⟶ T.op :=
   (prodStdSimplex.opIso 1 1).inv ≫ opFunctor.map σ
 
+lemma opSquare_eq (σ : Δ[1] ⊗ Δ[1] ⟶ T) :
+    opSquare σ = (prodStdSimplex.opIso 1 1).inv ≫ opFunctor.map σ :=
+  (rfl)
+
 @[simp]
 lemma edgeFst_opSquare_edge (σ : Δ[1] ⊗ Δ[1] ⟶ T) (b : Fin 2) :
     (square.edgeFst (opSquare σ) b).edge = opObjEquiv.symm (square.edgeFst σ b.rev).edge :=
