@@ -132,7 +132,7 @@ lemma toFunctor_relationMaps_map_ι (hK : IsCardinalShapeFamily κ K) {Y Z : QCa
     (eHomEquiv_homMk_toSSet_map _ _ hY hZ F hF)
   exact h.trans (congrArg ((relationSubcomplex K R Y.obj).ι ≫ ·) (eHomWhiskerLeft_eq A F.hom))
 
-namespace IsColimitPresentation
+section Corepresentable
 
 variable (hK : IsCardinalShapeFamily κ K) {B : QCat.{u}} {k : A ⟶ B.obj}
   (hB : IsRexObject.{w, u} κ B)
@@ -147,21 +147,22 @@ private lemma ihomObj₀Equiv_rexι_pre_app {Y : QCat.{u}} (hY : IsRexObject.{w,
     Equiv.apply_symm_apply]
 
 include hK in
-private lemma range_rexι_pre_le (hk : IsColimitPresentation K R k) {Y : QCat.{u}}
+private lemma range_rexι_pre_le (hk : ∀ i φ, R i φ → IsColimitCocone (φ ≫ k)) {Y : QCat.{u}}
     (hY : IsRexObject.{w, u} κ Y) :
     Subcomplex.range (rexι hB hY ≫ (pre k).app Y.obj) ≤ relationSubcomplex K R Y.obj :=
   (range_le_relationSubcomplex_iff _).2 ⟨fun x i φ hφ ↦ by
     have h := (hK.preservesColimitsOfShapes_iff _).2
-      (preservesCardinalSmallColimits_rexι hB hY x) i _ (hk.isColimitCocone φ hφ)
+      (preservesCardinalSmallColimits_rexι hB hY x) i _ (hk i φ hφ)
     rw [Category.assoc] at h
     exact (congrArg (fun f ↦ IsColimitCocone (φ ≫ f))
       (ihomObj₀Equiv_rexι_pre_app hB hY k x)).mpr h, fun x ↦
     (Edge.isEquivalence_iff_of_edge_eq (e := (Edge.mk' ((rexι hB hY).app _ x)).map
       ((pre k).app Y.obj)) rfl).1 ((isEquivalence_rexι hB hY x).map _)⟩
 
-/-- The simplicial copresheaf corepresented by an object that is presented by generators and
-relations maps to the copresheaf of the maps out of the generators. -/
-noncomputable def toRelationMaps (hk : IsColimitPresentation K R k) :
+/-- Let `k : A ⟶ B` be a map to an object of `RexCardinal κ` that sends the cocones in `R` to
+colimit cocones. Restriction along `k` maps the simplicial copresheaf corepresented by `B` to the
+copresheaf `relationMaps K R` of the maps out of `A`. -/
+noncomputable def corepresentableToRelationMaps (hk : ∀ i φ, R i φ → IsColimitCocone (φ ≫ k)) :
     SimplicialCopresheaf.Hom (.corepresentable (rexMk B hB)) (relationMaps K R hK) where
   app Y := Subcomplex.lift (rexι hB Y.property ≫ (pre k).app (toQCat.obj Y.obj.obj).obj)
     (range_rexι_pre_le hK hB hk Y.property)
@@ -180,10 +181,31 @@ noncomputable def toRelationMaps (hk : IsColimitPresentation K R k) :
     ext n x
     rfl
 
+@[reassoc]
+lemma corepresentableToRelationMaps_app_ι (hk : ∀ i φ, R i φ → IsColimitCocone (φ ≫ k))
+    {Y : QCat.{u}} (hY : IsRexObject.{w, u} κ Y) :
+    (corepresentableToRelationMaps hK hB hk).app (rexMk Y hY) ≫ relationMapsι hK hY =
+      rexι hB hY ≫ (pre k).app Y.obj :=
+  Subcomplex.lift_ι _ (range_rexι_pre_le hK hB hk hY)
+
+end Corepresentable
+
+namespace IsColimitPresentation
+
+variable (hK : IsCardinalShapeFamily κ K) {B : QCat.{u}} {k : A ⟶ B.obj}
+  (hB : IsRexObject.{w, u} κ B)
+
+/-- The simplicial copresheaf corepresented by an object that is presented by generators and
+relations maps to the copresheaf of the maps out of the generators. -/
+noncomputable abbrev toRelationMaps (hk : IsColimitPresentation K R k) :
+    SimplicialCopresheaf.Hom (.corepresentable (rexMk B hB)) (relationMaps K R hK) :=
+  corepresentableToRelationMaps hK hB fun _ φ ↦ hk.isColimitCocone φ
+
 theorem rlp_toRelationMaps_app (hk : IsColimitPresentation K R k) (Y : RexSimplicial.{w, u} κ) :
     (monomorphisms SSet).rlp ((hk.toRelationMaps hK hB).app Y) := by
   intro S T i hi
   have : Mono i := hi
+  have hr := range_rexι_pre_le hK hB (fun _ φ ↦ hk.isColimitCocone φ) Y.property
   refine ⟨fun {v s} sq ↦ ?_⟩
   obtain ⟨h₁, h₂⟩ := (range_le_relationSubcomplex_iff (s ≫ Subcomplex.ι _)).1 (by
     rintro n _ ⟨x, rfl⟩
@@ -191,10 +213,10 @@ theorem rlp_toRelationMaps_app (hk : IsColimitPresentation K R k) (Y : RexSimpli
   obtain ⟨l, hl₁, hl₂⟩ := hk.exists_comp_rexι_comp_pre_eq hK hB Y.property i
     (s ≫ Subcomplex.ι _) v ((sq.w_assoc _).symm.trans
       ((Category.assoc _ _ _).trans (congrArg (v ≫ ·)
-        (Subcomplex.lift_ι _ (range_rexι_pre_le hK hB hk Y.property))))) h₁ h₂
+        (Subcomplex.lift_ι _ hr)))) h₁ h₂
   exact ⟨⟨l, hl₁, (cancel_mono (relationSubcomplex K R (toQCat.obj Y.obj.obj).obj).ι).1
     (((Category.assoc _ _ _).trans
-    (congrArg (l ≫ ·) (Subcomplex.lift_ι _ (range_rexι_pre_le hK hB hk Y.property)))).trans hl₂)⟩⟩
+    (congrArg (l ≫ ·) (Subcomplex.lift_ι _ hr))).trans hl₂)⟩⟩
 
 include hB in
 /-- The values of `relationMaps` are Kan complexes, if the generators and relations present an

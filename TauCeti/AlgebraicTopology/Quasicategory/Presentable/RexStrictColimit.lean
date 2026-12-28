@@ -262,7 +262,8 @@ theorem hasLiftingProperty_pullbackLift_span (Y : RexSimplicial.{w, max w u} κ)
 include hc₀ hq hf in
 /-- **Strict homotopy pushouts are pushouts.** Let `H` be a cocone on a span of
 saturated simplicial sets with marked cocones, one leg of which is a monomorphism, and whose cone
-point is a cellular saturated replacement of the pushout. Then `H` gives a colimit cocone in `RexCardinal κ`. -/
+point is a cellular saturated replacement of the pushout. Then `H` gives a colimit cocone in
+`RexCardinal κ`. -/
 theorem isColimitCocone_strictCocone_span
     (hH : Mono (uliftFunctor.{u}.map (spanLeg e H true).hom.right))
     {ρ : (Λ[2, 0] : SSet.{max w u + 1}) ⟶ nerve (AsSmall.{max w u + 1} SpanShape.{w})}
@@ -285,7 +286,9 @@ variable {I₀ : Type w} {H : WithTerminal (Discrete I₀) ⥤ (saturated e).Ful
   (q : c₀.pt ⟶ (H.obj .star).obj) (hq : IsColimitCellular e q)
   (hf : ∀ i, (H.map (WithTerminal.homFrom i)).hom = c₀.ι.app i ≫ q)
 
-private lemma exists_forall_apply_eq {I : Type*} {J : Type*} (b : I ≃ J) {P : J → Type*}
+/-- Families indexed by the target of an equivalence are determined by a family indexed by its
+source. -/
+lemma exists_forall_apply_eq {I : Type*} {J : Type*} (b : I ≃ J) {P : J → Type*}
     (f : ∀ i, P (b i)) : ∃ g : ∀ j : Discrete J, P j.as, ∀ i, g ⟨b i⟩ = f i :=
   ⟨fun j ↦ b.piCongrLeft P f j.as, b.piCongrLeft_apply_apply P f⟩
 

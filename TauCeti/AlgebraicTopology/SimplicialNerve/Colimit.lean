@@ -354,7 +354,8 @@ private lemma rlp_pullbackLift_of_eq {R M P Q : SSet.{v}} {f : P ⟶ M} {g : Q �
   subst hk hl
   exact h
 
-private lemma rlp_widePullbackLift_of_eq {I : Type*} [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
+private lemma rlp_widePullbackLift_of_eq {I : Type*}
+    [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
     {R M : SSet.{v}} {P : I → SSet.{v}} {f : ∀ i, P i ⟶ M} {r : R ⟶ M} {k k' : ∀ i, R ⟶ P i}
     {w : ∀ i, k i ≫ f i = r} (w' : ∀ i, k' i ≫ f i = r) (hk : ∀ i, k i = k' i)
     (h : (monomorphisms SSet.{v}).rlp (WidePullback.lift r k w)) :
@@ -501,13 +502,13 @@ lemma strict_square {a : W} (ha : IsInitial a) (b d : W) :
   rw [← T.map_comp, ← T.map_comp]
   rfl
 
-/-- **Strict pushout cocones and copresheaves.** Let `T` be a functor on a category `W` with an added
-terminal object. Suppose that `W` has an initial object `a` and let `ρ` be the span formed by the
-morphisms from `a` to `b` and `d`. Suppose that `T a`, `T b` and `T d` corepresent copresheaves `M`,
-`P` and `Q` up to pointwise trivial fibrations `u`, `v` and `z`, and that the restrictions between
-the corepresented copresheaves are induced by maps `f : P ⟶ M` and `g : Q ⟶ M`, the first of which
-is a pointwise Kan fibration. If `Hom(T ∞, -)` maps to `P ×_M Q` by pointwise trivial fibrations,
-then the cocone given by `T` is a colimit cocone in the simplicial nerve. -/
+/-- **Strict pushout cocones and copresheaves.** Let `T` be a functor on a category `W` with an
+added terminal object. Suppose that `W` has an initial object `a` and let `ρ` be the span formed by
+the morphisms from `a` to `b` and `d`. Suppose that `T a`, `T b` and `T d` corepresent copresheaves
+`M`, `P` and `Q` up to pointwise trivial fibrations `u`, `v` and `z`, and that the restrictions
+between the corepresented copresheaves are induced by maps `f : P ⟶ M` and `g : Q ⟶ M`, the first
+of which is a pointwise Kan fibration. If `Hom(T ∞, -)` maps to `P ×_M Q` by pointwise trivial
+fibrations, then the cocone given by `T` is a colimit cocone in the simplicial nerve. -/
 theorem isColimitCocone_horn₂₀_of_copresheaves {a b d : W} (ha : IsInitial a)
     {ρ : (Λ[2, 0] : SSet.{max u v}) ⟶ nerve W}
     (hρ₁ : horn₂₀.ι₀₁ ≫ ρ = SSet.yonedaEquiv.symm (ComposableArrows.mk₁ (ha.to b)))
@@ -595,8 +596,9 @@ theorem isColimitCocone_horn₂₀_of_copresheaves {a b d : W} (ha : IsInitial a
       (edgeElements T e ≫ r.elementsMap) ≫ l.elementsMap =
         join.map (stdSimplex.δ 0 ≫ j) (𝟙 _) ≫ σ₀ ≫ u.elementsMap := by
     rw [Category.assoc, Hom.elementsMap_comp_of_app (ω := r.comp l) fun _ ↦ rfl,
-      ← Hom.elementsMap_comp_of_app (φ := corepresentableMap (T.map (WithTerminal.incl.map (ha.to e))))
-        (ψ := u) (ω := r.comp l) fun Y ↦ (hrl Y).symm, ← Category.assoc, ← Category.assoc]
+      ← Hom.elementsMap_comp_of_app
+        (φ := corepresentableMap (T.map (WithTerminal.incl.map (ha.to e)))) (ψ := u) (ω := r.comp l)
+        fun Y ↦ (hrl Y).symm, ← Category.assoc, ← Category.assoc]
     refine congrArg (· ≫ u.elementsMap) ?_
     exact (edgeElements_map T e ha).trans (join_map_comp_strict _ ρ e (δ_zero_comp hj) _).symm
   rw [← hσ]
@@ -622,8 +624,9 @@ theorem isColimitCocone_horn₂₀_of_copresheaves {a b d : W} (ha : IsInitial a
 
 /-- **Strict pushout cocones.** Let `T` be a functor on a category `W` with an added terminal
 object. Suppose that `W` has an initial object `a` and let `ρ` be the span formed by the morphisms
-from `a` to `b` and `d`. If `T a ⟶ T b` is a cofibration, in the sense that it induces Kan fibrations
-of mapping simplicial sets, and the strict square formed by `T a`, `T b`, `T d` and the cone point is a
+from `a` to `b` and `d`. If `T a ⟶ T b` is a cofibration, in the sense that it induces Kan
+fibrations of mapping simplicial sets, and the strict square formed by `T a`, `T b`, `T d` and the
+cone point is a
 homotopy pushout, then the cocone given by `T` is a colimit cocone in the simplicial nerve. -/
 theorem isColimitCocone_horn₂₀ {a b d : W} (ha : IsInitial a)
     {ρ : (Λ[2, 0] : SSet.{max u v}) ⟶ nerve W}
@@ -657,7 +660,8 @@ added terminal object, and let `b i` be a family of objects of `W`. Suppose that
 corepresents a copresheaf `P i` up to a pointwise trivial fibration `y i`. If `Hom(T ∞, -)` maps to
 the product of the `P i` by pointwise trivial fibrations, then the cocone given by `T` is a colimit
 cocone in the simplicial nerve. -/
-theorem isColimitCocone_sigma_of_copresheaves {I : Type (max u v)} [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
+theorem isColimitCocone_sigma_of_copresheaves {I : Type (max u v)}
+    [HasLimitsOfShape (WidePullbackShape I) SSet.{v}]
     {b : I → W} {ρ : (∐ fun _ : I ↦ (Δ[0] : SSet.{max u v})) ⟶ nerve W}
     (hρ : ∀ i, Sigma.ι _ i ≫ ρ = const (nerveEquiv.symm (b i)))
     {P : I → SimplicialCopresheaf C} (hP : ∀ i Y, SSet.KanComplex ((P i).obj Y))
