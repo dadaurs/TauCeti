@@ -5,11 +5,11 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.EquivalentFunctors
 public import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Presentation
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.FullyFaithful
-import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.EquivalentFunctors
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.CardinalSmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.MappingSpaceULift
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.GabrielUlmer
@@ -61,8 +61,9 @@ private lemma isWeakHomotopyEquivalence_map_of_comp_of_comp {A B C D : SSet.{u}}
   have := isIso_of_mono_of_isSplitEpi (rightMappingSpace.mapClass (k.app _ x) (k.app _ y) l)
   exact IsIso.of_isIso_comp_right _ (rightMappingSpace.mapClass (k.app _ x) (k.app _ y) l)
 
-private lemma isWeakHomotopyEquivalence_map_iff {X Y : SSet.{u}} [Quasicategory Y] {f g : X ⟶ Y}
-    (h : EquivalentFunctors f g) (x y : X _⦋0⦌) :
+/-- Equivalent functors induce weak homotopy equivalences of mapping spaces together. -/
+lemma EquivalentFunctors.isWeakHomotopyEquivalence_map_iff {X Y : SSet.{u}} [Quasicategory Y]
+    {f g : X ⟶ Y} (h : EquivalentFunctors f g) (x y : X _⦋0⦌) :
     IsWeakHomotopyEquivalence (rightMappingSpace.map x y f) ↔
       IsWeakHomotopyEquivalence (rightMappingSpace.map x y g) := by
   obtain ⟨e, he⟩ := EquivalentFunctors.iff_exists_edge.1 h
@@ -145,7 +146,7 @@ private lemma isWeakHomotopyEquivalence_map_uliftFunctor (hκ : κ.IsRegular)
     refine .trans (.of_eq (by rw [← Category.assoc, hl])) ?_
     exact EquivalentFunctors.iff_exists_edge.2 (QCat.exists_isEquivalence_of_iso j)
   refine isWeakHomotopyEquivalence_map_of_comp_of_comp k' l r.hom (fun a b ↦ ?_) (fun a b ↦
-    (isWeakHomotopyEquivalence_map_iff hlr a b).2 (hi' a b)) x y
+    (hlr.isWeakHomotopyEquivalence_map_iff a b).2 (hi' a b)) x y
   rw [hl]
   exact yonedaEmbedding.isWeakHomotopyEquivalence_map a b
 
@@ -209,7 +210,7 @@ theorem isWeakHomotopyEquivalence_map_of_isColimitPresentation (hκ : κ.IsRegul
       ((hK.preservesColimitsOfShapes_iff _).2 inferInstance)
       (.of_eq (by rw [Category.comp_id, reassoc_of% hl, hm]))
   refine isWeakHomotopyEquivalence_map_of_comp_of_comp k l m (fun a b ↦ ?_) (fun a b ↦
-    (isWeakHomotopyEquivalence_map_iff hlm a b).2 (by
+    (hlm.isWeakHomotopyEquivalence_map_iff a b).2 (by
       rw [rightMappingSpace.map_id]
       infer_instance)) x y
   rw [hl, ← rightMappingSpace.isWeakHomotopyEquivalence_map_uliftFunctor_map_iff.{w + 1}]

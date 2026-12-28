@@ -129,6 +129,21 @@ private lemma prop_functor_iff (W : MorphismProperty QCat.{u}) {x y : catInfty.{
   obtain rfl : vertexEquiv _ y = Y := (Equiv.eq_symm_apply _).1 hy
   rfl
 
+/-- The functor given by the edge of a morphism of the simplicial presentation of Cat∞. -/
+lemma arrow_functor_edgeMk {X Y : CatInftyΔ.{u}} (f : X ⟶ Y) :
+    Arrow.mk (functor (edgeMk f)) = Arrow.mk (CatInftyΔ.toQCat.map f) := by
+  let W : MorphismProperty QCat.{u} := fun _ _ g ↦ Arrow.mk g = Arrow.mk (CatInftyΔ.toQCat.map f)
+  refine (prop_functor_iff W _ rfl rfl).2 ?_
+  exact congrArg (fun g ↦ Arrow.mk (CatInftyΔ.toQCat.map g)) (homEquiv_edgeMk f)
+
+/-- The functor given by an edge with the same underlying simplex as the edge of a morphism of the
+simplicial presentation of Cat∞. -/
+lemma arrow_functor_eq {x y : catInfty.{u} _⦋0⦌} (e : Edge x y) {X Y : CatInftyΔ.{u}} (f : X ⟶ Y)
+    (h : e.edge = (edgeMk f).edge) :
+    Arrow.mk (functor e) = Arrow.mk (CatInftyΔ.toQCat.map f) :=
+  (prop_functor_iff_of_edge_eq
+    (fun _ _ g ↦ Arrow.mk g = Arrow.mk (CatInftyΔ.toQCat.map f)) h).2 (arrow_functor_edgeMk f)
+
 end catInfty
 
 namespace CatInftyΔ

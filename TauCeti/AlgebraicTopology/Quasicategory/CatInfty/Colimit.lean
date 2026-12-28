@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.EdgeFunctor
 public import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.MappingSpace
 public import TauCeti.AlgebraicTopology.Quasicategory.SmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
@@ -262,6 +263,18 @@ theorem isEquivalence_edgeMk_catInfty {X Y : CatInftyΔ.{w}} (f : X ⟶ Y)
       (h.map (CatInftyΔ.ι P W))
   exact congrArg (fun g : X ⟶ Y ↦ (edgeMk g).edge) ((Equiv.symm_apply_eq _).2
     (WideSubcategory.eHomEquiv_ι f'.hom))
+
+/-- **Equivalences in Cat∞.** An edge of Cat∞ is an equivalence if its functor is a categorical
+equivalence. -/
+theorem catInfty.isEquivalence_iff {x y : catInfty.{w} _⦋0⦌} (e : Edge x y) :
+    e.IsEquivalence ↔ IsCategoricalEquivalence (catInfty.functor e) := by
+  refine ⟨fun h ↦ catInfty.isCategoricalEquivalence_functor h, fun h ↦ ?_⟩
+  obtain ⟨X, rfl⟩ := (vertexEquiv _).symm.surjective x
+  obtain ⟨Y, rfl⟩ := (vertexEquiv _).symm.surjective y
+  obtain ⟨f, rfl⟩ := edgeMk_surjective e
+  refine isEquivalence_edgeMk_catInfty f ?_
+  exact (congrArg (fun a : Arrow QCat.{w} ↦ IsCategoricalEquivalence a.hom)
+    (catInfty.arrow_functor_edgeMk f)).mp h
 
 /-- Every edge of Cat∞ is equivalent to a monomorphism with the same source. -/
 private lemma exists_mono_model {A B : CatInftyΔ.{w}} (f : A ⟶ B) :

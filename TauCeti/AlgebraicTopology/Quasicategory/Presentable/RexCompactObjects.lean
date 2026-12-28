@@ -131,7 +131,7 @@ theorem exists_rexPresentationData (hκ : Cardinal.aleph0 < κ) {ι : Type w} {K
   exact ⟨T, fun i ↦ (e' i).some, exists_saturated_replacement _ hκ hK⟩
 
 /-- The nerve of a universe lift of a small category is small. -/
-private lemma small_nerve_asSmall (D : Type w) [SmallCategory D] :
+lemma small_nerve_asSmall (D : Type w) [SmallCategory D] :
     Small.{w} (Σ n : ℕ, (nerve (AsSmall.{max w u + 1} D)) _⦋n⦌) := by
   have : Small.{w} (AsSmall.{max w u + 1} D) := inferInstanceAs (Small.{w} (ULift D))
   have : LocallySmall.{w} (AsSmall.{max w u + 1} D) := ⟨fun a b ↦
@@ -139,7 +139,7 @@ private lemma small_nerve_asSmall (D : Type w) [SmallCategory D] :
   exact nerve.small_sigma_of_locallySmall _
 
 /-- The legs of a cocone given by a map `m ≫ g`. -/
-private lemma coslice.leg_edge_of_comp {L X Y : SSet.{u}} (m : join L Δ[0] ⟶ X) (g : X ⟶ Y)
+lemma coslice.leg_edge_of_comp {L X Y : SSet.{u}} (m : join L Δ[0] ⟶ X) (g : X ⟶ Y)
     {p : L ⟶ Y} (a : (coslice p) _⦋0⦌) (ha : (coslice.objEquiv a).val = m ≫ g) (k : L _⦋0⦌) :
     (coslice.leg a k).edge =
       g.app _ (coslice.leg (p := join.inl L Δ[0] ≫ m) (coslice.objEquiv.symm ⟨m, rfl⟩) k).edge := by
@@ -147,7 +147,7 @@ private lemma coslice.leg_edge_of_comp {L X Y : SSet.{u}} (m : join L Δ[0] ⟶ 
     Category.assoc, Category.assoc]
 
 /-- The legs of the cocone on the nerve of `W` in the nerve of `WithTerminal W`. -/
-private lemma leg_joinWithTerminal_edge {W : Type u} [SmallCategory W] (k : W)
+lemma leg_joinWithTerminal_edge {W : Type u} [SmallCategory W] (k : W)
     (b : (coslice (join.inl _ _ ≫ nerve.joinWithTerminal W)) _⦋0⦌)
     (hb : (coslice.objEquiv b).val = nerve.joinWithTerminal W) :
     (coslice.leg b (nerveEquiv.symm k)).edge =

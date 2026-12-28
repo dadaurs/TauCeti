@@ -5,10 +5,12 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.CoCartesianTransformation
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Presentation
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexBarrBeck
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexPresentation
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Criterion
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.SimplicialUniversalArrow
 import TauCeti.AlgebraicTopology.SimplicialNerve.Comma
 
 /-!
@@ -117,6 +119,25 @@ theorem exists_isInitialVertex_comma_rexForget {ι : Type w} {K : ι → SSet.{w
     ∃ z : (comma (rexForget κ) ((vertexEquiv _).symm (CatInftyΔ.ofQCat X))) _⦋0⦌,
       IsInitialVertex z ∧ (comma.π _ _).app _ z = (vertexEquiv _).symm (rexMk B hB) :=
   exists_isInitialVertex_comma (incl κ) (unitHom hB k) (rlp_incl_map hK hB k hk)
+
+/-- The forgetful functor on vertices. -/
+lemma rexForget_app_vertexEquiv_symm {B : QCat.{w}} (hB : IsRexObject.{w, w} κ B) :
+    (rexForget κ).app _ ((vertexEquiv _).symm (rexMk B hB)) =
+      (vertexEquiv _).symm (CatInftyΔ.ofQCat B) :=
+  simplicialNerveMap_app_vertexEquiv_symm (incl κ) _
+
+/-- The edge of Cat∞ given by a free completion is a universal arrow. -/
+theorem isUniversalArrow_of_isFreeCompletion {ι : Type w} {K : ι → SSet.{w}}
+    (hK : IsCardinalShapeFamily κ K) {X B : QCat.{w}} (hB : IsRexObject.{w, w} κ B) {k : X ⟶ B}
+    (hk : IsFreeCompletion K k.hom) {c : catInfty.{w} _⦋0⦌} {d : RexCardinal.{w, w} κ _⦋0⦌}
+    (m : Edge c ((rexForget κ).app _ d)) (hc : c = (vertexEquiv _).symm (CatInftyΔ.ofQCat X))
+    (hd : d = (vertexEquiv _).symm (rexMk B hB))
+    (hm : m.edge = (edgeMk (ObjectProperty.homMk (InducedCategory.homMk k.hom) :
+      CatInftyΔ.ofQCat X ⟶ CatInftyΔ.ofQCat B)).edge) :
+    IsUniversalArrow (rexForget κ) m := by
+  subst hc hd
+  convert isUniversalArrow_edgeMk (incl κ) (unitHom hB k) (rlp_incl_map hK hB k hk)
+  exact Edge.ext (hm.trans (arrowMk_edge (incl κ) (unitHom hB k)).symm)
 
 /-- **The free completion under `κ`-small colimits.** For an uncountable cardinal `κ`, the forgetful
 functor from quasicategories with `κ`-small colimits to Cat∞ has a left adjoint. Its value at `X` is
