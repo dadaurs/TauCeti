@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.RingTheory.Perfectoid.Cyclotomic.EtaleNaturality
+public import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Specialize
 
 /-!
 # Base change of the étale comparison
@@ -104,6 +105,54 @@ def etaleComparisonBaseChange (B : Type u) [CommRing B] [Algebra (WittVector p S
   changeComparison (a.comp (padicConstants p S)) q ha.symm
     (hc.trans (congrArg (fun r ↦ r.comp (padicConstants p S)) ha.symm))
     (muEtaleEquiv f hf v hv hε M)
+
+private theorem changeComparison_specialize {R : Type*} {A D B : Type u} [CommRing R]
+    [CommRing A] [CommRing D] [CommRing B] [Algebra A D] [Algebra A B] [Algebra R B]
+    (c : R →+* D) (j : D →+* B) (ha : algebraMap A B = j.comp (algebraMap A D))
+    (hc : algebraMap R B = j.comp c)
+    {X : ModuleCat.{u} A} {T : ModuleCat.{u} R}
+    (e : ((extendScalars (algebraMap A D)).obj X) ≃ₗ[D] ((extendScalars c).obj T))
+    (x : (extendScalars (algebraMap A D)).obj X) :
+    changeComparison c j ha hc e (ExtendScalars.specialize (algebraMap A D) j ha X x) =
+      ExtendScalars.specialize c j hc T (e x) := by
+  let := c.toAlgebra
+  let := j.toAlgebra
+  have : IsScalarTower A D B := IsScalarTower.of_algebraMap_eq fun z ↦ RingHom.congr_fun ha z
+  have : IsScalarTower R D B := IsScalarTower.of_algebraMap_eq fun z ↦ RingHom.congr_fun hc z
+  suffices h : (changeComparison c j ha hc e).toLinearMap.comp
+      (ExtendScalars.specialize (algebraMap A D) j ha X) =
+      (ExtendScalars.specialize c j hc T).comp e.toLinearMap from LinearMap.congr_fun h x
+  refine LinearMap.ext_on_range (ExtendScalars.span_range_oneTmul (algebraMap A D) X) fun m ↦ ?_
+  have hm : (extendScalarsAlgebraMapIso (S := D) X).toLinearEquiv.symm (1 ⊗ₜ[A] m) =
+      ExtendScalars.oneTmul (algebraMap A D) X m := by
+    rw [ExtendScalars.oneTmul_apply]
+    exact extendScalarsAlgebraMapIso_inv_tmul X (1 : D) m
+  simp only [LinearMap.comp_apply, ExtendScalars.specialize_oneTmul, LinearEquiv.coe_toLinearMap,
+    changeComparison, LinearEquiv.trans_apply, cancelBaseChange_symm_tmul,
+    LinearEquiv.baseChange_tmul, hm]
+  rw [ExtendScalars.specialize_apply]
+  rfl
+
+/-- The comparison over a period algebra agrees with specializing the μ-inverted
+comparison, on all vectors of the μ-localized original module. -/
+theorem etaleComparisonBaseChange_specialize (B : Type u) [CommRing B]
+    [Algebra (WittVector p S) B] [Algebra ℤ_[p] B]
+    (hB : IsUnit (algebraMap (WittVector p S) B (mu p ε)))
+    (hc : algebraMap ℤ_[p] B = (algebraMap (WittVector p S) B).comp (padicConstants p S)) :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let a := algebraMap (WittVector p S) (Localization.Away (mu p ε))
+    let q := IsLocalization.Away.lift (S := Localization.Away (mu p ε)) _ hB
+    have ha : q.comp a = algebraMap (WittVector p S) B := IsLocalization.Away.lift_comp _ _
+    ∀ x, etaleComparisonBaseChange f hf v hv hε M B hB hc
+        (ExtendScalars.specialize a q ha.symm M.carrier x) =
+      ExtendScalars.specialize (a.comp (padicConstants p S)) q
+        (hc.trans (congrArg (fun r ↦ r.comp (padicConstants p S)) ha.symm))
+        ((etaleRealization j hj).obj M) (muEtaleEquiv f hf v hv hε M x) := by
+  intro _ _ a q ha x
+  exact changeComparison_specialize (a.comp (padicConstants p S)) q ha.symm
+    (hc.trans (congrArg (fun r ↦ r.comp (padicConstants p S)) ha.symm))
+    (muEtaleEquiv f hf v hv hε M) x
 
 /-- Scalar extension of the comparison commutes with BKF morphisms. -/
 theorem etaleComparisonBaseChange_naturality
