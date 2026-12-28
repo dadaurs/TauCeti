@@ -144,7 +144,8 @@ lemma toTuple_app_one (n : FinPointed.{u}) :
   (toTuple_app_of_const _ fun _ ↦ rfl).trans
     (congrArg ((diagonalAt C (ComposableArrows.mk₀ (op n))).app (op ⦋0⦌)) (diagram_app_one f))
 
-private lemma app_leEdge_refl (p : ULift.{u} (Fin 2)) {z : C _⦋0⦌}
+/-- The diagram is constant on the identities. -/
+lemma diagram_app_leEdge_refl (p : ULift.{u} (Fin 2)) {z : C _⦋0⦌}
     (hz : (diagram f).app (op ⦋0⦌) (nerveEquiv.symm p) = z) :
     (diagram f).app _ (nerve.leEdge (le_refl p)).edge = C.σ 0 z := by
   subst hz
@@ -157,14 +158,14 @@ lemma edge_zero {m n : FinPointed.{u}} (α : n ⟶ m) :
       (constantEdge x α).edge :=
   (edge_edge_of_const _ _ le_rfl (fun _ ↦ rfl) fun _ ↦ rfl).trans
     (congrArg (fun e ↦ (diagonal C).app (op ⦋1⦌) (e, (nerve.edgeMk α.op).edge))
-      (app_leEdge_refl f _ (diagram_app_zero f)))
+      (diagram_app_leEdge_refl f _ (diagram_app_zero f)))
 
 lemma edge_one {m n : FinPointed.{u}} (α : n ⟶ m) :
     (edge (diagram f) (A := ⟨m, one⟩) (B := ⟨n, one⟩) ⟨α, fun _ _ ↦ le_rfl⟩).edge =
       (constantEdge y α).edge :=
   (edge_edge_of_const _ _ le_rfl (fun _ ↦ rfl) fun _ ↦ rfl).trans
     (congrArg (fun e ↦ (diagonal C).app (op ⦋1⦌) (e, (nerve.edgeMk α.op).edge))
-      (app_leEdge_refl f _ (diagram_app_one f)))
+      (diagram_app_leEdge_refl f _ (diagram_app_one f)))
 
 /-- The map of tuples of length one from the labels `0` to `1` is `f`. -/
 lemma edge_single :
