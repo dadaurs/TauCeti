@@ -9,6 +9,7 @@ public import TauCeti.Condensed.Light.SolidSpectra.Basic
 public import TauCeti.Condensed.Light.TensorProduct
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Limit
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.ConvolutionFunctoriality
+public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.ConvolutionMap
 
 /-!
 # The tensor product of solid spectra
@@ -37,6 +38,8 @@ The construction uses that products with light profinite sets preserve solid squ
 * `LightProfinite.solidSpectra.equivalentFunctors_tensor`: the solid tensor product of solid spectra
   is the solidification of the tensor product.
 * `LightProfinite.solidSpectra.exists_commAlgebra`: the commutative algebra structure.
+* `LightProfinite.solidSpectra.exists_edge_solidification`: solidification is a map of commutative
+  algebras, so it is a symmetric monoidal functor with all higher coherences.
 
 ## References
 
@@ -175,30 +178,40 @@ pointed sets is each morphism over `β` whose components `T` satisfy
 `T (𝕊■[S i])_i ≃ 𝕊■[∏ i, S i]`, naturally in the light profinite sets `S i`. In particular the unit
 is `𝕊■[pt]` and the product satisfies `𝕊■[S] ⊗ 𝕊■[T] ≃ 𝕊■[S × T]`. -/
 theorem exists_commAlgebra :
-    ∃ (R : (InfinityOperad.commAlgebras (projection (toFinPointed smallShape.{u, u + 1}
-        (QCat.carrierClass cocompleteStable.{u}))) : SSet) _⦋0⦌)
-      (e : ∀ n : FinPointed.{u + 2}, Edge
-        ((vertexEquiv _).symm (constantSequence smallShape.{u, u + 1}
-          carrierClass_solidSpectra.{u} (.mk n.len)))
-        ((ihomOver.obj₀Equiv R.val).val.app _ (nerveEquiv.symm n))),
-      (∀ n, (e n).IsEquivalence) ∧
-      (∀ n, ((e n).map (projection (toFinPointed smallShape.{u, u + 1}
-        (QCat.carrierClass cocompleteStable.{u})))).edge =
-          (nerve.edgeMk (𝟙 (FinPointed.mk.{u + 2} n.len))).edge) ∧
-      ∀ ⦃a b : FinPointed.{u + 2}⦄ (β : a ⟶ b)
-        (g : constantSequence smallShape.{u, u + 1} carrierClass_solidSpectra.{u}
-            (.mk a.len) ⟶
-          constantSequence smallShape.{u, u + 1} carrierClass_solidSpectra.{u} (.mk b.len)),
-        g.1 = .mk β.toFun β.map_zero →
-        (∀ l, EquivalentFunctors
-          (piObj.map (fun _ : FinPointed.Hom.Over g.1 l ↦ free.{u}) ≫ functor g l)
-          (nerveProductOp LightProfinite.{u} (FinPointed.Hom.Over g.1 l) ≫ free.{u})) →
-        homMk (e a) ≫ homMk ((nerve.edgeMk β).map (ihomOver.obj₀Equiv R.val).val) =
-          homMk (edgeMk g) ≫ homMk (e b) :=
+    ∃ R e, IsConvolutionAlgebra free.{u} carrierClass_solidSpectra.{u} R e :=
   isUniversal_free.exists_commAlgebra carrierClass_solidSpectra
     cocompleteStable_iff_of_isCategoricalEquivalence hasColimits
       cocompleteStable_functors_solidCoverCones
       fun R i ↦ exists_solidCoverCones_partialProduct R i
+
+/-- **Solidification is symmetric monoidal.** There are commutative algebras `R` and `R'` which give
+the symmetric monoidal structures on `Cond(Sp)` and `Solid`, with
+`𝕊[S] ⊗ 𝕊[T] ≃ 𝕊[S × T]` and `𝕊■[S] ⊗■ 𝕊■[T] ≃ 𝕊■[S × T]`, and a map `a : R ⟶ R'` of commutative
+algebras in the `∞`-operad of locally small stable quasicategories with small colimits, which is
+given at `⟨n⟩` by the family of functors `(M₁, …, Mₙ) ↦ (M₁^■, …, Mₙ^■)`. So the functor underlying
+`a` is solidification, and `a` gives the equivalences `(M ⊗ N)^■ ≃ M^■ ⊗■ N^■` with all their
+coherences. -/
+theorem exists_edge_solidification :
+    ∃ R e R' e' a,
+      IsConvolutionAlgebra condensedSpectra.free.{u} condensedSpectra.carrierClass_condensedSpectra.{u}
+        R e ∧
+      IsConvolutionAlgebra free.{u} carrierClass_solidSpectra.{u} R' e' ∧
+      ∀ n : FinPointed.{u + 2},
+        homMk (e n) ≫ homMk (((show Edge (X := InfinityOperad.commAlgebras (projection
+          (toFinPointed smallShape.{u, u + 1} (QCat.carrierClass cocompleteStable.{u})))) R R'
+            from a).map (InfinityOperad.commAlgebras.eval _ n)).ofEq
+              (InfinityOperad.commAlgebras.eval_app _ _)
+              (InfinityOperad.commAlgebras.eval_app _ _)) =
+          homMk (edgeMk (constantSequenceMap condensedSpectra.carrierClass_condensedSpectra.{u}
+            carrierClass_solidSpectra.{u} preservesColimitsOfShapes_solidification.{u}
+              (.mk n.len))) ≫ homMk (e' n) :=
+  condensedSpectra.isUniversal_free.exists_edge_commAlgebras isUniversal_free
+    condensedSpectra.carrierClass_condensedSpectra carrierClass_solidSpectra
+    cocompleteStable_iff_of_isCategoricalEquivalence hasColimits
+    condensedSpectra.cocompleteStable_functors_coverCones cocompleteStable_functors_solidCoverCones
+    (fun R i ↦ exists_coverCones_partialProduct R i)
+    (fun R i ↦ exists_solidCoverCones_partialProduct R i)
+    preservesColimitsOfShapes_solidification rfl
 
 end LightProfinite.solidSpectra
 

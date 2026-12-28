@@ -111,26 +111,7 @@ pointed sets is each morphism over `β` whose components `T` satisfy
 `T (𝕊[S i])_i ≃ 𝕊[∏ i, S i]`, naturally in the light profinite sets `S i`. In particular the unit
 is `𝕊[pt]` and the product satisfies `𝕊[S] ⊗ 𝕊[T] ≃ 𝕊[S × T]`. -/
 theorem exists_commAlgebra :
-    ∃ (R : (InfinityOperad.commAlgebras (projection (toFinPointed smallShape.{u, u + 1}
-        (QCat.carrierClass cocompleteStable.{u}))) : SSet) _⦋0⦌)
-      (e : ∀ n : FinPointed.{u + 2}, Edge
-        ((vertexEquiv _).symm (constantSequence smallShape.{u, u + 1}
-          carrierClass_condensedSpectra.{u} (.mk n.len)))
-        ((ihomOver.obj₀Equiv R.val).val.app _ (nerveEquiv.symm n))),
-      (∀ n, (e n).IsEquivalence) ∧
-      (∀ n, ((e n).map (projection (toFinPointed smallShape.{u, u + 1}
-        (QCat.carrierClass cocompleteStable.{u})))).edge =
-          (nerve.edgeMk (𝟙 (FinPointed.mk.{u + 2} n.len))).edge) ∧
-      ∀ ⦃a b : FinPointed.{u + 2}⦄ (β : a ⟶ b)
-        (g : constantSequence smallShape.{u, u + 1} carrierClass_condensedSpectra.{u}
-            (.mk a.len) ⟶
-          constantSequence smallShape.{u, u + 1} carrierClass_condensedSpectra.{u} (.mk b.len)),
-        g.1 = .mk β.toFun β.map_zero →
-        (∀ l, EquivalentFunctors
-          (piObj.map (fun _ : FinPointed.Hom.Over g.1 l ↦ free.{u}) ≫ functor g l)
-          (nerveProductOp LightProfinite.{u} (FinPointed.Hom.Over g.1 l) ≫ free.{u})) →
-        homMk (e a) ≫ homMk ((nerve.edgeMk β).map (ihomOver.obj₀Equiv R.val).val) =
-          homMk (edgeMk g) ≫ homMk (e b) :=
+    ∃ R e, IsConvolutionAlgebra free.{u} carrierClass_condensedSpectra.{u} R e :=
   isUniversal_free.exists_commAlgebra carrierClass_condensedSpectra
     cocompleteStable_iff_of_isCategoricalEquivalence hasColimits
       cocompleteStable_functors_coverCones
