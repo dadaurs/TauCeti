@@ -19,7 +19,7 @@ in Scholze, *Geometry and Higher Category Theory*, Proposition 6.2.
 
 @[expose] public section
 
-universe v₁ v₂ u₁ u₂
+universe v₁ v₂ v₃ u₁ u₂ u₃
 
 namespace CategoryTheory.TowerSection
 
@@ -108,5 +108,109 @@ end
 instance [∀ n, (F n).IsEquivalence] : (map F e).IsEquivalence where
   essSurj := ⟨fun Y ↦ (mem_essImage_map_iff F e Y).2
     fun n ↦ Functor.EssSurj.mem_essImage (F n) (Y.obj n)⟩
+
+section
+
+variable {F} {G : ∀ n, C n ⥤ D n}
+  (d : ∀ n, R n ⋙ G n ≅ G (n + 1) ⋙ S n)
+  (α : ∀ n, F n ⟶ G n)
+  (h : ∀ n (A : C (n + 1)), (e n).hom.app A ≫ (S n).map ((α (n + 1)).app A) =
+    (α n).app ((R n).obj A) ≫ (d n).hom.app A)
+
+/-- A family of natural transformations compatible with the comparison isomorphisms
+induces a natural transformation on sections. -/
+def mapNatTrans : map F e ⟶ map G d where
+  app X := {
+    app n := (α n).app (X.obj n)
+    comm n := by
+      dsimp
+      rw [Category.assoc, h, ← Category.assoc, (α n).naturality, Category.assoc] }
+  naturality _ _ f := hom_ext fun n ↦ (α n).naturality (f.app n)
+
+@[simp]
+lemma mapNatTrans_app_app (X : TowerSection R) (n : ℕ) :
+    ((mapNatTrans e d α h).app X).app n = (α n).app (X.obj n) := rfl
+
+instance [∀ n, IsIso (α n)] : IsIso (mapNatTrans e d α h) := by
+  rw [NatTrans.isIso_iff_isIso_app]
+  intro X
+  rw [isIso_iff]
+  exact fun n ↦ NatIso.isIso_app_of_isIso (α n) (X.obj n)
+
+@[simp]
+lemma mapNatTrans_id :
+    mapNatTrans e e (fun _ ↦ 𝟙 _) (by intros; simp) = 𝟙 (map F e) := rfl
+
+lemma mapNatTrans_comp {H : ∀ n, C n ⥤ D n}
+    (c : ∀ n, R n ⋙ H n ≅ H (n + 1) ⋙ S n) (β : ∀ n, G n ⟶ H n)
+    (k : ∀ n (A : C (n + 1)), (d n).hom.app A ≫ (S n).map ((β (n + 1)).app A) =
+      (β n).app ((R n).obj A) ≫ (c n).hom.app A) :
+    mapNatTrans e c (fun n ↦ α n ≫ β n) (by
+      intro n A
+      rw [NatTrans.comp_app, NatTrans.comp_app, Functor.map_comp, ← Category.assoc, h,
+        Category.assoc, k, Category.assoc]) =
+      mapNatTrans e d α h ≫ mapNatTrans d c β k := rfl
+
+end
+
+/-- The comparison for the identity on each level. -/
+def idComparison (R : ∀ n, C (n + 1) ⥤ C n) (n : ℕ) :
+    R n ⋙ 𝟭 (C n) ≅ 𝟭 (C (n + 1)) ⋙ R n :=
+  (R n).rightUnitor ≪≫ (R n).leftUnitor.symm
+
+/-- Applying the identity functor levelwise gives the identity on sections. -/
+def mapId (R : ∀ n, C (n + 1) ⥤ C n) :
+    map (fun n ↦ 𝟭 (C n)) (idComparison R) ≅ 𝟭 (TowerSection R) :=
+  NatIso.ofComponents (fun X ↦ isoMk (fun _ ↦ Iso.refl _) (by
+    intro n
+    simp [idComparison])) (by
+    intro X Y f
+    apply hom_ext
+    intro n
+    simp [isoMk])
+
+@[simp]
+lemma mapId_hom_app_app (R : ∀ n, C (n + 1) ⥤ C n) (X : TowerSection R) (n : ℕ) :
+    ((mapId R).hom.app X).app n = 𝟙 (X.obj n) := rfl
+
+@[simp]
+lemma mapId_inv_app_app (R : ∀ n, C (n + 1) ⥤ C n) (X : TowerSection R) (n : ℕ) :
+    ((mapId R).inv.app X).app n = 𝟙 (X.obj n) := rfl
+
+variable {E : ℕ → Type u₃} [∀ n, Category.{v₃} (E n)]
+  {T : ∀ n, E (n + 1) ⥤ E n}
+  (G : ∀ n, D n ⥤ E n) (d : ∀ n, S n ⋙ G n ≅ G (n + 1) ⋙ T n)
+
+/-- Pasting comparisons for two successive families of functors. -/
+def compComparison (n : ℕ) :
+    R n ⋙ F n ⋙ G n ≅ (F (n + 1) ⋙ G (n + 1)) ⋙ T n :=
+  (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight (e n) (G n) ≪≫
+    Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft (F (n + 1)) (d n) ≪≫
+    (Functor.associator _ _ _).symm
+
+@[simp]
+lemma compComparison_hom_app (n : ℕ) (A : C (n + 1)) :
+    (compComparison F e G d n).hom.app A =
+      (G n).map ((e n).hom.app A) ≫ (d n).hom.app ((F (n + 1)).obj A) := by
+  simp [compComparison]
+
+/-- Comparing sections commutes with composition of the level functors. -/
+def mapComp :
+    map (fun n ↦ F n ⋙ G n) (compComparison F e G d) ≅ map F e ⋙ map G d :=
+  NatIso.ofComponents (fun X ↦ isoMk (fun _ ↦ Iso.refl _) (by
+    intro n
+    simp)) (by
+    intro X Y f
+    apply hom_ext
+    intro n
+    simp [isoMk])
+
+@[simp]
+lemma mapComp_hom_app_app (X : TowerSection R) (n : ℕ) :
+    ((mapComp F e G d).hom.app X).app n = 𝟙 ((G n).obj ((F n).obj (X.obj n))) := rfl
+
+@[simp]
+lemma mapComp_inv_app_app (X : TowerSection R) (n : ℕ) :
+    ((mapComp F e G d).inv.app X).app n = 𝟙 ((G n).obj ((F n).obj (X.obj n))) := rfl
 
 end CategoryTheory.TowerSection
