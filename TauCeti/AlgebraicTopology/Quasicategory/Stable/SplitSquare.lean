@@ -19,7 +19,7 @@ B --e--> B
 v        v
 B --r--> A
 ```
-Let `σ` be an endomorphism of `B` under and over `A`, and let `f, g : B ⟶ B` be the morphisms with
+Let `σ` be an endomorphism of `B` under and over `A`, and let `f, g : B ⟶ B` be morphisms with
 `e f = 1`, `o f = 1`, `e g = 1` and `o g = σ`. We show that a square
 ```
 A --s--> B
@@ -113,42 +113,41 @@ end IsBicartesian
 
 open IsBicartesian
 
-/-- **The criterion for the square on the double of a retract.** See the introduction to this
-module: a square with edges `s`, `s`, `f` and `g` is a pullback square if and only if the
-endomorphism `1 - σ` of the fibre `N` of the retraction `r` is invertible. -/
-theorem isPullbackSquare_iff_isIso_id_sub {a b : C _⦋0⦌} {s : C.Edge a b} {f g : C.Edge b b}
-    {τ : Δ[1] ⊗ Δ[1] ⟶ C} (hτ : square.HasEdges τ s s f g) {r : mk b ⟶ mk a} {e o σ : mk b ⟶ mk b}
-    (hsr : homMk s ≫ r = 𝟙 _) (hfe : homMk f ≫ e = 𝟙 _) (hfo : homMk f ≫ o = 𝟙 _)
-    (hge : homMk g ≫ e = 𝟙 _) (hgo : homMk g ≫ o = σ) (h : IsBicartesian e o r r)
-    {ι : N ⟶ mk b} {t : N ⟶ O} {z : O ⟶ mk a} (hN : IsBicartesian ι t r z) (hO : IsZero O)
-    {ν : N ⟶ N} (hν : ν ≫ ι = ι ≫ σ) : IsPullbackSquare τ ↔ IsIso (𝟙 N - ν) := by
-  obtain ⟨P, p, q, l, hP, hlp, hlq, hl⟩ := exists_isBicartesian_isPullbackSquare_iff hτ
-  rw [hl]
+/-- **The criterion for the square on the double of a retract**, in the homotopy category. See the
+introduction to this module: let `P` be the pullback of `f` and `g`, and let `l : A ⟶ P` be a
+morphism with components `s` and `s`. Then `l` is an isomorphism if and only if the endomorphism
+`1 - σ` of the fibre `N` of the retraction `r` is invertible. -/
+theorem isIso_iff_isIso_id_sub {s : A ⟶ B} {f g : B ⟶ X} {p q : P ⟶ B} {l : A ⟶ P}
+    (hP : IsBicartesian p q f g) (hlp : l ≫ p = s) (hlq : l ≫ q = s) {r : B ⟶ A} {e o : X ⟶ B}
+    {σ : B ⟶ B} (hsr : s ≫ r = 𝟙 _) (hfe : f ≫ e = 𝟙 _) (hfo : f ≫ o = 𝟙 _) (hge : g ≫ e = 𝟙 _)
+    (hgo : g ≫ o = σ) (h : IsBicartesian e o r r) {ι : N ⟶ B} {t : N ⟶ O} {z : O ⟶ A}
+    (hN : IsBicartesian ι t r z) (hO : IsZero O) {ν : N ⟶ N} (hν : ν ≫ ι = ι ≫ σ) :
+    IsIso l ↔ IsIso (𝟙 N - ν) := by
   -- The cofibres of `s` and of `g`.
-  obtain ⟨H, π, zH, hH⟩ := IsBicartesian.exists_of_span (homMk s) (0 : mk a ⟶ O)
-  obtain ⟨K, κ, zK, hK⟩ := IsBicartesian.exists_of_span (homMk g) (0 : mk b ⟶ O)
-  have hgκ : homMk g ≫ κ = 0 := by rw [hK.w, zero_comp]
-  have hsf : homMk s ≫ homMk f = homMk s ≫ homMk g := by
+  obtain ⟨H, π, zH, hH⟩ := IsBicartesian.exists_of_span s (0 : A ⟶ O)
+  obtain ⟨K, κ, zK, hK⟩ := IsBicartesian.exists_of_span g (0 : B ⟶ O)
+  have hgκ : g ≫ κ = 0 := by rw [hK.w, zero_comp]
+  have hsf : s ≫ f = s ≫ g := by
     simpa only [reassoc_of% hlp, reassoc_of% hlq] using congrArg (l ≫ ·) hP.w
   have := hH.epi_of_retraction hO hsr
   -- The map `c` between them.
-  obtain ⟨c, hc, -⟩ := hH.exists_desc (p := homMk f ≫ κ) (q := 0)
+  obtain ⟨c, hc, -⟩ := hH.exists_desc (p := f ≫ κ) (q := 0)
     (by rw [reassoc_of% hsf, hgκ, comp_zero, zero_comp])
   have hP' := (hP.flip.paste_horiz hK.flip).flip
   have key : IsIso l ↔ IsIso c := by
     refine ⟨fun _ ↦ ?_, fun _ ↦ ?_⟩
-    · have hA : IsBicartesian (homMk s) (l ≫ q ≫ 0) (homMk f ≫ κ) zK :=
+    · have hA : IsBicartesian s (l ≫ q ≫ 0) (f ≫ κ) zK :=
         hP'.of_iso (asIso l).symm (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp [← hlp])
           (by simp) (by simp) (by simp)
       obtain ⟨m, hm⟩ := hH.exists_iso_of_retraction hO hA hO hsr
       obtain rfl : c = m.hom := by rw [← cancel_epi π, hc, hm]
       infer_instance
-    · have hA : IsBicartesian (homMk s) (0 : mk a ⟶ O) (homMk f ≫ κ) (zH ≫ c) :=
+    · have hA : IsBicartesian s (0 : A ⟶ O) (f ≫ κ) (zH ≫ c) :=
         hH.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) (asIso c) (by simp) (by simp)
           (by simp [hc]) (by simp)
       obtain ⟨Z, f', g', hZ, hπ⟩ := hH.of_retraction hO hsr
       obtain ⟨v, hv, -⟩ := hπ.exists_lift (p := inv c) (q := 0) (hZ.eq_of_tgt _ _)
-      have hv' : v ≫ homMk f ≫ κ = 𝟙 K := by rw [← hc, reassoc_of% hv, IsIso.inv_hom_id]
+      have hv' : v ≫ f ≫ κ = 𝟙 K := by rw [← hc, reassoc_of% hv, IsIso.inv_hom_id]
       obtain ⟨m, hm⟩ := hA.exists_iso_of_section hO hP' hO hv'
       have := hP'.mono_of_section hO hv'
       obtain rfl : l = m.hom := by rw [← cancel_mono p, hlp, hm]
@@ -158,7 +157,7 @@ theorem isPullbackSquare_iff_isIso_id_sub {a b : C _⦋0⦌} {s : C.Edge a b} {f
   obtain ⟨d, hd, -⟩ := hK.exists_desc (p := o ≫ π - e ≫ σ ≫ π) (q := 0) (by
     rw [Preadditive.comp_sub, reassoc_of% hgo, reassoc_of% hge, sub_self, zero_comp])
   have hdi : IsIso d := by
-    obtain ⟨L, ιL, tL, hL⟩ := IsBicartesian.exists_of_cospan e (0 : O ⟶ mk b)
+    obtain ⟨L, ιL, tL, hL⟩ := IsBicartesian.exists_of_cospan e (0 : O ⟶ B)
     obtain ⟨m, hm⟩ := (hL.paste_horiz h.flip).exists_iso_of_section hO hN hO hsr
     have h₁ := hK.isIso_comp_of_retraction hO hge hL hO
     have h₂ := hH.isIso_comp_of_retraction hO hsr hN hO
@@ -173,5 +172,26 @@ theorem isPullbackSquare_iff_isIso_id_sub {a b : C _⦋0⦌} {s : C.Edge a b} {f
       reassoc_of% hfe, Preadditive.sub_comp, Category.id_comp, reassoc_of% hν,
       Preadditive.comp_sub]
   rw [← isIso_comp_right_iff c d, ← isIso_comp_left_iff (ι ≫ π), hcd, isIso_comp_right_iff]
+
+/-- **The criterion for the square on the double of a retract.** A square of `C` whose image in the
+homotopy category is isomorphic to a square with edges `s`, `s`, `f` and `g` as in the introduction
+to this module is a pullback square if and only if the endomorphism `1 - σ` of the fibre `N` of the
+retraction `r` is invertible. -/
+theorem isPullbackSquare_iff_isIso_id_sub {w x y v : C _⦋0⦌} {a' : C.Edge w x} {b' : C.Edge w y}
+    {f' : C.Edge x v} {g' : C.Edge y v} {τ : Δ[1] ⊗ Δ[1] ⟶ C} (hτ : square.HasEdges τ a' b' f' g')
+    {s : A ⟶ B} {f g : B ⟶ X} (iw : mk w ≅ A) (ix : mk x ≅ B) (iy : mk y ≅ B) (iv : mk v ≅ X)
+    (ha : homMk a' ≫ ix.hom = iw.hom ≫ s) (hb : homMk b' ≫ iy.hom = iw.hom ≫ s)
+    (hf : homMk f' ≫ iv.hom = ix.hom ≫ f) (hg : homMk g' ≫ iv.hom = iy.hom ≫ g) {r : B ⟶ A}
+    {e o : X ⟶ B} {σ : B ⟶ B} (hsr : s ≫ r = 𝟙 _) (hfe : f ≫ e = 𝟙 _) (hfo : f ≫ o = 𝟙 _)
+    (hge : g ≫ e = 𝟙 _) (hgo : g ≫ o = σ) (h : IsBicartesian e o r r) {ι : N ⟶ B} {t : N ⟶ O}
+    {z : O ⟶ A} (hN : IsBicartesian ι t r z) (hO : IsZero O) {ν : N ⟶ N} (hν : ν ≫ ι = ι ≫ σ) :
+    IsPullbackSquare τ ↔ IsIso (𝟙 N - ν) := by
+  obtain ⟨P, p, q, l, hP, hlp, hlq, hl⟩ := exists_isBicartesian_isPullbackSquare_iff hτ
+  have hP' : IsBicartesian (p ≫ ix.hom) (q ≫ iy.hom) f g :=
+    hP.of_iso (Iso.refl _) ix iy iv (by simp) (by simp) hf hg
+  rw [hl, ← isIso_comp_left_iff iw.inv l]
+  refine isIso_iff_isIso_id_sub hP' ?_ ?_ hsr hfe hfo hge hgo h hN hO hν
+  · rw [Category.assoc, reassoc_of% hlp, ha, Iso.inv_hom_id_assoc]
+  · rw [Category.assoc, reassoc_of% hlq, hb, Iso.inv_hom_id_assoc]
 
 end SSet.HomotopyCategory

@@ -6,10 +6,11 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
+public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Nerve.Square
 public import TauCeti.CategoryTheory.Limits.PartialProduct
 public import TauCeti.Condensed.Light.Hypersheaf
 public import TauCeti.Topology.Category.LightProfinite.Sequence
-import TauCeti.Condensed.Light.ProductCovers
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.SquareCone
 
 /-!
 # The square that detects solidity
@@ -51,6 +52,8 @@ are stable under products with light profinite sets on the nose.
 * `LightProfinite.isSolidSquare_whiskerRight`: the product of the square with `T` is solid.
 * `LightProfinite.IsSolidSquare.partialProduct`: products with light profinite sets preserve solid
   squares.
+* `LightProfinite.preservesCones_solidCones_iff`: a functor preserves these cones if and only if it
+  takes solid squares to pullback squares.
 * `LightProfinite.exists_solidCones_partialProduct`: the same for the corresponding cones.
 
 ## References
@@ -79,7 +82,8 @@ structure IsSolidSquare {D A B T : LightProfinite.{u}} (f : D ⟶ A) (g : D ⟶ 
         IsPullback a p (toUnit _) (toUnit _) ∧ IsPullback b q (toUnit _) (toUnit _) ∧
           IsPullback d (f ≫ p) (toUnit _) (toUnit _)
 
-private lemma isPullback_fst_snd (S T : LightProfinite.{u}) :
+/-- A product of light profinite sets is a pullback over the point. -/
+lemma isPullback_fst_snd (S T : LightProfinite.{u}) :
     IsPullback (fst S T) (snd S T) (toUnit _) (toUnit _) :=
   (IsPullback.of_is_product' (tensorProductIsBinaryProduct S T) isTerminalTensorUnit).of_iso
     (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp) (by simp)
@@ -117,47 +121,44 @@ theorem IsSolidSquare.partialProduct {D A B T : LightProfinite.{u}} {f : D ⟶ A
   · rw [← Functor.map_comp]
     exact key hD
 
-/-- The cone in the opposite category given by a commutative square of light profinite sets. -/
-@[expose]
-def squareCone {D A B T : LightProfinite.{u}} (f : D ⟶ A) (g : D ⟶ B) (p : A ⟶ T) (q : B ⟶ T)
-    (w : f ≫ p = g ≫ q) : Cone (cospan f.op g.op) :=
-  PullbackCone.mk p.op q.op (by rw [← op_comp, w, op_comp])
-
-/-- The cones given by solid squares. -/
+/-- The cones given by solid squares, regarded as squares in the nerve of the opposite category. -/
 inductive IsSolidCone : ∀ ⦃J : SSet.{u + 1}⦄ (q : J ⟶ nerve LightProfinite.{u}ᵒᵖ),
     (slice q) _⦋0⦌ → Prop where
   | mk {D A B T : LightProfinite.{u}} {f : D ⟶ A} {g : D ⟶ B} {p : A ⟶ T} {q : B ⟶ T}
-      (h : IsSolidSquare f g p q) :
-      IsSolidCone _
-        (nerve.coneVertex ((squareCone f g p q h.w).whisker (shapeDown.{u} WalkingCospan)))
+      (h : IsSolidSquare f g p q) {τ : (Δ[1] ⊗ Δ[1] : SSet.{u + 1}) ⟶ nerve LightProfinite.{u}ᵒᵖ}
+      (hτ : square.HasEdges τ (nerve.edgeMk p.op) (nerve.edgeMk q.op) (nerve.edgeMk f.op)
+        (nerve.edgeMk g.op)) :
+      IsSolidCone _ (square.cone τ)
 
 /-- The class of the cones in the nerve of the opposite of the category of light profinite sets that
 are given by solid squares. -/
 @[expose] def solidCones : ConeClass (nerve LightProfinite.{u}ᵒᵖ) :=
   fun _ q ↦ {c | IsSolidCone q c}
 
-private lemma cospan_map_op (F : LightProfinite.{u} ⥤ LightProfinite.{u})
-    {D A B : LightProfinite.{u}} (f : D ⟶ A) (g : D ⟶ B) :
-    cospan (F.map f).op (F.map g).op = cospan f.op g.op ⋙ F.op := by
-  refine CategoryTheory.Functor.hext (by rintro (_ | _ | _) <;> rfl) ?_
-  rintro j k (_ | j)
-  · refine (heq_of_eq (CategoryTheory.Functor.map_id _ j)).trans (.trans ?_
-      (heq_of_eq (CategoryTheory.Functor.map_id (cospan f.op g.op ⋙ F.op) j)).symm)
-    rcases j with _ | _ | _ <;> rfl
-  · cases j <;> rfl
+/-- A functor preserves the cones given by solid squares if and only if it takes solid squares to
+pullback squares. -/
+theorem preservesCones_solidCones_iff {C : SSet.{u + 1}} {M : nerve LightProfinite.{u}ᵒᵖ ⟶ C} :
+    PreservesCones solidCones M ↔ ∀ ⦃D A B T : LightProfinite.{u}⦄ ⦃f : D ⟶ A⦄ ⦃g : D ⟶ B⦄
+      ⦃p : A ⟶ T⦄ ⦃q : B ⟶ T⦄, IsSolidSquare f g p q →
+        ∀ τ : (Δ[1] ⊗ Δ[1] : SSet.{u + 1}) ⟶ nerve LightProfinite.{u}ᵒᵖ,
+          square.HasEdges τ (nerve.edgeMk p.op) (nerve.edgeMk q.op) (nerve.edgeMk f.op)
+            (nerve.edgeMk g.op) → IsPullbackSquare (τ ≫ M) := by
+  have key (τ : (Δ[1] ⊗ Δ[1] : SSet.{u + 1}) ⟶ nerve LightProfinite.{u}ᵒᵖ) :
+      IsLimitCone ((slice.objEquiv (square.cone τ)).val ≫ M) ↔ IsPullbackSquare (τ ≫ M) := by
+    rw [square.objEquiv_cone, Category.assoc, isLimitCone_coneIso_hom_comp_iff]
+  rw [preservesCones_iff_isLimitCone]
+  refine ⟨fun h D A B T f g p q hs τ hτ ↦ (key τ).1 (h _ _ (.mk hs hτ)), fun h J q e he ↦ ?_⟩
+  obtain ⟨hs, hτ⟩ := he
+  exact (key _).2 (h hs _ hτ)
 
 /-- **Products with light profinite sets preserve the cones given by solid squares.** -/
 theorem exists_solidCones_partialProduct ⦃J : SSet.{u + 1}⦄ (q : J ⟶ nerve LightProfinite.{u}ᵒᵖ) :
     ∀ e ∈ solidCones q, ∃ q' : J ⟶ nerve LightProfinite.{u}ᵒᵖ, ∃ e' ∈ solidCones q',
       (slice.objEquiv e').val =
         (slice.objEquiv e).val ≫ nerveMap (partialProduct R i).op := by
-  rintro e ⟨h⟩
-  rename_i D A B T f g p q
-  refine ⟨_, _, .mk (h.partialProduct R i), nerve.objEquiv_coneVertex_comp _ _ _ ?_ rfl ?_⟩
-  · exact congrArg (shapeDown.{u} WalkingCospan ⋙ ·) (cospan_map_op _ _ _)
-  · rintro ⟨_ | _ | _⟩
-    · exact heq_of_eq (congrArg Quiver.Hom.op ((partialProduct R i).map_comp f p)).symm
-    · rfl
-    · rfl
+  rintro e ⟨h, hτ⟩
+  refine ⟨_, _, .mk (h.partialProduct R i)
+    (nerve.hasEdges_comp_nerveMap hτ (partialProduct R i).op), ?_⟩
+  rw [square.objEquiv_cone, square.objEquiv_cone, Category.assoc]
 
 end LightProfinite

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Condensed.Light.SolidSpectra.Square
 public import TauCeti.Condensed.Light.UniversalProperty
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Limit
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Nested
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.ConePreservationSmall
 import TauCeti.AlgebraicTopology.Quasicategory.RightKanExtension.Small
@@ -20,12 +21,13 @@ import TauCeti.AlgebraicTopology.Quasicategory.Stable.TrivialFibration
 
 Let `C = ℕ ∪ {∞}` be the convergent sequence with its shift `σ`. A light condensed spectrum `M` is
 *solid* if the map `1 - σ*` is invertible on null sequences in `M`, that is, on the fibre of
-`M(C × T) ⟶ M(T)` at `∞` for every light profinite set `T`. We use the equivalent formulation that
-`M` takes the solid squares of `LightProfinite.IsSolidSquare` to pullback squares.
+`M(C × T) ⟶ M(T)` at `∞` for every light profinite set `T`. We define solid spectra by the condition
+that `M` takes the solid squares of `LightProfinite.IsSolidSquare` to pullback squares. The two
+conditions are equivalent, see `TauCeti.Condensed.Light.SolidSpectra.NullSequences`.
 
-We show that solid spectra form a stable presentable quasicategory `Solid`, closed under limits in
-the quasicategory `Cond(Sp)` of light condensed spectra, and that the inclusion has a left adjoint,
-the solidification `M ↦ M^■`. The composite `S ↦ 𝕊■[S]` of the functor `S ↦ 𝕊[S]` with
+We show that solid spectra form a stable presentable quasicategory `Solid`, that its inclusion in
+the quasicategory `Cond(Sp)` of light condensed spectra preserves limits, and that it has a left
+adjoint, the solidification `M ↦ M^■`. The composite `S ↦ 𝕊■[S]` of the functor `S ↦ 𝕊[S]` with
 solidification has a universal property: `Solid` is the free stable quasicategory with small
 colimits on light profinite sets, subject to the relations that finite disjoint unions are
 coproducts, that hypercovers are colimit cocones, and that solid squares are pushout squares.
@@ -40,7 +42,8 @@ coproducts, that hypercovers are colimit cocones, and that solid squares are pus
 ## Main results
 
 * `LightProfinite.solidSpectra.isStable`, `LightProfinite.solidSpectra.isPresentable`.
-* `LightProfinite.solidSpectra.exists_isLimit_ι`: limits of solid spectra.
+* `LightProfinite.solidSpectra.preservesLimits_ι`: limits of solid spectra are formed in light
+  condensed spectra.
 * `LightProfinite.solidSpectra.isUniversal_free`: the universal property.
 
 ## References
@@ -107,9 +110,8 @@ instance isStable : (solidSpectra.{u} : SSet).IsStable :=
 
 private lemma isSmallLocalClass : IsSmallLocalClass.{u} IsSolid.{u} := by
   obtain ⟨A, _, _, k, hk⟩ := exists_small_isWeakCategoricalEquivalence.{u}
-  have : Small.{u} (Σ n : ℕ, (nerve (Shape.{u} WalkingCospan)) _⦋n⦌) := small_lift.{_, u, 0} _
   exact (conePreserving.isSmallLocalClass_of_isWeakCategoricalEquivalence hk spectra.{u}
-    (W := solidCones) (ι := PUnit.{u + 1}) (fun _ ↦ nerve (Shape.{u} WalkingCospan)) fun T q e he ↦ by
+    (W := solidCones) (ι := PUnit.{u + 1}) (fun _ ↦ Λ[2, 2]) fun T q e he ↦ by
       obtain ⟨_⟩ := he
       exact ⟨⟨⟩, ⟨Iso.refl _⟩⟩).comap (condensedObjects.sheafificationAdjunction spectra.{u})
 
@@ -137,6 +139,11 @@ noncomputable def solidification : (⟨condensedSpectra.{u}, inferInstance⟩ : 
 noncomputable def solidificationAdjunction :
     Bicategory.Adjunction solidification.{u} (ObjectProperty.homMk solidSpectra.{u}.ι) :=
   exists_adjunction.choose_spec.choose
+
+/-- **Limits of solid spectra** are formed in light condensed spectra: the inclusion preserves small
+limits. -/
+theorem preservesLimits_ι : PreservesLimitsOfSize.{u, u + 1} solidSpectra.{u}.ι :=
+  solidificationAdjunction.{u}.rightAdjoint_preservesLimits
 
 /-- Solidification is the identity on solid spectra. -/
 @[reassoc (attr := simp)]
