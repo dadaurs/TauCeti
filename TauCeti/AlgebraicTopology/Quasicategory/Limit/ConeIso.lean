@@ -17,8 +17,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.CoherentIso
 Two colimit cocones on the same diagram `K ⟶ X` in a quasicategory extend to a map
 `K ⋆ E ⟶ X`, where `E` is the 2-skeleton of the free-living isomorphism. Conversely, if one of the
 two cocones given by a map `K ⋆ E ⟶ X` is a colimit cocone, then so is the other one. So the
-closure of the colimit cocones under equivalence is a condition on maps out of the finite-dimensional
-simplicial set `K ⋆ E`.
+closure of the colimit cocones under equivalence is a condition on maps out of the
+finite-dimensional simplicial set `K ⋆ E`.
 
 ## Main definitions
 
