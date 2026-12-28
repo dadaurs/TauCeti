@@ -118,3 +118,46 @@ end Resolution
 end Connective
 
 end DerivedCategory
+
+open DerivedCategory DerivedCategory.Connective
+
+variable {C D : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
+  [EnoughProjectives C] [Category* D] [Abelian D] [HasDerivedCategory D]
+
+/-- The Dold–Puppe left derived functor on the connective derived category. -/
+@[expose]
+def CategoryTheory.Functor.connectiveDoldPuppe (F : C ⥤ D) :
+    Connective C ⥤ DerivedCategory D where
+  obj X := (ofChains D).obj (F.doldPuppeFunctor.obj (resolution X).complex)
+  map {X Y} f := (resolution X).map (resolution Y) F f
+  map_id X := (resolution X).map_id F
+  map_comp {X Y Z} f g := (resolution X).map_comp (resolution Y) (resolution Z) F f g
+
+/-- The value of the derived functor is connective. -/
+lemma CategoryTheory.Functor.isLE_connectiveDoldPuppe_obj (F : C ⥤ D) (X : Connective C) :
+    (F.connectiveDoldPuppe.obj X).IsLE 0 :=
+  ⟨(F.doldPuppeFunctor.obj (resolution X).complex).extend embeddingDownNat,
+    Iso.refl _, inferInstance⟩
+
+namespace DerivedCategory.Connective.Resolution
+
+variable {X Y : Connective C} (P : Resolution X) (T : Resolution Y) (F : C ⥤ D)
+
+/-- Compute the derived functor on any projective representative. -/
+def doldPuppeIso : F.connectiveDoldPuppe.obj X ≅
+    (ofChains D).obj (F.doldPuppeFunctor.obj P.complex) where
+  hom := (resolution X).map P F (𝟙 X)
+  inv := P.map (resolution X) F (𝟙 X)
+  hom_inv_id := by erw [← map_comp, Category.id_comp, map_id]; rfl
+  inv_hom_id := by erw [← map_comp, Category.id_comp, map_id]
+
+/-- The comparison intertwines derived morphisms with maps of resolutions. -/
+@[reassoc]
+lemma doldPuppeIso_hom_naturality (f : X ⟶ Y) :
+    F.connectiveDoldPuppe.map f ≫ (T.doldPuppeIso F).hom =
+      (P.doldPuppeIso F).hom ≫ P.map T F f := by
+  change (resolution X).map (resolution Y) F f ≫ (resolution Y).map T F (𝟙 Y) =
+    (resolution X).map P F (𝟙 X) ≫ P.map T F f
+  rw [← map_comp, ← map_comp, Category.id_comp, Category.comp_id]
+
+end DerivedCategory.Connective.Resolution
