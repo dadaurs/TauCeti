@@ -5,11 +5,10 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Limits
-public import Mathlib.CategoryTheory.Limits.FullSubcategory
 public import Mathlib.CategoryTheory.MorphismProperty.Comma
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 public import TauCeti.CategoryTheory.TowerSection.RelativeBaseChange
+public import TauCeti.CategoryTheory.TowerSection.RelativeColimits
 
 /-!
 # The morphism property of relative insertion
@@ -55,10 +54,8 @@ instance (k : ℕ) [HasPushouts (C k)] (A B : TowerSection R) (f : A ⟶ B) :
 instance (k : ℕ) [HasPushouts (C k)] : (relativeImage adj k).IsStableUnderCobaseChange where
   of_isPushout h hf := mem_essImage_relativeInsertAt_of_isPushout adj (k := k) hf h.flip
 
-instance (k : ℕ) (A : TowerSection R) (J : Type t) [Category.{w} J]
-    [HasColimitsOfShape J (Under (A.obj k))] :
-    ((relativeImage adj k).underObj (X := A)).IsClosedUnderColimitsOfShape J := by
-  have : (A.relativeInsertAt adj k).IsLeftAdjoint := ⟨_, ⟨A.relativeInsertAtAdjunction adj k⟩⟩
-  exact inferInstanceAs ((A.relativeInsertAt adj k).essImage.IsClosedUnderColimitsOfShape J)
+instance (k : ℕ) (A : TowerSection R) (J : Type t) [Category.{w} J] :
+    ((relativeImage adj k).underObj (X := A)).IsClosedUnderColimitsOfShape J :=
+  inferInstanceAs ((A.relativeInsertAt adj k).essImage.IsClosedUnderColimitsOfShape J)
 
 end CategoryTheory.TowerSection
