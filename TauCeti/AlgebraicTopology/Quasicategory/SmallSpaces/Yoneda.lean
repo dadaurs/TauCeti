@@ -16,6 +16,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.LeftFibration
 import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Extension
 import TauCeti.AlgebraicTopology.Quasicategory.SmallSpaces.Representable
 import TauCeti.AlgebraicTopology.SimplicialSet.TwistedArrow.LeftFibration
+import TauCeti.AlgebraicTopology.SimplicialSet.TwistedArrow.Edge
 import TauCeti.AlgebraicTopology.SimplicialSet.TwistedArrow.Op
 
 /-!
@@ -112,13 +113,9 @@ private lemma exists_isInitialVertex_aux (a : A _⦋0⦌) :
       IsInitialVertex
         ((totalMap (yonedaEmbedding A) _ (comp_evalAt (opObjEquiv.symm a))).app _ e) := by
   -- The identity of `a`, as a vertex of the total space.
-  let i : (twistedArrow A) _⦋0⦌ := twistedArrow.objEquiv.symm (A.σ 0 a)
-  have hi : (twistedArrow.proj A).app _ i = (opObjEquiv.symm a, a) := by
-    have h (f : ⦋0⦌ ⟶ ⦋1⦌) : A.map f.op (A.σ 0 a) = a := by
-      refine (twistedArrow.map_comp_op f (SimplexCategory.σ 0) a).symm.trans ?_
-      rw [Subsingleton.elim (f ≫ SimplexCategory.σ 0) (𝟙 _), op_id]
-      exact Functor.map_id_apply A (op ⦋0⦌) a
-    exact Prod.ext (h _) (h _)
+  let i : (twistedArrow A) _⦋0⦌ := twistedArrow.idVertex a
+  have hi : (twistedArrow.proj A).app _ i = (opObjEquiv.symm a, a) :=
+    twistedArrow.proj_app_idVertex a
   let v := (homFunctorIso A).hom.app _ i
   have hv : (fibration (homFunctor A)).proj.app _ v = (opObjEquiv.symm a, a) :=
     congr($(homFunctorIso_hom_proj A).app _ i).trans hi
