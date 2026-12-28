@@ -16,9 +16,9 @@ Let `L` be a category, `D` a simplicial category and `Θ` a contravariant diagra
 simplicial copresheaves on `D`. The *cograph* of `Θ` is the simplicial category whose objects are
 those of `L` and those of `D`. Its mapping simplicial sets are the discrete ones of `L`, those of
 `D`, the simplicial sets `Θ(l)(d)` from `l` to `d`, and there are no morphisms from `d` to `l`. It
-is the collage of `Θ`, regarded as a bimodule. If the copresheaves `Θ(l)` are weakly corepresentable,
-the inclusion of `D` has a left adjoint after passing to simplicial nerves, whose restriction to `L`
-is the functor of corepresenting objects.
+is the collage of `Θ`, regarded as a bimodule. If the copresheaves `Θ(l)` are weakly
+corepresentable, the inclusion of `D` has a left adjoint after passing to simplicial nerves, whose
+restriction to `L` is the functor of corepresenting objects.
 
 ## Main definitions
 
