@@ -19,6 +19,7 @@ and along equivalences of the two objects.
 * `TauCeti.adjunctionOfIsoLeft`, `TauCeti.adjunctionOfIsoRight`: replace the left or the right
   adjoint by an isomorphic 1-morphism.
 * `TauCeti.adjunctionOfEquivalence`: transport of an adjunction along equivalences.
+* `TauCeti.adjunctionConjugateHom`: the same when only the left adjoint is given on the other side.
 -/
 
 public section
@@ -84,5 +85,21 @@ def adjunctionOfEquivalence (ea : a ≌ a') (eb : b ≌ b') {f : a ⟶ b} {g : b
   adjunctionOfIsoRight (adjunctionOfIsoLeft ((ea.symm.adj.comp adj).comp eb.adj)
     (α_ _ _ _ ≪≫ whiskerLeftIso _ h ≪≫ cancelIso ea f'))
     (whiskerLeftIso _ h' ≪≫ cancelIso eb g')
+
+/-- The 1-morphism `g'` on the targets of two equivalences, as a 1-morphism on their sources. -/
+@[expose]
+def conjugateHom (ea : a ≌ a') (eb : b ≌ b') (g' : b' ⟶ a') : b ⟶ a := eb.hom ≫ g' ≫ ea.inv
+
+/-- The conjugate of a 1-morphism is compatible with the equivalences. -/
+def conjugateHomIso (ea : a ≌ a') (eb : b ≌ b') (g' : b' ⟶ a') :
+    conjugateHom ea eb g' ≫ ea.hom ≅ eb.hom ≫ g' :=
+  α_ _ _ _ ≪≫ whiskerLeftIso _ (α_ _ _ _ ≪≫ whiskerLeftIso _ ea.counit ≪≫ ρ_ g')
+
+/-- If `f` corresponds to `f'` under equivalences and `g'` is right adjoint to `f'`, then the
+conjugate of `g'` is right adjoint to `f`. -/
+def adjunctionConjugateHom (ea : a ≌ a') (eb : b ≌ b') {f : a ⟶ b} {f' : a' ⟶ b'} {g' : b' ⟶ a'}
+    (adj : f' ⊣ g') (h : f ≫ eb.hom ≅ ea.hom ≫ f') : f ⊣ conjugateHom ea eb g' :=
+  adjunctionOfIsoLeft ((ea.adj.comp adj).comp eb.symm.adj)
+    (whiskerRightIso h.symm _ ≪≫ α_ _ _ _ ≪≫ whiskerLeftIso f eb.unit.symm ≪≫ ρ_ f)
 
 end TauCeti

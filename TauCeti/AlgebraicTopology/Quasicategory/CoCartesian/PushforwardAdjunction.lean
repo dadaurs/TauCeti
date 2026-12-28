@@ -178,10 +178,8 @@ private lemma exists_comp_fiberInclusion (v : Fin 2) (y : B _⦋0⦌)
     · rw [Category.assoc, fiberInclusion_fst, fiber.lift_ι]
     · rw [Category.assoc, fiberInclusion_snd, comp_const, hT]
 
-/-- **Pushforward is left adjoint to pullback.** If the functor `L` between the fibres over the
-endpoints of an edge `e` is given by coCartesian pushforward along `e` and the functor `R` is given
-by Cartesian pullback along `e`, then `L` is left adjoint to `R`. -/
-theorem IsPushforward.nonempty_adjunction [InnerFibration q]
+/-- The adjunction for the fibres over the endpoints of a `1`-simplex. -/
+private theorem nonempty_adjunction_aux [InnerFibration q]
     {L : (⟨fiber q (B.δ 1 e), inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber q (B.δ 0 e), inferInstance⟩}
     {R : (⟨fiber q (B.δ 0 e), inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber q (B.δ 1 e), inferInstance⟩}
     (hL : IsPushforward q e (fiber q _).ι (L.hom ≫ (fiber q _).ι))
@@ -230,5 +228,17 @@ theorem IsPushforward.nonempty_adjunction [InnerFibration q]
         exact hR)
   exact nonempty_adjunction_of_interval (E := E) (π := pullback.snd q φ) hi
     (exists_comp_fiberInclusion 0 _ h₀) hj (exists_comp_fiberInclusion 1 _ h₁) H K hH hK
+
+/-- **Pushforward is left adjoint to pullback.** If the functor `L` between the fibres over the
+endpoints of an edge `e` is given by coCartesian pushforward along `e` and the functor `R` is given
+by Cartesian pullback along `e`, then `L` is left adjoint to `R`. -/
+theorem IsPushforward.nonempty_adjunction [InnerFibration q] {x z : B _⦋0⦌} {e : B.Edge x z}
+    {L : (⟨fiber q x, inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber q z, inferInstance⟩}
+    {R : (⟨fiber q z, inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber q x, inferInstance⟩}
+    (hL : IsPushforward q e.edge (fiber q x).ι (L.hom ≫ (fiber q z).ι))
+    (hR : IsPullbackFamily q e.edge (R.hom ≫ (fiber q x).ι) (fiber q z).ι) :
+    Nonempty (Bicategory.Adjunction L R) := by
+  obtain ⟨e, rfl, rfl⟩ := e
+  exact nonempty_adjunction_aux hL hR
 
 end SSet

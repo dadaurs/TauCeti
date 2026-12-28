@@ -126,13 +126,14 @@ theorem HasCartesianLifts.exists_isPullbackFamily [Quasicategory B] [CoCartesian
 /-- **The functor given by Cartesian lifts.** If the edge `e` has Cartesian lifts with any given
 target, then these are the components of a pullback functor between the fibres. -/
 theorem HasCartesianLifts.exists_fiberMap [Quasicategory B] [CoCartesianFibration q]
-    (h : HasCartesianLifts q e) :
-    ∃ R : (fiber q (B.δ 0 e) : SSet) ⟶ (fiber q (B.δ 1 e) : SSet),
-      IsPullbackFamily q e (R ≫ (fiber q _).ι) (fiber q _).ι := by
-  obtain ⟨u, H, hH, hc⟩ := h.exists_isPullbackFamily (fiber q (B.δ 0 e)).ι (fiber.ι_comp _ _)
+    {x z : B _⦋0⦌} {e : B.Edge x z} (h : HasCartesianLifts q e.edge) :
+    ∃ R : (fiber q z : SSet) ⟶ (fiber q x : SSet),
+      IsPullbackFamily q e.edge (R ≫ (fiber q x).ι) (fiber q z).ι := by
+  obtain ⟨u, H, hH, hc⟩ := h.exists_isPullbackFamily (fiber q z).ι
+    ((fiber.ι_comp q z).trans (congrArg const e.tgt_eq.symm))
   refine ⟨fiber.lift u q _ ?_, ?_⟩
   · rw [← H.h₀, Category.assoc, hH]
-    exact Edge.ι₀_snd_yonedaEquiv_symm_edge (Edge.mk' e)
+    exact Edge.ι₀_snd_yonedaEquiv_symm_edge e
   · rw [fiber.lift_ι]
     exact ⟨H, hH, hc⟩
 
@@ -159,17 +160,18 @@ theorem IsPullbackFamily.of_op {A : SSet.{u}} {u v : A ⟶ Y}
 coCartesian lifts with any given source, then these are the components of a pushforward functor
 between the fibres. -/
 theorem HasCartesianLifts.exists_fiberMap_of_op [Quasicategory B] [CartesianFibration q]
-    (h : HasCartesianLifts (opFunctor.map q) (opObjEquiv.symm e)) :
-    ∃ L : (fiber q (B.δ 1 e) : SSet) ⟶ (fiber q (B.δ 0 e) : SSet),
-      IsPushforward q e (fiber q _).ι (L ≫ (fiber q _).ι) := by
-  obtain ⟨u, hu⟩ := h.exists_isPullbackFamily (opFunctor.map (fiber q (B.δ 1 e)).ι) (by
+    {x z : B _⦋0⦌} {e : B.Edge x z}
+    (h : HasCartesianLifts (opFunctor.map q) (opObjEquiv.symm e.edge)) :
+    ∃ L : (fiber q x : SSet) ⟶ (fiber q z : SSet),
+      IsPushforward q e.edge (fiber q x).ι (L ≫ (fiber q z).ι) := by
+  obtain ⟨u, hu⟩ := h.exists_isPullbackFamily (opFunctor.map (fiber q x).ι) (by
     rw [← opFunctor.map_comp, fiber.ι_comp, op_δ, Equiv.apply_symm_apply]
-    rfl)
+    exact congrArg (fun b ↦ opFunctor.map (const b)) e.src_eq.symm)
   obtain ⟨u, rfl⟩ := opFunctor.map_surjective u
   obtain ⟨H, hH, hc⟩ := hu.of_op
   refine ⟨fiber.lift u q _ ?_, ?_⟩
   · rw [← H.h₁, Category.assoc, hH]
-    exact Edge.ι₁_snd_yonedaEquiv_symm_edge (Edge.mk' e)
+    exact Edge.ι₁_snd_yonedaEquiv_symm_edge e
   · rw [fiber.lift_ι]
     exact ⟨H, hH, hc⟩
 
