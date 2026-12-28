@@ -50,7 +50,7 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   left_inv _ := rfl
   right_inv _ := rfl
 
-instance : Preadditive (Inserter F G) where
+instance preadditiveOfAdditive : Preadditive (Inserter F G) where
   homGroup X Y := (intertwiningEquiv X Y).addCommGroup
   add_comp _ _ _ _ _ _ := hom_ext <| add_comp ..
   comp_add _ _ _ _ _ _ := hom_ext <| comp_add ..
