@@ -41,7 +41,8 @@ property of the reindexed cone at the original upper set. -/
 theorem isLimit_reindex_iff (U : Shape P) (G : nerve (Shape R) ⟶ C) :
     slice.IsLimit _ (comma.pointwiseCone (principal P) (nerveEquiv.symm U)
       (nerveMap (Shape.map f).monotone.functor ≫ G) rfl) ↔
-    slice.IsLimit _ (comma.pointwiseCone (principal R) (nerveEquiv.symm (Shape.map f U)) G rfl) := by
+    slice.IsLimit _ (comma.pointwiseCone (principal R)
+      (nerveEquiv.symm (Shape.map f U)) G rfl) := by
   have : Quasicategory (comma (principal R) (nerveEquiv.symm (Shape.map f U))) :=
     comma.quasicategory (principal R) (nerveEquiv.symm (Shape.map f U))
   let p := comma.π (principal R) (nerveEquiv.symm (Shape.map f U)) ≫ principal R ≫ G

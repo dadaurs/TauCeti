@@ -82,7 +82,8 @@ lemma reindexComma_π (f : P →o R) (U : Shape P) :
 @[reassoc (attr := simp)]
 lemma map_reindexComma_coneMap (f : P →o R) (U : Shape P) :
     join.map (𝟙 _) (reindexComma f U) ≫ comma.coneMap _ _ =
-      comma.coneMap (principal P) (nerveEquiv.symm U) ≫ nerveMap (Shape.map f).monotone.functor := by
+      comma.coneMap (principal P) (nerveEquiv.symm U) ≫
+        nerveMap (Shape.map f).monotone.functor := by
   refine nerve.join_hom_ext_of_preorder ?_ ?_
   · erw [join.inl_map_assoc, Category.id_comp, comma.inl_coneMap, comma.inl_coneMap_assoc,
       const_comp, nerveMap_app_nerveEquiv_symm]
