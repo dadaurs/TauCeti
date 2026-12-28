@@ -27,6 +27,7 @@ variable {W : Type u} [CommRing W] {p : ℕ} (D : Diagram.{u, v} W p)
 
 /-- A presentation of the colimit along the descending `t`-arrows. -/
 structure TEnd (T : Type v) [AddCommGroup T] [Module W T] where
+  /-- The structure maps from the homogeneous summands. -/
   ι (i : ℤ) : D.M i →ₗ[W] T
   step (i : ℤ) (x : D.M (i + 1)) : ι i (D.t i x) = ι (i + 1) x
   universal (Z : Type v) [AddCommGroup Z] [Module W Z]
@@ -35,6 +36,7 @@ structure TEnd (T : Type v) [AddCommGroup T] [Module W T] where
 
 /-- A presentation of the colimit along the ascending `u`-arrows. -/
 structure UEnd (U : Type v) [AddCommGroup U] [Module W U] where
+  /-- The structure maps from the homogeneous summands. -/
   ι (i : ℤ) : D.M i →ₗ[W] U
   step (i : ℤ) (x : D.M i) : ι (i + 1) (D.u i x) = ι i x
   universal (Z : Type v) [AddCommGroup Z] [Module W Z]

@@ -24,10 +24,13 @@ namespace TauCeti.Prismatic.Gauge
 
 /-- The homogeneous pieces of a gauge, with its two adjacent operators. -/
 structure Diagram (W : Type u) [CommRing W] (p : ℕ) where
+  /-- The module at filtration index i, of internal degree −i. -/
   M : ℤ → Type v
   [add (i : ℤ) : AddCommGroup (M i)]
   [moduleW (i : ℤ) : Module W (M i)]
+  /-- The operator lowering the filtration index. -/
   t (i : ℤ) : M (i + 1) →ₗ[W] M i
+  /-- The operator raising the filtration index. -/
   u (i : ℤ) : M i →ₗ[W] M (i + 1)
   tu (i : ℤ) (x : M i) : t i (u i x) = p • x
   ut (i : ℤ) (x : M (i + 1)) : u i (t i x) = p • x

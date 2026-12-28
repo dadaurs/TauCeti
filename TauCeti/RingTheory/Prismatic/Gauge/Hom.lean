@@ -26,6 +26,7 @@ variable {W : Type*} [CommRing W] {p : ℕ}
 /-- Degree-preserving maps compatible with both gauge operators. -/
 @[ext]
 structure Hom (D E : Diagram W p) where
+  /-- The linear map on the summand of filtration level i. -/
   map (i : ℤ) : D.M i →ₗ[W] E.M i
   down (i : ℤ) (x : D.M (i + 1)) : map i (D.t i x) = E.t i (map (i + 1) x)
   up (i : ℤ) (x : D.M i) : map (i + 1) (D.u i x) = E.u i (map i x)

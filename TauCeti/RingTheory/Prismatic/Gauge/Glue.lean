@@ -31,8 +31,11 @@ variable {W : Type u} [CommRing W] {p : ℕ} (D : Diagram.{u, v} W p) (σ : W �
 
 /-- Algebraic gluing of a gauge along an automorphism of its coefficient ring. -/
 structure Gluing (T U : Type v) [AddCommGroup T] [Module W T] [AddCommGroup U] [Module W U] where
+  /-- The underlying module on the t-chart. -/
   tEnd : D.TEnd T
+  /-- The underlying module on the u-chart. -/
   uEnd : D.UEnd U
+  /-- The semilinear gluing from the u-end to the t-end. -/
   τ : U ≃ₛₗ[(σ : W →+* W)] T
 
 namespace Gluing

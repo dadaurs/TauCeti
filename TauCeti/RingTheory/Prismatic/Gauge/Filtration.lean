@@ -26,6 +26,7 @@ variable {W : Type*} [CommRing W] {p : ℕ} {T : Type*} [AddCommGroup T] [Module
 /-- Filtration by submodules, as opposed to a general filtered object. -/
 structure Filtration (W : Type*) [CommRing W] (p : ℕ) (T : Type*)
     [AddCommGroup T] [Module W T] where
+  /-- The submodule of filtration level i. -/
   step : ℤ → Submodule W T
   lower (i : ℤ) : step (i + 1) ≤ step i
   raise (i : ℤ) (x : T) : x ∈ step i → p • x ∈ step (i + 1)
