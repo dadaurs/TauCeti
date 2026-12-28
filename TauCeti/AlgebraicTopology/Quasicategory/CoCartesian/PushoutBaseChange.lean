@@ -93,6 +93,10 @@ def HasCartesianLifts (q : Y ⟶ B) (e : B _⦋1⦌) : Prop :=
   ∀ y : Y _⦋0⦌, q.app _ y = B.δ 0 e →
     ∃ (x : Y _⦋0⦌) (g : Y.Edge x y), g.IsCartesian q ∧ q.app _ g.edge = e
 
+lemma hasCartesianLifts_iff {e : B _⦋1⦌} : HasCartesianLifts q e ↔ ∀ y : Y _⦋0⦌,
+    q.app _ y = B.δ 0 e →
+      ∃ (x : Y _⦋0⦌) (g : Y.Edge x y), g.IsCartesian q ∧ q.app _ g.edge = e := .rfl
+
 namespace PushforwardPreservesCartesian
 
 /-- If pushforward along a square preserves Cartesian edges, then the transport of a Cartesian edge
