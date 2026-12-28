@@ -122,4 +122,10 @@ theorem exists_homotopy_precomp_compactObjects {F G : C ⟶ D}
     (mem_cardinalFilteredColimitFunctors_iff.2 inferInstance)
     (mem_cardinalFilteredColimitFunctors_iff.2 inferInstance) α
 
+/-- Compute coherent extension at the vertex of a given functor on compact objects. -/
+theorem extendFromCompactObjects_app (F : (C.compactObjects κ : SSet) ⟶ D) :
+    (extendFromCompactObjects C D κ).app _ ((ihomObj₀Equiv _ D).symm F) =
+      (ihomObj₀Equiv C D).symm (extend F) := by
+  rw [extend, Equiv.symm_apply_apply]
+
 end SSet.IsCardinalAccessible

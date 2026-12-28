@@ -139,4 +139,11 @@ theorem isCategoricalEquivalence_iff_compactPartMap (F : C ⟶ D)
         (nonempty_iso_comp_id hι (compactPartι_indMap e.inv) e.unit.symm).some.symm
         (nonempty_iso_comp_id (compactPartι_indMap e.inv) hι e.counit).some, rfl⟩
 
+/-- The underlying simplicial map of an extension is given by left Kan extension
+after composing with the inclusion of compact objects. -/
+theorem indMap_hom (f : compactPart C κ ⟶ compactPart D κ) :
+    (indMap f).hom =
+      have := IsCardinalAccessible.hasCardinalFilteredColimits (C := D.obj) (κ := κ)
+      IsCardinalAccessible.extend (f.hom ≫ (compactPartι D κ).hom) := (rfl)
+
 end SSet.QCat
