@@ -16,6 +16,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Local
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.TransportComposition
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Universe
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.VerticalPaths
+import TauCeti.AlgebraicTopology.Quasicategory.HomotopyComponent
 import TauCeti.AlgebraicTopology.Quasicategory.Localization.Existence
 import TauCeti.AlgebraicTopology.Quasicategory.Localization.Uniqueness
 
@@ -100,14 +101,6 @@ theorem CoCartesianFibration.exists_map_of_homotopy (p : X ⟶ S) [CoCartesianFi
       (U.isCategoricalEquivalence_functor (hh t))
     simp [U]
 
-/-- An equivalence of `Fun(K, S)` is a homotopy whose components are equivalences. -/
-private lemma exists_homotopy_of_isEquivalence {K : SSet.{u}} {f g : K ⟶ S}
-    (α : Edge ((ihomObj₀Equiv K S).symm f) ((ihomObj₀Equiv K S).symm g)) (hα : α.IsEquivalence) :
-    ∃ h : Homotopy f g, ∀ t, (h.component t).IsEquivalence := by
-  refine ⟨ihomEdgeEquiv _ _ α, fun t ↦ (Edge.isEquivalence_iff_of_edge_eq ?_).1
-    (hα.map (evalAt t S))⟩
-  rw [Homotopy.component_edge, ← ihomEdgeEquiv_symm_map_evalAt_edge, Equiv.symm_apply_apply]
-
 /-- **CoCartesian fibrations descend along weak categorical equivalences.** Let `j : A ⟶ B` be a
 weak categorical equivalence to a quasicategory and `p : X ⟶ A` a coCartesian fibration. There is a
 coCartesian fibration over `B` whose base change along `j` is equivalent to `p`. -/
@@ -116,7 +109,7 @@ theorem CoCartesianFibration.exists_of_weakCategoricalEquivalences {A B : SSet.{
     [CoCartesianFibration p] :
     ∃ (Y : SSet.{u}) (π : Y ⟶ B) (_ : CoCartesianFibration π), ∀ {V : SSet.{u}} {b : V ⟶ Y}
       {v : V ⟶ A} [CoCartesianFibration v], IsPullback b v π j →
-      ∃ F : V ⟶ X, IsCoCartesianEquivalence v p F := by
+      ∃ F : X ⟶ V, IsCoCartesianEquivalence p v F := by
   -- Factor `j` as an inner anodyne extension followed by a categorical equivalence `r`.
   let D := MorphismProperty.factorizationData innerAnodyneExtensions.{u} innerFibrations.{u} j
   have : InnerFibration D.p := ⟨D.hp⟩
@@ -127,12 +120,12 @@ theorem CoCartesianFibration.exists_of_weakCategoricalEquivalences {A B : SSet.{
   have hr := (hi.isCategoricalEquivalence_iff_isLocalization_comp D.p).2 (by
     rwa [D.fac, ← weakCategoricalEquivalences_iff_isLocalization])
   obtain ⟨E, hE⟩ := (QCat.isCategoricalEquivalence_iff_exists_equivalence _).1 hr
-  obtain ⟨α, hα⟩ := QCat.exists_isEquivalence_of_iso E.unit.symm
+  obtain ⟨α, hα⟩ := QCat.exists_isEquivalence_of_iso E.unit
   let s : B ⟶ D.Z := E.inv.hom
-  have key : ∃ h : Homotopy (E.hom.hom ≫ s) (𝟙 D.Z), ∀ t, (h.component t).IsEquivalence :=
-    exists_homotopy_of_isEquivalence α hα
+  have key : ∃ h : Homotopy (𝟙 D.Z) (E.hom.hom ≫ s), ∀ t, (h.component t).IsEquivalence :=
+    Homotopy.exists_of_isEquivalence α hα
   rw [hE] at key
-  obtain ⟨h, hh⟩ : ∃ h : Homotopy (D.p ≫ s) (𝟙 D.Z), ∀ t, (h.component t).IsEquivalence := key
+  obtain ⟨h, hh⟩ : ∃ h : Homotopy (𝟙 D.Z) (D.p ≫ s), ∀ t, (h.component t).IsEquivalence := key
   -- Extend the fibration to `D.Z` and restrict it to `B` along the inverse of `r`.
   obtain ⟨X', π', x, _, sq⟩ := exists_extension_of_innerAnodyneExtensions D.hi p
   have := CoCartesianFibration.of_isPullback (IsPullback.of_hasPullback π' s)
@@ -140,7 +133,7 @@ theorem CoCartesianFibration.exists_of_weakCategoricalEquivalences {A B : SSet.{
   have sq'' : IsPullback (b ≫ pullback.fst π' s) v π' (D.i ≫ D.p ≫ s) := by
     rw [D.fac_assoc]
     exact sq'.paste_horiz (IsPullback.of_hasPullback π' s)
-  refine exists_map_of_homotopy π' (h.precomp D.i) (fun t ↦ ?_) sq'' (by rwa [Category.comp_id])
+  refine exists_map_of_homotopy π' (h.precomp D.i) (fun t ↦ ?_) (by rwa [Category.comp_id]) sq''
   rw [Homotopy.component_precomp]
   exact hh _
 
