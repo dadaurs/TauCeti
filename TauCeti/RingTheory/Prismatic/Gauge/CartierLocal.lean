@@ -57,7 +57,8 @@ theorem isCartierWitt_iff_away (h : IsNilpotent (p : R)) (hs : span (Set.range s
   refine (isCartierWitt_iff_map_range _ h).mpr fun K _ _ _ g ↦ ?_
   obtain ⟨i, hi⟩ := (span_range_eq_top_iff_perfect_points h s).mp hs K g
   let _ := (WittVector.map (p := p) (baseMap i)).toAlgebra
-  let φ : Localization.Away (s i) →+* K := IsLocalization.Away.lift (s i) (isUnit_iff_ne_zero.mpr hi)
+  let φ : Localization.Away (s i) →+* K :=
+    IsLocalization.Away.lift (s i) (isUnit_iff_ne_zero.mpr hi)
   have he : (WittVector.map (p := p) φ).comp (WittVector.map (baseMap i)) = WittVector.map g := by
     ext x n
     exact IsLocalization.Away.lift_eq (s i) (isUnit_iff_ne_zero.mpr hi) (x.coeff n)
