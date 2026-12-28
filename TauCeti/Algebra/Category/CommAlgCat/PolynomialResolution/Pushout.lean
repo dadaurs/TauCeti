@@ -5,9 +5,11 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.RingTheory.Flat.Basic
 public import TauCeti.Algebra.Category.CommAlgCat.PolynomialResolution.BaseChange
 public import TauCeti.Algebra.Category.CommAlgCat.BaseChange.Module
 import TauCeti.Algebra.Category.ModuleCat.Monoidal.ChangeOfRings
+import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 
 /-!
@@ -95,13 +97,27 @@ def restrictPolynomialPushoutModuleIso :
 the ordinary tensor product if and only if the higher Tor modules vanish. -/
 theorem quasiIso_ε_polynomialPushoutModule_iff :
     QuasiIso (AlternatingFaceMapComplex.ε.app (polynomialPushoutModule S B)) ↔
-      ∀ n : ℕ, IsZero (((Tor (ModuleCat.{u} A) (n + 1)).obj
-        ((ModuleCat.restrictScalars (algebraMap A S)).obj (𝟙_ (ModuleCat.{u} S)))).obj
-          (ModuleCat.of A B)) := by
+      ∀ n : ℕ, IsZero (((Tor (ModuleCat.{u} A) (n + 1)).obj (ModuleCat.of A S)).obj
+        (ModuleCat.of A B)) := by
   rw [← HomologicalComplex.quasiIso_map_iff_of_preservesHomology _
     (ModuleCat.restrictScalars (algebraMap A S)),
     ← AlternatingFaceMapComplex.quasiIso_ε_whiskering_iff,
     AlternatingFaceMapComplex.quasiIso_ε_iff_of_iso (restrictPolynomialPushoutModuleIso S B)]
-  exact quasiIso_ε_tensor_polynomialModuleResolution_iff _ _
+  refine (quasiIso_ε_tensor_polynomialModuleResolution_iff B _).trans ?_
+  apply forall_congr'
+  intro n
+  let e := ((Tor (ModuleCat.{u} A) (n + 1)).mapIso
+    (ModuleCat.restrictScalarsAlgebraMapIso (R := A) (S := S) S)).app (ModuleCat.of A B)
+  exact ⟨fun h ↦ h.of_iso e.symm, fun h ↦ h.of_iso e⟩
+
+/-- Flat extension of scalars preserves the resolution property of the simplicial
+polynomial algebra with its base-changed augmentation. -/
+theorem quasiIso_ε_polynomialPushoutModule_of_flat [Module.Flat A S] :
+    QuasiIso (AlternatingFaceMapComplex.ε.app (polynomialPushoutModule S B)) := by
+  rw [AlternatingFaceMapComplex.quasiIso_ε_iff_of_iso (polynomialPushoutModuleIso S B),
+    AlternatingFaceMapComplex.quasiIso_ε_whiskering_iff]
+  have : QuasiIso (AlternatingFaceMapComplex.ε.app (polynomialModuleResolution B)) :=
+    quasiIso_polynomialAugmentedResolution_ε B
+  infer_instance
 
 end CommAlgCat
