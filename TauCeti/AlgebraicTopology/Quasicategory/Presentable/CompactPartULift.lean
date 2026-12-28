@@ -19,7 +19,8 @@ Let `κ` be a regular cardinal of the universe `w`. An essentially small idempot
 quasicategory `A` with `κ`-small colimits is equivalent to the quasicategory of `κ`-compact objects
 of a `κ`-accessible quasicategory with small colimits. The construction of `Ind_κ` gives such a
 quasicategory in the universe `w + 1`. Here it is lifted to every larger universe
-(`SSet.IsRexObject.exists_isCategoricalEquivalence_compactPart_max`).
+(`SSet.IsRexObject.exists_isCategoricalEquivalence_compactPart_max`), and Gabriel–Ulmer duality is
+extended accordingly (`SSet.isCategoricalEquivalence_compactObjectsFunctor_max`).
 -/
 
 public section
@@ -152,5 +153,24 @@ theorem IsRexObject.exists_isCategoricalEquivalence_compactPart_max (hκ : κ.Is
     hasColimitsOfSize_uliftFunctor_obj.{w, v, w + 1}⟩, _,
     ((isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩).comp
       (hg.uliftMap.{v}.comp ht)⟩
+
+/-- **Gabriel–Ulmer duality in larger universes.** For an uncountable regular
+cardinal `κ`, the functor `C ↦ C^κ` is a categorical equivalence from `PrLCardinal κ` to
+`RexCardinal κ` in every universe containing `w + 1`. -/
+theorem isCategoricalEquivalence_compactObjectsFunctor_max (hκ : κ.IsRegular)
+    (hκ' : Cardinal.aleph0 < κ) :
+    IsCategoricalEquivalence (X := ⟨PrLCardinal.{w, max (w + 1) v} κ, inferInstance⟩)
+      (Y := ⟨RexCardinal.{w, max (w + 1) v} κ, inferInstance⟩)
+      (ObjectProperty.homMk (compactObjectsFunctor.{w, max (w + 1) v} κ)) := by
+  refine (isCategoricalEquivalence_iff _).2
+    ⟨isWeakHomotopyEquivalence_rightMappingSpace_map_compactObjectsFunctor κ, fun y ↦ ?_⟩
+  obtain ⟨A, hA, rfl⟩ : ∃ (A : QCat.{max (w + 1) v}) (hA : IsRexObject.{w} κ A),
+      CatInftyΔ.vertex _ _ A hA = y := by
+    let E := CatInftyΔ.objEquiv (IsRexObject.{w, max (w + 1) v} κ)
+      (preservesCardinalSmallColimits.{w} κ)
+    exact ⟨(E y).val, (E y).property, E.injective (CatInftyΔ.objEquiv_vertex _ _ _ _)⟩
+  obtain ⟨D, hD, f, hf⟩ :=
+    IsRexObject.exists_isCategoricalEquivalence_compactPart_max.{w, v} hκ hκ' hA
+  exact exists_isEquivalence_compactObjectsFunctor hA hD f hf
 
 end SSet

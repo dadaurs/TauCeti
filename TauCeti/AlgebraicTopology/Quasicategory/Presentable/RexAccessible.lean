@@ -31,7 +31,8 @@ presentable quasicategories.
 ## Main results
 
 * `SSet.isCardinalAccessible_rexCardinal`, `SSet.isPresentable_rexCardinal`.
-* `SSet.isCardinalAccessible_prLCardinal`, `SSet.isPresentable_prLCardinal`.
+* `SSet.isCardinalAccessible_prLCardinal`, `SSet.isPresentable_prLCardinal`,
+  `SSet.cardinalPresentableObjects_prLCardinal`.
 
 ## References
 
@@ -78,5 +79,13 @@ theorem isPresentable_prLCardinal (hκ : Cardinal.aleph0 < κ) :
     IsPresentable.{w, w + 2} (PrLCardinal.{w, w + 1} κ : SSet.{w + 2}) :=
   { hasColimitsOfSize_prLCardinal.{w} (Fact.out : κ.IsRegular) hκ with
     exists_cardinal := ⟨κ, isCardinalAccessible_prLCardinal hκ⟩ }
+
+omit [Fact κ.IsRegular] in
+/-- For an uncountable regular cardinal `κ`, the quasicategory `PrLCardinal κ` is an object of the
+quasicategory `PrLCardinal κ` for the next universe. -/
+theorem cardinalPresentableObjects_prLCardinal (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ) :
+    cardinalPresentableObjects.{w, w + 2} κ ⟨PrLCardinal.{w, w + 1} κ, inferInstance⟩ :=
+  have : Fact κ.IsRegular := ⟨hκ⟩
+  ⟨isCardinalAccessible_prLCardinal hκ', (isPresentable_prLCardinal hκ').toHasColimitsOfSize⟩
 
 end SSet
