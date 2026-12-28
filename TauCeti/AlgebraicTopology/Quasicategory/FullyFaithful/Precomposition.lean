@@ -48,7 +48,7 @@ lemma piObj.isInitialVertex {J : Type} {A : J → SSet.{u}} {a : ∀ j, A j _⦋
   choose σ hσ using fun j ↦ (isInitialVertex_iff _).1 (ha j) (σ₀ ≫ proj A j) (congrFun hσ₀ j)
   exact ⟨lift σ, piObj.hom_ext hσ⟩
 
-private lemma constMaps_eq_curry (b : B _⦋0⦌) (E : SSet.{u}) : constMaps B E = curry (snd B E) := by
+lemma constMaps_eq_curry (b : B _⦋0⦌) (E : SSet.{u}) : constMaps B E = curry (snd B E) := by
   have h : constMaps B E = constMaps B E ≫ evalAt b E ≫ constMaps B E := by
     rw [reassoc_of% constMaps_evalAt]
   rw [h, evalAt_constMaps, ← curry_natural_left, whiskerLeft_snd_assoc, constMaps_evalAt,

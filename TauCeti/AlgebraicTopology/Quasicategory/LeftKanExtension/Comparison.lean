@@ -8,6 +8,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.LeftKanExtension.Cocone
 public import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory
+public import TauCeti.AlgebraicTopology.Quasicategory.Isom
 public import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Basic
 import Mathlib.CategoryTheory.LiftingProperties.Limits
 import TauCeti.AlgebraicTopology.Quasicategory.Final.Colimit
@@ -16,6 +17,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.LeftKanExtension.PreservesColimit
 import TauCeti.AlgebraicTopology.Quasicategory.LeftKanExtension.Restriction
 import TauCeti.AlgebraicTopology.Quasicategory.Final.RightAnodyne
 import TauCeti.AlgebraicTopology.Quasicategory.Final.TrivialFibrationCancellation
+import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Precomposition
 import TauCeti.AlgebraicTopology.Quasicategory.Product
 import TauCeti.AlgebraicTopology.Quasicategory.RightKanExtension.IdVertex
 import TauCeti.AlgebraicTopology.SimplicialSet.AnodyneExtensions.LeftRight.Sieve
@@ -38,6 +40,7 @@ end the extension is a left Kan extension from `A`.
 * `SSet.leftComma.isColimit_pointwiseCocone_fullEnhancedSubcategory_ι`: the pointwise cocones at the
   vertices of the full subcategory are colimit cocones.
 * `SSet.exists_comparison_leftKanExtension`: the comparison map.
+* `SSet.exists_arrow_leftKanExtension`: the comparison map as a map to the quasicategory of arrows.
 
 ## References
 
@@ -48,8 +51,8 @@ public section
 
 universe u
 
-open CategoryTheory Limits MorphismProperty MonoidalCategory CartesianMonoidalCategory Opposite
-  Simplicial
+open CategoryTheory Limits MorphismProperty MonoidalCategory CartesianMonoidalCategory
+  MonoidalClosed Opposite Simplicial
 
 namespace SSet
 
@@ -150,5 +153,33 @@ theorem exists_comparison_leftKanExtension (P : B _⦋0⦌ → Prop) (F : B ⟶ 
   · rw [key _ fun y ↦ .inr rfl, ι₁_fst_assoc]
   · exact leftComma.isColimit_pointwiseCocone_baseChange sq b
       (mem_leftKanExtensions_iff.1 hθ _)
+
+/-- The comparison map from a left Kan extension of the restriction of `F` to the full subcategory
+on `P`, as a map from `B` to the quasicategory of arrows of `D`: its target is `F`, its source is
+the left Kan extension, and it is an equivalence at the vertices that satisfy `P`. -/
+theorem exists_arrow_leftKanExtension (P : B _⦋0⦌ → Prop) (F : B ⟶ D)
+    (hF : ∀ b, ¬ P b → ∃ c, coslice.IsColimit (leftComma.π (B.fullEnhancedSubcategory P).ι b ≫
+      (B.fullEnhancedSubcategory P).ι ≫ F) c) :
+    ∃ Θ : B ⟶ (ihom Δ[1]).obj D, Θ ≫ evalAt (stdSimplex.obj₀Equiv.symm 1) D = F ∧
+      (∀ b, P b → Θ.app _ b ∈ (isom D).obj (op ⦋0⦌)) ∧
+      ∀ b, coslice.IsColimit _ (leftComma.pointwiseCocone (B.fullEnhancedSubcategory P).ι b
+        (Θ ≫ evalAt (stdSimplex.obj₀Equiv.symm 0) D)) := by
+  obtain ⟨θ, h₁, h₂, h₃⟩ := exists_comparison_leftKanExtension P F hF
+  have h (i : Fin 2) : curry (lift (snd _ _) (fst _ _) ≫ θ) ≫ evalAt (stdSimplex.obj₀Equiv.symm i) D
+      = lift (𝟙 B) (const (stdSimplex.obj₀Equiv.symm i)) ≫ θ := by
+    rw [curry_evalAt, comp_lift_assoc, lift_snd, lift_fst]
+  refine ⟨curry (lift (snd _ _) (fst _ _) ≫ θ), (h 1).trans h₂, fun b hb ↦ ?_, fun b ↦ ?_⟩
+  · refine isom.range_constMaps_le _ ⟨F.app _ b, ?_⟩
+    have hc : (B.fullEnhancedSubcategory P).ι ≫ curry (lift (snd _ _) (fst _ _) ≫ θ) =
+        (B.fullEnhancedSubcategory P).ι ≫ F ≫ constMaps Δ[1] D := by
+      rw [constMaps_eq_curry (stdSimplex.obj₀Equiv.symm 0),
+        ← curry_natural_left, ← curry_natural_left, ← curry_natural_left]
+      have h' := congrArg (lift (snd Δ[1] _) (fst _ _) ≫ ·) h₁
+      simp only [lift_whiskerRight_assoc, lift_fst_assoc] at h'
+      rw [whiskerLeft_snd, whiskerLeft_snd_assoc, ← h',
+        comp_lift_assoc, whiskerLeft_snd, whiskerLeft_fst]
+    exact congr(($hc).app _ ⟨b, (mem_fullEnhancedSubcategory_obj_zero_iff _ _).2 hb⟩).symm
+  · rw [h 0]
+    exact h₃ b
 
 end SSet

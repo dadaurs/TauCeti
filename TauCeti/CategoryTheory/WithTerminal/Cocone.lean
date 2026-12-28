@@ -20,6 +20,7 @@ A cocone on a functor `F : C ⥤ D` is the same as an extension of `F` to the ca
 
 * `CategoryTheory.WithTerminal.toCocone`: the cocone given by a functor on `WithTerminal C`.
 * `CategoryTheory.WithTerminal.ofCocone`: the functor on `WithTerminal C` given by a cocone.
+* `CategoryTheory.WithTerminal.ofIsPushout`: the functor given by a pushout square.
 
 ## Main results
 
@@ -88,5 +89,38 @@ lemma isPushout_of_isColimit_toCocone {H : WithTerminal (WidePushoutShape (ULift
     refine (congrArg (_ ≫ ·) (h ⟨true⟩)).trans ((Category.assoc _ _ _).symm.trans ?_)
     exact congrArg (· ≫ _) (w ⟨true⟩)
   · exact h k
+
+/-- The functor on the cocones on spans given by a pushout square. -/
+def ofIsPushout {A B B' P : D} {t : A ⟶ B} {l : A ⟶ B'} {r : B ⟶ P} {b : B' ⟶ P}
+    (h : IsPushout t l r b) : WithTerminal (WidePushoutShape (ULift.{w} Bool)) ⥤ D :=
+  ofCocone (F := WidePushoutShape.wideSpan A (fun k ↦ match k with
+      | ⟨true⟩ => B
+      | ⟨false⟩ => B') (fun k ↦ match k with
+      | ⟨true⟩ => t
+      | ⟨false⟩ => l))
+    (WidePushoutShape.mkCocone (t ≫ r) (fun k ↦ match k with
+      | ⟨true⟩ => r
+      | ⟨false⟩ => b) (by rintro ⟨_ | _⟩; exacts [h.w.symm, rfl]))
+
+/-- A pushout square gives a colimit cocone on the shape of spans. -/
+noncomputable def isColimitToCoconeOfIsPushout {A B B' P : D} {t : A ⟶ B} {l : A ⟶ B'}
+    {r : B ⟶ P} {b : B' ⟶ P} (h : IsPushout t l r b) : IsColimit (toCocone (ofIsPushout.{w} h)) := by
+  refine isColimitToCoconeOfCocone ?_
+  have w (s : Cocone (WidePushoutShape.wideSpan A (fun k : ULift.{w} Bool ↦ match k with
+      | ⟨true⟩ => B
+      | ⟨false⟩ => B') (fun k ↦ match k with
+      | ⟨true⟩ => t
+      | ⟨false⟩ => l))) (k : ULift.{w} Bool) := s.w (WidePushoutShape.Hom.init k)
+  exact
+    { desc s := h.desc (s.ι.app (some ⟨true⟩)) (s.ι.app (some ⟨false⟩))
+        ((w s ⟨true⟩).trans (w s ⟨false⟩).symm)
+      fac s j := by
+        rcases j with _ | ⟨_ | _⟩
+        · exact (Category.assoc _ _ _).trans ((congrArg (t ≫ ·) (h.inl_desc _ _ _)).trans
+            (w s ⟨true⟩))
+        · exact h.inr_desc _ _ _
+        · exact h.inl_desc _ _ _
+      uniq s m hm := h.hom_ext ((hm (some ⟨true⟩)).trans (h.inl_desc _ _ _).symm)
+        ((hm (some ⟨false⟩)).trans (h.inr_desc _ _ _).symm) }
 
 end CategoryTheory.WithTerminal
