@@ -78,6 +78,67 @@ theorem muOriginalSpanEquiv_map :
   exact (ExtendScalars.map_oneTmul c u.hom.hom m).symm
 
 include hf in
+/-- Specialization alone suffices for compatibility on the étale side of the comparison. -/
+theorem muEtaleSpanEquiv_map_fixedVectors :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let a := (algebraMap (WittVector p S) (Localization.Away (mu p ε))).comp (padicConstants p S)
+    let T := FrobeniusModuleCat.fixedVectors (padicConstants p k) frobenius_padicConstants
+    ∀ w : (etaleModule j hj).obj M ⟶ (etaleModule j hj).obj N, ∀ x,
+      (muEtaleSpanEquiv f hf hε N ((extendScalars a).map (T.map w) x)).val =
+        w.hom.f (muEtaleSpanEquiv f hf hε M x).val := by
+  intro j hj a T w
+  refine map_span_equiv a (muWittMap p f hε) (T.map w) w.hom.f.hom
+    (muEtaleSpanEquiv f hf hε M) (muEtaleSpanEquiv f hf hε N) ?_
+  intro m
+  erw [muEtaleSpanEquiv_oneTmul, muEtaleSpanEquiv_oneTmul]
+  exact FrobeniusModuleCat.fixedVectorsι_map (padicConstants p k) frobenius_padicConstants w m
+
+/-- Every specialized intertwiner admits a μ-localized matrix whose entries recover
+its Witt matrix and whose columns compute its action on the étale comparison. -/
+theorem exists_muEtaleEquiv_sum {ι : Type*} [Fintype ι]
+    (m : M.carrier) (d : Module.Basis ι (WittVector p S) N.carrier) :
+    let j := xiTildeWittMap p f hε
+    let hj := xiTildeWittMap_frobenius p f hε
+    let c := j.comp (algebraMap (WittVector p S) (Localization.Away (xiTilde p ε)))
+    let a := algebraMap (WittVector p S) (Localization.Away (mu p ε))
+    let T := FrobeniusModuleCat.fixedVectors (padicConstants p k) frobenius_padicConstants
+    ∀ w : (etaleModule j hj).obj M ⟶ (etaleModule j hj).obj N,
+      ∃ z : ι → Localization.Away (mu p ε),
+        (∀ i, muWittMap p f hε (z i) = (ExtendScalars.basis c d).repr
+          (w.hom.f.hom (ExtendScalars.oneTmul c M.carrier m)) i) ∧
+        (extendScalars (a.comp (padicConstants p S))).map (T.map w)
+          (muEtaleEquiv f hf v hv hε M (ExtendScalars.oneTmul a M.carrier m)) =
+        ∑ i, z i • muEtaleEquiv f hf v hv hε N (ExtendScalars.oneTmul a N.carrier (d i)) := by
+  intro j hj c a T w
+  let y := (extendScalars (a.comp (padicConstants p S))).map (T.map w)
+    (muEtaleEquiv f hf v hv hε M (ExtendScalars.oneTmul a M.carrier m))
+  let e := muEtaleEquiv f hf v hv hε N
+  let z := fun i ↦ (ExtendScalars.basis a d).repr (e.symm y) i
+  have hz : y = ∑ i, z i • e (ExtendScalars.oneTmul a N.carrier (d i)) := by
+    have h := congrArg e ((ExtendScalars.basis a d).sum_repr (e.symm y))
+    simp only [map_sum, map_smul, ExtendScalars.basis_apply] at h
+    exact (e.apply_symm_apply y).symm.trans h.symm
+  refine ⟨z, ?_, hz⟩
+  have hy : (muEtaleSpanEquiv f hf hε N y).val =
+      w.hom.f.hom (ExtendScalars.oneTmul c M.carrier m) := by
+    unfold y
+    erw [muEtaleSpanEquiv_map_fixedVectors f hf hε (M := M) (N := N) w,
+      muEtaleEquiv_commutes, muOriginalSpanEquiv_oneTmul]
+  let := Module.compHom ((extendScalars c).obj N.carrier) (muWittMap p f hε)
+  have he : w.hom.f.hom (ExtendScalars.oneTmul c M.carrier m) =
+      ∑ i, muWittMap p f hε (z i) • ExtendScalars.basis c d i := by
+    rw [← hy, hz, map_sum, Submodule.coe_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    unfold e
+    erw [map_smul, SetLike.val_smul, muEtaleEquiv_commutes, muOriginalSpanEquiv_oneTmul,
+      ExtendScalars.basis_apply]
+    rfl
+  intro i
+  rw [he]
+  exact (congrFun ((ExtendScalars.basis c d).repr_sum_self (fun i ↦ muWittMap p f hε (z i))) i).symm
+
+include hf in
 theorem muEtaleSpanEquiv_map :
     let j := xiTildeWittMap p f hε
     let hj := xiTildeWittMap_frobenius p f hε
@@ -85,15 +146,10 @@ theorem muEtaleSpanEquiv_map :
     let a := (algebraMap (WittVector p S) (Localization.Away (mu p ε))).comp (padicConstants p S)
     ∀ x, (muEtaleSpanEquiv f hf hε N ((extendScalars a).map ((etaleRealization j hj).map u) x)).val =
       (extendScalars c).map u.hom.hom (muEtaleSpanEquiv f hf hε M x).val := by
-  intro j hj c a
-  refine map_span_equiv a (muWittMap p f hε) ((etaleRealization j hj).map u)
-    ((extendScalars c).map u.hom.hom).hom (muEtaleSpanEquiv f hf hε M)
-    (muEtaleSpanEquiv f hf hε N) ?_
-  intro m
-  erw [muEtaleSpanEquiv_oneTmul, muEtaleSpanEquiv_oneTmul]
-  have h := FrobeniusModuleCat.fixedVectorsι_map (padicConstants p k) frobenius_padicConstants
-    ((etaleModule j hj).map u) m
-  rw [etaleModule_map_hom_f] at h
+  intro j hj c a x
+  have h := muEtaleSpanEquiv_map_fixedVectors f hf hε (M := M) (N := N)
+    ((etaleModule j hj).map u) x
+  erw [etaleModule_map_hom_f] at h
   exact h
 
 /-- The μ-inverted comparison intertwines every morphism of finite free BKF modules. -/
