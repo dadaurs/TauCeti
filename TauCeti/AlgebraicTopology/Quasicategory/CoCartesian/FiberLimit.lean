@@ -32,7 +32,7 @@ Limits are expressed by `SSet.IsLimitCone`.
 ## Main results
 
 * `SSet.isColimitCocone_comp_iff_of_leftFibration`: left fibrations preserve and reflect colimits
-  of shapes with an initial vertex.
+  of shapes with a left anodyne vertex.
 * `SSet.IsLimitCone.comp_fiber_ι`: limits in the fibres are limits.
 * `SSet.isLimitCone_of_comp_fiber_ι`: the inclusions of the fibres of an inner fibration reflect
   limits of weakly contractible shapes.
@@ -55,15 +55,22 @@ namespace SSet
 
 variable {K X Y S : SSet.{u}}
 
-/-- For a left fibration and a shape with an initial vertex, a cocone in the target lifts uniquely
-along the diagram. -/
+/-- A simplicial set with a vertex whose inclusion is left anodyne is weakly contractible. -/
+lemma IsWeaklyContractible.of_leftAnodyneExtensions_const {x : K _⦋0⦌}
+    (hx : leftAnodyneExtensions (const x : Δ[0] ⟶ K)) : IsWeaklyContractible K := by
+  have := anodyneExtensions.isWeakHomotopyEquivalence
+    (leftAnodyneExtensions_le_anodyneExtensions _ hx)
+  exact (isWeaklyContractible_iff_of_isWeakHomotopyEquivalence (const x : Δ[0] ⟶ K)).1 inferInstance
+
+/-- For a left fibration and a shape with a left anodyne vertex, a cocone in the target lifts
+uniquely along the diagram. -/
 private lemma rlp_coslice_map_of_leftFibration (p : X ⟶ Y) [LeftFibration p] {x : K _⦋0⦌}
-    (hx : K.IsInitialVertex x) (f : K ⟶ X) :
+    (hx : leftAnodyneExtensions (const x : Δ[0] ⟶ K)) (f : K ⟶ X) :
     (monomorphisms SSet.{u}).rlp
       (coslice.map (p := f) (q := f ≫ p) (𝟙 K) p (Category.id_comp _)) := by
   intro A B i (hi : Mono i)
   have hi' := join.leftAnodyneExtensions_map_id i
-    (leftAnodyneExtensions_le_anodyneExtensions _ hx.leftAnodyneExtensions_const)
+    (leftAnodyneExtensions_le_anodyneExtensions _ hx)
   have := hi'.hasLiftingProperty p
   refine ⟨fun {a b} sq ↦ ?_⟩
   have hw := congrArg (fun F ↦ (coslice.homEquiv F).val) sq.w
@@ -78,9 +85,9 @@ private lemma rlp_coslice_map_of_leftFibration (p : X ⟶ Y) [LeftFibration p] {
   · refine coslice.hom_ext ?_
     rw [coslice.homEquiv_comp_map_id_coe, Equiv.apply_symm_apply, sq'.fac_right]
 
-/-- **Left fibrations preserve and reflect colimits** of shapes with an initial vertex. -/
+/-- **Left fibrations preserve and reflect colimits** of shapes with a left anodyne vertex. -/
 theorem isColimitCocone_comp_iff_of_leftFibration (p : X ⟶ Y) [LeftFibration p] {x : K _⦋0⦌}
-    (hx : K.IsInitialVertex x) (φ : join K Δ[0] ⟶ X) :
+    (hx : leftAnodyneExtensions (const x : Δ[0] ⟶ K)) (φ : join K Δ[0] ⟶ X) :
     IsColimitCocone (φ ≫ p) ↔ IsColimitCocone φ := by
   let c : (coslice (join.inl _ _ ≫ φ)) _⦋0⦌ := coslice.objEquiv.symm ⟨φ, rfl⟩
   have hc : (coslice.objEquiv c).val = φ := congrArg Subtype.val (Equiv.apply_symm_apply _ _)
@@ -106,9 +113,10 @@ theorem _root_.CategoryTheory.Bicategory.Adjunction.isColimitCocone_comp {C D : 
 
 variable [S.Quasicategory] [X.Quasicategory] (p : X ⟶ S) [CoCartesianFibration p]
 
-/-- **Limits in the fibres of a coCartesian fibration are limits**, for shapes with a terminal
-vertex. -/
-theorem IsLimitCone.comp_fiber_ι {x : K _⦋0⦌} (hx : K.IsInitialVertex x) {s : S _⦋0⦌}
+/-- **Limits in the fibres of a coCartesian fibration are limits**, for the
+opposites of shapes with a left anodyne vertex. -/
+theorem IsLimitCone.comp_fiber_ι {x : K _⦋0⦌}
+    (hx : leftAnodyneExtensions (const x : Δ[0] ⟶ K)) {s : S _⦋0⦌}
     {χ : (join K Δ[0]).op ⟶ (fiber p s : SSet)} (hχ : IsLimitCone χ) :
     IsLimitCone (χ ≫ (fiber p s).ι) := by
   let p' := pullback.snd p (sliceModelπ S s)
@@ -128,9 +136,11 @@ theorem IsLimitCone.comp_fiber_ι {x : K _⦋0⦌} (hx : K.IsInitialVertex x) {s
     ← Category.assoc, ← Category.assoc, isColimitCocone_comp_iff_of_leftFibration _ hx]
   exact adj'.isColimitCocone_comp ((isColimitCocone_comp_iff_of_isIso _ _).2 (isLimitCone_iff.1 hχ))
 
-/-- **Fibrewise limits.** If the fibres of a coCartesian fibration `p` have limits of a shape with a
-terminal vertex, then `p` has fibrewise limits of this shape. -/
-theorem hasFiberwiseLimits_of_fiber {x : K _⦋0⦌} (hx : K.IsInitialVertex x)
+/-- **Fibrewise limits.** If the fibres of a coCartesian fibration `p` have limits of shape `Kᵒᵖ`,
+where the inclusion of a vertex of `K` is left anodyne, then `p` has fibrewise limits of this
+shape. -/
+theorem hasFiberwiseLimits_of_fiber {x : K _⦋0⦌}
+    (hx : leftAnodyneExtensions (const x : Δ[0] ⟶ K))
     (H : ∀ (s : S _⦋0⦌) (d : K.op ⟶ (fiber p s : SSet)),
       ∃ χ : (join K Δ[0]).op ⟶ (fiber p s : SSet),
         opFunctor.map (join.inl _ _) ≫ χ = d ∧ IsLimitCone χ) :

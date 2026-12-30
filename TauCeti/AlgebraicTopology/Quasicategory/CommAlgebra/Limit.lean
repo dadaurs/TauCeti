@@ -18,9 +18,9 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.OfEdge
 # Limits of commutative algebras
 
 Let `q : C^⊗ ⟶ N(Fin_*)` be a symmetric monoidal quasicategory with underlying quasicategory `C`,
-and let `J` be a simplicial set with an initial vertex. If `C` has limits of shape `Jᵒᵖ`, then so does
-the quasicategory of commutative algebras, and they are computed on underlying objects. There is no
-condition on the tensor product.
+and let `J` be a simplicial set with a vertex whose inclusion is left anodyne, for example an
+initial vertex. If `C` has limits of shape `Jᵒᵖ`, then so does the quasicategory of commutative
+algebras, and they are computed on underlying objects. There is no condition on the tensor product.
 
 ## Main results
 
@@ -55,7 +55,7 @@ theorem SymmetricMonoidal.hasLimitCones_fiber (s : (nerve FinPointed.{u}) _⦋0�
 
 /-- A symmetric monoidal quasicategory has the fibrewise limits which the underlying quasicategory
 has. -/
-theorem SymmetricMonoidal.hasFiberwiseLimits (hx : J.IsInitialVertex x) :
+theorem SymmetricMonoidal.hasFiberwiseLimits (hx : leftAnodyneExtensions (const x : Δ[0] ⟶ J)) :
     HasFiberwiseLimits J q := by
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have : X.Quasicategory := quasicategory_of_innerFibration q
@@ -64,7 +64,7 @@ theorem SymmetricMonoidal.hasFiberwiseLimits (hx : J.IsInitialVertex x) :
 
 /-- A pointwise limit of functors which send inert maps to coCartesian edges sends inert maps to
 coCartesian edges. -/
-private lemma preservesMarked_conePoint (hx : J.IsInitialVertex x)
+private lemma preservesMarked_conePoint (hx : leftAnodyneExtensions (const x : Δ[0] ⟶ J))
     {χ : (join J Δ[0]).op ⟶ ihomFamily q algebraShape}
     (hχ : ∀ k, IsLimitCone (χ ≫ ihomFamily.evalAt q algebraShape k))
     (h : ∀ k, ihomFamily.PreservesMarked algebraInertEdges
@@ -72,7 +72,7 @@ private lemma preservesMarked_conePoint (hx : J.IsInitialVertex x)
     ihomFamily.PreservesMarked algebraInertEdges (χ.app _ (conePoint J)) := by
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have : X.Quasicategory := quasicategory_of_innerFibration q
-  have := hx.isWeaklyContractible
+  have := IsWeaklyContractible.of_leftAnodyneExtensions_const hx
   refine ihomFamily.preservesMarked_of_forall_ρ fun n i ↦ ?_
   have hs := (isSegal_iff_isSegalAlong q).1 SymmetricMonoidal.isSegal n
   obtain ⟨T, -⟩ := (isSegalAlong_iff q _).1 hs
@@ -108,14 +108,14 @@ private lemma preservesMarked_conePoint (hx : J.IsInitialVertex x)
   exact (ihomFamily.preservesMarked_iff.1 (h k) e (isInert_ρ i)).of_edge_eq (hc _).symm
 
 /-- **Limits of commutative algebras.** If the underlying quasicategory has limits of shape `Jᵒᵖ`,
-where `J` has an initial vertex, then so does the quasicategory of commutative algebras, and the
-values of a limit are the limits of the values. -/
-theorem algebraFunctors.exists_isLimitCone (hx : J.IsInitialVertex x)
+where the inclusion of a vertex of `J` is left anodyne, then so does the quasicategory of
+commutative algebras, and the values of a limit are the limits of the values. -/
+theorem algebraFunctors.exists_isLimitCone (hx : leftAnodyneExtensions (const x : Δ[0] ⟶ J))
     (d : J.op ⟶ algebraFunctors q) :
     ∃ χ : (join J Δ[0]).op ⟶ algebraFunctors q, opFunctor.map (join.inl _ _) ≫ χ = d ∧
       IsLimitCone χ ∧ ∀ k, IsLimitCone (χ ≫ eval q k) := by
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
-  have := hx.isWeaklyContractible
+  have := IsWeaklyContractible.of_leftAnodyneExtensions_const hx
   obtain ⟨χ, hχd, hχ, -, hχk⟩ := ihomFamily.exists_isLimitCone_evalAt
     (SymmetricMonoidal.hasFiberwiseLimits hq hx) (d ≫ markedFamily.ι q _ _)
     (z := yonedaEquiv (𝟙 _)) (stdSimplex.isTerminalObj₀.hom_ext _ _)
