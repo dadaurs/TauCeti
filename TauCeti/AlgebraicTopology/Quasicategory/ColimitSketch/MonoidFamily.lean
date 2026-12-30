@@ -110,6 +110,19 @@ lemma IsMultilinearFamily.isMultilinear (hM : IsMultilinearFamily K M) :
 
 end
 
+/-- The product decomposition of the nerve of a product of categories, on edges. -/
+lemma nerve.prodIso_hom_app_edgeMk_edge {C D : Type u} [SmallCategory C] [SmallCategory D]
+    {c c' : C} {d d' : D} (f : c ⟶ c') (g : d ⟶ d') :
+    (nerve.prodIso C D).hom.app _ (nerve.edgeMk (f ×ₘ g)).edge =
+      ((nerve.edgeMk f).edge, (nerve.edgeMk g).edge) :=
+  Prod.ext
+    ((congrArg (fun k ↦ k.app _ (nerve.edgeMk (f ×ₘ g)).edge) (nerve.prodIso_hom_fst C D)).trans
+      ((Edge.map_edge _ _).symm.trans ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap
+        (CategoryTheory.Prod.fst C D) (f ×ₘ g))).trans (Edge.ofEq_edge _ _ _))))
+    ((congrArg (fun k ↦ k.app _ (nerve.edgeMk (f ×ₘ g)).edge) (nerve.prodIso_hom_snd C D)).trans
+      ((Edge.map_edge _ _).symm.trans ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap
+        (CategoryTheory.Prod.snd C D) (f ×ₘ g))).trans (Edge.ofEq_edge _ _ _))))
+
 /-- The diagram on `Fin_* × T` of a functor from the nerve of `T` to the `∞`-category of commutative
 algebra objects. -/
 noncomputable def commAlgebras.toDiagram {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}} {T : Type u}
@@ -131,7 +144,8 @@ lemma toDiagram_comp (Φ : nerve T ⟶ commAlgebras q) :
   rw [(ihomOver.homEquiv (Φ ≫ (commAlgebras q).ι)).property, ← Category.assoc, Category.comp_id]
   exact nerve.prodIso_hom_fst _ _
 
-private lemma nerveMap_sectL_prodIso_hom (t : T) :
+/-- The inclusion of `Fin_* × {t}` in terms of the product of the nerves. -/
+lemma nerveMap_sectL_prodIso_hom (t : T) :
     nerveMap (CategoryTheory.Prod.sectL FinPointed.{u} t) ≫ (nerve.prodIso _ _).hom =
       CartesianMonoidalCategory.lift (𝟙 _) (const (nerveEquiv.symm t)) := by
   ext1

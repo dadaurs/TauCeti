@@ -64,17 +64,9 @@ theorem isEquivalence_map_of_toDiagram [SymmetricMonoidal q] {Φ : nerve T ⟶ c
           nerve FinPointed.{u} ◁ Φ ≫ moduleFamily.univAlgebra q from ?_)).symm
     · refine (Edge.map_edge _ _).trans ?_
       exact congrArg ((nerve FinPointed.{u} ◁ Φ ≫ moduleFamily.univAlgebra q).app _)
-        (Prod.ext
-          ((congrArg (fun k ↦ k.app _ (nerve.edgeMk (𝟙 (FinPointed.mk.{u} 1) ×ₘ f)).edge)
-            (nerve.prodIso_hom_fst _ _)).trans ((Edge.map_edge _ _).symm.trans
-              ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap (CategoryTheory.Prod.fst _ _)
-                (𝟙 (FinPointed.mk.{u} 1) ×ₘ f))).trans ((Edge.ofEq_edge _ _ _).trans
-                  ((congrArg Edge.edge (nerve.edgeMk_id (FinPointed.mk.{u} 1))).trans
-                    (const_app_one _ (nerve.edgeMk f).edge).symm)))))
-          ((congrArg (fun k ↦ k.app _ (nerve.edgeMk (𝟙 (FinPointed.mk.{u} 1) ×ₘ f)).edge)
-            (nerve.prodIso_hom_snd _ _)).trans ((Edge.map_edge _ _).symm.trans
-              ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap (CategoryTheory.Prod.snd _ _)
-                (𝟙 (FinPointed.mk.{u} 1) ×ₘ f))).trans (Edge.ofEq_edge _ _ _)))))
+        ((nerve.prodIso_hom_app_edgeMk_edge (𝟙 (FinPointed.mk.{u} 1)) f).trans
+          (Prod.ext ((congrArg Edge.edge (nerve.edgeMk_id _)).trans
+            (const_app_one _ (nerve.edgeMk f).edge).symm) rfl))
     · rw [← whiskerLeft_toAlgebraFunctors_ev, ← Category.assoc (toAlgebraFunctors q),
         ← Category.assoc Φ, ihomFamily.comp_evalAt, ← whiskerLeft_comp_assoc,
         lift_whiskerLeft_assoc, Category.id_comp]
