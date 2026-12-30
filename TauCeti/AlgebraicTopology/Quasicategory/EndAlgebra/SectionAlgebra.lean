@@ -64,6 +64,9 @@ noncomputable def reorder (H : nerve (FinPointed.{u} × T) ⊗ Z ⟶ X.weightedN
     nerve T ⊗ (nerve FinPointed.{u} ⊗ Z) ⟶ X.weightedNerve :=
   (α_ _ _ _).inv ≫ sectionBase T ▷ Z ≫ H
 
+lemma reorder_def (H : nerve (FinPointed.{u} × T) ⊗ Z ⟶ X.weightedNerve) :
+    reorder H = (α_ _ _ _).inv ≫ sectionBase T ▷ Z ≫ H := (rfl)
+
 /-- The reordered family at a vertex of the parameters. -/
 lemma whiskerLeft_lift_reorder (H : nerve (FinPointed.{u} × T) ⊗ Z ⟶ X.weightedNerve)
     (z : Z _⦋0⦌) : nerve T ◁ CartesianMonoidalCategory.lift (𝟙 _) (const z) ≫ reorder H =
