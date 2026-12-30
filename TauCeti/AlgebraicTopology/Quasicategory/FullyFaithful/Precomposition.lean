@@ -102,30 +102,35 @@ theorem isWeakHomotopyEquivalence_map_pre_fst [Quasicategory B] [Quasicategory E
   rw [← h, rightMappingSpace.map_comp] at h'
   exact .of_postcomp _ (rightMappingSpace.map _ _ (ihomCurryIso A B E).hom)
 
-/-- **Precomposition with a partial product.** If `A` has an initial object, precomposition with
-the projection from a power of `A` to the power indexed by a subset is fully faithful. -/
-theorem isWeakHomotopyEquivalence_map_pre_reindex [Quasicategory A] [Quasicategory E] {a : A _⦋0⦌}
-    (ha : A.IsInitialVertex a) {J : Type} (p : J → Prop)
-    (x y : ((ihom (piObj fun _ : {j // p j} ↦ A)).obj E) _⦋0⦌) :
+/-- **Precomposition with a partial product.** If the members of a family have initial objects,
+precomposition with the projection from its product to the product indexed by a subset is fully
+faithful. -/
+theorem isWeakHomotopyEquivalence_map_pre_reindex {J : Type} {A : J → SSet.{u}}
+    [∀ j, Quasicategory (A j)] [Quasicategory E] {a : ∀ j, A j _⦋0⦌}
+    (ha : ∀ j, (A j).IsInitialVertex (a j)) (p : J → Prop)
+    (x y : ((ihom (piObj fun j : {j // p j} ↦ A j.val)).obj E) _⦋0⦌) :
     IsWeakHomotopyEquivalence (rightMappingSpace.map x y
-      ((pre (piObj.reindex (Subtype.val (p := p)) fun _ ↦ A)).app E)) := by
+      ((pre (piObj.reindex (Subtype.val (p := p)) A)).app E)) := by
   classical
-  let e : (piObj fun _ : J ↦ A) ≅ (piObj fun _ : {j // p j} ↦ A) ⊗ piObj fun _ : {j // ¬ p j} ↦ A :=
-    { hom := CartesianMonoidalCategory.lift (piObj.reindex Subtype.val fun _ ↦ A)
-        (piObj.reindex Subtype.val fun _ ↦ A)
-      inv := piObj.lift fun j ↦ if h : p j then fst _ _ ≫ piObj.proj _ ⟨j, h⟩
-        else snd _ _ ≫ piObj.proj _ ⟨j, h⟩
+  let e : piObj A ≅ (piObj fun j : {j // p j} ↦ A j.val) ⊗
+      piObj fun j : {j // ¬ p j} ↦ A j.val :=
+    { hom := CartesianMonoidalCategory.lift (piObj.reindex Subtype.val A)
+        (piObj.reindex Subtype.val A)
+      inv := piObj.lift fun j ↦ if h : p j then
+          fst _ _ ≫ piObj.proj (fun j : {j // p j} ↦ A j.val) ⟨j, h⟩
+        else snd _ _ ≫ piObj.proj (fun j : {j // ¬ p j} ↦ A j.val) ⟨j, h⟩
       hom_inv_id := piObj.hom_ext fun j ↦ by
         by_cases h : p j <;> simp [h]
       inv_hom_id := by
         ext1
         · exact piObj.hom_ext fun j ↦ dite_eq_left j.property
         · exact piObj.hom_ext fun j ↦ dite_eq_right j.property }
-  have h : (pre (piObj.reindex (Subtype.val (p := p)) fun _ ↦ A)).app E =
+  have h : (pre (piObj.reindex (Subtype.val (p := p)) A)).app E =
       (pre (fst _ _)).app E ≫ (pre e.hom).app E :=
-    NatTrans.congr_app (pre_map e.hom (fst _ (piObj fun _ : {j // ¬ p j} ↦ A))) E
-  have := isWeakHomotopyEquivalence_map_pre_fst (E := E) (A := piObj fun _ : {j // p j} ↦ A)
-    (piObj.isInitialVertex (J := {j // ¬ p j}) (A := fun _ ↦ A) fun _ ↦ ha) x y
+    NatTrans.congr_app (pre_map e.hom (fst _ (piObj fun j : {j // ¬ p j} ↦ A j.val))) E
+  have := isWeakHomotopyEquivalence_map_pre_fst (E := E) 
+    (A := piObj fun j : {j // p j} ↦ A j.val)
+    (piObj.isInitialVertex (J := {j // ¬ p j}) (A := fun j ↦ A j.val) fun j ↦ ha j.val) x y
   have : IsIso ((pre e.hom).app E) :=
     ⟨(pre e.inv).app E, by rw [← NatTrans.comp_app, ← pre_map, e.inv_hom_id, pre_id]; rfl,
       by rw [← NatTrans.comp_app, ← pre_map, e.hom_inv_id, pre_id]; rfl⟩

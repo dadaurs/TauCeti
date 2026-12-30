@@ -64,7 +64,7 @@ def lowerFinPointed : FinPointed.{u + 1} ⥤ ULift.{u + 1} FinPointed.{u} where
 components are equivalent to those of `M β`. -/
 abbrev Represents (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u}} (β : m ⟶ n)
     (g : constantSequence K M hA m ⟶ constantSequence K M hA n) : Prop :=
-  MultilinearDiagram.Represents (M := monoidDiagram M) (fun _ ↦ hA) β g
+  MultilinearDiagram.Represents (M := monoidDiagram M) (fun _ _ ↦ hA) β g
 
 /-- The fibres of an inert map have at most one element. -/
 private lemma subsingleton_over {m n : FinPointed.{u}} {β : m ⟶ n} (hβ : β.IsInert)
@@ -145,7 +145,7 @@ over the inert projections, coherently in `n`. -/
 @[expose]
 def IsAssociatedAlgebra (hM : IsMultilinearMonoid K M) (hA : P (M.obj (.mk 1)))
     (R : (InfinityOperad.commAlgebras (projection (toFinPointed K P)) : SSet) _⦋0⦌) : Prop :=
-  MultilinearDiagram.IsMultilinear.IsAssociated (M := monoidDiagram M) hM (fun _ ↦ hA)
+  MultilinearDiagram.IsMultilinear.IsAssociated (M := monoidDiagram M) hM (fun _ _ ↦ hA)
     lowerFinPointed (ihomOver.obj₀Equiv R.val).val
 
 /-- **Homotopy commutative monoids are commutative algebras.** Let `A = M⟨1⟩`. There is a
@@ -174,7 +174,7 @@ theorem exists_commAlgebra (hM : IsMultilinearMonoid K M) (hA : P (M.obj (.mk 1)
           homMk (edgeMk g) ≫ homMk (e n)) ∧
       hM.IsAssociatedAlgebra hA R := by
   obtain ⟨s, e, hs, he, hu, h, hR'⟩ := MultilinearDiagram.IsMultilinear.exists_isAssociated
-    (M := monoidDiagram M) (P := P) hM (fun _ ↦ hA) (fun _ ↦ ⟨a, ha⟩) hS lowerFinPointed
+    (M := monoidDiagram M) (P := P) hM (fun _ _ ↦ hA) (fun _ _ ↦ ⟨a, ha⟩) hS lowerFinPointed
   obtain ⟨R, hR⟩ := (ihomOver.obj₀Equiv (p := projection (toFinPointed K P))
     (f := 𝟙 _)).surjective ⟨s, hs⟩
   obtain rfl : (ihomOver.obj₀Equiv R).val = s := congrArg Subtype.val hR

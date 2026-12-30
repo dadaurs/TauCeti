@@ -51,10 +51,10 @@ namespace MultilinearDiagram
 variable {ι : Type w'} {K : ι → SSet.{u}} {L : Type u} [SmallCategory L]
   {M : MultilinearDiagram L} {P : SSet.{u} → Prop}
 
-/-- A morphism `g : (A, …, A) ⟶ (B, …, B)` represents the map `M β` if its components are equivalent
+/-- A morphism `g` between the sequences of the factors of `M l` and `M l'` represents the map `M β` if its components are equivalent
 to those of `M β`. -/
 @[expose]
-def Represents (hP : ∀ l, P (M.factor l)) {l l' : L} (β : l ⟶ l')
+def Represents (hP : ∀ l i, P (M.factor l i)) {l l' : L} (β : l ⟶ l')
     (g : sequence K M hP l ⟶ sequence K M hP l') : Prop :=
   g.1 = M.index.map β ∧ ∀ j, Nonempty
     (HomotopyCategory.mk ((ihomObj₀Equiv _ _).symm
@@ -63,9 +63,9 @@ def Represents (hP : ∀ l, P (M.factor l)) {l l' : L} (β : l ⟶ l')
 
 namespace IsMultilinear
 
-variable [IsColimitClass K P] [∀ l, Quasicategory (M.factor l)]
+variable [IsColimitClass K P] [∀ l i, Quasicategory (M.factor l i)]
 
-omit [IsColimitClass K P] [∀ l, Quasicategory (M.factor l)] in
+omit [IsColimitClass K P] [∀ l i, Quasicategory (M.factor l i)] in
 /-- Edges between elements over the same map are given by edges between their components. -/
 private lemma nonempty_edge_values {n : L} {Y : MultilinearOperators K P}
     {α : M.index.obj n ⟶ Y.idx} {f g : ∀ l, (component K M P n Y α l : SSet) _⦋0⦌}
@@ -78,7 +78,7 @@ private lemma nonempty_edge_values {n : L} {Y : MultilinearOperators K P}
 variable (hM : M.IsMultilinear K)
 include hM
 
-private lemma corepMap_projections_app (hP : ∀ l, P (M.factor l)) {m n : L}
+private lemma corepMap_projections_app (hP : ∀ l i, P (M.factor l i)) {m n : L}
     (g : sequence K M hP m ⟶ sequence K M hP n) :
     (CopresheafDiagram.Cograph.corepMap (hM.diagram P) (l := .up m)
       (projections K M hP m) _).app _ (homEquiv' _ _ g) =
@@ -87,7 +87,7 @@ private lemma corepMap_projections_app (hP : ∀ l, P (M.factor l)) {m n : L}
   rw [corepMap_projections, MultilinearOperators.homEquiv'_apply]
   rfl
 
-private lemma restrict_projections (hP : ∀ l, P (M.factor l)) {m n : L} (β : m ⟶ n) :
+private lemma restrict_projections (hP : ∀ l i, P (M.factor l i)) {m n : L} (β : m ⟶ n) :
     ∃ w : ∀ l, (component K M P m (sequence K M hP n) (M.index.map β) l : SSet) _⦋0⦌,
       (((hM.diagram P).map (l := .up m) (l' := .up n) β).app _).app _ (projections K M hP n) =
         (⟨M.index.map β, w⟩ : (values K M P m (sequence K M hP n)) _⦋0⦌) ∧
@@ -95,7 +95,7 @@ private lemma restrict_projections (hP : ∀ l, P (M.factor l)) {m n : L} (β : 
   ⟨fun l ↦ ((hM.restrict β _).app _ (projections K M hP n)).2 l, rfl,
     fun _ ↦ pre_app_app_ihomObj₀Equiv_symm _ _⟩
 
-private lemma nonempty_edge_of_represents {hP : ∀ l, P (M.factor l)} {m n : L}
+private lemma nonempty_edge_of_represents {hP : ∀ l i, P (M.factor l i)} {m n : L}
     {β : m ⟶ n} {g : sequence K M hP m ⟶ sequence K M hP n}
     (hg : Represents hP β g) : Nonempty (Edge
       ((CopresheafDiagram.Cograph.corepMap (hM.diagram P) (l := .up m)
@@ -108,17 +108,18 @@ private lemma nonempty_edge_of_represents {hP : ∀ l, P (M.factor l)} {m n : L}
   refine (congrArg₂ (fun x y ↦ Nonempty (Edge x y))
     (hM.corepMap_projections_app hP (m := m) (n := n) ⟨M.index.map β, g₂⟩) hw).mpr ?_
   refine nonempty_edge_values (Y := sequence K M hP n) fun l ↦ ?_
-  have : ((ihom (M.functor.obj m)).obj (M.factor n)).Quasicategory := inferInstance
+  have (k : Fin (M.index.obj n).len) :
+    ((ihom (M.functor.obj m)).obj (M.factor n k)).Quasicategory := inferInstance
   have : ((ihom (M.functor.obj m)).obj
-    ((sequence K M hP n).fam l)).Quasicategory := this
+    ((sequence K M hP n).fam l)).Quasicategory := this l
   obtain ⟨e, he⟩ := nonempty_iso_mk_iff.1 (h l)
   exact nonempty_edge_inf_core (e.ofEq
     ((Equiv.symm_apply_eq _).2 (ihomObj₀Equiv_pre_app _ _).symm) (hw' l).symm)
     ((Edge.isEquivalence_ofEq_iff _ _).2 he)
 
-omit [IsColimitClass K P] [∀ l, Quasicategory (M.factor l)] in
+omit [IsColimitClass K P] [∀ l i, Quasicategory (M.factor l i)] in
 /-- Every map of the diagram is represented by a morphism of sequences. -/
-lemma exists_represents (hP : ∀ l, P (M.factor l)) {l l' : L} (β : l ⟶ l') :
+lemma exists_represents (hP : ∀ l i, P (M.factor l i)) {l l' : L} (β : l ⟶ l') :
     ∃ g : sequence K M hP l ⟶ sequence K M hP l', Represents hP β g := by
   choose G hG hG' using hM β
   refine ⟨⟨M.index.map β, fun j ↦ ⟨(ihomObj₀Equiv _ _).symm (G j),
@@ -133,7 +134,7 @@ lemma exists_represents (hP : ∀ l, P (M.factor l)) {l l' : L} (β : l ⟶ l') 
 functors is *associated* with the restriction of `M` along `E` if `s i` corepresents the functors
 out of `M (E i)` which are multilinear over the projections, coherently in `i`. -/
 @[expose]
-def IsAssociated (hP : ∀ l, P (M.factor l)) {I : Type (u + 1)} [SmallCategory I]
+def IsAssociated (hP : ∀ l i, P (M.factor l i)) {I : Type (u + 1)} [SmallCategory I]
     (E : I ⥤ ULift.{u + 1} L) (s : nerve I ⟶ SimplicialNerve (MultilinearOperators K P)) : Prop :=
   CopresheafDiagram.Cograph.Corepresents (hM.diagram P) (fun n ↦ projections K M hP n.down) E s
 
@@ -149,9 +150,9 @@ variable {hM} in
 /-- The value of an associated functor on a morphism is given, up to equivalences of its values with
 the sequences of factors, by each multilinear operation that represents this morphism. -/
 theorem IsAssociated.exists_edges [∀ l, Quasicategory (M.functor.obj l)]
-    {hP : ∀ l, P (M.factor l)} (h₀ : ∀ l, ∃ a, (M.factor l).IsInitialVertex a)
+    {hP : ∀ l i, P (M.factor l i)} (h₀ : ∀ l i, ∃ a, (M.factor l i).IsInitialVertex a)
     (hS : ∀ l, QCat.IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
-      (Y := ⟨piObj fun _ : Fin (M.index.obj l).len ↦ M.factor l, inferInstance⟩)
+      (Y := ⟨piObj (M.factor l), inferInstance⟩)
         (ObjectProperty.homMk (piObj.lift (M.proj l))))
     {I : Type (u + 1)} [SmallCategory I] {E : I ⥤ ULift.{u + 1} L}
     {s : nerve I ⟶ SimplicialNerve (MultilinearOperators K P)} (hs : hM.IsAssociated hP E s) :
@@ -164,19 +165,18 @@ theorem IsAssociated.exists_edges [∀ l, Quasicategory (M.functor.obj l)]
         homMk (e i) ≫ homMk ((nerve.edgeMk f).map s) = homMk (edgeMk g) ≫ homMk (e j) := by
   obtain ⟨e, he, h⟩ := CopresheafDiagram.Cograph.Corepresents.exists_edges
     (hM.kanComplex_diagram (P := P)) (fun n Y ↦ hM.isWeakHomotopyEquivalence_corepMap hP n.down
-      (h₀ n.down).choose_spec (hS n.down) Y) hs
+      (fun i ↦ (h₀ n.down i).choose_spec) (hS n.down) Y) hs
   exact ⟨e, he, fun i j f g hg ↦ h f g (hM.nonempty_edge_of_represents hg)⟩
 
-/-- **Diagrams of multilinear functors.** Suppose that the values of `M` are powers of
-quasicategories with an initial object. Let `E` be a functor from a category `I` to `L`. There is a
+/-- **Diagrams of multilinear functors.** Suppose that the values of `M` are the products
+of their factors, and that the factors have initial objects. Let `E` be a functor from a category `I` to `L`. There is a
 functor `s` from the nerve of `I` to the simplicial nerve of the category of multilinear functors
 which is associated with the restriction of `M` to `I`. It lies strictly over the index functor, its
-value at `i` is equivalent to `(A, …, A)` over the identity, where `A` is the factor of `M (E i)`,
-and its value on a morphism is given by each morphism that represents the map of the diagram. -/
-theorem exists_isAssociated [∀ l, Quasicategory (M.functor.obj l)] (hP : ∀ l, P (M.factor l))
-    (h₀ : ∀ l, ∃ a, (M.factor l).IsInitialVertex a)
+value at `i` is equivalent to the sequence of the factors of `M (E i)` over the identity, and its value on a morphism is given by each morphism that represents the map of the diagram. -/
+theorem exists_isAssociated [∀ l, Quasicategory (M.functor.obj l)] (hP : ∀ l i, P (M.factor l i))
+    (h₀ : ∀ l i, ∃ a, (M.factor l i).IsInitialVertex a)
     (hS : ∀ l, QCat.IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
-      (Y := ⟨piObj fun _ : Fin (M.index.obj l).len ↦ M.factor l, inferInstance⟩)
+      (Y := ⟨piObj (M.factor l), inferInstance⟩)
         (ObjectProperty.homMk (piObj.lift (M.proj l))))
     [CoCartesianFibration (projection (toFinPointed K P))]
     {I : Type (u + 1)} [SmallCategory I] (E : I ⥤ ULift.{u + 1} L) :
@@ -196,7 +196,7 @@ theorem exists_isAssociated [∀ l, Quasicategory (M.functor.obj l)] (hP : ∀ l
     (Θ := hM.diagram P) (πL := M.liftIndex) (πD := toFinPointed K P)
     (deg := fun n Y x ↦ degree x) (a := fun n ↦ sequence K M hP n.down)
     (r := fun n ↦ projections K M hP n.down) ?_
-    (fun n Y ↦ hM.isWeakHomotopyEquivalence_corepMap hP n.down (h₀ n.down).choose_spec
+    (fun n Y ↦ hM.isWeakHomotopyEquivalence_corepMap hP n.down (fun i ↦ (h₀ n.down i).choose_spec)
       (hS n.down) Y) ?_ ?_ ?_ ?_ E
   · obtain ⟨s, e, hs, he, hu, h, hc⟩ := key
     refine ⟨s, e, hs, he, fun i ↦ ?_,

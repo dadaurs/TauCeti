@@ -64,10 +64,10 @@ structure MultilinearDiagram (L : Type u) [SmallCategory L] where
   index : L ⥤ FinPointed.{u}
   /-- The diagram. -/
   functor : L ⥤ SSet.{u}
-  /-- The values are thought of as powers of the factors. -/
-  factor (l : L) : SSet.{u}
+  /-- The values are thought of as products of the factors. -/
+  factor (l : L) (i : Fin (index.obj l).len) : SSet.{u}
   /-- The projections to the factors. -/
-  proj (l : L) (i : Fin (index.obj l).len) : functor.obj l ⟶ factor l
+  proj (l : L) (i : Fin (index.obj l).len) : functor.obj l ⟶ factor l i
 
 namespace MultilinearDiagram
 
@@ -76,7 +76,7 @@ variable {ι : Type w'} (K : ι → SSet.{u}) {L : Type u} [SmallCategory L]
 
 /-- The family of projections at the elements of a fibre. -/
 abbrev fiberProjections {l : L} {n : FinPointed.{u}} (α : M.index.obj l ⟶ n) (j : Fin n.len)
-    (i : FinPointed.Hom.Over α j) : M.functor.obj l ⟶ M.factor l :=
+    (i : FinPointed.Hom.Over α j) : M.functor.obj l ⟶ M.factor l i.val :=
   M.proj l i.val
 
 /-- Every component of `M β : M l ⟶ M l'` is a functor of the corresponding components of `M l`
@@ -163,7 +163,7 @@ def liftIndex : ULift.{u + 1} L ⥤ FinPointed.{u + 1} where
 
 namespace IsMultilinear
 
-variable [∀ l, Quasicategory (M.factor l)] (hM : M.IsMultilinear K)
+variable [∀ l i, Quasicategory (M.factor l i)] (hM : M.IsMultilinear K)
 include hM
 
 /-- Restriction along a map of finite pointed sets. -/
@@ -215,17 +215,17 @@ def diagram : CopresheafDiagram (ULift.{u + 1} L) (MultilinearOperators K P) whe
 end IsMultilinear
 
 variable (K M) in
-/-- The sequence `(factor l, …, factor l)` indexed by the finite set of `l`. -/
+/-- The sequence of the factors of `M l`, indexed by the finite set of `l`. -/
 @[expose, simps]
-def sequence (hP : ∀ l, P (M.factor l)) (l : L) : MultilinearOperators K P where
+def sequence (hP : ∀ l i, P (M.factor l i)) (l : L) : MultilinearOperators K P where
   idx := M.index.obj l
-  fam _ := M.factor l
-  prop _ := hP l
+  fam := M.factor l
+  prop := hP l
 
 variable (K M) in
-/-- The element of `M l ⟶ (factor l, …, factor l)` given by the projections. -/
+/-- The element of `M l ⟶ (factor l 0, …, factor l n)` given by the projections. -/
 @[expose]
-def projections (hP : ∀ l, P (M.factor l)) (l : L) :
+def projections (hP : ∀ l i, P (M.factor l i)) (l : L) :
     (values K M P l (sequence K M hP l)) _⦋0⦌ :=
   have (j : Fin (M.index.obj l).len) :
     Subsingleton (FinPointed.Hom.Over (𝟙 (M.index.obj l)) j) := inferInstance
@@ -238,12 +238,12 @@ def projections (hP : ∀ l, P (M.factor l)) (l : L) :
 
 namespace IsMultilinear
 
-variable [∀ l, Quasicategory (M.factor l)] (hM : M.IsMultilinear K)
+variable [∀ l i, Quasicategory (M.factor l i)] (hM : M.IsMultilinear K)
 include hM
 
 /-- The map from the corepresentable copresheaf given by the projections is a coproduct of products
 of comparison maps. -/
-lemma corepMap_projections (hP : ∀ l, P (M.factor l)) (l : L) (Y : MultilinearOperators K P) :
+lemma corepMap_projections (hP : ∀ l i, P (M.factor l i)) (l : L) (Y : MultilinearOperators K P) :
     CopresheafDiagram.Cograph.corepMap (hM.diagram P) (l := .up l) (projections K M hP l) Y =
       sigmaObj.map fun α ↦ piObj.map fun j ↦
         toMultilinearOver K (Y.fam j) (M.fiberProjections α j) := by
@@ -253,14 +253,14 @@ lemma corepMap_projections (hP : ∀ l, P (M.factor l)) (l : L) (Y : Multilinear
   exact familyComp_app_symm_eq_toMultilinearOver (K := K) (D := Y.fam j)
     (q := M.fiberProjections x.1 j) (x.2 j)
 
-/-- **Corepresentability.** Suppose that the projections give an equivalence `M l ⟶ A ^ n`, where
-`A` is the factor of `M l`, and that `A` has an initial object. Then the copresheaf of functors out
-of `M l` that are multilinear over the projections is corepresented by the sequence `(A, …, A)`. -/
-theorem isWeakHomotopyEquivalence_corepMap (hP : ∀ l, P (M.factor l)) (l : L)
+/-- **Corepresentability.** Suppose that the projections give an equivalence from `M l` to the product
+of its factors, and that the factors have initial objects. Then the copresheaf of functors out of
+`M l` that are multilinear over the projections is corepresented by the sequence of the factors. -/
+theorem isWeakHomotopyEquivalence_corepMap (hP : ∀ l i, P (M.factor l i)) (l : L)
     [Quasicategory (M.functor.obj l)]
-    {a : (M.factor l) _⦋0⦌} (ha : (M.factor l).IsInitialVertex a)
+    {a : ∀ i, (M.factor l i) _⦋0⦌} (ha : ∀ i, (M.factor l i).IsInitialVertex (a i))
     (hn : QCat.IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
-      (Y := ⟨piObj fun _ : Fin (M.index.obj l).len ↦ M.factor l, inferInstance⟩)
+      (Y := ⟨piObj (M.factor l), inferInstance⟩)
         (ObjectProperty.homMk (piObj.lift (M.proj l))))
     (Y : MultilinearOperators K P) :
     IsWeakHomotopyEquivalence
@@ -272,16 +272,16 @@ theorem isWeakHomotopyEquivalence_corepMap (hP : ∀ l, P (M.factor l)) (l : L)
       (toMultilinearOver K (Y.fam j) (M.fiberProjections α j)) := by
     refine isWeakHomotopyEquivalence_toMultilinearOver fun x y ↦ ?_
     have h₁ : (pre (piObj.lift (M.fiberProjections α j))).app (Y.fam j) =
-        (pre (piObj.reindex Subtype.val fun _ ↦ M.factor l)).app (Y.fam j) ≫
+        (pre (piObj.reindex Subtype.val (M.factor l))).app (Y.fam j) ≫
           (pre (piObj.lift (M.proj l))).app (Y.fam j) :=
       NatTrans.congr_app (pre_map (piObj.lift (M.proj l))
-        (piObj.reindex (Subtype.val : FinPointed.Hom.Over α j → _) fun _ ↦ M.factor l)) _
+        (piObj.reindex (Subtype.val : FinPointed.Hom.Over α j → _) (M.factor l))) _
     rw [h₁, rightMappingSpace.map_comp]
     have h₂ := isWeakHomotopyEquivalence_map_pre_reindex (E := Y.fam j) ha
       (fun i : Fin (M.index.obj l).len ↦ α.toFun i.succ = j.succ) x y
     have h₃ := (hn.pre_app (Y.fam j)).isWeakHomotopyEquivalence_rightMappingSpace_map
-      (((pre (piObj.reindex Subtype.val fun _ ↦ M.factor l)).app (Y.fam j)).app _ x)
-      (((pre (piObj.reindex Subtype.val fun _ ↦ M.factor l)).app (Y.fam j)).app _ y)
+      (((pre (piObj.reindex Subtype.val (M.factor l))).app (Y.fam j)).app _ x)
+      (((pre (piObj.reindex Subtype.val (M.factor l))).app (Y.fam j)).app _ y)
     exact @IsWeakHomotopyEquivalence.comp _ _ _ _ _ h₂ h₃
   have h' (α : M.index.obj l ⟶ Y.idx) := piObj.isWeakHomotopyEquivalence_map fun j ↦
     toMultilinearOver K (Y.fam j) (M.fiberProjections α j)

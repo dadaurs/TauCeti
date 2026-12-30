@@ -62,10 +62,10 @@ private lemma exists_represents_transition
       (X := ⟨M.obj (.mk 1, t), inferInstance⟩) (Y := ⟨M.obj (.mk 1, t'), inferInstance⟩)
         (ObjectProperty.homMk (monoidFamily.transition M f))) (n : FinPointed.{max w u}) :
     ∃ g : MultilinearDiagram.sequence (shape.{w, u} κ) (P := objects.{w, u} κ) (monoidFamily M)
-        (fun l ↦ ⟨inferInstance, hC l.2⟩) (n, t) ⟶
+        (fun l _ ↦ ⟨inferInstance, hC l.2⟩) (n, t) ⟶
       MultilinearDiagram.sequence (shape.{w, u} κ) (monoidFamily M)
-        (fun l ↦ ⟨inferInstance, hC l.2⟩) (n, t'),
-      MultilinearDiagram.Represents (M := monoidFamily M) (fun l ↦ ⟨inferInstance, hC l.2⟩)
+        (fun l _ ↦ ⟨inferInstance, hC l.2⟩) (n, t'),
+      MultilinearDiagram.Represents (M := monoidFamily M) (fun l _ ↦ ⟨inferInstance, hC l.2⟩)
         (l := (n, t)) (l' := (n, t')) (𝟙 n ×ₘ f) g ∧ (edgeMk g).IsEquivalence := by
   let G := constantFunctor.{u, w} κ n
   let φ := rexHom (hC t) (hC t') _ hf.preservesCardinalSmallColimits

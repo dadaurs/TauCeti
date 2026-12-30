@@ -49,11 +49,11 @@ maps. -/
 def monoidDiagram : MultilinearDiagram FinPointed.{u} where
   index := 𝟭 _
   functor := M
-  factor _ := M.obj (.mk 1)
+  factor _ _ := M.obj (.mk 1)
   proj _ i := M.map (FinPointed.ρ i)
 
-instance [∀ n, Quasicategory (M.obj n)] (n : FinPointed.{u}) :
-    Quasicategory ((monoidDiagram M).factor n) :=
+instance [∀ n, Quasicategory (M.obj n)] (n : FinPointed.{u}) (i) :
+    Quasicategory ((monoidDiagram M).factor n i) :=
   inferInstanceAs (Quasicategory (M.obj (.mk 1)))
 
 instance [∀ n, Quasicategory (M.obj n)] (n : FinPointed.{u}) :
@@ -76,7 +76,7 @@ namespace IsMultilinearMonoid
 /-- The sequence `(A, …, A)` of length `n`. -/
 abbrev constantSequence {P : SSet.{u} → Prop} (hA : P (M.obj (.mk 1))) (n : FinPointed.{u}) :
     MultilinearOperators K P :=
-  MultilinearDiagram.sequence K (monoidDiagram M) (fun _ ↦ hA) n
+  MultilinearDiagram.sequence K (monoidDiagram M) (fun _ _ ↦ hA) n
 
 end IsMultilinearMonoid
 
