@@ -39,17 +39,24 @@ variable {B : Type u} [Category.{v} B] (Φ : B ⥤ SSet.{max u v}) [∀ b, Quasi
 /-- A diagram of quasicategories with terminal objects has a section of terminal objects. -/
 theorem exists_section_isTerminalVertex (h : ∀ b, ∃ x, (Φ.obj b).IsTerminalVertex x) :
     ∃ s : nerve B ⟶ weightedNerve Φ, s ≫ π Φ = 𝟙 _ ∧
-      (∀ k : (nerve B) _⦋0⦌, IsTerminalVertexOver (π Φ) (s.app _ k)) ∧
-      ∀ b, ∃ x, (Φ.obj b).IsTerminalVertex x ∧
-        s.app (op ⦋0⦌) (nerveEquiv.symm b) = (ι Φ b).app _ x := by
-  have hι (b : B) (x : (Φ.obj b) _⦋0⦌) : ((fiberIso Φ b).inv.app _ x).val = (ι Φ b).app _ x := by
-    rw [← fiberIso_inv_ι, NatTrans.comp_app_apply]
-    rfl
+      ∀ k : (nerve B) _⦋0⦌, IsTerminalVertexOver (π Φ) (s.app _ k) := by
   obtain ⟨s, hs, hs'⟩ := exists_section_of_exists_isTerminalVertex (p := π Φ) (𝟙 _) fun k ↦ by
     obtain ⟨b, rfl⟩ := nerveEquiv.symm.surjective k
     obtain ⟨x, hx⟩ := h b
     exact ⟨(fiberIso Φ b).inv.app _ x, hx.map_iso (fiberIso Φ b).symm⟩
-  refine ⟨s, hs, hs', fun b ↦ ?_⟩
+  exact ⟨s, hs, hs'⟩
+
+variable {Φ}
+
+omit [∀ b, Quasicategory (Φ.obj b)] in
+/-- The values of a section of relatively terminal objects are terminal objects of the diagram. -/
+lemma exists_isTerminalVertex_of_section {s : nerve B ⟶ weightedNerve Φ} (hs : s ≫ π Φ = 𝟙 _)
+    (hs' : ∀ k : (nerve B) _⦋0⦌, IsTerminalVertexOver (π Φ) (s.app _ k)) (b : B) :
+    ∃ x, (Φ.obj b).IsTerminalVertex x ∧
+      s.app (op ⦋0⦌) (nerveEquiv.symm b) = (ι Φ b).app _ x := by
+  have hι (b : B) (x : (Φ.obj b) _⦋0⦌) : ((fiberIso Φ b).inv.app _ x).val = (ι Φ b).app _ x := by
+    rw [← fiberIso_inv_ι, NatTrans.comp_app_apply]
+    rfl
   obtain ⟨x, hx⟩ := exists_ι_app_eq (s.app (op ⦋0⦌) (nerveEquiv.symm b))
     (b := b) ((π_app _).symm.trans
       (ConcreteCategory.congr_hom (NatTrans.congr_app hs (op ⦋0⦌)) (nerveEquiv.symm b)))
@@ -58,8 +65,6 @@ theorem exists_section_isTerminalVertex (h : ∀ b, ∃ x, (Φ.obj b).IsTerminal
     rw [hι, hx]
     exact hs' _
   exact (isTerminalVertex_iff_of_iso (fiberIso Φ b).symm x).1 h'.isTerminalVertex_fiber
-
-variable {Φ}
 
 /-- An edge between terminal objects of the fibres is coCartesian if the transport preserves
 terminal objects. -/
@@ -77,6 +82,18 @@ theorem isCoCartesian_of_isTerminalVertex {b b' : B} (f : b ⟶ b') {x : (Φ.obj
     exact eq_of_heq (congr_arg_heq (fun F : ComposableArrows B 1 ↦ F.map' 0 1) this)
   rw [isCoCartesian_edgeMk_iff]
   exact (hx.nonempty_invStruct hy e').some.isEquivalence
+
+/-- A section of relatively terminal objects is coCartesian over the morphisms along which the
+diagram preserves terminal objects. -/
+theorem isCoCartesian_map_section {s : nerve B ⟶ weightedNerve Φ} (hs : s ≫ π Φ = 𝟙 _)
+    (hs' : ∀ k : (nerve B) _⦋0⦌, IsTerminalVertexOver (π Φ) (s.app _ k)) {b b' : B} (f : b ⟶ b')
+    (h : ∀ x, (Φ.obj b).IsTerminalVertex x → (Φ.obj b').IsTerminalVertex ((Φ.map f).app _ x)) :
+    ((nerve.edgeMk f).map s).IsCoCartesian (π Φ) := by
+  obtain ⟨x, hx, hx'⟩ := exists_isTerminalVertex_of_section hs hs' b
+  obtain ⟨y, hy, hy'⟩ := exists_isTerminalVertex_of_section hs hs' b'
+  exact (isCoCartesian_of_isTerminalVertex f (h x hx) hy
+    (.ofEq ((nerve.edgeMk f).map s) hx' hy')
+      (ConcreteCategory.congr_hom (NatTrans.congr_app hs (op ⦋1⦌)) _)).of_edge_eq rfl
 
 end CategoryTheory.Functor.weightedNerve
 

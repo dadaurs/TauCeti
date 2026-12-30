@@ -49,17 +49,19 @@ private lemma bijective_comp {A B B' : Type*} [Category* A] [Category* B] [Categ
   simp
 
 variable {A B B' : SSet.{u}} [A.Quasicategory] [B.Quasicategory] [B'.Quasicategory] {f : A ⟶ B}
-  {f' : A ⟶ B'} {β : B ⟶ B'} (h : 𝟙 A ≫ f' = f ≫ β) {b : B _⦋0⦌} {b' : B' _⦋0⦌}
+  {f' : A ⟶ B'} {α : A ⟶ A} {β : B ⟶ B'} (hα : α = 𝟙 A) (h : α ≫ f' = f ≫ β)
+  {b : B _⦋0⦌} {b' : B' _⦋0⦌}
   (hb : β.app _ b = b')
 
+include hα in
 /-- **Categorical equivalences preserve universal arrows.** -/
 theorem isTerminalVertex_map_of_isCategoricalEquivalence
     (hβ : IsCategoricalEquivalence (X := ⟨B, inferInstance⟩) (Y := ⟨B', inferInstance⟩)
       (ObjectProperty.homMk β))
     (ht : ∃ z, (leftComma f' b').IsTerminalVertex z) {z : (leftComma f b) _⦋0⦌}
     (hz : (leftComma f b).IsTerminalVertex z) :
-    (leftComma f' b').IsTerminalVertex ((map (𝟙 A) β h hb).app _ z) := by
-  subst hb
+    (leftComma f' b').IsTerminalVertex ((map α β h hb).app _ z) := by
+  subst hb hα
   have : (mapHomotopyCategory β).IsEquivalence := hβ.isEquivalence_mapHomotopyCategory
   have hπ : (π f' _).app _ ((map (𝟙 A) β h rfl).app _ z) = (π f b).app _ z :=
     ConcreteCategory.congr_hom (NatTrans.congr_app (map_π h rfl) (op ⦋0⦌)) z

@@ -91,6 +91,30 @@ lemma edgeMk_map_lastVertex_mem_degenerate {x y : SimplexIndex S} (f : x ⟶ y)
   refine (Edge.map_edge _ _).trans (congrArg ((lastVertexMap.app S).app _) ?_)
   exact (Edge.map_edge _ _).symm.trans (nerve.edgeMk_map_nerveMapHetero_edge _ f)
 
+/-- **Descent along the last vertex map.** A functor on the category of simplices of `S` which
+inverts the maps that preserve last vertices comes from a functor on `S`. -/
+theorem exists_equivalentFunctors_lastVertex_comp {D : SSet.{u}} [Quasicategory D]
+    (Φ : nerve (SimplexIndex S) ⟶ D)
+    (h : ∀ {x y : SimplexIndex S} (f : x ⟶ y),
+      TauCeti.SimplexCategory.preservesTop f.down.unop.hom.unop →
+        ((nerve.edgeMk f).map Φ).IsEquivalence) :
+    ∃ Ψ : S ⟶ D, EquivalentFunctors (lastVertex S ≫ Ψ) Φ := by
+  let U := nerveMapHetero.{0, u, u} (ULiftHom.up : S.Elementsᵒᵖ ⥤ SimplexIndex S)
+  obtain ⟨Ψ, e, he⟩ := (isLocalization_lastVertexMap S).exists_factorization_up_to_equivalence
+    (U ≫ Φ) fun w hw ↦ by
+      obtain ⟨x, y, g, rfl⟩ := ComposableArrows.mk₁_surjective w
+      refine (Edge.isEquivalence_iff_of_edge_eq ?_).1
+        (h (ULiftHom.up.map g) ((mk₁_mem_lastVertexEdges_iff g).1 hw))
+      refine Eq.trans ?_ (Edge.map_edge _ _).symm
+      refine (Edge.map_edge _ _).trans (congrArg (Φ.app _) ?_)
+      exact (nerve.edgeMk_map_nerveMapHetero_edge _ g).symm.trans (Edge.map_edge _ _)
+  refine ⟨Ψ, ?_⟩
+  let D := nerveMapHetero.{u, 0, u} (ULiftHom.down : SimplexIndex S ⥤ _)
+  have hD : D ≫ U = 𝟙 _ := (nerveMapHetero_comp_nerveMapHetero.{u, 0, u} _ _)
+  have h := (EquivalentFunctors.iff_exists_edge.2 ⟨e, he⟩).comp_left D
+  exact (EquivalentFunctors.of_eq (Category.assoc _ _ _)).trans (h.trans (.of_eq
+    ((Category.assoc D U Φ).symm.trans ((congrArg (· ≫ Φ) hD).trans (Category.id_comp Φ)))))
+
 end SimplexIndex
 
 namespace IsTensorFamily
@@ -149,28 +173,11 @@ theorem exists_isClassifiedBy (hκ : Cardinal.aleph0 < κ) :
         HasCardinalSmallColimits.exists_isInitialVertex.{u, w}
           ((familyModel p (SimplexIndex.lastVertex S)).obj (.mk 1, t)) hκ.le)
       (hp.isSegalDiagram _) (SimplexIndex.ofULift S)
-  let U := nerveMapHetero.{0, max w u + 1, max w u + 1}
-    (ULiftHom.up : (uliftFunctor.{max w u + 1}.obj S).Elementsᵒᵖ ⥤ SimplexIndex _)
-  obtain ⟨Ψ, e, he⟩ := (isLocalization_lastVertexMap
-    (uliftFunctor.{max w u + 1}.obj S)).exists_factorization_up_to_equivalence (U ≫ Φ)
-      fun w hw ↦ by
-        obtain ⟨x, y, g, rfl⟩ := ComposableArrows.mk₁_surjective w
-        have hg := (mk₁_mem_lastVertexEdges_iff g).1 hw
-        refine (Edge.isEquivalence_iff_of_edge_eq ?_).1
-          (RexTensor.isEquivalence_map_of_isAssociated hκ
-            (hC := isRexObject_familyModel hC) (hp.isSegalDiagram _) hΦ
-            (ULiftHom.up.map g) (familyModel.isCategoricalEquivalence_transition _ _ _
-              (SimplexIndex.edgeMk_map_lastVertex_mem_degenerate S _ hg)))
-        refine Eq.trans ?_ (Edge.map_edge _ _).symm
-        refine (Edge.map_edge _ _).trans (congrArg (Φ.app _) ?_)
-        exact (nerve.edgeMk_map_nerveMapHetero_edge _ g).symm.trans (Edge.map_edge _ _)
-  refine ⟨Ψ, Φ, hΦ, ?_⟩
-  let D := nerveMapHetero.{max w u + 1, 0, max w u + 1}
-    (ULiftHom.down : SimplexIndex (uliftFunctor.{max w u + 1}.obj S) ⥤ _)
-  have hD : D ≫ U = 𝟙 _ := (nerveMapHetero_comp_nerveMapHetero.{max w u + 1, 0, max w u + 1} _ _)
-  have h := (EquivalentFunctors.iff_exists_edge.2 ⟨e, he⟩).comp_left D
-  exact (EquivalentFunctors.of_eq (Category.assoc _ _ _)).trans (h.trans (.of_eq
-    ((Category.assoc D U Φ).symm.trans ((congrArg (· ≫ Φ) hD).trans (Category.id_comp Φ)))))
+  obtain ⟨Ψ, hΨ⟩ := SimplexIndex.exists_equivalentFunctors_lastVertex_comp _ Φ fun g hg ↦
+    RexTensor.isEquivalence_map_of_isAssociated hκ (hC := isRexObject_familyModel hC)
+      (hp.isSegalDiagram _) hΦ g (familyModel.isCategoricalEquivalence_transition _ _ _
+        (SimplexIndex.edgeMk_map_lastVertex_mem_degenerate S _ hg))
+  exact ⟨Ψ, Φ, hΦ, hΨ⟩
 
 end IsTensorFamily
 

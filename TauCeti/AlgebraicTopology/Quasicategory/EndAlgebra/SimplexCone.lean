@@ -54,6 +54,13 @@ def cone : SimplexIndex (cosliceModel K c : SSet.{u}) ⥤ SimplexIndex K where
   map_comp _ _ := ULift.ext (Quiver.Hom.unop_inj (Functor.Elements.Hom.ext
     (Quiver.Hom.unop_inj (vertexJoin.map_comp _ _))))
 
+lemma preservesTop_cone_map {x y : SimplexIndex (cosliceModel K c : SSet.{u})} (f : x ⟶ y)
+    (hf : TauCeti.SimplexCategory.preservesTop f.down.unop.hom.unop) :
+    TauCeti.SimplexCategory.preservesTop ((cone c).map f).down.unop.hom.unop :=
+  (TauCeti.SimplexCategory.preservesTop_iff _).2
+    ((vertexJoin_map_succ f.down.unop.hom.unop (Fin.last _)).trans
+      (congrArg Fin.succ ((TauCeti.SimplexCategory.preservesTop_iff _).1 hf)))
+
 /-- The vertex `c` as a simplex. -/
 @[expose]
 def vertex : SimplexIndex K := ULiftHom.up.obj (op (K.elementsMk (op ⦋0⦌) c))

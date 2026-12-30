@@ -11,6 +11,9 @@ public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.SegalUnivers
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.SegalUnstraightening
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.WeightedNerveTerminal
 public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.InertEdges
+import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
+import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Family
+import TauCeti.AlgebraicTopology.Quasicategory.LeftComma.Equivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.LeftKanExtension.PreservesColimit
 
 /-!
@@ -96,21 +99,13 @@ theorem exists_isEndAlgebra (hV : IsSegalDiagram V)
     (h : ∀ l, ∃ z, (leftComma (f.app l) (x l)).IsTerminalVertex z) :
     ∃ R : nerve T ⟶ commAlgebras (π V), IsEndAlgebra f x hx R := by
   have := hV.symmetricMonoidal_π
-  obtain ⟨s, hs, hs', hs''⟩ := exists_section_isTerminalVertex (leftComma.diagram f x hx) h
+  obtain ⟨s, hs, hs'⟩ := exists_section_isTerminalVertex (leftComma.diagram f x hx) h
   have hρ (n : FinPointed.{u}) (i : Fin n.len) (t : T) :
       ((nerve.edgeMk (FinPointed.ρ i ×ₘ 𝟙 t : (n, t) ⟶ (.mk 1, t))).map s).IsCoCartesian
-        (π (leftComma.diagram f x hx)) := by
-    obtain ⟨z, hz, hz'⟩ := hs'' (n, t)
-    obtain ⟨w, hw, hw'⟩ := hs'' (.mk 1, t)
-    have H : ((leftComma.diagram f x hx).obj (.mk 1, t)).IsTerminalVertex
-        (((leftComma.diagram f x hx).map (FinPointed.ρ i ×ₘ 𝟙 t)).app _ z) :=
+        (π (leftComma.diagram f x hx)) :=
+    isCoCartesian_map_section hs hs' _ fun z hz ↦
       hV.isTerminalVertex_leftComma_map_ρ (hX t)
         { app m := f.app (m, t), naturality _ _ β := f.naturality (β ×ₘ 𝟙 t) } i _ (h _) hz
-    refine (isCoCartesian_of_isTerminalVertex _ H hw (.ofEq
-      ((nerve.edgeMk (FinPointed.ρ i ×ₘ 𝟙 t : (n, t) ⟶ (.mk 1, t))).map s) hz' hw') ?_).of_edge_eq
-        ?_
-    · exact ConcreteCategory.congr_hom (NatTrans.congr_app hs (op ⦋1⦌)) _
-    · rfl
   obtain ⟨R, hR⟩ := commAlgebras.exists_toDiagram_eq (q := π V) (s := s ≫ arrowsToBase f x hx)
     (by rw [Category.assoc, arrowsToBase_π, reassoc_of% hs]) fun t a b e he ↦ by
       refine isCoCartesian_map_of_forall_ρ ?_ (fun n i ↦ ?_) e he
@@ -119,6 +114,37 @@ theorem exists_isEndAlgebra (hV : IsSegalDiagram V)
       · refine (isCoCartesian_map_arrowsToBase f x hx _ (hρ n i t)).of_edge_eq ?_
         exact (commAlgebras.edgeMk_map_sectL t (s ≫ arrowsToBase f x hx) (FinPointed.ρ i)).symm
   exact ⟨R, s, hs, hs', hR⟩
+
+/-- **Endomorphism functors invert equivalences.** If `D_t ⟶ D_t'` is an equivalence, then so is
+the map of endomorphism algebras. -/
+theorem IsEndAlgebra.isEquivalence_map {R : nerve T ⟶ commAlgebras (π V)}
+    (hR : IsEndAlgebra f x hx R) (hV : IsSegalDiagram V) {t t' : T} (g : t ⟶ t')
+    (hg : QCat.IsCategoricalEquivalence (X := ⟨X.obj (.mk 1, t), inferInstance⟩)
+      (Y := ⟨X.obj (.mk 1, t'), inferInstance⟩)
+        (ObjectProperty.homMk (X.map (𝟙 (FinPointed.mk 1) ×ₘ g)))) :
+    ((nerve.edgeMk g).map R).IsEquivalence := by
+  have := hV.symmetricMonoidal_π
+  obtain ⟨s, hs, hs', hR⟩ := hR
+  refine commAlgebras.isEquivalence_map_of_toDiagram g ?_
+  rw [hR]
+  have h₁ := isCoCartesian_map_arrowsToBase f x hx _ (isCoCartesian_map_section hs hs'
+    (𝟙 (FinPointed.mk 1) ×ₘ g) fun z hz ↦ by
+      obtain ⟨w, hw, -⟩ := exists_isTerminalVertex_of_section hs hs' (.mk 1, t')
+      exact leftComma.isTerminalVertex_map_of_isCategoricalEquivalence (V.map_id _)
+        (f.naturality (𝟙 (FinPointed.mk 1) ×ₘ g)) (hx _) hg ⟨w, hw⟩ hz)
+  have h₂ : ((((nerve.edgeMk (𝟙 (FinPointed.mk 1) ×ₘ g)).map s).map (arrowsToBase f x hx)).map
+      (π V)).edge = (nerve.edgeMk (𝟙 (FinPointed.mk 1))).edge := by
+    have h : (s ≫ arrowsToBase f x hx) ≫ π V = nerveMap (CategoryTheory.Prod.fst _ _) := by
+      rw [Category.assoc, arrowsToBase_π, reassoc_of% hs]
+    refine (ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋1⦌)) _).trans ?_
+    exact (Edge.map_edge _ _).symm.trans ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap
+      (CategoryTheory.Prod.fst FinPointed.{u} T) (𝟙 (FinPointed.mk 1) ×ₘ g))).trans
+        (Edge.ofEq_edge _ _ _))
+  refine (Edge.isEquivalence_iff_of_edge_eq rfl).1
+    ((Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map _ (π V)).2 ⟨h₁, ?_⟩)
+  have h₃ := h₂.trans (congrArg Edge.edge (nerve.edgeMk_id _))
+  exact (Edge.isEquivalence_iff_of_edge_eq h₃.symm).1
+    (Edge.isEquivalence_id (FinPointed.mk 1).vertex)
 
 end SSet
 
