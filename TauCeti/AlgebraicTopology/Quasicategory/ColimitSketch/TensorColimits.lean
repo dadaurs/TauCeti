@@ -76,14 +76,15 @@ variable {q} in
 the maps of the strict model. -/
 lemma exists_lift {T : SSet.{u}} {m : FinPointed.{u}} (s : T ⟶ X)
     (hs : s ≫ q = const m.vertex) : ∃ s' : T ⟶ (strictModel q).obj m,
-      ∀ {n : FinPointed.{u}} (f : m ⟶ n) (g : T ⟶ (fiber q n.vertex : SSet)),
+      s' ≫ eval q m ≫ (fiber q m.vertex).ι = s ∧ ∀ {n : FinPointed.{u}} (f : m ⟶ n) (g : T ⟶ (fiber q n.vertex : SSet)),
         IsCoCartesianPushforward q (nerve.edgeMk f) s g →
           EquivalentFunctors (s' ≫ (strictModel q).map f ≫ eval q n) g := by
   let s₁ : T ⟶ (fiber q m.vertex : SSet) := fiber.lift s q _ hs
   have hs₁ : s₁ ≫ (fiber q m.vertex).ι = s := fiber.lift_ι _ _ _ _
   have := rlp_eval q m (initial.to T) (.infer_property _)
   have sq : CommSq (initial.to _) (initial.to T) (eval q m) s₁ := ⟨initialIsInitial.hom_ext _ _⟩
-  refine ⟨sq.lift, fun {n} f g hg ↦ ?_⟩
+  refine ⟨sq.lift, (Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ (fiber q m.vertex).ι) sq.fac_right).trans hs₁), fun {n} f g hg ↦ ?_⟩
   obtain ⟨F⟩ := CoCartesianFibration.exists_transport q (nerve.edgeMk f)
   have : Quasicategory (fiber q n.vertex : SSet) := inferInstance
   have h₁ : EquivalentFunctors (eval q m ≫ F.functor) ((strictModel q).map f ≫ eval q n) :=
@@ -152,7 +153,7 @@ theorem PreservesTensorColimits.preservesProductColimits [CoCartesianFibration q
     (h : PreservesTensorColimits K q) : PreservesProductColimits K (strictModel q) := by
   intro a
   obtain ⟨s, t, h₀, h₁, h₂, ht⟩ := h ((strictModel.eval q (.mk 1)).app _ a)
-  obtain ⟨s', hs'⟩ := strictModel.exists_lift s h₀.comp_eq
+  obtain ⟨s', -, hs'⟩ := strictModel.exists_lift s h₀.comp_eq
   have he := strictModel.isCategoricalEquivalence_eval q (.mk 1)
   let e := strictModel.eval q (.mk 1)
   have : Quasicategory (fiber q (FinPointed.mk 1).vertex : SSet) := inferInstance

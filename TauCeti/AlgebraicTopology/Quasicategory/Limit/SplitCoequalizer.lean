@@ -91,7 +91,7 @@ private lemma isEquivalence_map_of_isInitialVertex {X : SSet.{u}}
   infer_instance
 
 /-- A natural equivalence is given by a homotopy whose components are equivalences. -/
-private lemma EquivalentFunctors.exists_homotopy {X : SSet.{u}} {f g : X ⟶ Y}
+lemma EquivalentFunctors.exists_homotopy {X : SSet.{u}} {f g : X ⟶ Y}
     (h : EquivalentFunctors f g) : ∃ H : Homotopy f g, ∀ x, (H.component x).IsEquivalence := by
   obtain ⟨e, he⟩ := iff_exists_edge.1 h
   exact ⟨ihomEdgeEquiv _ _ e, fun x ↦ by

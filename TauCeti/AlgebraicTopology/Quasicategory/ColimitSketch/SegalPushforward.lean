@@ -45,8 +45,8 @@ theorem IsSegal.equivalentFunctors_of_pushforwards (hq : IsSegal q) {n m : FinPo
     (ht : IsCoCartesianPushforward q (nerve.edgeMk f) s t)
     (ht' : IsCoCartesianPushforward q (nerve.edgeMk f) s' t') : EquivalentFunctors t t' := by
   have : Quasicategory (fiber q (FinPointed.mk 1).vertex : SSet) := inferInstance
-  obtain ⟨σ, hσ⟩ := strictModel.exists_lift s hs
-  obtain ⟨σ', hσ'⟩ := strictModel.exists_lift s' hs'
+  obtain ⟨σ, -, hσ⟩ := strictModel.exists_lift s hs
+  obtain ⟨σ', -, hσ'⟩ := strictModel.exists_lift s' hs'
   have h : EquivalentFunctors σ σ' := by
     refine .of_comp_right (strictModel.isCategoricalEquivalence_segal q hq n) ?_
     exact EquivalentFunctors.piObjLift (f := fun i ↦ σ ≫ (strictModel q).map (FinPointed.ρ i))

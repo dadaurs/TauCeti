@@ -61,6 +61,7 @@ namespace SSet
 variable {C : Type u} [SmallCategory C] {E : SSet.{u}} (q : E ⟶ nerve C)
 
 /-- The strict model of a coCartesian fibration over the nerve of a category. -/
+@[expose]
 def strictModel : C ⥤ SSet.{u} where
   obj c := coCartesianLifts q (nerveMap (Under.forget c))
   map f := coCartesianLifts.restrict q (nerveMap (Under.map f)) rfl
@@ -82,6 +83,7 @@ instance [InnerFibration q] (c : C) : Quasicategory ((strictModel q).obj c) :=
   inferInstanceAs (Quasicategory (coCartesianLifts q _ : SSet))
 
 /-- Evaluation at the identity of `c`. -/
+@[expose]
 def eval (c : C) : (strictModel q).obj c ⟶ fiber q (nerveEquiv.symm c) :=
   coCartesianLifts.eval q (T := nerve (Under c)) (nerveEquiv.symm (Under.mk (𝟙 c))) rfl
 
