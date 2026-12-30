@@ -82,6 +82,9 @@ variable (T) in
 noncomputable def sectionBase : nerve T ⊗ nerve FinPointed.{u} ⟶ nerve (FinPointed.{u} × T) :=
   (β_ _ _).hom ≫ (nerve.prodIso _ _).inv
 
+variable (T) in
+lemma sectionBase_def : sectionBase T = (β_ _ _).hom ≫ (nerve.prodIso FinPointed.{u} T).inv := (rfl)
+
 /-- The edge of `Fin_* × T` at a morphism of `Fin_*` and an object of `T`. -/
 lemma sectionBase_app_edge (t : T) {m n : FinPointed.{u}} (g : m ⟶ n) :
     (((Edge.id (nerveEquiv.symm t : (nerve T) _⦋0⦌)).tensor (nerve.edgeMk g)).map

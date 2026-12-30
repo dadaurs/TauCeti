@@ -54,7 +54,7 @@ in the direction of `K` to coCartesian edges. -/
 noncomputable def lift (hM : ∀ (y : Y _⦋0⦌) ⦃k k' : K _⦋0⦌⦄ (e : Edge k k'), e.edge ∈ M →
     ((e.tensor (Edge.id y)).map g).IsCoCartesian q) : Y ⟶ markedFamily q f M :=
   Subcomplex.lift (ihomFamily.lift p g h) ((range_le_fullEnhancedSubcategory_iff _ _).2 fun y ↦
-    ihomFamily.preservesMarked_iff.2 fun k k' e he ↦ (hM y e he).of_edge_eq
+    ihomFamily.preservesMarked_iff.2 fun _ _ e he ↦ (hM y e he).of_edge_eq
       (tensor_id_map_lift_edge p g h y e).symm)
 
 variable {p g h} (hM : ∀ (y : Y _⦋0⦌) ⦃k k' : K _⦋0⦌⦄ (e : Edge k k'), e.edge ∈ M →
