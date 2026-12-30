@@ -39,15 +39,25 @@ variable {B : Type u} [Category.{v} B] (Φ : B ⥤ SSet.{max u v}) [∀ b, Quasi
 /-- A diagram of quasicategories with terminal objects has a section of terminal objects. -/
 theorem exists_section_isTerminalVertex (h : ∀ b, ∃ x, (Φ.obj b).IsTerminalVertex x) :
     ∃ s : nerve B ⟶ weightedNerve Φ, s ≫ π Φ = 𝟙 _ ∧
-      (∀ k, IsTerminalVertexOver (π Φ) (s.app (op ⦋0⦌) k)) ∧
+      (∀ k : (nerve B) _⦋0⦌, IsTerminalVertexOver (π Φ) (s.app _ k)) ∧
       ∀ b, ∃ x, (Φ.obj b).IsTerminalVertex x ∧
-        s.app _ (nerveEquiv.symm b) = (ι Φ b).app _ x := by
+        s.app (op ⦋0⦌) (nerveEquiv.symm b) = (ι Φ b).app _ x := by
+  have hι (b : B) (x : (Φ.obj b) _⦋0⦌) : ((fiberIso Φ b).inv.app _ x).val = (ι Φ b).app _ x := by
+    rw [← fiberIso_inv_ι, NatTrans.comp_app_apply]
+    rfl
   obtain ⟨s, hs, hs'⟩ := exists_section_of_exists_isTerminalVertex (p := π Φ) (𝟙 _) fun k ↦ by
     obtain ⟨b, rfl⟩ := nerveEquiv.symm.surjective k
     obtain ⟨x, hx⟩ := h b
-    exact ⟨(fiberIso Φ b).inv.app _ x, sorry⟩
+    exact ⟨(fiberIso Φ b).inv.app _ x, hx.map_iso (fiberIso Φ b).symm⟩
   refine ⟨s, hs, hs', fun b ↦ ?_⟩
-  sorry
+  obtain ⟨x, hx⟩ := exists_ι_app_eq (s.app (op ⦋0⦌) (nerveEquiv.symm b))
+    (b := b) ((π_app _).symm.trans
+      (ConcreteCategory.congr_hom (NatTrans.congr_app hs (op ⦋0⦌)) (nerveEquiv.symm b)))
+  refine ⟨x, ?_, hx.symm⟩
+  have h' : IsTerminalVertexOver (π Φ) ((fiberIso Φ b).inv.app _ x).val := by
+    rw [hι, hx]
+    exact hs' _
+  exact (isTerminalVertex_iff_of_iso (fiberIso Φ b).symm x).1 h'.isTerminalVertex_fiber
 
 variable {Φ}
 
@@ -59,7 +69,14 @@ theorem isCoCartesian_of_isTerminalVertex {b b' : B} (f : b ⟶ b') {x : (Φ.obj
     (e : (weightedNerve Φ).Edge ((ι Φ b).app _ x) ((ι Φ b').app _ y))
     (he : (e.map (π Φ)).edge = (nerve.edgeMk f).edge) : e.IsCoCartesian (π Φ) := by
   obtain ⟨⟨f', e'⟩, rfl⟩ := edgeEquiv.symm.surjective e
-  sorry
+  rw [edgeEquiv_symm_apply] at he ⊢
+  obtain rfl : f' = f := by
+    have : ComposableArrows.mk₁ f' = .mk₁ f :=
+      (edgeMk_edge_base f' e').symm.trans
+        ((π_app _).symm.trans ((Edge.map_edge _ _).symm.trans he))
+    exact eq_of_heq (congr_arg_heq (fun F : ComposableArrows B 1 ↦ F.map' 0 1) this)
+  rw [isCoCartesian_edgeMk_iff]
+  exact (hx.nonempty_invStruct hy e').some.isEquivalence
 
 end CategoryTheory.Functor.weightedNerve
 

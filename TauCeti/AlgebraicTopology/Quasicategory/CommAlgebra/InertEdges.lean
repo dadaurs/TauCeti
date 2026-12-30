@@ -98,4 +98,23 @@ theorem ihomFamily.preservesMarked_of_forall_ρ {G : (ihomFamily q algebraShape)
     exact congrArg (fun g : _ ⟶ nerve FinPointed.{u} ↦ g.app (op ⦋1⦌)
       ((nerve.edgeMk (ρ i)).edge, (Edge.id G).edge)) (ihomFamily.ev_comp q algebraShape)
 
+/-- The variant of `ihomFamily.preservesMarked_of_forall_ρ` for sections: a section of `q` sends inert morphisms to
+coCartesian edges if it sends the projections `ρ i` to coCartesian edges. -/
+theorem isCoCartesian_map_of_forall_ρ {g : nerve FinPointed.{u} ⟶ X} (hg : g ≫ q = 𝟙 _)
+    (h : ∀ (n : FinPointed.{u}) (i : Fin n.len), ((nerve.edgeMk (ρ i)).map g).IsCoCartesian q)
+    {x y : (nerve FinPointed.{u}) _⦋0⦌} (e : Edge x y) (he : inert e.edge.hom) :
+    (e.map g).IsCoCartesian q := by
+  have hq : IsSegal q := SymmetricMonoidal.isSegal
+  have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
+  obtain ⟨m, rfl⟩ := nerveEquiv.symm.surjective x
+  obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective y
+  obtain ⟨f, rfl⟩ := nerve.edgeMk_surjective e
+  refine ((isSegal_iff_isSegalAlong q).1 hq n).isCoCartesian_of_forall_comp _ ?_ fun i ↦ ?_
+  · exact ConcreteCategory.congr_hom (NatTrans.congr_app hg (op ⦋0⦌)) n.vertex
+  · obtain ⟨j, hj⟩ := ((inert_iff _).1 (
+      inert.comp_mem f (ρ i) he ((inert_iff _).2 (isInert_ρ i)))).exists_eq_ρ
+    exact ⟨_, (nerve.edgeMk (ρ i)).map g, (nerve.edgeMk (ρ j)).map g, h n i,
+      ConcreteCategory.congr_hom (NatTrans.congr_app hg (op ⦋1⦌)) _, h m j,
+      ⟨((nerve.nonempty_compStruct_iff f (ρ i) (ρ j)).2 hj).some.map g⟩⟩
+
 end SSet
