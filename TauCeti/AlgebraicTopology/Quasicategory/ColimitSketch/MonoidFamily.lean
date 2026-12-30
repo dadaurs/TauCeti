@@ -163,7 +163,8 @@ private lemma nerveMap_sectL_homEquiv (F : nerve T ⟶ ihomOver q (𝟙 _)) (t :
     ((congrArg (· ≫ _) (nerveMap_sectL_prodIso_hom t)).trans ?_)
   exact (ihomOver.obj₀Equiv_app_coe _ _).symm
 
-private lemma edgeMk_map_sectL (t : T) (s : nerve (FinPointed.{u} × T) ⟶ X) {m n : FinPointed.{u}}
+/-- The restriction of a diagram to `Fin_* × {t}`, on morphisms. -/
+lemma edgeMk_map_sectL (t : T) (s : nerve (FinPointed.{u} × T) ⟶ X) {m n : FinPointed.{u}}
     (β : m ⟶ n) : ((nerve.edgeMk β).map (nerveMap (CategoryTheory.Prod.sectL _ t) ≫ s)).edge =
       ((nerve.edgeMk (β ×ₘ 𝟙 t : (m, t) ⟶ (n, t))).map s).edge := by
   refine (Edge.map_edge _ _).trans (Eq.trans ?_ (Edge.map_edge _ _).symm)

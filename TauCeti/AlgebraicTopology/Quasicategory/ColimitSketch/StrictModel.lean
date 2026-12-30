@@ -22,8 +22,9 @@ small category. The tautological copresheaf sends a sequence `Y` to the product 
 strict model of its composite with `s` is a strict diagram `S` of quasicategories on `L`, whose
 value at `l` is equivalent to the product of the members of `s i` for `E i ≅ l`. We prove that `S`,
 with the components of these equivalences as projections, is a multilinear diagram, and that `s`
-is associated with it: `s i` corepresents the functors out of `S (E i)` that are multilinear over the
-projections, coherently in `i`. Thus every diagram of multilinear functors comes from a strict one.
+is associated with it: `s i` corepresents the functors out of `S (E i)` that are multilinear over
+the projections, coherently in `i`. Thus every diagram of multilinear functors comes from a strict
+one.
 
 ## Main definitions
 
@@ -244,6 +245,28 @@ lemma isMultilinear_strictModel : (strictModel hs adj).IsMultilinear K := by
       (((strictIndex hs).map k).toFun a).val) h.symm
   · refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) ?_)
     exact sectionModel.map_comp_eval _ _
+
+/-- The components of the maps of the strict model are given by the values of the diagram. -/
+lemma exists_equivalentFunctors_map_proj {l l' : L} (β : l ⟶ l') :
+    ∃ g : diagramObj s (G.obj (.up l)) ⟶ diagramObj s (G.obj (.up l')),
+      s.app (op ⦋1⦌) (ComposableArrows.mk₁ (G.map (ULift.upFunctor.map β))) = (edgeMk g).edge ∧
+      g.1 = (strictModel hs adj).index.map β ∧ ∀ j, EquivalentFunctors
+        ((strictModel hs adj).functor.map β ≫ (strictModel hs adj).proj l' j)
+        (sectionModel.eval (adj.unit.app (.up l)) ≫ (tautological K P).toFunctor.map g ≫
+          piObj.proj _ j) := by
+  let φ : G.obj (.up l) ⟶ G.obj (.up l') := G.map (ULift.upFunctor.map β)
+  obtain ⟨g, hg, hg'⟩ := exists_edgeMk_edge_eq hs φ
+  refine ⟨g, hg, hg', fun j ↦ ?_⟩
+  have hM := quasicategory_tautological (K := K) (P := P)
+  let v : ULift.up l ⟶ E.obj (G.obj (.up l)) := adj.unit.app (.up l)
+  have h := CoherentSections.equivalentFunctors_eval hM (sectionModel.toSections hM (𝟙 _)) v φ hg
+  have hf : v ≫ E.map φ = (ULift.upFunctor.map β : ULift.up l ⟶ .up l') ≫ adj.unit.app (.up l') :=
+    (adj.unit.naturality _).symm
+  rw [hf, toSections_eval, toSections_eval] at h
+  refine .trans (.of_eq ?_) ((h.comp_right (piObj.proj _ j)).trans
+    (.of_eq (Category.assoc _ _ _)))
+  refine (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) ?_)
+  exact sectionModel.map_comp_eval _ _
 
 /-- The object of the diagram of a coherent point and its value there, as a functor. -/
 private def valueAt {A : SSet.{u}} {n : SimplexCategoryᵒᵖ}

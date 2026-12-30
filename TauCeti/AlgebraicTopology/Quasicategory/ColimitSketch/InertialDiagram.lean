@@ -95,12 +95,14 @@ finite pointed sets and identities of `T` are equivalences between factors. -/
 structure IsInertial (M : MultilinearDiagram (FinPointed.{u} × T))
     [∀ l i, Quasicategory (M.factor l i)] : Prop where
   index_eq : M.index = CategoryTheory.Prod.fst _ _
-  exists_component {l l' : FinPointed.{u} × T} (β : l ⟶ l') (h : (M.index.map β).IsInert)
-    (hβ : IsIso β.2) (j : Fin (M.index.obj l').len) (i : FinPointed.Hom.Over (M.index.map β) j) :
-    ∃ c : M.factor l i.val ⟶ M.factor l' j,
-      IsCategoricalEquivalence (X := ⟨M.factor l i.val, inferInstance⟩)
-        (Y := ⟨M.factor l' j, inferInstance⟩) (ObjectProperty.homMk c) ∧
-      EquivalentFunctors (M.functor.map β ≫ M.proj l' j) (M.proj l i.val ≫ c)
+  exists_component {m n : FinPointed.{u}} (t : T) (β : m ⟶ n) (h : β.IsInert)
+    (j : Fin (M.index.obj (n, t)).len)
+    (i : FinPointed.Hom.Over (M.index.map (β ×ₘ 𝟙 t : (m, t) ⟶ (n, t))) j) :
+    ∃ c : M.factor (m, t) i.val ⟶ M.factor (n, t) j,
+      IsCategoricalEquivalence (X := ⟨M.factor (m, t) i.val, inferInstance⟩)
+        (Y := ⟨M.factor (n, t) j, inferInstance⟩) (ObjectProperty.homMk c) ∧
+      EquivalentFunctors (M.functor.map (β ×ₘ 𝟙 t : (m, t) ⟶ (n, t)) ≫ M.proj (n, t) j)
+        (M.proj (m, t) i.val ≫ c)
 
 namespace IsInertial
 
@@ -108,6 +110,24 @@ variable {M : MultilinearDiagram (FinPointed.{u} × T)} [∀ l, Quasicategory (M
   [∀ l i, Quasicategory (M.factor l i)] (h : M.IsInertial)
   (hS : ∀ l, IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
     (Y := ⟨piObj (M.factor l), inferInstance⟩) (ObjectProperty.homMk (piObj.lift (M.proj l))))
+
+/-- The projection of `S(⟨1⟩, t)` to its only factor is an equivalence. -/
+private lemma isCategoricalEquivalence_proj_one {S : FinPointed.{u} × T ⥤ SSet.{u}}
+    {A : ∀ l : FinPointed.{u} × T, Fin l.1.len → SSet.{u}} {p : ∀ l i, S.obj l ⟶ A l i}
+    [∀ l, Quasicategory (S.obj l)] [hA : ∀ l i, Quasicategory (A l i)]
+    (hS : ∀ l, IsCategoricalEquivalence (X := ⟨S.obj l, inferInstance⟩)
+      (Y := ⟨piObj (A l), inferInstance⟩) (ObjectProperty.homMk (piObj.lift (p l)))) (t : T) :
+    IsCategoricalEquivalence (X := ⟨S.obj (.mk 1, t), inferInstance⟩)
+      (Y := ⟨A (.mk 1, t) (0 : Fin 1), inferInstance⟩)
+        (ObjectProperty.homMk (p (.mk 1, t) (0 : Fin 1))) := by
+  have : Subsingleton (Fin (FinPointed.mk.{u} 1).len) := inferInstanceAs (Subsingleton (Fin 1))
+  let F : (⟨piObj (A (.mk 1, t)), inferInstance⟩ : QCat) ⟶
+      ⟨A (.mk 1, t) (0 : Fin 1), inferInstance⟩ :=
+    ObjectProperty.homMk (piObj.proj (A (.mk 1, t)) (0 : Fin 1))
+  have : IsIso F := ⟨ObjectProperty.homMk (piObj.unarySection _ _),
+    ObjectProperty.hom_ext _ (piObj.proj_unarySection _ _),
+    ObjectProperty.hom_ext _ (piObj.unarySection_proj _ _)⟩
+  exact (hS (.mk 1, t)).comp (.of_isIso F)
 
 /-- The comparison of the inert projections with the projections of `M`. -/
 private lemma exists_isReplacement {S : FinPointed.{u} × T ⥤ SSet.{u}}
@@ -120,20 +140,9 @@ private lemma exists_isReplacement {S : FinPointed.{u} × T ⥤ SSet.{u}}
       IsReplacement (L := FinPointed.{u} × T) ⟨CategoryTheory.Prod.fst _ _, S, A, p⟩
         (S' := S) (A' := fun l _ ↦ S.obj (.mk 1, l.2))
         (fun l i ↦ S.map (FinPointed.ρ i ×ₘ 𝟙 l.2)) (𝟙 S) a := by
-  have hp (t : T) : IsCategoricalEquivalence (X := ⟨S.obj (.mk 1, t), inferInstance⟩)
-      (Y := ⟨A (.mk 1, t) (0 : Fin 1), inferInstance⟩)
-        (ObjectProperty.homMk (p (.mk 1, t) (0 : Fin 1))) := by
-    have : Subsingleton (Fin (FinPointed.mk.{u} 1).len) := inferInstanceAs (Subsingleton (Fin 1))
-    let F : (⟨piObj (A (.mk 1, t)), inferInstance⟩ : QCat) ⟶
-        ⟨A (.mk 1, t) (0 : Fin 1), inferInstance⟩ :=
-      ObjectProperty.homMk (piObj.proj (A (.mk 1, t)) (0 : Fin 1))
-    have : IsIso F := ⟨ObjectProperty.homMk (piObj.unarySection _ _),
-      ObjectProperty.hom_ext _ (piObj.proj_unarySection _ _),
-      ObjectProperty.hom_ext _ (piObj.unarySection_proj _ _)⟩
-    exact (hS (.mk 1, t)).comp (.of_isIso F)
+  have hp := isCategoricalEquivalence_proj_one hS
   have hc (l : FinPointed.{u} × T) (i : Fin l.1.len) := h.exists_component
-    (l := l) (l' := (.mk 1, l.2)) (FinPointed.ρ i ×ₘ 𝟙 l.2) (FinPointed.isInert_ρ i)
-      (inferInstanceAs (IsIso (𝟙 l.2))) (0 : Fin 1) ⟨i, FinPointed.ρ_toFun_self i⟩
+    l.2 (FinPointed.ρ i) (FinPointed.isInert_ρ i) (0 : Fin 1) ⟨i, FinPointed.ρ_toFun_self i⟩
   choose c hc hc' using hc
   choose b hb hb' using fun l i ↦ (hc l i).exists_inverse
   refine ⟨fun l i ↦ p (.mk 1, l.2) (0 : Fin 1) ≫ (b l i).hom, fun l ↦ .id _, fun l i ↦
@@ -145,6 +154,14 @@ private lemma exists_isReplacement {S : FinPointed.{u} × T ⥤ SSet.{u}}
     (Category.id_comp _).symm))
 
 include h hS
+
+/-- The underlying quasicategories of the family are equivalent to factors of `M`. -/
+theorem exists_isCategoricalEquivalence_proj (t : T) : ∃ i, IsCategoricalEquivalence
+    (X := ⟨M.functor.obj (.mk 1, t), inferInstance⟩) (Y := ⟨M.factor (.mk 1, t) i, inferInstance⟩)
+      (ObjectProperty.homMk (M.proj (.mk 1, t) i)) := by
+  obtain ⟨J, S, A, p⟩ := M
+  obtain rfl : J = CategoryTheory.Prod.fst _ _ := h.index_eq
+  exact ⟨(0 : Fin 1), isCategoricalEquivalence_proj_one hS t⟩
 
 theorem isSegalDiagram (t : T) : IsSegalDiagram (monoidFamily.member M.functor t) := by
   obtain ⟨J, S, A, p⟩ := M
