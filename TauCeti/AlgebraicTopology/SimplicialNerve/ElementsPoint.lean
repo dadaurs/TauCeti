@@ -63,7 +63,8 @@ namespace CoherentPoint
 variable {M N : SimplicialCopresheaf C} {n m : ℕ}
 
 /-- Coherent points along equal diagrams are equal if their maps are. -/
-lemma heq_of_app {F F' : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 1)))) C}
+lemma heq_of_app
+    {F F' : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 1)))) C}
     (hF : F = F') {a : CoherentPoint M F} {a' : CoherentPoint M F'}
     (h : ∀ i, HEq (a.app i) (a'.app i)) : HEq a a' := by
   subst hF
@@ -176,6 +177,19 @@ def pointsπ : points M ⟶ SimplicialNerve C where
 @[expose]
 def Hom.pointsMap (φ : Hom M N) : points M ⟶ points N where
   app _ := ↾fun x ↦ ⟨x.1, x.2.postcomp φ⟩
+
+/-- The coherent point along `F` given by a simplex of `points M` over `F`. -/
+@[expose]
+def pointOf {n : SimplexCategoryᵒᵖ} (p : (points M).obj n) (F : EnrichedFunctor SSet.{v}
+    (SimplicialThickening (ULift.{v} (Fin (n.unop.len + 1)))) C) (h : (pointsπ M).app n p = F) :
+    CoherentPoint M F :=
+  h ▸ p.2
+
+lemma mk_pointOf {n : SimplexCategoryᵒᵖ} (p : (points M).obj n) (F : EnrichedFunctor SSet.{v}
+    (SimplicialThickening (ULift.{v} (Fin (n.unop.len + 1)))) C) (h : (pointsπ M).app n p = F) :
+    (⟨F, pointOf p F h⟩ : Σ F, CoherentPoint M F) = p := by
+  subst h
+  rfl
 
 section iso
 

@@ -47,7 +47,8 @@ variable {L : Type u} [Category.{v} L] {D : Type u} [Category.{v} D] [Simplicial
 
 /-- Coherent points of the copresheaves `Θ(l)` along the restriction of `s` to the category of
 arrows `l ⟶ E i`, natural in `l`. -/
-structure ConeSection (Θ : CopresheafDiagram L D) (E : I ⥤ L) (s : nerve I ⟶ SimplicialNerve D) where
+structure ConeSection (Θ : CopresheafDiagram L D) (E : I ⥤ L)
+    (s : nerve I ⟶ SimplicialNerve D) where
   /-- The coherent points. -/
   app (l : L) : nerve (StructuredArrow l E) ⟶ points (Θ.obj l)
   app_π (l : L) : app l ≫ pointsπ _ = nerveMap (StructuredArrow.proj l E) ≫ s
@@ -101,7 +102,8 @@ section CutData
 variable {n : SimplexCategoryᵒᵖ}
 
 /-- The monotone map given by a simplex of `Δ[1]`. -/
-private def cutHom {n : SimplexCategoryᵒᵖ} (φ : (Δ[1] : SSet.{v}).obj n) : Fin (n.unop.len + 1) →o Fin 2 :=
+private def cutHom {n : SimplexCategoryᵒᵖ} (φ : (Δ[1] : SSet.{v}).obj n) :
+    Fin (n.unop.len + 1) →o Fin 2 :=
   (stdSimplex.objEquiv φ).toOrderHom
 
 /-- The first element after a cut, or the last element. -/
@@ -158,19 +160,6 @@ private def arrows (σ : ComposableArrows I n.unop.len) (c i : Fin (n.unop.len +
     (fun j ↦ E.map (σ.map (homOfLE (h.trans (le_max_left c j))))) fun _ _ _ ↦
       map_comp_map E σ _ _ _
 
-/-- The coherent point given by a simplex of `points`. -/
-private def pointOf {M : SimplicialCopresheaf D} (p : (points M).obj n) (F : EnrichedFunctor SSet.{v}
-    (SimplicialThickening (ULift.{v} (Fin (n.unop.len + 1)))) D) (h : (pointsπ M).app n p = F) :
-    CoherentPoint M F :=
-  h ▸ p.2
-
-private lemma mk_pointOf {M : SimplicialCopresheaf D} (p : (points M).obj n)
-    (F : EnrichedFunctor SSet.{v}
-      (SimplicialThickening (ULift.{v} (Fin (n.unop.len + 1)))) D) (h : (pointsπ M).app n p = F) :
-    (⟨F, pointOf p F h⟩ : Σ F, CoherentPoint M F) = p := by
-  subst h
-  rfl
-
 variable (σ : (nerve I).obj n) (φ : Fin (n.unop.len + 1) →o Fin 2)
 
 private lemma app_arrows_π (c i : Fin (n.unop.len + 1)) (h : i ≤ c) :
@@ -202,7 +191,8 @@ private noncomputable def cutData : CutData Θ n.unop.len where
     refine (congrArg ((Θ.map _).pointsMap.app n) (mk_pointOf _ _ (t.app_arrows_π σ (start φ) j.down
       hj'))).trans (h₁.symm.trans (.trans (congrArg ((t.app _).app n) ?_) (mk_pointOf _ _ _).symm))
     exact chain_congr (J := Fin (n.unop.len + 1))
-      (σ := (show Fin (n.unop.len + 1) ⥤ I from (nerve I).map (pushTo (start φ)).op σ)) (hf := fun _ _ _ ↦
+      (σ := (show Fin (n.unop.len + 1) ⥤ I from (nerve I).map (pushTo (start φ)).op σ))
+      (hf := fun _ _ _ ↦
       (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (map_comp_map E σ' _ _ _)))
         (hf' := fun _ _ _ ↦ map_comp_map E σ' _ _ _) (funext fun k ↦ map_comp_map E σ' _ _ _)
 
