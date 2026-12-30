@@ -92,6 +92,19 @@ lemma isCardinalCompact_of_isCoCartesian (hp : HasAccessibleFibers κ p) {y : X 
   obtain ⟨g, hg, -⟩ := hf'.exists_isEquivalence hf he.symm
   exact hg.isCardinalCompact_iff.1 (hp.isCardinalCompact_app T y hy)
 
+/-- The pushforward functors preserve the colimits of sequences. -/
+lemma isColimitCocone_comp_of_infiniteSpine (hp : HasAccessibleFibers κ p) {s t : S _⦋0⦌}
+    {e : Edge s t} (T : CoCartesianTransport p e)
+    {φ : join infiniteSpine.{u} Δ[0] ⟶ (fiber p s : SSet)} (hφ : IsColimitCocone φ) :
+    IsColimitCocone (φ ≫ T.functor) := by
+  obtain ⟨F, hF⟩ := infiniteSpine.exists_toNat_comp_eq (join.inl _ _ ≫ φ)
+  have : IsSifted (nerve (ULift.{u} ℕ)) :=
+    IsCardinalFiltered.isSifted Cardinal.isRegular_aleph0.{w} _
+  have : IsWeaklyContractible (nerve (ULift.{u} ℕ)) :=
+    IsCardinalFiltered.isWeaklyContractible (κ := Cardinal.aleph0.{w}) le_rfl
+  exact hφ.comp_of_isFinal infiniteSpine.isFinal_toNat hF.symm _
+    fun _ _ h ↦ hp.isColimitCocone_comp T h
+
 variable [S.IsStrictSegal] [S.Quasicategory]
 
 /-- The colimit of a sequence in a fibre is a colimit in the total space. -/
@@ -99,16 +112,10 @@ lemma isColimitCocone_infiniteSpine (hp : HasAccessibleFibers κ p) {s : S _⦋0
     {φ : join infiniteSpine.{u} Δ[0] ⟶ (fiber p s : SSet)} (hφ : IsColimitCocone φ) :
     IsColimitCocone (φ ≫ (fiber p s).ι) := by
   have : X.Quasicategory := quasicategory_of_innerFibration p
-  obtain ⟨F, hF⟩ := infiniteSpine.exists_toNat_comp_eq (join.inl _ _ ≫ φ)
-  have : IsSifted (nerve (ULift.{u} ℕ)) :=
-    IsCardinalFiltered.isSifted Cardinal.isRegular_aleph0.{w} _
-  have : IsWeaklyContractible (nerve (ULift.{u} ℕ)) :=
-    IsCardinalFiltered.isWeaklyContractible (κ := Cardinal.aleph0.{w}) le_rfl
   refine isColimitCocone_comp_fiber_ι φ fun c e ψ hψ ↦ ?_
   obtain ⟨T⟩ := CoCartesianFibration.exists_transport p e
-  refine ((T.isCoCartesianPushforward φ).equivalentFunctors hψ).isColimitCocone_iff.1 ?_
-  exact hφ.comp_of_isFinal infiniteSpine.isFinal_toNat hF.symm _
-    fun _ _ h ↦ hp.isColimitCocone_comp T h
+  exact ((T.isCoCartesianPushforward φ).equivalentFunctors hψ).isColimitCocone_iff.1
+    (hp.isColimitCocone_comp_of_infiniteSpine T hφ)
 
 variable {K : SSet.{u}} [K.Quasicategory] [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ]
 
