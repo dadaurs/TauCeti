@@ -6,7 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
-import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.HornFilling
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Arrow
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory
 import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
 import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.OfEdge
@@ -44,53 +44,6 @@ namespace SSet
 
 variable {X S : SSet.{u}}
 
-/-- The boundary case: the lift exists in positive dimensions if the edges at the vertices of the
-boundary are coCartesian. -/
-private lemma exists_lift_boundary (p : X ⟶ S) [InnerFibration p] {n : ℕ}
-    (t : Δ[1] ⊗ (∂Δ[n + 1] : SSet) ⟶ X) (b : Δ[n + 1] ⟶ X) (h : Δ[1] ⊗ Δ[n + 1] ⟶ S)
-    (h₁ : lift (const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ t = ∂Δ[n + 1].ι ≫ b)
-    (h₂ : t ≫ p = _ ◁ ∂Δ[n + 1].ι ≫ h)
-    (h₃ : b ≫ p = lift (const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ h)
-    (ht : ∀ v, (Edge.mk' (yonedaEquiv (lift (𝟙 Δ[1]) (const v) ≫ t))).IsCoCartesian p) :
-    ∃ l : Δ[1] ⊗ Δ[n + 1] ⟶ X, _ ◁ ∂Δ[n + 1].ι ≫ l = t ∧
-      lift (const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ l = b ∧ l ≫ p = h := by
-  have hι (T : SSet.{u}) : Λ[1, 0].ι ▷ T = snd _ _ ≫
-      lift (const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) := by
-    refine CartesianMonoidalCategory.hom_ext _ _ ?_ ?_
-    · rw [whiskerRight_fst, Category.assoc, lift_fst, comp_const]
-      rw [horn_one_ι_eq_const, comp_const]
-    · rw [whiskerRight_snd, Category.assoc, lift_snd, Category.comp_id]
-  have hpush := Subcomplex.unionProd.isPushout Λ[1, 0] ∂Δ[n + 1]
-  have hw : Λ[1, 0].ι ▷ _ ≫ t = _ ◁ ∂Δ[n + 1].ι ≫ snd _ _ ≫ b := by
-    rw [hι, Category.assoc, h₁, whiskerLeft_snd_assoc]
-  let a := hpush.desc t (snd _ _ ≫ b) hw
-  let v : (∂Δ[n + 1] : SSet) _⦋0⦌ := ⟨stdSimplex.const (n + 1) 0 _, by
-    rw [boundary_obj_eq_univ 0 (n + 1) (by omega)]
-    trivial⟩
-  obtain ⟨l, hl₁, hl₂⟩ := prodStdSimplex.exists_lift_unionProd_horn_zero p a h
-    (hpush.hom_ext (by simp [a, h₂]) (by
-      simp only [a, hpush.inr_desc_assoc, Category.assoc, h₃]
-      rw [← Category.assoc, ← hι]
-      simp))
-    ((Subcomplex.unionProd.ι₁ _ _).app _
-      (stdSimplex.edge 1 0 1 (Fin.zero_le _), (∂Δ[n + 1] : SSet).σ 0 v)).property (by
-      refine (ht v).of_edge_eq ?_
-      have h₄ := hpush.inl_desc t (snd _ _ ≫ b) hw
-      refine .trans ?_ (congrArg (fun q ↦ q.app _
-        (stdSimplex.edge 1 0 1 (Fin.zero_le _), (∂Δ[n + 1] : SSet).σ 0 v)) h₄).symm
-      refine (yonedaEquiv_comp _ _).trans (congrArg (t.app _) ?_)
-      refine Prod.ext (stdSimplex.ext _ _ fun j ↦ ?_) 
-        (const_app_one (W := Δ[1]) v (yonedaEquiv (𝟙 Δ[1])))
-      fin_cases j <;> rfl)
-  refine ⟨l, ?_, ?_, hl₂⟩
-  · rw [← Subcomplex.unionProd.ι₁_ι, Category.assoc, hl₁, hpush.inl_desc]
-  · have h₄ : Λ[1, 0].ι ▷ _ ≫ l = snd _ _ ≫ b := by
-      rw [← Subcomplex.unionProd.ι₂_ι, Category.assoc, hl₁, hpush.inr_desc]
-    let x : (Λ[1, 0] : SSet) _⦋0⦌ := yonedaEquiv (horn.ι 0 1 (by decide))
-    have h₅ := congrArg (lift (const x) (𝟙 _) ≫ ·) h₄
-    rwa [lift_whiskerRight_assoc, horn_one_ι_eq_const, comp_const, lift_snd_assoc,
-      Category.id_comp] at h₅
-
 /-- **CoCartesian lifts of homotopies, relative form.** Let `p : X ⟶ S` be a coCartesian fibration
 and `h : K × Δ[1] ⟶ S` a homotopy whose initial map lifts to `f : K ⟶ X`. A lift of the restriction
 of `h` to `A × Δ[1]`, for `A ⟶ K` a monomorphism, whose edges `{a} × Δ[1]` are all `p`-coCartesian,
@@ -102,8 +55,9 @@ theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCar
     ∃ H : K ⊗ Δ[1] ⟶ X, i ▷ _ ≫ H = H₀ ∧ ι₀ ≫ H = f ∧ H ≫ p = h ∧
       ∀ x, (Edge.mk' (yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ H))).IsCoCartesian p := by
   let z : (Δ[1] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
-  let ρ : (ihom Δ[1]).obj X ⟶ pullback p (evalAt z S) :=
-    pullback.lift (evalAt z X) ((ihom Δ[1]).map p) (ihom_map_evalAt z p).symm
+  let ρ := arrowRestriction p
+  have hρ₁ : ρ ≫ pullback.fst _ _ = evalAt z X := arrowRestriction_fst p
+  have hρ₂ : ρ ≫ pullback.snd _ _ = (ihom Δ[1]).map p := arrowRestriction_snd p
   let Q (x : ((ihom Δ[1]).obj X) _⦋0⦌) : Prop :=
     (Edge.mk' (yonedaEquiv (ihomObj₀Equiv _ _ x))).IsCoCartesian p
   let b : K ⟶ pullback p (evalAt z S) := pullback.lift f (curry ((β_ _ _).hom ≫ h)) (by
@@ -112,23 +66,9 @@ theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCar
   have hρ (n : ℕ) (t : (∂Δ[n + 1] : SSet) ⟶ (ihom Δ[1]).obj X)
       (b : Δ[n + 1] ⟶ pullback p (evalAt z S)) (hw : t ≫ ρ = ∂Δ[n + 1].ι ≫ b)
       (ht : ∀ v, Q (t.app _ v)) : ∃ l, ∂Δ[n + 1].ι ≫ l = t ∧ l ≫ ρ = b := by
-    have h₁ : t ≫ evalAt z X = ∂Δ[n + 1].ι ≫ b ≫ pullback.fst _ _ := by
-      have := congrArg (· ≫ pullback.fst _ _) hw
-      simpa [ρ] using this
-    have h₂ : t ≫ (ihom Δ[1]).map p = ∂Δ[n + 1].ι ≫ b ≫ pullback.snd _ _ := by
-      have := congrArg (· ≫ pullback.snd _ _) hw
-      simpa [ρ] using this
-    obtain ⟨l, hl₁, hl₂, hl₃⟩ := exists_lift_boundary p (uncurry t) (b ≫ pullback.fst _ _)
-      (uncurry (b ≫ pullback.snd _ _)) (by rw [← h₁, ← curry_evalAt, curry_uncurry])
-      (by rw [← uncurry_natural_right, h₂, uncurry_natural_left])
-      (by rw [← curry_evalAt, curry_uncurry, Category.assoc, pullback.condition, Category.assoc])
-      fun v ↦ by
-        rw [← ihomObj₀Equiv_app]
-        exact ht v
-    refine ⟨curry l, ?_, pullback.hom_ext ?_ ?_⟩
-    · rw [← curry_natural_left, hl₁, curry_uncurry]
-    · rw [Category.assoc, pullback.lift_fst, curry_evalAt, hl₂]
-    · rw [Category.assoc, pullback.lift_snd, ← curry_natural_right, hl₃, curry_uncurry]
+    obtain ⟨⟨⟨l, hl, hl'⟩⟩⟩ := (isInitialVertexOver_iff _ _).1
+      (Edge.IsCoCartesian.isInitialVertexOver_arrowRestriction (ht _)) ⟨hw⟩ rfl
+    exact ⟨l, hl, hl'⟩
   have hb (x : K _⦋0⦌) : ∃ a, Q a ∧ ρ.app _ a = b.app _ x := by
     let e := yonedaEquiv (lift (const x) (𝟙 Δ[1]) ≫ h)
     have he : S.δ 1 e = p.app _ (f.app _ x) := by
@@ -146,11 +86,11 @@ theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCar
       rw [Edge.mk'_edge, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     · refine yonedaEquiv.symm.injective (pullback.hom_ext ?_ ?_)
       · rw [← yonedaEquiv_symm_comp, ← yonedaEquiv_symm_comp, Category.assoc, Category.assoc,
-          pullback.lift_fst, pullback.lift_fst, yonedaEquiv_symm_comp, yonedaEquiv_symm_comp,
+          hρ₁, pullback.lift_fst, yonedaEquiv_symm_comp, yonedaEquiv_symm_comp,
           evalAt_app_ihomObj₀Equiv_symm]
         exact congrArg _ g.yonedaEquiv_symm_edge_app_zero
       · rw [← yonedaEquiv_symm_comp, ← yonedaEquiv_symm_comp, Category.assoc, Category.assoc,
-          pullback.lift_snd, pullback.lift_snd, yonedaEquiv_symm_comp, yonedaEquiv_symm_comp]
+          hρ₂, pullback.lift_snd, yonedaEquiv_symm_comp, yonedaEquiv_symm_comp]
         refine congrArg _ ((ihomObj₀Equiv _ _).injective ?_)
         rw [ihomObj₀Equiv_ihom_map_app, ihomObj₀Equiv_app, uncurry_curry, Equiv.apply_symm_apply]
         have h₁ := congrArg yonedaEquiv.symm hge
@@ -165,10 +105,10 @@ theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCar
     congr 2
   have hw : curry ((β_ _ _).hom ≫ H₀) ≫ ρ = i ≫ b := by
     refine pullback.hom_ext ?_ ?_
-    · rw [Category.assoc, Category.assoc, pullback.lift_fst, pullback.lift_fst, curry_evalAt, ← h₀,
+    · rw [Category.assoc, Category.assoc, hρ₁, pullback.lift_fst, curry_evalAt, ← h₀,
         ← Category.assoc]
       congr 1
-    · rw [Category.assoc, Category.assoc, pullback.lift_snd, pullback.lift_snd,
+    · rw [Category.assoc, Category.assoc, hρ₂, pullback.lift_snd,
         ← curry_natural_right, ← curry_natural_left, Category.assoc, h₀',
         BraidedCategory.braiding_naturality_right_assoc]
   have hq (x : A _⦋0⦌) : Q ((curry ((β_ _ _).hom ≫ H₀)).app _ x) := (hH₀ x).of_edge_eq (by
@@ -177,10 +117,10 @@ theorem CoCartesianFibration.exists_lift_homotopy_extension (p : X ⟶ S) [CoCar
     (curry ((β_ _ _).hom ≫ H₀)) b hw hq hb
   have h₁ : l ≫ evalAt z X = f := by
     have := congrArg (· ≫ pullback.fst _ _) hl
-    simpa [ρ, b] using this
+    rwa [Category.assoc, hρ₁, pullback.lift_fst] at this
   have h₂ : l ≫ (ihom Δ[1]).map p = curry ((β_ _ _).hom ≫ h) := by
     have := congrArg (· ≫ pullback.snd _ _) hl
-    simpa [ρ, b] using this
+    rwa [Category.assoc, hρ₂, pullback.lift_snd] at this
   refine ⟨(β_ _ _).hom ≫ uncurry l, ?_, ?_, ?_, fun x ↦ (hl' x).of_edge_eq (hQ l x)⟩
   · rw [BraidedCategory.braiding_naturality_left_assoc, ← uncurry_natural_left, hi, uncurry_curry,
       SymmetricCategory.symmetry_assoc]
