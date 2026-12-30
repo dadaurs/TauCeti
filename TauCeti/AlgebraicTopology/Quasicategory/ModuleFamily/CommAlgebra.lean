@@ -34,6 +34,7 @@ commutative algebra `B`, and satisfies the Barr–Beck condition.
 * `SSet.modulesOver.isCoCartesian_map_forgetTensor`: the forgetful functor is lax symmetric
   monoidal.
 * `SSet.modulesOver.exists_isUniversalArrow_algebraForget`: free `A`-algebras.
+* `SSet.modulesOver.exists_adjunction_algebraForget`: the free algebra functor.
 * `SSet.modulesOver.isBarrBeck_algebraForget`.
 
 ## References
@@ -317,6 +318,40 @@ theorem exists_isUniversalArrow_algebraForget (c : UnitalCleavage q)
     refine (congrArg ((algebraFunctors.eval q k).app _) hθe).trans ?_
     exact congrArg (fun f : algebraFunctors (bareπ A) ⟶ X ↦ f.app (op ⦋1⦌) e.edge)
       (postcomp_eval _ _ _ k)
+
+/-- The functor which sends a commutative algebra in `Mod_A(C)` to its underlying commutative
+algebra has a left adjoint. -/
+theorem exists_adjunction_algebraForget [(algebraFunctors (π A)).Quasicategory]
+    [(algebraFunctors q).Quasicategory] :
+    ∃ L : (⟨algebraFunctors q, inferInstance⟩ : QCat.{u}) ⟶ ⟨algebraFunctors (π A), inferInstance⟩,
+      Nonempty (Bicategory.Adjunction L (ObjectProperty.homMk (algebraForget A hq))) := by
+  have hq' : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
+  obtain ⟨c⟩ := CoCartesianFibration.nonempty_unitalCleavage q
+  have hπ : CoCartesianFibration (π A) := coCartesianFibration_π A hq
+  have hb : CoCartesianFibration (bareπ A) := coCartesianFibration_bareπ A
+  have : InnerFibration q := hq'.toInnerFibration
+  have hi' : InnerFibration (π A) := hπ.toInnerFibration
+  have hi'' : InnerFibration (bareπ A) := hb.toInnerFibration
+  have : (bare A).Quasicategory := quasicategory_of_innerFibration (bareπ A)
+  have : (modulesOver A).Quasicategory := quasicategory_of_innerFibration (π A)
+  have h₁ := (exists_quasicategory A).1
+  have hG (G : (ihomFamily (π A) algebraShape) _⦋0⦌)
+      (h : ihomFamily.PreservesMarked algebraInertEdges G) :
+      ihomFamily.PreservesMarked algebraInertEdges ((ihomFamily.postcomp algebraShape
+        (freeTensorAdjunction A c).right (freeTensorAdjunction A c).right_comp).app _ G) := by
+    simpa only [freeTensorAdjunction_right] using preservesMarked_toBare A hq G h
+  obtain ⟨hF, ⟨a⟩, -⟩ := (freeTensorAdjunction A c).exists_adjunction_postcomp algebraShape
+    (isIso_zigzag_freeTensorAdjunction A c) hG
+  have hs := algebraForget_eq A hq _ _ (freeTensorAdjunction_right A c) hG
+  obtain ⟨M, ⟨b⟩, -⟩ := moduleFamily.exists_adjoint_inverse
+    (QCat.IsCategoricalEquivalence.of_rlp_monomorphisms
+      (X := ⟨algebraFunctors (bareπ A), inferInstance⟩) (Y := ⟨algebraFunctors q, inferInstance⟩)
+      (p := ObjectProperty.homMk _) (rlp_algebraBareEval A))
+  have h : (ObjectProperty.homMk (algebraForget A hq) :
+      (⟨algebraFunctors (π A), inferInstance⟩ : QCat.{u}) ⟶ ⟨algebraFunctors q, inferInstance⟩) =
+      (ObjectProperty.homMk _ : _ ⟶ (⟨algebraFunctors (bareπ A), inferInstance⟩ : QCat.{u})) ≫
+        ObjectProperty.homMk _ := ObjectProperty.hom_ext _ hs
+  exact h ▸ ⟨_, ⟨b.comp a⟩⟩
 
 include hq in
 /-- The forgetful functor from `Mod_A(C)^⊗` is conservative. -/
