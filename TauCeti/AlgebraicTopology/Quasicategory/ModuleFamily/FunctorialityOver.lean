@@ -71,7 +71,8 @@ lemma algebraFamilyOf_mapModuleFamily {S : Type u} [Category.{u} S]
       (congrArg (T.mapAlgebras ▷ _ ≫ ·) (algebraFamilyOf_π q' J)).symm)
     rw [whiskerRight_snd]
   · rw [← Category.assoc, MonoidalCategory.whiskerLeft_comp_assoc,
-      ihomFamily.whiskerLeft_postcomp_ev, ← Category.assoc, algebraFamilyOf_ev, MonoidalCategory.whiskerLeft_comp_assoc,
+      ihomFamily.whiskerLeft_postcomp_ev, ← Category.assoc, algebraFamilyOf_ev,
+      MonoidalCategory.whiskerLeft_comp_assoc,
       algebraFamilyOf_ev, Category.assoc, ← whiskerLeft_mapAlgebras_univAlgebra]
     simp only [← Category.assoc]
     refine congrArg (· ≫ _) (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_)

@@ -112,6 +112,11 @@ lemma nerveCoreflection_unit_h (adj : F ⊣ G) :
     adj.nerveCoreflection.unit.h = adj.unit.nerveHomotopy.h :=
   (rfl)
 
+lemma nerveCoreflection_unit_component_edge (adj : F ⊣ G) (c : C) :
+    (adj.nerveCoreflection.unit.component (nerveEquiv.symm c)).edge =
+      (nerve.edgeMk (adj.unit.app c)).edge :=
+  nerveHomotopy_component adj.unit _ rfl rfl
+
 /-- The coreflection of an adjunction `F ⊣ G` is constant on a functor `K` on whose image the unit
 is an identity: here `K ⋙ F ⋙ G = K`, the unit is `𝟙` along this equality, and the counit is the
 identity of `K ⋙ F`. -/

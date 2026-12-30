@@ -120,6 +120,13 @@ lemma toModuleFamily_counit_component_edge (c : UnitalCleavage q) (M : (modulesO
       ((freeAdjunction c).counit.component ((toModuleFamily A).app _ M)).edge :=
   (freeAdjunction c).fst_baseChange_counit_component_edge (isPullback_bareι A) (isPullback A) M
 
+/-- The unit of the free module functor is a base change of the unit of the free functor on families
+of functors. -/
+lemma bareι_unit_component_edge (c : UnitalCleavage q) (x : (bare A) _⦋0⦌) :
+    (bareι A).app _ ((freeTensorAdjunction A c).unit.component x).edge =
+      ((freeAdjunction c).unit.component ((bareι A).app _ x)).edge :=
+  (freeAdjunction c).fst_baseChange_unit_component_edge (isPullback_bareι A) (isPullback A) x
+
 theorem isIso_zigzag_freeTensorAdjunction (c : UnitalCleavage q) (x : (bare A) _⦋0⦌) :
     IsIso ((freeTensorAdjunction A c).zigzag x) :=
   (freeAdjunction c).isIso_zigzag_baseChange _ _ (isIso_zigzag_freeAdjunction c) x
