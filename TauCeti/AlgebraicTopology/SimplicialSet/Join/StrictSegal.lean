@@ -16,8 +16,7 @@ Let `C` be a strict Segal simplicial set, such as the nerve of a category, and l
 of `A` and a vertex `b` of `B` depends only on `b` and the connected component of `a`. Hence `g` is
 determined by its restriction to `B` and the edges from one vertex of `A`, if `A` is connected. If
 `g` is constant on `B` as well and `B` is connected, then `g` is the composite of the projection
-`A ⋆ B ⟶ Δ[1]` and an edge of `C`. We state this if there are vertices `a₀` of `A` and `b₀` of `B`
-with edges to all vertices of `A` and `B`.
+`A ⋆ B ⟶ Δ[1]` and an edge of `C`.
 
 ## Main results
 
@@ -194,23 +193,47 @@ lemma map_const_comp_eq_of_inr_eq_const {c : C _⦋0⦌} (h : inr A B ≫ g = co
     Category.id_comp, yonedaEquiv_symm_zero, yonedaEquiv_symm_zero] at h₁
   exact h₁
 
+/-- If `g` is constant on `A`, then the edge attached to `(a, b)` depends only on `b` and the
+connected component of `a`. -/
+lemma map_const_comp_eq_of_isPreconnected_left [A.IsPreconnected] {c : C _⦋0⦌}
+    (h : inl A B ≫ g = const c) (a a' : A _⦋0⦌) (b : B _⦋0⦌) :
+    map (const a : Δ[0] ⟶ A) (const b : Δ[0] ⟶ B) ≫ g = map (const a') (const b) ≫ g := by
+  have he := (π₀.mk_eq_mk_iff a a').1 (Subsingleton.elim _ _)
+  induction he with
+  | rel _ _ e => exact map_const_comp_eq_of_inl_eq_const h e.some b
+  | refl => rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih ih' => exact ih.trans ih'
+
+/-- If `g` is constant on `B`, then the edge attached to `(a, b)` depends only on `a` and the
+connected component of `b`. -/
+lemma map_const_comp_eq_of_isPreconnected_right [B.IsPreconnected] {c : C _⦋0⦌}
+    (h : inr A B ≫ g = const c) (a : A _⦋0⦌) (b b' : B _⦋0⦌) :
+    map (const a : Δ[0] ⟶ A) (const b : Δ[0] ⟶ B) ≫ g = map (const a) (const b') ≫ g := by
+  have he := (π₀.mk_eq_mk_iff b b').1 (Subsingleton.elim _ _)
+  induction he with
+  | rel _ _ e => exact map_const_comp_eq_of_inr_eq_const h a e.some
+  | refl => rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih ih' => exact ih.trans ih'
+
 /-- Maps from a join to a strict Segal simplicial set which are constant on `A` and agree on `B`
-agree if they agree on the edges from one vertex of `A` which has edges to all vertices. -/
-theorem hom_ext_of_inl_eq_const {c : C _⦋0⦌} (h : inl A B ≫ g = const c)
-    (h' : inl A B ≫ g' = const c) (hr : inr A B ≫ g = inr A B ≫ g') {a₀ : A _⦋0⦌}
-    (ha : ∀ a, Nonempty (Edge a₀ a))
+agree if they agree on the edges from one vertex of `A`, when `A` is connected. -/
+theorem hom_ext_of_inl_eq_const [A.IsPreconnected] {c : C _⦋0⦌} (h : inl A B ≫ g = const c)
+    (h' : inl A B ≫ g' = const c) (hr : inr A B ≫ g = inr A B ≫ g') (a₀ : A _⦋0⦌)
     (H : ∀ b, map (const a₀ : Δ[0] ⟶ A) (const b : Δ[0] ⟶ B) ≫ g =
       map (const a₀) (const b) ≫ g') : g = g' :=
   hom_ext_of_edge (h.trans h'.symm) hr fun a b ↦
-    (map_const_comp_eq_of_inl_eq_const h (ha a).some b).symm.trans
-      ((H b).trans (map_const_comp_eq_of_inl_eq_const h' (ha a).some b))
+    (map_const_comp_eq_of_isPreconnected_left h a a₀ b).trans
+      ((H b).trans (map_const_comp_eq_of_isPreconnected_left h' a₀ a b))
 
-/-- A map from a join to a strict Segal simplicial set which is constant on the two factors is given
-by an edge, if the factors have vertices with edges to all vertices. -/
-theorem exists_eq_π_comp {c c' : C _⦋0⦌} (h : inl A B ≫ g = const c)
-    (h' : inr A B ≫ g = const c') {a₀ : A _⦋0⦌} (ha : ∀ a, Nonempty (Edge a₀ a)) {b₀ : B _⦋0⦌}
-    (hb : ∀ b, Nonempty (Edge b₀ b)) :
+/-- A map from a join of connected simplicial sets to a strict Segal simplicial set which is
+constant on the two factors is given by an edge. -/
+theorem exists_eq_π_comp [A.IsConnected] [B.IsConnected] {c c' : C _⦋0⦌}
+    (h : inl A B ≫ g = const c) (h' : inr A B ≫ g = const c') :
     ∃ e : Edge c c', g = π A B ≫ yonedaEquiv.symm e.edge := by
+  obtain ⟨a₀, -⟩ := π₀.mk_surjective (Classical.arbitrary (π₀ A))
+  obtain ⟨b₀, -⟩ := π₀.mk_surjective (Classical.arbitrary (π₀ B))
   let e := coneEdgeEquiv c' c ⟨map (const a₀) (const b₀) ≫ g,
     by rw [inl_map_assoc, h, comp_const], by rw [inr_map_assoc, h', comp_const]⟩
   have he : yonedaEquiv.symm e.edge = (stdSimplexIso 0 0).inv ≫ map (const a₀) (const b₀) ≫ g := by
@@ -224,8 +247,8 @@ theorem exists_eq_π_comp {c c' : C _⦋0⦌} (h : inl A B ≫ g = const c)
   refine ⟨e, hom_ext_of_edge ?_ ?_ fun a b ↦ ?_⟩
   · rw [h, inl_π_assoc, he₀]
   · rw [h', inr_π_assoc, he₁]
-  · rw [← map_const_comp_eq_of_inl_eq_const h (ha a).some b,
-      ← map_const_comp_eq_of_inr_eq_const h' a₀ (hb b).some, map_π_assoc, he,
+  · rw [map_const_comp_eq_of_isPreconnected_left h a a₀ b,
+      map_const_comp_eq_of_isPreconnected_right h' a₀ b b₀, map_π_assoc, he,
       ← stdSimplexIso_zero_zero_hom, Iso.hom_inv_id_assoc]
 
 end join

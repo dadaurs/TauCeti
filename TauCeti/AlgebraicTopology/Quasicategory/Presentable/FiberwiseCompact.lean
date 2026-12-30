@@ -1,0 +1,147 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
+public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactEmbedding
+import TauCeti.AlgebraicTopology.Quasicategory.CardinalFiltered.LeftFibration
+import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.WeaklyContractible
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberColimit
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberMapping
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Uniqueness
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.Density
+import TauCeti.AlgebraicTopology.Quasicategory.EquivalenceFrom
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.SplitCoequalizer
+
+/-!
+# Compact colimits in the total space of a coCartesian fibration
+
+Let `p : X ⟶ S` be a coCartesian fibration over the nerve of a category, or any strict Segal
+quasicategory. Suppose that the fibres are `κ`-accessible and that the pushforward functors preserve
+`κ`-filtered colimits and `κ`-compact objects. We call an object of `X` fibrewise compact if it is
+`κ`-compact in its fibre. A `κ`-filtered colimit in a fibre is then a colimit in `X`, and it is
+preserved by `Hom(y, -)` for all fibrewise compact objects `y` of `X`, although `X` need not have
+`κ`-filtered colimits. So `X` satisfies the hypotheses of the embedding theorem
+`SSet.QCat.exists_compactEmbedding`.
+
+## Main definitions
+
+* `SSet.HasAccessibleFibers κ p`: the condition on the fibres and the pushforward functors.
+* `SSet.IsFiberwiseCompact κ p`: the objects of `X` which are `κ`-compact in their fibres.
+
+## Main results
+
+* `SSet.HasAccessibleFibers.isCompactColimit`: `κ`-filtered colimits in the fibres are compact.
+* `SSet.HasAccessibleFibers.exists_isCompactColimit`: every object of `X` is a compact colimit of
+  fibrewise compact objects.
+-/
+
+public section
+
+universe w u
+
+open CategoryTheory Opposite Simplicial
+
+namespace SSet
+
+variable {X S : SSet.{u}} (κ : Cardinal.{w}) (p : X ⟶ S)
+
+/-- The fibres of the coCartesian fibration `p` are `κ`-accessible, and the pushforward functors
+preserve `κ`-filtered colimits and `κ`-compact objects. -/
+structure HasAccessibleFibers [CoCartesianFibration p] : Prop where
+  isCardinalAccessible (s : S _⦋0⦌) : IsCardinalAccessible (fiber p s : SSet) κ
+  preservesCardinalFilteredColimits {s t : S _⦋0⦌} {e : Edge s t} (T : CoCartesianTransport p e) :
+    PreservesCardinalFilteredColimits T.functor κ
+  isCardinalCompact_app {s t : S _⦋0⦌} {e : Edge s t} (T : CoCartesianTransport p e)
+    (z : (fiber p s : SSet) _⦋0⦌) (hz : IsCardinalCompact z κ) :
+    IsCardinalCompact (T.functor.app _ z) κ
+
+/-- The vertices of `X` which are `κ`-compact in their fibre. -/
+@[expose]
+def IsFiberwiseCompact (x : X _⦋0⦌) : Prop :=
+  ∃ (s : S _⦋0⦌) (z : (fiber p s : SSet) _⦋0⦌), z.val = x ∧ IsCardinalCompact z κ
+
+variable {κ p}
+
+namespace HasAccessibleFibers
+
+variable [CoCartesianFibration p]
+
+/-- The target of a coCartesian edge from a fibrewise compact object is compact in its fibre. -/
+lemma isCardinalCompact_of_isCoCartesian (hp : HasAccessibleFibers κ p) {y : X _⦋0⦌}
+    (hy : IsFiberwiseCompact κ p y) {s : S _⦋0⦌} {z : (fiber p s : SSet) _⦋0⦌} {f : Edge y z.val}
+    (hf : f.IsCoCartesian p) : IsCardinalCompact z κ := by
+  obtain ⟨t, y, rfl, hy⟩ := hy
+  have h₁ : p.app _ y.val = t := fiber.app_coe_obj₀ p y
+  have h₂ : p.app _ z.val = s := fiber.app_coe_obj₀ p z
+  let e : Edge t s := Edge.mk (p.app _ f.edge) ((f.map p).src_eq.trans h₁)
+    ((f.map p).tgt_eq.trans h₂)
+  obtain ⟨T⟩ := CoCartesianFibration.exists_transport p e
+  obtain ⟨f', hf', he, -⟩ := T.exists_isCoCartesian y
+  obtain ⟨g, hg, -⟩ := hf'.exists_isEquivalence hf he.symm
+  exact hg.isCardinalCompact_iff.1 (hp.isCardinalCompact_app T y hy)
+
+variable [S.IsStrictSegal] [S.Quasicategory]
+  {K : SSet.{u}} [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ]
+
+/-- A `κ`-filtered colimit in a fibre is a colimit in the total space. -/
+lemma isColimitCocone (hp : HasAccessibleFibers κ p) {s : S _⦋0⦌}
+    {φ : join K Δ[0] ⟶ (fiber p s : SSet)} (hφ : IsColimitCocone φ) :
+    IsColimitCocone (φ ≫ (fiber p s).ι) := by
+  have : X.Quasicategory := quasicategory_of_innerFibration p
+  have hκ := (hp.isCardinalAccessible s).isRegular
+  have : IsWeaklyContractible K := IsCardinalFiltered.isWeaklyContractible hκ.aleph0_le
+  refine isColimitCocone_comp_fiber_ι φ fun c e ψ hψ ↦ ?_
+  obtain ⟨T⟩ := CoCartesianFibration.exists_transport p e
+  have := hp.preservesCardinalFilteredColimits T
+  refine ((T.isCoCartesianPushforward φ).equivalentFunctors hψ).isColimitCocone_iff.1 ?_
+  let c := coslice.objEquiv.symm ⟨φ, rfl⟩
+  have hc : coslice.IsColimit _ c := (isColimitCocone_iff_of_eq rfl).1 hφ
+  have h := (isColimitCocone_iff _).2
+    (PreservesCardinalFilteredColimits.isColimit_map (f := T.functor) (κ := κ)
+      (Category.id_comp _) hc)
+  rwa [coslice.objEquiv_map_app_coe, join.map_id, Category.id_comp, Equiv.apply_symm_apply] at h
+
+/-- A `κ`-filtered colimit in a fibre is preserved by the maps out of all fibrewise compact
+objects of the total space. -/
+theorem isCompactColimit (hp : HasAccessibleFibers κ p) {s : S _⦋0⦌} {q : K ⟶ (fiber p s : SSet)}
+    {a : (coslice q) _⦋0⦌} (ha : coslice.IsColimit q a) :
+    IsCompactColimit (IsFiberwiseCompact κ p)
+      ((coslice.map (𝟙 K) (fiber p s).ι (Category.id_comp _)).app _ a) := by
+  have hv : (coslice.objEquiv ((coslice.map (𝟙 K) (fiber p s).ι
+      (Category.id_comp (q ≫ _))).app _ a)).val = (coslice.objEquiv a).val ≫ (fiber p s).ι := by
+    rw [coslice.objEquiv_map_app_coe, join.map_id, Category.id_comp]
+  refine ⟨?_, fun y hy ↦ ?_⟩
+  · rw [← isColimitCocone_iff, hv]
+    exact hp.isColimitCocone ((isColimitCocone_iff a).2 ha)
+  · refine comma.isWeakHomotopyEquivalence_map_of_eq
+      (by rw [← Category.assoc, (coslice.objEquiv a).property]) _ hv.symm ?_
+    refine CoCartesianFibration.isWeakHomotopyEquivalence_comma_map_of_fiber (join.inl K Δ[0])
+      (coslice.objEquiv a).property y fun z f hf ↦ ?_
+    have := hp.isCardinalCompact_of_isCoCartesian hy hf
+    exact IsCardinalCompact.isWeakHomotopyEquivalence_map (x := z) κ ha
+
+omit K in
+/-- Every object of the total space is a compact colimit of fibrewise compact objects. -/
+theorem exists_isCompactColimit (hp : HasAccessibleFibers κ p) (x : X _⦋0⦌) :
+    ∃ (K : SSet.{u}) (_ : Small.{w} (Σ n : ℕ, K _⦋n⦌)) (_ : K.IsCardinalFiltered κ) (q : K ⟶ X)
+      (a : (coslice q) _⦋0⦌), (∀ k, IsFiberwiseCompact κ p (q.app _ k)) ∧
+        IsCompactColimit (IsFiberwiseCompact κ p) a ∧ (coslice.π q).app _ a = x := by
+  have := hp.isCardinalAccessible (p.app _ x)
+  let x' : (fiber p (p.app _ x) : SSet) _⦋0⦌ :=
+    ⟨x, mem_fiber_of_app_eq_map _ _ _ (𝟙 _) (by simp)⟩
+  obtain ⟨K, _, _, q, a, ha, hx⟩ :=
+    IsCardinalAccessible.exists_isColimit_compactObjects (κ := κ) x'
+  refine ⟨K, inferInstance, inferInstance, _, _, fun k ↦ ⟨_, _, rfl, ?_⟩,
+    hp.isCompactColimit ha, ?_⟩
+  · exact (mem_compactObjects_obj_zero_iff _).1 (q.app _ k).property
+  · rw [coslice.π_app_map_app, coslice.π_app, hx, yonedaEquiv_const]
+    rfl
+
+end HasAccessibleFibers
+
+end SSet

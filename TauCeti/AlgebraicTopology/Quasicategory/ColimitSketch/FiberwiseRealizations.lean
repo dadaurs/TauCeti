@@ -161,13 +161,18 @@ section Tensor
 
 variable {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}
 
-/-- The object `[0]` of the shape of simplicial objects has an edge to every object. -/
-private lemma simplicialShape.nonempty_edge (k : simplicialShape.{u} _⦋0⦌) :
-    Nonempty (Edge (X := simplicialShape.{u}) ⟨nerveEquiv.symm (op ⦋0⦌)⟩ k) := by
-  obtain ⟨k⟩ := k
-  obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective k
-  let e := nerve.edgeMk (SimplexCategory.isTerminalZero.from n.unop).op
-  exact ⟨Edge.mk ⟨e.edge⟩ (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq)⟩
+/-- The shape of simplicial objects is connected: the object `[0]` has an edge to every object. -/
+private lemma simplicialShape.isConnected : simplicialShape.{u}.IsConnected := by
+  have h (k : simplicialShape.{u} _⦋0⦌) : 
+      π₀.mk (X := simplicialShape.{u}) ⟨nerveEquiv.symm (op ⦋0⦌)⟩ = π₀.mk k := by
+    obtain ⟨k⟩ := k
+    obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective k
+    let e := nerve.edgeMk (SimplexCategory.isTerminalZero.from n.unop).op
+    exact π₀.sound (Edge.mk ⟨e.edge⟩ (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq))
+  refine (isConnected_iff _).2 ⟨⟨fun a b ↦ ?_⟩, ⟨⟨nerveEquiv.symm (op ⦋0⦌)⟩⟩⟩
+  obtain ⟨a, rfl⟩ := π₀.mk_surjective a
+  obtain ⟨b, rfl⟩ := π₀.mk_surjective b
+  exact (h a).symm.trans (h b)
 
 /-- **Realizations in a symmetric monoidal quasicategory.** Let `q` be a symmetric monoidal
 quasicategory whose underlying quasicategory has geometric realizations, and let `a ⊗ -` preserve
@@ -211,7 +216,8 @@ theorem PreservesTensorColimits.hasFiberwiseRealizations [SymmetricMonoidal q]
   refine ⟨(ψ ≫ strictModel.eval q n) ≫ (fiber q _).ι, ?_, ?_, ?_⟩
   · exact (Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ (fiber q _).ι) hψ₁).trans (fiber.lift_ι _ _ _ _))
-  · refine isColimitCocone_comp_fiber_ι simplicialShape.nonempty_edge _ fun b' e ψ' hψ'' ↦ ?_
+  · have := simplicialShape.isConnected.{u}
+    refine isColimitCocone_comp_fiber_ι _ fun b' e ψ' hψ'' ↦ ?_
     obtain ⟨m, rfl⟩ := nerveEquiv.symm.surjective b'
     obtain ⟨f, rfl⟩ := nerve.edgeMk_surjective e
     obtain ⟨F⟩ := CoCartesianFibration.exists_transport q (nerve.edgeMk f)

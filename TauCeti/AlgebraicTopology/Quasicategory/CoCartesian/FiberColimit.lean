@@ -12,6 +12,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.LastFiber
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.ColimitDetection
 import TauCeti.AlgebraicTopology.Quasicategory.RightFibration.Fiberwise
 import TauCeti.AlgebraicTopology.SimplicialSet.Join.StrictSegal
+import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Join
 
 /-!
 # Colimits in a fibre of a coCartesian fibration
@@ -20,7 +21,7 @@ Let `p : X ⟶ S` be a coCartesian fibration over the nerve of a category, or an
 quasicategory, and let `φ : K ⋆ Δ[0] ⟶ X_c` be a cocone in the fibre over `c`. Assume that the
 pushforward of `φ` along every edge `c ⟶ c'` is a colimit cocone in the fibre over `c'`. Then `φ` is
 a colimit cocone in `X`. This is a case of Lurie, *Higher Topos Theory*, Proposition 4.3.1.10.
-We assume that `K` has a vertex with edges to all other vertices.
+We assume that `K` is connected.
 
 A family of cocones under `φ` with cone point `y` over `c'` lies over an edge `e : c ⟶ c'`, since
 `K` is connected. The extension problem for such families takes place in the pullback `E` of `X`
@@ -97,40 +98,15 @@ private lemma isCoCartesianPushforward_of_isPullback [CoCartesianFibration p] [S
       ← yonedaEquiv_comp, Category.assoc,
       lift_whiskerRight_assoc, const_comp]
 
-/-- A vertex of a cone `K ⋆ Δ[0]` receives an edge from a vertex `k₀` of `K`, if all vertices of `K`
-do. -/
-private lemma nonempty_edge_join_inl {k₀ : K _⦋0⦌} (hK : ∀ k, Nonempty (Edge k₀ k))
-    (x : (join K Δ[0]) _⦋0⦌) : Nonempty (Edge ((join.inl K Δ[0]).app _ k₀) x) := by
-  obtain ⟨x, rfl⟩ := yonedaEquiv.surjective x
-  obtain ⟨i, hi⟩ : ∃ i, x ≫ join.π K Δ[0] = const (stdSimplex.const 1 i _) := by
-    refine ⟨yonedaEquiv (x ≫ join.π K Δ[0]) 0, ?_⟩
-    refine stdSimplex.eq_const_of_forall_yonedaEquiv_apply fun j ↦ ?_
-    fin_cases j
-    rfl
-  fin_cases i
-  · obtain ⟨a, rfl⟩ := join.exists_comp_inl_eq_iff.2 hi
-    rw [yonedaEquiv_comp]
-    exact ⟨(hK _).some.map _⟩
-  · obtain ⟨a, rfl⟩ := join.exists_comp_inr_eq_iff.2 hi
-    rw [yonedaEquiv_comp]
-    exact ⟨join.edgeMk _ _⟩
-
-/-- The vertex `0` of a standard simplex has an edge to every vertex. -/
-private lemma nonempty_edge_stdSimplex {m : ℕ} (v : (Δ[m] : SSet.{u}) _⦋0⦌) :
-    Nonempty (Edge (stdSimplex.obj₀Equiv.symm 0) v) := by
-  obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-  exact ⟨Edge.mk (stdSimplex.edge m 0 i (Fin.zero_le _)) (by ext t; fin_cases t; rfl)
-    (by ext t; fin_cases t; rfl)⟩
-
 variable [S.IsStrictSegal] [S.Quasicategory] [CoCartesianFibration p]
 
 /-- The extension property of a colimit cocone in a fibre, for families of cocones with constant
-cone point which are parametrized by a simplicial set `B` with a vertex with edges to all others. -/
-private lemma exists_lift_coslice {c : S _⦋0⦌} {k₀ : K _⦋0⦌} (hK : ∀ k, Nonempty (Edge k₀ k))
+cone point which are parametrized by a connected simplicial set `B`. -/
+private lemma exists_lift_coslice [K.IsConnected] {c : S _⦋0⦌}
     (φ : join K Δ[0] ⟶ (fiber p c : SSet))
     (H : ∀ (c' : S _⦋0⦌) (e : Edge c c') (ψ : join K Δ[0] ⟶ (fiber p c' : SSet)),
       IsCoCartesianPushforward p e (φ ≫ (fiber p c).ι) ψ → IsColimitCocone ψ)
-    {A B : SSet.{u}} (j : A ⟶ B) [Mono j] {v₀ : B _⦋0⦌} (hB : ∀ v, Nonempty (Edge v₀ v))
+    {A B : SSet.{u}} [B.IsConnected] (j : A ⟶ B) [Mono j]
     (y : X _⦋0⦌) (a : A ⟶ coslice (φ ≫ (fiber p c).ι))
     (b : B ⟶ coslice (join.inl _ _ ≫ φ ≫ (fiber p c).ι))
     (ha : a ≫ coslice.π _ = const y) (hb : b ≫ coslice.π _ = const y)
@@ -149,9 +125,10 @@ private lemma exists_lift_coslice {c : S _⦋0⦌} {k₀ : K _⦋0⦌} (hK : ∀
   -- All these cocones lie over one edge `e` of the base.
   obtain ⟨e, he⟩ := join.exists_eq_π_comp (g := b' ≫ p) (c := c) (c' := p.app _ y)
     (by rw [reassoc_of% hb₀, fiber.ι_comp, comp_const, comp_const])
-    (by rw [reassoc_of% hb₁, const_comp]) hK hB
+    (by rw [reassoc_of% hb₁, const_comp])
   have he' : a' ≫ p = join.π _ _ ≫ yonedaEquiv.symm e.edge := by
-    refine join.hom_ext_of_inl_eq_const (c := c) ?_ ?_ ?_ (nonempty_edge_join_inl hK) fun v ↦ ?_
+    obtain ⟨k₀, -⟩ := π₀.mk_surjective (Classical.arbitrary (π₀ K))
+    refine join.hom_ext_of_inl_eq_const (c := c) ?_ ?_ ?_ ((join.inl K Δ[0]).app _ k₀) fun v ↦ ?_
     · rw [reassoc_of% ha₀, fiber.ι_comp, comp_const]
     · rw [join.inl_π_assoc, const_comp]
       exact congrArg const e.yonedaEquiv_symm_edge_app_zero
@@ -239,8 +216,8 @@ private lemma exists_lift_coslice {c : S _⦋0⦌} {k₀ : K _⦋0⦌} (hK : ∀
 coCartesian fibration over a strict Segal quasicategory, such as the nerve of a category. A cocone
 in the fibre over `c` is a colimit cocone in `X`, if its pushforward along every edge `c ⟶ c'` is a
 colimit cocone in the fibre over `c'`. -/
-theorem isColimitCocone_comp_fiber_ι [X.Quasicategory] {c : S _⦋0⦌} {k₀ : K _⦋0⦌}
-    (hK : ∀ k, Nonempty (Edge k₀ k)) (φ : join K Δ[0] ⟶ (fiber p c : SSet))
+theorem isColimitCocone_comp_fiber_ι [X.Quasicategory] [K.IsConnected] {c : S _⦋0⦌}
+    (φ : join K Δ[0] ⟶ (fiber p c : SSet))
     (H : ∀ (c' : S _⦋0⦌) (e : Edge c c') (ψ : join K Δ[0] ⟶ (fiber p c' : SSet)),
       IsCoCartesianPushforward p e (φ ≫ (fiber p c).ι) ψ → IsColimitCocone ψ) :
     IsColimitCocone (φ ≫ (fiber p c).ι) := by
@@ -254,7 +231,7 @@ theorem isColimitCocone_comp_fiber_ι [X.Quasicategory] {c : S _⦋0⦌} {k₀ :
   rintro _ _ _ ⟨m⟩
   constructor
   intro a b sq
-  obtain ⟨l, hl, hl'⟩ := exists_lift_coslice hK φ H (∂Δ[m].ι) nonempty_edge_stdSimplex y
+  obtain ⟨l, hl, hl'⟩ := exists_lift_coslice φ H (∂Δ[m].ι) y
     (a ≫ (fiber _ y).ι) (b ≫ (fiber _ y).ι)
     (by rw [Category.assoc, fiber.ι_comp, comp_const])
     (by rw [Category.assoc, fiber.ι_comp, comp_const])
