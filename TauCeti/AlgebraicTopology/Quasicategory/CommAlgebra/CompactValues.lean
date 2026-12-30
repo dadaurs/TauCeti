@@ -47,7 +47,7 @@ of a commutative algebra factors through such an algebra. Hence there is a small
 
 public section
 
-universe w
+universe w u
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Simplicial Opposite TauCeti
   TauCeti.FinPointed
@@ -56,16 +56,15 @@ namespace SSet.algebraFunctors
 
 open HomotopyCategory
 
-variable {X : SSet.{w + 1}} {q : X ⟶ nerve FinPointed.{w + 1}} {κ : Cardinal.{w}}
-
 /-- Two commutative algebras are equivalent if the corresponding functors are. -/
-theorem exists_isEquivalence_of_equivalentFunctors [SymmetricMonoidal q]
-    {A B : (algebraFunctors q) _⦋0⦌} (h : EquivalentFunctors (toSection A) (toSection B)) :
+theorem exists_isEquivalence_of_equivalentFunctors {X : SSet.{u}}
+    {q : X ⟶ nerve FinPointed.{u}} [SymmetricMonoidal q] {A B : (algebraFunctors q) _⦋0⦌}
+    (h : EquivalentFunctors (toSection A) (toSection B)) :
     ∃ e : Edge A B, e.IsEquivalence := by
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have : X.Quasicategory := quasicategory_of_innerFibration q
   obtain ⟨H, hH⟩ := h.exists_homotopy
-  let H' : Homotopy (𝟙 (nerve FinPointed.{w + 1})) (𝟙 _) := .mk' (H.h ≫ q)
+  let H' : Homotopy (𝟙 (nerve FinPointed.{u})) (𝟙 _) := .mk' (H.h ≫ q)
     (by rw [H.h₀_assoc, toSection_comp]) (by rw [H.h₁_assoc, toSection_comp])
   have hH' : H'.h = fst _ _ := homotopy_h_eq_fst _ ((Edge.isEquivalence_iff_of_edge_eq (by
     rw [Edge.map_edge, Homotopy.component_edge, Homotopy.component_edge, Homotopy.mk'_h,
@@ -73,6 +72,8 @@ theorem exists_isEquivalence_of_equivalentFunctors [SymmetricMonoidal q]
   obtain ⟨e, he⟩ := exists_edge H hH'
   exact ⟨e, isEquivalence_of_evalAt_one e
     ((Edge.isEquivalence_iff_of_edge_eq (he _).symm).1 (hH _))⟩
+
+variable {X : SSet.{w + 1}} {q : X ⟶ nerve FinPointed.{w + 1}} {κ : Cardinal.{w}}
 
 private lemma small_nerve : Small.{w} (Σ n : ℕ, (nerve FinPointed.{w + 1}) _⦋n⦌) :=
   nerve.small_sigma_of_locallySmall.{w} FinPointed.{w + 1}
