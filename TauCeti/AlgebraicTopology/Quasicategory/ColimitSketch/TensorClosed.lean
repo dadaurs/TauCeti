@@ -86,7 +86,7 @@ lemma IsCoCartesianPushforward.prop_basePoint {n : FinPointed.{u}}
 
 /-- An object of `C^⊗` lies in the full subcategory defined by `P` if and only if its components
 have `P`. -/
-lemma mem_fullSubcategory_iff_of_isCoCartesianPushforward [CoCartesianFibration q]
+lemma mem_fullSubcategory_iff_of_isCoCartesianPushforward
     {n : FinPointed.{u}} {s : W ⟶ X}
     {g : Fin n.len → (W ⟶ (fiber q (FinPointed.mk 1).vertex : SSet))}
     (h : ∀ i, IsCoCartesianPushforward q (nerve.edgeMk (FinPointed.ρ i)) s (g i))
@@ -151,7 +151,7 @@ theorem isTensorClosed [SymmetricMonoidal q] (ht : IsTensorFunctor q t)
 
 /-- A property closed under the tensor product holds for the tensor product of two objects with
 this property. -/
-theorem prop_app [CoCartesianFibration q] (ht : IsTensorFunctor q t)
+theorem prop_app (ht : IsTensorFunctor q t)
     (hP : IsClosedUnderEquivalences P)
     (h : IsTensorClosed q P) {a b : (fiber q (FinPointed.mk 1).vertex : SSet) _⦋0⦌} (ha : P a)
     (hb : P b) : P (t.app _ (a, b)) := by
@@ -214,7 +214,7 @@ lemma equivalentFunctors_unit [SymmetricMonoidal q] {s s' : W ⟶ X}
       _ hg hg'
 
 /-- The unit has every property which is closed under the tensor product. -/
-theorem SymmetricMonoidal.IsTensorClosed.prop_unit [CoCartesianFibration q]
+theorem SymmetricMonoidal.IsTensorClosed.prop_unit
     {P : (fiber q (FinPointed.mk 1).vertex : SSet) _⦋0⦌ → Prop} (h : IsTensorClosed q P)
     (hP : IsClosedUnderEquivalences P)
     {s : W ⟶ X} {g : W ⟶ (fiber q (FinPointed.mk 1).vertex : SSet)}
