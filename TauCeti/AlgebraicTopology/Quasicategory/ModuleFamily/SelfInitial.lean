@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Initial
+import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.UnitInitial
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.SelfAlgebra
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
@@ -294,42 +295,12 @@ theorem isCoCartesian_map_self_ofPoint :
 theorem isInitialVertex_selfAlgebra :
     (algebraFunctors (π A)).IsInitialVertex (selfAlgebra A hq) := by
   have hs' := symmetricMonoidal A hq
-  have hπ : CoCartesianFibration (π A) := coCartesianFibration_π A hq
-  have hi' : InnerFibration (π A) := hπ.toInnerFibration
-  have : (modulesOver A).Quasicategory := quasicategory_of_innerFibration (π A)
-  have : (algebraFunctors (π A)).Quasicategory := inferInstance
-  obtain ⟨I, hI, hIm⟩ := algebraFunctors.exists_isInitialVertex (π A)
-  obtain ⟨e⟩ := hI.nonempty_edge (selfAlgebra A hq)
-  refine (Edge.IsEquivalence.isInitialVertex_iff (e := e) ?_).1 hI
-  refine algebraFunctors.isEquivalence_of_evalAt_one e ?_
-  let ψ := e.map (markedFamily.ι (π A) _ _)
   let f := nerve.edgeMk ofPoint.{u}
-  have hS : (ihomFamily.mapEdge (π A) algebraShape ((markedFamily.ι (π A) _ _).app _
-      (selfAlgebra A hq)) f).IsCoCartesian (π A) := by
-    refine (isCoCartesian_map_self_ofPoint A hq).of_edge_eq ?_
-    refine Eq.trans ?_ (ihomFamily.mapEdge_edge _ _).symm
-    refine (congrArg (fun g ↦ g.app (op ⦋1⦌) f.edge) (lift_selfAlgebra_ev A hq)).symm.trans ?_
-    exact congrArg (fun z ↦ (ihomFamily.ev (π A) algebraShape).app (op ⦋1⦌) (f.edge, z))
-      (const_app_one _ f.edge)
-  have hG : (ihomFamily.mapEdge (π A) algebraShape ((markedFamily.ι (π A) _ _).app _ I)
-      f).IsCoCartesian (π A) :=
-    (ihomFamily.preservesMarked_iff.1 hIm f (Set.mem_univ _)).of_edge_eq
-      (ihomFamily.mapEdge_edge _ _).symm
-  have hψ (n : FinPointed.{u}) :
-      ((ψ.map (ihomFamily.evalAt (π A) algebraShape n.vertex)).map (π A)).edge =
-        (nerve FinPointed.{u}).σ 0 n.vertex :=
-    (ihomFamily.map_map_evalAt_edge ψ _).trans rfl
-  have h₀ := hs'.isSegal.isEquivalence_of_map_eq_id _ (hψ (.mk 0))
-  have hsq := ihomFamily.homMk_map_evalAt_comp_mapEdge ψ f
-  obtain ⟨m, hm⟩ := homMk_surjective (homMk (ψ.map (ihomFamily.evalAt (π A) algebraShape
-    (FinPointed.mk 0).vertex)) ≫ homMk (ihomFamily.mapEdge (π A) algebraShape _ f))
-  obtain ⟨d⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 hm.symm
-  obtain ⟨d'⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 (hm.trans hsq).symm
-  have h₁ := (hG.right_of_compStruct ((h₀.isCoCartesian (π A)).of_compStruct hS d)
-    d').isStronglyCocartesian_homMk ((hψ (.mk 1)).trans (nerve.σ_zero_nerveEquiv_symm _))
-  exact (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).2
-    (Functor.IsStronglyCocartesian.isIso_of_base_isIso (toBase (π A))
-      (𝟙 (FinPointed.mk.{u} 1)) (homMk (ψ.map (ihomFamily.evalAt (π A) algebraShape
-        (FinPointed.mk 1).vertex))))
+  refine algebraFunctors.isInitialVertex_of_isCoCartesian_ofPoint _ ?_
+  refine (isCoCartesian_map_self_ofPoint A hq).of_edge_eq ?_
+  refine Eq.trans ?_ (ihomFamily.mapEdge_edge _ _).symm
+  refine (congrArg (fun g ↦ g.app (op ⦋1⦌) f.edge) (lift_selfAlgebra_ev A hq)).symm.trans ?_
+  exact congrArg (fun z ↦ (ihomFamily.ev (π A) algebraShape).app (op ⦋1⦌) (f.edge, z))
+    (const_app_one _ f.edge)
 
 end SSet.modulesOver

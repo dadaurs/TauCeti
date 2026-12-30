@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.HomotopyCategory
 public import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.OverMap
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Component
@@ -125,8 +124,9 @@ private lemma isEquivalence_of_map_fiber_ι {Y S : SSet.{u}} [Quasicategory Y] [
   exact (h.isCoCartesian r).isEquivalence_of_map_fiber_ι
 
 /-- A homotopy whose components are equivalences gives an isomorphism. -/
-lemma isIso_homClass [InnerFibration p] [B.Quasicategory] {a b : LiftCategory p r} (H : Homotopy a.val b.val)
-    (hH : H.h ≫ p = fst _ _ ≫ r) (h : ∀ k, (H.component k).IsEquivalence) :
+lemma isIso_homClass [InnerFibration p] [B.Quasicategory] {a b : LiftCategory p r}
+    (H : Homotopy a.val b.val) (hH : H.h ≫ p = fst _ _ ≫ r)
+    (h : ∀ k, (H.component k).IsEquivalence) :
     IsIso (homClass H hH) := by
   have := quasicategory_of_innerFibration p
   have he : (homotopyEdge H hH).IsEquivalence := by
@@ -139,7 +139,8 @@ lemma isIso_homClass [InnerFibration p] [B.Quasicategory] {a b : LiftCategory p 
   have : IsIso (homMk (homotopyEdge H hH)) :=
     (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 he
   exact ⟨InducedCategory.homMk (inv (homMk (homotopyEdge H hH))),
-    InducedCategory.hom_ext (IsIso.hom_inv_id (homMk (homotopyEdge H hH))), InducedCategory.hom_ext (IsIso.inv_hom_id (homMk (homotopyEdge H hH)))⟩
+    InducedCategory.hom_ext (IsIso.hom_inv_id (homMk (homotopyEdge H hH))),
+    InducedCategory.hom_ext (IsIso.inv_hom_id (homMk (homotopyEdge H hH)))⟩
 
 section Functor
 
@@ -282,8 +283,9 @@ noncomputable def pushHomotopy {F F' : X ⟶ Y} (hF : F ≫ q = p) (hF' : F' ≫
     rw [push_map_homClass, push_map_homClass]
     refine InducedCategory.hom_ext ?_
     refine homMk_square_of_edge_eq ((mapHomotopy hF hF' H hH r).homMk_component_naturality
-      (homotopyEdge J hJ)) (map_homotopyEdge_edge F hF J hJ) (mapHomotopy_component_edge hF hF' H hH b)
-        (mapHomotopy_component_edge hF hF' H hH a) (map_homotopyEdge_edge F' hF' J hJ)
+      (homotopyEdge J hJ)) (map_homotopyEdge_edge F hF J hJ)
+        (mapHomotopy_component_edge hF hF' H hH b) (mapHomotopy_component_edge hF hF' H hH a)
+         (map_homotopyEdge_edge F' hF' J hJ)
 
 lemma pushHomotopy_app {F F' : X ⟶ Y} (hF : F ≫ q = p) (hF' : F' ≫ q = p)
     (H : Homotopy F F') (hH : H.h ≫ q = fst _ _ ≫ p) [InnerFibration p] (a : LiftCategory p r) :
@@ -303,25 +305,99 @@ lemma isIso_pushHomotopy_app [B.Quasicategory] {F F' : X ⟶ Y} (hF : F ≫ q = 
 
 /-- **Functoriality in the source**: restriction of lifts along a map `i : K' ⟶ K`. -/
 @[expose]
-noncomputable def precomp (i : K' ⟶ K) (p : X ⟶ B) (r : K ⟶ B) :
-    LiftCategory p r ⥤ LiftCategory p (i ≫ r) :=
-  functorOfMap (ihomOver.pre i) (fun a ↦ ⟨i ≫ a.val, by rw [Category.assoc, a.property]⟩) fun a ↦
-    ihomOver.obj₀Equiv.injective (Subtype.ext (by
-      rw [ihomOver.obj₀Equiv_pre_app_coe, Equiv.apply_symm_apply, Equiv.apply_symm_apply]))
+noncomputable def precomp (i : K' ⟶ K) (p : X ⟶ B) {r : K ⟶ B} {r' : K' ⟶ B} (h : i ≫ r = r') :
+    LiftCategory p r ⥤ LiftCategory p r' :=
+  functorOfMap (h ▸ ihomOver.pre i)
+    (fun a ↦ ⟨i ≫ a.val, by rw [Category.assoc, a.property, h]⟩) fun a ↦ by
+      subst h
+      exact ihomOver.obj₀Equiv.injective (Subtype.ext (by
+        rw [ihomOver.obj₀Equiv_pre_app_coe, Equiv.apply_symm_apply, Equiv.apply_symm_apply]))
 
 @[simp]
-lemma precomp_obj_val (i : K' ⟶ K) (a : LiftCategory p r) :
-    ((precomp i p r).obj a).val = i ≫ a.val := (rfl)
+lemma precomp_obj_val (i : K' ⟶ K) {r' : K' ⟶ B} (h : i ≫ r = r') (a : LiftCategory p r) :
+    ((precomp i p h).obj a).val = i ≫ a.val := (rfl)
 
-lemma precomp_map_homClass (i : K' ⟶ K) {a b : LiftCategory p r}
+lemma precomp_map_homClass (i : K' ⟶ K) {r' : K' ⟶ B} (h : i ≫ r = r') {a b : LiftCategory p r}
     (H : Homotopy a.val b.val) (hH : H.h ≫ p = fst _ _ ≫ r) :
-    (precomp i p r).map (homClass H hH) =
-      homClass (a := (precomp i p r).obj a) (b := (precomp i p r).obj b) (H.precomp i)
-        (by rw [Homotopy.precomp_h, Category.assoc, hH, whiskerRight_fst_assoc]) := by
+    (precomp i p h).map (homClass H hH) =
+      homClass (a := (precomp i p h).obj a) (b := (precomp i p h).obj b) (H.precomp i)
+        (by rw [Homotopy.precomp_h, Category.assoc, hH, whiskerRight_fst_assoc, h]) := by
+  subst h
   refine functorOfMap_map_homClass _ (fun a : LiftCategory p r ↦
     (⟨i ≫ a.val, by rw [Category.assoc, a.property]⟩ : LiftCategory p (i ≫ r))) _ H hH
       (H.precomp i) _ ?_
   rw [ihomOver.homEquiv_comp_pre_coe, Equiv.apply_symm_apply, Homotopy.precomp_h]
+
+/-- Two homotopies with the same underlying map have the same class. -/
+lemma homClass_congr {a b : LiftCategory p r} {H H' : Homotopy a.val b.val} (h : H.h = H'.h)
+    (hH : H.h ≫ p = fst _ _ ≫ r) : homClass H hH = homClass H' (h ▸ hH) := by
+  refine InducedCategory.hom_ext (congrArg homMk (Edge.ext ?_))
+  rw [homotopyEdge_edge, homotopyEdge_edge]
+  exact congrArg (fun g ↦ yonedaEquiv (ihomOver.homEquiv.symm g)) (Subtype.ext h)
+
+section Interchange
+
+variable [InnerFibration p] {Z : SSet.{u}} {t : Z ⟶ B}
+
+lemma push_map_push_map (F : X ⟶ Y) (hF : F ≫ q = p) (G : Y ⟶ Z) (hG : G ≫ t = q)
+    {a b : LiftCategory p r} (φ : a ⟶ b) :
+    (push G hG r).map ((push F hF r).map φ) =
+      (push (F ≫ G) (by rw [Category.assoc, hG, hF]) r).map φ := by
+  obtain ⟨H, hH, rfl⟩ := exists_homClass_eq φ
+  refine ((congrArg (push G hG r).map (push_map_homClass F hF H hH)).trans
+    (push_map_homClass (a := (push F hF r).obj a) (b := (push F hF r).obj b) G hG
+      (H.postcomp F) _)).trans (.trans ?_ (push_map_homClass (F ≫ G) _ H hH).symm)
+  refine homClass_congr ?_ _
+  exact ((Homotopy.postcomp_h (H.postcomp F) G).trans ((congrArg (· ≫ G)
+    (Homotopy.postcomp_h H F)).trans (Category.assoc _ _ _))).trans (Homotopy.postcomp_h H _).symm
+
+lemma push_id_map {a b : LiftCategory p r} (φ : a ⟶ b) :
+    (push (𝟙 X) (Category.id_comp p) r).map φ = φ := by
+  obtain ⟨H, hH, rfl⟩ := exists_homClass_eq φ
+  rw [push_map_homClass]
+  refine homClass_congr ?_ _
+  simp only [Homotopy.postcomp_h, Category.comp_id]
+
+lemma precomp_map_precomp_map {K'' : SSet.{u}} (i : K' ⟶ K) {r' : K' ⟶ B} (h : i ≫ r = r')
+    (j : K'' ⟶ K') {r'' : K'' ⟶ B} (h' : j ≫ r' = r'') {a b : LiftCategory p r} (φ : a ⟶ b) :
+    (precomp j p h').map ((precomp i p h).map φ) =
+      (precomp (j ≫ i) p (by rw [Category.assoc, h, h'])).map φ := by
+  obtain ⟨H, hH, rfl⟩ := exists_homClass_eq φ
+  refine ((congrArg (precomp j p h').map (precomp_map_homClass i h H hH)).trans
+    (precomp_map_homClass (a := (precomp i p h).obj a) (b := (precomp i p h).obj b) j h'
+      (H.precomp i) _)).trans (.trans ?_ (precomp_map_homClass (j ≫ i) _ H hH).symm)
+  refine homClass_congr ?_ _
+  exact ((Homotopy.precomp_h (H.precomp i) j).trans ((congrArg (j ▷ _ ≫ ·)
+    (Homotopy.precomp_h H i)).trans (comp_whiskerRight_assoc j i _ _).symm)).trans
+      (Homotopy.precomp_h H _).symm
+
+lemma push_map_precomp_map (F : X ⟶ Y) (hF : F ≫ q = p) (i : K' ⟶ K) {r' : K' ⟶ B}
+    (h : i ≫ r = r') {a b : LiftCategory p r} (φ : a ⟶ b) :
+    (push F hF r').map ((precomp i p h).map φ) =
+      (precomp i q h).map ((push F hF r).map φ) := by
+  obtain ⟨H, hH, rfl⟩ := exists_homClass_eq φ
+  refine ((congrArg (push F hF r').map (precomp_map_homClass i h H hH)).trans
+    (push_map_homClass (a := (precomp i p h).obj a) (b := (precomp i p h).obj b) F hF
+      (H.precomp i) _)).trans (.trans ?_ ((congrArg (precomp i q h).map
+        (push_map_homClass F hF H hH)).trans (precomp_map_homClass (a := (push F hF r).obj a)
+          (b := (push F hF r).obj b) i h (H.postcomp F) _)).symm)
+  refine homClass_congr ?_ _
+  exact ((Homotopy.postcomp_h (H.precomp i) F).trans ((congrArg (· ≫ F)
+    (Homotopy.precomp_h H i)).trans (Category.assoc _ _ _))).trans
+      ((Homotopy.precomp_h (H.postcomp F) i).trans (congrArg (i ▷ _ ≫ ·)
+        (Homotopy.postcomp_h H F))).symm
+
+/-- **The interchange law**: a morphism `φ : a ⟶ b` of lifts to `X` and a morphism `γ : F ⟶ F'` of
+maps `X ⟶ Y` over `B`. -/
+lemma push_map_comp_precomp_map [InnerFibration q] {F F' : LiftCategory q p} (γ : F ⟶ F')
+    {a b : LiftCategory p r} (φ : a ⟶ b) :
+    (push F.val F.property r).map φ ≫ (precomp b.val q b.property).map γ =
+      (precomp a.val q a.property).map γ ≫ (push F'.val F'.property r).map φ := by
+  obtain ⟨H, hH, rfl⟩ := exists_homClass_eq γ
+  rw [precomp_map_homClass, precomp_map_homClass]
+  exact (pushHomotopy F.property F'.property H hH r).naturality φ
+
+end Interchange
 
 end Functor
 
