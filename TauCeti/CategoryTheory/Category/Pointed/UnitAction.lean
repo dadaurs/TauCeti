@@ -5,8 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
-public import TauCeti.CategoryTheory.Category.Pointed.SegalAction
+public import TauCeti.CategoryTheory.Category.Pointed.SegalUnit
 
 /-!
 # Multiplication by the unit module, in the homotopy category
@@ -29,11 +28,47 @@ from the Segal condition.
 
 public section
 
-universe u v w
+universe u v w v' w'
 
 open CategoryTheory
 
-namespace TauCeti.MarkedFinPointed
+namespace TauCeti
+
+variable {𝒳 : Type w} [Category.{v} 𝒳]
+
+section Bool
+
+variable {ℱ : Type w'} [Category.{v'} ℱ] {Q : 𝒳 ⥤ ℱ}
+
+/-- Two morphisms to a Segal cone with two legs are equal if they lie over the same morphism and
+their composites with the legs are equal. -/
+lemma IsSegalCone.hom_ext_of_isHomLift_bool {y z z' : 𝒳} {r : y ⟶ z} {r' : y ⟶ z'}
+    (h : IsSegalCone Q (Bool.rec r r' : ∀ j : Bool, y ⟶ Bool.rec z z' j)) {x : 𝒳}
+    {a b : ℱ} (k : a ⟶ b) {f g : x ⟶ y} (_ : Q.IsHomLift k f) (_ : Q.IsHomLift k g)
+    (h₁ : f ≫ r = g ≫ r) (h₂ : f ≫ r' = g ≫ r') : f = g :=
+  h.hom_ext_of_isHomLift k fun
+    | false => h₁
+    | true => h₂
+
+/-- The existence of morphisms to a Segal cone with two legs. -/
+lemma IsSegalCone.exists_isHomLift_bool {y z z' : 𝒳} {r : y ⟶ z} {r' : y ⟶ z'}
+    (h : IsSegalCone Q (Bool.rec r r' : ∀ j : Bool, y ⟶ Bool.rec z z' j)) {x : 𝒳}
+    {a b c c' : ℱ} (k : a ⟶ b) (s : b ⟶ c) (s' : b ⟶ c')
+    (hs : Q.IsHomLift s r)
+    (hs' : Q.IsHomLift s' r') (hx : Q.obj x = a) {g : x ⟶ z} {g' : x ⟶ z'}
+    (hg : Q.IsHomLift (k ≫ s) g) (hg' : Q.IsHomLift (k ≫ s') g') :
+    ∃ f : x ⟶ y, Q.IsHomLift k f ∧ f ≫ r = g ∧ f ≫ r' = g' := by
+  have h₁ (j : Bool) : Q.IsHomLift (Bool.rec s s' j : b ⟶ Bool.rec c c' j)
+      (Bool.rec r r' j : y ⟶ Bool.rec z z' j) := by cases j <;> assumption
+  have h₂ (j : Bool) : Q.IsHomLift (k ≫ (Bool.rec s s' j : b ⟶ Bool.rec c c' j))
+      (Bool.rec g g' j : x ⟶ Bool.rec z z' j) := by cases j <;> assumption
+  obtain ⟨f, hf, hf'⟩ := h.exists_isHomLift (c := fun j ↦ Bool.rec c c' j)
+    (fun j ↦ Bool.rec s s' j) k hx (IsHomLift.domain_eq Q s r) (fun j ↦ Bool.rec g g' j)
+  exact ⟨f, hf, hf' false, hf' true⟩
+
+end Bool
+
+namespace MarkedFinPointed
 
 /-- The map of smash products given by a pair of maps. -/
 abbrev smashMap {k k' : MarkedFinPointed.{u}} {n n' : FinPointed.{u}} (f : k ⟶ k') (g : n ⟶ n') :
@@ -54,10 +89,6 @@ def actionToPair : smashForget.obj (actionShape.{u}, FinPointed.mk 1) ⟶
 def algToMod : smashForget.obj (algShape.{u}, FinPointed.mk 1) ⟶
     smashForget.obj (modShape, FinPointed.mk 1) := ⟨![0, 1], rfl⟩
 
-/-- The map from `⟨0⟩` to `⟨1⟩`. -/
-@[expose]
-def zeroToOne : FinPointed.mk.{u} 0 ⟶ .mk 1 := ⟨![0], rfl⟩
-
 private abbrev P : MarkedFinPointed.{u} := actionShape
 
 private abbrev N : MarkedFinPointed.{u} := algShape
@@ -74,7 +105,7 @@ private def toO : L.{u} ⟶ O := ⟨⟨fun _ ↦ 0, rfl⟩, rfl⟩
 
 private def fromO : O ⟶ N.{u} := ⟨⟨fun _ ↦ 0, rfl⟩, rfl⟩
 
-variable {𝒳 : Type w} [Category.{v} 𝒳] {Q : 𝒳 ⥤ FinPointed.{u}}
+variable {Q : 𝒳 ⥤ FinPointed.{u}}
 
 /-- The map `{a, m} ∧ ⟨1⟩ ⟶ {a, m} ∧ ⟨2⟩` with `a ↦ (a, 1)` and `m ↦ (m, 2)`. -/
 private def diag : smashForget.obj (P.{u}, I) ⟶ smashForget.obj (P, II) := ⟨![0, 1, 4], rfl⟩
@@ -87,30 +118,6 @@ private def toZero₁ : smashForget.obj (N.{u}, I) ⟶ smashForget.obj (L, FinPo
   ⟨![0, 0], rfl⟩
 
 private def toZero₂ : smashForget.obj (N.{u}, I) ⟶ smashForget.obj (O, I) := ⟨![0, 0], rfl⟩
-
-/-- Two morphisms to a Segal cone with two legs are equal if they lie over the same morphism and
-their composites with the legs are equal. -/
-private lemma pair_ext {y z z' : 𝒳} {r : y ⟶ z} {r' : y ⟶ z'}
-    (h : IsSegalCone Q (Bool.rec r r' : ∀ j : Bool, y ⟶ Bool.rec z z' j)) {x : 𝒳}
-    {a b : FinPointed.{u}} (k : a ⟶ b) {f g : x ⟶ y} (_ : Q.IsHomLift k f) (_ : Q.IsHomLift k g)
-    (h₁ : f ≫ r = g ≫ r) (h₂ : f ≫ r' = g ≫ r') : f = g :=
-  h.hom_ext_of_isHomLift k fun
-    | false => h₁
-    | true => h₂
-
-private lemma exists_pair {y z z' : 𝒳} {r : y ⟶ z} {r' : y ⟶ z'}
-    (h : IsSegalCone Q (Bool.rec r r' : ∀ j : Bool, y ⟶ Bool.rec z z' j)) {x : 𝒳}
-    {a b c c' : FinPointed.{u}} (k : a ⟶ b) (s : b ⟶ c) (s' : b ⟶ c') (hs : Q.IsHomLift s r)
-    (hs' : Q.IsHomLift s' r') (hx : Q.obj x = a) {g : x ⟶ z} {g' : x ⟶ z'}
-    (hg : Q.IsHomLift (k ≫ s) g) (hg' : Q.IsHomLift (k ≫ s') g') :
-    ∃ f : x ⟶ y, Q.IsHomLift k f ∧ f ≫ r = g ∧ f ≫ r' = g' := by
-  have h₁ (j : Bool) : Q.IsHomLift (Bool.rec s s' j : b ⟶ Bool.rec c c' j)
-      (Bool.rec r r' j : y ⟶ Bool.rec z z' j) := by cases j <;> assumption
-  have h₂ (j : Bool) : Q.IsHomLift (k ≫ (Bool.rec s s' j : b ⟶ Bool.rec c c' j))
-      (Bool.rec g g' j : x ⟶ Bool.rec z z' j) := by cases j <;> assumption
-  obtain ⟨f, hf, hf'⟩ := h.exists_isHomLift (c := fun j ↦ Bool.rec c c' j)
-    (fun j ↦ Bool.rec s s' j) k hx (IsHomLift.domain_eq Q s r) (fun j ↦ Bool.rec g g' j)
-  exact ⟨f, hf, hf' false, hf' true⟩
 
 /-- **Multiplication by the unit module is the action.** Let `ΦM`, `ΦS` and `Φz` be the functors
 given by a module `M`, by the unit module `S` and by the pair `z = (S, M)`, with the projections
@@ -145,7 +152,7 @@ theorem mul_eq_action {ΦM ΦS Φz : MarkedFinPointed.{u} ⥤ 𝒳} {a : FinPoin
     (τz_μ : τz ≫ μ.app _ = a.map (smashMap (𝟙 _) foldTwo) ≫ (τM _).hom)
     -- The composite of `i` and `r₁` is zero.
     (hir₁ : ∃ d : ΦM.obj modShape ⟶ a.obj (smashForget.obj (modShape, .mk 0)),
-      i.app _ ≫ r₁.app _ = d ≫ a.map (smashMap (𝟙 _) zeroToOne) ≫ (τS _).hom)
+      i.app _ ≫ r₁.app _ = d ≫ a.map (smashMap (𝟙 _) ofPoint) ≫ (τS _).hom)
     -- The Segal conditions.
     (hzL : IsSegalCone Q (Bool.rec (r₁.app modShape) (r₂.app modShape) :
       ∀ j, Φz.obj modShape ⟶ Bool.rec (ΦS.obj modShape) (ΦM.obj modShape) j))
@@ -156,9 +163,9 @@ theorem mul_eq_action {ΦM ΦS Φz : MarkedFinPointed.{u} ⥤ 𝒳} {a : FinPoin
     (hzP : IsSegalCone Q (Bool.rec (Φz.map toAlg) (Φz.map toModule) :
       ∀ j, Φz.obj actionShape ⟶ Bool.rec (Φz.obj algShape) (Φz.obj modShape) j))
     (hO : ∀ {n : FinPointed.{u}} (_ : n.len = 0) {x} (f g : x ⟶ a.obj n), f = g)
-    {y : 𝒳} (j : y ⟶ Φz.obj modShape) [Q.IsHomLift actionToPair j]
+    {y : 𝒳} (j : y ⟶ Φz.obj modShape) (_ : Q.IsHomLift actionToPair j)
     (J : y ⟶ ΦM.obj actionShape)
-    [Q.IsHomLift (𝟙 (smashForget.obj (actionShape, FinPointed.mk 1))) J]
+    (_ : Q.IsHomLift (𝟙 (smashForget.obj (actionShape, FinPointed.mk 1))) J)
     (h₁ : j ≫ r₁.app _ = J ≫ ΦM.map toAlg ≫ (τM _).inv ≫ a.map algToMod ≫ (τS _).hom)
     (h₂ : j ≫ r₂.app _ = J ≫ ΦM.map toModule) :
     j ≫ μ.app _ = J ≫ ΦM.map action := by
@@ -180,7 +187,8 @@ theorem mul_eq_action {ΦM ΦS Φz : MarkedFinPointed.{u} ⥤ 𝒳} {a : FinPoin
     simpa using this
   have hpM : p ≫ (τM _).hom = J ≫ ΦM.map toAlg := by simp [hp']
   -- The map from `(A, M)` to the action on the pair.
-  obtain ⟨ι, hι, hι₁, hι₂⟩ := exists_pair hzP diag (smashMap toAlg (𝟙 II)) (smashMap toModule (𝟙 II))
+  obtain ⟨ι, hι, hι₁, hι₂⟩ := hzP.exists_isHomLift_bool diag (smashMap toAlg (𝟙 II))
+    (smashMap toModule (𝟙 II))
     inferInstance inferInstance (IsHomLift.domain_eq Q (𝟙 (smashForget.obj (P, I))) J)
     (g := p ≫ a.map inclAlg₁ ≫ τz) (g' := g ≫ i.app L) (by
       have h : diag ≫ smashMap toAlg.{u} (𝟙 II) = smashMap toAlg (𝟙 I) ≫ inclAlg₁ ≫ 𝟙 _ :=
@@ -194,7 +202,8 @@ theorem mul_eq_action {ΦM ΦS Φz : MarkedFinPointed.{u} ⥤ 𝒳} {a : FinPoin
       infer_instance)
   -- The composites of `ι` with the maps of the pair.
   have hr₁P : ι ≫ r₁.app P = p ≫ a.map inclAlg₂ ≫ (τS P).hom := by
-    refine pair_ext hSP (diag ≫ smashMap (𝟙 P) (projTwo 0)) inferInstance ?_ ?_ ?_
+    refine IsSegalCone.hom_ext_of_isHomLift_bool hSP (diag ≫ smashMap (𝟙 P) (projTwo 0))
+      inferInstance ?_ ?_ ?_
     · have h : diag ≫ smashMap (𝟙 P) (projTwo.{u} 0) =
           smashMap toAlg (𝟙 I) ≫ inclAlg₂ ≫ 𝟙 _ := FinPointed.hom_ext (by decide)
       rw [h]
@@ -204,12 +213,13 @@ theorem mul_eq_action {ΦM ΦS Φz : MarkedFinPointed.{u} ⥤ 𝒳} {a : FinPoin
       refine congrArg (fun f ↦ p ≫ a.map f ≫ _) (FinPointed.hom_ext (by decide))
     · rw [Category.assoc, ← r₁.naturality, reassoc_of% hι₂, hd, Category.assoc, Category.assoc,
         ← τS_map, ← a.map_comp_assoc]
-      have h : inclAlg₂.{u} ≫ smashMap toModule (𝟙 I) = toZero₁ ≫ smashMap (𝟙 L) zeroToOne :=
+      have h : inclAlg₂.{u} ≫ smashMap toModule (𝟙 I) = toZero₁ ≫ smashMap (𝟙 L) ofPoint :=
         FinPointed.hom_ext (by decide)
       rw [h, a.map_comp, ← Category.assoc, ← Category.assoc, ← Category.assoc, ← Category.assoc]
       refine congrArg (fun f ↦ (f ≫ _) ≫ _) (hO (by decide) _ _)
   have hr₂P : ι ≫ r₂.app P = g ≫ ΦM.map fromModule := by
-    refine pair_ext hMP (diag ≫ smashMap (𝟙 P) (projTwo 1)) inferInstance ?_ ?_ ?_
+    refine IsSegalCone.hom_ext_of_isHomLift_bool hMP (diag ≫ smashMap (𝟙 P) (projTwo 1))
+      inferInstance ?_ ?_ ?_
     · have h : diag ≫ smashMap (𝟙 P) (projTwo.{u} 1) =
           smashMap toModule (𝟙 I) ≫ smashMap fromModule (𝟙 I) := FinPointed.hom_ext (by decide)
       rw [h]
@@ -227,7 +237,8 @@ theorem mul_eq_action {ΦM ΦS Φz : MarkedFinPointed.{u} ⥤ 𝒳} {a : FinPoin
     · rw [Category.assoc, ← r₂.naturality, reassoc_of% hι₂, Category.assoc, ← ΦM.map_comp,
         fromModule_toModule, ← NatTrans.comp_app, hir, ΦM.map_id, NatTrans.id_app]
   have hμP : ι ≫ μ.app P = J := by
-    refine pair_ext hMP (diag ≫ smashMap (𝟙 P) foldTwo) inferInstance ?_ ?_ ?_
+    refine IsSegalCone.hom_ext_of_isHomLift_bool hMP (diag ≫ smashMap (𝟙 P) foldTwo) inferInstance
+      ?_ ?_ ?_
     · have h : diag.{u} ≫ smashMap (𝟙 P) foldTwo = 𝟙 _ := FinPointed.hom_ext (by decide)
       rw [h]
       infer_instance
@@ -238,7 +249,8 @@ theorem mul_eq_action {ΦM ΦS Φz : MarkedFinPointed.{u} ⥤ 𝒳} {a : FinPoin
         NatTrans.id_app, Category.comp_id, hg']
   -- The composite with the action on the pair is `j`.
   have hj : ι ≫ Φz.map action = j := by
-    refine pair_ext hzL (diag ≫ smashMap action (𝟙 II)) inferInstance ?_ ?_ ?_
+    refine IsSegalCone.hom_ext_of_isHomLift_bool hzL (diag ≫ smashMap action (𝟙 II)) inferInstance
+      ?_ ?_ ?_
     · have h : diag.{u} ≫ smashMap action (𝟙 II) = actionToPair := FinPointed.hom_ext (by decide)
       rw [h]
       infer_instance
@@ -250,4 +262,6 @@ theorem mul_eq_action {ΦM ΦS Φz : MarkedFinPointed.{u} ⥤ 𝒳} {a : FinPoin
         ΦM.map_id, Category.comp_id, h₂, hg']
   rw [← hj, Category.assoc, μ.naturality, reassoc_of% hμP]
 
-end TauCeti.MarkedFinPointed
+end MarkedFinPointed
+
+end TauCeti
