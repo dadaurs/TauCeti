@@ -89,7 +89,7 @@ private lemma homMk_comp_eq_of_map [IsFullyFaithful g] {x y y' z : X _⦋0⦌} {
 
 omit [CoCartesianFibration p] [X.Quasicategory] [E.Quasicategory] [S.Quasicategory] in
 /-- Commutative squares in the homotopy category only depend on the underlying edges. -/
-private lemma homMk_comp_eq_comp_of_edge_eq {x y₁ y₂ z x' y₁' y₂' z' : E _⦋0⦌} {e₁ : Edge x y₁}
+lemma HomotopyCategory.homMk_square_of_edge_eq {x y₁ y₂ z x' y₁' y₂' z' : E _⦋0⦌} {e₁ : Edge x y₁}
     {f₁ : Edge y₁ z} {e₂ : Edge x y₂} {f₂ : Edge y₂ z} {e₁' : Edge x' y₁'} {f₁' : Edge y₁' z'}
     {e₂' : Edge x' y₂'} {f₂' : Edge y₂' z'} (he₁ : e₁.edge = e₁'.edge) (hf₁ : f₁.edge = f₁'.edge)
     (he₂ : e₂.edge = e₂'.edge) (hf₂ : f₂.edge = f₂'.edge)
@@ -114,7 +114,8 @@ private lemma isCoCartesian_of_compactModel (hg : IsStrictCompactEmbedding κ p 
   obtain ⟨b₁, hb₁, h₁⟩ := exists_isEquivalence_lift m.isEquivalence_tgtEdge (hχ t)
   let z : (fiber p (p.app _ (N'.app _ s)) : SSet) _⦋0⦌ :=
     ⟨N'.app _ s, mem_fiber_of_app_eq_map _ _ _ (𝟙 _) (by simp)⟩
-  refine ⟨⟨_, z, rfl, hp.isCardinalCompact_of_isCoCartesian m.isFiberwiseCompact (f := b₀) (hb₀.isCoCartesian p)⟩,
+  refine ⟨⟨_, z, rfl, hp.isCardinalCompact_of_isCoCartesian m.isFiberwiseCompact (f := b₀)
+    (hb₀.isCoCartesian p)⟩,
     ?_, m.isCoCartesian.of_comp_eq_comp hb₀ hb₁ (homMk_comp_eq_of_map (g := g) ?_)⟩
   · have h : homMk b₀ ≫ homMk (l s) = homMk m.toSection := by
       rw [← Category.comp_id (homMk m.toSection), ← homMk_id]
@@ -181,8 +182,9 @@ theorem IsStrictCompactEmbedding.exists_lift_of_compactModel (hg : IsStrictCompa
     rfl
   have key {s t : S _⦋0⦌} (e : Edge s t) (he : e.edge ∈ M) :=
     isCoCartesian_of_compactModel hg hp χ hχ (fun {s t} e ↦ by
-      refine homMk_comp_eq_comp_of_edge_eq ?_ (hχC _) (hχC _) rfl (C.homMk_component_naturality e)
-      rw [← hN, Edge.map_edge, Edge.map_edge, Edge.map_edge, NatTrans.comp_app_apply]) L.component hL e (hU e he).some
+      refine homMk_square_of_edge_eq ?_ (hχC _) (hχC _) rfl (C.homMk_component_naturality e)
+      rw [← hN, Edge.map_edge, Edge.map_edge, Edge.map_edge, NatTrans.comp_app_apply])
+        L.component hL e (hU e he).some
   exact ⟨ι₀ ≫ l, L, χ, fun s ↦ ⟨hχ s, hL s⟩, fun s ↦ (key (Edge.id s) (hM s)).1,
     fun s ↦ (key (Edge.id s) (hM s)).2.1, fun s t e he ↦ (key e he).2.2⟩
 

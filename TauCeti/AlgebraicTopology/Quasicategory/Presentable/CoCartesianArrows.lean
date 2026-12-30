@@ -94,6 +94,29 @@ lemma uncurry_comp_toArrow {Z : SSet.{u}} (f : Z ⟶ coCartesianArrows p e) :
     uncurry (f ≫ toArrow p e g) = (coCartesianLifts.homEquiv f).val ≫ g := by
   rw [toArrow, uncurry_natural_left, uncurry_curry, coCartesianLifts.homEquiv_coe, Category.assoc]
 
+/-- The arrow of `E` underlying a coCartesian arrow. -/
+lemma toArrow_app (A : (coCartesianArrows p e : SSet) _⦋0⦌) :
+    (toArrow p e g).app _ A = (ihomObj₀Equiv _ _).symm ((lift (𝟙 _) (const A) ≫
+      coCartesianLifts.universal p (yonedaEquiv.symm e.edge)) ≫ g) := by
+  rw [Equiv.eq_symm_apply, ihomObj₀Equiv_app, toArrow, uncurry_curry, Category.assoc]
+
+/-- The object of `X` underlying the source of a coCartesian arrow. -/
+lemma source_app_coe (A : (coCartesianArrows p e : SSet) _⦋0⦌) :
+    ((source p e).app _ A).val = (lift (𝟙 _) (const A) ≫
+      coCartesianLifts.universal p (yonedaEquiv.symm e.edge)).app _
+        (stdSimplex.obj₀Equiv.symm 0) := by
+  refine (congrArg (fun f ↦ f.app (op ⦋0⦌) A) (coCartesianLifts.eval_ι (q := p)
+    (stdSimplex.obj₀Equiv.symm 0) e.yonedaEquiv_symm_edge_app_zero)).trans ?_
+  rw [NatTrans.comp_app_apply, NatTrans.comp_app_apply]
+  congr 1
+  rw [lift_id_const_app_zero]
+  have h := congrArg (fun k ↦ k.app (op ⦋0⦌) A) (lift_fst
+    (const (stdSimplex.obj₀Equiv.symm 0) : (coCartesianArrows p e : SSet) ⟶ Δ[1]) (𝟙 _))
+  have h' := congrArg (fun k ↦ k.app (op ⦋0⦌) A) (lift_snd
+    (const (stdSimplex.obj₀Equiv.symm 0) : (coCartesianArrows p e : SSet) ⟶ Δ[1]) (𝟙 _))
+  simp only [NatTrans.comp_app] at h h'
+  exact Prod.ext (h.trans (by simp [const_app, SimplexCategory.const_eq_id])) h'
+
 lemma toArrow_evalAt_zero : toArrow p e g ≫ evalAt (stdSimplex.obj₀Equiv.symm 0) E =
     source p e ≫ (fiber p s).ι ≫ g := by
   rw [toArrow, curry_evalAt, source, ← Category.assoc, ← Category.assoc, coCartesianLifts.eval_ι]

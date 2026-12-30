@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CoCartesianArrows
+public import TauCeti.AlgebraicTopology.Quasicategory.Slice.ToEdge
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalRestriction
 import TauCeti.AlgebraicTopology.Quasicategory.LocallySmall.Slice
 import TauCeti.AlgebraicTopology.Quasicategory.Slice.ConstantFamily
@@ -43,6 +44,12 @@ noncomputable def coCartesianArrows.toArrowOver (A : (coCartesianArrows p e : SS
 lemma coCartesianArrows.toArrowOver_π (A : (coCartesianArrows p e : SSet) _⦋0⦌) :
     toArrowOver p e g A ≫ slice.π _ = slice.π _ ≫ toArrow p e g := by
   rw [toArrowOver, slice.map_π]
+
+lemma coCartesianArrows.toArrowOver_toEdge (A : (coCartesianArrows p e : SSet) _⦋0⦌)
+    (w : (slice (const A : Δ[0] ⟶ coCartesianArrows p e)) _⦋0⦌) :
+    (slice.toEdge ((toArrowOver p e g A).app _ w)).edge =
+      (toArrow p e g).app _ (slice.toEdge w).edge := by
+  rw [toArrowOver, slice.toEdge_map_app_edge]
 
 lemma coCartesianArrows.homEquiv_comp_toArrowOver_coe {A : (coCartesianArrows p e : SSet) _⦋0⦌}
     {Z : SSet.{u}} (f : Z ⟶ slice (const A : Δ[0] ⟶ coCartesianArrows p e)) :
