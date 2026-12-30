@@ -176,13 +176,12 @@ lemma lastVertex_coneLift_starVertex (u : L ⥤ SimplexIndex (cosliceModel K c :
   change 𝟙 (vertex c) = 𝟙 (vertex c) ≫ 𝟙 (vertex c) ≫ 𝟙 (vertex c)
   rw [Category.comp_id, Category.comp_id]
 
-/-- The map to the undercategory given by a family of cones is the last vertex map. -/
-theorem cosliceLift_coneLift (u : L ⥤ SimplexIndex (cosliceModel K c : SSet.{u})) :
-    cosliceLift (nerveMap (coneLift c u) ≫ lastVertex K) (lastVertex_coneLift_starVertex c u) =
-      nerveMap u ≫ lastVertex _ := by
-  ext ⟨n⟩ s
-  refine (lastVertex_app_eq_map (coneLift c u) (ofSimplex ((adjoinStar L).app _ s))).trans ?_
-  refine Eq.trans ?_ (congrArg Subtype.val (lastVertex_app_eq_map u (ofSimplex s))).symm
+/-- The last vertices of a string of cones are the cone over the last vertices of the string. -/
+lemma op_lastVerticesTransformation_coneLift
+    (u : L ⥤ SimplexIndex (cosliceModel K c : SSet.{u})) (x : SimplexIndex (nerve L)) :
+    Hom.op ((lastVerticesTransformation (coneLift c u)).app ((coneIndex L).obj x)) =
+      Hom.op ((cone c).map ((lastVerticesTransformation u).app x)) := by
+  obtain ⟨@⟨⟨n⟩, s⟩⟩ := x
   let t : ComposableArrows (WithInitial L) (vertexJoin.obj n).len := startAt n ⋙ WithInitial.map s
   let dJ : ComposableArrows SimplexCategory (vertexJoin.obj n).len :=
     ((ULiftHom.down ⋙ CategoryTheory.Functor.Elements.πOp K).mapComposableArrows _).obj
@@ -203,7 +202,51 @@ theorem cosliceLift_coneLift (u : L ⥤ SimplexIndex (cosliceModel K c : SSet.{u
       refine (congrArg (fun φ : WithInitial.of (s.obj i) ⟶ .of (s.obj (Fin.last _)) ↦
         ((coneLift c u).map φ).down.unop.hom.unop.toOrderHom (Fin.last _)) h₁).trans ?_
       exact vertexJoin_map_succ _ (Fin.last _)
-  exact congrArg (fun φ : vertexJoin.obj n ⟶ _ ↦ K.map φ.op (u.obj (s.obj (Fin.last _))).val.val) h
+  exact congrArg Quiver.Hom.op h
+
+/-- The map to the undercategory given by a family of cones is the last vertex map. -/
+theorem cosliceLift_coneLift (u : L ⥤ SimplexIndex (cosliceModel K c : SSet.{u})) :
+    cosliceLift (nerveMap (coneLift c u) ≫ lastVertex K) (lastVertex_coneLift_starVertex c u) =
+      nerveMap u ≫ lastVertex _ := by
+  ext ⟨n⟩ s
+  refine (lastVertex_app_eq_map (coneLift c u) (ofSimplex ((adjoinStar L).app _ s))).trans ?_
+  refine Eq.trans ?_ (congrArg Subtype.val (lastVertex_app_eq_map u (ofSimplex s))).symm
+  exact congrArg (fun φ ↦ K.map φ (u.obj (s.obj (Fin.last _))).val.val)
+    (op_lastVerticesTransformation_coneLift c u (ofSimplex s))
+
+end SimplexIndex
+
+variable {L₀ : Type u} [SmallCategory L₀] (i₀ : L₀ ⥤ L)
+
+/-- The functor on categories with an initial object adjoined preserves the initial object. -/
+lemma nerveMap_starVertex :
+    (nerveMap (WithInitial.map i₀)).app _ (starVertex L₀) = starVertex L := (rfl)
+
+/-- The map to the undercategory is natural in the category. -/
+lemma nerveMap_comp_cosliceLift :
+    nerveMap i₀ ≫ cosliceLift r hr =
+      cosliceLift (nerveMap (WithInitial.map i₀) ≫ r) (c := c) hr := by
+  ext ⟨n⟩ s
+  exact congrArg (fun z ↦ r.app (op (vertexJoin.obj n)) (startAt n ⋙ z)) (withInitial_map_comp s i₀)
+
+namespace SimplexIndex
+
+include hr in
+lemma map_cosliceLift_comp_cone' : map (cosliceLift r hr) ⋙ cone c = coneIndex L ⋙ map r := by
+  subst hr
+  rfl
+
+/-- The simplices preceded by the initial object are natural in the category. -/
+lemma coneIndex_comp_map :
+    coneIndex L₀ ⋙ map (nerveMap (WithInitial.map i₀)) = map (nerveMap i₀) ⋙ coneIndex L := by
+  refine (map_cosliceLift_comp_cone' _ (nerveMap_starVertex i₀)).symm.trans ?_
+  exact congrArg (fun z ↦ map z ⋙ cone (starVertex L)) (nerveMap_comp_cosliceLift (𝟙 _) rfl i₀).symm
+
+/-- The underlying map of an identification of simplices. -/
+lemma op_eqToHom {X : SSet.{u}} {t t' : SimplexIndex X} (h : t = t') :
+    Hom.op (eqToHom h) = eqToHom (congrArg dim h.symm) := by
+  subst h
+  rfl
 
 end SimplexIndex
 
