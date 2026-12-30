@@ -253,9 +253,10 @@ lemma corepMap_projections (hP : ∀ l i, P (M.factor l i)) (l : L) (Y : Multili
   exact familyComp_app_symm_eq_toMultilinearOver (K := K) (D := Y.fam j)
     (q := M.fiberProjections x.1 j) (x.2 j)
 
-/-- **Corepresentability.** Suppose that the projections give an equivalence from `M l` to the product
-of its factors, and that the factors have initial objects. Then the copresheaf of functors out of
-`M l` that are multilinear over the projections is corepresented by the sequence of the factors. -/
+/-- **Corepresentability.** Suppose that the projections give an equivalence from `M l` to the
+product of its factors, and that the factors have initial objects. Then the copresheaf of functors
+out of `M l` that are multilinear over the projections is corepresented by the sequence of the
+factors. -/
 theorem isWeakHomotopyEquivalence_corepMap (hP : ∀ l i, P (M.factor l i)) (l : L)
     [Quasicategory (M.functor.obj l)]
     {a : ∀ i, (M.factor l i) _⦋0⦌} (ha : ∀ i, (M.factor l i).IsInitialVertex (a i))

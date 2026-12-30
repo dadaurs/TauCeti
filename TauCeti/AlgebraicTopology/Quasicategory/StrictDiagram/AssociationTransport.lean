@@ -20,8 +20,8 @@ import TauCeti.AlgebraicTopology.SimplicialNerve.WeakComma
 Let `s` be a functor that corepresents a diagram `Θ` of simplicial copresheaves, restricted along
 `E`. We show that a functor equivalent to `s` corepresents this diagram as well, and that `s` also
 corepresents every diagram `Θ'` with a natural transformation `Θ ⟶ Θ'` which is a levelwise weak
-homotopy equivalence. In particular, the property does not depend on the choice of the corepresenting
-elements.
+homotopy equivalence. In particular, the property does not depend on the choice of the
+corepresenting elements.
 
 ## Main definitions
 

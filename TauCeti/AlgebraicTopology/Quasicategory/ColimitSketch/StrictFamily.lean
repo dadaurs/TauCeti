@@ -65,7 +65,8 @@ def familyIndexInv (G : ULift.{u + 1} T ⥤ T') :
 noncomputable def familyIndexEquivalence (e : T' ≌ ULift.{u + 1} T) :
     FinPointed.{u + 1} × T' ≌ ULift.{u + 1} (FinPointed.{u} × T) :=
   .mk (familyIndex e.functor) (familyIndexInv e.inverse)
-    (NatIso.ofComponents (fun x ↦ Iso.prod (show x.1 ≅ .mk x.1.len from Iso.refl x.1) (e.unitIso.app x.2))
+    (NatIso.ofComponents (fun x ↦ Iso.prod (show x.1 ≅ .mk x.1.len from Iso.refl x.1)
+        (e.unitIso.app x.2))
       fun f ↦ Prod.ext rfl (e.unitIso.hom.naturality f.2))
     (NatIso.ofComponents (fun x ↦ ULift.upFunctor.mapIso
         (X := (familyIndex e.functor).obj ((familyIndexInv e.inverse).obj x) |>.down) (Y := x.down)

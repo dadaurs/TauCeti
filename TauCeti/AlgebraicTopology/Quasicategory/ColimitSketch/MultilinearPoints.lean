@@ -192,7 +192,8 @@ lemma points_ext {l : L} {n : SimplexCategoryᵒᵖ} {x y : (points (copresheaf 
 lemma diagram_map_pointsMap_toCotensor [∀ l i, Quasicategory (M.factor l i)]
     (hM : M.IsMultilinear K) {l l' : L} (β : l ⟶ l') :
     ((hM.diagram P).map (l := .up l) (l' := .up l') β).pointsMap ≫ (toCotensor M l).pointsMap =
-      (toCotensor M l').pointsMap ≫ ((tautological K P).cotensorMap (M.functor.map β)).pointsMap := by
+      (toCotensor M l').pointsMap ≫
+        ((tautological K P).cotensorMap (M.functor.map β)).pointsMap := by
   refine NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun ⟨F, a⟩ ↦
     congrArg (Sigma.mk F) (CoherentPoint.ext fun i ↦ NatTrans.ext (funext fun k ↦
       ConcreteCategory.hom_ext _ _ fun S ↦ Subtype.ext (Functor.functorHom_ext fun c t ↦ ?_))))

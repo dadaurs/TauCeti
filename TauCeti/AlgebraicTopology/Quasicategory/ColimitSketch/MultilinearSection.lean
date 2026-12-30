@@ -51,8 +51,8 @@ namespace MultilinearDiagram
 variable {ι : Type w'} {K : ι → SSet.{u}} {L : Type u} [SmallCategory L]
   {M : MultilinearDiagram L} {P : SSet.{u} → Prop}
 
-/-- A morphism `g` between the sequences of the factors of `M l` and `M l'` represents the map `M β` if its components are equivalent
-to those of `M β`. -/
+/-- A morphism `g` between the sequences of the factors of `M l` and `M l'` represents the map `M β`
+if its components are equivalent to those of `M β`. -/
 @[expose]
 def Represents (hP : ∀ l i, P (M.factor l i)) {l l' : L} (β : l ⟶ l')
     (g : sequence K M hP l ⟶ sequence K M hP l') : Prop :=
@@ -169,10 +169,12 @@ theorem IsAssociated.exists_edges [∀ l, Quasicategory (M.functor.obj l)]
   exact ⟨e, he, fun i j f g hg ↦ h f g (hM.nonempty_edge_of_represents hg)⟩
 
 /-- **Diagrams of multilinear functors.** Suppose that the values of `M` are the products
-of their factors, and that the factors have initial objects. Let `E` be a functor from a category `I` to `L`. There is a
-functor `s` from the nerve of `I` to the simplicial nerve of the category of multilinear functors
-which is associated with the restriction of `M` to `I`. It lies strictly over the index functor, its
-value at `i` is equivalent to the sequence of the factors of `M (E i)` over the identity, and its value on a morphism is given by each morphism that represents the map of the diagram. -/
+of their factors, and that the factors have initial objects. Let `E` be a functor from a category
+`I` to `L`. There is a functor `s` from the nerve of `I` to the simplicial nerve of the category of
+multilinear functors which is associated with the restriction of `M` to `I`. It lies strictly over
+the index functor, its value at `i` is equivalent to the sequence of the factors of `M (E i)` over
+the identity, and its value on a morphism is given by each morphism that represents the map of the
+diagram. -/
 theorem exists_isAssociated [∀ l, Quasicategory (M.functor.obj l)] (hP : ∀ l i, P (M.factor l i))
     (h₀ : ∀ l i, ∃ a, (M.factor l i).IsInitialVertex a)
     (hS : ∀ l, QCat.IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
