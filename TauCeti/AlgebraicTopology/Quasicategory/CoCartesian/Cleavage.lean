@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families

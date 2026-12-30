@@ -49,7 +49,8 @@ theorem indMapFunctor_pre :
   have := IsCardinalAccessible.hasCardinalFilteredColimits (C := D.obj) (κ := κ)
   rw [indMapFunctor, Category.assoc]
   exact (congrArg ((ihom (compactPart C κ).obj).map (compactPartι D κ).hom ≫ ·)
-    (IsCardinalAccessible.extendFromCompactObjects_restrict C.obj D.obj κ)).trans (Category.comp_id _)
+    (IsCardinalAccessible.extendFromCompactObjects_restrict C.obj D.obj κ)).trans
+      (Category.comp_id _)
 
 variable {C D κ}
 

@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.RightMappingSpace
 public import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence

@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FunctorFibration
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.HornCriterion
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families

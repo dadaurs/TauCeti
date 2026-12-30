@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Lifts
 public import TauCeti.AlgebraicTopology.Quasicategory.MarkedFunctorFamily
 
@@ -46,7 +45,8 @@ namespace ihomFamily
 restrictions of `g` to the vertices of `W` do. -/
 lemma preservesMarked_app_iff {W : SSet.{u}} {g : W ⟶ ihomFamily q f} {w : W _⦋0⦌} :
     PreservesMarked M (g.app _ w) ↔ ∀ ⦃k k' : K _⦋0⦌⦄ (e : Edge k k'), e.edge ∈ M →
-      (e.map (CartesianMonoidalCategory.lift (𝟙 K) (const w) ≫ K ◁ g ≫ ev q f)).IsCoCartesian q := by
+      (e.map (CartesianMonoidalCategory.lift (𝟙 K) (const w) ≫ K ◁ g ≫ ev q f)).IsCoCartesian
+        q := by
   rw [preservesMarked_iff]
   refine forall_congr' fun k ↦ forall_congr' fun k' ↦ forall_congr' fun e ↦
     imp_congr_right fun _ ↦ ?_

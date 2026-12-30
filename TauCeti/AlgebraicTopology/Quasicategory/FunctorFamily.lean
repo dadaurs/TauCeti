@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.PointwiseEquivalence
 public import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Family
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence

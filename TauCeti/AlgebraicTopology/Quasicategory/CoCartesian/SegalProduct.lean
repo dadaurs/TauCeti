@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalRestriction
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.HornCriterion
@@ -213,7 +212,7 @@ theorem rlp_restr_whiskerLeft_points [B.Quasicategory] [A.Quasicategory] [Z.Quas
   have hlπ : l ≫ ι q _ _ ≫ ihomFamily.π q _ = A ◁ (b' ≫ ι q _ M' ≫ ihomFamily.π q _) := by
     rw [← htπ, reassoc_of% hlt, hs'π]
   have hL : (A ◁ points v) ▷ U' ≫ L = g' := by
-    rw [reassoc_of% whiskerRight_swapInv, 
+    rw [reassoc_of% whiskerRight_swapInv,
       ← whiskerLeft_comp_restr_ev (M := Set.univ) (M' := ∅) (points v) fun _ h ↦ h.elim]
     have h₁ : l ≫ t ≫ ι q _ _ = s' ≫ ι q _ _ := by rw [reassoc_of% hlt]
     rw [h₁, hs'v, reassoc_of% swapInv_swap]

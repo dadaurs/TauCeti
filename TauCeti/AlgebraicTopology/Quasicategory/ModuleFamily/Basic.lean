@@ -5,10 +5,10 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.MarkedFunctorFamily
 public import TauCeti.CategoryTheory.Category.Pointed.FinSmash
 public import TauCeti.CategoryTheory.Category.Pointed.Marked
+public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Basic
 
 /-!
 # Families of modules in a symmetric monoidal quasicategory
@@ -69,6 +69,17 @@ lemma mem_inertEdges_iff {J : A ⥤ MarkedFinPointed.{u}} {e : (nerve A) _⦋1�
 lemma nerveMap_mem_inertEdges_iff {F : A' ⥤ A} {J : A ⥤ MarkedFinPointed.{u}}
     {e : (nerve A') _⦋1⦌} :
     (nerveMap F).app _ e ∈ inertEdges J ↔ e ∈ inertEdges (F ⋙ J) := Iff.rfl
+
+instance mono_nerveMap_linear : Mono (nerveMap MarkedFinPointed.linear.{u}) :=
+  Functor.mono_nerveMap _ MarkedFinPointed.linear_obj_injective
+
+instance mono_nerveMap_nullShape : Mono (nerveMap MarkedFinPointed.nullShape.{u}) :=
+  Functor.mono_nerveMap _ MarkedFinPointed.nullShape_obj_injective
+
+instance mono_nerveMap_nullShape_linear :
+    Mono (nerveMap (MarkedFinPointed.nullShape.{u} ⋙ MarkedFinPointed.linear)) :=
+  Functor.mono_nerveMap _
+    (MarkedFinPointed.linear_obj_injective.comp MarkedFinPointed.nullShape_obj_injective)
 
 variable {X : SSet.{u}} (q : X ⟶ nerve FinPointed.{u})
 

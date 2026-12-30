@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.MarkedFunctorFamily
 public import TauCeti.AlgebraicTopology.Quasicategory.SplitDiagram
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
@@ -14,6 +13,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.ColimitEdges
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyRestriction
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FunctorFibration
 import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Limit
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.PresentationInduction
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 import TauCeti.AlgebraicTopology.Quasicategory.LocallySmall.Slice
 
@@ -94,15 +94,6 @@ theorem IsColimitCocone.isCoCartesian_of_isColimitCocone_evalAt [B.Quasicategory
   exact (isInitialVertexOver_arrowRestriction_iff _).1
     ((isColimitCocone_of_forall_evalAt ψ hψ).isInitialVertexOver hr fun k ↦
       (isInitialVertexOver_arrowRestriction_iff _).2 (h k))
-
-/-- A cocone in a full subcategory is a colimit cocone if its image is. -/
-lemma IsColimitCocone.of_comp_fullEnhancedSubcategory_ι {P : X _⦋0⦌ → Prop}
-    {φ : join K Δ[0] ⟶ (X.fullEnhancedSubcategory P : SSet)}
-    (h : IsColimitCocone (φ ≫ (X.fullEnhancedSubcategory P).ι)) : IsColimitCocone φ := by
-  refine (isColimitCocone_iff_of_eq rfl).2
-    (coslice.isColimit_of_map_fullEnhancedSubcategory_ι _ _ _ ?_)
-  rw [← isColimitCocone_comp_iff, Equiv.apply_symm_apply]
-  exact h
 
 /-- Postcomposition with a coCartesian fibration is a coCartesian fibration on functor
 categories. -/
@@ -255,7 +246,7 @@ variable {q : X ⟶ B} {f : K ⊗ Z ⟶ B} [B.Quasicategory] [Z.Quasicategory] [
 theorem isColimitCocone_of_forall_evalAt {ψ : join simplicialShape.{u} Δ[0] ⟶ markedFamily q f M}
     {z : Z _⦋0⦌} (hz : ψ ≫ ι q f M ≫ π q f = const z)
     (h : ∀ k, IsColimitCocone (ψ ≫ ι q f M ≫ ihomFamily.evalAt q f k)) : IsColimitCocone ψ :=
-  .of_comp_fullEnhancedSubcategory_ι
+  isColimitCocone_of_comp_fullEnhancedSubcategory_ι _ _
     (ihomFamily.isColimitCocone_of_forall_evalAt (by rwa [Category.assoc]) fun k ↦ by
       rw [Category.assoc]
       exact h k)
@@ -267,7 +258,7 @@ theorem exists_isColimitCocone_evalAt (hq : HasFiberwiseRealizations q) {z : Z _
     ∃ ψ : join simplicialShape.{u} Δ[0] ⟶ markedFamily q f M, join.inl _ _ ≫ ψ = d ∧
       IsColimitCocone ψ ∧ ψ ≫ ι q f M ≫ π q f = const z ∧
         ∀ k, IsColimitCocone (ψ ≫ ι q f M ≫ ihomFamily.evalAt q f k) := by
-  obtain ⟨ψ, hψd, hψ, hψz, hψk⟩ := ihomFamily.exists_isColimitCocone_evalAt hq (d ≫ ι q f M)
+  obtain ⟨ψ, hψd, -, hψz, hψk⟩ := ihomFamily.exists_isColimitCocone_evalAt hq (d ≫ ι q f M)
     (by rwa [Category.assoc])
   have hd' (k) : PreservesMarked M ((join.inl _ _ ≫ ψ).app _ k) := by
     rw [hψd]

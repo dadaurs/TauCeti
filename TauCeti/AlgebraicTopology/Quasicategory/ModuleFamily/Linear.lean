@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.SymmetricMonoidal
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
@@ -58,7 +57,7 @@ lemma IsCoCartesian.left_of_compStruct [Quasicategory S] {p : X ⟶ S} [InnerFib
     (hg : g.IsEquivalence) (c : CompStruct f g h) : f.IsCoCartesian p := by
   have := quasicategory_of_innerFibration p
   obtain ⟨k, c', -⟩ := ((isEquivalence_iff_isCoCartesian g (stdSimplex.isTerminalObj₀.from X)
-    stdSimplex.isTerminalObj₀).1 hg).exists_compStruct (Edge.id y) 
+    stdSimplex.isTerminalObj₀).1 hg).exists_compStruct (Edge.id y)
     (yonedaEquiv.symm.injective (stdSimplex.isTerminalObj₀.hom_ext _ _))
   have hk : k.IsEquivalence := CompStruct.isEquivalence₁₂ c' hg (isEquivalence_id y)
   exact hh.of_compStruct (hk.isCoCartesian p) (Edge.assoc c c' (.compId f))

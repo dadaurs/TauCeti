@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.StrictModel
 public import TauCeti.AlgebraicTopology.Quasicategory.SymmetricMonoidal
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Product
@@ -48,8 +47,8 @@ variable {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}} [CoCartesianFibration q
 
 /-- The Segal condition along a family of morphisms says that the strict model is the product of
 its values at the targets. -/
-theorem isSegalAlong_edgeMk_iff {ι : Type v} {c : FinPointed.{u}} {r : ι → FinPointed.{u}} (f : ∀ i, c ⟶ r i)
-    [HasProduct fun i ↦ (fiber q (r i).vertex : SSet)]
+theorem isSegalAlong_edgeMk_iff {ι : Type v} {c : FinPointed.{u}} {r : ι → FinPointed.{u}}
+    (f : ∀ i, c ⟶ r i) [HasProduct fun i ↦ (fiber q (r i).vertex : SSet)]
     [HasProduct fun i ↦ (strictModel q).obj (r i)] :
     IsSegalAlong q (fun i ↦ nerve.edgeMk (f i)) ↔
       QCat.IsCategoricalEquivalence (X := ⟨(strictModel q).obj c, inferInstance⟩)
@@ -57,8 +56,8 @@ theorem isSegalAlong_edgeMk_iff {ι : Type v} {c : FinPointed.{u}} {r : ι → F
         (ObjectProperty.homMk (Pi.lift fun i ↦ (strictModel q).map (f i))) := by
   let T (i : ι) : CoCartesianTransport q (nerve.edgeMk (f i)) :=
     (CoCartesianFibration.exists_transport q _).some
-  have he (c : FinPointed.{u}) : QCat.IsCategoricalEquivalence (X := ⟨(strictModel q).obj c, inferInstance⟩)
-      (Y := ⟨fiber q c.vertex, inferInstance⟩)
+  have he (c : FinPointed.{u}) : QCat.IsCategoricalEquivalence
+      (X := ⟨(strictModel q).obj c, inferInstance⟩) (Y := ⟨fiber q c.vertex, inferInstance⟩)
       (ObjectProperty.homMk (strictModel.eval q c)) :=
     .of_rlp_monomorphisms (strictModel.rlp_eval q c)
   have hp := QCat.IsCategoricalEquivalence.piMap fun i ↦ he (r i)
@@ -87,8 +86,8 @@ theorem isSegalAlong_edgeMk_iff {ι : Type v} {c : FinPointed.{u}} {r : ι → F
     exact (he c).of_comp_left ((hM.comp hp).of_isEquivalence α hα)
 
 /-- The Segal condition along a reindexed family. -/
-lemma IsSegalAlong.reindex {ι : Type v} {ι' : Type w} {c : FinPointed.{u}} {r : ι → FinPointed.{u}} {f : ∀ i, c ⟶ r i}
-    [HasProduct fun i ↦ (fiber q (r i).vertex : SSet)]
+lemma IsSegalAlong.reindex {ι : Type v} {ι' : Type w} {c : FinPointed.{u}} {r : ι → FinPointed.{u}}
+    {f : ∀ i, c ⟶ r i} [HasProduct fun i ↦ (fiber q (r i).vertex : SSet)]
     (h : IsSegalAlong q fun i ↦ nerve.edgeMk (f i)) (e : ι' ≃ ι)
     [HasProduct fun i ↦ (fiber q (r (e i)).vertex : SSet)] :
     IsSegalAlong q fun i ↦ nerve.edgeMk (f (e i)) := by
@@ -116,8 +115,9 @@ lemma IsSegalAlong.reindex {ι : Type v} {ι' : Type w} {c : FinPointed.{u}} {r 
 
 /-- **Cancellation of Segal decompositions.** If the Segal condition holds along the families
 `g j`, and along the family of all composites `f j ≫ g j k`, then it holds along the family `f`. -/
-theorem IsSegalAlong.of_comp {J : Type u} {K : J → Type u} {c : FinPointed.{u}} {m : J → FinPointed.{u}}
-    {r : ∀ j, K j → FinPointed.{u}} {f : ∀ j, c ⟶ m j} {g : ∀ j k, m j ⟶ r j k}
+theorem IsSegalAlong.of_comp {J : Type u} {K : J → Type u} {c : FinPointed.{u}}
+    {m : J → FinPointed.{u}} {r : ∀ j, K j → FinPointed.{u}} {f : ∀ j, c ⟶ m j}
+    {g : ∀ j k, m j ⟶ r j k}
     (hg : ∀ j, IsSegalAlong q fun k ↦ nerve.edgeMk (g j k))
     (hfg : IsSegalAlong q fun a : Σ j, K j ↦ nerve.edgeMk (f a.1 ≫ g a.1 a.2)) :
     IsSegalAlong q fun j ↦ nerve.edgeMk (f j) := by
@@ -127,7 +127,8 @@ theorem IsSegalAlong.of_comp {J : Type u} {K : J → Type u} {c : FinPointed.{u}
       inv := Pi.lift fun a ↦ Pi.π _ a.1 ≫ Pi.π _ a.2
       hom_inv_id := Pi.hom_ext _ _ fun a ↦ by simp
       inv_hom_id := Pi.hom_ext _ _ fun j ↦ Pi.hom_ext _ _ fun k ↦ by simp }
-  have h₁ := QCat.IsCategoricalEquivalence.piMap fun j ↦ (isSegalAlong_edgeMk_iff (q := q) _).1 (hg j)
+  have h₁ := QCat.IsCategoricalEquivalence.piMap fun j ↦
+    (isSegalAlong_edgeMk_iff (q := q) _).1 (hg j)
   have h₂ := (isSegalAlong_edgeMk_iff (q := q) _).1 hfg
   have : IsIso R.hom := R.isIso_hom
   have hR : QCat.IsCategoricalEquivalence

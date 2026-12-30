@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Arrow
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 public import TauCeti.AlgebraicTopology.Quasicategory.SplitDiagram

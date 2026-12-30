@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FunctorFibration
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
@@ -34,8 +33,8 @@ public section
 
 universe u
 
-open CategoryTheory Limits MorphismProperty MonoidalCategory CartesianMonoidalCategory MonoidalClosed
-  Simplicial Opposite
+open CategoryTheory Limits MorphismProperty MonoidalCategory CartesianMonoidalCategory
+  MonoidalClosed Simplicial Opposite
 
 namespace SSet
 

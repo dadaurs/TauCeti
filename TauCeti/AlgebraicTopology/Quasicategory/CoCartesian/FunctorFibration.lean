@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.MarkedFunctorFamily
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.HornCriterion
@@ -260,7 +259,8 @@ theorem exists_edge_restr_eq [CoCartesianFibration q] {K' : SSet.{u}} (j : K' �
         whiskerLeft_restr_ev, lift_whiskerRight_assoc, comp_lift_assoc, comp_const,
         Category.comp_id, Category.id_comp]) (by
       rw [Category.assoc, ev_comp, hz, ← MonoidalCategory.whiskerLeft_comp_assoc]
-      exact (congrArg (K' ◁ (e' ≫ π q f') ≫ ·) h).trans (whisker_exchange_assoc _ _ _)) (fun k ↦ (he k).of_edge_eq (by
+      exact (congrArg (K' ◁ (e' ≫ π q f') ≫ ·) h).trans
+        (whisker_exchange_assoc _ _ _)) (fun k ↦ (he k).of_edge_eq (by
         have h₁ : CartesianMonoidalCategory.lift (const k) (𝟙 Δ[1]) ≫ K' ◁ e' ≫ ev q f' =
             e' ≫ evalAt q f' k := by
           rw [comp_evalAt, lift_whiskerLeft_assoc, Category.id_comp]
@@ -314,7 +314,7 @@ theorem exists_edge_isCoCartesian_evalAt {G : (markedFamily q f M) _⦋0⦌} {z 
     ∃ (G' : (markedFamily q f M) _⦋0⦌) (φ : Edge G G'),
       (∀ k, (φ.map (ι q f M ≫ ihomFamily.evalAt q f k)).IsCoCartesian q) ∧
         (φ.map (ι q f M ≫ π q f)).edge = e.edge := by
-  obtain ⟨G', φ, hφ, hφe⟩ := ihomFamily.exists_edge_isCoCartesian_evalAt 
+  obtain ⟨G', φ, hφ, hφe⟩ := ihomFamily.exists_edge_isCoCartesian_evalAt
     (G := G.val) (z := z) e
   have hG' : PreservesMarked M G' :=
     ((mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 G.property).of_edge φ hφ

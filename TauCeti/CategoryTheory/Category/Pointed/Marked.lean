@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.CategoryTheory.Category.Pointed.Fin
 public import Mathlib.CategoryTheory.Adjunction.Basic
 public import Mathlib.CategoryTheory.Category.Preorder
@@ -16,10 +15,10 @@ public import Mathlib.Order.ULift
 # Finite pointed sets with a marked point
 
 An object of `MarkedFinPointed` is a finite pointed set with a marked point, which may be the
-basepoint, and a morphism is a pointed map preserving the marked point. Up to isomorphism the objects
-are `null n`, the set `⟨n⟩` marked at the basepoint, and `mod n`, the set `⟨n + 1⟩` marked at its
-last element. This category parametrizes modules over commutative algebras: a module `M` over `A`
-gives the functor with `null n ↦ A^n` and `mod n ↦ A^n × M`, in which the maps from `mod n` to
+basepoint, and a morphism is a pointed map preserving the marked point. Up to isomorphism the
+objects are `null n`, the set `⟨n⟩` marked at the basepoint, and `mod n`, the set `⟨n + 1⟩` marked
+at its last element. This category parametrizes modules over commutative algebras: a module `M` over
+`A` gives the functor with `null n ↦ A^n` and `mod n ↦ A^n × M`, in which the maps from `mod n` to
 `mod 0` contain the action of `A` on `M`.
 
 The maps which send only the marked point to the marked point, if this is not the basepoint, contain
@@ -253,6 +252,23 @@ lemma incl_linear_map {x y : FinPointed.{u} × ULift.{u} Bool} (f : x ⟶ y) :
     incl x.1 x.2.down ≫ (linear.map f).hom = f.1 ≫ incl y.1 y.2.down :=
   incl_desc _ _
 
+instance : linear.{u}.Faithful where
+  map_injective {x y f g} h := by
+    refine Prod.ext (FinPointed.hom_ext fun i ↦ incl_injective y.1 y.2.down ?_)
+      (Subsingleton.elim _ _)
+    have h' := (incl_linear_map f).symm.trans
+      ((congrArg (fun k ↦ incl x.1 x.2.down ≫ Hom.hom k) h).trans (incl_linear_map g))
+    exact congrArg (fun k ↦ FinPointed.Hom.toFun k i) h'
+
+lemma linear_obj_injective : Function.Injective linear.{u}.obj := by
+  rintro ⟨m, ⟨_ | _⟩⟩ ⟨n, ⟨_ | _⟩⟩ h
+  · obtain rfl := mod.inj h
+    rfl
+  · cases h
+  · cases h
+  · obtain rfl := null.inj h
+    rfl
+
 /-- **The adjunction between adding a marked point and forgetting it.** -/
 def linearAdjunction : linear.{u} ⊣ unmark.{u} :=
   Adjunction.mkOfHomEquiv
@@ -268,8 +284,8 @@ def linearAdjunction : linear.{u} ⊣ unmark.{u} :=
       homEquiv_naturality_right f g := Prod.ext (Category.assoc _ _ _).symm
         (Subsingleton.elim _ _) }
 
-/-- On an object marked at the basepoint the unit is the identity, and in general it is the inclusion
-of `⟨n⟩`. -/
+/-- On an object marked at the basepoint the unit is the identity, and in general it is the
+inclusion of `⟨n⟩`. -/
 lemma linearAdjunction_unit_app_fst (x : FinPointed.{u} × ULift.{u} Bool) :
     (linearAdjunction.unit.app x).1 = incl x.1 x.2.down := by
   rw [linearAdjunction, Adjunction.mkOfHomEquiv_unit_app]
@@ -287,6 +303,12 @@ lemma incl_linearAdjunction_counit_app (b : MarkedFinPointed.{u}) :
 def nullShape : FinPointed.{u} ⥤ FinPointed.{u} × ULift.{u} Bool where
   obj n := (n, .up true)
   map f := (f, 𝟙 _)
+
+instance : nullShape.{u}.Faithful where
+  map_injective h := (Prod.mk.inj h).1
+
+lemma nullShape_obj_injective : Function.Injective nullShape.{u}.obj :=
+  fun _ _ h ↦ (Prod.mk.inj h).1
 
 lemma nullShape_comp_linear_comp_unmark :
     nullShape.{u} ⋙ linear ⋙ unmark = nullShape :=

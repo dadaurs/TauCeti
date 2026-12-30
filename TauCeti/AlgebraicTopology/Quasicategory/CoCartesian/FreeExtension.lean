@@ -332,6 +332,11 @@ noncomputable def relativeAdjunction :
     · rw [← whisker_exchange_assoc, h₀.triangle, whiskerLeft_fst_assoc]
     · rw [sweep_fst_comp c _ _ _ _ _ _ (by simp), whisker_exchange_assoc]
 
+lemma relativeAdjunction_left : (R.relativeAdjunction c β h₀).left = R.freeFunctor c β := (rfl)
+
+lemma relativeAdjunction_right :
+    (R.relativeAdjunction c β h₀).right = ihomFamily.restr q i rfl := (rfl)
+
 end RelativeAdjunction
 
 section Zigzag

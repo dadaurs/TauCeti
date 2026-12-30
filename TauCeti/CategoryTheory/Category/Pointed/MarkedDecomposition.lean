@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.CategoryTheory.Category.Pointed.FinSmash
 public import TauCeti.CategoryTheory.Category.Pointed.Marked
 
@@ -169,7 +168,8 @@ lemma isInert_split (n m : FinPointed.{u}) (i : ULift.{u} Bool) : (split n m i).
 /-- For `n = 0`, the map from `mod 0 ∧ m` to itself is the identity. -/
 lemma isIso_split_zero (m : FinPointed.{u}) : IsIso (split (.mk 0) m (.up false)) := by
   let f : ((.mk 0, .up false) : FinPointed.{u} × ULift.{u} Bool) ⟶ (.mk 0, .up false) :=
-    square.map (X := (.mk 0, (.up false, .up false))) (Y := (.mk 0, corner (.up false))) (𝟙 _, toCorner (.up false))
+    square.map (X := (.mk 0, (.up false, .up false))) (Y := (.mk 0, corner (.up false)))
+      (𝟙 _, toCorner (.up false))
   have hf : f = 𝟙 _ :=
     Prod.ext (FinPointed.hom_ext fun _ ↦ Subsingleton.elim (α := Fin 1) _ _) (Subsingleton.elim _ _)
   have : split (.mk 0) m (.up false) = 𝟙 _ := by

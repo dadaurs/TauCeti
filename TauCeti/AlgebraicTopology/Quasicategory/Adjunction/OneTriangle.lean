@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.HomotopyCategory.TwoMorphism
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Component
 import TauCeti.AlgebraicTopology.Quasicategory.HomotopyCategory.Conservative

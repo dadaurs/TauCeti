@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.Monad.BarrBeckLurie
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Postcomposition
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCoconeUniqueness

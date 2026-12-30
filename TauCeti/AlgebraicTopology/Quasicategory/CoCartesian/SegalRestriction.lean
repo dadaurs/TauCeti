@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalCondition
 public import TauCeti.AlgebraicTopology.Quasicategory.MarkedFunctorFamily
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
@@ -164,7 +163,8 @@ theorem rlp_restr_points [B.Quasicategory] [Z.Quasicategory] [CoCartesianFibrati
       fun _ h ↦ h.elim) := by
   have := mono_points hv
   set t := restr q (f := f) (points v) rfl (M := Set.univ) (M' := ∅) fun _ h ↦ h.elim with ht
-  have htπ : t ≫ markedFamily.ι q _ _ ≫ ihomFamily.π q _ = markedFamily.ι q f _ ≫ ihomFamily.π q f := by
+  have htπ : t ≫ markedFamily.ι q _ _ ≫ ihomFamily.π q _ =
+      markedFamily.ι q f _ ≫ ihomFamily.π q f := by
     rw [ht, restr_ι_assoc, ihomFamily.restr_π]
   have hev (i : J) : t ≫ markedFamily.ι q _ _ ≫ ihomFamily.evalAt q (points v ▷ Z ≫ f) i =
       markedFamily.ι q f _ ≫ ihomFamily.evalAt q f (v i) := by
@@ -228,7 +228,8 @@ theorem rlp_restr_points [B.Quasicategory] [Z.Quasicategory] [CoCartesianFibrati
       (x := G) rfl
     obtain ⟨G₀, e₀, he₀⟩ := (hfib _).exists_isEquivalence G₁
     let e₁ : Edge (t.app _ G₀.val) G := Edge.mk (e₀.map (fiber _ _).ι).edge
-      ((Edge.src_eq (e₀.map (fiber _ _).ι)).trans (fiber.coe_map_app t htπ _ G₀)) ((Edge.tgt_eq _).trans (fiber.ι_app_basePoint _ rfl))
+      ((Edge.src_eq (e₀.map (fiber _ _).ι)).trans (fiber.coe_map_app t htπ _ G₀))
+      ((Edge.tgt_eq _).trans (fiber.ι_app_basePoint _ rfl))
     obtain ⟨G', φ, -, hφ⟩ := CategoricalFibration.exists_isEquivalence_lift (p := t) G₀.val e₁
       ((Edge.isEquivalence_iff_of_edge_eq (e := e₀.map (fiber _ _).ι) (e' := e₁) rfl).1
         (he₀.map _))

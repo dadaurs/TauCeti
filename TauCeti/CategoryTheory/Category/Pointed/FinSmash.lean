@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.CategoryTheory.Category.Pointed.Fin
 public import Mathlib.Logic.Equiv.Fin.Basic
 

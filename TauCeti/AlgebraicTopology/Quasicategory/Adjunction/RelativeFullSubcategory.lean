@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Relative
 public import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory
 import TauCeti.AlgebraicTopology.Quasicategory.HomotopyCategory.Homotopy

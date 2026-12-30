@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FreeExtension
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.TransformationString
 
@@ -118,7 +117,8 @@ is an identity: here `K ⋙ F ⋙ G = K`, the unit is `𝟙` along this equality
 identity of `K ⋙ F`. -/
 lemma isConstantOn_nerveCoreflection (adj : F ⊣ G) {A : Type u} [Category.{u} A] (K : A ⥤ C)
     (h : K ⋙ F ⋙ G = K) (hu : ∀ a, adj.unit.app (K.obj a) = eqToHom (Functor.congr_obj h a).symm)
-    (hc : ∀ a, adj.counit.app (F.obj (K.obj a)) = eqToHom (congrArg F.obj (Functor.congr_obj h a))) :
+    (hc : ∀ a, adj.counit.app (F.obj (K.obj a)) =
+      eqToHom (congrArg F.obj (Functor.congr_obj h a))) :
     adj.nerveCoreflection.IsConstantOn (nerveMap K) where
   right := by
     rw [nerveCoreflection_right]
