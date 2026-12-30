@@ -34,14 +34,24 @@ public section
 
 universe u
 
-open CategoryTheory Limits MorphismProperty MonoidalCategory CartesianMonoidalCategory MonoidalClosed Simplicial
-  Opposite
+open CategoryTheory Limits MorphismProperty MonoidalCategory CartesianMonoidalCategory MonoidalClosed
+  Simplicial Opposite
 
 namespace SSet
 
 variable {X B K K' Z : SSet.{u}} {q : X ⟶ B} {f : K ⊗ Z ⟶ B} {f' : K' ⊗ Z ⟶ B}
 
 namespace ihomFamily
+
+/-- The values of a restriction. -/
+@[reassoc]
+lemma restr_evalAt (j : K' ⟶ K) (h : f' = j ▷ Z ≫ f) (k : K' _⦋0⦌) :
+    restr q j h ≫ evalAt q f' k = evalAt q f (j.app _ k) := by
+  have h₁ : CartesianMonoidalCategory.lift (const k) (𝟙 _) ≫ K' ◁ restr q j h =
+      CartesianMonoidalCategory.lift (const k) (restr q j h) := by
+    rw [lift_whiskerLeft, Category.id_comp]
+  rw [comp_evalAt, ← h₁, Category.assoc, whiskerLeft_restr_ev, lift_whiskerRight_assoc, const_comp,
+    evalAt_eq]
 
 /-- A lifting problem for the restriction along a monomorphism is a lifting problem for `q` along
 the inclusion of `(K × U) ∪ (K' × V)` in `K × V`. -/
