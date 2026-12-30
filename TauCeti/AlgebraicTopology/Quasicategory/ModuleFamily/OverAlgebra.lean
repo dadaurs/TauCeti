@@ -176,7 +176,8 @@ theorem symmetricMonoidal [SymmetricMonoidal q] (hq : HasFiberwiseRealizations q
   have hφ : nerveMap (cone n) ≫ (s ≫ moduleFamily.algebraFamily q) ≫
       markedFamily.ι q (moduleShape ((nullShape ⋙ linear) ⋙ 𝟭 MarkedFinPointed))
         (inertEdges (nullShape ⋙ linear)) ≫
-      ihomFamily.π q (moduleShape ((nullShape ⋙ linear) ⋙ 𝟭 MarkedFinPointed)) = nerveMap (cone n) :=
+      ihomFamily.π q (moduleShape ((nullShape ⋙ linear) ⋙ 𝟭 MarkedFinPointed)) =
+        nerveMap (cone n) :=
     (congrArg (nerveMap (cone n) ≫ ·) ((Category.assoc _ _ _).trans hsπ)).trans
       (Category.comp_id _)
   have h : IsSegalAlong (π A) fun j : J n ↦
@@ -189,7 +190,8 @@ theorem symmetricMonoidal [SymmetricMonoidal q] (hq : HasFiberwiseRealizations q
     · refine (moduleFamily.isCoCartesian_algebraFamily q A (ε.map (nerveMap (cone n)))
         (inert_cone_map n _)).of_edge_eq ?_
       exact congrArg (fun z ↦ (moduleFamily.algebraFamily q).app _
-        (z, (nerveMap (cone n)).app _ ε.edge)) (const_app_one A ((nerveMap (cone n)).app _ ε.edge)).symm
+        (z, (nerveMap (cone n)).app _ ε.edge))
+          (const_app_one A ((nerveMap (cone n)).app _ ε.edge)).symm
     · obtain ⟨k, rfl⟩ := nerveEquiv.symm.surjective k
       rw [hφ]
       refine (hs.isSegalAlong_of_isInert (fun j : J n ↦ FinPointed.smash.map

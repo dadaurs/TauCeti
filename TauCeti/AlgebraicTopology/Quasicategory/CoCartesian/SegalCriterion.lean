@@ -38,9 +38,9 @@ namespace SSet
 
 variable {X S C : SSet.{u}} [S.Quasicategory] {p : X ⟶ S} [CoCartesianFibration p]
 
-/-- **The Segal condition by coCartesian lifts of cones.** If the evaluation of the coCartesian lifts
-of `φ` at the vertices `v i` is a trivial fibration to the product of the fibres, then `p` satisfies
-the Segal condition along the edges `φ(e i)`. -/
+/-- **The Segal condition by coCartesian lifts of cones.** If the evaluation of the coCartesian
+lifts of `φ` at the vertices `v i` is a trivial fibration to the product of the fibres, then `p`
+satisfies the Segal condition along the edges `φ(e i)`. -/
 theorem isSegalAlong_of_rlp_eval {v₀ : C _⦋0⦌} (c : C ⊗ Δ[1] ⟶ C) (hc₀ : ι₀ ≫ c = const v₀)
     (hc₁ : ι₁ ≫ c = 𝟙 _) (hc : lift (const v₀) (𝟙 Δ[1]) ≫ c = const v₀) {J : Type u}
     {v : J → C _⦋0⦌} (e : ∀ i, Edge v₀ (v i)) (φ : C ⟶ S)
