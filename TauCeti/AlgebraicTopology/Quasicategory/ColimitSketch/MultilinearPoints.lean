@@ -61,6 +61,9 @@ def topSingleton {L : Type v} [LinearOrder L] (i : L) : TopSet i := ⟨{i}, rfl,
 def vertexAt (a : CoherentPoint M F) (i : ULift.{v} (Fin (n + 1))) : (M.obj (F.obj ⟨i⟩)) _⦋0⦌ :=
   (a.app i).app (op ⦋0⦌) (nerveEquiv.symm (topSingleton i))
 
+lemma vertexAt_zero {F : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin 1))) C}
+    (a : CoherentPoint M F) : a.vertexAt ⟨0⟩ = a.vertex := a.vertex_eq.symm
+
 lemma vertexAt_postcomp (a : CoherentPoint M F) (φ : Hom M N) (i : ULift.{v} (Fin (n + 1))) :
     (a.postcomp φ).vertexAt i = (φ.app _).app _ (a.vertexAt i) := rfl
 
@@ -151,21 +154,51 @@ lemma values_ext_of_toCotensor {l : L} {Y : MultilinearOperators K P} {k : Simpl
   exact congrFun (congrArg (fun w : (((tautological K P).cotensor (M.functor.obj l)).obj Y).obj k ↦
     (show (piObj Y.fam).obj c from Functor.HomObj.app w.val c a z)) h') j
 
+/-- The underlying maps of finite pointed sets of the values of a coherent point are constant. -/
+lemma app_fst_eq_vertexAt {l : L} {n : ℕ} {F : EnrichedFunctor SSet.{u}
+    (SimplicialThickening (ULift.{u} (Fin (n + 1)))) (MultilinearOperators K P)}
+    (a : CoherentPoint (copresheaf K M P l) F) (i : ULift.{u} (Fin (n + 1)))
+    {k : SimplexCategoryᵒᵖ} (S : (nerve (TopSet i)).obj k) :
+    ((a.app i).app k S).1 = (a.vertexAt i).1 := by
+  let v : k ⟶ op ⦋0⦌ := (SimplexCategory.const ⦋0⦌ k.unop 0).op
+  obtain ⟨e⟩ := a.nonempty_edge_vertexAt i ((nerve (TopSet i)).map v S)
+  have h : ((a.app i).app (op ⦋0⦌) ((nerve (TopSet i)).map v S)).1 = ((a.app i).app k S).1 :=
+    congrArg Sigma.fst (NatTrans.naturality_apply (a.app i) v S)
+  have h' : ((values K M P l (F.obj ⟨i⟩)).δ 0 e.edge).1 =
+    ((values K M P l (F.obj ⟨i⟩)).δ 1 e.edge).1 := rfl
+  exact h.symm.trans ((congrArg Sigma.fst e.tgt_eq).symm.trans
+    (h'.trans (congrArg Sigma.fst e.src_eq)))
+
 /-- **Coherent points of the copresheaf of multilinear functors** are determined by the underlying
 maps of finite pointed sets and by the functors to the products. -/
 lemma points_ext {l : L} {n : SimplexCategoryᵒᵖ} {x y : (points (copresheaf K M P l)).obj n}
     (h : (toCotensor M l).pointsMap.app n x = (toCotensor M l).pointsMap.app n y)
-    (h' : ∀ (i : ULift.{u} (Fin (n.unop.len + 1))) (k : SimplexCategoryᵒᵖ)
-      (S : (nerve (TopSet i)).obj k) (a : Fin ((M.index.obj l).len + 1)),
-      (((x.2.app i).app k S).1.toFun a).val = (((y.2.app i).app k S).1.toFun a).val) : x = y := by
+    (h' : ∀ (i : ULift.{u} (Fin (n.unop.len + 1))) (a : Fin ((M.index.obj l).len + 1)),
+      ((x.2.vertexAt i).1.toFun a).val = ((y.2.vertexAt i).1.toFun a).val) : x = y := by
   obtain ⟨F, a⟩ := x
   obtain ⟨F', a'⟩ := y
   obtain rfl : F = F' := congrArg Sigma.fst h
   have h₁ : a.postcomp (toCotensor M l) = a'.postcomp (toCotensor M l) :=
     eq_of_heq (Sigma.mk.inj h).2
   refine congrArg (Sigma.mk F) (CoherentPoint.ext fun i ↦ NatTrans.ext (funext fun k ↦
-    ConcreteCategory.hom_ext _ _ fun S ↦ values_ext_of_toCotensor (h' i k S) ?_))
-  exact ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun b ↦ b.app i) h₁) k) S
+    ConcreteCategory.hom_ext _ _ fun S ↦ values_ext_of_toCotensor (fun r ↦ ?_) ?_))
+  · refine (congrArg (fun f : _ ⟶ _ ↦ (FinPointed.Hom.toFun f r).val)
+      (app_fst_eq_vertexAt a i S)).trans ((h' i r).trans ?_)
+    exact (congrArg (fun f : _ ⟶ _ ↦ (FinPointed.Hom.toFun f r).val)
+      (app_fst_eq_vertexAt a' i S)).symm
+  · exact ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun b ↦ b.app i) h₁) k) S
+
+/-- The morphisms to `Y ↦ Fun(M l, ∏ Y)^≃` are natural in `l`. -/
+lemma diagram_map_pointsMap_toCotensor [∀ l i, Quasicategory (M.factor l i)]
+    (hM : M.IsMultilinear K) {l l' : L} (β : l ⟶ l') :
+    ((hM.diagram P).map (l := .up l) (l' := .up l') β).pointsMap ≫ (toCotensor M l).pointsMap =
+      (toCotensor M l').pointsMap ≫ ((tautological K P).cotensorMap (M.functor.map β)).pointsMap := by
+  refine NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun ⟨F, a⟩ ↦
+    congrArg (Sigma.mk F) (CoherentPoint.ext fun i ↦ NatTrans.ext (funext fun k ↦
+      ConcreteCategory.hom_ext _ _ fun S ↦ Subtype.ext (Functor.functorHom_ext fun c t ↦ ?_))))
+  ext z
+  refine .trans ?_ (cotensorMap_app_app _ (M.functor.map β) _ _ t z).symm
+  exact funext fun j ↦ pre_app_app_app (M.functor.map β) (((a.app i).app k S).2 j).val t z
 
 section lift
 

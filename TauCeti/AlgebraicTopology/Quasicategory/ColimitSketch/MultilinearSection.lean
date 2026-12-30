@@ -139,7 +139,7 @@ def IsAssociated (hP : ∀ l i, P (M.factor l i)) {I : Type (u + 1)} [SmallCateg
   CopresheafDiagram.Cograph.Corepresents (hM.diagram P) (fun n ↦ projections K M hP n.down) E s
 
 /-- The spaces of multilinear functors out of a member of the diagram are Kan complexes. -/
-private lemma kanComplex_diagram (n : ULift.{u + 1} L) (Y : MultilinearOperators K P) :
+lemma kanComplex_diagram (n : ULift.{u + 1} L) (Y : MultilinearOperators K P) :
     KanComplex (((hM.diagram P).obj n).obj Y) := by
   have (l : Fin Y.idx.len) : (Y.fam l).Quasicategory := IsColimitClass.quasicategory K (Y.prop l)
   have (α : M.index.obj n.down ⟶ Y.idx) (l) :
