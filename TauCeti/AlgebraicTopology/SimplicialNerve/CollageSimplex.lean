@@ -122,7 +122,8 @@ lemma coneValue_comp {m : ℕ} (H : EnrichedFunctor SSet.{v}
   exact congrArg (· ≫ H.map ⟨f a⟩ ⟨f b⟩ ≫ eqToHom (by rw [h₀, h₁]; rfl)) key
 
 /-- The objects of a simplicial functor to the collage that sends `0` to the cone point. -/
-private def coneObj (X : ULift.{v} (Fin (n + 1)) → C)
+@[expose]
+def coneObj (X : ULift.{v} (Fin (n + 1)) → C)
     (x : SimplicialThickening (ULift.{v} (Fin (n + 2)))) : Collage M :=
   Fin.cases (Collage.conePt M) (fun i ↦ Collage.incl M (X ⟨i⟩)) x.as.down
 
@@ -130,7 +131,7 @@ private def coneObj (X : ULift.{v} (Fin (n + 1)) → C)
 abbrev succHom (n : ℕ) : ULift.{v} (Fin (n + 1)) →o ULift.{v} (Fin (n + 2)) :=
   (SimplexCategory.δ (0 : Fin (n + 2))).toOrderHom.uliftMap
 
-private lemma obj_eq_coneObj (H : EnrichedFunctor SSet.{v}
+lemma obj_eq_coneObj (H : EnrichedFunctor SSet.{v}
     (SimplicialThickening (ULift.{v} (Fin (n + 2)))) (Collage M))
     (X : ULift.{v} (Fin (n + 1)) → C) (h₀ : H.obj ⟨⟨0⟩⟩ = Collage.conePt M)
     (h : ∀ i, H.obj ⟨⟨i.down.succ⟩⟩ = Collage.incl M (X i)) : H.obj = coneObj X := by
@@ -140,7 +141,8 @@ private lemma obj_eq_coneObj (H : EnrichedFunctor SSet.{v}
   | succ i => exact h ⟨i⟩
 
 /-- The part from `i` to `j` of a set containing `i` with greatest element `j`. -/
-private def tailPath (i j : ULift.{v} (Fin (n + 1))) (h : i ≤ j) :
+@[expose]
+def tailPath (i j : ULift.{v} (Fin (n + 1))) (h : i ≤ j) :
     {S : TopSet j // i ∈ S.val} ⥤ SimplicialThickening.Path i j where
   obj S :=
     { I := S.val.val ∩ Set.Ici i
@@ -150,7 +152,7 @@ private def tailPath (i j : ULift.{v} (Fin (n + 1))) (h : i ≤ j) :
       le_right _ hk := S.val.property.2 _ hk.1 }
   map f := ⟨⟨⟨Set.inter_subset_inter_left _ (leOfHom f)⟩⟩⟩
 
-private lemma lift_comp_eComp (i j : ULift.{v} (Fin (n + 1))) (h : i ≤ j) :
+lemma lift_comp_eComp (i j : ULift.{v} (Fin (n + 1))) (h : i ≤ j) :
     lift (nerveMapOrderHom (TopSet.trunc i j) ≫ nerveMap (conePath (a := ⟨0⟩) rfl rfl))
       (nerveMap (tailPath i j h) ≫ (SimplicialThickening.functor (succHom n)).map ⟨i⟩ ⟨j⟩) ≫
       eComp SSet (⟨⟨0⟩⟩ : SimplicialThickening (ULift.{v} (Fin (n + 2)))) ⟨⟨i.down.succ⟩⟩
@@ -203,7 +205,8 @@ theorem incl_comp_coneValue (H : EnrichedFunctor SSet.{v}
     (a.app k x), z)) h₅
 
 /-- The set with greatest element `i` given by a path from `0` to `i + 1`. -/
-private def pathCone {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2))}
+@[expose]
+def pathCone {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2))}
     (hb : b.down = i.down.succ) : SimplicialThickening.Path a b ⥤ TopSet i where
   obj P := ⟨{l | ULift.up l.down.succ ∈ P.I}, by
       have : b = ULift.up i.down.succ := ULift.ext hb
@@ -211,7 +214,7 @@ private def pathCone {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2)
         Fin.succ_le_succ_iff.1 (hb ▸ (P.le_right _ hl : l.down.succ ≤ b.down))⟩
   map f := homOfLE fun _ hl ↦ f.hom.down.down hl
 
-private lemma pathCone_conePath {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2))}
+lemma pathCone_conePath {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2))}
     (ha : a.down = 0) (hb : b.down = i.down.succ) :
     nerveMap (pathCone (a := a) hb) ≫ nerveMap (conePath ha hb) = 𝟙 _ := by
   ext k x : 4
@@ -230,7 +233,7 @@ private lemma pathCone_conePath {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (
     | zero => exact Or.inl (ULift.ext ha.symm)
     | succ l => exact Or.inr ⟨⟨l⟩, hl, rfl⟩
 
-private lemma conePath_pathCone {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2))}
+lemma conePath_pathCone {i : ULift.{v} (Fin (n + 1))} {a b : ULift.{v} (Fin (n + 2))}
     (ha : a.down = 0) (hb : b.down = i.down.succ) :
     nerveMap (conePath ha hb) ≫ nerveMap (pathCone (a := a) hb) = 𝟙 _ := by
   ext k x : 4
@@ -297,7 +300,7 @@ section family
 
 variable {X : C} (a : CoherentFamily (M.obj X) (op ⦋n⦌))
 
-private lemma false_of_simplex {i : Fin (n + 1)} {q : SimplexCategoryᵒᵖ}
+lemma false_of_simplex {i : Fin (n + 1)} {q : SimplexCategoryᵒᵖ}
     (s : ((⟨⟨i.succ⟩⟩ : SimplicialThickening (ULift.{v} (Fin (n + 2)))) ⟶[SSet] ⟨⟨0⟩⟩).obj q) :
     False := by
   have : (⟨i.succ⟩ : ULift.{v} (Fin (n + 2))) ≤ ⟨0⟩ := SimplicialThickening.Path.le
@@ -305,7 +308,7 @@ private lemma false_of_simplex {i : Fin (n + 1)} {q : SimplexCategoryᵒᵖ}
   exact absurd (show i.succ ≤ 0 from this) (Fin.succ_pos i).not_ge
 
 /-- The map from an empty mapping simplicial set of the simplicial thickening. -/
-private def fromEmpty (i : Fin (n + 1)) (Y : SSet.{v}) :
+def fromEmpty (i : Fin (n + 1)) (Y : SSet.{v}) :
     ((⟨⟨i.succ⟩⟩ : SimplicialThickening (ULift.{v} (Fin (n + 2)))) ⟶[SSet] ⟨⟨0⟩⟩) ⟶ Y where
   app q := ↾fun s ↦ (false_of_simplex s).elim
   naturality q q' f := by
@@ -321,7 +324,8 @@ private noncomputable def familyMap : ∀ i j : Fin (n + 2),
 
 /-- The union of a path from `0` to `j + 1` and a path from `j + 1` to `k + 1`, as a set containing
 `j` with greatest element `k`. -/
-private def unionCone (j k : ULift.{v} (Fin (n + 1))) (hjk : j ≤ k) :
+@[expose]
+def unionCone (j k : ULift.{v} (Fin (n + 1))) (hjk : j ≤ k) :
     SimplicialThickening.Path (⟨0⟩ : ULift.{v} (Fin (n + 2))) ⟨j.down.succ⟩ ×
       SimplicialThickening.Path (⟨j.down.succ⟩ : ULift.{v} (Fin (n + 2))) ⟨k.down.succ⟩ ⥤
       {S : TopSet k // j ∈ S.val} where

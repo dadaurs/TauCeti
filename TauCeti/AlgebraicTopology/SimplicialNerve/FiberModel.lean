@@ -77,12 +77,13 @@ def trunc (i j : L) : {S : TopSet j // i ∈ S.val} →o TopSet i where
 def incl (i j : L) : {S : TopSet j // i ∈ S.val} →o TopSet j := OrderHom.Subtype.val _
 
 /-- The image under a monotone map of the sets that contain `i`. -/
-private def mapMem (f : L →o L') (i j : L) :
+@[expose]
+def mapMem (f : L →o L') (i j : L) :
     {S : TopSet j // i ∈ S.val} →o {S : TopSet (f j) // f i ∈ S.val} where
   toFun S := ⟨map f j S.val, ⟨i, S.property, rfl⟩⟩
   monotone' _ _ h := Set.image_mono h
 
-private lemma trunc_mapMem (f : L →o L') (i j : L) :
+lemma trunc_mapMem (f : L →o L') (i j : L) :
     (trunc (f i) (f j)).comp (mapMem f i j) = (map f i).comp (trunc i j) := by
   ext S x
   constructor
@@ -93,11 +94,11 @@ private lemma trunc_mapMem (f : L →o L') (i j : L) :
   · rintro ⟨k, ⟨hk, hki⟩, rfl⟩
     exact ⟨⟨k, hk, rfl⟩, f.monotone hki⟩
 
-private lemma map_id (i : L) : map OrderHom.id i = OrderHom.id := by
+lemma map_id (i : L) : map OrderHom.id i = OrderHom.id := by
   ext S x
   exact Set.ext_iff.1 (Set.image_id S.val) x
 
-private lemma map_comp (f : L →o L') (g : L' →o L'') (i : L) :
+lemma map_comp (f : L →o L') (g : L' →o L'') (i : L) :
     map (g.comp f) i = (map g (f i)).comp (map f i) := by
   ext S x
   exact Set.ext_iff.1 (Set.image_comp g f S.val) x

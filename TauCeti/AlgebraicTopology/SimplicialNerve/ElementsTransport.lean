@@ -169,6 +169,19 @@ lemma exists_elementsFunctor_eq (H : EnrichedFunctor SSet.{v}
     rw [elementsSimplex_π]
     exact SSet.yonedaEquiv.apply_symm_apply t'
 
+/-- The simplicial functor to the collage given by the image of an element. -/
+lemma elementsFunctor_elementsMap {N : SimplicialCopresheaf C} (φ : Hom M N)
+    (e : M.elements.obj n) :
+    elementsFunctor (φ.elementsMap.app n e) = (elementsFunctor e).comp SSet φ.collageMap := by
+  have h : elementsHom (n := n.unop.len) (SSet.yonedaEquiv.symm (φ.elementsMap.app n e)) =
+      elementsHom (n := n.unop.len) (SSet.yonedaEquiv.symm e) ≫
+        simplicialNerveMap φ.collageMap := by
+    rw [elementsHom, elementsHom, Category.assoc, ← homEquiv_comp_elementsMap]
+    exact congrArg (fun f ↦ (join.coneIso n.unop.len).inv ≫
+      (coslice.homEquiv (f ≫ N.elementsι)).val) (SSet.yonedaEquiv_symm_comp e _).symm
+  refine (congrArg SSet.yonedaEquiv h).trans ((SSet.yonedaEquiv_comp _ _).trans ?_)
+  exact simplicialNerveMap_app _ _ _
+
 section transport
 
 variable {L : Type (max u v)} [SmallCategory L] {T : L ⥤ C} {X : C}
@@ -208,7 +221,7 @@ private lemma coneValue_congr {k : ℕ} (H : EnrichedFunctor SSet.{v}
   subst haa' hbb'
   rfl
 
-private lemma coneValue_restrict {k l : ℕ} {H : EnrichedFunctor SSet.{v}
+lemma coneValue_restrict {k l : ℕ} {H : EnrichedFunctor SSet.{v}
     (SimplicialThickening (ULift.{v} (Fin (k + 2)))) (Collage M)} {H' : EnrichedFunctor SSet.{v}
     (SimplicialThickening (ULift.{v} (Fin (l + 2)))) (Collage M)}
     (f : ULift.{v} (Fin (l + 2)) →o ULift.{v} (Fin (k + 2)))
