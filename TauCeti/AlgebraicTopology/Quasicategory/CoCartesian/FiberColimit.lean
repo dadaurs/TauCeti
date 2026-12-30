@@ -62,7 +62,7 @@ private lemma const_zero_whiskerRight_comp_contractionLast_h :
   · exact (Fin.eq_one_of_ne_zero _ hw).symm
 
 /-- Isomorphisms preserve and reflect colimit cocones. -/
-private lemma isColimitCocone_comp_iff_of_isIso {Y : SSet.{u}} (φ : join K Δ[0] ⟶ X) (f : X ⟶ Y)
+lemma isColimitCocone_comp_iff_of_isIso {Y : SSet.{u}} (φ : join K Δ[0] ⟶ X) (f : X ⟶ Y)
     [IsIso f] : IsColimitCocone (φ ≫ f) ↔ IsColimitCocone φ := by
   let c : (coslice (join.inl _ _ ≫ φ)) _⦋0⦌ := coslice.objEquiv.symm ⟨φ, rfl⟩
   have hc : (coslice.objEquiv c).val = φ := congrArg Subtype.val (Equiv.apply_symm_apply _ _)

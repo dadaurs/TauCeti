@@ -28,9 +28,9 @@ the shape of simplicial objects or a filtered quasicategory. We say that `p` has
 `J`-colimits if every diagram of shape `J` in a fibre of `p` has a colimit in this fibre which is
 also a colimit in `X`. For a coCartesian fibration this means that the fibres have `J`-colimits and
 that the transport functors preserve them. If `q : X ⟶ B` has this property, then so does the
-family of functors `SSet.ihomFamily q f` over its parameters, and the family of functors which preserve marked
-edges. The colimits are computed pointwise. The same holds for the restriction along a
-monomorphism of shapes.
+family of functors `SSet.ihomFamily q f` over its parameters, and the family of functors which
+preserve marked edges. The colimits are computed pointwise. The same holds for the restriction along
+a monomorphism of shapes.
 
 ## Main definitions
 
@@ -112,6 +112,30 @@ theorem IsColimitCocone.isCoCartesian_of_isColimitCocone_evalAt [B.Quasicategory
     ((isColimitCocone_of_forall_evalAt ψ hψ).isInitialVertexOver hr fun k ↦
       (isInitialVertexOver_arrowRestriction_iff _).2 (h k))
 
+/-- **Colimits in a fibre of a fibre product.** Let `P = Y ×_W T`, where `Y ⟶ W` is a categorical
+fibration, and let `d` be a diagram in `P` with constant image in `T`. If the image of `d` in `Y`
+has a colimit, which is preserved in `W`, then `d` has a colimit, with constant image in `T`. -/
+theorem exists_isColimitCocone_of_isPullback {P Y T W : SSet.{u}} [Y.Quasicategory]
+    [T.Quasicategory] [W.Quasicategory] {f : P ⟶ Y} {g : P ⟶ T} {p : Y ⟶ W} {h : T ⟶ W}
+    [CategoricalFibration p] (sq : IsPullback f g p h) {d : J ⟶ P} {t : T _⦋0⦌}
+    (hd : d ≫ g = const t) {θ : join J Δ[0] ⟶ Y} (hθ : join.inl _ _ ≫ θ = d ≫ f)
+    (hθc : IsColimitCocone θ) (hθp : IsColimitCocone (θ ≫ p)) :
+    ∃ ψ : join J Δ[0] ⟶ P, join.inl _ _ ≫ ψ = d ∧ IsColimitCocone ψ ∧ ψ ≫ g = const t ∧
+      IsColimitCocone (ψ ≫ f) := by
+  obtain ⟨l, hl, hld, hlq⟩ := exists_isColimitCocone_lift (p := p) hθ hθc hθp
+    (isColimitCocone_const_of_isWeaklyContractible (h.app _ t))
+    (by rw [Category.assoc, sq.w, reassoc_of% hd, comp_const, const_comp])
+  let ψ : join J Δ[0] ⟶ P := sq.lift l (const t) (by rw [hlq, const_comp])
+  have h₁ : ψ ≫ f = l := sq.lift_fst _ _ _
+  have h₂ : ψ ≫ g = const t := sq.lift_snd _ _ _
+  refine ⟨ψ, sq.hom_ext ?_ ?_, .of_isPullback sq (by rwa [h₁]) ?_ ?_, h₂, by rwa [h₁]⟩
+  · rw [Category.assoc, h₁, hld]
+  · rw [Category.assoc, h₂, hd, comp_const]
+  · rw [h₂]
+    exact isColimitCocone_const_of_isWeaklyContractible _
+  · rw [reassoc_of% h₁, hlq]
+    exact isColimitCocone_const_of_isWeaklyContractible _
+
 /-- Postcomposition with a coCartesian fibration is a coCartesian fibration on functor
 categories. -/
 instance coCartesianFibration_ihom_map (q : X ⟶ B) [CoCartesianFibration q] (K : SSet.{u}) :
@@ -183,19 +207,10 @@ theorem exists_isColimitCocone_evalAt (hq : HasFiberwiseColimits J q) {z : Z _�
       obtain ⟨θ', h, hc, hp⟩ := hpt k
       rw [Category.assoc, ihom_map_evalAt, ← Category.assoc]
       exact hc.comp_of_comp (hev hθ hθc k) (by rw [h, reassoc_of% hθ, Category.assoc]) hp
-  obtain ⟨l, hl, hld, hlq⟩ := exists_isColimitCocone_lift (p := (ihom K).map q) hθ hθc hθq
-    (isColimitCocone_const_of_isWeaklyContractible ((curry f).app _ z)) (by
-      rw [Category.assoc, toIhom_map hd, comp_const])
-  let ψ : join J Δ[0] ⟶ ihomFamily q f :=
-    (isPullback q f).lift l (const z) (by rw [hlq, const_comp])
-  have h₁ : ψ ≫ toIhom q f = l := (isPullback q f).lift_fst _ _ _
-  have h₂ : ψ ≫ π q f = const z := (isPullback q f).lift_snd _ _ _
-  have h₃ (k) : IsColimitCocone (ψ ≫ evalAt q f k) := by
-    rw [← toIhom_evalAt, reassoc_of% h₁]
-    exact hev hld hl k
-  refine ⟨ψ, (isPullback q f).hom_ext ?_ ?_, isColimitCocone_of_forall_evalAt h₂ h₃, h₂, h₃⟩
-  · rw [Category.assoc, h₁, hld]
-  · rw [Category.assoc, h₂, hd, comp_const]
+  obtain ⟨ψ, h₁, h₂, h₃, h₄⟩ := exists_isColimitCocone_of_isPullback (isPullback q f) hd hθ hθc hθq
+  refine ⟨ψ, h₁, h₂, h₃, fun k ↦ ?_⟩
+  rw [← toIhom_evalAt, ← Category.assoc]
+  exact hev (by rw [reassoc_of% h₁]) h₄ k
 
 /-- The arrow of values at an edge `e` of `K`, for a family of functors. -/
 private noncomputable def evalEdge {W : SSet.{u}} (ψ : W ⟶ ihomFamily q f) {k k' : K _⦋0⦌}

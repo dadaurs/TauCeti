@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Relative
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
+public import TauCeti.AlgebraicTopology.SimplicialSet.Slice.Model
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cancellation
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cleavage
@@ -22,7 +23,9 @@ the last fibre, and this edge is the unit of the adjunction.
 
 ## Main results
 
+* `SSet.exists_adjunction_fiber_of_contraction`: the same for a base which contracts to a vertex.
 * `SSet.exists_adjunction_fiber_last`: the left adjoint and its unit.
+* `SSet.exists_adjunction_fiber_sliceModelVertex`: the case of a slice.
 
 ## References
 
@@ -39,35 +42,36 @@ namespace SSet
 
 open HomotopyCategory
 
-variable {E : SSet.{u}} {n : ℕ}
+variable {E T : SSet.{u}} {n : ℕ}
 
-/-- **The last fibre is reflective.** Let `p : E ⟶ Δ[n]` be a coCartesian fibration. The inclusion
-of the fibre over the last vertex has a left adjoint, whose unit is given by coCartesian edges. -/
-theorem exists_adjunction_fiber_last (p : E ⟶ Δ[n]) [CoCartesianFibration p] [E.Quasicategory] :
-    ∃ (L : (⟨E, inferInstance⟩ : QCat.{u}) ⟶
-        ⟨fiber p (stdSimplex.obj₀Equiv.symm (Fin.last n)), inferInstance⟩)
-      (H : Homotopy (𝟙 E) (L.hom ≫ (fiber p (stdSimplex.obj₀Equiv.symm (Fin.last n))).ι)),
-      Nonempty (Bicategory.Adjunction L (ObjectProperty.homMk (fiber p _).ι)) ∧
-        H.h ≫ p = p ▷ _ ≫ (stdSimplex.contractionLast n).h ∧
-          ∀ x, (H.component x).IsCoCartesian p := by
+/-- **The fibre over the centre of a contraction is reflective.** Let `p : E ⟶ T` be a coCartesian
+fibration, and suppose that `T` contracts to the vertex `t`, by a homotopy from the identity to the
+constant map which fixes `t`. The inclusion of the fibre over `t` has a left adjoint, whose unit is
+given by coCartesian edges. -/
+theorem exists_adjunction_fiber_of_contraction (p : E ⟶ T) [CoCartesianFibration p]
+    [T.Quasicategory] [E.Quasicategory] {t : T _⦋0⦌} (k : T ⊗ Δ[1] ⟶ T)
+    (h₀ : ι₀ ≫ k = 𝟙 T) (h₁ : ι₁ ≫ k = const t)
+    (ht : ∀ {W : SSet.{u}} (f : W ⟶ Δ[1]), lift (const t) f ≫ k = const t) :
+    ∃ (L : (⟨E, inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber p t, inferInstance⟩)
+      (H : Homotopy (𝟙 E) (L.hom ≫ (fiber p t).ι)),
+      Nonempty (Bicategory.Adjunction L (ObjectProperty.homMk (fiber p t).ι)) ∧
+        H.h ≫ p = p ▷ _ ≫ k ∧ ∀ x, (H.component x).IsCoCartesian p := by
   obtain ⟨c⟩ := CoCartesianFibration.nonempty_unitalCleavage p
-  let t : (Δ[n] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm (Fin.last n)
   let D := fiber p t
-  let k := (stdSimplex.contractionLast.{u} n).h
   have hk₀ : ι₀ ≫ p ▷ Δ[1] ≫ k = 𝟙 E ≫ p := by
-    rw [ι₀_comp_assoc, (stdSimplex.contractionLast n).h₀, Category.id_comp, Category.comp_id]
+    rw [ι₀_comp_assoc, h₀, Category.id_comp, Category.comp_id]
   let H := c.lift (𝟙 E) (p ▷ Δ[1] ≫ k) hk₀
   have hH : H ≫ p = p ▷ Δ[1] ≫ k := c.lift_comp _ _ _
   let F : E ⟶ D := fiber.lift (ι₁ ≫ H) p t (by
-    rw [Category.assoc, hH, ι₁_comp_assoc, (stdSimplex.contractionLast n).h₁, comp_const])
+    rw [Category.assoc, hH, ι₁_comp_assoc, h₁, comp_const])
   have hF : F ≫ D.ι = ι₁ ≫ H := fiber.lift_ι _ _ _ _
   have hDk : D.ι ▷ Δ[1] ≫ p ▷ Δ[1] ≫ k = fst _ _ ≫ D.ι ≫ p := by
     rw [← comp_whiskerRight_assoc, fiber.ι_comp, comp_const]
-    have h : (const t : (D : SSet) ⟶ Δ[n]) ▷ Δ[1] = lift (const t) (snd _ _) := by
+    have h : (const t : (D : SSet) ⟶ T) ▷ Δ[1] = lift (const t) (snd _ _) := by
       ext1 <;> simp
-    rw [h, stdSimplex.lift_const_last_contractionLast_h]
+    rw [h, ht]
   have hDH : D.ι ▷ Δ[1] ≫ H = fst _ _ ≫ D.ι := by
-    have key {W : SSet.{u}} (y : W ⟶ E) (a : W ⊗ Δ[1] ⟶ Δ[n]) (h : ι₀ ≫ a = y ≫ p)
+    have key {W : SSet.{u}} (y : W ⟶ E) (a : W ⊗ Δ[1] ⟶ T) (h : ι₀ ≫ a = y ≫ p)
         (ha : a = fst _ _ ≫ y ≫ p) : c.lift y a h = fst _ _ ≫ y := by
       subst ha
       exact c.lift_fst_comp y
@@ -116,5 +120,29 @@ theorem exists_adjunction_fiber_last (p : E ⟶ Δ[n]) [CoCartesianFibration p] 
   rw [RelativeAdjunction.zigzag_def]
   refine isIso_homMk_comp_homMk_of_edge_eq (e := (U.component x).map F)
     (f := Edge.id _) rfl hV'.symm (by rw [homMk_id, Category.comp_id]; exact hi)
+
+/-- **The last fibre is reflective.** Let `p : E ⟶ Δ[n]` be a coCartesian fibration. The inclusion
+of the fibre over the last vertex has a left adjoint, whose unit is given by coCartesian edges. -/
+theorem exists_adjunction_fiber_last (p : E ⟶ Δ[n]) [CoCartesianFibration p] [E.Quasicategory] :
+    ∃ (L : (⟨E, inferInstance⟩ : QCat.{u}) ⟶
+        ⟨fiber p (stdSimplex.obj₀Equiv.symm (Fin.last n)), inferInstance⟩)
+      (H : Homotopy (𝟙 E) (L.hom ≫ (fiber p (stdSimplex.obj₀Equiv.symm (Fin.last n))).ι)),
+      Nonempty (Bicategory.Adjunction L (ObjectProperty.homMk (fiber p _).ι)) ∧
+        H.h ≫ p = p ▷ _ ≫ (stdSimplex.contractionLast n).h ∧
+          ∀ x, (H.component x).IsCoCartesian p :=
+  exists_adjunction_fiber_of_contraction p _ (stdSimplex.contractionLast n).h₀
+    (stdSimplex.contractionLast n).h₁ (stdSimplex.lift_const_last_contractionLast_h n)
+
+/-- **Fibres are reflective over slices.** Let `p : E ⟶ S_{/s}` be a coCartesian fibration. The
+inclusion of the fibre over the identity of `s` has a left adjoint. -/
+theorem exists_adjunction_fiber_sliceModelVertex {S : SSet.{u}} [S.Quasicategory] {s : S _⦋0⦌}
+    (p : E ⟶ sliceModel S s) [CoCartesianFibration p] [E.Quasicategory] :
+    ∃ L : (⟨E, inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber p (sliceModelVertex s), inferInstance⟩,
+      Nonempty (Bicategory.Adjunction L (ObjectProperty.homMk (fiber p _).ι)) := by
+  have := quasicategory_of_innerFibration (sliceModelπ S s)
+  obtain ⟨L, -, h, -⟩ := exists_adjunction_fiber_of_contraction p (sliceModelContraction s)
+    (ι₀_sliceModelContraction s) (ι₁_sliceModelContraction s)
+    (lift_const_sliceModelVertex_sliceModelContraction s)
+  exact ⟨L, h⟩
 
 end SSet
