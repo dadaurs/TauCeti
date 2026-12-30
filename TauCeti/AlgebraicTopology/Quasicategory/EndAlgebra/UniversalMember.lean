@@ -87,10 +87,14 @@ namespace UniversalPresentableFamily
 variable {hκ hκ'} (S : UniversalPresentableFamily hκ hκ')
   {X : SSet.{max (w + 1) v}} {q : X ⟶ nerve FinPointed.{max (w + 1) v}}
 
-/-- **Every presentably symmetric monoidal quasicategory is a member of the universal family.** -/
+/-- **Every presentably symmetric monoidal quasicategory is a member of the universal family.** The
+commutative algebra in `CAlg(Pr^L_κ)` that classifies the member is the associated algebra. -/
 theorem exists_levelwiseEquivalent_member (hq : IsCardinalPresentablyMonoidal κ q)
     (L : PresentableMonoidModel.{w, v} κ q) :
-    ∃ c : S.base _⦋0⦌, LevelwiseEquivalent (S.member c) L.diagram := by
+    ∃ c : S.base _⦋0⦌, LevelwiseEquivalent (S.member c) L.diagram ∧
+      ∃ R, L.IsAssociatedAlgebra hq R ∧ EquivalentFunctors
+        ((ihomOver.obj₀Equiv (S.comparison.app _ ⟨c⟩).val).val ≫
+          (PresentableTensor.quasiInverse hκ hκ').hom) (ihomOver.obj₀Equiv R.val).val := by
   obtain ⟨R, hR⟩ := L.exists_isAssociatedAlgebra hq
   obtain ⟨b, hb⟩ := IsMultilinearMonoid.IsAssociatedAlgebra.exists_comp_ι_eq
     (L.isSegalDiagram hq) (L.preservesCompactProducts hq) hR
@@ -104,20 +108,24 @@ theorem exists_levelwiseEquivalent_member (hq : IsCardinalPresentablyMonoidal κ
   have h := IsMultilinearFamily.IsAssociated.isAssociatedAlgebra_member
     (fun t ↦ h₀ _ (S.family.presentable t)) S.family.isSegalDiagram S.isClassifiedBy
       (SimplexIndex.vertex (K := uliftFunctor.{w + 2}.obj S.base) (.up c))
+  have h₂ (A : (commAlgebras (RexTensor.proj.{w, w + 1} κ) : SSet) _⦋0⦌) :
+      (ihomOver.obj₀Equiv ((functors.map (𝟙 _) (PresentableTensor.quasiInverse hκ hκ')).app _
+        A).val).val = (ihomOver.obj₀Equiv A.val).val ≫
+          (PresentableTensor.quasiInverse hκ hκ').hom := by
+    have h₂ := congrArg Hom.hom (functors.obj₀Equiv_map_app (p := 𝟙 _)
+      (PresentableTensor.quasiInverse hκ hκ') A)
+    rwa [functors.obj₀Equiv_apply_hom, Hom.comp_hom, functors.obj₀Equiv_apply_hom] at h₂
+  have h₁ := equivalentFunctors_of_isEquivalence
+    (he.map (functors.map (𝟙 _) (PresentableTensor.quasiInverse hκ hκ')))
+  have h₃ := h₁.trans ((EquivalentFunctors.of_eq (h₂ A)).trans hA)
   refine ⟨c, IsMultilinearMonoid.IsAssociatedAlgebra.levelwiseEquivalent
     (h₀ _ (S.family.presentable _)) (h₀ _ (L.presentable hq)) (S.family.isSegalDiagram _)
-      (L.isSegalDiagram hq) h hR ?_⟩
+      (L.isSegalDiagram hq) h hR ?_, R, hR, (EquivalentFunctors.of_eq (h₂ _).symm).trans h₃⟩
   have hc := congrArg ((S.comparison ≫
     functors.map (𝟙 _) (PresentableTensor.quasiInverse hκ hκ')).app (op ⦋0⦌))
       (SimplexIndex.lastVertex_app_vertex (K := uliftFunctor.{w + 2}.obj S.base) (.up c))
-  have h₁ := equivalentFunctors_of_isEquivalence
-    (he.map (functors.map (𝟙 _) (PresentableTensor.quasiInverse hκ hκ')))
-  refine (EquivalentFunctors.of_eq (congrArg (fun z ↦ (ihomOver.obj₀Equiv
-    (Subtype.val z)).val) hc)).trans (h₁.trans (.trans (.of_eq ?_) hA))
-  have h₂ := congrArg Hom.hom (functors.obj₀Equiv_map_app (p := 𝟙 _)
-    (PresentableTensor.quasiInverse hκ hκ') A)
-  rw [functors.obj₀Equiv_apply_hom, Hom.comp_hom, functors.obj₀Equiv_apply_hom] at h₂
-  exact h₂
+  exact (EquivalentFunctors.of_eq (congrArg (fun z ↦ (ihomOver.obj₀Equiv
+    (Subtype.val z)).val) hc)).trans h₃
 
 end UniversalPresentableFamily
 

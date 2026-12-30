@@ -22,11 +22,12 @@ quasicategory of commutative algebras in its universe lift.
 
 * `TauCeti.FinPointed.nerveULiftIso`: the nerves of finite pointed sets in two universes.
 * `SSet.weightedNerveULiftIso`: the weighted nerve of the universe lift of a diagram.
+* `SSet.uliftCommAlgebras`: the universe lift of commutative algebras.
+* `SSet.uliftCommAlgebrasIso`: the isomorphism in the case of a weighted nerve.
 
 ## Main results
 
-* `SSet.nonempty_iso_uliftFunctor_commAlgebras`: commutative algebras and universe lifts.
-* `SSet.nonempty_iso_uliftFunctor_commAlgebras_weightedNerve`: the case of a weighted nerve.
+* `SSet.isIso_uliftCommAlgebras`
 
 ## References
 
@@ -254,46 +255,74 @@ private lemma fam_comp (h : W₁ ⟶ W) (F : W ⟶ commAlgebras q) : fam (h ≫ 
 
 public section
 
-/-- **Commutative algebras in universe lifts.** An isomorphism `α` over `N(Fin_*)` of the universe
-lift of `q` with `q'` which preserves and detects coCartesian edges identifies the universe lift of
-the quasicategory of commutative algebras in `q` with the quasicategory of commutative algebras in
-`q'`. -/
-theorem nonempty_iso_uliftFunctor_commAlgebras
-    (hα : ∀ e : X _⦋1⦌, (Edge.mk' (α.hom.app _ ⟨e⟩)).IsCoCartesian q' ↔
-      (Edge.mk' e).IsCoCartesian q) :
-    Nonempty (uliftFunctor.{v}.obj (commAlgebras q : SSet) ≅ commAlgebras q') := by
-  obtain ⟨φ, hφ⟩ := exists_fam_eq (q := q') (lift' α (fam (𝟙 (commAlgebras q : SSet))))
-    ((lift'_comp_iff α hq _).2 (ihomOver.homEquiv _).property)
+variable (hα : ∀ e : X _⦋1⦌, (Edge.mk' (α.hom.app _ ⟨e⟩)).IsCoCartesian q' ↔
+  (Edge.mk' e).IsCoCartesian q)
+
+include hα in
+private lemma exists_uliftCommAlgebras : ∃ φ : uliftFunctor.{v}.obj (commAlgebras q : SSet) ⟶
+    commAlgebras q', fam φ = lift' α (fam (𝟙 (commAlgebras q : SSet))) :=
+  exists_fam_eq (q := q') _ ((lift'_comp_iff α hq _).2 (ihomOver.homEquiv _).property)
     fun w ↦ (lift'_mem_iff α hα _ w.down).2 (fam_mem _ w.down)
+
+/-- The universe lift of commutative algebras. Here `α` is an isomorphism over `N(Fin_*)` of the
+universe lift of `q` with `q'` which preserves and detects coCartesian edges. -/
+noncomputable def uliftCommAlgebras :
+    uliftFunctor.{v}.obj (commAlgebras q : SSet) ⟶ commAlgebras q' :=
+  (exists_uliftCommAlgebras α hq hα).choose
+
+/-- The underlying section of the universe lift of a commutative algebra. -/
+lemma obj₀Equiv_uliftCommAlgebras_app (A : (commAlgebras q : SSet) _⦋0⦌) {n : SimplexCategoryᵒᵖ}
+    (b : (nerve FinPointed.{u}).obj n) :
+    (ihomOver.obj₀Equiv ((uliftCommAlgebras α hq hα).app _ ⟨A⟩).val).val.app n
+      (nerveULiftIso.{u, v}.hom.app n ⟨b⟩) =
+        α.hom.app n ⟨(ihomOver.obj₀Equiv A.val).val.app n b⟩ := by
+  have h₁ := ihomOver.obj₀Equiv_app_coe (uliftCommAlgebras α hq hα ≫ (commAlgebras q').ι) ⟨A⟩
+  have h₂ := ihomOver.obj₀Equiv_app_coe (𝟙 _ ≫ (commAlgebras q).ι) A
+  refine (ConcreteCategory.congr_hom (NatTrans.congr_app h₁ n) _).trans ?_
+  refine .trans ?_ (congrArg (fun z : X.obj n ↦ α.hom.app n (up (A := X) z))
+    (ConcreteCategory.congr_hom (NatTrans.congr_app h₂ n) b)).symm
+  exact ConcreteCategory.congr_hom (NatTrans.congr_app
+    (exists_uliftCommAlgebras α hq hα).choose_spec n) _
+
+/-- **Commutative algebras in universe lifts.** The universe lift of the quasicategory of
+commutative algebras in `q` is the quasicategory of commutative algebras in the universe lift of
+`q`. -/
+instance isIso_uliftCommAlgebras : IsIso (uliftCommAlgebras α hq hα) := by
   have key {W : SSet.{u}} (F : W ⟶ commAlgebras q) :
-      fam (uliftFunctor.{v}.map F ≫ φ) = lift' α (fam F) := by
-    rw [fam_comp, hφ, whiskerLeft_lift', ← fam_comp, Category.comp_id]
-  have : IsIso φ := isIso_of_bijective_uliftFunctor_map_comp _ fun W ↦ by
-    refine ⟨fun F F' h ↦ ?_, fun G ↦ ?_⟩
-    · refine fam_injective ((bijective_lift' α).1 ?_)
-      rw [← key, ← key]
-      exact congrArg fam h
-    · obtain ⟨g, hg⟩ := (bijective_lift' α).2 (fam G)
-      obtain ⟨F, hF⟩ := exists_fam_eq g
-        ((lift'_comp_iff α hq g).1 (hg ▸ (ihomOver.homEquiv _).property))
-        fun w ↦ (lift'_mem_iff α hα g w).1 (hg ▸ fam_mem G (up w))
-      exact ⟨F, fam_injective ((key F).trans ((congrArg _ hF).trans hg))⟩
-  exact ⟨asIso φ⟩
+      fam (uliftFunctor.{v}.map F ≫ uliftCommAlgebras α hq hα) = lift' α (fam F) := by
+    rw [fam_comp, uliftCommAlgebras, (exists_uliftCommAlgebras α hq hα).choose_spec,
+      whiskerLeft_lift', ← fam_comp, Category.comp_id]
+  refine isIso_of_bijective_uliftFunctor_map_comp _ fun W ↦ ⟨fun F F' h ↦ ?_, fun G ↦ ?_⟩
+  · refine fam_injective ((bijective_lift' α).1 ?_)
+    rw [← key, ← key]
+    exact congrArg fam h
+  · obtain ⟨g, hg⟩ := (bijective_lift' α).2 (fam G)
+    obtain ⟨F, hF⟩ := exists_fam_eq g
+      ((lift'_comp_iff α hq g).1 (hg ▸ (ihomOver.homEquiv _).property))
+      fun w ↦ (lift'_mem_iff α hα g w).1 (hg ▸ fam_mem G (up w))
+    exact ⟨F, fam_injective ((key F).trans ((congrArg _ hF).trans hg))⟩
+
+omit hq in
+lemma isCoCartesian_weightedNerveULiftIso_iff (L : FinPointed.{u} ⥤ SSet.{u})
+    [∀ n, Quasicategory (L.obj n)] (e : (weightedNerve L) _⦋1⦌) :
+    (Edge.mk' ((weightedNerveULiftIso.{u, v} L).hom.app _ ⟨e⟩)).IsCoCartesian
+      (weightedNerve.π (uliftMonoid.{u, v} L)) ↔
+        (Edge.mk' e).IsCoCartesian (weightedNerve.π L) := by
+  rw [weightedNerve.isCoCartesian_iff, weightedNerve.isCoCartesian_iff]
+  refine Iff.trans ?_ (Edge.isEquivalence_uliftEquiv_iff.{v} _)
+  refine Edge.isEquivalence_iff_of_edge_eq (Eq.trans ?_ (Edge.uliftEquiv_edge _).symm)
+  exact ULift.ext (uliftFunctorObjEquiv_down _ _ _).symm
 
 omit hq in
 /-- The universe lift of the quasicategory of commutative algebras in the weighted nerve of a
 diagram of quasicategories is the quasicategory of commutative algebras in the weighted nerve of
 the universe lift of the diagram. -/
-theorem nonempty_iso_uliftFunctor_commAlgebras_weightedNerve (L : FinPointed.{u} ⥤ SSet.{u})
+noncomputable def uliftCommAlgebrasIso (L : FinPointed.{u} ⥤ SSet.{u})
     [∀ n, Quasicategory (L.obj n)] :
-    Nonempty (uliftFunctor.{v}.obj (commAlgebras (weightedNerve.π L) : SSet) ≅
-      commAlgebras (weightedNerve.π (uliftMonoid.{u, v} L))) := by
-  refine nonempty_iso_uliftFunctor_commAlgebras (weightedNerveULiftIso.{u, v} L)
-    (weightedNerveULiftIso_hom_π L) fun e ↦ ?_
-  rw [weightedNerve.isCoCartesian_iff, weightedNerve.isCoCartesian_iff]
-  refine Iff.trans ?_ (Edge.isEquivalence_uliftEquiv_iff.{v} _)
-  refine Edge.isEquivalence_iff_of_edge_eq (Eq.trans ?_ (Edge.uliftEquiv_edge _).symm)
-  exact ULift.ext (uliftFunctorObjEquiv_down _ _ _).symm
+    uliftFunctor.{v}.obj (commAlgebras (weightedNerve.π L) : SSet) ≅
+      commAlgebras (weightedNerve.π (uliftMonoid.{u, v} L)) :=
+  asIso (uliftCommAlgebras (weightedNerveULiftIso.{u, v} L) (weightedNerveULiftIso_hom_π L)
+    (isCoCartesian_weightedNerveULiftIso_iff L))
 
 end
 
