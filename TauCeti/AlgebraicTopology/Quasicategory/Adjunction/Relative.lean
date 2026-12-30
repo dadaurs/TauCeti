@@ -82,7 +82,9 @@ structure RelativeAdjunction (p : C ⟶ S) (q : D ⟶ S) where
   δ_one_triangle : D ◁ stdSimplex.δ 1 ≫ triangle = fst _ _ ≫ right
   triangle_comp : triangle ≫ p = fst _ _ ≫ q
 
-private lemma isIso_homMk_comp_homMk_of_edge_eq {X : SSet.{u}} [X.Quasicategory]
+/-- Whether a composite in the homotopy category is an isomorphism depends only on the underlying
+`1`-simplices. -/
+lemma isIso_homMk_comp_homMk_of_edge_eq {X : SSet.{u}} [X.Quasicategory]
     {x y z x' y' z' : X _⦋0⦌} {e : X.Edge x y} {f : X.Edge y z} {e' : X.Edge x' y'}
     {f' : X.Edge y' z'} (he : e.edge = e'.edge) (hf : f.edge = f'.edge)
     (h : IsIso (homMk e ≫ homMk f)) : IsIso (homMk e' ≫ homMk f') := by

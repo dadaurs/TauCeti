@@ -339,14 +339,15 @@ section Zigzag
 open HomotopyCategory
 
 /-- The transport homotopy from `(x, G) ↦ G (T x)` to `(x, G) ↦ (F G) x`. -/
-private noncomputable def freeHomotopy : Homotopy
+noncomputable def freeHomotopy : Homotopy
     (lift (fst _ _ ≫ R.right) (snd _ _) ≫ ihomFamily.ev q (i ▷ Z ≫ β))
     (P ◁ R.freeFunctor c β ≫ ihomFamily.ev q β) :=
   .mk' (sweepLift c (β := β) (k := i) rfl (𝟙 _) (zero _ 1) R.counit.h (fst _ _ ≫ R.right)
     (by rw [whiskerLeft_zero_comp, Category.assoc])) (by simp)
     (by rw [ι₁_sweepLift, whiskerLeft_freeFunctor_ev])
 
-private lemma isCoCartesian_freeHomotopy_component (x : (P ⊗ ihomFamily q (i ▷ Z ≫ β)) _⦋0⦌) :
+/-- The components of the transport homotopy are coCartesian. -/
+lemma isCoCartesian_freeHomotopy_component (x : (P ⊗ ihomFamily q (i ▷ Z ≫ β)) _⦋0⦌) :
     ((R.freeHomotopy c β).component x).IsCoCartesian q := by
   refine (isCoCartesian_sweepLift c (β := β) (k := i) rfl (𝟙 _) (zero _ 1) R.counit.h
     (fst _ _ ≫ R.right) (by rw [whiskerLeft_zero_comp, Category.assoc]) x).of_edge_eq ?_
