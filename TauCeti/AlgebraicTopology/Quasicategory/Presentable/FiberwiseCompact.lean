@@ -16,6 +16,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberColimit
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberMapping
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Uniqueness
+import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.FilteredColimitDetection
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.FilteredPresentation
 import TauCeti.AlgebraicTopology.Quasicategory.EquivalenceFrom
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SequenceNat
@@ -42,6 +43,8 @@ theorem `SSet.QCat.exists_compactEmbedding`.
 * `SSet.HasAccessibleFibers.isCompactColimit`: `κ`-filtered colimits in the fibres are compact.
 * `SSet.HasAccessibleFibers.exists_isCompactColimit`: every object of `X` is a compact colimit of
   fibrewise compact objects.
+* `SSet.HasAccessibleFibers.isColimitCocone_of_isCardinalFiltered`: `κ`-filtered colimits in the
+  fibres are colimits in the total space.
 -/
 
 public section
@@ -170,5 +173,44 @@ theorem HasAccessibleFibers.exists_isCompactColimit {X S : SSet.{max w u}} {p : 
     hp.isCompactColimit ha, ?_⟩
   rw [coslice.π_app_map_app, hx]
   rfl
+
+/-- The pushforward functors preserve `κ`-filtered colimits of arbitrary shape. -/
+lemma HasAccessibleFibers.preservesCardinalFilteredColimits_functor {X S : SSet.{max w u}}
+    {p : X ⟶ S} [CoCartesianFibration p] (hp : HasAccessibleFibers κ p) {s t : S _⦋0⦌}
+    {e : Edge s t} (T : CoCartesianTransport p e) :
+    PreservesCardinalFilteredColimits T.functor κ := by
+  have := hp.isCardinalAccessible s
+  have := hp.hasCardinalSmallColimits s
+  have hκ := (hp.isCardinalAccessible t).isRegular
+  have := (hp.isCardinalAccessible t).hasCardinalFilteredColimits
+  refine IsCardinalAccessible.preservesCardinalFilteredColimits_of_forall_exists fun x ↦ ?_
+  obtain ⟨K, _, _, _, q, a, hK, ha, rfl⟩ :=
+    IsCardinalAccessible.exists_isColimit_quasicategory.{w, u} κ x
+  have : IsWeaklyContractible K := IsCardinalFiltered.isWeaklyContractible hκ.aleph0_le
+  have := IsCardinalFiltered.isSifted hκ K
+  have hφ := (isColimitCocone_iff a).2 ha
+  exact ⟨K, ‹_›, ‹_›, _, hφ, fun k ↦ by rw [(coslice.objEquiv a).property]; exact hK k,
+    ⟨eqToIso (congrArg _ (coslice.π_app _).symm)⟩, hp.isColimitCocone_comp T hφ⟩
+
+/-- A `κ`-filtered colimit in a fibre is a colimit in the total space. In contrast to
+`SSet.HasAccessibleFibers.isColimitCocone`, the shape need not be a quasicategory. -/
+theorem HasAccessibleFibers.isColimitCocone_of_isCardinalFiltered {X S : SSet.{max w u}}
+    {p : X ⟶ S} [CoCartesianFibration p] [S.IsStrictSegal] [S.Quasicategory]
+    (hp : HasAccessibleFibers κ p) {K : SSet.{max w u}} [Small.{w} (Σ n : ℕ, K _⦋n⦌)]
+    [K.IsCardinalFiltered κ] {s : S _⦋0⦌} {φ : join K Δ[0] ⟶ (fiber p s : SSet)}
+    (hφ : IsColimitCocone φ) : IsColimitCocone (φ ≫ (fiber p s).ι) := by
+  have : X.Quasicategory := quasicategory_of_innerFibration p
+  have hκ := (hp.isCardinalAccessible s).isRegular
+  have : IsWeaklyContractible K := IsCardinalFiltered.isWeaklyContractible hκ.aleph0_le
+  refine isColimitCocone_comp_fiber_ι φ fun c e ψ hψ ↦ ?_
+  obtain ⟨T⟩ := CoCartesianFibration.exists_transport p e
+  have := hp.preservesCardinalFilteredColimits_functor.{w, u} T
+  let a : (coslice (join.inl _ _ ≫ φ)) _⦋0⦌ := coslice.objEquiv.symm ⟨φ, rfl⟩
+  have ha : (coslice.objEquiv a).val = φ := congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+  have h := (isColimitCocone_comp_iff a T.functor (Category.id_comp _)).2
+    (PreservesCardinalFilteredColimits.isColimit_map (κ := κ) _
+      ((isColimitCocone_iff_of_eq rfl).1 hφ))
+  rw [ha] at h
+  exact ((T.isCoCartesianPushforward φ).equivalentFunctors hψ).isColimitCocone_iff.1 h
 
 end SSet

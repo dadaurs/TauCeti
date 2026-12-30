@@ -108,7 +108,7 @@ theorem isColimitCocone_comp_evalAt (hq : HasFiberwiseRealizations q)
     ObjectProperty.hom_ext _ (fiberIso A n).inv_hom_id⟩
   let ψ : join simplicialShape.{u} Δ[0] ⟶ (fiber (π A) n : SSet) := fiber.lift φ (π A) n hn
   have hψι : ψ ≫ (fiber (π A) n).ι = φ := fiber.lift_ι _ _ _ _
-  have hψ : IsColimitCocone ψ := isColimitCocone_of_comp_fiber_ι_simplicialShape (hψι ▸ hφ)
+  have hψ : IsColimitCocone ψ := isColimitCocone_of_comp_fiber_ι (hψι ▸ hφ)
   have h₁ : IsColimitCocone (ψ ≫ (fiberIso A n).hom) :=
     (IsCategoricalEquivalence.of_isIso j).preservesColimitsOfShapes
       (fun _ : Unit ↦ simplicialShape.{u}) () ψ hψ
@@ -133,7 +133,7 @@ theorem isColimitCocone_comp_forget (hq : HasFiberwiseRealizations q)
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have := coCartesianFibration_π A hq
   let n : (nerve FinPointed.{u}) _⦋0⦌ := (FinPointed.mk 1).vertex
-  refine isColimitCocone_of_comp_fiber_ι_simplicialShape ?_
+  refine isColimitCocone_of_comp_fiber_ι ?_
   have h := isColimitCocone_comp_evalAt A hq (n := n) (φ := ψ ≫ (fiber (π A) n).ι)
     (by rw [Category.assoc, fiber.ι_comp, comp_const])
     ((hasFiberwiseRealizations_π A hq).isColimitCocone_comp_fiber_ι hψ)

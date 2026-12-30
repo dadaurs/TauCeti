@@ -203,7 +203,7 @@ theorem isColimitCocone_comp [SymmetricMonoidal q] (ht : IsTensorFunctor q t)
     | (0 : Fin 2) => exact ((hσ _ _ h₀').comp_left χ).isColimitCocone_iff.2 h₁
     | (1 : Fin 2) => exact ((hσ _ _ h₁').comp_left χ).isColimitCocone_iff.2 h₂
   refine ((hσ _ _ h₂').comp_left χ).isColimitCocone_iff.1 ?_
-  refine isColimitCocone_of_comp_fiber_ι_simplicialShape ?_
+  refine isColimitCocone_of_comp_fiber_ι ?_
   simpa only [Category.assoc] using hq.isColimitCocone_comp_strictModel_map _ h
 
 /-- **Realizations of objects whose tensor product preserves colimits.** If `a` is equivalent to the

@@ -9,6 +9,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyFiber
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyColimit
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.StrictModel
+import TauCeti.AlgebraicTopology.Quasicategory.AccessibleFunctor.Constant
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.ColimitEdges
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCoconeUniqueness
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.EquivalentFunctors
@@ -24,9 +25,9 @@ the base.
 
 ## Main results
 
-* `SSet.isColimitCocone_of_comp_fiber_ι_simplicialShape`: the inclusions of fibres reflect
-  realizations.
-* `SSet.HasFiberwiseRealizations.isColimitCocone_comp_fiber_ι`: they also preserve them.
+* `SSet.isColimitCocone_of_comp_fiber_ι`: the inclusions of fibres reflect colimits of
+  weakly contractible shapes.
+* `SSet.HasFiberwiseRealizations.isColimitCocone_comp_fiber_ι`: they also preserve realizations.
 * `SSet.HasFiberwiseRealizations.isColimitCocone_comp_eval`: realizations of coCartesian lifts are
   pointwise.
 * `SSet.HasFiberwiseRealizations.isColimitCocone_comp_strictModel_map`: the pushforward functors of
@@ -47,17 +48,18 @@ namespace SSet
 
 variable {X B : SSet.{u}} {q : X ⟶ B}
 
-/-- The inclusions of the fibres of an inner fibration reflect realizations. -/
-theorem isColimitCocone_of_comp_fiber_ι_simplicialShape [B.Quasicategory] [InnerFibration q]
-    {b : B _⦋0⦌} {ψ : join simplicialShape.{u} Δ[0] ⟶ (fiber q b : SSet)}
+/-- The inclusions of the fibres of an inner fibration reflect colimits of weakly contractible
+shapes. -/
+theorem isColimitCocone_of_comp_fiber_ι [B.Quasicategory] [InnerFibration q] {K : SSet.{u}}
+    [IsWeaklyContractible K] {b : B _⦋0⦌} {ψ : join K Δ[0] ⟶ (fiber q b : SSet)}
     (h : IsColimitCocone (ψ ≫ (fiber q b).ι)) : IsColimitCocone ψ :=
   .of_isPullback (fiber.isPullback q b) h
     (by
       rw [stdSimplex.isTerminalObj₀.hom_ext (ψ ≫ _) (const (yonedaEquiv (𝟙 Δ[0])))]
-      exact simplicialShape.isColimitCocone_const _)
+      exact isColimitCocone_const_of_isWeaklyContractible _)
     (by
       rw [fiber.ι_comp, comp_const]
-      exact simplicialShape.isColimitCocone_const _)
+      exact isColimitCocone_const_of_isWeaklyContractible _)
 
 namespace HasFiberwiseRealizations
 
@@ -71,7 +73,7 @@ theorem isColimitCocone_comp_fiber_ι [B.Quasicategory] [InnerFibration q]
     ((join.inl _ _ ≫ ψ) ≫ (fiber q b).ι) (by rw [Category.assoc, fiber.ι_comp, comp_const])
   have h : fiber.lift ψ' q b hψq ≫ (fiber q b).ι = ψ' := fiber.lift_ι _ _ _ _
   refine IsColimitCocone.comp_of_comp (φ := fiber.lift ψ' q b hψq)
-    (isColimitCocone_of_comp_fiber_ι_simplicialShape (by rwa [h])) hψ ?_ (by rwa [h])
+    (isColimitCocone_of_comp_fiber_ι (by rwa [h])) hψ ?_ (by rwa [h])
   rw [← cancel_mono (fiber q b).ι, Category.assoc, h, hd]
 
 variable [B.Quasicategory] [CoCartesianFibration q]

@@ -29,6 +29,8 @@ colimits.
 
 * `SSet.isColimitCocone_of_forall_isColimitCocone`: a realization of colimit cocones is a colimit
   cocone.
+* `SSet.isBarrBeck_postcomposition`: postcomposition with a monadic functor which preserves
+  realizations satisfies the Barr–Beck condition.
 * `CategoryTheory.Bicategory.Adjunction.isColimitCocone_comp_of_isBarrBeck`: the criterion.
 
 ## References
@@ -69,6 +71,25 @@ namespace CategoryTheory.Bicategory.Adjunction
 
 variable {C D E : QCat.{u}} {F : C ⟶ D} {G : D ⟶ C}
 
+/-- **Diagrams in the source of a monadic functor.** Let `G : D ⟶ C` be a conservative functor which
+preserves geometric realizations, which exist in `D`. Then postcomposition with `G` satisfies the
+Barr–Beck condition as a functor between quasicategories of diagrams. -/
+theorem _root_.SSet.isBarrBeck_postcomposition (S : SSet.{u}) (G : D ⟶ C)
+    (hc : ∀ ⦃x y : D.obj _⦋0⦌⦄ (e : Edge x y), (e.map G.hom).IsEquivalence → e.IsEquivalence)
+    (hD : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u}) D.obj)
+    (hG : PreservesColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u}) G.hom) :
+    IsBarrBeck (postcomposition S G).hom where
+  isEquivalence_of_map x y e he := by
+    refine (Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).2 fun s ↦ hc _ ?_
+    have h := (Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).1 he s
+    refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 h
+    exact ConcreteCategory.congr_hom (NatTrans.congr_app (ihom_map_evalAt s G.hom) _) e.edge
+  exists_isColimitCocone d _ := hD.hasColimitsOfShapes_ihom S ⟨⟩ d
+  isColimitCocone_comp ψ _ hψ := isColimitCocone_of_forall_evalAt _ fun s ↦ by
+    change IsColimitCocone ((ψ ≫ (ihom S).map G.hom) ≫ evalAt s C.obj)
+    rw [Category.assoc, ihom_map_evalAt, ← Category.assoc]
+    exact hG ⟨⟩ _ (hD.preservesColimitsOfShapes_evalAt s ⟨⟩ _ hψ)
+
 /-- **Functors out of the source of a monadic functor.** Let `F ⊣ G` be an adjunction such that `G`
 is conservative and preserves geometric realizations, which exist in `D`. Let `T : D ⟶ E` be a
 functor which preserves geometric realizations. If `G`, `F ≫ G` and `F ≫ T` preserve the colimits of
@@ -84,25 +105,13 @@ theorem isColimitCocone_comp_of_isBarrBeck (adj : Bicategory.Adjunction F G)
     (h₃ : ∀ φ : join K Δ[0] ⟶ C.obj, IsColimitCocone φ → IsColimitCocone (φ ≫ F.hom ≫ T.hom))
     {φ : join K Δ[0] ⟶ D.obj} (hφ : IsColimitCocone φ) : IsColimitCocone (φ ≫ T.hom) := by
   let S := join K Δ[0]
-  have hDS := hD.hasColimitsOfShapes_ihom S
-  -- Functors of shape `S` which preserve realizations pointwise.
-  have key {Y : QCat.{u}} (H : D ⟶ Y)
-      (hH : PreservesColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u}) H.hom)
-      (ψ : join simplicialShape.{u} Δ[0] ⟶ (ihom S).obj D.obj) (hψ : IsColimitCocone ψ) (s) :
-      IsColimitCocone ((ψ ≫ (ihom S).map H.hom) ≫ evalAt s Y.obj) := by
+  have key (ψ : join simplicialShape.{u} Δ[0] ⟶ (ihom S).obj D.obj) (hψ : IsColimitCocone ψ) (s) :
+      IsColimitCocone ((ψ ≫ (ihom S).map T.hom) ≫ evalAt s E.obj) := by
     rw [Category.assoc, ihom_map_evalAt, ← Category.assoc]
-    exact hH ⟨⟩ _ (hD.preservesColimitsOfShapes_evalAt s ⟨⟩ _ hψ)
-  have hB : IsBarrBeck (postcomposition S G).hom :=
-    { isEquivalence_of_map := fun x y e he ↦ by
-        refine (Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).2 fun s ↦ hc _ ?_
-        have h := (Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).1 he s
-        refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 h
-        exact ConcreteCategory.congr_hom (NatTrans.congr_app (ihom_map_evalAt s G.hom) _) e.edge
-      exists_isColimitCocone := fun d _ ↦ hDS ⟨⟩ d
-      isColimitCocone_comp := fun ψ _ hψ ↦ isColimitCocone_of_forall_evalAt _ (key G hG ψ hψ) }
-  obtain ⟨ψ, hψ, -, ⟨e, he⟩, hk⟩ := (adj.postcompose S).exists_isColimitCocone_of_isBarrBeck hB
-    ((ihomObj₀Equiv _ _).symm φ)
-  refine isColimitCocone_of_forall_isColimitCocone (key T hT ψ hψ) (fun k ↦ ?_)
+    exact hT ⟨⟩ _ (hD.preservesColimitsOfShapes_evalAt s ⟨⟩ _ hψ)
+  obtain ⟨ψ, hψ, -, ⟨e, he⟩, hk⟩ := (adj.postcompose S).exists_isColimitCocone_of_isBarrBeck
+    (isBarrBeck_postcomposition S G hc hD hG) ((ihomObj₀Equiv _ _).symm φ)
+  refine isColimitCocone_of_forall_isColimitCocone (key ψ hψ) (fun k ↦ ?_)
     ((e.map ((ihom S).map T.hom)).ofEq
       (by rw [← SSet.yonedaEquiv_comp, Category.assoc])
       (by rw [Equiv.eq_symm_apply, ihomObj₀Equiv_ihom_map_app, Equiv.apply_symm_apply]))

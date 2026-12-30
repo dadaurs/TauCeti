@@ -104,7 +104,7 @@ theorem preservesTensorColimits_of_isBarrBeck (adj : Bicategory.Adjunction F G)
   have hD : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u}) D := fun _ d ↦ by
     obtain ⟨ψ, hd, hψ, hψr⟩ := hasFiberwiseColimits_iff.1 hr _ (d ≫ (fiber r _).ι)
       (by rw [Category.assoc, fiber.ι_comp, comp_const])
-    refine ⟨fiber.lift ψ r _ hψr, ?_, isColimitCocone_of_comp_fiber_ι_simplicialShape
+    refine ⟨fiber.lift ψ r _ hψr, ?_, isColimitCocone_of_comp_fiber_ι
       (by rwa [fiber.lift_ι])⟩
     rw [← cancel_mono (fiber r _).ι, Category.assoc, fiber.lift_ι, hd]
   have hG' := adj.preservesColimitsOfShapes_of_isBarrBeck hG hC hT
