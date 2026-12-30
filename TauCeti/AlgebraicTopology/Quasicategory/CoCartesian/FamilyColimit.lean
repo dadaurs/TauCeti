@@ -119,7 +119,8 @@ private lemma toIhom_map {W : SSet.{u}} {d : W ⟶ ihomFamily q f} {z : Z _⦋0�
   rw [(isPullback q f).w, reassoc_of% h, const_comp]
 
 omit [CoCartesianFibration q] [B.Quasicategory] [Z.Quasicategory] in
-private lemma evalAt_comp {W : SSet.{u}} {d : W ⟶ ihomFamily q f} {z : Z _⦋0⦌}
+/-- The values of a family of functors with constant parameter lie in a fibre. -/
+lemma evalAt_comp {W : SSet.{u}} {d : W ⟶ ihomFamily q f} {z : Z _⦋0⦌}
     (h : d ≫ π q f = const z) (k : K _⦋0⦌) :
     (d ≫ evalAt q f k) ≫ q = const (f.app _ (k, z)) := by
   rw [← toIhom_evalAt, Category.assoc, Category.assoc, ← ihom_map_evalAt,

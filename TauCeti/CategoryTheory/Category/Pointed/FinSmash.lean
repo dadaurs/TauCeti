@@ -45,6 +45,7 @@ variable {m n m' n' : FinPointed.{u}}
 
 /-- The element `(i, j)` of the smash product `⟨m⟩ ∧ ⟨n⟩ = ⟨m n⟩`. It is the basepoint if `i` or `j`
 is. -/
+@[expose]
 def pair {m n : ℕ} (i : Fin (m + 1)) (j : Fin (n + 1)) : Fin (m * n + 1) :=
   Fin.cases 0 (fun i ↦ Fin.cases 0 (fun j ↦ (finProdFinEquiv (i, j)).succ) j) i
 
@@ -102,6 +103,7 @@ lemma smash_hom_ext {k : FinPointed.{u}} {f g : mk (m.len * n.len) ⟶ k}
     rw [h]
 
 /-- The smash product of two pointed maps. -/
+@[expose]
 def smashMap (f : m ⟶ m') (g : n ⟶ n') : mk (m.len * n.len) ⟶ mk (m'.len * n'.len) where
   toFun x := Fin.cases 0 (fun x ↦ pair (f.toFun (finProdFinEquiv.symm x).1.succ)
     (g.toFun (finProdFinEquiv.symm x).2.succ)) x

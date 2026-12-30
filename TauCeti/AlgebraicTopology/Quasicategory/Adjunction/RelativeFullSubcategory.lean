@@ -182,7 +182,8 @@ private lemma restrict_counit_h_ι : (A.restrict hP hQ hF hG).counit.h ≫
     (D.fullEnhancedSubcategory Q).ι = (D.fullEnhancedSubcategory Q).ι ▷ _ ≫ A.counit.h :=
   Subcomplex.lift_ι _ (A.range_counit_le hF hG)
 
-private lemma restrict_unit_component_edge (c : (C.fullEnhancedSubcategory P : SSet) _⦋0⦌) :
+/-- The unit of the restricted adjunction is the unit of the given one. -/
+lemma restrict_unit_component_edge (c : (C.fullEnhancedSubcategory P : SSet) _⦋0⦌) :
     (C.fullEnhancedSubcategory P).ι.app _ ((A.restrict hP hQ hF hG).unit.component c).edge =
       (A.unit.component c.val).edge := by
   rw [Homotopy.component_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc,

@@ -90,39 +90,59 @@ theorem hasFiberwiseRealizations_π (hq : HasFiberwiseRealizations q) :
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   exact .of_isPullback (isPullback A) (markedFamily.hasFiberwiseRealizations_restr hq _ _ _)
 
+/-- Realizations in the fibres of `Mod_A(C)^⊗` are computed pointwise. -/
+theorem isColimitCocone_comp_evalAt (hq : HasFiberwiseRealizations q)
+    {n : (nerve FinPointed.{u}) _⦋0⦌}
+    {φ : join simplicialShape.{u} Δ[0] ⟶ modulesOver A} (hn : φ ≫ π A = const n)
+    (hφ : IsColimitCocone φ) (k : (nerve MarkedFinPointed.{u}) _⦋0⦌) :
+    IsColimitCocone (φ ≫ (ι A ≫ modules.toFamily q) ≫ markedFamily.ι q _ _ ≫
+      ihomFamily.evalAt q _ k) := by
+  have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
+  have := coCartesianFibration_π A hq
+  have hr : HasFiberwiseRealizations (toAlgebra q) :=
+    markedFamily.hasFiberwiseRealizations_restr hq _ _ _
+  let D : QCat.{u} := ⟨fiber (π A) n, inferInstance⟩
+  let j : D ⟶ fiberModules q ((base A).app _ n) := ObjectProperty.homMk (fiberIso A n).hom
+  have hj : IsIso j := ⟨ObjectProperty.homMk (fiberIso A n).inv,
+    ObjectProperty.hom_ext _ (fiberIso A n).hom_inv_id,
+    ObjectProperty.hom_ext _ (fiberIso A n).inv_hom_id⟩
+  let ψ : join simplicialShape.{u} Δ[0] ⟶ (fiber (π A) n : SSet) := fiber.lift φ (π A) n hn
+  have hψι : ψ ≫ (fiber (π A) n).ι = φ := fiber.lift_ι _ _ _ _
+  have hψ : IsColimitCocone ψ := isColimitCocone_of_comp_fiber_ι_simplicialShape (hψι ▸ hφ)
+  have h₁ : IsColimitCocone (ψ ≫ (fiberIso A n).hom) :=
+    (IsCategoricalEquivalence.of_isIso j).preservesColimitsOfShapes
+      (fun _ : Unit ↦ simplicialShape.{u}) () ψ hψ
+  have h₂ := hr.isColimitCocone_comp_fiber_ι h₁
+  have hw : (ψ ≫ (fiberIso A n).hom) ≫ (fiber (toAlgebra q) ((base A).app _ n)).ι =
+      φ ≫ ι A ≫ modules.toFamily q := by
+    rw [Category.assoc, fiberIso_hom_ι, reassoc_of% hψι]
+  rw [hw] at h₂
+  have hn' : (φ ≫ ι A ≫ modules.toFamily q) ≫ moduleFamily.π q _ = const n := by
+    have hπ : toAlgebra q ≫ moduleFamily.π q (nullShape ⋙ linear.{u}) = moduleFamily.π q _ :=
+      (markedFamily.restr_ι_assoc _ _ _ _).trans (congrArg _ (ihomFamily.restr_π _ _))
+    rw [← hw, ← hπ, Category.assoc, fiber.ι_comp_assoc, const_comp, comp_const]
+    exact congrArg const (ConcreteCategory.congr_hom (NatTrans.congr_app (base_π A) (op ⦋0⦌)) n)
+  refine (congrArg IsColimitCocone (Category.assoc _ _ _)).mp
+    (markedFamily.isColimitCocone_comp_evalAt hq h₂ (z := n) ?_ k)
+  exact (congrArg (join.inl _ _ ≫ ·) hn').trans (comp_const _ _)
+
 /-- The underlying object of a module preserves realizations. -/
 theorem isColimitCocone_comp_forget (hq : HasFiberwiseRealizations q)
     {ψ : join simplicialShape.{u} Δ[0] ⟶ (fiber (π A) (FinPointed.mk 1).vertex : SSet)}
     (hψ : IsColimitCocone ψ) : IsColimitCocone (ψ ≫ forget A) := by
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have := coCartesianFibration_π A hq
-  have hr : HasFiberwiseRealizations (toAlgebra q) :=
-    markedFamily.hasFiberwiseRealizations_restr hq _ _ _
   let n : (nerve FinPointed.{u}) _⦋0⦌ := (FinPointed.mk 1).vertex
-  let D : QCat.{u} := ⟨fiber (π A) n, inferInstance⟩
-  let j : D ⟶ fiberModules q ((base A).app _ n) := ObjectProperty.homMk (fiberIso A n).hom
-  have hj : IsIso j := ⟨ObjectProperty.homMk (fiberIso A n).inv,
-    ObjectProperty.hom_ext _ (fiberIso A n).hom_inv_id,
-    ObjectProperty.hom_ext _ (fiberIso A n).inv_hom_id⟩
-  have h₁ : IsColimitCocone (ψ ≫ (fiberIso A n).hom) :=
-    (IsCategoricalEquivalence.of_isIso j).preservesColimitsOfShapes
-      (fun _ : Unit ↦ simplicialShape.{u}) () ψ hψ
-  have h₂ := hr.isColimitCocone_comp_fiber_ι h₁
-  have hn : ((ψ ≫ (fiberIso A n).hom) ≫ (fiber (toAlgebra q) ((base A).app _ n)).ι) ≫
-      moduleFamily.π q _ = const n := by
-    have hπ : toAlgebra q ≫ moduleFamily.π q (nullShape ⋙ linear.{u}) = moduleFamily.π q _ :=
-      (markedFamily.restr_ι_assoc _ _ _ _).trans (congrArg _ (ihomFamily.restr_π _ _))
-    rw [← hπ, Category.assoc, fiber.ι_comp_assoc, const_comp, comp_const]
-    exact congrArg const (ConcreteCategory.congr_hom (NatTrans.congr_app (base_π A) (op ⦋0⦌)) n)
-  have h₃ := isColimitCocone_comp_forgetAction hq hn h₂
   refine isColimitCocone_of_comp_fiber_ι_simplicialShape ?_
-  have h₄ := markedFamily.isColimitCocone_comp_evalAt hq h₃ (z := n)
-    ((congrArg (join.inl _ _ ≫ ·) ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
-      forgetAction_π).trans hn))).trans (comp_const _ _)) (nerveEquiv.symm (.mk 0, .up false))
-  refine (congrArg IsColimitCocone ?_).mp h₄
-  refine (Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans ?_)
-  refine .trans ?_ (Category.assoc _ _ _).symm
-  rw [forget, Category.assoc, Category.assoc]
+  have h := isColimitCocone_comp_evalAt A hq (n := n) (φ := ψ ≫ (fiber (π A) n).ι)
+    (by rw [Category.assoc, fiber.ι_comp, comp_const])
+    ((hasFiberwiseRealizations_π A hq).isColimitCocone_comp_fiber_ι hψ)
+    ((nerveMap linear.{u}).app _ (nerveEquiv.symm (.mk 0, .up false)))
+  refine (congrArg IsColimitCocone ?_).mp h
+  rw [forget, Category.assoc, Category.assoc, Category.assoc, Category.assoc]
+  refine (congrArg (fun k ↦ ψ ≫ (fiber (π A) n).ι ≫ ι A ≫ modules.toFamily q ≫ k)
+    (forgetAction_evalAt _).symm).trans ?_
+  refine (congrArg (ψ ≫ ·) (fiberIso_hom_ι_assoc A n _)).symm.trans ?_
   exact congrArg (fun k ↦ ψ ≫ (fiberIso A n).hom ≫ k)
     (underlying_ι q _ (moduleShape_base A n)).symm
 

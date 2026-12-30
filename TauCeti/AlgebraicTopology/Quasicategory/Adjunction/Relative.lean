@@ -179,98 +179,152 @@ end Adjunction
 
 section Pullback
 
-variable {S' : SSet.{u}} (b : S' ⟶ S)
+variable {S' C' D' : SSet.{u}} {b : S' ⟶ S} {p' : C' ⟶ S'} {q' : D' ⟶ S'} {s : C' ⟶ C} {t : D' ⟶ D}
+  (hp : IsPullback s p' p b) (hq : IsPullback t q' q b)
 
-/-- The pullback of a relative adjunction along a map of bases. -/
-noncomputable def pullback : RelativeAdjunction (Limits.pullback.snd p b) (Limits.pullback.snd q b)
-    where
-  left := pullback.lift (pullback.fst p b ≫ A.left) (pullback.snd p b)
-    (by simp [pullback.condition])
-  right := pullback.lift (pullback.fst q b ≫ A.right) (pullback.snd q b)
-    (by simp [pullback.condition])
-  left_comp := by simp
-  right_comp := by simp
-  unit := .mk' (pullback.lift (pullback.fst p b ▷ _ ≫ A.unit.h) (fst _ _ ≫ pullback.snd p b)
-    (by simp [pullback.condition]))
-    (by ext1 <;> simp [ι₀_comp_assoc]) (by ext1 <;> simp)
-  counit := .mk' (pullback.lift (pullback.fst q b ▷ _ ≫ A.counit.h) (fst _ _ ≫ pullback.snd q b)
-    (by simp [pullback.condition]))
-    (by ext1 <;> simp) (by ext1 <;> simp)
-  unit_comp := by simp
-  counit_comp := by simp
-  triangle := pullback.lift (pullback.fst q b ▷ _ ≫ A.triangle) (fst _ _ ≫ pullback.snd q b)
-    (by simp [pullback.condition])
+/-- The base change of a relative adjunction along a map of bases, for given pullback squares. -/
+noncomputable def baseChange : RelativeAdjunction p' q' where
+  left := hq.lift (s ≫ A.left) p' (by simp [hp.w])
+  right := hp.lift (t ≫ A.right) q' (by simp [hq.w])
+  left_comp := hq.lift_snd _ _ _
+  right_comp := hp.lift_snd _ _ _
+  unit := .mk' (hp.lift (s ▷ _ ≫ A.unit.h) (fst _ _ ≫ p') (by simp [hp.w]))
+    (hp.hom_ext (by simp [ι₀_comp_assoc]) (by simp)) (hp.hom_ext (by simp) (by simp))
+  counit := .mk' (hq.lift (t ▷ _ ≫ A.counit.h) (fst _ _ ≫ q') (by simp [hq.w]))
+    (hq.hom_ext (by simp) (by simp)) (hq.hom_ext (by simp) (by simp))
+  unit_comp := hp.lift_snd _ _ _
+  counit_comp := hq.lift_snd _ _ _
+  triangle := hp.lift (t ▷ _ ≫ A.triangle) (fst _ _ ≫ q') (by simp [hq.w])
   δ_two_triangle := by
-    ext1
-    · rw [Category.assoc, pullback.lift_fst, whisker_exchange_assoc, δ_two_triangle, Category.assoc,
-        Homotopy.mk'_h, pullback.lift_fst, ← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc,
-        pullback.lift_fst]
-    · simp
-  δ_zero_triangle := by ext1 <;> simp [whisker_exchange_assoc]
-  δ_one_triangle := by ext1 <;> simp [whisker_exchange_assoc]
-  triangle_comp := by simp
+    refine hp.hom_ext ?_ (by simp)
+    rw [Category.assoc, hp.lift_fst, whisker_exchange_assoc, δ_two_triangle, Category.assoc,
+      Homotopy.mk'_h, hp.lift_fst, ← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc,
+      hp.lift_fst]
+  δ_zero_triangle := hp.hom_ext (by simp [whisker_exchange_assoc]) (by simp)
+  δ_one_triangle := hp.hom_ext (by simp [whisker_exchange_assoc]) (by simp)
+  triangle_comp := hp.lift_snd _ _ _
+
+@[reassoc (attr := simp)]
+lemma baseChange_left_fst : (A.baseChange hp hq).left ≫ t = s ≫ A.left :=
+  hq.lift_fst _ _ _
+
+@[reassoc (attr := simp)]
+lemma baseChange_right_fst : (A.baseChange hp hq).right ≫ s = t ≫ A.right :=
+  hp.lift_fst _ _ _
+
+@[reassoc (attr := simp)]
+lemma baseChange_unit_h_fst : (A.baseChange hp hq).unit.h ≫ s = s ▷ _ ≫ A.unit.h :=
+  hp.lift_fst _ _ _
+
+@[reassoc (attr := simp)]
+lemma baseChange_counit_h_fst : (A.baseChange hp hq).counit.h ≫ t = t ▷ _ ≫ A.counit.h :=
+  hq.lift_fst _ _ _
+
+/-- The unit of the base change of a relative adjunction. -/
+lemma fst_baseChange_unit_component_edge (c : C' _⦋0⦌) :
+    s.app _ ((A.baseChange hp hq).unit.component c).edge =
+      (A.unit.component (s.app _ c)).edge := by
+  rw [Homotopy.component_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc,
+    baseChange_unit_h_fst, lift_whiskerRight_assoc, const_comp]
+
+/-- The counit of the base change of a relative adjunction. -/
+lemma fst_baseChange_counit_component_edge (d : D' _⦋0⦌) :
+    t.app _ ((A.baseChange hp hq).counit.component d).edge =
+      (A.counit.component (t.app _ d)).edge := by
+  rw [Homotopy.component_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc,
+    baseChange_counit_h_fst, lift_whiskerRight_assoc, const_comp]
+
+variable (b) in
+/-- The pullback of a relative adjunction along a map of bases. -/
+noncomputable def pullback :
+    RelativeAdjunction (Limits.pullback.snd p b) (Limits.pullback.snd q b) :=
+  A.baseChange (.of_hasPullback p b) (.of_hasPullback q b)
+
+variable (b)
+
+@[reassoc (attr := simp)]
+lemma pullback_left_fst : (A.pullback b).left ≫ pullback.fst q b = pullback.fst p b ≫ A.left :=
+  A.baseChange_left_fst _ _
+
+@[reassoc (attr := simp)]
+lemma pullback_right_fst :
+    (A.pullback b).right ≫ pullback.fst p b = pullback.fst q b ≫ A.right :=
+  A.baseChange_right_fst _ _
 
 lemma pullback_left : (A.pullback b).left =
     pullback.lift (pullback.fst p b ≫ A.left) (pullback.snd p b) (by simp [pullback.condition]) :=
-  (rfl)
+  pullback.hom_ext (by simp) (by simp)
 
 lemma pullback_right : (A.pullback b).right =
     pullback.lift (pullback.fst q b ≫ A.right) (pullback.snd q b)
       (by simp [pullback.condition]) :=
-  (rfl)
-
-@[reassoc (attr := simp)]
-lemma pullback_left_fst : (A.pullback b).left ≫ pullback.fst q b = pullback.fst p b ≫ A.left := by
-  simp [pullback_left]
-
-@[reassoc (attr := simp)]
-lemma pullback_right_fst :
-    (A.pullback b).right ≫ pullback.fst p b = pullback.fst q b ≫ A.right := by
-  simp [pullback_right]
+  pullback.hom_ext (by simp) (by simp)
 
 @[reassoc (attr := simp)]
 lemma pullback_unit_h_fst :
     (A.pullback b).unit.h ≫ pullback.fst p b = pullback.fst p b ▷ _ ≫ A.unit.h :=
-  pullback.lift_fst _ _ _
+  A.baseChange_unit_h_fst _ _
 
 @[reassoc (attr := simp)]
 lemma pullback_counit_h_fst :
     (A.pullback b).counit.h ≫ pullback.fst q b = pullback.fst q b ▷ _ ≫ A.counit.h :=
-  pullback.lift_fst _ _ _
+  A.baseChange_counit_h_fst _ _
 
-private lemma fst_unit_component_edge (c : (Limits.pullback p b) _⦋0⦌) :
-    (pullback.fst p b).app _ ((A.pullback b).unit.component c).edge =
-      (A.unit.component ((pullback.fst p b).app _ c)).edge := by
-  rw [Homotopy.component_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc,
-    pullback_unit_h_fst, lift_whiskerRight_assoc, const_comp]
+variable {b}
 
-private lemma fst_counit_component_edge (d : (Limits.pullback q b) _⦋0⦌) :
-    (pullback.fst q b).app _ ((A.pullback b).counit.component d).edge =
-      (A.counit.component ((pullback.fst q b).app _ d)).edge := by
-  rw [Homotopy.component_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc,
-    pullback_counit_h_fst, lift_whiskerRight_assoc, const_comp]
+/-- The components of a homotopy over the base lie over identities. -/
+lemma _root_.SSet.Homotopy.isEquivalence_map_component {Y Y' Z : SSet.{u}}
+    {g : Y ⟶ Z} {g' : Y' ⟶ Z} {a b : Y' ⟶ Y} (H : Homotopy a b) (hH : H.h ≫ g = fst _ _ ≫ g')
+    (y : Y' _⦋0⦌) : ((H.component y).map g).IsEquivalence := by
+  refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 (Edge.isEquivalence_id (g'.app _ y))
+  rw [Edge.map_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc, hH,
+    lift_fst_assoc, const_comp, yonedaEquiv_const_one]
 
-/-- The composites `F c ⟶ F G F c ⟶ F c` remain equivalences after pullback to a simplex. -/
-lemma isIso_zigzag_pullback [S.Quasicategory] [D.Quasicategory] [InnerFibration q] {n : ℕ}
-    (b : Δ[n] ⟶ S) [(Limits.pullback q b).Quasicategory] (h : ∀ c, IsIso (A.zigzag c))
-    (c : (Limits.pullback p b) _⦋0⦌) : IsIso ((A.pullback b).zigzag c) := by
-  obtain ⟨m, hm⟩ := homMk_surjective ((A.pullback b).zigzag c)
-  have hm' : homMk (m.map (pullback.fst q b)) = (mapHomotopyCategory (pullback.fst q b)).map
-      ((A.pullback b).zigzag c) := by rw [← hm]; rfl
-  have hfst : IsIso (homMk (m.map (pullback.fst q b))) := by
+/-- The composites `F c ⟶ F G F c ⟶ F c` lie over equivalences of the base. -/
+lemma isIso_map_zigzag [S.Quasicategory] (c : C _⦋0⦌) :
+    IsIso ((mapHomotopyCategory q).map (A.zigzag c)) := by
+  have h₁ : IsIso (homMk (((A.unit.component c).map A.left).map q)) := by
+    rw [← Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
+    refine (Edge.isEquivalence_iff_of_edge_eq ?_).1
+      (A.unit.isEquivalence_map_component A.unit_comp c)
+    exact (ConcreteCategory.congr_hom (NatTrans.congr_app A.left_comp _) _).symm
+  have h₂ : IsIso (homMk ((A.counit.component (A.left.app _ c)).map q)) := by
+    rw [← Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
+    exact A.counit.isEquivalence_map_component A.counit_comp _
+  rw [zigzag_def, Functor.map_comp]
+  exact IsIso.comp_isIso' h₁ h₂
+
+/-- The composites `F c ⟶ F G F c ⟶ F c` remain equivalences after base change. -/
+lemma isIso_zigzag_baseChange [S.Quasicategory] [D.Quasicategory] [InnerFibration q]
+    [S'.Quasicategory] (h : ∀ c, IsIso (A.zigzag c)) (c : C' _⦋0⦌) :
+    IsIso ((A.baseChange hp hq).zigzag c) := by
+  have : InnerFibration q' := .of_isPullback hq
+  have := quasicategory_of_innerFibration q'
+  obtain ⟨m, hm⟩ := homMk_surjective ((A.baseChange hp hq).zigzag c)
+  have hm' : homMk (m.map t) = (mapHomotopyCategory t).map
+      ((A.baseChange hp hq).zigzag c) := by rw [← hm]; rfl
+  have hfst : IsIso (homMk (m.map t)) := by
     rw [hm', zigzag, Functor.map_comp]
-    refine isIso_homMk_comp_homMk_of_edge_eq ?_ ?_ (h ((pullback.fst p b).app _ c))
-    · exact ((ConcreteCategory.congr_hom (NatTrans.congr_app (A.pullback_left_fst b) _) _).trans
-        (congrArg (A.left.app _) (A.fst_unit_component_edge b c))).symm
-    · refine Eq.trans ?_ (A.fst_counit_component_edge b _).symm
+    refine isIso_homMk_comp_homMk_of_edge_eq ?_ ?_ (h (s.app _ c))
+    · exact ((ConcreteCategory.congr_hom (NatTrans.congr_app (A.baseChange_left_fst hp hq) _)
+        _).trans (congrArg (A.left.app _) (A.fst_baseChange_unit_component_edge hp hq c))).symm
+    · refine Eq.trans ?_ (A.fst_baseChange_counit_component_edge hp hq _).symm
       exact congrArg (fun d ↦ (A.counit.component d).edge)
-        (ConcreteCategory.congr_hom (NatTrans.congr_app (A.pullback_left_fst b) _) c).symm
+        (ConcreteCategory.congr_hom (NatTrans.congr_app (A.baseChange_left_fst hp hq) _) c).symm
   rw [← hm, ← Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
   rw [← Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk] at hfst
-  refine (Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map m (pullback.snd q b)).2
-    ⟨.of_isPullback (IsPullback.of_hasPullback q b) (hfst.isCoCartesian q), ?_⟩
-  rw [Subsingleton.elim (m.map (pullback.snd q b)) (.id _)]
-  exact Edge.isEquivalence_id _
+  refine (Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map m q').2
+    ⟨.of_isPullback hq (hfst.isCoCartesian q), ?_⟩
+  rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
+  have h := (A.baseChange hp hq).isIso_map_zigzag c
+  rwa [← hm] at h
+
+variable (b) in
+/-- The composites `F c ⟶ F G F c ⟶ F c` remain equivalences after pullback. -/
+lemma isIso_zigzag_pullback [S.Quasicategory] [D.Quasicategory] [InnerFibration q]
+    [S'.Quasicategory] (h : ∀ c, IsIso (A.zigzag c)) (c : (Limits.pullback p b) _⦋0⦌) :
+    IsIso ((A.pullback b).zigzag c) :=
+  A.isIso_zigzag_baseChange _ _ h c
 
 end Pullback
 
