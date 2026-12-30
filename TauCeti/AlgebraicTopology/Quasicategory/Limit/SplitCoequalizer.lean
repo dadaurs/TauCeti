@@ -113,8 +113,8 @@ lemma EquivalentFunctors.isEquivalence_map_iff {X : SSet.{u}} {f g : X ⟶ Y}
     Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
   exact NatIso.isIso_map_iff i' (homMk e)
 
-/-- The precomposition with a map preserves colimit cocones up to equivalence. -/
-private lemma EquivalentFunctors.isColimitCocone_iff {φ ψ : join K Δ[0] ⟶ Y}
+/-- Equivalent cocones are colimit cocones simultaneously. -/
+lemma EquivalentFunctors.isColimitCocone_iff {φ ψ : join K Δ[0] ⟶ Y}
     (h : EquivalentFunctors φ ψ) : IsColimitCocone φ ↔ IsColimitCocone ψ :=
   have ⟨H, hH⟩ := h.exists_homotopy
   isColimitCocone_iff_of_homotopy H hH

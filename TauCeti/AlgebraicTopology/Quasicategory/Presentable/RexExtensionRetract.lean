@@ -112,8 +112,8 @@ lemma ShapeMarked.PreservesCellAttachments.comp {Φ : nerve (ShapeMarked T) ⟶ 
 lemma ShapeMarked.PreservesCellAttachments.of_equivalentFunctors [Quasicategory D]
     {Φ Φ' : nerve (ShapeMarked T) ⟶ D} (hΦ : PreservesCellAttachments Φ)
     (h : EquivalentFunctors Φ Φ') : PreservesCellAttachments Φ' where
-  span hH hm := (h.comp_left _).isColimitCocone_iff_of_equivalent.1 (hΦ.span hH hm)
-  sigma hH := (h.comp_left _).isColimitCocone_iff_of_equivalent.1 (hΦ.sigma hH)
+  span hH hm := (h.comp_left _).isColimitCocone_iff.1 (hΦ.span hH hm)
+  sigma hH := (h.comp_left _).isColimitCocone_iff.1 (hΦ.sigma hH)
 
 private lemma nerveInverted_comp {C : Type (w + 1)} [Category.{w} C] {Φ : nerve C ⟶ D} (ψ : D ⟶ E)
     {x y : C} {f : x ⟶ y} (h : nerveInverted Φ f) : nerveInverted (Φ ≫ ψ) f :=

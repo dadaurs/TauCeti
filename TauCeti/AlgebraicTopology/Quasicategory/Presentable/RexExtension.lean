@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexMarking
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexReplacementFunctor
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCoconeEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SkeletalPreservation
+import TauCeti.AlgebraicTopology.Quasicategory.Limit.SplitCoequalizer
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexColimit
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexCompactObjects
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexStrictification
@@ -75,13 +76,6 @@ lemma equivalentFunctors_smallCocone_comp {F G : WithTerminal W ⥤ C} (α : F �
     EquivalentFunctors (smallCocone F ≫ Φ) (smallCocone G ≫ Φ) := by
   rw [smallCocone_eq, smallCocone_eq, cocone_eq, cocone_eq, Category.assoc, Category.assoc]
   exact (equivalentFunctors_nerveMap_comp (Functor.whiskerLeft _ α) fun x ↦ h _).comp_left _
-
-/-- Equivalent cocones are colimit cocones simultaneously. -/
-lemma EquivalentFunctors.isColimitCocone_iff_of_equivalent {K Y : SSet.{w}} [Quasicategory Y]
-    {φ ψ : join K Δ[0] ⟶ Y} (h : EquivalentFunctors φ ψ) :
-    IsColimitCocone φ ↔ IsColimitCocone ψ := by
-  obtain ⟨e, he⟩ := iff_exists_edge.1 h
-  exact isColimitCocone_iff_of_isEquivalence he
 
 end
 
@@ -154,8 +148,8 @@ lemma isColimitCocone_strictCocone_comp {W : Type w} [SmallCategory W]
   have h₁ : IsColimitCocone (smallCocone (G ⋙ (saturated e).ι) ≫ Φ) :=
     (equivalentFunctors_smallCocone_comp β fun x ↦ match x with
       | .of x => MorphismProperty.id_mem _ _
-      | .star => hΦ.cellular q hq).isColimitCocone_iff_of_equivalent.1 hc
-  have h₂ := (hΦ.equivalentFunctors_smallCocone hκ hK k hR G).isColimitCocone_iff_of_equivalent.2 h₁
+      | .star => hΦ.cellular q hq).isColimitCocone_iff.1 hc
+  have h₂ := (hΦ.equivalentFunctors_smallCocone hκ hK k hR G).isColimitCocone_iff.2 h₁
   rw [liftDiagram]
   have := isIso_nerveMapHetero_down_up W
   have h₃ := (isColimitCocone_map_comp_iff (ρ ≫ nerveMapHetero.{w + 1, w, w + 1}
@@ -182,7 +176,7 @@ theorem preservesColimitsOfSize [Fact κ.IsRegular] : PreservesColimitsOfSize.{w
     obtain ⟨s, hs, a, ha⟩ := hs
     rw [← isColimitCocone_comp_iff]
     exact ((EquivalentFunctors.iff_exists_edge.2 ⟨a, ha⟩).comp_right
-      R).isColimitCocone_iff_of_equivalent.1 hs
+      R).isColimitCocone_iff.1 hs
   refine preservesColimitsOfSize_of_pushouts_and_coproducts.{w, w + 1} R (fun q c hc ↦ key ?_)
     fun I _ q c hc ↦ key ?_
   · obtain ⟨ρ, hρ₁, hρ₂⟩ := exists_horn₂₀_span.{w, w}
