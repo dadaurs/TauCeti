@@ -28,6 +28,7 @@ condition. Hence every object of a fibre of `q` is a realization of objects in t
 
 * `SSet.RelativeAdjunction.isBarrBeck_pullback`: the adjunctions between the fibres satisfy the
   Barr–Beck condition.
+* `SSet.RelativeAdjunction.exists_isColimitCocone_resolution`: resolutions by free objects.
 * `SSet.RelativeAdjunction.coCartesianFibration`: the criterion for `q` to be a coCartesian
   fibration.
 
@@ -181,6 +182,52 @@ theorem isBarrBeck_pullback [InnerFibration q] (hq : HasFiberwiseRealizations q)
     rw [Category.assoc, pullback_right_fst, ← Category.assoc]
     exact hG s _ (comp_fst_comp s φ) (isColimitCocone_comp_fst s hq hφ)
 
+/-- **Resolutions by free objects.** Let `F ⊣ G` be an adjunction relative to `S` such that
+`q : D ⟶ S` has fibrewise realizations, preserved by the conservative functor `G`. Then every
+object of `D` is the realization, in its fibre, of a simplicial object whose terms are in the image
+of `F`. -/
+theorem exists_isColimitCocone_resolution [InnerFibration q]
+    (h : ∀ c, IsIso (A.zigzag c)) (hq : HasFiberwiseRealizations q)
+    (hc : ∀ ⦃x y : D _⦋0⦌⦄ (e : Edge x y), (e.map A.right).IsEquivalence → e.IsEquivalence)
+    (hG : ∀ (s : S _⦋0⦌) (ψ : join simplicialShape.{u} Δ[0] ⟶ D), ψ ≫ q = const s →
+      IsColimitCocone ψ → IsColimitCocone (ψ ≫ A.right)) (x : D _⦋0⦌) :
+    ∃ φ : join simplicialShape.{u} Δ[0] ⟶ D, IsColimitCocone φ ∧ φ ≫ q = const (q.app _ x) ∧
+      (∃ a : Edge (yonedaEquiv (join.inr _ _ ≫ φ)) x, a.IsEquivalence ∧
+        q.app _ a.edge = S.σ 0 (q.app _ x)) ∧
+      ∀ k : simplicialShape.{u} _⦋0⦌, ∃ (c : C _⦋0⦌)
+        (i : Edge (A.left.app _ c) ((join.inl _ _ ≫ φ).app _ k)), i.IsEquivalence ∧
+          q.app _ i.edge = S.σ 0 (q.app _ x) := by
+  have := innerFibration_snd (q := p) (q.app _ x)
+  have := innerFibration_snd (q := q) (q.app _ x)
+  let b : Δ[0] ⟶ S := const (q.app _ x)
+  have h₁ : (Limits.pullback p b).Quasicategory :=
+    quasicategory_of_innerFibration (Limits.pullback.snd _ _)
+  have h₂ : (Limits.pullback q b).Quasicategory :=
+    quasicategory_of_innerFibration (Limits.pullback.snd _ _)
+  let x' : (Limits.pullback q b) _⦋0⦌ :=
+    yonedaEquiv (Limits.pullback.lift (const x) (𝟙 _) (by simp [b]))
+  have hx' : (Limits.pullback.fst q b).app _ x' = x := by
+    rw [← yonedaEquiv_comp, Limits.pullback.lift_fst, yonedaEquiv_const]
+  obtain ⟨ψ, hψ, -, ⟨a, ha⟩, hk⟩ :=
+    ((A.pullback b).adjunction fun c ↦ A.isIso_zigzag_pullback b h c)
+      |>.exists_isColimitCocone_of_isBarrBeck (A.isBarrBeck_pullback hq hc hG _) x'
+  have h₀ : (Limits.pullback.fst q b).app _ (yonedaEquiv (join.inr _ _ ≫ ψ)) =
+      yonedaEquiv (join.inr _ _ ≫ ψ ≫ Limits.pullback.fst q b) := by
+    rw [← Category.assoc, ← yonedaEquiv_comp]
+  refine ⟨ψ ≫ Limits.pullback.fst q b, isColimitCocone_comp_fst _ hq hψ, comp_fst_comp _ ψ,
+    ⟨(a.map (Limits.pullback.fst q b)).ofEq h₀ hx', (Edge.isEquivalence_ofEq_iff _ _).2 (ha.map _),
+      (congrArg (q.app _) (Edge.ofEq_edge (a.map (Limits.pullback.fst q b)) h₀ hx')).trans
+        (map_map_fst_edge _ a)⟩, fun k ↦ ?_⟩
+  obtain ⟨c, i, hi⟩ : ∃ (c : (Limits.pullback p b) _⦋0⦌)
+      (i : Edge ((A.pullback b).left.app _ c) ((join.inl _ _ ≫ ψ).app _ k)),
+        i.IsEquivalence := (hk k).imp' _ fun _ h ↦ h
+  have hz : (Limits.pullback.fst q b).app _ ((A.pullback b).left.app _ c) =
+      A.left.app _ ((Limits.pullback.fst p b).app _ c) :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (A.pullback_left_fst b) _) c
+  exact ⟨_, (i.map (Limits.pullback.fst q b)).ofEq hz rfl,
+    (Edge.isEquivalence_ofEq_iff _ _).2 (hi.map _),
+      (congrArg _ (Edge.ofEq_edge _ _ _)).trans (map_map_fst_edge _ _)⟩
+
 /-- **CoCartesian lifts from a relative monadic adjunction.** Let `F ⊣ G` be an adjunction relative
 to `S` such that `q : D ⟶ S` has fibrewise realizations, preserved by the conservative functor `G`.
 If the edges of `S` have coCartesian lifts at the objects in the image of `F`, then `q` is a
@@ -194,49 +241,19 @@ theorem coCartesianFibration [CategoricalFibration q]
       ∃ (y : D _⦋0⦌) (f : Edge (A.left.app _ c) y), f.IsCoCartesian q ∧
         (f.map q).edge = e.edge) : CoCartesianFibration q where
   exists_isCoCartesian_lift {x t} e := by
-    have := innerFibration_snd (q := p) (q.app _ x)
-    have := innerFibration_snd (q := q) (q.app _ x)
-    let b : Δ[0] ⟶ S := const (q.app _ x)
-    have h₁ : (Limits.pullback p b).Quasicategory :=
-      quasicategory_of_innerFibration (Limits.pullback.snd _ _)
-    have h₂ : (Limits.pullback q b).Quasicategory :=
-      quasicategory_of_innerFibration (Limits.pullback.snd _ _)
-    let x' : (Limits.pullback q b) _⦋0⦌ :=
-      yonedaEquiv (Limits.pullback.lift (const x) (𝟙 _) (by simp [b]))
-    have hx' : (Limits.pullback.fst q b).app _ x' = x := by
-      rw [← yonedaEquiv_comp, Limits.pullback.lift_fst, yonedaEquiv_const]
-    obtain ⟨ψ, hψ, -, ⟨a, ha⟩, hk⟩ :=
-      ((A.pullback b).adjunction fun c ↦ A.isIso_zigzag_pullback b h c)
-        |>.exists_isColimitCocone_of_isBarrBeck (A.isBarrBeck_pullback hq hc hG _) x'
+    obtain ⟨φ, hφ, hφq, ⟨a, ha, haq⟩, hk⟩ := A.exists_isColimitCocone_resolution h hq hc hG x
+    have hsrc {z z' : D _⦋0⦌} (i : Edge z z') (hi : q.app _ i.edge = S.σ 0 (q.app _ x)) :
+        q.app _ z = q.app _ x := by
+      rw [← i.src_eq, δ_naturality_apply, hi]
+      exact δ_comp_σ_succ_apply (0 : Fin 1) _
     obtain ⟨y, f, hf, hfe⟩ := IsColimitCocone.exists_isCoCartesian_lift_simplicialShape (p := q) e
-      (isColimitCocone_comp_fst _ hq hψ) (comp_fst_comp _ ψ) (fun k ↦ by
-        obtain ⟨c, i, hi⟩ : ∃ (c : (Limits.pullback p b) _⦋0⦌)
-            (i : Edge ((A.pullback b).left.app _ c) ((join.inl _ _ ≫ ψ).app _ k)),
-              i.IsEquivalence := (hk k).imp' _ fun _ h ↦ h
-        have hz' : q.app _ (A.left.app _ ((Limits.pullback.fst p b).app _ c)) = q.app _ x := by
-          rw [← NatTrans.comp_app_apply, A.left_comp]
-          exact map_fst_app _ c
-        obtain ⟨z, f, hf, hfe⟩ := hF ((Limits.pullback.fst p b).app _ c) (t := t)
-          (Edge.mk e.edge (e.src_eq.trans hz'.symm) e.tgt_eq)
-        have hz : (Limits.pullback.fst q b).app _ ((A.pullback b).left.app _ c) =
-            A.left.app _ ((Limits.pullback.fst p b).app _ c) :=
-          ConcreteCategory.congr_hom (NatTrans.congr_app (A.pullback_left_fst b) _) c
-        obtain ⟨f', hf', h'⟩ := hf.exists_of_isEquivalence
-          ((i.map (Limits.pullback.fst q b)).ofEq hz rfl)
-          ((Edge.isEquivalence_ofEq_iff _ _).2 (hi.map _)) (by
-            rw [hz']
-            exact (congrArg _ (Edge.ofEq_edge _ _ _)).trans (map_map_fst_edge _ _))
+      hφ hφq (fun k ↦ by
+        obtain ⟨c, i, hi, hiq⟩ := hk k
+        obtain ⟨z, f, hf, hfe⟩ := hF c (t := t)
+          (Edge.mk e.edge (e.src_eq.trans (hsrc i hiq).symm) e.tgt_eq)
+        obtain ⟨f', hf', h'⟩ := hf.exists_of_isEquivalence i hi (by rw [hiq, hsrc i hiq])
         exact ⟨z, f', hf', h'.trans hfe⟩) (hasFiberwiseColimits_iff.1 hq t)
-    have h₀ : (Limits.pullback.fst q b).app _ (yonedaEquiv (join.inr _ _ ≫ ψ)) =
-        yonedaEquiv (join.inr _ _ ≫ ψ ≫ Limits.pullback.fst q b) := by
-      rw [← Category.assoc, ← yonedaEquiv_comp]
-    have h₃ : q.app _ (yonedaEquiv (join.inr _ _ ≫ ψ ≫ Limits.pullback.fst q b)) = q.app _ x := by
-      rw [← h₀, map_fst_app]
-    obtain ⟨f', hf', h'⟩ := hf.exists_of_isEquivalence
-      ((a.map (Limits.pullback.fst q b)).ofEq h₀ hx')
-      ((Edge.isEquivalence_ofEq_iff _ _).2 (ha.map _)) (((congrArg (q.app _)
-        (Edge.ofEq_edge (a.map (Limits.pullback.fst q b)) h₀ hx')).trans
-          (map_map_fst_edge _ a)).trans (congrArg (S.σ 0) h₃.symm))
+    obtain ⟨f', hf', h'⟩ := hf.exists_of_isEquivalence a ha (by rw [haq, hsrc a haq])
     exact ⟨y, f', hf', h'.trans hfe⟩
 
 end RelativeAdjunction

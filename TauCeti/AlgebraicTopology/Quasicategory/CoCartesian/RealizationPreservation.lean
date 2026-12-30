@@ -7,6 +7,7 @@ module
 
 
 
+public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.RelativeBarrBeck
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.RealizationPushforward
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SplitCoequalizer
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.FiberwiseRealizations
@@ -30,9 +31,11 @@ colimit.
 
 ## Main results
 
-* `SSet.IsColimitCocone.isCoCartesian_of_forall`: a colimit of coCartesian edges is coCartesian.
+* `SSet.Edge.IsCoCartesian.map_of_map`: it suffices to consider one coCartesian lift.
 * `SSet.HasFiberwiseRealizations.isCoCartesian_map_of_isColimitCocone`: the criterion for the
   preservation of coCartesian edges.
+* `SSet.RelativeAdjunction.isCoCartesian_map_of_free`: the case of a relative monadic adjunction,
+  where it suffices to consider free objects.
 
 ## References
 
@@ -49,28 +52,33 @@ namespace SSet
 
 variable {K X S : SSet.{u}}
 
-/-- **Colimits of coCartesian edges.** Let `m` be a cocone of arrows of `X`, whose sources and
-targets form colimit cocones in `X` and in `S`. If the arrows of the diagram are coCartesian, then
-the arrow at the cone point is coCartesian. -/
-theorem IsColimitCocone.isCoCartesian_of_forall [S.Quasicategory] {p : X ⟶ S} [InnerFibration p]
-    {m : join K Δ[0] ⟶ (ihom Δ[1]).obj X} (hm : ∀ s, IsColimitCocone (m ≫ evalAt s X))
-    (hmp : ∀ s, IsColimitCocone (m ≫ evalAt s X ≫ p))
-    (h : ∀ k : K _⦋0⦌,
-      (Edge.mk' (yonedaEquiv (ihomObj₀Equiv _ _ (m.app _ ((join.inl _ _).app _ k))))).IsCoCartesian
-        p) :
-    (Edge.mk' (yonedaEquiv (ihomObj₀Equiv _ _ (yonedaEquiv (join.inr _ _ ≫ m))))).IsCoCartesian
-      p := by
+/-- **Preservation of one coCartesian lift.** Let `T : X ⟶ X'` be a map over `S ⟶ S'`. If the image
+of a coCartesian edge `a` is coCartesian, then so is the image of every coCartesian edge with the
+same source and the same image in `S`. -/
+theorem Edge.IsCoCartesian.map_of_map {X' S' : SSet.{u}} [S.Quasicategory] [S'.Quasicategory]
+    {p : X ⟶ S} {p' : X' ⟶ S'} [CoCartesianFibration p] [InnerFibration p'] {T : X ⟶ X'}
+    {x y y' : X _⦋0⦌} {a : Edge x y'} (ha : a.IsCoCartesian p) (haT : (a.map T).IsCoCartesian p')
+    {f : Edge x y} (hf : f.IsCoCartesian p) (h : p.app _ f.edge = p.app _ a.edge) :
+    (f.map T).IsCoCartesian p' := by
   have : X.Quasicategory := quasicategory_of_innerFibration p
-  have hr : IsColimitCocone (m ≫ arrowRestriction p) :=
-    .of_isPullback (IsPullback.of_hasPullback _ _)
-      (by rw [Category.assoc, arrowRestriction_fst]; exact hm _)
-      (isColimitCocone_of_forall_evalAt _ fun s ↦ by
-        rw [Category.assoc, Category.assoc, arrowRestriction_snd_assoc, ihom_map_evalAt]
-        exact hmp s)
-      (by rw [Category.assoc, arrowRestriction_fst_assoc]; exact hmp _)
-  exact (isInitialVertexOver_arrowRestriction_iff _).1
-    ((isColimitCocone_of_forall_evalAt _ hm).isInitialVertexOver (p := arrowRestriction p) hr
-      fun k ↦ (isInitialVertexOver_arrowRestriction_iff _).2 (h k))
+  have : X'.Quasicategory := quasicategory_of_innerFibration p'
+  obtain ⟨g, c, hc⟩ := ha.exists_compStruct f h
+  have hg : g.IsEquivalence := by
+    refine (Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map g p).2
+      ⟨ha.right_of_compStruct hf c, ?_⟩
+    refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 (Edge.isEquivalence_id (p.app _ y))
+    rw [Edge.map_edge, ← c.d₀, δ_naturality_apply, hc, ← h, Edge.id_edge]
+    exact ((S.δ_comp_σ_of_le_apply (i := 0) (j := 0) le_rfl _).trans
+      (congrArg _ (f.map p).tgt_eq)).symm
+  exact haT.of_compStruct ((hg.map T).isCoCartesian p') (c.map T)
+
+private lemma uncurry_const {W Y : SSet.{u}} (σ : ((ihom Y).obj X) _⦋0⦌) :
+    uncurry (const σ : W ⟶ (ihom Y).obj X) =
+      CartesianMonoidalCategory.fst _ _ ≫ ihomObj₀Equiv _ _ σ := by
+  have h := ihomObj₀Equiv_app (𝟙 ((ihom Y).obj X)) σ
+  rw [NatTrans.id_app, CategoryTheory.id_apply] at h
+  rw [h, ← Category.comp_id (const σ : W ⟶ _), uncurry_natural_left, ← Category.assoc]
+  congr 1
 
 /-- The edge of a point of the quasicategory of coCartesian arrows. -/
 private lemma exists_edge_coCartesianArrows (p : X ⟶ S) {s t : S _⦋0⦌} (e : Edge s t)
@@ -141,28 +149,25 @@ theorem HasFiberwiseRealizations.isCoCartesian_map_of_isColimitCocone {X' S' : S
   have hm₁ : m ≫ evalAt (stdSimplex.obj₀Equiv.symm 1) X' =
       (ψ ≫ coCartesianArrows.target p e ≫ (fiber p _).ι) ≫ T := by
     rw [Category.assoc, coCartesianArrows.toArrow_evalAt_one, Category.assoc, Category.assoc]
-  have hψs (x : (join simplicialShape.{u} Δ[0]) _⦋0⦌) : ((coCartesianArrows.source p e).app _ (ψ.app _ x)).val = φ.app _ x := by
+  have hψs (x : (join simplicialShape.{u} Δ[0]) _⦋0⦌) :
+      ((coCartesianArrows.source p e).app _ (ψ.app _ x)).val = φ.app _ x := by
     have h₁ := ConcreteCategory.congr_hom (NatTrans.congr_app hψ _) x
     have h₂ := ConcreteCategory.congr_hom (NatTrans.congr_app hφ₀ _) x
     exact (congrArg Subtype.val h₁).trans h₂
-  have hmc := IsColimitCocone.isCoCartesian_of_forall (p := p') (m := m) (fun s' ↦ by
+  have hmp : m ≫ (ihom Δ[1]).map p' = const ((ihomObj₀Equiv _ _).symm
+      (yonedaEquiv.symm e.edge ≫ b)) := by
+    apply uncurry_injective
+    rw [uncurry_natural_right, coCartesianArrows.uncurry_comp_toArrow, Category.assoc, hT,
+      coCartesianLifts.homEquiv_coe, Category.assoc, coCartesianLifts.universal_comp_assoc,
+      CartesianMonoidalCategory.whiskerLeft_fst_assoc]
+    rw [uncurry_const, Equiv.apply_symm_apply]
+  have hmc := IsColimitCocone.isCoCartesian_of_isColimitCocone_evalAt (p := p') (ψ := m)
+    (fun s' ↦ by
       obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective s'
       fin_cases j
       · exact hm₀ ▸ hr s φ hφp hφ
       · exact hm₁ ▸ hr (p.app _ y) _ (by
-          rw [Category.assoc, Category.assoc, fiber.ι_comp, comp_const, comp_const]) hψ₁)
-    (fun s' ↦ by
-      obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective s'
-      fin_cases j
-      · have h₀ : m ≫ evalAt (stdSimplex.obj₀Equiv.symm 0) X' ≫ p' = const (b.app _ s) := by
-          rw [reassoc_of% hm₀, hT, reassoc_of% hφp, const_comp]
-        refine (congrArg IsColimitCocone h₀).mpr ?_
-        exact simplicialShape.isColimitCocone_const _
-      · have h₁ : m ≫ evalAt (stdSimplex.obj₀Equiv.symm 1) X' ≫ p' =
-            const (b.app _ (p.app _ y)) := by
-          rw [reassoc_of% hm₁, hT, fiber.ι_comp_assoc, const_comp, comp_const, comp_const]
-        refine (congrArg IsColimitCocone h₁).mpr ?_
-        exact simplicialShape.isColimitCocone_const _)
+          rw [Category.assoc, Category.assoc, fiber.ι_comp, comp_const, comp_const]) hψ₁) hmp
     fun k ↦ by
       obtain ⟨y', a, ha, -, h'⟩ := exists_edge_coCartesianArrows p e
         (ψ.app _ ((join.inl _ _).app _ k))
@@ -178,17 +183,38 @@ theorem HasFiberwiseRealizations.isCoCartesian_map_of_isColimitCocone {X' S' : S
   have haT : (a'.map T).IsCoCartesian p' := by
     refine hmc.of_edge_eq ?_
     exact (h' T).trans (congrArg _ ha'₀).symm
-  -- Two coCartesian edges with the same source and the same image are equivalent.
-  have ha'e : p.app _ f.edge = p.app _ a'.edge :=
-    hee.symm.trans (hae.symm.trans (congrArg _ ha'₀).symm)
-  obtain ⟨g, c, hc⟩ := ha'.exists_compStruct f ha'e
-  have hg : g.IsEquivalence := by
-    refine (Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map g p).2
-      ⟨ha'.right_of_compStruct hf c, ?_⟩
-    refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 (Edge.isEquivalence_id (p.app _ y))
-    rw [Edge.map_edge, ← c.d₀, δ_naturality_apply, hc, ← ha'e, Edge.id_edge]
-    exact ((S.δ_comp_σ_of_le_apply (i := 0) (j := 0) le_rfl _).trans
-      (congrArg _ (f.map p).tgt_eq)).symm
-  exact haT.of_compStruct ((hg.map T).isCoCartesian p') (c.map T)
+  exact ha'.map_of_map haT hf (hee.symm.trans (hae.symm.trans (congrArg _ ha'₀).symm))
+
+/-- **Preservation of coCartesian edges, by free objects.** Let `F ⊣ G` be an adjunction relative to
+`S` such that the coCartesian fibration `q : D ⟶ S` has fibrewise realizations, preserved by the
+conservative functor `G`. A map `T : D ⟶ D'` over `S ⟶ S'` which preserves realizations in the
+fibres preserves coCartesian edges if it preserves those which start at the image of `F`. -/
+theorem RelativeAdjunction.isCoCartesian_map_of_free {C D S : SSet.{u}} [S.Quasicategory]
+    [D.Quasicategory] {p : C ⟶ S} {q : D ⟶ S} [InnerFibration p] [CoCartesianFibration q]
+    (A : RelativeAdjunction p q)
+    (h : ∀ c, IsIso (A.zigzag c)) (hq : HasFiberwiseRealizations q)
+    (hc : ∀ ⦃x y : D _⦋0⦌⦄ (e : Edge x y), (e.map A.right).IsEquivalence → e.IsEquivalence)
+    (hG : ∀ (s : S _⦋0⦌) (ψ : join simplicialShape.{u} Δ[0] ⟶ D), ψ ≫ q = const s →
+      IsColimitCocone ψ → IsColimitCocone (ψ ≫ A.right))
+    {D' S' : SSet.{u}} [S'.Quasicategory] {q' : D' ⟶ S'} [CoCartesianFibration q'] {T : D ⟶ D'}
+    {b : S ⟶ S'} (hT : T ≫ q' = q ≫ b)
+    (hr : ∀ (s : S _⦋0⦌) (φ : join simplicialShape.{u} Δ[0] ⟶ D), φ ≫ q = const s →
+      IsColimitCocone φ → IsColimitCocone (φ ≫ T))
+    (hF : ∀ (c : C _⦋0⦌) ⦃y : D _⦋0⦌⦄ (f : Edge (A.left.app _ c) y), f.IsCoCartesian q →
+      (f.map T).IsCoCartesian q') {x y : D _⦋0⦌} (f : Edge x y) (hf : f.IsCoCartesian q) :
+    (f.map T).IsCoCartesian q' := by
+  have : D'.Quasicategory := quasicategory_of_innerFibration q'
+  -- The property only depends on the equivalence class of the source.
+  have key {z z' : D _⦋0⦌} (i : Edge z z') (hi : i.IsEquivalence)
+      (hz : ∀ ⦃y : D _⦋0⦌⦄ (f : Edge z y), f.IsCoCartesian q → (f.map T).IsCoCartesian q')
+      ⦃y : D _⦋0⦌⦄ (f : Edge z' y) (hf : f.IsCoCartesian q) : (f.map T).IsCoCartesian q' := by
+    obtain ⟨g, ⟨c⟩⟩ := Edge.exists_compStruct i f
+    exact ((hi.map T).isCoCartesian q').right_of_compStruct
+      (hz g ((hi.isCoCartesian q).of_compStruct hf c)) (c.map T)
+  obtain ⟨φ, hφ, hφq, ⟨a, ha, -⟩, hk⟩ := A.exists_isColimitCocone_resolution h hq hc hG x
+  refine key a ha (fun y f hf ↦ ?_) f hf
+  refine hq.isCoCartesian_map_of_isColimitCocone hT hr hφ hφq (fun k y f hf ↦ ?_) f hf
+  obtain ⟨c, i, hi, -⟩ := hk k
+  exact key i hi (hF c) f hf
 
 end SSet

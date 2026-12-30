@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.Core
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Component
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
+import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cancellation
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
@@ -70,8 +71,10 @@ theorem exists_of_isCoCartesian [S.Quasicategory] {p : X ⟶ S} [CoCartesianFibr
     { app n := ↾fun x ↦ bif x.1.2.down then H'.h.app n (x.1.1, x.2) else H.h.app n (x.1.1, x.2)
       naturality n m a := by
         ext ⟨⟨x, ⟨_ | _⟩⟩, t⟩
-        · exact ConcreteCategory.congr_hom (H.h.naturality a) ((x, t) : (K ⊗ Δ[1] : SSet.{u}).obj n)
-        · exact ConcreteCategory.congr_hom (H'.h.naturality a) ((x, t) : (K ⊗ Δ[1] : SSet.{u}).obj n) }
+        · exact ConcreteCategory.congr_hom (H.h.naturality a)
+            ((x, t) : (K ⊗ Δ[1] : SSet.{u}).obj n)
+        · exact ConcreteCategory.congr_hom (H'.h.naturality a)
+            ((x, t) : (K ⊗ Δ[1] : SSet.{u}).obj n) }
   let j (b : Bool) : K ⟶ K ⊗ D := lift (𝟙 _) { app _ := ↾fun _ ↦ .up b }
   have hj₀ : j false ▷ Δ[1] ≫ H₀ = H.h := rfl
   have hj₁ : j true ▷ Δ[1] ≫ H₀ = H'.h := rfl
@@ -98,8 +101,10 @@ theorem exists_of_isCoCartesian [S.Quasicategory] {p : X ⟶ S} [CoCartesianFibr
   obtain ⟨W, hW, hW₀, hWp, hWc⟩ := CoCartesianFibration.exists_lift_homotopy_extension p
     (K ◁ points v) (fst K Δ[1] ≫ f) (fst K Δ[1] ▷ _ ≫ H.h ≫ p)
     (by rw [ι₀_comp_assoc, H.h₀_assoc, Category.assoc]) H₀
-    (hD' (by rw [← ι₀_comp_assoc, hj₀, H.h₀, reassoc_of% hv₀, ← Category.assoc, ι₀_fst, Category.id_comp])
-      (by rw [← ι₀_comp_assoc, hj₁, H'.h₀, reassoc_of% hv₁, ← Category.assoc, ι₁_fst, Category.id_comp]))
+    (hD' (by rw [← ι₀_comp_assoc, hj₀, H.h₀, reassoc_of% hv₀, ← Category.assoc, ι₀_fst,
+        Category.id_comp])
+      (by rw [← ι₀_comp_assoc, hj₁, H'.h₀, reassoc_of% hv₁, ← Category.assoc, ι₁_fst,
+        Category.id_comp]))
     (hD (by
       rw [reassoc_of% hj₀, ← comp_whiskerRight_assoc, hv₀, ← comp_whiskerRight_assoc, ι₀_fst,
         id_whiskerRight, Category.id_comp]) (by
