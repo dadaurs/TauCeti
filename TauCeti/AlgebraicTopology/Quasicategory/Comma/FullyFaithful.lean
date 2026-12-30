@@ -111,17 +111,11 @@ lemma toComma_postcomp (k : K _⦋0⦌) :
       ((leftMappingSpace.map_app_coe j s).symm.trans
         (leftMappingSpace.toCosliceModel_app_val _).symm)
 
-/-- **Fully faithful functors and comma simplicial sets.** Let `j : D ⟶ C` be a functor of
-quasicategories, `p : K ⟶ D` a diagram and `a` a vertex of `D`. If `j` induces weak homotopy
-equivalences on the mapping spaces from `a` to the vertices `p k`, for instance if `j` is fully
-faithful, then the map `K ×_D D_{a/} ⟶ K ×_C C_{j a/}` is a weak homotopy equivalence. -/
-theorem isWeakHomotopyEquivalence_postcomp [D.Quasicategory] [C.Quasicategory]
-    (h : ∀ k : K _⦋0⦌, IsWeakHomotopyEquivalence (rightMappingSpace.map a (p.app _ k) j)) :
-    IsWeakHomotopyEquivalence (postcomp p j a) := by
-  apply IsHomotopyEquivalenceOver.isWeakHomotopyEquivalence
-    (p := π p a) (q := π (p ≫ j) (j.app _ a))
-  apply (LeftFibration.forall_isWeakHomotopyEquivalence_fiber_map_iff (postcomp_π p j a)).1
-  intro k
+/-- If `j` induces weak homotopy equivalences on the mapping spaces from `a` to the vertices `p k`,
+then `K ×_D D_{a/} ⟶ K ×_C C_{j a/}` induces weak homotopy equivalences on the fibres over `K`. -/
+theorem isWeakHomotopyEquivalence_fiberMap_postcomp [D.Quasicategory] [C.Quasicategory]
+    (k : K _⦋0⦌) (h : IsWeakHomotopyEquivalence (rightMappingSpace.map a (p.app _ k) j)) :
+    IsWeakHomotopyEquivalence (fiber.map (postcomp p j a) (postcomp_π p j a) k) := by
   let e₁ := (leftMappingSpace.isPullback_toComma p a (a := k) rfl).isoIsPullback _ _
     (fiber.isPullback (π p a) k)
   let e₂ := (leftMappingSpace.isPullback_toComma (p ≫ j) (j.app _ a) (a := k) rfl).isoIsPullback _ _
@@ -130,7 +124,18 @@ theorem isWeakHomotopyEquivalence_postcomp [D.Quasicategory] [C.Quasicategory]
     (f := leftMappingSpace.map a (p.app _ k) j) ?_ inferInstance inferInstance).1 ?_
   · rw [← cancel_mono (fiber (π (p ≫ j) (j.app _ a)) k).ι]
     simp [e₁, e₂, toComma_postcomp]
-  · exact leftMappingSpace.isWeakHomotopyEquivalence_map_iff.2 (h k)
+  · exact leftMappingSpace.isWeakHomotopyEquivalence_map_iff.2 h
+
+/-- **Fully faithful functors and comma simplicial sets.** Let `j : D ⟶ C` be a functor of
+quasicategories, `p : K ⟶ D` a diagram and `a` a vertex of `D`. If `j` induces weak homotopy
+equivalences on the mapping spaces from `a` to the vertices `p k`, for instance if `j` is fully
+faithful, then the map `K ×_D D_{a/} ⟶ K ×_C C_{j a/}` is a weak homotopy equivalence. -/
+theorem isWeakHomotopyEquivalence_postcomp [D.Quasicategory] [C.Quasicategory]
+    (h : ∀ k : K _⦋0⦌, IsWeakHomotopyEquivalence (rightMappingSpace.map a (p.app _ k) j)) :
+    IsWeakHomotopyEquivalence (postcomp p j a) :=
+  IsHomotopyEquivalenceOver.isWeakHomotopyEquivalence (p := π p a) (q := π (p ≫ j) (j.app _ a))
+    ((LeftFibration.forall_isWeakHomotopyEquivalence_fiber_map_iff (postcomp_π p j a)).1
+      fun k ↦ isWeakHomotopyEquivalence_fiberMap_postcomp p j a k (h k))
 
 /-- The inclusion of the fibre over `a` of a right fibration `p : K ⟶ D` into `K ×_D D_{a/}`, given
 by the identity of `a`. -/
