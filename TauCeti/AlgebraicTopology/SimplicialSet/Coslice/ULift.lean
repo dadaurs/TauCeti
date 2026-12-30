@@ -195,6 +195,10 @@ noncomputable def uliftIso : uliftFunctor.{v}.obj (comma i b) ≅
     comma (uliftFunctor.{v}.map i) (B.uliftFunctorObjEquiv.{v} _ b) :=
   asIso (uliftHom i b)
 
+@[reassoc (attr := simp)]
+lemma uliftIso_hom_π : (uliftIso.{v} i b).hom ≫ π _ _ = uliftFunctor.{v}.map (π i b) :=
+  lift_π _ _ _ _
+
 /-- The isomorphism `uliftIso` is compatible with the maps induced by maps of the source. -/
 @[reassoc]
 lemma uliftFunctor_map_map_comp_uliftIso_hom {i' : A' ⟶ B} (a : A' ⟶ A) (h : a ≫ i = i') :
