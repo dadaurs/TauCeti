@@ -181,13 +181,14 @@ theorem exists_isInitialVertex_comma_inr
 
 /-- The edge of the nerve of the cograph given by an element, with the target in the image of the
 nerve of `D`. -/
-private noncomputable def elementEdge {l : L} {d : D} (x : ((Θ.obj l).obj d) _⦋0⦌) :
+@[expose]
+noncomputable def elementEdge {l : L} {d : D} (x : ((Θ.obj l).obj d) _⦋0⦌) :
     Edge ((vertexEquiv (Cograph Θ)).symm (left l))
       ((simplicialNerveMap (inr Θ)).app _ ((vertexEquiv D).symm d)) :=
   (edgeMk (homOfElement x)).ofEq rfl (simplicialNerveMap_inr_app_vertexEquiv_symm Θ d).symm
 
 omit [∀ X Y : D, SSet.KanComplex (X ⟶[SSet] Y)] in
-private lemma elementEdge_edge {l : L} {d : D} (x : ((Θ.obj l).obj d) _⦋0⦌) :
+lemma elementEdge_edge {l : L} {d : D} (x : ((Θ.obj l).obj d) _⦋0⦌) :
     (elementEdge x).edge = (edgeMk (homOfElement x)).edge :=
   Edge.ofEq_edge _ rfl (simplicialNerveMap_inr_app_vertexEquiv_symm Θ d).symm
 
@@ -275,6 +276,22 @@ private lemma bijective_ofEq {X Y : SSet.{u}} (G : X ⟶ Y) {v v' : Y _⦋0⦌} 
   subst h
   exact hb
 
+omit [∀ X Y : D, SSet.KanComplex (X ⟶[SSet] Y)] in
+variable (Θ r) in
+/-- A functor `s : I ⟶ D` of `∞`-categories *corepresents* the diagram `E ⋙ Θ` of copresheaves,
+weakly corepresented by elements `r l` of `Θ(l)(a l)`, if there is a natural transformation from
+the diagram `E`, viewed in the cograph, to `s`, whose components are the elements `r l` up to
+equivalences `a (E i) ≃ s i`. -/
+@[expose]
+def Corepresents {I : Type (max u v)} [SmallCategory I] (E : I ⥤ L)
+    (s : nerve I ⟶ SimplicialNerve D) : Prop :=
+  ∃ (U : Homotopy (nerveToSimplicialNerve (E ⋙ inl Θ)) (s ≫ simplicialNerveMap (inr Θ)))
+    (e : ∀ i, Edge ((vertexEquiv D).symm (a (E.obj i))) (s.app _ (nerveEquiv.symm i))),
+    ∀ i, (e i).IsEquivalence ∧
+      homMk ((elementEdge (r (E.obj i))).ofEq
+        (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) i).symm rfl) ≫
+          homMk ((e i).map (simplicialNerveMap (inr Θ))) = homMk (U.component (nerveEquiv.symm i))
+
 /-- **Diagrams of weakly corepresentable copresheaves.** Let `Θ` be a contravariant diagram of
 Kan-valued simplicial copresheaves on `D`, weakly corepresented by elements `r l` of `Θ(l)(a l)`,
 with a degree in a category `B` for which the elements `r l` are isomorphisms. There is a functor
@@ -298,10 +315,11 @@ theorem exists_diagram_of_isWeakHomotopyEquivalence
       s ≫ projection πD = nerveMap (E ⋙ πL) ∧ (∀ i, (e i).IsEquivalence) ∧
       (∀ i, ∃ u : πD.obj (a (E.obj i)) ⟶ πL.obj (E.obj i), deg _ _ (r (E.obj i)) ≫ u = 𝟙 _ ∧
         ((e i).map (projection πD)).edge = (nerve.edgeMk u).edge) ∧
-      ∀ ⦃i j : I⦄ (f : i ⟶ j) (g : a (E.obj i) ⟶ a (E.obj j)),
+      (∀ ⦃i j : I⦄ (f : i ⟶ j) (g : a (E.obj i) ⟶ a (E.obj j)),
         Nonempty (Edge ((corepMap Θ (r (E.obj i)) _).app _ (homEquiv' _ _ g))
           (((Θ.map (E.map f)).app _).app _ (r (E.obj j)))) →
-        homMk (e i) ≫ homMk ((nerve.edgeMk f).map s) = homMk (edgeMk g) ≫ homMk (e j) := by
+        homMk (e i) ≫ homMk ((nerve.edgeMk f).map s) = homMk (edgeMk g) ≫ homMk (e j)) ∧
+      Corepresents Θ r E s := by
   have := kanComplex_sHom hΘ
   have := isLocallyConstant_desc h₁ h₂ h₃
   let N : QCat.{max u v} := ⟨SimplicialNerve D, inferInstance⟩
@@ -325,7 +343,7 @@ theorem exists_diagram_of_isWeakHomotopyEquivalence
     refine (congrArg (P.app _)
       ((Edge.ofEq_edge _ (hT x).symm rfl).trans (elementEdge_edge _))).trans ?_
     exact projection_app_edgeMk_edge _ _
-  obtain ⟨s, e, hs, he, hc, hf⟩ := QCat.exists_diagram_of_universalArrows adj P T
+  obtain ⟨s, e, hs, he, hc, hf, U, hU⟩ := QCat.exists_diagram_of_universalArrows adj P T
     (fun x ↦ (vertexEquiv D).symm (a (E.obj (nerveEquiv x)))) r'
     (fun x y ↦ bijective_ofEq _ _ _ _ (bijective_homMk_elementEdge hΘ _ (hr _) y)) fun x ↦ by
       refine (Edge.isEquivalence_iff_of_edge_eq (hrP x)).2 ?_
@@ -334,7 +352,8 @@ theorem exists_diagram_of_isWeakHomotopyEquivalence
   have hs' : s ≫ projection πD = nerveMap (E ⋙ πL) := by
     rw [← hP, hs]
     exact nerveToSimplicialNerve_projection _ _
-  refine ⟨s, fun i ↦ e (nerveEquiv.symm i), hs', fun i ↦ he _, fun i ↦ ?_, fun i j f g hg ↦ ?_⟩
+  refine ⟨s, fun i ↦ e (nerveEquiv.symm i), hs', fun i ↦ he _, fun i ↦ ?_, fun i j f g hg ↦ ?_,
+    U, fun i ↦ e (nerveEquiv.symm i), fun i ↦ ⟨he _, hU _⟩⟩
   · have hv : (projection πD).app (op ⦋0⦌) (s.app (op ⦋0⦌) (nerveEquiv.symm i)) =
         nerveEquiv.symm (πL.obj (E.obj i)) := by
       refine (congrArg (fun t ↦ t.app (op ⦋0⦌) (nerveEquiv.symm i)) hs').trans ?_

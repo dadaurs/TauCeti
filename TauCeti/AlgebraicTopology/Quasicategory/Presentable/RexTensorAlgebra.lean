@@ -26,7 +26,10 @@ are those of `C`.
 
 ## Main results
 
-* `SSet.RexTensor.exists_commAlgebra`: the commutative algebra object.
+* `SSet.RexTensor.exists_commAlgebra`: the commutative algebra object given by a symmetric monoidal
+  quasicategory.
+* `SSet.RexTensor.exists_commAlgebra_of_functor`: the commutative algebra object given by a functor
+  from finite pointed sets to quasicategories.
 
 ## References
 
@@ -67,6 +70,80 @@ lemma underlyingIso_hom_app_val {C : QCat.{max w u}} (hC : IsRexObject κ C)
     (simplicialNerveMap_app_vertexEquiv_symm (Power.lift fun _ : Fin 1 ↦ F) _)).trans ?_
   exact simplicialNerveMap_app_vertexEquiv_symm _ _
 
+/-- **Homotopy commutative monoids in quasicategories with colimits.** Let `M` be a functor from
+finite pointed sets to quasicategories with `M⟨n⟩ ≃ M⟨1⟩ⁿ`. Suppose that `M⟨1⟩` is an object of
+`RexCardinal κ` and that multiplication by each object preserves `κ`-small colimits. Then there is a
+commutative algebra object `R` of `RexTensor κ` associated with `M`, with underlying object `M⟨1⟩`.
+The operation of `R` given by a map `β` of finite pointed sets is represented by `M β`. -/
+theorem exists_commAlgebra_of_functor (hκ : Cardinal.aleph0 < κ)
+    {M : FinPointed.{max w u} ⥤ SSet.{max w u}} [∀ n, Quasicategory (M.obj n)]
+    (hS : ∀ n : FinPointed.{max w u}, IsCategoricalEquivalence (X := ⟨M.obj n, inferInstance⟩)
+      (Y := ⟨piObj fun _ : Fin n.len ↦ M.obj (.mk 1), inferInstance⟩)
+        (ObjectProperty.homMk (piObj.lift fun i ↦ M.map (FinPointed.ρ i))))
+    (hC : IsRexObject κ ⟨M.obj (.mk 1), inferInstance⟩)
+    (h : IsMultilinearMonoid (shape.{w, u} κ) M) (hM : objects.{w, u} κ (M.obj (.mk 1))) :
+    ∃ (R : (commAlgebras (proj.{w, u} κ) : SSet) _⦋0⦌)
+      (e : ∀ n : FinPointed.{max w u + 1}, Edge
+        ((vertexEquiv _).symm (constantSequence (shape.{w, u} κ) M hM (.mk n.len)))
+        ((ihomOver.obj₀Equiv R.val).val.app _ n.vertex)),
+      Nonempty (mk ((commAlgebras.forget (proj.{w, u} κ)).app _ R) ≅
+        mk ((underlyingIso.{w, u} κ).hom.app _ ((vertexEquiv _).symm (rexMk _ hC)))) ∧
+      (∀ n, (e n).IsEquivalence) ∧
+      (∀ ⦃m n : FinPointed.{max w u + 1}⦄ (β : m ⟶ n)
+        (g : constantSequence (shape.{w, u} κ) M hM (.mk m.len) ⟶
+          constantSequence (shape.{w, u} κ) M hM (.mk n.len)),
+        Represents hM (.mk β.toFun β.map_zero) g →
+          homMk (e m) ≫ homMk ((nerve.edgeMk β).map (ihomOver.obj₀Equiv R.val).val) =
+            homMk (edgeMk g) ≫ homMk (e n)) ∧
+      h.IsAssociatedAlgebra hM R := by
+  have := hC.hasCardinalSmallColimits
+  -- The initial object.
+  obtain ⟨a, ha⟩ : ∃ a, (M.obj (.mk 1)).IsInitialVertex a := by
+    let Z : SSet.{max w u} := (⊥ : (Δ[0] : SSet.{max w u}).Subcomplex)
+    have h₀ : ¬ Z.Nonempty := by simp [Z]
+    have : IsEmpty Z.N :=
+      ⟨fun x ↦ h₀ ⟨Z.map (SimplexCategory.const ⦋0⦌ _ 0).op x.simplex⟩⟩
+    obtain ⟨c, hc⟩ := HasCardinalSmallColimits.exists_isColimit κ
+      (hasCardinalLT_of_finite _ κ hκ.le)
+        ((isInitialOfNotNonempty h₀).to (M.obj (.mk 1)))
+    exact ⟨_, (coslice.isColimit_iff_isInitialVertex_π _ h₀ c).1 hc⟩
+  have := hasTensors.{w, u} hκ
+  have hcc : CoCartesianFibration (proj.{w, u} κ) :=
+    (symmetricMonoidal.{w, u} hκ).toCoCartesianFibration
+  obtain ⟨R, e, he₁, he₂, he₃, he₄⟩ := h.exists_commAlgebra hM ha hS
+  refine ⟨R, e, ?_, he₁, he₃, he₄⟩
+  -- The underlying object.
+  let U := (underlyingIso.{w, u} κ).hom
+  let v := (vertexEquiv _).symm (rexMk _ hC)
+  have hq' : IsClosedUnderEquivalences
+      (X := (fiber (proj.{w, u} κ) (FinPointed.mk 1).vertex : SSet))
+        fun x ↦ Nonempty (mk x ≅ mk (U.app _ v)) :=
+    isClosedUnderEquivalences_iff.2 fun x y e he ⟨i⟩ ↦
+      ⟨(nonempty_iso_mk_iff.2 ⟨e, he⟩).some.symm ≪≫ i⟩
+  have hv := underlyingIso_hom_app_val (κ := κ) hC hM
+  have hy : (proj.{w, u} κ).app _ (U.app _ v).val = (FinPointed.mk 1).vertex :=
+    fiber.app_coe_obj₀ _ _
+  let f := (e (.mk 1)).ofEq hv.symm rfl
+  have hf : f.edge = (e (.mk 1)).edge := Edge.ofEq_edge (e (.mk 1)) hv.symm rfl
+  have hz : (proj.{w, u} κ).app _ ((ihomOver.obj₀Equiv R.val).val.app _ (FinPointed.mk 1).vertex) =
+      (FinPointed.mk 1).vertex :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (ihomOver.obj₀Equiv R.val).property _) _
+  have h₁ : ((Edge.id (U.app _ v).val).map (proj.{w, u} κ)).edge =
+      (f.map (proj.{w, u} κ)).edge := by
+    refine .trans ?_ ((Edge.map_edge _ _).trans ((congrArg _ hf).trans
+      ((Edge.map_edge _ _).symm.trans (he₂ (.mk 1))))).symm
+    rw [Edge.map_id, nerve.edgeMk_id]
+    exact congrArg (fun x ↦ (Edge.id x).edge) hy
+  have key := hq'.prop_of_isCoCartesian ((Edge.isEquivalence_id (U.app _ v).val).isCoCartesian
+    (proj.{w, u} κ)) (((he₁ (.mk 1)).isCoCartesian (proj.{w, u} κ)).of_edge_eq hf.symm) h₁ hy hz ?_
+  · refine (congrArg (fun x ↦ Nonempty (mk x ≅ mk (U.app _ v))) (Subtype.ext ?_)).mp key
+    exact (fiber.coe_basePoint _ _).trans
+      ((commAlgebras.coe_forget_app R).trans
+        (congrArg (fun f ↦ f.app _ (FinPointed.mk 1).vertex)
+          (functors.obj₀Equiv_apply_hom R))).symm
+  · exact (congrArg (fun x ↦ Nonempty (mk x ≅ mk (U.app _ v)))
+      (Subtype.ext (fiber.coe_basePoint _ _))).mpr ⟨Iso.refl _⟩
+
 /-- **Symmetric monoidal quasicategories with colimits are commutative algebras.** Let `q` be a
 symmetric monoidal quasicategory whose underlying quasicategory `C` is an object of `RexCardinal κ`,
 and whose tensor product preserves `κ`-small colimits in each variable. There is a commutative
@@ -94,58 +171,11 @@ theorem exists_commAlgebra (hκ : Cardinal.aleph0 < κ) {X : SSet.{max w u}}
   have he := strictModel.isCategoricalEquivalence_eval q (.mk 1)
   have hM : IsRexObject κ ⟨(strictModel q).obj (.mk 1), inferInstance⟩ :=
     .of_isCategoricalEquivalence he hC
-  have hM' : objects.{w, u} κ ((strictModel q).obj (.mk 1)) := ⟨inferInstance, hM⟩
   have hS := strictModel.isCategoricalEquivalence_segal q hq
-  have := hM.hasCardinalSmallColimits
-  -- The initial object.
-  obtain ⟨a, ha⟩ : ∃ a, ((strictModel q).obj (.mk 1)).IsInitialVertex a := by
-    let Z : SSet.{max w u} := (⊥ : (Δ[0] : SSet.{max w u}).Subcomplex)
-    have h₀ : ¬ Z.Nonempty := by simp [Z]
-    have : IsEmpty Z.N :=
-      ⟨fun x ↦ h₀ ⟨Z.map (SimplexCategory.const ⦋0⦌ _ 0).op x.simplex⟩⟩
-    obtain ⟨c, hc⟩ := HasCardinalSmallColimits.exists_isColimit κ
-      (hasCardinalLT_of_finite _ κ hκ.le)
-        ((isInitialOfNotNonempty h₀).to ((strictModel q).obj (.mk 1)))
-    exact ⟨_, (coslice.isColimit_iff_isInitialVertex_π _ h₀ c).1 hc⟩
-  have := hasTensors.{w, u} hκ
-  have hcc : CoCartesianFibration (proj.{w, u} κ) :=
-    (symmetricMonoidal.{w, u} hκ).toCoCartesianFibration
-  obtain ⟨R, e, he₁, he₂, he₃⟩ :=
-    (h.preservesProductColimits.isMultilinearMonoid hS).exists_commAlgebra hM' ha hS
-  refine ⟨hM', R, e, ?_, he₁, he₃⟩
-  -- The underlying object.
-  let U := (underlyingIso.{w, u} κ).hom
-  let v := (vertexEquiv _).symm (rexMk _ hM)
-  let v' := (vertexEquiv _).symm (rexMk _ hC)
-  have hq' : IsClosedUnderEquivalences
-      (X := (fiber (proj.{w, u} κ) (FinPointed.mk 1).vertex : SSet))
-        fun x ↦ Nonempty (mk x ≅ mk (U.app _ v')) :=
-    isClosedUnderEquivalences_iff.2 fun x y e he ⟨i⟩ ↦
-      ⟨(nonempty_iso_mk_iff.2 ⟨e, he⟩).some.symm ≪≫ i⟩
-  have hv := underlyingIso_hom_app_val (κ := κ) hM hM'
-  have hy : (proj.{w, u} κ).app _ (U.app _ v).val = (FinPointed.mk 1).vertex :=
-    fiber.app_coe_obj₀ _ _
-  let f := (e (.mk 1)).ofEq hv.symm rfl
-  have hf : f.edge = (e (.mk 1)).edge := Edge.ofEq_edge (e (.mk 1)) hv.symm rfl
-  have hz : (proj.{w, u} κ).app _ ((ihomOver.obj₀Equiv R.val).val.app _ (FinPointed.mk 1).vertex) =
-      (FinPointed.mk 1).vertex :=
-    ConcreteCategory.congr_hom (NatTrans.congr_app (ihomOver.obj₀Equiv R.val).property _) _
-  have h₁ : ((Edge.id (U.app _ v).val).map (proj.{w, u} κ)).edge =
-      (f.map (proj.{w, u} κ)).edge := by
-    refine .trans ?_ ((Edge.map_edge _ _).trans ((congrArg _ hf).trans
-      ((Edge.map_edge _ _).symm.trans (he₂ (.mk 1))))).symm
-    rw [Edge.map_id, nerve.edgeMk_id]
-    exact congrArg (fun x ↦ (Edge.id x).edge) hy
-  have key := hq'.prop_of_isCoCartesian ((Edge.isEquivalence_id (U.app _ v).val).isCoCartesian
-    (proj.{w, u} κ)) (((he₁ (.mk 1)).isCoCartesian (proj.{w, u} κ)).of_edge_eq hf.symm) h₁ hy hz ?_
-  · refine (congrArg (fun x ↦ Nonempty (mk x ≅ mk (U.app _ v'))) (Subtype.ext ?_)).mp key
-    exact (fiber.coe_basePoint _ _).trans
-      ((commAlgebras.coe_forget_app R).trans
-        (congrArg (fun f ↦ f.app _ (FinPointed.mk 1).vertex)
-          (functors.obj₀Equiv_apply_hom R))).symm
-  · refine (congrArg (fun x ↦ Nonempty (mk x ≅ mk (U.app _ v')))
-      (Subtype.ext (fiber.coe_basePoint _ _))).mpr ?_
-    exact nonempty_iso_mk_iff.2 ⟨_, (isEquivalence_edgeEquiv_rexCardinal he hM hC).map U⟩
+  obtain ⟨R, e, ⟨i⟩, he₁, he₂, -⟩ := exists_commAlgebra_of_functor hκ hS hM
+    (h.preservesProductColimits.isMultilinearMonoid hS) ⟨inferInstance, hM⟩
+  exact ⟨_, R, e, ⟨i ≪≫ (nonempty_iso_mk_iff.2 ⟨_, (isEquivalence_edgeEquiv_rexCardinal he hM
+    hC).map (underlyingIso.{w, u} κ).hom⟩).some⟩, he₁, he₂⟩
 
 end SSet.RexTensor
 

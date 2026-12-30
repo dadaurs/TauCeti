@@ -22,6 +22,11 @@ equivalence for all `n` and such that its operations of several variables preser
 in each variable. We show that `M⟨1⟩` underlies a commutative algebra object in the symmetric
 monoidal `∞`-category of multilinear functors.
 
+## Main definitions
+
+* `SSet.IsMultilinearMonoid.IsAssociatedAlgebra`: the commutative algebra object associated with `M`,
+  characterized by a universal property.
+
 ## Main results
 
 * `SSet.IsMultilinearMonoid.exists_section`: the section of the simplicial nerve of the category of
@@ -128,18 +133,21 @@ theorem exists_section (hA : P (M.obj (.mk 1)))
       s ≫ projection (toFinPointed K P) = 𝟙 _ ∧ (∀ n, (e n).IsEquivalence) ∧
       (∀ n, ((e n).map (projection (toFinPointed K P))).edge =
         (nerve.edgeMk (𝟙 (FinPointed.mk.{u + 1} n.len))).edge) ∧
-      ∀ ⦃m n : FinPointed.{u + 1}⦄ (β : m ⟶ n)
+      (∀ ⦃m n : FinPointed.{u + 1}⦄ (β : m ⟶ n)
         (g : constantSequence K M hA (.mk m.len) ⟶ constantSequence K M hA (.mk n.len)),
         Represents hA (.mk β.toFun β.map_zero) g →
-        homMk (e m) ≫ homMk ((nerve.edgeMk β).map s) = homMk (edgeMk g) ≫ homMk (e n) := by
+        homMk (e m) ≫ homMk ((nerve.edgeMk β).map s) = homMk (edgeMk g) ≫ homMk (e n)) ∧
+      CopresheafDiagram.Cograph.Corepresents (hM.diagram P) (fun n ↦ projections K M hA n.down)
+        lowerFinPointed s := by
   have key := CopresheafDiagram.Cograph.exists_diagram_of_isWeakHomotopyEquivalence
     (Θ := hM.diagram P) (πL := liftFinPointed) (πD := toFinPointed K P)
     (deg := fun n Y x ↦ degree x) (a := fun n ↦ constantSequence K M hA n.down)
     (r := fun n ↦ projections K M hA n.down) ?_
     (fun n Y ↦ hM.isWeakHomotopyEquivalence_corepMap hA ha n.down (hS n.down) Y)
     ?_ ?_ ?_ ?_ lowerFinPointed
-  · obtain ⟨s, e, hs, he, hu, h⟩ := key
-    refine ⟨s, e, hs, he, fun n ↦ ?_, fun m n β g hg ↦ h β g (hM.nonempty_edge_of_represents hg)⟩
+  · obtain ⟨s, e, hs, he, hu, h, hc⟩ := key
+    refine ⟨s, e, hs, he, fun n ↦ ?_,
+      fun m n β g hg ↦ h β g (hM.nonempty_edge_of_represents hg), hc⟩
     obtain ⟨u, hu, hu'⟩ := hu n
     obtain rfl : u = 𝟙 (FinPointed.mk.{u + 1} n.len) := (Category.id_comp u).symm.trans hu
     exact hu'
@@ -212,12 +220,21 @@ lemma exists_represents (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u}} (β : m 
   refine ⟨eqToIso (congrArg (fun F ↦ mk ((ihomObj₀Equiv _ _).symm F)) ?_) ≪≫ (hG' l).some.symm⟩
   exact congrArg (piObj.lift _ ≫ ·) (Equiv.apply_symm_apply _ _)
 
+/-- A commutative algebra object `R` in the symmetric monoidal `∞`-category of multilinear functors
+is *associated* with `M` if `R⟨n⟩` corepresents the functors out of `M⟨n⟩` which are multilinear over
+the inert projections, coherently in `n`. -/
+@[expose]
+def IsAssociatedAlgebra (hA : P (M.obj (.mk 1)))
+    (R : (InfinityOperad.commAlgebras (projection (toFinPointed K P)) : SSet) _⦋0⦌) : Prop :=
+  CopresheafDiagram.Cograph.Corepresents (hM.diagram P) (fun n ↦ projections K M hA n.down)
+    lowerFinPointed (ihomOver.obj₀Equiv R.val).val
+
 /-- **Homotopy commutative monoids are commutative algebras.** Let `A = M⟨1⟩`. There is a
 commutative algebra object `R` in the symmetric monoidal `∞`-category of multilinear functors with
 equivalences `e n` from the sequence `(A, …, A)` to `R⟨n⟩` over the identity of `⟨n⟩`; for `n = 1`
 this identifies the underlying object of `R` with `A`. Under these equivalences, the operation of
 `R` given by a map `β` of finite pointed sets is each morphism whose components are the components
-of `M β`. -/
+of `M β`. Moreover `R` is associated with `M` in the sense of `IsAssociatedAlgebra`. -/
 theorem exists_commAlgebra (hA : P (M.obj (.mk 1)))
     {a : (M.obj (.mk 1)) _⦋0⦌} (ha : (M.obj (.mk 1)).IsInitialVertex a)
     (hS : ∀ n : FinPointed.{u}, QCat.IsCategoricalEquivalence (X := ⟨M.obj n, inferInstance⟩)
@@ -231,16 +248,17 @@ theorem exists_commAlgebra (hA : P (M.obj (.mk 1)))
       (∀ n, (e n).IsEquivalence) ∧
       (∀ n, ((e n).map (projection (toFinPointed K P))).edge =
         (nerve.edgeMk (𝟙 (FinPointed.mk.{u + 1} n.len))).edge) ∧
-      ∀ ⦃m n : FinPointed.{u + 1}⦄ (β : m ⟶ n)
+      (∀ ⦃m n : FinPointed.{u + 1}⦄ (β : m ⟶ n)
         (g : constantSequence K M hA (.mk m.len) ⟶ constantSequence K M hA (.mk n.len)),
         Represents hA (.mk β.toFun β.map_zero) g →
         homMk (e m) ≫ homMk ((nerve.edgeMk β).map (ihomOver.obj₀Equiv R.val).val) =
-          homMk (edgeMk g) ≫ homMk (e n) := by
-  obtain ⟨s, e, hs, he, hu, h⟩ := hM.exists_section hA ha hS
+          homMk (edgeMk g) ≫ homMk (e n)) ∧
+      hM.IsAssociatedAlgebra hA R := by
+  obtain ⟨s, e, hs, he, hu, h, hR'⟩ := hM.exists_section hA ha hS
   obtain ⟨R, hR⟩ := (ihomOver.obj₀Equiv (p := projection (toFinPointed K P))
     (f := 𝟙 _)).surjective ⟨s, hs⟩
   obtain rfl : (ihomOver.obj₀Equiv R).val = s := congrArg Subtype.val hR
-  refine ⟨⟨R, (InfinityOperad.mem_commAlgebras_obj₀_iff _).2 fun x y ε hε ↦ ?_⟩, e, he, hu, h⟩
+  refine ⟨⟨R, (InfinityOperad.mem_commAlgebras_obj₀_iff _).2 fun x y ε hε ↦ ?_⟩, e, he, hu, h, hR'⟩
   obtain ⟨m, rfl⟩ := nerveEquiv.symm.surjective x
   obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective y
   obtain ⟨β, rfl⟩ := nerve.edgeMk_surjective ε

@@ -21,7 +21,8 @@ functor whose restriction to `N` is a coCartesian fibration. Let `T : K ⟶ J` b
 universal arrow `r x : T x ⟶ i (a x)` for every vertex `x` of `K`, whose image in `S` is an
 equivalence. Then there is a diagram `s : K ⟶ N` over the same diagram of `S` as `T`, together with
 equivalences `a x ≃ s x`, whose values on edges are determined up to homotopy by the universal
-arrows.
+arrows. More precisely, there is a natural transformation from `T` to `s ≫ i` whose components are
+the universal arrows `r x`.
 
 The composite of `T` with the left adjoint is a diagram which lies over that of `T` up to natural
 equivalence only. We transport it along this natural equivalence, using coCartesian lifts of
@@ -29,6 +30,7 @@ homotopies.
 
 ## Main results
 
+* `SSet.Homotopy.exists_comp`: homotopies can be composed.
 * `SSet.Homotopy.exists_inverse`: a homotopy whose components are equivalences has an inverse.
 * `SSet.QCat.exists_diagram_of_universalArrows`.
 
@@ -65,6 +67,15 @@ theorem Homotopy.exists_inverse {A B : SSet.{u}} [B.Quasicategory] {f g : A ⟶ 
       homMk_component_comp_homMk_component_eq_id _ _ ?_ x⟩⟩
   · rw [Equiv.symm_apply_apply, he, IsIso.hom_inv_id]
   · rw [Equiv.symm_apply_apply, he, IsIso.inv_hom_id]
+
+/-- Homotopies of maps to a quasicategory can be composed. -/
+theorem Homotopy.exists_comp {A B : SSet.{u}} [B.Quasicategory] {f g h : A ⟶ B}
+    (H : Homotopy f g) (J : Homotopy g h) : ∃ U : Homotopy f h, ∀ x,
+      homMk (H.component x) ≫ homMk (J.component x) = homMk (U.component x) := by
+  obtain ⟨e, he⟩ := homMk_surjective
+    (homMk ((ihomEdgeEquiv f g).symm H) ≫ homMk ((ihomEdgeEquiv g h).symm J))
+  exact ⟨ihomEdgeEquiv f h e, homMk_component_comp_homMk_component_eq H J _
+    (by rw [Equiv.symm_apply_apply, he])⟩
 
 private lemma homMk_comp_eq_of_edge_eq {X : SSet.{u}} {x y z z' : X _⦋0⦌} {e : Edge x y}
     {f : Edge y z} {f' : Edge y z'} {g : Edge x z} {g' : Edge x z'} (hf : f.edge = f'.edge)
@@ -118,9 +129,12 @@ theorem exists_diagram_of_universalArrows (adj : Bicategory.Adjunction F G) {S K
       (∀ x, ∃ c : Edge (P.app _ (T.app _ x)) (P.app _ (G.hom.app _ (s.app _ x))),
         c.edge = S.σ 0 (P.app _ (T.app _ x)) ∧
           homMk ((r x).map P) ≫ homMk (((e x).map G.hom).map P) = homMk c) ∧
-      ∀ ⦃x y : K _⦋0⦌⦄ (f : Edge x y) (g : HomotopyCategory.mk (a x) ⟶ HomotopyCategory.mk (a y)),
+      (∀ ⦃x y : K _⦋0⦌⦄ (f : Edge x y)
+          (g : HomotopyCategory.mk (a x) ⟶ HomotopyCategory.mk (a y)),
         homMk (r x) ≫ (mapHomotopyCategory G.hom).map g = homMk (f.map T) ≫ homMk (r y) →
-          homMk (e x) ≫ homMk (f.map s) = g ≫ homMk (e y) := by
+          homMk (e x) ≫ homMk (f.map s) = g ≫ homMk (e y)) ∧
+      ∃ U : Homotopy T (s ≫ G.hom), ∀ x,
+        homMk (r x) ≫ homMk ((e x).map G.hom) = homMk (U.component x) := by
   obtain ⟨H, hH⟩ := adj.exists_homotopy_unit
   -- The unit is a universal arrow.
   have hu (c : J.obj _⦋0⦌) (y : N.obj _⦋0⦌) : Function.Bijective
@@ -184,7 +198,7 @@ theorem exists_diagram_of_universalArrows (adj : Bicategory.Adjunction F G) {S K
   have hLi (x) : IsIso (homMk (L'.component x)) :=
     (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 (hLe x)
   choose e he using fun x ↦ homMk_surjective (f₀ x ≫ homMk (L'.component x))
-  refine ⟨s, e, hs, fun x ↦ ?_, fun x ↦ ?_, fun x y f g hg ↦ ?_⟩
+  refine ⟨s, e, hs, fun x ↦ ?_, fun x ↦ ?_, fun x y f g hg ↦ ?_, ?_⟩
   · rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk, he]
     infer_instance
   · have h₁ : P.app _ (G.hom.app _ (s.app _ x)) = P.app _ (T.app _ x) :=
@@ -206,6 +220,14 @@ theorem exists_diagram_of_universalArrows (adj : Bicategory.Adjunction F G) {S K
     congr 1
     exact comp_eq_of_bijective G' _ _ _ _ (hr' x) (hf₀' x) (hf₀' y) hg
       (H.homMk_component_naturality (f.map T))
+  · obtain ⟨U, hU⟩ := Homotopy.exists_comp (H.precomp T) (L'.postcomp G.hom)
+    refine ⟨U, fun x ↦ ?_⟩
+    rw [← hU, Homotopy.component_postcomp, Homotopy.component_precomp]
+    change _ ≫ G'.map (homMk (e x)) = _ ≫ G'.map (homMk (L'.component x))
+    rw [he]
+    refine (congrArg (homMk (r x) ≫ ·) (G'.map_comp _ _)).trans ?_
+    exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ G'.map (homMk (L'.component x)))
+      (hf₀' x))
 
 end QCat
 
