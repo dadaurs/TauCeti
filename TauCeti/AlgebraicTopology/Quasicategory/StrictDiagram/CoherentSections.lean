@@ -133,6 +133,10 @@ def eval (a : CoherentSections M E s K l) {i : I} (f : l ⟶ E.obj i) :
     K ⟶ M.obj (diagramObj s i) :=
   (pointOf (a.hom.app (op ⦋0⦌) (nerveEquiv.symm (StructuredArrow.mk f))) _ (a.hom_app_π _)).value
 
+lemma eval_eq (a : CoherentSections M E s K l) {i : I} (f : l ⟶ E.obj i) :
+    a.eval f = (pointOf (a.hom.app (op ⦋0⦌) (nerveEquiv.symm (StructuredArrow.mk f))) _
+      (a.hom_app_π _)).value := (rfl)
+
 omit [∀ X Y : C, KanComplex (X ⟶[SSet] Y)] in
 private lemma pointOf_congr {N : SimplicialCopresheaf C} {n : SimplexCategoryᵒᵖ}
     {p p' : (points N).obj n} (e : p = p') (F) (h : (pointsπ N).app n p = F)

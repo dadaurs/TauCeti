@@ -7,7 +7,9 @@ module
 
 
 public import TauCeti.AlgebraicTopology.Quasicategory.StrictDiagram.SectionModel
+public import TauCeti.AlgebraicTopology.Quasicategory.StrictDiagram.CorepresentedPoint
 public import Mathlib.CategoryTheory.EssentiallySmall
+import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.VertexValue
 import Mathlib.CategoryTheory.Comma.LocallySmall
 import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
 
@@ -41,7 +43,7 @@ category does.
 public section
 
 open CategoryTheory EnrichedCategory MonoidalCategory CartesianMonoidalCategory MonoidalClosed
-  Simplicial Opposite SSet SimplicialNerve
+  Simplicial Opposite SSet SimplicialNerve SimplicialCategory
 
 universe v u
 
@@ -71,6 +73,51 @@ theorem small [Small.{v} I] [LocallySmall.{v} I] (K : SSet.{v}) (l : L) :
   refine (mk_pointOf _ _ (ConcreteCategory.congr_hom (NatTrans.congr_app a.hom_π n) x)).symm.trans
     (.trans ?_ (mk_pointOf _ _ (ConcreteCategory.congr_hom (NatTrans.congr_app b.hom_π n) x)))
   exact congrArg (Sigma.mk _) (congrFun (congrFun h n) x)
+
+/-- The element of `Fun(K, M X)^≃` given by a map. -/
+private def mkValue {K : SSet.{v}} {X : C} (g : K ⟶ M.obj X) : ((M.cotensor K).obj X) _⦋0⦌ :=
+  ⟨(ihomObj₀Equiv K _).symm g, mem_core_obj_zero _⟩
+
+private lemma hom_app_eq_pointsVertex {K : SSet.{v}} {l : L} (a : CoherentSections M E s K l)
+    {i : I} (f : l ⟶ E.obj i) : a.hom.app (op ⦋0⦌) (nerveEquiv.symm (StructuredArrow.mk f)) =
+      pointsVertex (diagramObj s i) (mkValue (a.eval f)) := by
+  let v : (nerve (StructuredArrow l E)) _⦋0⦌ := nerveEquiv.symm (StructuredArrow.mk f)
+  refine (mk_pointOf _ _ (a.hom_app_π v)).symm.trans ((pointsVertex_vertex _).symm.trans ?_)
+  refine congrArg (pointsVertex (diagramObj s i)) (Subtype.ext ?_)
+  refine (Equiv.eq_symm_apply _).2 ?_
+  exact ((a.eval_eq f).trans (CoherentPoint.value_eq _)).symm
+
+private lemma ofElement_mkValue {K : SSet.{v}} {X Y : C} (h : K ⟶ M.obj X) (g : X ⟶ Y) :
+    ((Hom.ofElement (mkValue h)).app Y).app _ (homEquiv' X Y g) =
+      mkValue (h ≫ M.toFunctor.map g) := by
+  let x : ((M.cotensor K).obj X) _⦋0⦌ := mkValue h
+  have h₁ : (SSet.const x : (X ⟶[SSet] Y) ⟶ _).app (op ⦋0⦌) (homEquiv' X Y g) = x := by simp
+  refine (congrArg (fun z ↦ ((M.cotensor K).act X Y).app (op ⦋0⦌) (z, homEquiv' X Y g)) h₁).trans ?_
+  refine Subtype.ext (Functor.functorHom_ext fun c a ↦ ?_)
+  ext y
+  refine .trans ?_ (ihomObj₀Equiv_symm_app (h ≫ M.toFunctor.map g) a y).symm
+  exact congrArg₂ (fun b z ↦ (M.act X Y).app c (b, z)) (ihomObj₀Equiv_symm_app h a y)
+    (NatTrans.naturality_apply (eHomEquiv SSet g) a PUnit.unit).symm
+
+/-- **The values of a section along a morphism.** -/
+theorem equivalentFunctors_eval (hM : ∀ X, (M.obj X).Quasicategory) {K : SSet.{v}} {l : L}
+    (a : CoherentSections M E s K l) {i j : I} (f : l ⟶ E.obj i) (φ : i ⟶ j)
+    {g : diagramObj s i ⟶ diagramObj s j}
+    (hg : s.app (op ⦋1⦌) (ComposableArrows.mk₁ φ) = (edgeMk g).edge) :
+    EquivalentFunctors (a.eval (f ≫ E.map φ)) (a.eval f ≫ M.toFunctor.map g) := by
+  have := hM (diagramObj s j)
+  let ψ : StructuredArrow.mk f ⟶ StructuredArrow.mk (f ≫ E.map φ) := StructuredArrow.homMk φ
+  obtain ⟨g', hg', ⟨e⟩⟩ := exists_edge_act (((nerve.edgeMk ψ).map a.hom).ofEq
+    (hom_app_eq_pointsVertex a f) (hom_app_eq_pointsVertex a (f ≫ E.map φ)))
+  obtain rfl : g' = g := by
+    refine edgeMk_injective (Edge.ext (hg'.symm.trans ?_))
+    refine (congrArg ((pointsπ _).app (op ⦋1⦌)) ((Edge.ofEq_edge _ _ _).trans
+      (Edge.map_edge _ _))).trans ((a.hom_app_π _).trans (.trans (congrArg (s.app _) ?_) hg))
+    exact (Edge.map_edge _ _).symm.trans ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap
+      (StructuredArrow.proj l E) ψ)).trans (Edge.ofEq_edge _ _ _))
+  refine EquivalentFunctors.iff_exists_edge.2 ⟨(e.map (core _).ι).ofEq rfl ?_, ?_⟩
+  · exact congrArg Subtype.val (ofElement_mkValue _ _)
+  · exact (Edge.isEquivalence_ofEq_iff _ _).2 ((core.isEquivalence e).map _)
 
 end SimplicialCopresheaf.CoherentSections
 

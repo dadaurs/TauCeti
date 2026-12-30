@@ -5,7 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
+public import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.VertexValue
 public import TauCeti.AlgebraicTopology.Quasicategory.RexFunctors.InternalHom
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexTensor
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Binary
@@ -36,15 +36,6 @@ universe w' v u w
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory MonoidalClosed Opposite Simplicial
   TauCeti SimplicialCategory SimplicialNerve
-
-/-- The value of the vertex of a function complex given by a map. -/
-lemma SSet.ihomObj₀Equiv_symm_app {K X : SSet.{u}} (g : K ⟶ X) {c : SimplexCategoryᵒᵖ}
-    (a : op ⦋0⦌ ⟶ c) (v : K.obj c) :
-    (show Functor.HomObj _ _ _ from (ihomObj₀Equiv K X).symm g).app c a v = g.app c v := by
-  obtain ⟨x, rfl⟩ := (ihomObj₀Equiv K X).surjective g
-  rw [Equiv.symm_apply_apply, ihomObj₀Equiv_apply]
-  exact congrArg (fun p : op ⦋0⦌ ⟶ c ↦ (show Functor.HomObj _ _ _ from x).app c p v)
-    (Quiver.Hom.unop_inj (Subsingleton.elim _ _))
 
 /-- The constant simplicial functor. -/
 @[expose, simps]

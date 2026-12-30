@@ -157,6 +157,9 @@ variable {F : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin 1))
 def value (a : CoherentPoint (M.cotensor K) F) : K ⟶ M.obj (F.obj ⟨⟨0⟩⟩) :=
   ihomObj₀Equiv K _ (show (((ihom K).obj (M.obj _)).core : SSet) _⦋0⦌ from a.vertex).val
 
+lemma value_eq (a : CoherentPoint (M.cotensor K) F) : a.value = ihomObj₀Equiv K _
+    (show (((ihom K).obj (M.obj _)).core : SSet) _⦋0⦌ from a.vertex).val := (rfl)
+
 /-- The coherent point of `X ↦ Fun(K, M X)^≃` at an object given by a map. -/
 def ofValue (g : K ⟶ M.obj (F.obj ⟨⟨0⟩⟩)) : CoherentPoint (M.cotensor K) F :=
   ofVertex (show (((ihom K).obj (M.obj _)).core : SSet) _⦋0⦌ from
