@@ -122,6 +122,19 @@ lemma toPath_evalAt (k : K _⦋0⦌) :
     · ext1 <;> simp [comp_lift]
   rw [reassoc_of% h, lift_whiskerLeft_assoc, Category.id_comp]
 
+/-- The value of the comparison map at the vertex given by a lift `t`: it is the map obtained by
+evaluating the paths of `t`. -/
+lemma toPath_app_obj₀Equiv_symm (t : {t : V ⟶ (Ψ ⋙ ihom K).weightedNerve // t ≫ π _ = p}) :
+    (toPath Ψ K p).app _ (ihomOver.obj₀Equiv.symm t) = (ihomObj₀Equiv _ _).symm
+      (ihomOver.homEquiv.symm ⟨lift (snd V K) (fst V K ≫ t.val) ≫ ev Ψ K, by
+        rw [Category.assoc, ev_π, lift_snd_assoc, Category.assoc, t.property]⟩) := by
+  refine (ihomObjEquiv K _).injective ?_
+  rw [ihomObjEquiv_ihomObj₀Equiv_symm, ihomObjEquiv_apply, ← yonedaEquiv_symm_comp]
+  refine ihomOver.hom_ext ?_
+  rw [homEquiv_uncurry_comp_toPath, ihomOver.homEquiv_comp_coe, Equiv.apply_symm_apply,
+    yonedaEquiv_symm_zero, ihomOver.homEquiv_const_coe, ← Category.assoc, ← Category.assoc]
+  congr 1
+
 end CategoryTheory.Functor.weightedNerve
 
 end

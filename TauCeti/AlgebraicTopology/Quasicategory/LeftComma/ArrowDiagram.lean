@@ -51,6 +51,7 @@ variable {I : Type u} [Category.{v} I] {Y X : I ⥤ SSet.{max u v}} (f : Y ⟶ X
   (x : ∀ i, (X.obj i) _⦋0⦌) (hx : ∀ {i j : I} (g : i ⟶ j), (X.map g).app _ (x i) = x j)
 
 /-- A compatible family of vertices, as a transformation from the constant diagram at the point. -/
+@[expose, simps]
 noncomputable def vertexDiagram : (Functor.const I).obj Δ[0] ⟶ X where
   app i := const (x i)
   naturality i j g := by
