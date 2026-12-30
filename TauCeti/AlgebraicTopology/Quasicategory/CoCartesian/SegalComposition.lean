@@ -85,6 +85,15 @@ theorem isSegalAlong_edgeMk_iff {ι : Type v} {c : FinPointed.{u}} {r : ι → F
   · obtain ⟨α, hα⟩ := EquivalentFunctors.iff_exists_edge.1 h.symm
     exact (he c).of_comp_left ((hM.comp hp).of_isEquivalence α hα)
 
+omit [CoCartesianFibration q] in
+/-- The Segal condition depends only on the underlying `1`-simplices. -/
+lemma IsSegalAlong.congr [InnerFibration q] {I : Type u} {s s' : (nerve FinPointed.{u}) _⦋0⦌}
+    {r r' : I → (nerve FinPointed.{u}) _⦋0⦌} {e : ∀ i, Edge s (r i)} {e' : ∀ i, Edge s' (r' i)}
+    (h : IsSegalAlong q e) (hs : s = s') (he : ∀ i, (e i).edge = (e' i).edge) :
+    IsSegalAlong q e' := by
+  subst hs
+  exact h.of_edge_eq he
+
 /-- The Segal condition along a reindexed family. -/
 lemma IsSegalAlong.reindex {ι : Type v} {ι' : Type w} {c : FinPointed.{u}} {r : ι → FinPointed.{u}}
     {f : ∀ i, c ⟶ r i} [HasProduct fun i ↦ (fiber q (r i).vertex : SSet)]

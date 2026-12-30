@@ -150,13 +150,6 @@ private noncomputable def isColimitSide :
 
 variable {X : SSet.{u}} (q : X ⟶ nerve FinPointed.{u}) [SymmetricMonoidal q]
 
-omit [SymmetricMonoidal q] in
-private lemma isSegalAlong_congr [InnerFibration q] {I : Type u} {s s' : Z.{u} _⦋0⦌} (hs : s = s')
-    {r r' : I → Z.{u} _⦋0⦌} {e : ∀ i, Edge s (r i)} {e' : ∀ i, Edge s' (r' i)}
-    (h : IsSegalAlong q e) (he : ∀ i, (e i).edge = (e' i).edge) : IsSegalAlong q e' := by
-  subst hs
-  exact h.of_edge_eq he
-
 /-- Restriction to the two corners is a trivial fibration. -/
 private lemma rlp_restr_corners : (monomorphisms SSet.{u}).rlp
     (markedFamily.restr q (f := σ ▷ Z ≫ moduleShape linear) (Z ◁ points v) rfl
@@ -173,7 +166,7 @@ private lemma rlp_restr_corners : (monomorphisms SSet.{u}).rlp
   · obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective a
     obtain ⟨m, rfl⟩ := nerveEquiv.symm.surjective z
     have h := hq.isSegalAlong_of_isInert (split n m) (isInert_split n m) (existsUnique_split n m)
-    refine isSegalAlong_congr q ?_ h fun i ↦ ?_
+    refine h.congr ?_ fun i ↦ ?_
     · exact nerveEquiv.injective rfl
     refine ComposableArrows.ext₁ rfl rfl ?_
     refine .trans ?_ ((Category.id_comp _).trans (Category.comp_id _)).symm

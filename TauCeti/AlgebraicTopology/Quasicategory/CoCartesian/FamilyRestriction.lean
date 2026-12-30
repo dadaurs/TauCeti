@@ -174,6 +174,36 @@ instance categoricalFibration_restr [B.Quasicategory] [Z.Quasicategory] [CoCarte
       (Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff _ _).1 hφ, Subtype.ext ?_⟩
     exact (fullEnhancedSubcategory.map_app_coe _ _ _).trans hφe
 
+/-- The evaluation of a restriction. -/
+lemma whiskerLeft_comp_restr_ev {U : SSet.{u}} (j : K' ⟶ K) (h : f' = j ▷ Z ≫ f)
+    (hj : ∀ e ∈ M', j.app _ e ∈ M) (b : U ⟶ markedFamily q f M) :
+    K' ◁ (b ≫ restr q j h hj ≫ ι q f' M') ≫ ihomFamily.ev q f' =
+      j ▷ U ≫ K ◁ (b ≫ ι q f M) ≫ ihomFamily.ev q f := by
+  rw [restr_ι, ← Category.assoc, MonoidalCategory.whiskerLeft_comp_assoc,
+    ihomFamily.whiskerLeft_restr_ev, whisker_exchange_assoc]
+
+/-- The components of the image of an edge under a family of functors. -/
+lemma map_map_evalAt_edge {U : SSet.{u}} (b : U ⟶ markedFamily q f M) {x x' : U _⦋0⦌}
+    (φ : Edge x x') (k : K _⦋0⦌) : ((φ.map b).map (ι q f M ≫ ihomFamily.evalAt q f k)).edge =
+      (K ◁ (b ≫ ι q f M) ≫ ihomFamily.ev q f).app _ ((Edge.id k).edge, φ.edge) := by
+  rw [ihomFamily.evalAt_eq]
+  exact congrArg ((ihomFamily.ev q f).app _) (lift_const_id_app_one k _)
+
+lemma whiskerLeft_ev_comp {U : SSet.{u}} (b : U ⟶ markedFamily q f M) :
+    (K ◁ (b ≫ ι q f M) ≫ ihomFamily.ev q f) ≫ q =
+      K ◁ (b ≫ ι q f M ≫ ihomFamily.π q f) ≫ f := by
+  rw [Category.assoc, ihomFamily.ev_comp, ← MonoidalCategory.whiskerLeft_comp_assoc,
+    Category.assoc]
+
+/-- A map to a family of functors which preserve marked edges is determined by the parameters and
+by the functors. -/
+lemma hom_ext {U : SSet.{u}} {b b' : U ⟶ markedFamily q f M}
+    (h : b ≫ ι q f M ≫ ihomFamily.π q f = b' ≫ ι q f M ≫ ihomFamily.π q f)
+    (h' : K ◁ (b ≫ ι q f M) ≫ ihomFamily.ev q f = K ◁ (b' ≫ ι q f M) ≫ ihomFamily.ev q f) :
+    b = b' := by
+  rw [← cancel_mono (ι q f M)]
+  exact ihomFamily.hom_ext (by simpa only [Category.assoc] using h) h'
+
 end markedFamily
 
 end SSet

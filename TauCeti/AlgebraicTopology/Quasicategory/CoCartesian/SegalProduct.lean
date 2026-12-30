@@ -109,36 +109,6 @@ private lemma mono_whiskerLeft {U U' : SSet.{u}} (A : SSet.{u}) (i : U ⟶ U') [
       ((mono_iff_injective (i.app n)).1 inferInstance (Prod.mk.inj h).2)
   exact NatTrans.mono_of_mono_app _
 
-section
-
-variable {q : X ⟶ B} {K' : SSet.{u}} {f : K ⊗ Z ⟶ B} {M : Set (K _⦋1⦌)} {M' : Set (K' _⦋1⦌)}
-
-private lemma whiskerLeft_comp_restr_ev {U : SSet.{u}} (j : K' ⟶ K)
-    (hj : ∀ e ∈ M', j.app _ e ∈ M) (b : U ⟶ markedFamily q f M) :
-    K' ◁ (b ≫ restr q j rfl hj ≫ ι q (j ▷ Z ≫ f) M') ≫ ev q _ =
-      j ▷ U ≫ K ◁ (b ≫ ι q f M) ≫ ev q f := by
-  rw [restr_ι, ← Category.assoc, MonoidalCategory.whiskerLeft_comp_assoc,
-    ihomFamily.whiskerLeft_restr_ev, whisker_exchange_assoc]
-
-private lemma map_map_evalAt_edge {U : SSet.{u}} (b : U ⟶ markedFamily q f M) {x x' : U _⦋0⦌}
-    (φ : Edge x x') (k : K _⦋0⦌) : ((φ.map b).map (ι q f M ≫ ihomFamily.evalAt q f k)).edge =
-      (K ◁ (b ≫ ι q f M) ≫ ev q f).app _ ((Edge.id k).edge, φ.edge) := by
-  rw [ihomFamily.evalAt_eq]
-  exact congrArg ((ev q f).app _) (lift_const_id_app_one k _)
-
-private lemma whiskerLeft_ev_comp {U : SSet.{u}} (b : U ⟶ markedFamily q f M) :
-    (K ◁ (b ≫ ι q f M) ≫ ev q f) ≫ q = K ◁ (b ≫ ι q f M ≫ ihomFamily.π q f) ≫ f := by
-  rw [Category.assoc, ihomFamily.ev_comp, ← MonoidalCategory.whiskerLeft_comp_assoc,
-    Category.assoc]
-
-private lemma hom_ext' {U : SSet.{u}} {b b' : U ⟶ markedFamily q f M}
-    (h : b ≫ ι q f M ≫ ihomFamily.π q f = b' ≫ ι q f M ≫ ihomFamily.π q f)
-    (h' : K ◁ (b ≫ ι q f M) ≫ ev q f = K ◁ (b' ≫ ι q f M) ≫ ev q f) : b = b' := by
-  rw [← cancel_mono (ι q f M)]
-  exact ihomFamily.hom_ext (by simpa only [Category.assoc] using h) h'
-
-end
-
 variable {q : X ⟶ B} {f : (A ⊗ K) ⊗ Z ⟶ B} {J : Type u} {v : J → K _⦋0⦌}
 
 /-- **Families of functors on a cone over a Segal decomposition.** Let `c` be a contraction of `K`
@@ -171,7 +141,7 @@ theorem rlp_restr_whiskerLeft_points [B.Quasicategory] [A.Quasicategory] [Z.Quas
   let g : (A ⊗ K) ⊗ U ⟶ X := (A ⊗ K) ◁ (b ≫ ι q f M) ≫ ev q f
   let g' : (A ⊗ D) ⊗ U' ⟶ X := (A ⊗ D) ◁ (b' ≫ ι q _ M') ≫ ev q _
   have hgg' : (A ◁ points v) ▷ U ≫ g = (A ⊗ D) ◁ i ≫ g' := by
-    rw [← whiskerLeft_comp_restr_ev (A ◁ points v) hj b, reassoc_of% sq.w,
+    rw [← whiskerLeft_comp_restr_ev (A ◁ points v) rfl hj b, reassoc_of% sq.w,
       MonoidalCategory.whiskerLeft_comp_assoc]
   let s : A ⊗ U ⟶ markedFamily q (swap A K Z ≫ f) Set.univ :=
     lift (A ◁ (b ≫ ι q f M ≫ ihomFamily.π q f)) (swap A K U ≫ g) (by
@@ -197,7 +167,7 @@ theorem rlp_restr_whiskerLeft_points [B.Quasicategory] [A.Quasicategory] [Z.Quas
   have hbπ : b ≫ ι q f M ≫ ihomFamily.π q f = i ≫ b' ≫ ι q _ M' ≫ ihomFamily.π q _ := by
     rw [← reassoc_of% sq.w, restr_ι_assoc, ihomFamily.restr_π]
   have sq' : CommSq s (A ◁ i) t s' := by
-    refine ⟨hom_ext' ?_ ?_⟩
+    refine ⟨hom_ext ?_ ?_⟩
     · rw [Category.assoc, htπ, hsπ, Category.assoc, hs'π, hbπ, MonoidalCategory.whiskerLeft_comp]
     · rw [Category.assoc, whiskerLeft_comp_restr_ev, hsv, Category.assoc,
         MonoidalCategory.whiskerLeft_comp_assoc, hs'v, reassoc_of% whiskerLeft_swap, ← hgg',
@@ -213,7 +183,7 @@ theorem rlp_restr_whiskerLeft_points [B.Quasicategory] [A.Quasicategory] [Z.Quas
     rw [← htπ, reassoc_of% hlt, hs'π]
   have hL : (A ◁ points v) ▷ U' ≫ L = g' := by
     rw [reassoc_of% whiskerRight_swapInv,
-      ← whiskerLeft_comp_restr_ev (M := Set.univ) (M' := ∅) (points v) fun _ h ↦ h.elim]
+      ← whiskerLeft_comp_restr_ev (M := Set.univ) (M' := ∅) (points v) rfl fun _ h ↦ h.elim]
     have h₁ : l ≫ t ≫ ι q _ _ = s' ≫ ι q _ _ := by rw [reassoc_of% hlt]
     rw [h₁, hs'v, reassoc_of% swapInv_swap]
   have hLq : L ≫ q = (A ⊗ K) ◁ (b' ≫ ι q _ M' ≫ ihomFamily.π q _) ≫ f := by
@@ -273,7 +243,7 @@ theorem rlp_restr_whiskerLeft_points [B.Quasicategory] [A.Quasicategory] [Z.Quas
     rw [lift_ι_assoc, ihomFamily.lift_π]
   have hl'v : (A ⊗ K) ◁ (l' ≫ ι q f M) ≫ ev q f = L := by
     rw [lift_ι, ihomFamily.whiskerLeft_lift_ev]
-  refine ⟨⟨⟨l', hom_ext' ?_ ?_, hom_ext' ?_ ?_⟩⟩⟩
+  refine ⟨⟨⟨l', hom_ext ?_ ?_, hom_ext ?_ ?_⟩⟩⟩
   · rw [Category.assoc, hl'π, hbπ]
   · rw [Category.assoc, MonoidalCategory.whiskerLeft_comp_assoc, hl'v,
       reassoc_of% whiskerLeft_swapInv, ← MonoidalCategory.whiskerLeft_comp_assoc,
