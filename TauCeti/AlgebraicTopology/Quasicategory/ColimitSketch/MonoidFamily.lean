@@ -120,6 +120,10 @@ namespace commAlgebras
 
 variable {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}} {T : Type u} [SmallCategory T]
 
+lemma toDiagram_def (Φ : nerve T ⟶ commAlgebras q) :
+    toDiagram Φ = (nerve.prodIso _ _).hom ≫ (ihomOver.homEquiv (Φ ≫ (commAlgebras q).ι)).val :=
+  (rfl)
+
 @[reassoc]
 lemma toDiagram_comp (Φ : nerve T ⟶ commAlgebras q) :
     toDiagram Φ ≫ q = nerveMap (CategoryTheory.Prod.fst _ _) := by
@@ -208,6 +212,37 @@ def IsAssociated (hM : IsMultilinearFamily K M) (hP : ∀ t, P (M.obj (.mk 1, t)
     (E : T' ⥤ ULift.{u + 1} T)
     (Φ : nerve T' ⟶ commAlgebras (projection (toFinPointed K P))) : Prop :=
   hM.isMultilinear.IsAssociated (fun l ↦ hP l.2) (familyIndex E) (commAlgebras.toDiagram Φ)
+
+variable {hM : IsMultilinearFamily K M} in
+/-- The value on `(β, f)` of the diagram of an associated functor is given, up to equivalences of
+its values with the sequences of underlying quasicategories, by each multilinear operation that
+represents `(β, f)`. -/
+theorem IsAssociated.exists_edges {hP : ∀ t, P (M.obj (.mk 1, t))}
+    (h₀ : ∀ t, ∃ a, (M.obj (.mk 1, t)).IsInitialVertex a)
+    (hS : ∀ t (n : FinPointed.{u}), QCat.IsCategoricalEquivalence
+      (X := ⟨(monoidFamily.member M t).obj n, inferInstance⟩)
+      (Y := ⟨piObj fun _ : Fin n.len ↦ (monoidFamily.member M t).obj (.mk 1), inferInstance⟩)
+        (ObjectProperty.homMk
+          (piObj.lift fun i ↦ (monoidFamily.member M t).map (FinPointed.ρ i))))
+    {E : T' ⥤ ULift.{u + 1} T}
+    {Φ : nerve T' ⟶ commAlgebras (projection (toFinPointed K P))} (hΦ : hM.IsAssociated hP E Φ) :
+    ∃ e : ∀ i : FinPointed.{u + 1} × T', Edge
+        ((vertexEquiv _).symm (MultilinearDiagram.sequence K (monoidFamily M) (fun l ↦ hP l.2)
+          ((familyIndex E).obj i).down))
+        ((commAlgebras.toDiagram Φ).app _ (nerveEquiv.symm i)),
+      (∀ i, (e i).IsEquivalence) ∧
+      ∀ ⦃i j : FinPointed.{u + 1} × T'⦄ (f : i ⟶ j)
+        (g : MultilinearDiagram.sequence K (monoidFamily M) (fun l ↦ hP l.2)
+            ((familyIndex E).obj i).down ⟶
+          MultilinearDiagram.sequence K (monoidFamily M) (fun l ↦ hP l.2)
+            ((familyIndex E).obj j).down),
+        MultilinearDiagram.Represents (M := monoidFamily M) (fun l ↦ hP l.2)
+          (l := ((familyIndex E).obj i).down) (l' := ((familyIndex E).obj j).down)
+          ((familyIndex E).map f) g →
+        homMk (e i) ≫ homMk ((nerve.edgeMk f).map (commAlgebras.toDiagram Φ)) =
+          homMk (edgeMk g) ≫ homMk (e j) :=
+  MultilinearDiagram.IsMultilinear.IsAssociated.exists_edges (M := monoidFamily M)
+    (fun l ↦ h₀ l.2) (fun l ↦ hS l.2 l.1) hΦ
 
 /-- **Families of homotopy commutative monoids are functors to commutative algebras.** Let `M` be a
 multilinear family of commutative monoids indexed by `T`. There is a functor `Φ` from the nerve of

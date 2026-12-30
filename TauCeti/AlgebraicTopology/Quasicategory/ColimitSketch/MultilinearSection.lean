@@ -137,6 +137,36 @@ def IsAssociated (hP : ∀ l, P (M.factor l)) {I : Type (u + 1)} [SmallCategory 
     (E : I ⥤ ULift.{u + 1} L) (s : nerve I ⟶ SimplicialNerve (MultilinearOperators K P)) : Prop :=
   CopresheafDiagram.Cograph.Corepresents (hM.diagram P) (fun n ↦ projections K M hP n.down) E s
 
+/-- The spaces of multilinear functors out of a member of the diagram are Kan complexes. -/
+private lemma kanComplex_diagram (n : ULift.{u + 1} L) (Y : MultilinearOperators K P) :
+    KanComplex (((hM.diagram P).obj n).obj Y) := by
+  have (l : Fin Y.idx.len) : (Y.fam l).Quasicategory := IsColimitClass.quasicategory K (Y.prop l)
+  have (α : M.index.obj n.down ⟶ Y.idx) (l) :
+    KanComplex (component K M P n.down Y α l) := inferInstance
+  exact sigmaObj.kanComplex
+
+variable {hM} in
+/-- The value of an associated functor on a morphism is given, up to equivalences of its values with
+the sequences of factors, by each multilinear operation that represents this morphism. -/
+theorem IsAssociated.exists_edges [∀ l, Quasicategory (M.functor.obj l)]
+    {hP : ∀ l, P (M.factor l)} (h₀ : ∀ l, ∃ a, (M.factor l).IsInitialVertex a)
+    (hS : ∀ l, QCat.IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
+      (Y := ⟨piObj fun _ : Fin (M.index.obj l).len ↦ M.factor l, inferInstance⟩)
+        (ObjectProperty.homMk (piObj.lift (M.proj l))))
+    {I : Type (u + 1)} [SmallCategory I] {E : I ⥤ ULift.{u + 1} L}
+    {s : nerve I ⟶ SimplicialNerve (MultilinearOperators K P)} (hs : hM.IsAssociated hP E s) :
+    ∃ e : ∀ i, Edge ((vertexEquiv _).symm (sequence K M hP (E.obj i).down))
+        (s.app _ (nerveEquiv.symm i)),
+      (∀ i, (e i).IsEquivalence) ∧
+      ∀ ⦃i j : I⦄ (f : i ⟶ j) (g : sequence K M hP (E.obj i).down ⟶
+          sequence K M hP (E.obj j).down),
+        Represents hP (l := (E.obj i).down) (l' := (E.obj j).down) (E.map f) g →
+        homMk (e i) ≫ homMk ((nerve.edgeMk f).map s) = homMk (edgeMk g) ≫ homMk (e j) := by
+  obtain ⟨e, he, h⟩ := CopresheafDiagram.Cograph.Corepresents.exists_edges
+    (hM.kanComplex_diagram (P := P)) (fun n Y ↦ hM.isWeakHomotopyEquivalence_corepMap hP n.down
+      (h₀ n.down).choose_spec (hS n.down) Y) hs
+  exact ⟨e, he, fun i j f g hg ↦ h f g (hM.nonempty_edge_of_represents hg)⟩
+
 /-- **Diagrams of multilinear functors.** Suppose that the values of `M` are powers of
 quasicategories with an initial object. Let `E` be a functor from a category `I` to `L`. There is a
 functor `s` from the nerve of `I` to the simplicial nerve of the category of multilinear functors
@@ -174,11 +204,7 @@ theorem exists_isAssociated [∀ l, Quasicategory (M.functor.obj l)] (hP : ∀ l
     obtain ⟨u, hu, hu'⟩ := hu i
     obtain rfl : u = 𝟙 (M.liftIndex.obj (E.obj i)) := (Category.id_comp u).symm.trans hu
     exact hu'
-  · intro n Y
-    have (l : Fin Y.idx.len) : (Y.fam l).Quasicategory := IsColimitClass.quasicategory K (Y.prop l)
-    have (α : M.index.obj n.down ⟶ Y.idx) (l) :
-      KanComplex (component K M P n.down Y α l) := inferInstance
-    exact sigmaObj.kanComplex
+  · exact hM.kanComplex_diagram
   · intro m n f d x
     rfl
   · intro n d d' x g

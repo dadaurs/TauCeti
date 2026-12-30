@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.SimplicialSet.Comma
 public import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Criterion
+import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.AdjointLift
 import TauCeti.AlgebraicTopology.SimplicialNerve.HomotopicMorphisms
 import TauCeti.AlgebraicTopology.SimplicialNerve.Quasicategory
@@ -42,6 +43,8 @@ algebras in a symmetric monoidal `∞`-category, from strict diagrams of functor
 * `CategoryTheory.CopresheafDiagram.Cograph.exists_isInitialVertex_comma_inr`: the inclusion of `D`
   in the cograph of `Θ` has a left adjoint.
 * `CategoryTheory.CopresheafDiagram.Cograph.exists_diagram_of_isWeakHomotopyEquivalence`.
+* `CategoryTheory.CopresheafDiagram.Cograph.Corepresents.exists_edges`: the values of such a diagram
+  on morphisms.
 
 ## References
 
@@ -292,6 +295,66 @@ def Corepresents {I : Type (max u v)} [SmallCategory I] (E : I ⥤ L)
         (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) i).symm rfl) ≫
           homMk ((e i).map (simplicialNerveMap (inr Θ))) = homMk (U.component (nerveEquiv.symm i))
 
+/-- A morphism `g : a i ⟶ a j` for which the elements `r i · g` and `f^* (r j)` are homotopic
+represents `f` in the homotopy category of the nerve of the cograph. -/
+private lemma homMk_elementEdge_comp_eq (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj l).obj X))
+    {r : ∀ l, ((Θ.obj l).obj (a l)) _⦋0⦌} {I : Type (max u v)} [SmallCategory I] (E : I ⥤ L)
+    {i j : I} (f : i ⟶ j) {g : a (E.obj i) ⟶ a (E.obj j)}
+    (hg : Nonempty (Edge ((corepMap Θ (r (E.obj i)) _).app _ (homEquiv' _ _ g))
+      (((Θ.map (E.map f)).app _).app _ (r (E.obj j))))) :
+    homMk ((elementEdge (r (E.obj i))).ofEq
+        (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) i).symm rfl) ≫
+          (mapHomotopyCategory (simplicialNerveMap (inr Θ))).map (homMk (edgeMk g)) =
+      homMk ((nerve.edgeMk f).map (nerveToSimplicialNerve (E ⋙ inl Θ))) ≫
+        homMk ((elementEdge (r (E.obj j))).ofEq
+          (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) j).symm rfl) := by
+  have hT (i) := (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) i).symm
+  have h₅ := (Edge.homMk_ofEq_comp_homMk_ofEq_eq_iff _ _ _ (hT i) rfl
+    rfl).2 (homMk_elementEdge_comp (r (E.obj i)) g)
+  have h₆ := (Edge.homMk_ofEq_comp_homMk_ofEq_eq_iff _ _ _ (hT i) (hT j) rfl).2
+    (homMk_edgeMk_comp_elementEdge (E.map f) (r (E.obj j)))
+  have h₇ : (nerve.edgeMk f).map (nerveToSimplicialNerve (E ⋙ inl Θ)) =
+      (edgeMk ((inl Θ).map (E.map f))).ofEq (hT i) (hT j) :=
+    Edge.ext ((edgeMk_map_nerveToSimplicialNerve_edge _ f).trans (Edge.ofEq_edge _ _ _).symm)
+  rw [h₇]
+  refine h₅.trans (Eq.trans ?_ h₆.symm)
+  exact homMk_ofEq_congr ((homMk_elementEdge_eq_iff hΘ).2 hg) _ _
+
+private lemma comp_map_comp_eq {A : Type*} [Category* A] {B : Type*} [Category* B] (G : A ⥤ B)
+    {x y : B} {c c' d d' : A} {ρ : x ⟶ G.obj c} {ρ' : y ⟶ G.obj c'} {e : c ⟶ d} {e' : c' ⟶ d'}
+    {v : x ⟶ G.obj d} {v' : y ⟶ G.obj d'} (h : ρ ≫ G.map e = v) (h' : ρ' ≫ G.map e' = v')
+    {t : x ⟶ y} {g : c ⟶ c'} (hg : ρ ≫ G.map g = t ≫ ρ') {s : d ⟶ d'}
+    (hs : v ≫ G.map s = t ≫ v') : ρ ≫ G.map (e ≫ s) = ρ ≫ G.map (g ≫ e') := by
+  rw [G.map_comp, G.map_comp, reassoc_of% h, reassoc_of% hg, h', hs]
+
+/-- The value of a functor that corepresents a diagram on a morphism `f` is given, up to the
+equivalences `e`, by each morphism `g : a i ⟶ a j` for which the elements `r i · g` and `f^* (r j)`
+are homotopic. -/
+theorem Corepresents.exists_edges (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj l).obj X))
+    {r : ∀ l, ((Θ.obj l).obj (a l)) _⦋0⦌}
+    (hr : ∀ l Y, IsWeakHomotopyEquivalence (corepMap Θ (r l) Y))
+    {I : Type (max u v)} [SmallCategory I] {E : I ⥤ L} {s : nerve I ⟶ SimplicialNerve D}
+    (hs : Corepresents Θ r E s) :
+    ∃ e : ∀ i, Edge ((vertexEquiv D).symm (a (E.obj i))) (s.app _ (nerveEquiv.symm i)),
+      (∀ i, (e i).IsEquivalence) ∧
+      ∀ ⦃i j : I⦄ (f : i ⟶ j) (g : a (E.obj i) ⟶ a (E.obj j)),
+        Nonempty (Edge ((corepMap Θ (r (E.obj i)) _).app _ (homEquiv' _ _ g))
+          (((Θ.map (E.map f)).app _).app _ (r (E.obj j)))) →
+        homMk (e i) ≫ homMk ((nerve.edgeMk f).map s) = homMk (edgeMk g) ≫ homMk (e j) := by
+  have := kanComplex_sHom hΘ
+  obtain ⟨U, e, he⟩ := hs
+  refine ⟨e, fun i ↦ (he i).1, fun i j f g hg ↦ ?_⟩
+  refine (bijective_ofEq _ _ (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) i).symm _
+    (bijective_homMk_elementEdge hΘ (r (E.obj i)) (hr _) _)).1 ?_
+  exact comp_map_comp_eq (mapHomotopyCategory (simplicialNerveMap (inr Θ)))
+    (ρ := homMk ((elementEdge (r (E.obj i))).ofEq
+      (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) i).symm rfl))
+    (ρ' := homMk ((elementEdge (r (E.obj j))).ofEq
+      (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) j).symm rfl))
+    (e := homMk (e i)) (e' := homMk (e j)) (s := homMk ((nerve.edgeMk f).map s))
+    (g := homMk (edgeMk g)) (he i).2 (he j).2 (homMk_elementEdge_comp_eq hΘ E f hg)
+    (U.homMk_component_naturality (nerve.edgeMk f)).symm
+
 /-- **Diagrams of weakly corepresentable copresheaves.** Let `Θ` be a contravariant diagram of
 Kan-valued simplicial copresheaves on `D`, weakly corepresented by elements `r l` of `Θ(l)(a l)`,
 with a degree in a category `B` for which the elements `r l` are isomorphisms. There is a functor
@@ -375,17 +438,7 @@ theorem exists_diagram_of_isWeakHomotopyEquivalence
       refine Eq.trans (congrArg ((nerve B).σ 0) ?_) ((congrArg Edge.edge
         (nerve.edgeMk_id (πL.obj (E.obj i)))).trans (Edge.id_edge _)).symm
       exact (congrArg (P.app _) (hT _)).trans (projection_app_vertexEquiv_symm _ _)
-  · refine hf (nerve.edgeMk f) (homMk (edgeMk g)) ?_
-    have h₅ := (Edge.homMk_ofEq_comp_homMk_ofEq_eq_iff _ _ _ (hT (nerveEquiv.symm i)).symm rfl
-      rfl).2 (homMk_elementEdge_comp (r (E.obj i)) g)
-    have h₆ := (Edge.homMk_ofEq_comp_homMk_ofEq_eq_iff _ _ _ (hT (nerveEquiv.symm i)).symm
-      (hT (nerveEquiv.symm j)).symm rfl).2 (homMk_edgeMk_comp_elementEdge (E.map f) (r (E.obj j)))
-    have h₇ : (nerve.edgeMk f).map T = (edgeMk ((inl Θ).map (E.map f))).ofEq
-        (hT (nerveEquiv.symm i)).symm (hT (nerveEquiv.symm j)).symm :=
-      Edge.ext ((edgeMk_map_nerveToSimplicialNerve_edge _ f).trans (Edge.ofEq_edge _ _ _).symm)
-    rw [h₇]
-    refine h₅.trans (Eq.trans ?_ h₆.symm)
-    exact homMk_ofEq_congr ((homMk_elementEdge_eq_iff hΘ).2 hg) _ _
+  · exact hf (nerve.edgeMk f) (homMk (edgeMk g)) (homMk_elementEdge_comp_eq hΘ E f hg)
 
 end
 

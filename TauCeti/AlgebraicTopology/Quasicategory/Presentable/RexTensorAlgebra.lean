@@ -70,6 +70,17 @@ lemma underlyingIso_hom_app_val {C : QCat.{max w u}} (hC : IsRexObject κ C)
     (simplicialNerveMap_app_vertexEquiv_symm (Power.lift fun _ : Fin 1 ↦ F) _)).trans ?_
   exact simplicialNerveMap_app_vertexEquiv_symm _ _
 
+/-- A quasicategory with `κ`-small colimits has an initial object. -/
+lemma _root_.SSet.HasCardinalSmallColimits.exists_isInitialVertex (X : SSet.{max w u})
+    [X.HasCardinalSmallColimits κ] (hκ : Cardinal.aleph0 ≤ κ) : ∃ a, X.IsInitialVertex a := by
+  let Z : SSet.{max w u} := (⊥ : (Δ[0] : SSet.{max w u}).Subcomplex)
+  have h₀ : ¬ Z.Nonempty := by simp [Z]
+  have : IsEmpty Z.N :=
+    ⟨fun x ↦ h₀ ⟨Z.map (SimplexCategory.const ⦋0⦌ _ 0).op x.simplex⟩⟩
+  obtain ⟨c, hc⟩ := HasCardinalSmallColimits.exists_isColimit κ
+    (hasCardinalLT_of_finite _ κ hκ) ((isInitialOfNotNonempty h₀).to X)
+  exact ⟨_, (coslice.isColimit_iff_isInitialVertex_π _ h₀ c).1 hc⟩
+
 /-- **Homotopy commutative monoids in quasicategories with colimits.** Let `M` be a functor from
 finite pointed sets to quasicategories with `M⟨n⟩ ≃ M⟨1⟩ⁿ`. Suppose that `M⟨1⟩` is an object of
 `RexCardinal κ` and that multiplication by each object preserves `κ`-small colimits. Then there is a
@@ -97,16 +108,7 @@ theorem exists_commAlgebra_of_functor (hκ : Cardinal.aleph0 < κ)
             homMk (edgeMk g) ≫ homMk (e n)) ∧
       h.IsAssociatedAlgebra hM R := by
   have := hC.hasCardinalSmallColimits
-  -- The initial object.
-  obtain ⟨a, ha⟩ : ∃ a, (M.obj (.mk 1)).IsInitialVertex a := by
-    let Z : SSet.{max w u} := (⊥ : (Δ[0] : SSet.{max w u}).Subcomplex)
-    have h₀ : ¬ Z.Nonempty := by simp [Z]
-    have : IsEmpty Z.N :=
-      ⟨fun x ↦ h₀ ⟨Z.map (SimplexCategory.const ⦋0⦌ _ 0).op x.simplex⟩⟩
-    obtain ⟨c, hc⟩ := HasCardinalSmallColimits.exists_isColimit κ
-      (hasCardinalLT_of_finite _ κ hκ.le)
-        ((isInitialOfNotNonempty h₀).to (M.obj (.mk 1)))
-    exact ⟨_, (coslice.isColimit_iff_isInitialVertex_π _ h₀ c).1 hc⟩
+  obtain ⟨a, ha⟩ := HasCardinalSmallColimits.exists_isInitialVertex (M.obj (.mk 1)) hκ.le
   have := hasTensors.{w, u} hκ
   have hcc : CoCartesianFibration (proj.{w, u} κ) :=
     (symmetricMonoidal.{w, u} hκ).toCoCartesianFibration
