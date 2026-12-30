@@ -358,7 +358,8 @@ lemma mk_eq {cut : ULift.{v} (Fin (n + 1)) → Bool} {cut_mono}
     {left : ULift.{v} (Fin (n + 1)) ⥤ L} {right right' : EnrichedFunctor SSet.{v}
       (SimplicialThickening (ULift.{v} (Fin (n + 1)))) D} {point point' point_map point_map'}
     (h : right = right')
-    (h' : ∀ i hi, (⟨right, point i hi⟩ : Σ F, (Θ.obj (left.obj i)).CoherentPoint F) = ⟨right', point' i hi⟩) :
+    (h' : ∀ i hi, (⟨right, point i hi⟩ : Σ F, (Θ.obj (left.obj i)).CoherentPoint F) =
+      ⟨right', point' i hi⟩) :
     (⟨cut, cut_mono, left, right, point, point_map⟩ : CutData Θ n) =
       ⟨cut, cut_mono, left, right', point', point_map'⟩ := by
   subst h

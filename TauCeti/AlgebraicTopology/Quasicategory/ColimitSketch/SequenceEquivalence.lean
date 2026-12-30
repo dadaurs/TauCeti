@@ -53,7 +53,7 @@ variable {ι : Type w'} {K : ι → SSet.{u}} {P : SSet.{u} → Prop}
 
 /-- **Equivalences of sequences.** A sequence of categorical equivalences defines an equivalence in
 the simplicial nerve, over the identity of a finite pointed set. -/
-theorem exists_edge_isEquivalence [IsColimitClass K P] {m : FinPointed.{u}}
+theorem exists_edge_isEquivalence {m : FinPointed.{u}}
     {A B : Fin m.len → QCat.{u}} (hA : ∀ i, PQ (A i)) (hB : ∀ i, PQ (B i)) (f : ∀ i, A i ⟶ B i)
     (hf : ∀ i, QCat.IsCategoricalEquivalence (f i)) :
     ∃ g : (⟨m, fun i ↦ (A i).obj, fun i ↦ hL.of_prop (hA i)⟩ : MultilinearOperators K P) ⟶

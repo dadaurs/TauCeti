@@ -106,7 +106,7 @@ lemma ihom_ext_of_pre {z z' : ((ihom A).obj X).obj m}
   exact h₁.symm.trans (h'.trans h₂)
 
 /-- If the restriction of a simplex along `κ` lies in the core, then so do its edges. -/
-lemma isEquivalence_map_pre_of_mem_core [Quasicategory X] {L : SSet.{u}} (κ : L ⟶ A)
+lemma isEquivalence_map_pre_of_mem_core {L : SSet.{u}} (κ : L ⟶ A)
     {z : ((ihom A).obj X).obj m}
     (h : ((pre κ).app X).app m z ∈ ((ihom L).obj X).core.obj m) (f : ⦋1⦌ ⟶ m.unop) :
     ((Edge.mk' (((ihom A).obj X).map f.op z)).map ((pre κ).app X)).IsEquivalence :=

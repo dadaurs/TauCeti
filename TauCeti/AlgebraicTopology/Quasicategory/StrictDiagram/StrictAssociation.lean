@@ -84,7 +84,7 @@ theorem exists_coneSection_isInitial (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj l)
       exact (congrArg IsWeakHomotopyEquivalence (Cograph.corepMap_eq _ Y)).mp (hr _ Y)⟩
   exact ⟨s, ⟨t, h₁, fun f ↦ h₂ f⟩, h₃⟩
 
-private lemma homMk_comp_eq {N J : SSet.{u}} [Quasicategory N] [Quasicategory J] (G : N ⟶ J)
+private lemma homMk_comp_eq {N J : SSet.{u}} (G : N ⟶ J)
     {x x' : J _⦋0⦌} {d y z : N _⦋0⦌} {ρ : Edge x (G.app _ d)} {g : Edge d y}
     {η : Edge x (G.app _ y)} {c : Edge x' (G.app _ z)}
     (h : homMk ρ ≫ homMk (g.map G) = homMk η) (hx : x = x') (hy : y = z)

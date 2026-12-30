@@ -75,7 +75,7 @@ lemma IsMultilinearOver.precomp_of_equivalentFunctors {a : ∀ i, A' i ⟶ A i}
     ((EquivalentFunctors.piObjLift h).symm.comp_right g)
 
 /-- Restriction of multilinear functors, as a map of spaces. -/
-def multilinearOverPre [Quasicategory D] (θ : T' ⟶ T) {a : ∀ i, A' i ⟶ A i}
+def multilinearOverPre (θ : T' ⟶ T) {a : ∀ i, A' i ⟶ A i}
     (ha : ∀ i, PreservesColimitsOfShapes K (a i))
     (h : ∀ i, EquivalentFunctors (q' i ≫ a i) (θ ≫ q i)) :
     (multilinearOver K D q : SSet) ⟶ multilinearOver K D q' :=
