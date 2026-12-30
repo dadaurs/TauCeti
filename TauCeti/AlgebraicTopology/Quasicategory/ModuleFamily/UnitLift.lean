@@ -23,6 +23,7 @@ commutative algebra in the homotopy category of sections of `q`.
 ## Main results
 
 * `SSet.LiftCategory.nonempty_unique_of_isUnit`
+* `SSet.LiftCategory.isIso_of_isUnit`
 
 ## References
 
@@ -115,5 +116,15 @@ theorem LiftCategory.nonempty_unique_of_isUnit (u b : LiftCategory q (𝟙 (nerv
     exact ⟨⟨⟨homMk (e₀.map Ψ)⟩, key⟩⟩
   obtain ⟨h⟩ := h
   exact ⟨⟨⟨InducedCategory.homMk h.default⟩, fun φ ↦ InducedCategory.hom_ext (h.uniq φ.hom)⟩⟩
+
+/-- Every morphism between unit algebras is an isomorphism. -/
+theorem LiftCategory.isIso_of_isUnit {u v : LiftCategory q (𝟙 (nerve FinPointed.{u}))} (φ : u ⟶ v)
+    (hu : ∀ ⦃m n : (nerve FinPointed.{u}) _⦋0⦌⦄ (e : Edge m n), (e.map u.val).IsCoCartesian q)
+    (hv : ∀ ⦃m n : (nerve FinPointed.{u}) _⦋0⦌⦄ (e : Edge m n), (e.map v.val).IsCoCartesian q) :
+    IsIso φ := by
+  obtain ⟨huu⟩ := nonempty_unique_of_isUnit u u hu fun _ _ e _ ↦ hu e
+  obtain ⟨hvv⟩ := nonempty_unique_of_isUnit v v hv fun _ _ e _ ↦ hv e
+  obtain ⟨hvu⟩ := nonempty_unique_of_isUnit v u hv fun _ _ e _ ↦ hu e
+  exact ⟨hvu.default, (huu.uniq _).trans (huu.uniq _).symm, (hvv.uniq _).trans (hvv.uniq _).symm⟩
 
 end SSet

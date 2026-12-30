@@ -189,4 +189,61 @@ lemma precomp_map_transpose_comp {F : X ⟶ D} {V : D ⟶ X} (hF : F ≫ q = t) 
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (h₃.trans (congrArg (· ≫ H) h₄))).trans ?_)
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ H) h₅).trans (Category.id_comp H))
 
+/-- If `η` and `ε` satisfy the triangle identity for `V`, then the composite of `η` with the image
+under `V` of `F ⟶ F ∘ V ∘ F ⟶ F` is `η`. -/
+lemma comp_push_map_zigzag {F : X ⟶ D} {V : D ⟶ X} (hF : F ≫ q = t) (hV : V ≫ t = q)
+    (η : of (p := t) (r := t) (𝟙 X) (Category.id_comp t) ⟶
+      of (F ≫ V) (by rw [Category.assoc, hV, hF]))
+    (ε : of (p := q) (r := q) (V ≫ F) (by rw [Category.assoc, hF, hV]) ⟶
+      of (𝟙 D) (Category.id_comp q))
+    (h : (precomp V t hV).map η ≫ (push V hV q).map ε = 𝟙 (of V hV)) :
+    η ≫ (push V hV t).map ((push F hF t).map η ≫ (precomp F q hF).map ε) = η := by
+  have hFV : (F ≫ V) ≫ t = t := by rw [Category.assoc, hV, hF]
+  have h₁ : (push V hV t).map ((push F hF t).map η) = (push (F ≫ V) hFV t).map η :=
+    push_map_push_map F hF V hV η
+  have h₂ : η ≫ (push (F ≫ V) hFV t).map η = η ≫ (precomp (F ≫ V) t hFV).map η :=
+    (congrArg (· ≫ (push (F ≫ V) hFV t).map η) (precomp_id_map η)).symm.trans
+      ((push_map_comp_precomp_map η η).symm.trans
+      (congrArg (· ≫ _) (push_id_map η)))
+  have h₃ : (precomp (F ≫ V) t hFV).map η = (precomp F t hF).map ((precomp V t hV).map η) :=
+    (precomp_map_precomp_map V hV F hF η).symm
+  have h₄ : (push V hV t).map ((precomp F q hF).map ε) =
+      (precomp F t hF).map ((push V hV q).map ε) := push_map_precomp_map V hV F hF ε
+  have h₅ : (precomp F t hF).map ((precomp V t hV).map η) ≫
+      (precomp F t hF).map ((push V hV q).map ε) = 𝟙 _ :=
+    ((precomp F t hF).map_comp _ _).symm.trans ((congrArg (precomp F t hF).map h).trans
+      ((precomp F t hF).map_id _))
+  refine (congrArg (η ≫ ·) ((Functor.map_comp _ _ _).trans (congrArg₂ (· ≫ ·) h₁ h₄))).trans ?_
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (h₂.trans
+    (congrArg (η ≫ ·) h₃))).trans ?_)
+  exact (Category.assoc _ _ _).trans ((congrArg (η ≫ ·) h₅).trans (Category.comp_id η))
+
+/-- Compatibility of the transpose of `L : T ⟶ G ∘ F` with the zigzag `F ⟶ F ∘ V ∘ F ⟶ F`. -/
+lemma push_map_comp_precomp_map_transpose {F : X ⟶ D} {V : D ⟶ X} (hF : F ≫ q = t) (hV : V ≫ t = q)
+    (η : of (p := t) (r := t) (𝟙 X) (Category.id_comp t) ⟶
+      of (F ≫ V) (by rw [Category.assoc, hV, hF]))
+    (ε : of (p := q) (r := q) (V ≫ F) (by rw [Category.assoc, hF, hV]) ⟶
+      of (𝟙 D) (Category.id_comp q))
+    {T : X ⟶ Y} (hT : T ≫ y = t) {G : D ⟶ Y} (hG : G ≫ y = q)
+    (L : of (p := y) (r := t) T hT ⟶ of (F ≫ G) (by rw [Category.assoc, hG, hF])) :
+    (push T hT t).map η ≫ (precomp F y hF).map
+        ((precomp V y hV).map L ≫ (push G hG q).map ε) =
+      L ≫ (push G hG t).map ((push F hF t).map η ≫ (precomp F q hF).map ε) := by
+  have hFV : (F ≫ V) ≫ t = t := by rw [Category.assoc, hV, hF]
+  have hFG : (F ≫ G) ≫ y = t := by rw [Category.assoc, hG, hF]
+  have h₁ : (precomp F y hF).map ((precomp V y hV).map L) = (precomp (F ≫ V) y hFV).map L :=
+    precomp_map_precomp_map V hV F hF L
+  have h₂ : (precomp F y hF).map ((push G hG q).map ε) =
+      (push G hG t).map ((precomp F q hF).map ε) := (push_map_precomp_map G hG F hF ε).symm
+  have h₃ : (push T hT t).map η ≫ (precomp (F ≫ V) y hFV).map L =
+      L ≫ (push (F ≫ G) hFG t).map η :=
+    (push_map_comp_precomp_map L η).trans
+      (congrArg (· ≫ (push (F ≫ G) hFG t).map η) (precomp_id_map L))
+  have h₄ : (push (F ≫ G) hFG t).map η = (push G hG t).map ((push F hF t).map η) :=
+    (push_map_push_map F hF G hG η).symm
+  refine (congrArg (_ ≫ ·) ((Functor.map_comp _ _ _).trans (congrArg₂ (· ≫ ·) h₁ h₂))).trans ?_
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (h₃.trans
+    (congrArg (L ≫ ·) h₄))).trans ?_)
+  exact (Category.assoc _ _ _).trans (congrArg (L ≫ ·) (Functor.map_comp _ _ _).symm)
+
 end SSet.LiftCategory

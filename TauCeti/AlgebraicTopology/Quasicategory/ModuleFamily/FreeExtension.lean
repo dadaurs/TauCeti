@@ -69,6 +69,7 @@ lemma freeUnitHomotopy_h_comp : (freeUnitHomotopy A hq c hs).h ≫ q = fst _ _ �
 
 /-- The unit `x ⟶ A ⊗ x` of the free modules, as a morphism of functors over the finite pointed
 sets. -/
+@[expose]
 noncomputable def freeUnitHom : of (p := q) (r := q) (𝟙 X) (Category.id_comp q) ⟶
     of ((freeFunctor A hq c hs).hom ≫ forgetTensor A)
       (by rw [Category.assoc, forgetTensor_comp, CoCartesianFunctor.hom_comp]) :=
