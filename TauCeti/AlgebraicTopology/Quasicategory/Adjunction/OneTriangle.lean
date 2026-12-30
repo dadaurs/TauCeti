@@ -41,7 +41,8 @@ variable {C D : QCat.{u}} {F : C ⟶ D} {G : D ⟶ C}
   (H : Homotopy (𝟙 C.obj) (F.hom ≫ G.hom)) (J : Homotopy (G.hom ≫ F.hom) (𝟙 D.obj))
 
 open Bicategory in
-private lemma isIso_leftZigzag (hl : ∀ c, IsIso (HomotopyCategory.homMk ((H.component c).map F.hom) ≫
+private lemma isIso_leftZigzag
+    (hl : ∀ c, IsIso (HomotopyCategory.homMk ((H.component c).map F.hom) ≫
       HomotopyCategory.homMk (J.component (F.hom.app _ c)))) :
     IsIso (leftZigzag (homotopyClass₂ (f := 𝟙 C) (g := F ≫ G) H)
       (homotopyClass₂ (f := G ≫ F) (g := 𝟙 D) J)) := by

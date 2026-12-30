@@ -168,7 +168,8 @@ variable {S' : SSet.{u}} (b : S' ⟶ S)
 /-- The pullback of a relative adjunction along a map of bases. -/
 noncomputable def pullback : RelativeAdjunction (Limits.pullback.snd p b) (Limits.pullback.snd q b)
     where
-  left := pullback.lift (pullback.fst p b ≫ A.left) (pullback.snd p b) (by simp [pullback.condition])
+  left := pullback.lift (pullback.fst p b ≫ A.left) (pullback.snd p b)
+    (by simp [pullback.condition])
   right := pullback.lift (pullback.fst q b ≫ A.right) (pullback.snd q b)
     (by simp [pullback.condition])
   left_comp := by simp
