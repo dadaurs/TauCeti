@@ -109,6 +109,20 @@ private lemma exists_vertex [InnerFibration p] [S.Quasicategory] {A : S ⟶ X} (
     rw [lift_whiskerLeft, const_comp, ← yonedaEquiv_comp, Category.id_comp]
   rw [h', Category.assoc, h, lift_fst_assoc, Category.id_comp]
 
+/-- The objects over `x'` which are equivalent to coCartesian arrows with compact source, where `x'`
+is only propositionally equal to the arrow underlying `a`. -/
+private def IsCompactOver' (κ : Cardinal.{w}) (p : X ⟶ S) (g : X ⟶ E)
+    {s t : S _⦋0⦌} {e : Edge s t} (a : (coCartesianArrows p e : SSet) _⦋0⦌)
+    (x' : ((ihom Δ[1]).obj E) _⦋0⦌)
+    (v : (slice (const x' : Δ[0] ⟶ (ihom Δ[1]).obj E)) _⦋0⦌) : Prop :=
+  ∀ v', v ≍ v' → IsCompactOver κ p e g a v'
+
+private lemma isCompactOver'_iff {s t : S _⦋0⦌} {e : Edge s t}
+    (a : (coCartesianArrows p e : SSet) _⦋0⦌)
+    (v : (slice (const ((toArrow p e g).app _ a) : Δ[0] ⟶ (ihom Δ[1]).obj E)) _⦋0⦌) :
+    IsCompactOver' κ p g a _ v ↔ IsCompactOver κ p e g a v :=
+  ⟨fun h ↦ h v .rfl, fun h _ h' ↦ (eq_of_heq h') ▸ h⟩
+
 variable [CoCartesianFibration p]
 
 /-- An object of `Fun(Δ[1], E)` which is equivalent to a coCartesian arrow with compact source
@@ -182,20 +196,6 @@ private lemma exists_compactModel {N : S ⟶ E} {A : S ⟶ X} (U : Homotopy N (A
       · refine Eq.trans ?_ (congrArg (fun x ↦ g.app _ x) (Edge.ofEq_edge _ hsrc htgt).symm)
         rw [Edge.map_edge, toArrowOver_toEdge, ← NatTrans.comp_app_apply, toArrow_evalAt_zero]
         rfl }⟩
-
-/-- The objects over `x'` which are equivalent to coCartesian arrows with compact source, where `x'`
-is only propositionally equal to the arrow underlying `a`. -/
-private def IsCompactOver' (κ : Cardinal.{w}) (p : X ⟶ S) (g : X ⟶ E)
-    {s t : S _⦋0⦌} {e : Edge s t} (a : (coCartesianArrows p e : SSet) _⦋0⦌)
-    (x' : ((ihom Δ[1]).obj E) _⦋0⦌)
-    (v : (slice (const x' : Δ[0] ⟶ (ihom Δ[1]).obj E)) _⦋0⦌) : Prop :=
-  ∀ v', v ≍ v' → IsCompactOver κ p e g a v'
-
-private lemma isCompactOver'_iff {s t : S _⦋0⦌} {e : Edge s t}
-    (a : (coCartesianArrows p e : SSet) _⦋0⦌)
-    (v : (slice (const ((toArrow p e g).app _ a) : Δ[0] ⟶ (ihom Δ[1]).obj E)) _⦋0⦌) :
-    IsCompactOver' κ p g a _ v ↔ IsCompactOver κ p e g a v :=
-  ⟨fun h ↦ h v .rfl, fun h _ h' ↦ (eq_of_heq h') ▸ h⟩
 
 private lemma exists_compactModel' {N : S ⟶ E} {A : S ⟶ X} (U : Homotopy N (A ≫ g))
     {s t : S _⦋0⦌} (e : Edge s t) {a : (coCartesianArrows p e : SSet) _⦋0⦌}
