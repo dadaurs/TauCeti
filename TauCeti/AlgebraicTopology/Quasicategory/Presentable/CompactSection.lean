@@ -102,7 +102,8 @@ private lemma IsStrictCompactEmbedding.exists_compact_section [E.Quasicategory] 
     rw [← NatTrans.comp_app_apply, hA']
     rfl
   have := hp.isCardinalCompact_of_isCoCartesian (hN' t) (s := t)
-    (z := ⟨A'.app _ t, mem_fiber_of_app_eq_map _ _ _ (𝟙 _) (by rw [ht]; simp)⟩) (f := h.component t) ((hh t).isCoCartesian p)
+    (z := ⟨A'.app _ t, mem_fiber_of_app_eq_map _ _ _ (𝟙 _) (by rw [ht]; simp)⟩) (f := h.component t)
+    ((hh t).isCoCartesian p)
   exact ⟨t, _, rfl, this⟩
 
 /-- **Sections with compact values.** Let `A` be a section of `p` which sends the edges of `M` to
