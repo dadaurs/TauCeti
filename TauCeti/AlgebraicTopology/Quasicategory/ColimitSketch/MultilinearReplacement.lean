@@ -50,7 +50,8 @@ namespace SSet
 open MultilinearOperators HomotopyCategory QCat ColimitSketch
 
 /-- An inverse of an equivalence is an equivalence. -/
-private lemma exists_inverse {X Y : QCat.{u}} {f : X ⟶ Y} (hf : IsCategoricalEquivalence f) :
+lemma QCat.IsCategoricalEquivalence.exists_inverse {X Y : QCat.{u}} {f : X ⟶ Y}
+    (hf : IsCategoricalEquivalence f) :
     ∃ g : Y ⟶ X, IsCategoricalEquivalence g ∧ EquivalentFunctors (f.hom ≫ g.hom) (𝟙 _) := by
   obtain ⟨g, h₁, h₂⟩ := hf.exists_equivalentFunctors
   obtain ⟨e₁, he₁⟩ := EquivalentFunctors.iff_exists_edge.1 h₁
@@ -108,7 +109,7 @@ lemma isWeakHomotopyEquivalence_multilinearOver_pre [Quasicategory D] [Quasicate
   · rw [ihomObj₀Equiv_pre_app]
     exact hF.precomp_of_equivalentFunctors ha' h
   · obtain ⟨g, hg, hF⟩ := hF
-    choose b hb hb' using fun i ↦ exists_inverse (ha i)
+    choose b hb hb' using fun i ↦ (ha i).exists_inverse
     refine ⟨(ihomObj₀Equiv _ _).symm (piObj.lift q ≫ piObj.map (fun i ↦ (b i).hom) ≫ g),
       (congrArg _ (Equiv.apply_symm_apply _ _)).mpr ⟨_, isContinuous_piObjMap_comp
         (fun i ↦ (hb i).preservesColimitsOfShapes K) hg, EquivalentFunctors.refl _⟩, ?_⟩
@@ -164,7 +165,7 @@ include h
 
 theorem isMultilinear (hM : M.IsMultilinear K) : (M.replace p').IsMultilinear K := by
   intro l l' β j
-  obtain ⟨b, hb, hb'⟩ := exists_inverse (h.isCategoricalEquivalence_factor l' j)
+  obtain ⟨b, hb, hb'⟩ := (h.isCategoricalEquivalence_factor l' j).exists_inverse
   obtain ⟨g, hg, hg'⟩ := IsMultilinearOver.precomp_of_equivalentFunctors
     (_hs := fun i ↦ hA l i.val)
     (q' := (M.replace p').fiberProjections (M.index.map β) j) (θ := θ.app l)
