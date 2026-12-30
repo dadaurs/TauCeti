@@ -63,6 +63,7 @@ def source : (coCartesianArrows p e : SSet) ⟶ fiber p s :=
   coCartesianLifts.eval p (stdSimplex.obj₀Equiv.symm 0) e.yonedaEquiv_symm_edge_app_zero
 
 /-- The target of a coCartesian arrow. -/
+@[expose]
 def target : (coCartesianArrows p e : SSet) ⟶ fiber p t :=
   coCartesianLifts.eval p (stdSimplex.obj₀Equiv.symm 1) e.yonedaEquiv_symm_edge_app_one
 

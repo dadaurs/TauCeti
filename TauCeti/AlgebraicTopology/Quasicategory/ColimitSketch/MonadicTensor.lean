@@ -65,6 +65,17 @@ end SSet
 
 namespace CategoryTheory.Bicategory.Adjunction
 
+/-- Left adjoints preserve colimits. -/
+theorem preservesColimitsOfShapes_left {C D : QCat.{u}} {F : C ⟶ D} {G : D ⟶ C}
+    (adj : Bicategory.Adjunction F G) {ι : Type w'} (K : ι → SSet.{u}) :
+    PreservesColimitsOfShapes K F.hom := by
+  intro i φ hφ
+  let d : (coslice (join.inl _ _ ≫ φ)) _⦋0⦌ := (coslice.objEquiv).symm ⟨φ, rfl⟩
+  have hd : (coslice.objEquiv d).val = φ := by rw [Equiv.apply_symm_apply]
+  rw [← hd] at hφ ⊢
+  exact (isColimitCocone_comp_iff d F.hom _).2
+    (adj.leftAdjoint_isColimit_map ((isColimitCocone_iff d).1 hφ))
+
 /-- The right adjoint of a monadic adjunction preserves the colimits which the monad preserves. -/
 theorem preservesColimitsOfShapes_of_isBarrBeck {C D : QCat.{u}} {F : C ⟶ D} {G : D ⟶ C}
     (adj : Bicategory.Adjunction F G) (hG : IsBarrBeck G.hom) {ι : Type w'} {K : ι → SSet.{u}}
@@ -108,13 +119,7 @@ theorem preservesTensorColimits_of_isBarrBeck (adj : Bicategory.Adjunction F G)
       (by rwa [fiber.lift_ι])⟩
     rw [← cancel_mono (fiber r _).ι, Category.assoc, fiber.lift_ι, hd]
   have hG' := adj.preservesColimitsOfShapes_of_isBarrBeck hG hC hT
-  have hFK : PreservesColimitsOfShapes K F.hom := by
-    intro i φ hφ
-    let d : (coslice (join.inl _ _ ≫ φ)) _⦋0⦌ := (coslice.objEquiv).symm ⟨φ, rfl⟩
-    have hd : (coslice.objEquiv d).val = φ := by rw [Equiv.apply_symm_apply]
-    rw [← hd] at hφ ⊢
-    exact (isColimitCocone_comp_iff d F.hom _).2
-      (adj.leftAdjoint_isColimit_map ((isColimitCocone_iff d).1 hφ))
+  have hFK : PreservesColimitsOfShapes K F.hom := adj.preservesColimitsOfShapes_left K
   -- The free objects.
   have free (c : C _⦋0⦌) : PreservesColimitsOfShapes K
       (CartesianMonoidalCategory.lift (const (F.hom.app _ c)) (𝟙 D) ≫ t') := by

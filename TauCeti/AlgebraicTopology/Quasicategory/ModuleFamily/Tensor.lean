@@ -84,6 +84,9 @@ noncomputable def forget :
     (fiber (π A) (FinPointed.mk 1).vertex : SSet) ⟶ fiber q (FinPointed.mk 1).vertex :=
   (fiberIso A _).hom ≫ underlying q _ (moduleShape_base A _)
 
+omit [SymmetricMonoidal q] in
+lemma forget_eq : forget A = (fiberIso A _).hom ≫ underlying q _ (moduleShape_base A _) := (rfl)
+
 /-- `Mod_A(C)^⊗` has fibrewise realizations. -/
 theorem hasFiberwiseRealizations_π (hq : HasFiberwiseRealizations q) :
     HasFiberwiseRealizations (π A) := by
