@@ -212,6 +212,13 @@ lemma glue_restrict {k : SimplexCategoryᵒᵖ} (x : A.obj k) :
 
 end glue
 
+/-- Sections are determined by their restrictions to the simplices of `A`. -/
+lemma ext_of_restrict {A : SSet.{v}} {a a' : CoherentSections M E s A l}
+    (h : ∀ k (x : A.obj k), a.restrict (ofSimplex x) = a'.restrict (ofSimplex x)) : a = a' :=
+  CoherentSections.ext (NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun σ ↦
+    points_ext ((a.hom_app_π σ).trans (a'.hom_app_π σ).symm) fun k x ↦
+      congrArg (fun b ↦ b.hom.app n σ) (h k x)))
+
 /-- **The extension property of sections over the undercategory of `E i`.** Let `E` be fully
 faithful. Given a monomorphism `j : A ⟶ B`, a section for `A` over the undercategory of `E i`, and
 an extension to `B` of its value at `i`, there is a section for `B` with this restriction and this
