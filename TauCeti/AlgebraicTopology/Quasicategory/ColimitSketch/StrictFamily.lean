@@ -75,6 +75,11 @@ noncomputable def familyIndexEquivalence (e : T' ≌ ULift.{u + 1} T) :
       fun f ↦ Prod.ext rfl (e.counitIso.hom.naturality
         (ULift.upFunctor.map (ULift.downFunctor.map f).2)))
 
+/-- Products with finite pointed sets preserve equivalences of index categories. -/
+instance isEquivalence_familyIndex (E : T' ⥤ ULift.{u + 1} T) [E.IsEquivalence] :
+    (familyIndex E).IsEquivalence :=
+  (familyIndexEquivalence E.asEquivalence).isEquivalence_functor
+
 end index
 
 private instance : Small.{w} FinPointed.{u} :=
