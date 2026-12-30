@@ -23,7 +23,7 @@ nerve of `Φ`. So the projection of the weighted nerve has fibrewise colimits of
 ## Main results
 
 * `CategoryTheory.Functor.weightedNerve.isColimitCocone_comp_ι`
-* `CategoryTheory.Functor.weightedNerve.hasFiberwiseColimits_π`
+* `CategoryTheory.Functor.weightedNerve.HasStrictColimits.hasFiberwiseColimits_π`
 
 ## References
 
@@ -65,17 +65,25 @@ theorem isColimitCocone_comp_ι {b : B} {φ : join K Δ[0] ⟶ Φ.obj b}
         ObjectProperty.hom_ext _ (fiberIso Φ b').inv_hom_id,
         ObjectProperty.hom_ext _ (fiberIso Φ b').hom_inv_id⟩).isColimitCocone_comp_iff _).2 (h f)
 
+variable (Φ K) in
+omit [K.IsConnected] [∀ b, Quasicategory (Φ.obj b)] in
+/-- The values of a diagram have colimits of a shape, and the transition functors preserve them. -/
+structure HasStrictColimits : Prop where
+  /-- The values have colimits. -/
+  exists_isColimitCocone (b : B) (d : K ⟶ Φ.obj b) :
+    ∃ φ : join K Δ[0] ⟶ Φ.obj b, join.inl _ _ ≫ φ = d ∧ IsColimitCocone φ
+  /-- The transition functors preserve colimits. -/
+  isColimitCocone_comp_map {b b' : B} (f : b ⟶ b') {φ : join K Δ[0] ⟶ Φ.obj b} :
+    IsColimitCocone φ → IsColimitCocone (φ ≫ Φ.map f)
+
 /-- **Fibrewise colimits in the weighted nerve** exist, if the values of the diagram have colimits
 and the transition functors preserve them. -/
-theorem hasFiberwiseColimits_π
-    (h : ∀ (b : B) (d : K ⟶ Φ.obj b), ∃ φ : join K Δ[0] ⟶ Φ.obj b,
-      join.inl _ _ ≫ φ = d ∧ IsColimitCocone φ)
-    (h' : ∀ {b b' : B} (f : b ⟶ b') {φ : join K Δ[0] ⟶ Φ.obj b}, IsColimitCocone φ →
-      IsColimitCocone (φ ≫ Φ.map f)) : HasFiberwiseColimits K (π Φ) := by
+theorem HasStrictColimits.hasFiberwiseColimits_π (h : HasStrictColimits Φ K) :
+    HasFiberwiseColimits K (π Φ) := by
   refine hasFiberwiseColimits_iff.2 fun c d hd ↦ ?_
   obtain ⟨b, rfl⟩ := nerveEquiv.symm.surjective c
-  obtain ⟨φ, hφ, hφ'⟩ := h b (fiber.lift d _ _ hd ≫ (fiberIso Φ b).hom)
-  refine ⟨φ ≫ ι Φ b, ?_, isColimitCocone_comp_ι fun f ↦ h' f hφ', ?_⟩
+  obtain ⟨φ, hφ, hφ'⟩ := h.exists_isColimitCocone b (fiber.lift d _ _ hd ≫ (fiberIso Φ b).hom)
+  refine ⟨φ ≫ ι Φ b, ?_, isColimitCocone_comp_ι fun f ↦ h.isColimitCocone_comp_map f hφ', ?_⟩
   · rw [reassoc_of% hφ, fiberIso_hom_ι]
     exact fiber.lift_ι _ _ _ _
   · rw [Category.assoc, ι_π]

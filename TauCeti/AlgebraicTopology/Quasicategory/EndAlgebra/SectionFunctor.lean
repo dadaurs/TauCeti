@@ -7,10 +7,10 @@ module
 
 
 public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.SectionMonoid
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.WeightedNerveColimit
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.MarkedFamilyLift
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.BaseChange
-import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.WeightedNerveColimit
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.FiberwiseRealizations
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCoconeUniqueness
 
@@ -88,7 +88,8 @@ variable {T V}
 
 /-- The members of the constant family. -/
 lemma ι_constantFamily (n : FinPointed.{u}) (t : T) : weightedNerve.ι V n ≫
-    CartesianMonoidalCategory.lift (const (nerveEquiv.symm t : (nerve T) _⦋0⦌)) (𝟙 _) ≫ constantFamily T V =
+    CartesianMonoidalCategory.lift (const (nerveEquiv.symm t : (nerve T) _⦋0⦌)) (𝟙 _) ≫
+      constantFamily T V =
       weightedNerve.ι (CategoryTheory.Prod.fst FinPointed.{u} T ⋙ V) (n, t) := by
   refine (weightedNerve.isPullback_baseChange V
     (CategoryTheory.Prod.fst FinPointed.{u} T)).hom_ext ?_ ?_
@@ -123,24 +124,28 @@ noncomputable def sectionFunctor :
     (fun y _ _ e _ ↦ ((weightedNerve.mapCoCartesianFunctor f).isCoCartesian_map _
       (isCoCartesian_map_constantFamily (e.tensor (Edge.id y))
         ((Edge.isEquivalence_id y).isCoCartesian (weightedNerve.π V)))).of_edge_eq
-        (congrArg (fun F ↦ F.app (op ⦋1⦌) ((e.tensor (Edge.id y)).map (constantFamily T V)).edge)
-          (weightedNerve.mapCoCartesianFunctor_hom f)))
+        ((congrArg (fun F ↦ F.app (op ⦋1⦌) ((e.tensor (Edge.id y)).map (constantFamily T V)).edge)
+          (weightedNerve.mapCoCartesianFunctor_hom f)).trans
+            (congrArg ((constantFamily T V ≫ weightedNerve.map f).app (op ⦋1⦌))
+              (lift_id_const_app_one y e.edge).symm)))
     (fun t _ _ e he ↦ ((weightedNerve.mapCoCartesianFunctor f).isCoCartesian_map _
       (isCoCartesian_map_constantFamily
         (e.map (CartesianMonoidalCategory.lift (const t) (𝟙 _))) (he.of_edge_eq rfl))).of_edge_eq
           (congrArg (fun F ↦ F.app (op ⦋1⦌) ((e.map (CartesianMonoidalCategory.lift (const t)
             (𝟙 _))).map (constantFamily T V)).edge) (weightedNerve.mapCoCartesianFunctor_hom f)))
 
+/-- The family of functors which defines the functor to coherent sections. -/
+@[reassoc]
+lemma whiskerLeft_sectionFunctor_ev : nerve T ◁ ((sectionFunctor f).hom ≫ markedFamily.ι _ _ _) ≫
+    ihomFamily.ev _ _ = constantFamily T V ≫ weightedNerve.map f := by
+  rw [sectionFunctor, markedFamily.liftFunctor_hom, markedFamily.lift_ι,
+    ihomFamily.whiskerLeft_lift_ev]
+
 /-- **The functor to coherent sections preserves geometric realizations** if the functors `f_t`,
 the tensor products and the transition functors do. -/
 theorem preservesFiberwiseRealizations_sectionFunctor
-    (hV : ∀ (n : FinPointed.{u}) (d : simplicialShape.{u} ⟶ V.obj n),
-      ∃ φ : join simplicialShape.{u} Δ[0] ⟶ V.obj n, join.inl _ _ ≫ φ = d ∧ IsColimitCocone φ)
-    (hV' : ∀ {m n : FinPointed.{u}} (g : m ⟶ n) {φ : join simplicialShape.{u} Δ[0] ⟶ V.obj m},
-      IsColimitCocone φ → IsColimitCocone (φ ≫ V.map g))
-    (hX : ∀ {l l' : FinPointed.{u} × T} (g : l ⟶ l')
-      {φ : join simplicialShape.{u} Δ[0] ⟶ X.obj l},
-        IsColimitCocone φ → IsColimitCocone (φ ≫ X.map g))
+    (hV : weightedNerve.HasStrictColimits V simplicialShape.{u})
+    (hX : weightedNerve.HasStrictColimits X simplicialShape.{u})
     (hf : ∀ (l : FinPointed.{u} × T) {φ : join simplicialShape.{u} Δ[0] ⟶ V.obj l.1},
       IsColimitCocone φ → IsColimitCocone (φ ≫ f.app l)) :
     (sectionFunctor f).PreservesFiberwiseRealizations := by
@@ -149,9 +154,10 @@ theorem preservesFiberwiseRealizations_sectionFunctor
   obtain ⟨t, rfl⟩ := nerveEquiv.symm.surjective k
   obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective z
   -- Compare with a colimit cocone in the fibre.
-  obtain ⟨φ', h, hφ'⟩ := hV n (fiber.lift (join.inl _ _ ≫ φ) _ _
+  obtain ⟨φ', h, hφ'⟩ := hV.exists_isColimitCocone n (fiber.lift (join.inl _ _ ≫ φ) _ _
     (by rw [Category.assoc, hz]; exact comp_const _ _) ≫ (weightedNerve.fiberIso V n).hom)
-  refine (weightedNerve.isColimitCocone_comp_ι fun g ↦ hV' g hφ').comp_of_comp hφ ?_ ?_
+  refine (weightedNerve.isColimitCocone_comp_ι fun g ↦
+    hV.isColimitCocone_comp_map g hφ').comp_of_comp hφ ?_ ?_
   · rw [reassoc_of% h, weightedNerve.fiberIso_hom_ι]
     exact fiber.lift_ι _ _ _ _
   · have h₁ : (φ' ≫ weightedNerve.ι V n) ≫ CartesianMonoidalCategory.lift
@@ -161,7 +167,8 @@ theorem preservesFiberwiseRealizations_sectionFunctor
       simp only [Category.assoc] at h₂ ⊢
       rw [h₂, weightedNerve.ι_map]
     exact (congrArg IsColimitCocone h₁).mpr
-      (weightedNerve.isColimitCocone_comp_ι fun g ↦ hX g (hf (n, t) hφ'))
+      (weightedNerve.isColimitCocone_comp_ι fun g ↦
+        hX.isColimitCocone_comp_map g (hf (n, t) hφ'))
 
 end SSet
 

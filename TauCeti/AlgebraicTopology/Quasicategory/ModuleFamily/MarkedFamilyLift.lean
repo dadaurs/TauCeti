@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyFiber
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.Functoriality
 
 /-!
@@ -17,8 +18,8 @@ realizations.
 
 ## Main definitions and results
 
-* `SSet.markedFamily.lift`: the lift to families of functors that preserve marked edges.
-* `SSet.markedFamily.liftFunctor`: the lift as a functor that preserves coCartesian edges.
+* `SSet.markedFamily.liftFunctor`: the lift to families of functors that preserve marked edges, as a
+  functor that preserves coCartesian edges.
 * `SSet.markedFamily.preservesFiberwiseRealizations_liftFunctor`.
 
 ## References
@@ -37,31 +38,8 @@ namespace SSet.markedFamily
 variable {X B K Y Z : SSet.{u}} {q : X ⟶ B} {f : K ⊗ Z ⟶ B} {M : Set (K _⦋1⦌)} (p : Y ⟶ Z)
   (g : K ⊗ Y ⟶ X) (h : g ≫ q = K ◁ p ≫ f)
 
-/-- The effect of a lift on an edge in the direction of `K`. -/
-lemma tensor_id_map_lift_edge (y : Y _⦋0⦌) {k k' : K _⦋0⦌} (e : Edge k k') :
-    ((e.tensor (Edge.id ((ihomFamily.lift p g h).app _ y))).map (ihomFamily.ev q f)).edge =
-      ((e.tensor (Edge.id y)).map g).edge := by
-  have h₁ : ((e.tensor (Edge.id y)).map (K ◁ ihomFamily.lift p g h)).edge =
-      (e.tensor (Edge.id ((ihomFamily.lift p g h).app _ y))).edge :=
-    (Edge.map_edge _ _).trans (Prod.ext rfl ((Edge.map_edge _ _).symm.trans
-      (congrArg Edge.edge (Edge.map_id y (ihomFamily.lift p g h)))))
-  refine (Edge.map_edge _ _).trans ((congrArg ((ihomFamily.ev q f).app _) h₁).symm.trans ?_)
-  exact congrArg (fun F ↦ F.app (op ⦋1⦌) (e.tensor (Edge.id y)).edge)
-    (ihomFamily.whiskerLeft_lift_ev p g h)
-
-/-- The functor to a family of functors given by a map `K ⊗ Y ⟶ X`, if it sends the marked edges
-in the direction of `K` to coCartesian edges. -/
-noncomputable def lift (hM : ∀ (y : Y _⦋0⦌) ⦃k k' : K _⦋0⦌⦄ (e : Edge k k'), e.edge ∈ M →
-    ((e.tensor (Edge.id y)).map g).IsCoCartesian q) : Y ⟶ markedFamily q f M :=
-  Subcomplex.lift (ihomFamily.lift p g h) ((range_le_fullEnhancedSubcategory_iff _ _).2 fun y ↦
-    ihomFamily.preservesMarked_iff.2 fun _ _ e he ↦ (hM y e he).of_edge_eq
-      (tensor_id_map_lift_edge p g h y e).symm)
-
 variable {p g h} (hM : ∀ (y : Y _⦋0⦌) ⦃k k' : K _⦋0⦌⦄ (e : Edge k k'), e.edge ∈ M →
-  ((e.tensor (Edge.id y)).map g).IsCoCartesian q)
-
-@[reassoc (attr := simp)]
-lemma lift_ι : lift p g h hM ≫ ι q f M = ihomFamily.lift p g h := Subcomplex.lift_ι _ _
+  (e.map (CartesianMonoidalCategory.lift (𝟙 K) (const y) ≫ g)).IsCoCartesian q)
 
 @[reassoc]
 lemma lift_evalAt (k : K _⦋0⦌) : lift p g h hM ≫ ι q f M ≫ ihomFamily.evalAt q f k =
