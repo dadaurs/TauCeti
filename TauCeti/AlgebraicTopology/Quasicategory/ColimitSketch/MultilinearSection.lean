@@ -116,6 +116,19 @@ private lemma nonempty_edge_of_represents {hP : ∀ l, P (M.factor l)} {m n : L}
     ((Equiv.symm_apply_eq _).2 (ihomObj₀Equiv_pre_app _ _).symm) (hw' l).symm)
     ((Edge.isEquivalence_ofEq_iff _ _).2 he)
 
+omit [IsColimitClass K P] [∀ l, Quasicategory (M.factor l)] in
+/-- Every map of the diagram is represented by a morphism of sequences. -/
+lemma exists_represents (hP : ∀ l, P (M.factor l)) {l l' : L} (β : l ⟶ l') :
+    ∃ g : sequence K M hP l ⟶ sequence K M hP l', Represents hP β g := by
+  choose G hG hG' using hM β
+  refine ⟨⟨M.index.map β, fun j ↦ ⟨(ihomObj₀Equiv _ _).symm (G j),
+    (mem_multilinear_obj_zero_iff _).2
+      ((congrArg (ColimitSketch.IsContinuous _) (Equiv.apply_symm_apply _ _)).mpr (hG j))⟩⟩,
+        rfl, fun j ↦ ?_⟩
+  refine ⟨eqToIso (congrArg (fun F ↦ HomotopyCategory.mk ((ihomObj₀Equiv _ _).symm F)) ?_) ≪≫
+    (hG' j).some.symm⟩
+  exact congrArg (piObj.lift _ ≫ ·) (Equiv.apply_symm_apply _ _)
+
 /-- A functor `s` from the nerve of `I` to the simplicial nerve of the category of multilinear
 functors is *associated* with the restriction of `M` along `E` if `s i` corepresents the functors
 out of `M (E i)` which are multilinear over the projections, coherently in `i`. -/

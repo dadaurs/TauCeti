@@ -107,17 +107,38 @@ lemma exists_represents_of_isInert (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u
       (ihomObj₀Equiv_projSimplex _ _)).mpr
       (isLocalEquivalence_proj (fun _ ↦ M.obj (.mk 1)) (i l) K)
 
-omit [∀ n, Quasicategory (M.obj n)] [IsColimitClass K P] in
-/-- Every operation is represented by a multilinear functor. -/
-lemma exists_represents (hM : IsMultilinearMonoid K M) (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u}} (β : m ⟶ n) :
-    ∃ g : constantSequence K M hA m ⟶ constantSequence K M hA n, Represents hA β g := by
-  choose G hG hG' using hM β
-  refine ⟨⟨β, fun l ↦ ⟨(ihomObj₀Equiv _ _).symm (G l), (mem_multilinear_obj_zero_iff _).2
-    ((congrArg (ColimitSketch.IsContinuous _) (Equiv.apply_symm_apply _ _)).mpr (hG l))⟩⟩,
-      rfl, fun l ↦ ?_⟩
-  refine ⟨eqToIso (congrArg (fun F ↦ mk ((ihomObj₀Equiv _ _).symm F)) ?_) ≪≫ (hG' l).some.symm⟩
-  exact congrArg (piObj.lift _ ≫ ·) (Equiv.apply_symm_apply _ _)
-
+omit [∀ n, Quasicategory (M.obj n)] in
+/-- Let `s` be a functor from the nerve of the category of finite pointed sets to the category of
+multilinear functors whose values are equivalent to the sequences `(A, …, A)` and whose values on
+morphisms are represented by the operations of `M`. Then `s` sends inert maps to coCartesian
+edges. -/
+lemma isCoCartesian_map_of_isInert (hA : P (M.obj (.mk 1)))
+    [CoCartesianFibration (projection (toFinPointed K P))]
+    {s : nerve FinPointed.{u + 1} ⟶ SimplicialNerve (MultilinearOperators K P)}
+    {e : ∀ n : FinPointed.{u + 1}, Edge
+      ((vertexEquiv _).symm (constantSequence K M hA (.mk n.len))) (s.app _ (nerveEquiv.symm n))}
+    (he : ∀ n, (e n).IsEquivalence)
+    (h : ∀ ⦃m n : FinPointed.{u + 1}⦄ (β : m ⟶ n)
+      (g : constantSequence K M hA (.mk m.len) ⟶ constantSequence K M hA (.mk n.len)),
+      Represents hA (.mk β.toFun β.map_zero) g →
+      homMk (e m) ≫ homMk ((nerve.edgeMk β).map s) = homMk (edgeMk g) ≫ homMk (e n))
+    {x y : (nerve FinPointed.{u + 1}) _⦋0⦌} (ε : Edge x y) (hε : FinPointed.inert ε.edge.hom) :
+    (ε.map s).IsCoCartesian (projection (toFinPointed K P)) := by
+  obtain ⟨m, rfl⟩ := nerveEquiv.symm.surjective x
+  obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective y
+  obtain ⟨β, rfl⟩ := nerve.edgeMk_surjective ε
+  obtain ⟨g, hg, hg'⟩ := exists_represents_of_isInert (K := K) hA
+    (β := .mk (m := .mk m.len) (n := .mk n.len) β.toFun β.map_zero)
+    ((FinPointed.Hom.isInert_iff _).2
+      ((FinPointed.Hom.isInert_iff β).1 ((FinPointed.inert_iff β).1 hε)))
+  have hβ := h β g hg
+  have := quasicategory_of_innerFibration (projection (toFinPointed K P))
+  obtain ⟨c, hc⟩ := homMk_surjective (homMk (edgeMk g) ≫ homMk (e n))
+  have hc' : c.IsCoCartesian (projection (toFinPointed K P)) :=
+    (isCoCartesian_edgeMk g hg').of_compStruct ((he n).isCoCartesian _)
+      ((homMk_comp_homMk_eq_iff _ _ _).1 hc.symm).some
+  exact ((he m).isCoCartesian _).right_of_compStruct hc'
+    ((homMk_comp_homMk_eq_iff _ _ _).1 (hβ.trans hc.symm)).some
 /-- A commutative algebra object `R` in the symmetric monoidal `∞`-category of multilinear functors
 is *associated* with `M` if `R⟨n⟩` corepresents the functors out of `M⟨n⟩` which are multilinear
 over the inert projections, coherently in `n`. -/
@@ -157,22 +178,8 @@ theorem exists_commAlgebra (hM : IsMultilinearMonoid K M) (hA : P (M.obj (.mk 1)
   obtain ⟨R, hR⟩ := (ihomOver.obj₀Equiv (p := projection (toFinPointed K P))
     (f := 𝟙 _)).surjective ⟨s, hs⟩
   obtain rfl : (ihomOver.obj₀Equiv R).val = s := congrArg Subtype.val hR
-  refine ⟨⟨R, (InfinityOperad.mem_commAlgebras_obj₀_iff _).2 fun x y ε hε ↦ ?_⟩, e, he, hu, h, hR'⟩
-  obtain ⟨m, rfl⟩ := nerveEquiv.symm.surjective x
-  obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective y
-  obtain ⟨β, rfl⟩ := nerve.edgeMk_surjective ε
-  obtain ⟨g, hg, hg'⟩ := exists_represents_of_isInert (K := K) hA
-    (β := .mk (m := .mk m.len) (n := .mk n.len) β.toFun β.map_zero)
-    ((FinPointed.Hom.isInert_iff _).2
-      ((FinPointed.Hom.isInert_iff β).1 ((FinPointed.inert_iff β).1 hε)))
-  have hβ := h β g hg
-  have := quasicategory_of_innerFibration (projection (toFinPointed K P))
-  obtain ⟨c, hc⟩ := homMk_surjective (homMk (edgeMk g) ≫ homMk (e n))
-  have hc' : c.IsCoCartesian (projection (toFinPointed K P)) :=
-    (isCoCartesian_edgeMk g hg').of_compStruct ((he n).isCoCartesian _)
-      ((homMk_comp_homMk_eq_iff _ _ _).1 hc.symm).some
-  exact ((he m).isCoCartesian _).right_of_compStruct hc'
-    ((homMk_comp_homMk_eq_iff _ _ _).1 (hβ.trans hc.symm)).some
+  exact ⟨⟨R, (InfinityOperad.mem_commAlgebras_obj₀_iff _).2 fun _ _ ε hε ↦
+    isCoCartesian_map_of_isInert hA he h ε hε⟩, e, he, hu, h, hR'⟩
 
 end IsMultilinearMonoid
 
