@@ -134,6 +134,14 @@ lemma freeAdjunction_right (c : UnitalCleavage q) :
     RelativeAdjunction.restrict_right_ι, freeAdjunctionAux_right]
   exact fun _ h ↦ h
 
+/-- The free functor on families of functors which preserve marked edges is the restriction of the
+free functor on all families of functors. -/
+lemma freeAdjunction_left_ι (c : UnitalCleavage q) :
+    (freeAdjunction c).left ≫ markedFamily.ι q _ _ = markedFamily.ι q _ _ ≫
+      linearAdjunction.nerveCoreflection.freeFunctor c (moduleShape (𝟭 _)) := by
+  rw [freeAdjunction, RelativeAdjunction.restrict_left_ι, freeAdjunctionAux_left]
+  rfl
+
 theorem isIso_zigzag_freeAdjunction (c : UnitalCleavage q)
     (G : (moduleFamily q linear.{u}) _⦋0⦌) : IsIso ((freeAdjunction c).zigzag G) :=
   RelativeAdjunction.isIso_zigzag_restrict _ _ _ _ _

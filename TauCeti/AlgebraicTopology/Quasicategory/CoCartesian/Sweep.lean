@@ -178,6 +178,22 @@ lemma sweep_comp {r : A ⟶ P}
   simp only [← Category.assoc]
   congr 1
 
+/-- The transport along a family of edges, starting at the sources of the edges, lies over these
+edges. -/
+lemma sweepLift_zero_comp {θ : A ⊗ Δ[1] ⟶ P}
+    (hv : v ≫ k = A ◁ const (stdSimplex.obj₀Equiv.symm 0) ≫ θ) :
+    sweepLift c hf φ (const (stdSimplex.obj₀Equiv.symm 0)) θ v hv ≫ q =
+      lift (lift (fst _ _ ≫ fst _ _) (snd _ _) ≫ θ) (fst _ _ ≫ snd _ _ ≫ φ ≫ ihomFamily.π q f) ≫
+        β := by
+  have h : (snd A W ≫ (const (stdSimplex.obj₀Equiv.symm 0) : W ⟶ Δ[1])) ▷ Δ[1] ≫
+      (stdSimplex.contractionLast.{u} 1).h = snd _ _ := by
+    ext ⟨⟨m⟩⟩ ⟨x, y⟩ i
+    refine congrArg Fin.val ((stdSimplex.contractionLast_h_app_apply _ y i).trans ?_)
+    split_ifs with h
+    · exact h.symm
+    · exact (Fin.eq_one_of_ne_zero _ h).symm
+  rw [sweepLift, transport_comp, h, Category.assoc]
+
 lemma whiskerLeft_sweepLift (w : W' ⟶ W) : (A ◁ w) ▷ _ ≫ sweepLift c hf φ a θ v hv =
     sweepLift c hf (w ≫ φ) (w ≫ a) θ (A ◁ w ≫ v) (by simp [hv]) := by
   rw [sweepLift, whiskerRight_transport, sweepLift]

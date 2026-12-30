@@ -351,6 +351,12 @@ noncomputable def freeHomotopy : Homotopy
     (by rw [whiskerLeft_zero_comp, Category.assoc])) (by simp)
     (by rw [ι₁_sweepLift, whiskerLeft_freeFunctor_ev])
 
+/-- The transport homotopy lies over the counit of the coreflection. -/
+lemma freeHomotopy_h_comp : (R.freeHomotopy c β).h ≫ q =
+    lift (lift (fst _ _ ≫ fst _ _) (snd _ _) ≫ R.counit.h) (fst _ _ ≫ snd _ _ ≫ ihomFamily.π q _) ≫
+      β := by
+  rw [freeHomotopy, Homotopy.mk'_h, sweepLift_zero_comp, Category.id_comp]
+
 /-- The components of the transport homotopy are coCartesian. -/
 lemma isCoCartesian_freeHomotopy_component (x : (P ⊗ ihomFamily q (i ▷ Z ≫ β)) _⦋0⦌) :
     ((R.freeHomotopy c β).component x).IsCoCartesian q := by
