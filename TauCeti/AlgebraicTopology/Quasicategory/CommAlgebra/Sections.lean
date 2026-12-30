@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyPostcomposition
 public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Underlying
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyFiber
 import TauCeti.AlgebraicTopology.SimplicialSet.StrictSegal
@@ -131,6 +132,9 @@ variable {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}
 noncomputable def toSection (A : (algebraFunctors q) _⦋0⦌) : nerve FinPointed.{u} ⟶ X :=
   lift (𝟙 _) (const A) ≫ _ ◁ markedFamily.ι q _ _ ≫ ihomFamily.ev q algebraShape
 
+lemma toSection_def (A : (algebraFunctors q) _⦋0⦌) : toSection A =
+    lift (𝟙 _) (const A) ≫ _ ◁ markedFamily.ι q _ _ ≫ ihomFamily.ev q algebraShape := (rfl)
+
 @[reassoc (attr := simp)]
 lemma toSection_comp (A : (algebraFunctors q) _⦋0⦌) : toSection A ≫ q = 𝟙 _ := by
   rw [toSection, Category.assoc, Category.assoc, ihomFamily.ev_comp]
@@ -186,6 +190,22 @@ theorem exists_toSection_eq (s : nerve FinPointed.{u} ⟶ X) (hs : s ≫ q = �
     simp
   · rw [hw]
     exact h e he
+
+/-- The section of an algebra under postcomposition. -/
+lemma toSection_postcomp {Y Y' : SSet.{u}} {p : Y ⟶ nerve FinPointed.{u}}
+    {p' : Y' ⟶ nerve FinPointed.{u}} (t : Y ⟶ Y') (ht : t ≫ p' = p)
+    (h : ∀ G : (ihomFamily p algebraShape) _⦋0⦌, ihomFamily.PreservesMarked algebraInertEdges G →
+      ihomFamily.PreservesMarked algebraInertEdges
+        ((ihomFamily.postcomp algebraShape t ht).app _ G)) (B : (algebraFunctors p) _⦋0⦌) :
+    toSection ((markedFamily.postcomp algebraShape t ht h).app _ B) =
+      toSection B ≫ t := by
+  have hw : lift (𝟙 (nerve FinPointed.{u}))
+      (const ((markedFamily.postcomp algebraShape t ht h).app _ B)) =
+        lift (𝟙 _) (const B) ≫ _ ◁ markedFamily.postcomp algebraShape t ht h := by
+    rw [lift_whiskerLeft, const_comp]
+  rw [toSection, hw, Category.assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
+    fullEnhancedSubcategory.map_ι, MonoidalCategory.whiskerLeft_comp_assoc,
+    ihomFamily.whiskerLeft_postcomp_ev, toSection, Category.assoc, Category.assoc]
 
 /-- **Maps of commutative algebras from homotopies.** A homotopy over `N(Fin_*)` between the
 sections given by two commutative algebras is a map of commutative algebras. -/

@@ -9,6 +9,9 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Invariance
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.Functoriality
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.SelfAlgebra
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.ColimitEdges
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.RealizationBaseChange
+import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.SelfSection
 
 /-!
 # Functors between quasicategories of modules over commutative algebras
@@ -27,6 +30,7 @@ compatible with the forgetful functors and sends the unit `A` to the unit `T A`.
 
 * `SSet.CoCartesianFunctor.mapModulesOver_forgetTensor`
 * `SSet.CoCartesianFunctor.self_mapModulesOver`
+* `SSet.CoCartesianFunctor.preservesFiberwiseRealizations_mapModulesOver`
 
 ## References
 
@@ -187,5 +191,36 @@ noncomputable def mapModulesOver [SymmetricMonoidal q] [SymmetricMonoidal q']
       ((Edge.isCoCartesian_iff_map_of_isPullback (modulesOver.isPullback_ι A) _).1 he)).of_edge_eq
         ?_
     exact (congrArg (fun f ↦ f.app (op ⦋1⦌) e.edge) (T.mapModulesOverHom_ι A)).symm
+
+/-- The functor `Mod_A(C) ⟶ Mod_{T A}(D)` preserves realizations. -/
+theorem preservesFiberwiseRealizations_mapModulesOver [SymmetricMonoidal q] [SymmetricMonoidal q']
+    (hT : T.PreservesFiberwiseRealizations) (hq : HasFiberwiseRealizations q)
+    (hq' : HasFiberwiseRealizations q') :
+    (T.mapModulesOver A hT hq hq').PreservesFiberwiseRealizations := by
+  refine preservesFiberwiseRealizations_iff.2 fun n φ hn hφ ↦ ?_
+  have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
+  have : CoCartesianFibration q' := SymmetricMonoidal.toCoCartesianFibration
+  have := moduleFamily.coCartesianFibration_toAlgebra hq
+  have := moduleFamily.coCartesianFibration_toAlgebra hq'
+  have hr : HasFiberwiseRealizations (toAlgebra q) :=
+    markedFamily.hasFiberwiseColimits_restr hq _ _ _
+  have h₁ := hr.isColimitCocone_comp_of_isPullback (modulesOver.isPullback A) hn hφ
+  have hz : (φ ≫ modulesOver.ι A ≫ modules.toFamily q) ≫
+      markedFamily.ι q _ _ ≫ ihomFamily.π q _ = const n := by
+    refine (Category.assoc _ _ _).trans ((congrArg (φ ≫ ·) ?_).trans hn)
+    refine (Category.assoc _ _ _).trans
+      ((congrArg (modulesOver.ι A ≫ ·) modules.toFamily_π).trans ?_)
+    rw [(modulesOver.isPullback_ι A).w_assoc, lift_snd, Category.comp_id]
+  have h₂ := isColimitCocone_comp_mapMarkedFamily hT hq hz h₁
+  have hP : (T.mapModulesOver A hT hq hq').hom ≫ modulesOver.π _ = modulesOver.π A :=
+    (T.mapModulesOver A hT hq hq').hom_comp
+  refine .of_isPullback (modulesOver.isPullback _) ?_ ?_ ?_
+  · refine (congrArg IsColimitCocone ?_).mp h₂
+    rw [Category.assoc, Category.assoc]
+    exact congrArg (φ ≫ ·) (T.mapModulesOverHom_toModuleFamily A).symm
+  · rw [Category.assoc, hP, hn]
+    exact simplicialShape.isColimitCocone_const _
+  · rw [(modulesOver.isPullback _).w, Category.assoc, reassoc_of% hP, reassoc_of% hn, const_comp]
+    exact simplicialShape.isColimitCocone_const _
 
 end SSet.CoCartesianFunctor

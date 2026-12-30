@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyPostcomposition
+public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Sections
 public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Underlying
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.Bare
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.Tensor
@@ -283,13 +284,14 @@ private lemma exists_isUniversalArrow_of_comp {C C' D : SSet.{u}} [C.Quasicatego
   subst hS
   exact ⟨η.map i, (isUniversalArrow_comp_iff i η).2 hη, rfl⟩
 
-/-- **The free commutative algebras in `Mod_A(C)`.** The underlying commutative algebra of the free
-algebra on `B` is `A ⊗ B`: the unit is given over each finite pointed set by the unit of the free
-module functor. -/
-theorem exists_isUniversalArrow_algebraForget (c : UnitalCleavage q)
-    [(algebraFunctors (π A)).Quasicategory] (B : (algebraFunctors q) _⦋0⦌) :
-    ∃ (B₁ : (algebraFunctors (bareπ A)) _⦋0⦌) (B' : (algebraFunctors (π A)) _⦋0⦌)
-      (e : Edge B ((algebraForget A hq).app _ B')), IsUniversalArrow (algebraForget A hq) e ∧
+private lemma exists_isUniversalArrow_postcomp (c : UnitalCleavage q)
+    [(algebraFunctors (π A)).Quasicategory] (B₁ : (algebraFunctors (bareπ A)) _⦋0⦌) :
+    ∃ (B' : (algebraFunctors (π A)) _⦋0⦌)
+      (e : Edge ((markedFamily.postcomp algebraShape (bareEval A) (bareEval_comp A)
+        fun G ↦ (preservesMarked_bareEval_iff A G).1).app _ B₁) ((algebraForget A hq).app _ B')),
+      IsUniversalArrow (algebraForget A hq) e ∧
+      algebraFunctors.toSection B' =
+        algebraFunctors.toSection B₁ ≫ (freeTensorAdjunction A c).left ∧
       ∀ k, (algebraFunctors.eval (π A) k).app _ B' = (freeTensorAdjunction A c).left.app _
           ((algebraFunctors.eval (bareπ A) k).app _ B₁) ∧
         (e.map (algebraFunctors.eval q k)).edge = (bareEval A).app _
@@ -315,16 +317,65 @@ theorem exists_isUniversalArrow_algebraForget (c : UnitalCleavage q)
   obtain ⟨hF, -, h⟩ := (freeTensorAdjunction A c).exists_adjunction_postcomp algebraShape
     (isIso_zigzag_freeTensorAdjunction A c) hG
   have hs := algebraForget_eq A hq _ _ (freeTensorAdjunction_right A c) hG
-  obtain ⟨B₁, rfl⟩ := exists_app_postcomp_bareEval_eq A B
   obtain ⟨e, he, hk⟩ := h B₁
   obtain ⟨θ, hθ, hθe⟩ := exists_isUniversalArrow_of_comp _ hs he
-  refine ⟨B₁, _, θ, hθ, fun k ↦ ⟨?_, ?_⟩⟩
+  refine ⟨_, θ, hθ, algebraFunctors.toSection_postcomp _ _ hF B₁, fun k ↦ ⟨?_, ?_⟩⟩
   · exact congrArg (fun f : algebraFunctors (bareπ A) ⟶ _ ↦ f.app (op ⦋0⦌) B₁)
       (postcomp_eval _ _ hF k)
   · refine Eq.trans ?_ (congrArg ((bareEval A).app _) (hk k))
     refine (congrArg ((algebraFunctors.eval q k).app _) hθe).trans ?_
     exact congrArg (fun f : algebraFunctors (bareπ A) ⟶ X ↦ f.app (op ⦋1⦌) e.edge)
       (postcomp_eval _ _ _ k)
+
+/-- **The free commutative algebras in `Mod_A(C)`.** The underlying commutative algebra of the free
+algebra on `B` is `A ⊗ B`: the unit is given over each finite pointed set by the unit of the free
+module functor. -/
+theorem exists_isUniversalArrow_algebraForget (c : UnitalCleavage q)
+    [(algebraFunctors (π A)).Quasicategory] (B : (algebraFunctors q) _⦋0⦌) :
+    ∃ (B₁ : (algebraFunctors (bareπ A)) _⦋0⦌) (B' : (algebraFunctors (π A)) _⦋0⦌)
+      (e : Edge B ((algebraForget A hq).app _ B')), IsUniversalArrow (algebraForget A hq) e ∧
+      ∀ k, (algebraFunctors.eval (π A) k).app _ B' = (freeTensorAdjunction A c).left.app _
+          ((algebraFunctors.eval (bareπ A) k).app _ B₁) ∧
+        (e.map (algebraFunctors.eval q k)).edge = (bareEval A).app _
+          ((freeTensorAdjunction A c).unit.component
+            ((algebraFunctors.eval (bareπ A) k).app _ B₁)).edge := by
+  obtain ⟨B₁, rfl⟩ := exists_app_postcomp_bareEval_eq A B
+  obtain ⟨B', e, he, -, h⟩ := exists_isUniversalArrow_postcomp A hq c B₁
+  exact ⟨B₁, B', e, he, h⟩
+
+/-- **The free commutative algebras in `Mod_A(C)`,** in terms of sections: if `s` is a section of
+the functor to underlying objects, then the free commutative algebra on `B` is the composite of `B`
+with the free module functor. -/
+theorem exists_isUniversalArrow_algebraForget_of_section (c : UnitalCleavage q)
+    [(algebraFunctors (π A)).Quasicategory] {s : X ⟶ bare A} (hs : s ≫ bareEval A = 𝟙 X)
+    (B : (algebraFunctors q) _⦋0⦌) :
+    ∃ (B' : (algebraFunctors (π A)) _⦋0⦌) (e : Edge B ((algebraForget A hq).app _ B')),
+      IsUniversalArrow (algebraForget A hq) e ∧
+      algebraFunctors.toSection B' =
+        algebraFunctors.toSection B ≫ s ≫ (freeTensorAdjunction A c).left ∧
+      ∀ k, (e.map (algebraFunctors.eval q k)).edge = (bareEval A).app _
+          ((freeTensorAdjunction A c).unit.component
+            (s.app _ ((algebraFunctors.eval q k).app _ B))).edge := by
+  have hs' : s ≫ bareπ A = q := by rw [← bareEval_comp, reassoc_of% hs]
+  obtain ⟨B₁, hB₁⟩ := algebraFunctors.exists_toSection_eq (q := bareπ A)
+    (algebraFunctors.toSection B ≫ s)
+    (by rw [Category.assoc, hs', algebraFunctors.toSection_comp]) fun k l e he ↦ by
+      refine (isCoCartesian_map_bareEval_iff A).1
+        ((algebraFunctors.isCoCartesian_map_toSection B e he).of_edge_eq ?_)
+      exact (congrArg (fun f ↦ f.app (op ⦋1⦌) ((algebraFunctors.toSection B).app _ e.edge))
+        hs).symm
+  obtain rfl : (markedFamily.postcomp algebraShape (bareEval A) (bareEval_comp A)
+      fun G ↦ (preservesMarked_bareEval_iff A G).1).app _ B₁ = B :=
+    algebraFunctors.toSection_injective (by
+      rw [algebraFunctors.toSection_postcomp, hB₁, Category.assoc, hs, Category.comp_id])
+  obtain ⟨B', e, he, hB', h⟩ := exists_isUniversalArrow_postcomp A hq c B₁
+  refine ⟨B', e, he, by rw [hB', hB₁, Category.assoc], fun k ↦ (h k).2.trans ?_⟩
+  have hk : (algebraFunctors.eval (bareπ A) k).app _ B₁ =
+      s.app _ ((algebraFunctors.eval q k).app _ ((markedFamily.postcomp algebraShape (bareEval A)
+        (bareEval_comp A) fun G ↦ (preservesMarked_bareEval_iff A G).1).app _ B₁)) := by
+    rw [← algebraFunctors.toSection_app, ← algebraFunctors.toSection_app]
+    exact congrArg (fun f ↦ f.app (op ⦋0⦌) k) hB₁
+  exact congrArg (fun x ↦ (bareEval A).app _ ((freeTensorAdjunction A c).unit.component x).edge) hk
 
 /-- The functor which sends a commutative algebra in `Mod_A(C)` to its underlying commutative
 algebra has a left adjoint. -/

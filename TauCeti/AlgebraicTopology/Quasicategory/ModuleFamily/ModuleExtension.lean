@@ -13,6 +13,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.BaseChangeTransport
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Comparison
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyRestriction
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.PushforwardMap
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.RealizationBaseChange
 import TauCeti.AlgebraicTopology.Quasicategory.LocallySmall.FunctorFamily
 import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.FreeFunctoriality
 import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.SelfSection
@@ -26,7 +28,7 @@ commutative algebra in `C`, and let `φ : T A ⟶ u` be a map to a unit algebra 
 of `Mod_A(C) ⟶ Mod_{T A}(D)`, of base change along `φ` and of the equivalence `Mod_u(D) ≃ D` is a
 symmetric monoidal functor `G : Mod_A(C) ⟶ D`. It comes with a natural transformation `T M ⟶ G M`
 of functors of `M` in `Mod_A(C)`, which is `φ` for `M = A`, and which induces equivalences
-`T c ≃ G (A ⊗ c)`. In particular, `G` is a functor under `C`.
+`T c ≃ G (A ⊗ c)`. In particular, `G` is a functor under `C`. It preserves realizations.
 
 ## Main results
 
@@ -63,6 +65,7 @@ theorem exists_moduleExtension {T : CoCartesianFunctor q q'}
     (φ : Edge (T.mapAlgebras.app _ A) u) :
     ∃ (G : CoCartesianFunctor (modulesOver.π A) q')
       (H : Homotopy (modulesOver.forgetTensor A ≫ T.hom) G.hom),
+      G.PreservesFiberwiseRealizations ∧
       H.h ≫ q' = fst _ _ ≫ modulesOver.π A ∧
       modulesOver.self A ▷ _ ≫ H.h =
         CartesianMonoidalCategory.lift (fst _ _) (snd _ _ ≫ yonedaEquiv.symm φ.edge) ≫
@@ -114,7 +117,19 @@ theorem exists_moduleExtension {T : CoCartesianFunctor q q'}
         rw [ι₁_comp_assoc, H.h₁_assoc, Category.assoc, modules.ι_forget]
         exact (congrArg (P.hom ≫ ·) (comp_hom F (modulesOver.forgetUnit u hu hq')).symm).trans
           (comp_hom P _).symm)
-  refine ⟨G, Λ, ?_, ?_, fun c x η hη ↦ ?_⟩
+  refine ⟨G, Λ, preservesFiberwiseRealizations_iff.2 fun n ψ hn hψ ↦ ?_, ?_, ?_, fun c x η hη ↦ ?_⟩
+  · have hr : HasFiberwiseRealizations (modules.π q') :=
+      .of_isPullback (modules.isPullback q') (markedFamily.hasFiberwiseColimits_restr hq' _ _ _)
+    have h₁ := preservesFiberwiseRealizations_iff.1
+      (preservesFiberwiseRealizations_mapModulesOver (A := A) hT hq hq') n ψ hn hψ
+    have h₂ := hr.isColimitCocone_comp_of_transport (modulesOver.isPullback_ι B)
+      (modulesOver.isPullback_ι u) F.hom_comp hHp hHc (z := n)
+      (by rw [Category.assoc, hom_comp, hn]) h₁
+    have h₃ := modulesOver.isColimitCocone_comp_forgetTensor u hq' (n := n)
+      (by rw [Category.assoc, Category.assoc, hom_comp, hom_comp, hn]) h₂
+    refine (congrArg IsColimitCocone ?_).mp h₃
+    rw [comp_hom, comp_hom, Category.assoc, Category.assoc]
+    rfl
   · rw [Homotopy.mk'_h, Category.assoc, Category.assoc, modules.forget_comp, reassoc_of% hHp,
       Homotopy.mk'_h, lift_snd, ← comp_whiskerRight_assoc, whiskerRight_fst, P.hom_comp]
   · rw [Homotopy.mk'_h, ← comp_whiskerRight_assoc]
