@@ -143,7 +143,8 @@ theorem isInitialVertex_pointsVertex [∀ X Y : C, KanComplex (X ⟶[SSet] Y)]
   let e := elementsVertex (Collage.idHom X)
   have h₁ : M.elements.IsInitialVertex ((Hom.ofElement x).elementsMap.app _ e) :=
     (Hom.isInitialVertex_elementsMap_app_iff _
-      (fun Y ↦ inferInstanceAs (KanComplex (X ⟶[SSet] Y))) hM hx _).2 (isInitialVertex_elementsVertex_idHom X)
+      (fun Y ↦ inferInstanceAs (KanComplex (X ⟶[SSet] Y))) hM hx _).2
+        (isInitialVertex_elementsVertex_idHom X)
   have h₂ : (Hom.ofElement x).elementsMap.app _ e = elementsVertex (coneHom
       (eHomEquiv SSet (𝟙 X) ≫ (Hom.ofElement x).app X)) :=
     (elementsMap_app_elementsVertex _ _).trans (congrArg elementsVertex

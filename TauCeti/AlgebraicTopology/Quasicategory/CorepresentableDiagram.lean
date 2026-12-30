@@ -11,7 +11,11 @@ public import TauCeti.AlgebraicTopology.SimplicialNerve.ElementsTransport
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.SimplicialSet.Comma
 public import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence
+public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.EquivalentFunctors
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Criterion
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalArrowComma
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalTransformation
+import TauCeti.AlgebraicTopology.Quasicategory.PointwiseEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.AdjointLift
 import TauCeti.AlgebraicTopology.SimplicialNerve.HomotopicMorphisms
@@ -366,6 +370,38 @@ theorem Corepresents.exists_edges (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj l).ob
     (e := homMk (e i)) (e' := homMk (e j)) (s := homMk ((nerve.edgeMk f).map s))
     (g := homMk (edgeMk g)) (he i).2 (he j).2 (homMk_elementEdge_comp_eq hΘ E f hg)
     (U.homMk_component_naturality (nerve.edgeMk f)).symm
+
+/-- Pointwise equivalent functors are equivalent. -/
+private lemma equivalentFunctors_of_homotopy {K Y : SSet.{u}} [Quasicategory Y] {f g : K ⟶ Y}
+    (H : Homotopy f g) (h : ∀ x, (H.component x).IsEquivalence) : EquivalentFunctors f g := by
+  refine EquivalentFunctors.iff_exists_edge.2 ⟨(ihomEdgeEquiv _ _).symm H, ?_⟩
+  refine (Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).2 fun x ↦ ?_
+  have hx := h x
+  rwa [Homotopy.component_eq_ofEq_map_evalAt, Edge.isEquivalence_ofEq_iff] at hx
+
+/-- **Uniqueness of functors corepresenting a diagram.** -/
+theorem Corepresents.equivalentFunctors (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj l).obj X))
+    {r : ∀ l, ((Θ.obj l).obj (a l)) _⦋0⦌}
+    (hr : ∀ l Y, IsWeakHomotopyEquivalence (corepMap Θ (r l) Y))
+    {I : Type (max u v)} [SmallCategory I] {E : I ⥤ L} {s s' : nerve I ⟶ SimplicialNerve D}
+    (hs : Corepresents Θ r E s) (hs' : Corepresents Θ r E s') : EquivalentFunctors s s' := by
+  have := kanComplex_sHom hΘ
+  let N : QCat.{max u v} := ⟨SimplicialNerve D, inferInstance⟩
+  let J : QCat.{max u v} := ⟨SimplicialNerve (Cograph Θ), inferInstance⟩
+  let G : N ⟶ J := ObjectProperty.homMk (simplicialNerveMap (inr Θ))
+  obtain ⟨F, ⟨adj⟩⟩ := QCat.exists_adjunction_of_forall_isInitialVertex G
+    (exists_isInitialVertex_comma_inr hΘ hr)
+  have key {s : nerve I ⟶ SimplicialNerve D} (hs : Corepresents Θ r E s) :
+      EquivalentFunctors (nerveToSimplicialNerve (E ⋙ inl Θ) ≫ F.hom) s := by
+    obtain ⟨U, e, he⟩ := hs
+    obtain ⟨H, hH⟩ := adj.exists_homotopy_of_isUniversalArrow U fun x ↦ by
+      obtain ⟨i, rfl⟩ := nerveEquiv.symm.surjective x
+      refine IsUniversalArrow.comp_isIso (m := (elementEdge (r (E.obj i))).ofEq
+        (nerveToSimplicialNerve_app_nerveEquiv_symm (E ⋙ inl Θ) i).symm rfl) (fun y ↦ ?_)
+          (homMk (e i)) (he i).1.isIso_homotopyCategoryHomMk (he i).2
+      exact bijective_ofEq _ _ _ _ (bijective_homMk_elementEdge hΘ _ (hr _) y)
+    exact equivalentFunctors_of_homotopy H hH
+  exact (key hs).symm.trans (key hs')
 
 /-- **Diagrams of weakly corepresentable copresheaves.** Let `Θ` be a contravariant diagram of
 Kan-valued simplicial copresheaves on `D`, weakly corepresented by elements `r l` of `Θ(l)(a l)`,
