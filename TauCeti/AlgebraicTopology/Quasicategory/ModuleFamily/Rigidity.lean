@@ -54,7 +54,7 @@ variable (A : (commAlgebras q : SSet) _⦋0⦌) (hq : HasFiberwiseRealizations q
   (c : UnitalCleavage q) {s : X ⟶ bare A} (hs : s ≫ bareEval A = 𝟙 X)
 
 omit [SymmetricMonoidal q] in
-private lemma homMk_comp_comp_eq_id_of_edge_eq {x y z x' y' z' : X _⦋0⦌} [X.Quasicategory]
+private lemma homMk_comp_comp_eq_id_of_edge_eq {x y z x' y' z' : X _⦋0⦌}
     {e : Edge x y} {f : Edge y z} {g : Edge z x} {e' : Edge x' y'} {f' : Edge y' z'}
     {g' : Edge z' x'} (h : (homMk e ≫ homMk f) ≫ homMk g = 𝟙 _) (he : e.edge = e'.edge)
     (hf : f.edge = f'.edge) (hg : g.edge = g'.edge) :

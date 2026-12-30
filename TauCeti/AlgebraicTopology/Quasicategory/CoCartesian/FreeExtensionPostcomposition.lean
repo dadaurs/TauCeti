@@ -72,7 +72,7 @@ variable {P L : SSet.{u}} {i : L ⟶ P} (R : Coreflection i)
 
 /-- **The free functor commutes with postcomposition.** -/
 theorem exists_homotopy_freeFunctor_postcomp [B.Quasicategory] [Z.Quasicategory]
-    [CoCartesianFibration q] [CoCartesianFibration q'] (c : UnitalCleavage q)
+    [CoCartesianFibration q'] (c : UnitalCleavage q)
     (c' : UnitalCleavage q') (β : P ⊗ Z ⟶ B) (t : CoCartesianFunctor q q') :
     ∃ H : Homotopy (R.freeFunctor c β ≫ ihomFamily.postcomp β t.hom t.hom_comp)
         (ihomFamily.postcomp (i ▷ Z ≫ β) t.hom t.hom_comp ≫ R.freeFunctor c' β),

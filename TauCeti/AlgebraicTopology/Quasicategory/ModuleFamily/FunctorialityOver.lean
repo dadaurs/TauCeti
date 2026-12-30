@@ -132,7 +132,7 @@ noncomputable def mapModulesOverHom : modulesOver A ⟶ modulesOver (T.mapAlgebr
   (modulesOver.isPullback_ι _).lift (modulesOver.ι A ≫ T.mapModules) (modulesOver.π A)
     (T.mapModulesOver_aux A)
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma mapModulesOverHom_π : T.mapModulesOverHom A ≫ modulesOver.π _ = modulesOver.π A :=
   (modulesOver.isPullback_ι _).lift_snd _ _ _
 

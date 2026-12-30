@@ -53,7 +53,7 @@ namespace SSet
 open HomotopyCategory
 
 /-- Degenerate edges are mutually inverse. -/
-private lemma homMk_comp_eq_id_of_edge_eq {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0⦌}
+private lemma homMk_comp_eq_id_of_edge_eq {X : SSet.{u}} {x y : X _⦋0⦌}
     {f : Edge x y} {g : Edge y x} (hf : f.edge = (Edge.id x).edge)
     (hg : g.edge = (Edge.id x).edge) :
     homMk f ≫ homMk g = 𝟙 _ := by

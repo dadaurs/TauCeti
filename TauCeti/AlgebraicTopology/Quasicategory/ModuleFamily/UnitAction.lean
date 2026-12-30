@@ -39,8 +39,8 @@ restriction to `M` is the identity.
 * `SSet.modulesOver.UnitPair.homMk_comp_mul_eq`: the multiplication is the action.
 * `SSet.modulesOver.homMk_comp_action_comp_edge_eq`: a natural transformation of underlying
   objects, which is the identity of `A`, commutes with the actions.
-* `SSet.modulesOver.UnderlyingTransformation.homMk_edge_eq_of_freePair`: such a transformation is determined on free modules
-  by its values on the generators.
+* `SSet.modulesOver.UnderlyingTransformation.homMk_edge_eq_of_freePair`: such a transformation is
+  determined on free modules by its values on the generators.
 
 ## References
 

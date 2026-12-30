@@ -15,7 +15,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cancellation
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyRestriction
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FreeExtensionUnit
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalComposition
-import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalEdges
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalBase
 
 /-!
 # Tensor products with the unit algebra
@@ -122,11 +122,11 @@ theorem isCoCartesian_of_unit (N : (moduleFamily q linear.{u}) _⦋0⦌)
         (.inl ((FinPointed.inert_iff _).1 (FinPointed.inert.id_mem _))))
   refine (hq.isSegalAlong_of_isInert (split (.mk 1) m) (isInert_split _ m)
     (existsUnique_split _ m)).isCoCartesian_of_forall_comp _ (app_eval_eq N _ hm)
-      (fun i ↦ evalHom N (g i)) (fun i ↦ isCoCartesian_evalHom N _ (hg i)) (fun i ↦ ?_) fun i ↦ ?_
+      fun i ↦ ⟨_, evalHom N (g i), evalHom N (insertUnit ≫ g i), isCoCartesian_evalHom N _ (hg i),
+        ?_, ?_, (homMk_comp_homMk_eq_iff _ _ _).1 (homMk_evalHom_comp N _ _)⟩
   · exact (map_evalHom_edge N (g i) hm).trans
       (congrArg (fun f ↦ (nerve.edgeMk f).edge) (split_eq _ _ _).symm)
-  · refine ⟨evalHom N (insertUnit ≫ g i), ?_, homMk_evalHom_comp N _ _⟩
-    obtain ⟨_ | _⟩ := i
+  · obtain ⟨_ | _⟩ := i
     · refine isCoCartesian_evalHom N _ ((isInert_linear_map_iff _).2 ?_)
       have h₀ : (insertUnit.{u} ≫ g (.up false)).1 = 𝟙 (FinPointed.mk 0) :=
         FinPointed.hom_ext fun _ ↦ Subsingleton.elim (α := Fin 1) _ _

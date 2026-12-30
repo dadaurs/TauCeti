@@ -84,7 +84,7 @@ private lemma exists_homotopy_fiber {X Y S : SSet.{u}} {p : X ⟶ S} {r : Y ⟶ 
     rw [Homotopy.component_precomp, Homotopy.component_precomp] at h
     exact h
 
-private lemma homMk_eq_of_edge_eq {X : SSet.{u}} [X.Quasicategory] {a b a' b' : X _⦋0⦌}
+private lemma homMk_eq_of_edge_eq {X : SSet.{u}} {a b a' b' : X _⦋0⦌}
     {f g : Edge a b} {f' g' : Edge a' b'} (h : homMk f' = homMk g') (hf : f.edge = f'.edge)
     (hg : g.edge = g'.edge) : homMk f = homMk g := by
   obtain rfl : a = a' := by rw [← f.src_eq, hf, f'.src_eq]

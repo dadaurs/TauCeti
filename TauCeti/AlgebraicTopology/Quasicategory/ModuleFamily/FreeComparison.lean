@@ -188,7 +188,7 @@ theorem exists_underlyingTransformation [X.Quasicategory] (hs : s ≫ bareEval A
       exact (congrArg (fun f ↦ f.app (op ⦋0⦌) M) (comp_comp_eq value_modShape_comp hF)).trans hq
   · exact (congrArg (· ≫ homMk t) (hγ _)).trans (hself t ht)
 
-private lemma homMk_comp_eq_of_edge_eq {Y : SSet.{u}} [Y.Quasicategory] {x x' y z : Y _⦋0⦌}
+private lemma homMk_comp_eq_of_edge_eq {Y : SSet.{u}} {x x' y z : Y _⦋0⦌}
     {e : Edge x y} {e' : Edge x' y} (he : e.edge = e'.edge)
     {f g : HomotopyCategory.mk y ⟶ HomotopyCategory.mk z} (h : homMk e ≫ f = homMk e ≫ g) :
     homMk e' ≫ f = homMk e' ≫ g := by
@@ -210,7 +210,7 @@ variable [SymmetricMonoidal q] (c : UnitalCleavage q) {s : X ⟶ bare A}
 
 /-- **The comparison on free modules.** The map of underlying objects `A ⊗ x ⟶ G (A ⊗ x)` is given
 by the map of modules `A ⊗ x ⟶ A ⊗ (A ⊗ x) ⟶ G (A ⊗ x)`. -/
-theorem exists_edge_of_free [X.Quasicategory] (hq : HasFiberwiseRealizations q)
+theorem exists_edge_of_free (hq : HasFiberwiseRealizations q)
     (hs : s ≫ bareEval A = 𝟙 X)
     (hG : self A ≫ G.hom = self A)
     (h : Homotopy (value A modShape ≫ s ≫ (freeTensorAdjunction A c).left) G.hom)
@@ -256,7 +256,7 @@ theorem exists_edge_of_free [X.Quasicategory] (hq : HasFiberwiseRealizations q)
   exact (Category.assoc _ _ _).trans (congrArg (homMk u ≫ ·) hV.symm)
 
 /-- **The comparison on free modules is an equivalence** if `A ⊗ x ⟶ A ⊗ (A ⊗ x) ⟶ G (A ⊗ x)` is. -/
-theorem isIso_edge_of_free [X.Quasicategory] (hq : HasFiberwiseRealizations q)
+theorem isIso_edge_of_free (hq : HasFiberwiseRealizations q)
     (hs : s ≫ bareEval A = 𝟙 X)
     (hG : self A ≫ G.hom = self A)
     (h : Homotopy (value A modShape ≫ s ≫ (freeTensorAdjunction A c).left) G.hom)
