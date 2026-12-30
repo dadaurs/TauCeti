@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.FiberedCategory.HomLift
 public import TauCeti.CategoryTheory.Category.Pointed.MarkedTwo
 
 /-!
@@ -64,6 +65,44 @@ lemma hom_ext (h : IsSegalCone Q r) {x : 𝒳} {f g : x ⟶ y} (hQ : Q.map f = Q
 lemma exists_hom (h : IsSegalCone Q r) {x : 𝒳} (f : Q.obj x ⟶ Q.obj y) (g : ∀ j, x ⟶ z j)
     (hg : ∀ j, Q.map (g j) = f ≫ Q.map (r j)) : ∃ k : x ⟶ y, Q.map k = f ∧ ∀ j, k ≫ r j = g j :=
   (h f g hg).exists
+
+section IsHomLift
+
+variable {a b : ℱ} {x : 𝒳}
+
+/-- Two lifts of the same morphism are equal if their composites with a Segal cone are. -/
+lemma hom_ext_of_isHomLift (h : IsSegalCone Q r) (k : a ⟶ b) {f g : x ⟶ y}
+    [Q.IsHomLift k f] [Q.IsHomLift k g] (hr : ∀ j, f ≫ r j = g ≫ r j) : f = g :=
+  h.hom_ext ((IsHomLift.fac' Q k f).trans (IsHomLift.fac' Q k g).symm) hr
+
+/-- The existence of morphisms to a Segal cone, for lifts of given morphisms. -/
+lemma exists_isHomLift (h : IsSegalCone Q r) {c : J → ℱ} (s : ∀ j, b ⟶ c j)
+    [∀ j, Q.IsHomLift (s j) (r j)] (k : a ⟶ b) (hx : Q.obj x = a) (hy : Q.obj y = b)
+    (g : ∀ j, x ⟶ z j) [∀ j, Q.IsHomLift (k ≫ s j) (g j)] :
+    ∃ f : x ⟶ y, Q.IsHomLift k f ∧ ∀ j, f ≫ r j = g j := by
+  subst hx hy
+  obtain ⟨f, rfl, hf⟩ := h.exists_hom k g fun j ↦ by
+    rw [IsHomLift.fac' Q (k ≫ s j) (g j), IsHomLift.fac' Q (s j) (r j)]
+    simp
+  exact ⟨f, .map f, hf⟩
+
+/-- A criterion for Segal cones in terms of lifts of given morphisms. -/
+lemma of_isHomLift {c : J → ℱ} (s : ∀ j, b ⟶ c j) [∀ j, Q.IsHomLift (s j) (r j)]
+    (hy : Q.obj y = b) (H : ∀ ⦃x : 𝒳⦄ (k : Q.obj x ⟶ b) (g : ∀ j, x ⟶ z j),
+      (∀ j, Q.IsHomLift (k ≫ s j) (g j)) →
+        ∃! f : x ⟶ y, Q.IsHomLift k f ∧ ∀ j, f ≫ r j = g j) : IsSegalCone Q r := by
+  subst hy
+  intro x k g hg
+  have hg' (j) : Q.IsHomLift (k ≫ s j) (g j) := by
+    refine IsHomLift.of_fac' _ _ _ rfl (IsHomLift.codomain_eq Q (s j) (r j)) ?_
+    rw [hg, IsHomLift.fac' Q (s j) (r j)]
+    simp
+  obtain ⟨f, ⟨hf, hf'⟩, hu⟩ := H k g hg'
+  refine ⟨f, ⟨(IsHomLift.eq_of_isHomLift Q k f).symm, hf'⟩, fun f' hf'' ↦ hu f' ⟨?_, hf''.2⟩⟩
+  rw [← hf''.1]
+  exact .map f'
+
+end IsHomLift
 
 end IsSegalCone
 
@@ -432,8 +471,9 @@ variable {a : FinPointed.{u} ⥤ 𝒳} (e' : a ⋙ Q ≅ 𝟭 _) (H : smashForge
 include hH in
 /-- **The action on an algebra in modules is a multiplication.** Let `Φ` satisfy the Segal
 condition, and let `H` be a transformation from a functor `a` of finite pointed sets to `Φ` which is
-invertible at the algebra. Then the action is the composite of a map `w` with components the map given by
-`H` and the projection to the module, and the multiplication `Φ(m, ⟨2⟩) ⟶ Φ(m, ⟨1⟩)`. -/
+invertible at the algebra. Then the action is the composite of a map `w`, whose components are the
+map given by `H` and the projection to the module, and the multiplication
+`Φ(m, ⟨2⟩) ⟶ Φ(m, ⟨1⟩)`. -/
 theorem exists_action_eq : ∃ w : Φ.obj (actionShape, .mk 1) ⟶ Φ.obj (modShape, .mk 2),
     Q.map w ≫ e.hom.app (modShape, .mk 2) = e.hom.app (actionShape, .mk 1) ∧
     w ≫ Φ.map (Y := (modShape, .mk 1)) (𝟙 _, projTwo 0) =

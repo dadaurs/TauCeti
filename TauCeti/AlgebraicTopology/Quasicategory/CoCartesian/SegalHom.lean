@@ -209,6 +209,23 @@ lemma HomotopyCategory.homMk_eq_of_edge_eq {Y : SSet.{u}} {a b a' b' : Y _⦋0�
   obtain rfl := Edge.ext h₂
   exact h
 
+/-- Whether a square commutes in the homotopy category only depends on the underlying edges. -/
+lemma HomotopyCategory.homMk_square_of_edge_eq {Y : SSet.{u}} {a b c d a' b' c' d' : Y _⦋0⦌}
+    {e₁ : Edge a b} {e₂ : Edge b d} {e₃ : Edge a c} {e₄ : Edge c d}
+    {e₁' : Edge a' b'} {e₂' : Edge b' d'} {e₃' : Edge a' c'} {e₄' : Edge c' d'}
+    (h : homMk e₁ ≫ homMk e₂ = homMk e₃ ≫ homMk e₄) (h₁ : e₁.edge = e₁'.edge)
+    (h₂ : e₂.edge = e₂'.edge) (h₃ : e₃.edge = e₃'.edge) (h₄ : e₄.edge = e₄'.edge) :
+    homMk e₁' ≫ homMk e₂' = homMk e₃' ≫ homMk e₄' := by
+  obtain rfl : a = a' := by rw [← e₁.src_eq, h₁, e₁'.src_eq]
+  obtain rfl : b = b' := by rw [← e₁.tgt_eq, h₁, e₁'.tgt_eq]
+  obtain rfl : c = c' := by rw [← e₃.tgt_eq, h₃, e₃'.tgt_eq]
+  obtain rfl : d = d' := by rw [← e₂.tgt_eq, h₂, e₂'.tgt_eq]
+  obtain rfl := Edge.ext h₁
+  obtain rfl := Edge.ext h₂
+  obtain rfl := Edge.ext h₃
+  obtain rfl := Edge.ext h₄
+  exact h
+
 /-- A functor which is full on homotopy categories is surjective on edges up to homotopy. -/
 lemma HomotopyCategory.exists_homMk_map_eq {Y Z : SSet.{u}} [Y.Quasicategory]
     (F : Y ⟶ Z) [(mapHomotopyCategory F).Full] {a b : Y _⦋0⦌}

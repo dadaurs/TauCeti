@@ -142,6 +142,15 @@ lemma freeAdjunction_left_ι (c : UnitalCleavage q) :
   rw [freeAdjunction, RelativeAdjunction.restrict_left_ι, freeAdjunctionAux_left]
   rfl
 
+/-- The counit of the free functor on families of functors which preserve marked edges. -/
+lemma freeAdjunction_counit_component_edge (c : UnitalCleavage q)
+    (M : (moduleFamily q (𝟭 MarkedFinPointed.{u})) _⦋0⦌) : (markedFamily.ι q _ _).app _
+      ((freeAdjunction c).counit.component M).edge =
+        ((linearAdjunction.nerveCoreflection.freeCounit c (moduleShape (𝟭 _))).component
+          ((markedFamily.ι q _ _).app _ M)).edge :=
+  (RelativeAdjunction.restrict_counit_component_edge _ _ _ _ _ M).trans
+    (Coreflection.relativeAdjunction_counit_component_edge _ _ _ _ _)
+
 theorem isIso_zigzag_freeAdjunction (c : UnitalCleavage q)
     (G : (moduleFamily q linear.{u}) _⦋0⦌) : IsIso ((freeAdjunction c).zigzag G) :=
   RelativeAdjunction.isIso_zigzag_restrict _ _ _ _ _

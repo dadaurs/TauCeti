@@ -306,22 +306,6 @@ private lemma isSegalAlong_projEdge :
 
 open HomotopyCategory
 
-private lemma square_of_edge_eq {a b c d a' b' c' d' : X _⦋0⦌}
-    {e₁ : Edge a b} {e₂ : Edge b d} {e₃ : Edge a c} {e₄ : Edge c d}
-    {e₁' : Edge a' b'} {e₂' : Edge b' d'} {e₃' : Edge a' c'} {e₄' : Edge c' d'}
-    (h : homMk e₁ ≫ homMk e₂ = homMk e₃ ≫ homMk e₄) (h₁ : e₁.edge = e₁'.edge)
-    (h₂ : e₂.edge = e₂'.edge) (h₃ : e₃.edge = e₃'.edge) (h₄ : e₄.edge = e₄'.edge) :
-    homMk e₁' ≫ homMk e₂' = homMk e₃' ≫ homMk e₄' := by
-  obtain rfl : a = a' := by rw [← e₁.src_eq, h₁, e₁'.src_eq]
-  obtain rfl : b = b' := by rw [← e₁.tgt_eq, h₁, e₁'.tgt_eq]
-  obtain rfl : c = c' := by rw [← e₃.tgt_eq, h₃, e₃'.tgt_eq]
-  obtain rfl : d = d' := by rw [← e₂.tgt_eq, h₂, e₂'.tgt_eq]
-  obtain rfl := Edge.ext h₁
-  obtain rfl := Edge.ext h₂
-  obtain rfl := Edge.ext h₃
-  obtain rfl := Edge.ext h₄
-  exact h
-
 omit [SymmetricMonoidal q] in
 private lemma toProd_proj_E (b : Bool) : toProd q ≫ proj q b ≫ eval q (FinPointed.mk 1).vertex =
     markedFamily.ι q _ _ ≫ ihomFamily.evalAt q wedgeShape (axes.app _
@@ -442,7 +426,7 @@ theorem isUniversalArrow_diagonal {A : (algebraFunctors q ⊗ algebraFunctors q 
     Edge.ofEq_edge ((η.map (toProd q)).map (proj q b ≫ eval q one)) rfl (hE b)
   have hn (b) : homMk a ≫ homMk (ihomFamily.mapEdge q algebraShape R₀ (projEdge b)) =
       homMk (t b) ≫ homMk (n b) := by
-    refine square_of_edge_eq (ihomFamily.homMk_map_evalAt_comp_mapEdge
+    refine homMk_square_of_edge_eq (ihomFamily.homMk_map_evalAt_comp_mapEdge
       (η.map (markedFamily.ι q wedgeShape pairInertEdges)) (split b)) ?_ ?_ ?_ ?_
     · exact ha'.symm
     · exact mapEdge_split_edge R b
@@ -457,7 +441,7 @@ theorem isUniversalArrow_diagonal {A : (algebraFunctors q ⊗ algebraFunctors q 
       rw [homMk_id, Category.comp_id]
       exact (congrArg (mapHomotopyCategory (proj q b ≫ eval q one)).map (hη'.trans hχ)).trans
         ((mapHomotopyCategory (proj q b ≫ eval q one)).map_comp _ _)
-    have h' := square_of_edge_eq (e₁' := n b) (e₂' := Edge.id _) (e₃' := θ' b)
+    have h' := homMk_square_of_edge_eq (e₁' := n b) (e₂' := Edge.id _) (e₃' := θ' b)
       (e₄' := (f b).map (eval q one)) h ?_ ?_ rfl ?_
     · rwa [homMk_id, Category.comp_id] at h'
     · exact (congrArg ((proj q b ≫ eval q one).app _) (Edge.ofEq_edge (η.map (toProd q)) rfl

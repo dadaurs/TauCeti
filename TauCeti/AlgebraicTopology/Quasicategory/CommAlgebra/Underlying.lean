@@ -46,7 +46,8 @@ lemma tensor_id_map_ev_edge {G G' : (ihomFamily q f) _⦋0⦌} (φ : Edge G G') 
   rw [Edge.map_edge, Edge.map_edge, evalAt_eq]
   exact congrArg (fun s ↦ (ev q f).app _ (s, φ.edge)) (const_app_one k φ.edge).symm
 
-private lemma evalAt_app_zero (G : (ihomFamily q f) _⦋0⦌) (k : K _⦋0⦌) :
+/-- The value of the evaluation of functors at a vertex. -/
+lemma ev_app_mk (G : (ihomFamily q f) _⦋0⦌) (k : K _⦋0⦌) :
     (ev q f).app _ ((k, G) : (K ⊗ ihomFamily q f : SSet.{u}) _⦋0⦌) = (evalAt q f k).app _ G := by
   have hk : (const k : ihomFamily q f ⟶ K).app _ G = k := by
     refine (show _ = K.map (SimplexCategory.const _ _ 0).op k from rfl).trans ?_
@@ -60,8 +61,8 @@ the shape. -/
 noncomputable def mapEdge (G : (ihomFamily q f) _⦋0⦌) {k k' : K _⦋0⦌} (e : Edge k k') :
     Edge ((evalAt q f k).app _ G) ((evalAt q f k').app _ G) :=
   .mk ((e.tensor (Edge.id G)).map (ev q f)).edge 
-    (((e.tensor (Edge.id G)).map (ev q f)).src_eq.trans (evalAt_app_zero G k))
-    (((e.tensor (Edge.id G)).map (ev q f)).tgt_eq.trans (evalAt_app_zero G k'))
+    (((e.tensor (Edge.id G)).map (ev q f)).src_eq.trans (ev_app_mk G k))
+    (((e.tensor (Edge.id G)).map (ev q f)).tgt_eq.trans (ev_app_mk G k'))
 
 lemma mapEdge_edge (G : (ihomFamily q f) _⦋0⦌) {k k' : K _⦋0⦌} (e : Edge k k') :
     (mapEdge q f G e).edge = ((e.tensor (Edge.id G)).map (ev q f)).edge :=
@@ -91,8 +92,8 @@ lemma homMk_map_evalAt_comp_mapEdge {G G' : (ihomFamily q f) _⦋0⦌}
   have h₂ := ((Edge.CompStruct.compId e).tensor (.idComp φ)).map (ev q f)
   let a : Edge ((evalAt q f k).app _ G) ((evalAt q f k').app _ G') :=
     .mk ((e.tensor φ).map (ev q f)).edge
-      (((e.tensor φ).map (ev q f)).src_eq.trans (evalAt_app_zero G k))
-      (((e.tensor φ).map (ev q f)).tgt_eq.trans (evalAt_app_zero G' k'))
+      (((e.tensor φ).map (ev q f)).src_eq.trans (ev_app_mk G k))
+      (((e.tensor φ).map (ev q f)).tgt_eq.trans (ev_app_mk G' k'))
   exact (homMk_comp_homMk (e₀₂ := a) (.mk h₁.simplex
     (h₁.d₂.trans (tensor_id_map_ev_edge φ k)) h₁.d₀ h₁.d₁)).trans
       (homMk_comp_homMk (e₀₂ := a) (.mk h₂.simplex

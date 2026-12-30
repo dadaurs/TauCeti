@@ -338,6 +338,10 @@ lemma relativeAdjunction_left : (R.relativeAdjunction c β h₀).left = R.freeFu
 lemma relativeAdjunction_right :
     (R.relativeAdjunction c β h₀).right = ihomFamily.restr q i rfl := (rfl)
 
+lemma relativeAdjunction_counit_component_edge (M : (ihomFamily q β) _⦋0⦌) :
+    ((R.relativeAdjunction c β h₀).counit.component M).edge =
+      ((R.freeCounit c β).component M).edge := (rfl)
+
 end RelativeAdjunction
 
 section Zigzag

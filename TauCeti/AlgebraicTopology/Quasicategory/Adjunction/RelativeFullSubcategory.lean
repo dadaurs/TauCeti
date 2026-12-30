@@ -190,7 +190,8 @@ lemma restrict_unit_component_edge (c : (C.fullEnhancedSubcategory P : SSet) _�
     restrict_unit_h_ι, lift_whiskerRight_assoc, const_comp]
   rfl
 
-private lemma restrict_counit_component_edge (d : (D.fullEnhancedSubcategory Q : SSet) _⦋0⦌) :
+/-- The counit of the restricted adjunction is the counit of the given one. -/
+lemma restrict_counit_component_edge (d : (D.fullEnhancedSubcategory Q : SSet) _⦋0⦌) :
     (D.fullEnhancedSubcategory Q).ι.app _ ((A.restrict hP hQ hF hG).counit.component d).edge =
       (A.counit.component d.val).edge := by
   rw [Homotopy.component_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc,
