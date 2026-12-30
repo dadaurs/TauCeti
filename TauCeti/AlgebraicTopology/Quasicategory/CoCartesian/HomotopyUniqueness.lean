@@ -132,6 +132,23 @@ theorem exists_of_isCoCartesian_of_whiskerRight_eq [S.Quasicategory] {p : X ⟶ 
   rw [Edge.map_edge, component_edge, ← yonedaEquiv_comp, Category.assoc, hL, lift_fst_assoc,
     const_comp, Edge.id_edge, σ_zero_eq_yonedaEquiv_const, NatTrans.comp_app_apply]
 
+/-- **Inverse homotopies.** An equivalence `f ⟶ g` over `S` has an inverse, which can be chosen
+constant on a simplicial subset `K₀` on which the given equivalence is constant. -/
+theorem exists_symm_of_whiskerRight_eq [S.Quasicategory] {p : X ⟶ S} [CoCartesianFibration p]
+    {f g : K ⟶ X} (H : Homotopy f g) (h : H.h ≫ p = fst _ _ ≫ f ≫ p)
+    (hc : ∀ x, Edge.IsEquivalence (H.component x)) {K₀ : SSet.{u}} (i : K₀ ⟶ K) [Mono i]
+    (hi : i ▷ _ ≫ H.h = fst _ _ ≫ i ≫ f) :
+    ∃ L : Homotopy g f, L.h ≫ p = fst _ _ ≫ g ≫ p ∧
+      (∀ x, Edge.IsEquivalence (L.component x)) ∧ i ▷ _ ≫ L.h = fst _ _ ≫ i ≫ g := by
+  let H' : Homotopy f f := .mk' (fst _ _ ≫ f) (by rw [← Category.assoc, ι₀_fst, Category.id_comp])
+    (by rw [← Category.assoc, ι₁_fst, Category.id_comp])
+  have : X.Quasicategory := quasicategory_of_innerFibration p
+  refine exists_of_isCoCartesian_of_whiskerRight_eq (p := p) H H'
+    (h.trans (Category.assoc _ _ _).symm)
+    (fun x ↦ (hc x).isCoCartesian p) (fun x ↦ ?_) i (hi.trans (whiskerRight_fst_assoc _ _ _).symm)
+  rw [component_eq_id H' rfl]
+  exact (Edge.isEquivalence_id _).isCoCartesian p
+
 /-- **Uniqueness of coCartesian homotopies.** -/
 theorem exists_of_isCoCartesian [S.Quasicategory] {p : X ⟶ S} [CoCartesianFibration p]
     {f g g' : K ⟶ X} (H : Homotopy f g) (H' : Homotopy f g') (h : H.h ≫ p = H'.h ≫ p)

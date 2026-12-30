@@ -80,6 +80,10 @@ lemma isom.const_isomSource : isom.const Y ≫ isomSource Y = 𝟙 _ := by simp 
 @[reassoc (attr := simp)]
 lemma isom.const_isomTarget : isom.const Y ≫ isomTarget Y = 𝟙 _ := by simp [isom.const]
 
+lemma isom.const_ι : isom.const Y ≫ (isom Y).ι =
+    MonoidalClosed.curry (CartesianMonoidalCategory.snd _ _) := by
+  rw [isom.const, Subcomplex.lift_ι, constMaps_eq_curry (stdSimplex.obj₀Equiv.symm 0)]
+
 @[reassoc (attr := simp)]
 lemma isom.const_map (f : Y ⟶ Y') : isom.const Y ≫ isom.map f = f ≫ isom.const Y' := by
   rw [← cancel_mono (isom Y').ι]
@@ -157,6 +161,19 @@ lemma hom_ext {f g : K ⟶ isoComma a b} (h : f ≫ fst a b = g ≫ fst a b)
 
 end isoComma
 
+/-- The second projection of the simplicial set of triples is an equivalence if `a` is. -/
+theorem isCategoricalEquivalence_isoComma_snd {P Q Y : QCat.{v}} {a : P ⟶ Y} {b : Q ⟶ Y}
+    (ha : QCat.IsCategoricalEquivalence a) :
+    ∃ _ : Quasicategory (isoComma a.hom b.hom),
+      QCat.IsCategoricalEquivalence (X := ⟨isoComma a.hom b.hom, inferInstance⟩) (Y := Q)
+        (ObjectProperty.homMk (isoComma.snd a.hom b.hom)) := by
+  have h₂ : (MorphismProperty.monomorphisms SSet.{v}).rlp (isoComma.snd a.hom b.hom) :=
+    MorphismProperty.pullback_snd _ _ ha.rlp_pathTarget
+  have := (CategoricalFibration.of_rlp_monomorphisms h₂).toInnerFibration
+  have hE : Quasicategory (isoComma a.hom b.hom) :=
+    quasicategory_of_innerFibration (isoComma.snd a.hom b.hom)
+  exact ⟨hE, .of_rlp_monomorphisms h₂⟩
+
 /-- The projections of the simplicial set of triples are equivalences. -/
 theorem isCategoricalEquivalence_isoComma {P Q Y : QCat.{v}} {a : P ⟶ Y} {b : Q ⟶ Y}
     (ha : QCat.IsCategoricalEquivalence a) (hb : QCat.IsCategoricalEquivalence b) :
@@ -165,14 +182,7 @@ theorem isCategoricalEquivalence_isoComma {P Q Y : QCat.{v}} {a : P ⟶ Y} {b : 
         (ObjectProperty.homMk (isoComma.fst a.hom b.hom)) ∧
       QCat.IsCategoricalEquivalence (X := ⟨isoComma a.hom b.hom, inferInstance⟩) (Y := Q)
         (ObjectProperty.homMk (isoComma.snd a.hom b.hom)) := by
-  have h₂ : (MorphismProperty.monomorphisms SSet.{v}).rlp (isoComma.snd a.hom b.hom) :=
-    MorphismProperty.pullback_snd _ _ ha.rlp_pathTarget
-  have := (CategoricalFibration.of_rlp_monomorphisms h₂).toInnerFibration
-  have hE : Quasicategory (isoComma a.hom b.hom) :=
-    quasicategory_of_innerFibration (isoComma.snd a.hom b.hom)
-  have h₃ : QCat.IsCategoricalEquivalence (X := ⟨isoComma a.hom b.hom, inferInstance⟩)
-      (Y := Q) (ObjectProperty.homMk (isoComma.snd a.hom b.hom)) :=
-    .of_rlp_monomorphisms h₂
+  obtain ⟨hE, h₃⟩ := isCategoricalEquivalence_isoComma_snd (b := b) ha
   refine ⟨hE, ?_, h₃⟩
   have hw : QCat.IsCategoricalEquivalence (X := ⟨isoComma a.hom b.hom, inferInstance⟩)
       (Y := ⟨isom Y.obj, inferInstance⟩) (ObjectProperty.homMk (isoComma.path a.hom b.hom)) := by
@@ -257,6 +267,15 @@ lemma lift_snd {V : L ⥤ SSet.{v}} (p : V ⟶ P) (q : V ⟶ Q) (h : p ≫ a = q
     ((p ≫ a).app l ≫ isom.const _) (q.app l)
       (by rw [Category.assoc, isom.const_isomSource, Category.comp_id, NatTrans.comp_app])
         (by rw [Category.assoc, isom.const_isomTarget, Category.comp_id, h, NatTrans.comp_app]))
+
+/-- The second projection is a levelwise equivalence if `a` is. -/
+theorem isLevelwiseEquivalence_snd_of_left {a : P ⟶ Y} (ha : IsLevelwiseEquivalence a)
+    [hQ : ∀ l, Quasicategory (Q.obj l)] : IsLevelwiseEquivalence (snd a b) :=
+  have := ha.1
+  have := ha.2.1
+  have h l := isCategoricalEquivalence_isoComma_snd (b := (ObjectProperty.homMk (b.app l) :
+    (⟨Q.obj l, inferInstance⟩ : QCat.{v}) ⟶ ⟨Y.obj l, inferInstance⟩)) (ha.2.2 l)
+  ⟨fun l ↦ (h l).choose, hQ, fun l ↦ (h l).choose_spec⟩
 
 variable {a b} (ha : IsLevelwiseEquivalence a) (hb : IsLevelwiseEquivalence b)
 
