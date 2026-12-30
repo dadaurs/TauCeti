@@ -11,6 +11,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.Arrow.ColimitHomotopy
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.HomotopyComposition
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.RelativeBarrBeck
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalArrowComma
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.FiberwiseRealizations
 
 /-!
@@ -95,6 +96,7 @@ lemma freeUnit_h_comp (hs : s ≫ bareEval A = 𝟙 X) : (freeUnit c hs).h ≫ q
     RelativeAdjunction.unit_comp, whiskerRight_fst_assoc, h]
 
 omit [CoCartesianFibration q] in
+/-- The underlying object of a module is a functor over the finite pointed sets. -/
 lemma value_modShape_comp : value A modShape.{u} ≫ q = π A := by
   rw [← forgetTensor_eq_value, forgetTensor_comp]
 
@@ -125,7 +127,8 @@ private lemma map_edge_eq_of_comp {Y : SSet.{u}} {p : Y ⟶ nerve FinPointed.{u}
   rw [h]
   exact (Category.comp_id (𝟙 n)) ▸ IsHomLift.comp _ _ _ _ _
 
-private lemma map_component_edge {Y Z : SSet.{u}} {p : Z ⟶ nerve FinPointed.{u}} {f g : Y ⟶ Z}
+/-- The components of a natural transformation over the identity lie over the identity. -/
+lemma map_component_edge {Y Z : SSet.{u}} {p : Z ⟶ nerve FinPointed.{u}} {f g : Y ⟶ Z}
     (H : Homotopy f g) (hH : H.h ≫ p = fst _ _ ≫ f ≫ p) {y : Y _⦋0⦌} {n : FinPointed.{u}}
     (hy : p.app _ (f.app _ y) = n.vertex) :
     ((H.component y).map p).edge = (nerve.edgeMk (𝟙 n)).edge := by
@@ -145,7 +148,8 @@ private lemma postcomp_h_comp {M Y S : SSet.{u}} {p : M ⟶ S} {q : Y ⟶ S} {V 
     (hh : h.h ≫ p = fst _ _ ≫ p) : (h.postcomp V).h ≫ q = fst _ _ ≫ ((V ≫ F) ≫ V) ≫ q := by
   rw [Homotopy.postcomp_h, Category.assoc, hV, hh, Category.assoc, hV, comp_eq hV hF]
 
-private lemma free_comp (hs : s ≫ bareEval A = 𝟙 X) :
+/-- The free module functor is a functor over the finite pointed sets. -/
+lemma free_comp (hs : s ≫ bareEval A = 𝟙 X) :
     (s ≫ (freeTensorAdjunction A c).left) ≫ π A = q := by
   rw [Category.assoc, RelativeAdjunction.left_comp, ← bareEval_comp, reassoc_of% hs]
 
@@ -204,9 +208,9 @@ local instance (priority := high) coCartesianFibration_of_symmetricMonoidal
 variable [SymmetricMonoidal q] (c : UnitalCleavage q) {s : X ⟶ bare A}
   {G : CoCartesianFunctor (π A) (π A)}
 
-/-- **The comparison on free modules.** If `A ⊗ x ⟶ A ⊗ (A ⊗ x) ⟶ G (A ⊗ x)` is an equivalence, then
-so is the map of underlying objects `A ⊗ x ⟶ G (A ⊗ x)`. -/
-theorem isIso_edge_of_free [X.Quasicategory] (hq : HasFiberwiseRealizations q)
+/-- **The comparison on free modules.** The map of underlying objects `A ⊗ x ⟶ G (A ⊗ x)` is given
+by the map of modules `A ⊗ x ⟶ A ⊗ (A ⊗ x) ⟶ G (A ⊗ x)`. -/
+theorem exists_edge_of_free [X.Quasicategory] (hq : HasFiberwiseRealizations q)
     (hs : s ≫ bareEval A = 𝟙 X)
     (hG : self A ≫ G.hom = self A)
     (h : Homotopy (value A modShape ≫ s ≫ (freeTensorAdjunction A c).left) G.hom)
@@ -214,10 +218,14 @@ theorem isIso_edge_of_free [X.Quasicategory] (hq : HasFiberwiseRealizations q)
     (hκ : ∀ M, homMk (κ.edge M) =
         homMk ((freeUnit c hs).component ((value A modShape).app _ M)) ≫
           homMk ((h.component M).map (value A modShape))) {x : X _⦋0⦌}
-    (hx : q.app _ x = (FinPointed.mk 1).vertex)
-    (hi : IsIso (homMk (((freeUnit c hs).component x).map (s ≫ (freeTensorAdjunction A c).left)) ≫
-      homMk (h.component ((s ≫ (freeTensorAdjunction A c).left).app _ x)))) :
-    IsIso (homMk (κ.edge ((s ≫ (freeTensorAdjunction A c).left).app _ x))) := by
+    (hx : q.app _ x = (FinPointed.mk 1).vertex) :
+    ∃ e : Edge ((s ≫ (freeTensorAdjunction A c).left).app _ x)
+        (G.hom.app _ ((s ≫ (freeTensorAdjunction A c).left).app _ x)),
+      homMk e = homMk (((freeUnit c hs).component x).map (s ≫ (freeTensorAdjunction A c).left)) ≫
+        homMk (h.component ((s ≫ (freeTensorAdjunction A c).left).app _ x)) ∧
+      (e.map (π A)).edge = (nerve.edgeMk (𝟙 (FinPointed.mk.{u} 1))).edge ∧
+      homMk (κ.edge ((s ≫ (freeTensorAdjunction A c).left).app _ x)) =
+        homMk (e.map (value A modShape)) := by
   have hπ : CoCartesianFibration (π A) := coCartesianFibration_π A hq
   have : (modulesOver A).Quasicategory := quasicategory_of_innerFibration (π A)
   have hq' : s ≫ bareπ A = q := by rw [← bareEval_comp, reassoc_of% hs]
@@ -240,15 +248,58 @@ theorem isIso_edge_of_free [X.Quasicategory] (hq : HasFiberwiseRealizations q)
     have hc := comp_eq value_modShape_comp hF
     exact map_edge_eq_of_comp he huq (map_component_edge _ (hh.trans (congrArg (_ ≫ ·) hc.symm))
       ((congrArg (fun f ↦ f.app (op ⦋0⦌) (F.app _ x)) hc).trans hM))
-  have key := κ.homMk_edge_eq_of_freePair hq G hG hM c hφ hφq D e heq
+  refine ⟨e, he, heq, κ.homMk_edge_eq_of_freePair hq G hG hM c hφ hφq D e heq
     (homMk_comp_eq_of_edge_eq (e := u) ((freeUnit_component_edge c hs x).trans
-      ((congrArg ((bareEval A).app _) hη.symm).trans D.val_edge.symm)) (by
-        rw [hκ, ← Category.assoc]
-        refine (congrArg (· ≫ _) ((freeUnit c hs).homMk_component_naturality u)).trans ?_
-        exact (Category.assoc _ _ _).trans (congrArg (homMk u ≫ ·) hV.symm)))
+      ((congrArg ((bareEval A).app _) hη.symm).trans D.val_edge.symm)) ?_)⟩
+  rw [hκ, ← Category.assoc]
+  refine (congrArg (· ≫ _) ((freeUnit c hs).homMk_component_naturality u)).trans ?_
+  exact (Category.assoc _ _ _).trans (congrArg (homMk u ≫ ·) hV.symm)
+
+/-- **The comparison on free modules is an equivalence** if `A ⊗ x ⟶ A ⊗ (A ⊗ x) ⟶ G (A ⊗ x)` is. -/
+theorem isIso_edge_of_free [X.Quasicategory] (hq : HasFiberwiseRealizations q)
+    (hs : s ≫ bareEval A = 𝟙 X)
+    (hG : self A ≫ G.hom = self A)
+    (h : Homotopy (value A modShape ≫ s ≫ (freeTensorAdjunction A c).left) G.hom)
+    (hh : h.h ≫ π A = fst _ _ ≫ π A) (κ : UnderlyingTransformation G)
+    (hκ : ∀ M, homMk (κ.edge M) =
+        homMk ((freeUnit c hs).component ((value A modShape).app _ M)) ≫
+          homMk ((h.component M).map (value A modShape))) {x : X _⦋0⦌}
+    (hx : q.app _ x = (FinPointed.mk 1).vertex)
+    (hi : IsIso (homMk (((freeUnit c hs).component x).map (s ≫ (freeTensorAdjunction A c).left)) ≫
+      homMk (h.component ((s ≫ (freeTensorAdjunction A c).left).app _ x)))) :
+    IsIso (homMk (κ.edge ((s ≫ (freeTensorAdjunction A c).left).app _ x))) := by
+  obtain ⟨e, he, -, key⟩ := exists_edge_of_free c hq hs hG h hh κ hκ hx
   rw [key]
   have : IsIso (homMk e) := he ▸ hi
-  exact inferInstanceAs (IsIso ((mapHomotopyCategory V).map (homMk e)))
+  exact inferInstanceAs (IsIso ((mapHomotopyCategory (value A modShape)).map (homMk e)))
+
+private lemma isUniversalArrow_comp {Y Z W : SSet.{u}} [Y.Quasicategory] [Z.Quasicategory]
+    [W.Quasicategory] {R : Y ⟶ Z} {i : Z ⟶ W} [IsFullyFaithful i] {V : Y ⟶ W} (hV : R ≫ i = V)
+    {z : Z _⦋0⦌} {y : Y _⦋0⦌} {η : Edge z (R.app _ y)} (hη : IsUniversalArrow R η) {w : W _⦋0⦌}
+    {η' : Edge w (V.app _ y)} (h : η'.edge = i.app _ η.edge) : IsUniversalArrow V η' := by
+  subst hV
+  obtain rfl : w = i.app _ z := by rw [← η'.src_eq, h, ← (η.map i).src_eq, Edge.map_edge]
+  obtain rfl : η' = η.map i := Edge.ext h
+  exact (isUniversalArrow_comp_iff i η).2 hη
+
+/-- The unit of the free modules is a universal arrow for the functor to underlying objects. -/
+theorem isUniversalArrow_freeUnit (hq : HasFiberwiseRealizations q) (hs : s ≫ bareEval A = 𝟙 X)
+    (x : X _⦋0⦌) : IsUniversalArrow (value A modShape)
+      (d := (s ≫ (freeTensorAdjunction A c).left).app _ x) ((freeUnit c hs).component x) := by
+  have hi : InnerFibration q := inferInstance
+  have : X.Quasicategory := quasicategory_of_innerFibration q
+  have hb : CoCartesianFibration (bareπ A) := coCartesianFibration_bareπ A
+  have : (bare A).Quasicategory := quasicategory_of_innerFibration (bareπ A)
+  have hπ : CoCartesianFibration (π A) := coCartesianFibration_π A hq
+  have : (modulesOver A).Quasicategory := quasicategory_of_innerFibration (π A)
+  have := IsFullyFaithful.of_rlp_monomorphisms (rlp_bareEval A)
+  refine isUniversalArrow_comp (R := (freeTensorAdjunction A c).right) (i := bareEval A)
+    (by rw [freeTensorAdjunction_right, ← forgetTensor_def, forgetTensor_eq_value])
+    ((freeTensorAdjunction A c).isUniversalArrow_of_isIso (isIso_zigzag_freeTensorAdjunction A c)
+      (d := (freeTensorAdjunction A c).left.app _ (s.app _ x))
+      ((freeTensorAdjunction A c).unit.component (s.app _ x))
+      ((freeTensorAdjunction A c).zigzag_def _ ▸ isIso_zigzag_freeTensorAdjunction A c (s.app _ x)))
+    (freeUnit_component_edge c hs x)
 
 /-- Each module is the realization of a simplicial object of free modules. -/
 private lemma exists_resolution (hq : HasFiberwiseRealizations q)

@@ -9,6 +9,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalArrowComma
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.EquivalentFunctors
 public import TauCeti.AlgebraicTopology.Quasicategory.Monad.BarrBeckComparison
+import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalTransformation
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Op
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
@@ -119,23 +120,42 @@ theorem IsBarrBeck.of_homotopy {C D : SSet.{u}} [C.Quasicategory] {G G' : D ⟶ 
 
 /-- **Comparison of monadic functors, up to homotopy.** Let `W : E ⟶ C` satisfy the Barr–Beck
 condition, with left adjoint `L`, and let `V : E ⟶ E` be an endofunctor with a natural equivalence
-`γ : W ⟶ W ∘ V`. If for each `c` there is an equivalence `e : L c ⟶ V (L c)` such that `γ` and
-`W e` agree on the unit `c ⟶ W (L c)`, then `V` is a categorical equivalence. -/
+`γ : W ⟶ W ∘ V`. If for each `c` there are a universal arrow `η : c ⟶ W d` and an equivalence
+`e : d ⟶ V d` such that `γ` and `W e` agree on `η`, then `V` is a categorical equivalence. -/
 theorem QCat.isCategoricalEquivalence_of_homotopy {C E : QCat.{u}} {L : C ⟶ E} {V : E ⟶ E}
     {W : E ⟶ C} (adj : Bicategory.Adjunction L W) (hW : IsBarrBeck W.hom)
     (γ : Homotopy W.hom (V.hom ≫ W.hom)) (hγ : ∀ d, (γ.component d).IsEquivalence)
-    (h : ∀ c : C.obj _⦋0⦌, ∃ (η : Edge c (W.hom.app _ (L.hom.app _ c)))
-      (e : Edge (L.hom.app _ c) (V.hom.app _ (L.hom.app _ c))), IsUniversalArrow W.hom η ∧
-        e.IsEquivalence ∧
+    (h : ∀ c : C.obj _⦋0⦌, ∃ (d : E.obj _⦋0⦌) (η : Edge c (W.hom.app _ d))
+      (e : Edge d (V.hom.app _ d)), IsUniversalArrow W.hom η ∧ e.IsEquivalence ∧
         homMk η ≫ homMk (γ.component _) = homMk η ≫ homMk (e.map W.hom)) :
     IsCategoricalEquivalence V := by
   have hi : IsIso (Homotopy.homotopyClass₂ (f := W) (g := V ≫ W) γ) :=
     (Homotopy.isIso_homotopyClass₂_iff_forall (f := W) (g := V ≫ W) γ).2 hγ
   refine isCategoricalEquivalence_of_isBarrBeck (adj.ofRightIso (@asIso _ _ _ _
     (Homotopy.homotopyClass₂ (f := W) (g := V ≫ W) γ) hi)) adj (hW.of_homotopy γ hγ) hW fun c ↦ ?_
-  obtain ⟨η, e, hη, he, hc⟩ := h c
-  obtain ⟨η', hη'⟩ := homMk_surjective (homMk η ≫ homMk (γ.component (L.hom.app _ c)))
-  exact ⟨η', hη.of_homotopy γ hγ hη', IsUniversalArrow.comp_isIso hη (homMk e)
-    ((Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 he) (hc.symm.trans hη'.symm)⟩
+  obtain ⟨d, η, e, hη, he, hc⟩ := h c
+  obtain ⟨u, hu⟩ : ∃ u : Edge c (W.hom.app _ (L.hom.app _ c)),
+    homMk u = adj.mapHomotopyCategory.unit.app (HomotopyCategory.mk c) := homMk_surjective _
+  obtain ⟨θ, hθ, hθ'⟩ := adj.exists_isEquivalence_of_isUniversalArrow hη hu.symm
+  have h₁ := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 hθ
+  have h₂ := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 (hθ.map V.hom)
+  have h₃ := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 ((hθ.map V.hom).map W.hom)
+  have h₄ := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 he
+  have hu' := adj.isUniversalArrow_unit hu.symm
+  obtain ⟨u', hu''⟩ := homMk_surjective (homMk u ≫ homMk (γ.component (L.hom.app _ c)))
+  refine ⟨u', hu'.of_homotopy γ hγ hu'', IsUniversalArrow.comp_isIso hu'
+    ((homMk θ ≫ homMk e) ≫ inv (homMk (θ.map V.hom))) inferInstance ?_⟩
+  refine (cancel_mono (homMk ((θ.map V.hom).map W.hom))).1 ?_
+  have hn := γ.homMk_component_naturality θ
+  have h₅ : (mapHomotopyCategory W.hom).map ((homMk θ ≫ homMk e) ≫ inv (homMk (θ.map V.hom))) ≫
+      homMk ((θ.map V.hom).map W.hom) = homMk (θ.map W.hom) ≫ homMk (e.map W.hom) := by
+    refine ((mapHomotopyCategory W.hom).map_comp _ (homMk (θ.map V.hom))).symm.trans ?_
+    rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+    exact (mapHomotopyCategory W.hom).map_comp _ _
+  refine (Category.assoc _ _ _).trans ((congrArg (homMk u ≫ ·) h₅).trans ?_)
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hθ').trans (hc.symm.trans ?_))
+  refine (congrArg (· ≫ _) hθ'.symm).trans ((Category.assoc _ _ _).trans ?_)
+  refine (congrArg (homMk u ≫ ·) hn).trans ((Category.assoc _ _ _).symm.trans ?_)
+  exact congrArg (· ≫ _) hu''.symm
 
 end SSet
