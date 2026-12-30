@@ -107,12 +107,12 @@ def wedge : FinPointed.{u} × FinPointed.{u} ⥤ FinPointed.{u} where
   map_id x := wedge_hom_ext (by simp) (by simp)
   map_comp f g := wedge_hom_ext (by simp) (by simp)
 
-@[reassoc (attr := simp)]
+@[reassoc, simp]
 lemma wedgeInl_wedge_map {x y : FinPointed.{u} × FinPointed.{u}} (f : x ⟶ y) :
     wedgeInl x.1 x.2 ≫ wedge.map f = f.1 ≫ wedgeInl y.1 y.2 :=
   wedgeInl_desc _ _
 
-@[reassoc (attr := simp)]
+@[reassoc, simp]
 lemma wedgeInr_wedge_map {x y : FinPointed.{u} × FinPointed.{u}} (f : x ⟶ y) :
     wedgeInr x.1 x.2 ≫ wedge.map f = f.2 ≫ wedgeInr y.1 y.2 :=
   wedgeInr_desc _ _

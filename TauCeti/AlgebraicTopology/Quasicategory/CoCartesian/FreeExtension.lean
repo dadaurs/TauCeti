@@ -485,6 +485,36 @@ private lemma lift_const_one_comp {A W : SSet.{u}} (a : A _⦋0⦌) (w : W _⦋0
   rw [lift_whiskerRight, lift_whiskerRight]
   congr 1
 
+/-- The counit of the free functor at `M` corresponds to the map `M (i T x) ⟶ M x` given by the
+counit of the coreflection. -/
+lemma homMk_freeHomotopy_component_comp (x : P _⦋0⦌) (M : (ihomFamily q β) _⦋0⦌)
+    (v : Edge ((lift (fst _ _ ≫ R.right) (snd _ _) ≫ ihomFamily.ev q (i ▷ Z ≫ β)).app _
+      (x, (ihomFamily.restr q i rfl).app _ M)) ((ihomFamily.ev q β).app _ (x, M)))
+    (hv : v.edge = (((R.counit.component x).tensor (Edge.id M)).map (ihomFamily.ev q β)).edge) :
+    homMk ((R.freeHomotopy c β).component (x, (ihomFamily.restr q i rfl).app _ M)) ≫
+      homMk (((Edge.id x).tensor ((R.freeCounit c β).component M)).map (ihomFamily.ev q β)) =
+        homMk v := by
+  symm
+  refine .trans ?_ (homMk_comp_homMk_eq_of_square v (Edge.id _) _ _
+    (lift (const x) (lift (const M) (𝟙 _)) ▷ Δ[1] ≫ (R.counitHomotopy c β).h) ?_ ?_ ?_ ?_)
+  · rw [homMk_id, Category.comp_id]
+  · rw [ι₀_comp_assoc, (R.counitHomotopy c β).h₀, hv, Edge.map_edge, Edge.tensor_edge,
+      Homotopy.component_edge, Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
+    refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
+    rw [comp_lift_assoc, lift_whiskerLeft_assoc]
+    exact congrArg₂ (fun s t ↦ lift s t ≫ ihomFamily.ev q β) (by rw [lift_snd]) rfl
+  · rw [← Category.assoc, lift_const_one_comp, Category.assoc, counitHomotopy_one,
+      lift_fst_assoc, const_comp, Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
+  · rw [← Category.assoc, lift_const_zero_comp, Category.assoc, counitHomotopy_zero,
+      lift_whiskerRight_assoc, const_comp]
+    exact Homotopy.component_edge _ _
+  · rw [ι₁_comp_assoc, (R.counitHomotopy c β).h₁]
+    change (ihomFamily.ev q β).app _ ((Edge.id x).edge, ((R.freeCounit c β).component M).edge) = _
+    rw [Homotopy.component_edge, Edge.id_edge,
+      σ_zero_eq_yonedaEquiv_const]
+    refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
+    rw [lift_whiskerLeft_assoc]
+
 /-- The chain of squares which shows that `c ≫ z₁ ≫ z₂ = c`. -/
 private lemma homMk_comp_homMk_comp_homMk_eq {p₀ p₁ p₁' p₂ r₀ r₁ : X _⦋0⦌}
     (e : Edge p₀ r₀) (e₁ : Edge p₁ r₁) (e₂ : Edge p₂ p₁') (a : Edge p₀ p₁) (a' : Edge p₀ p₁')
@@ -569,32 +599,10 @@ theorem isIso_zigzag_relativeAdjunction [B.Quasicategory] [Z.Quasicategory]
       refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
       rw [lift_whiskerLeft_assoc, comp_lift_assoc, lift_fst_assoc, lift_snd, const_comp]
     · exact (congrArg (· ≫ homMk a') (homMk_id _)).trans (Category.id_comp _)
-  have h₃ : homMk v' = homMk e₁ ≫ homMk z₂ := by
-    refine .trans ?_ (homMk_comp_homMk_eq_of_square v' (Edge.id _) e₁ z₂
-      (lift (const x) (lift (const ((R.freeFunctor c β).app _ G)) (𝟙 _)) ▷ Δ[1] ≫
-        (R.counitHomotopy c β).h) ?_ ?_ ?_ ?_)
-    · rw [homMk_id, Category.comp_id]
-    · rw [ι₀_comp_assoc, (R.counitHomotopy c β).h₀]
-      change v.edge = _
-      rw [Edge.map_edge, Edge.tensor_edge, Homotopy.component_edge, Edge.id_edge,
-        σ_zero_eq_yonedaEquiv_const]
-      refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
-      rw [comp_lift_assoc, lift_whiskerLeft_assoc]
-      refine congrArg₂ (fun s t ↦ lift s t ≫ evP) ?_ ?_
-      · rw [lift_whiskerLeft_assoc, lift_snd]
-      · rw [lift_snd_assoc, lift_fst, const_comp]
-    · rw [← Category.assoc, lift_const_one_comp, Category.assoc, counitHomotopy_one,
-        lift_fst_assoc, const_comp, Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
-      rfl
-    · rw [← Category.assoc, lift_const_zero_comp, Category.assoc, counitHomotopy_zero,
-        lift_whiskerRight_assoc, const_comp]
-      exact Homotopy.component_edge _ _
-    · rw [ι₁_comp_assoc, (R.counitHomotopy c β).h₁]
-      change evP.app _ ((Edge.id x).edge, ε.edge) = _
-      rw [Homotopy.component_edge, Edge.id_edge,
-        σ_zero_eq_yonedaEquiv_const]
-      refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
-      rw [lift_whiskerLeft_assoc]
+  have h₃ : homMk v' = homMk e₁ ≫ homMk z₂ :=
+    (R.homMk_freeHomotopy_component_comp c β x _ v' (congrArg
+      (fun s ↦ evP.app _ ((R.counit.component x).edge, s))
+        (σ_naturality_apply (R.freeFunctor c β) 0 G))).symm
   have h₄ : homMk w ≫ homMk e = homMk e₂ ≫ homMk v :=
     H.homMk_component_naturality ((R.counit.component x).tensor (Edge.id G))
   have h₅ : homMk t ≫ homMk w = 𝟙 _ := by
@@ -632,6 +640,33 @@ theorem isIso_zigzag_relativeAdjunction [B.Quasicategory] [Z.Quasicategory]
     exact (congrArg (fun s ↦ β.app _ (yonedaEquiv (const x), s)) hu).trans (hc _)
   · refine (hq _).trans ?_
     exact (congrArg (fun s ↦ β.app _ (yonedaEquiv (const x), s)) hε).trans (hc _)
+
+/-- **The adjunct of a map of functors, objectwise.** Let `η : G ⟶ i^* M`. The value at `x` of its
+adjunct `F G ⟶ M` corresponds to the composite `G (T x) ⟶ M (i T x) ⟶ M x` under the transport
+`G (T x) ⟶ (F G) x`. -/
+lemma homMk_freeHomotopy_component_comp_adjunct [X.Quasicategory] [(ihomFamily q β).Quasicategory]
+    {G : (ihomFamily q (i ▷ Z ≫ β)) _⦋0⦌} {M : (ihomFamily q β) _⦋0⦌}
+    (η : Edge G ((ihomFamily.restr q i rfl).app _ M)) (φ : Edge ((R.freeFunctor c β).app _ G) M)
+    (hφ : homMk φ = homMk (η.map (R.freeFunctor c β)) ≫ homMk ((R.freeCounit c β).component M))
+    (x : P _⦋0⦌)
+    (v : Edge ((lift (fst _ _ ≫ R.right) (snd _ _) ≫ ihomFamily.ev q (i ▷ Z ≫ β)).app _
+      (x, (ihomFamily.restr q i rfl).app _ M)) ((ihomFamily.ev q β).app _ (x, M)))
+    (hv : v.edge = (((R.counit.component x).tensor (Edge.id M)).map (ihomFamily.ev q β)).edge) :
+    homMk ((R.freeHomotopy c β).component (x, G)) ≫
+      homMk (((Edge.id x).tensor φ).map (ihomFamily.ev q β)) =
+        homMk (((Edge.id x).tensor η).map
+          (lift (fst _ _ ≫ R.right) (snd _ _) ≫ ihomFamily.ev q (i ▷ Z ≫ β))) ≫ homMk v := by
+  obtain ⟨τ⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 hφ.symm
+  have h : homMk (((Edge.id x).tensor φ).map (ihomFamily.ev q β)) =
+      homMk (((Edge.id x).tensor (η.map (R.freeFunctor c β))).map (ihomFamily.ev q β)) ≫
+        homMk (((Edge.id x).tensor ((R.freeCounit c β).component M)).map (ihomFamily.ev q β)) :=
+    (homMk_comp_homMk (((Edge.CompStruct.idComp (Edge.id x)).tensor τ).map
+      (ihomFamily.ev q β))).symm
+  refine (congrArg (homMk _ ≫ ·) h).trans ((Category.assoc _ _ _).symm.trans ?_)
+  rw [← R.homMk_freeHomotopy_component_comp c β x M v hv]
+  refine .trans ?_ (Category.assoc _ _ _)
+  exact congrArg (· ≫ homMk _)
+    ((R.freeHomotopy c β).homMk_component_naturality ((Edge.id x).tensor η)).symm
 
 end Zigzag
 

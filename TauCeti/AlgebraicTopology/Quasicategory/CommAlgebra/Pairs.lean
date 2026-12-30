@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.MarkedFunctorFamily
 public import TauCeti.AlgebraicTopology.Quasicategory.SymmetricMonoidal
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalRestriction
@@ -29,6 +28,7 @@ commutative operad with itself is given by the category of pairs of finite point
 
 ## Main definitions
 
+* `SSet.algebraFunctors`: the commutative algebras, as functors on `Fin_*`.
 * `SSet.algebraPairs`: the functors on `Fin_* × Fin_*` over the wedge sum.
 * `SSet.algebraDoubles`: the pairs of commutative algebras, indexed by a set with two elements.
 * `SSet.algebraPairs.toDoubles`: the restriction to the two factors.
@@ -59,10 +59,19 @@ abbrev twoPoints : SSet.{u} := (Functor.const SimplexCategoryᵒᵖ).obj (ULift.
 def pairInertEdges : Set ((nerve (FinPointed.{u} × FinPointed.{u})) _⦋1⦌) :=
   {e | (ComposableArrows.hom e).1.IsInert ∧ (ComposableArrows.hom e).2.IsInert}
 
+/-- The identity of `N(Fin_*)` as a family of maps with trivial parameters. -/
+@[expose]
+def algebraShape : nerve FinPointed.{u} ⊗ Δ[0] ⟶ nerve FinPointed.{u} := fst _ _
+
+/-- The inert maps of finite pointed sets. -/
+@[expose]
+def algebraInertEdges : Set ((nerve FinPointed.{u}) _⦋1⦌) :=
+  {e | (ComposableArrows.hom e).IsInert}
+
 /-- The wedge sum as a family of maps to `N(Fin_*)`, with trivial parameters. -/
 @[expose]
 def wedgeShape : nerve (FinPointed.{u} × FinPointed.{u}) ⊗ Δ[0] ⟶ nerve FinPointed.{u} :=
-  fst _ _ ≫ nerveMap wedge
+  nerveMap wedge ▷ _ ≫ algebraShape
 
 /-- The projection of two copies of `N(Fin_*)` to `N(Fin_*)`, with trivial parameters. -/
 @[expose]
@@ -89,6 +98,10 @@ lemma axes_mem {e : (twoPoints.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋1⦌
   isInert_wedgeSquare_map _ he he
 
 variable {X : SSet.{u}} (q : X ⟶ nerve FinPointed.{u})
+
+/-- The commutative algebras in the total space of `q`, as a family of functors with trivial
+parameters. -/
+noncomputable abbrev algebraFunctors : SSet.{u} := markedFamily q algebraShape algebraInertEdges
 
 /-- The functors on `Fin_* × Fin_*` over the wedge sum which send pairs of inert maps to coCartesian
 edges. -/
