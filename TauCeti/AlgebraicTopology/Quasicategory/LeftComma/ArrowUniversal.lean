@@ -45,6 +45,17 @@ open HomotopyCategory
 
 variable {A X Z : SSet.{u}}
 
+/-- The vertex of `Fun(Δ[1], X)` given by an edge ends at the target of the edge. -/
+lemma evalAt_one_app_arrow {a b : X _⦋0⦌} (e : Edge a b) :
+    (evalAt (stdSimplex.obj₀Equiv.symm 1) X).app _
+      ((ihomObj₀Equiv _ _).symm (yonedaEquiv.symm e.edge)) = b := by
+  have h : (yonedaEquiv.symm e.edge).app _ (yonedaEquiv (𝟙 Δ[1])) = e.edge := by
+    rw [← yonedaEquiv_comp, Category.id_comp, Equiv.apply_symm_apply]
+  rw [evalAt_app_ihomObj₀Equiv_symm]
+  refine Eq.trans ?_ ((((yonedaEquiv.symm e.edge).naturality_apply (SimplexCategory.δ 0).op
+    (yonedaEquiv (𝟙 Δ[1]))).trans (congrArg _ h)).trans e.tgt_eq)
+  exact congrArg _ (stdSimplex.ext _ _ fun j ↦ by fin_cases j; rfl)
+
 /-- An edge of `Fun(Δ[1], X)` between the vertices given by edges `e` and `e'` defines a
 commutative square in the homotopy category. -/
 theorem homMk_comp_homMk_of_edge_arrow [X.Quasicategory] {a b a' b' : X _⦋0⦌} {e : Edge a b}
