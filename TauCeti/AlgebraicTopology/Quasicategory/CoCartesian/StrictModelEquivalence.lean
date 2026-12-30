@@ -263,7 +263,8 @@ private lemma isCoCartesian_hom [CoCartesianFibration q] {x y : X _⦋0⦌} (e :
       (fiber q (vtx b)).ι).IsCoCartesian q :=
     h₂.of_edge_eq (ConcreteCategory.congr_hom (NatTrans.congr_app (P.app_eval b) _) e₁.edge).symm
   refine (Edge.isEquivalence_iff_of_edge_eq (e := e₁.map (P.app b)) ?_).1
-    (((QCat.IsCategoricalEquivalence.of_rlp_monomorphisms (X := ⟨(strictModel q).obj b, inferInstance⟩)
+    (((QCat.IsCategoricalEquivalence.of_rlp_monomorphisms
+    (X := ⟨(strictModel q).obj b, inferInstance⟩)
     (Y := ⟨fiber q (vtx b), inferInstance⟩) (p := ObjectProperty.homMk (evalId q b))
     ((strictModel.rlp_eval q b))).isEquivalence_map_iff (e₁.map (P.app b))).1
       h₃.isEquivalence_of_map_fiber_ι)
@@ -297,7 +298,8 @@ private lemma fiberPair_ι (b : C) : (fiber q (vtx b)).ι ≫ toWeightedNerve q 
       (pullback.fst q (nerve.overForget (s.base.obj (Fin.last n)))).app _ (s.fib (Fin.last n))) hy
     have h₁ : (pullback.fst q (nerve.overForget b)).app _ y = X.map (SimplexCategory.subinterval 0
         (Fin.last n) (by simp)).op σ.val :=
-      (congrArg _ (weightedNerve.ι_app_fib_last b y).symm).trans <| h.trans (fst_toWeightedNerve_app_fib q σ.val (Fin.last n))
+      (congrArg _ (weightedNerve.ι_app_fib_last b y).symm).trans <|
+        h.trans (fst_toWeightedNerve_app_fib q σ.val (Fin.last n))
     refine (h₁.trans ?_).trans (FunctorToTypes.fst_app_lift_app _ _ _ _).symm
     refine (congrArg (fun k ↦ X.map k.op σ.val)
       (TauCeti.SimplexCategory.subinterval_zero_eq_id _)).trans ?_
