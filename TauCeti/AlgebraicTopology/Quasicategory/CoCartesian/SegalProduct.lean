@@ -24,7 +24,8 @@ The functors may be required to send further edges to coCartesian edges.
 
 ## Main results
 
-* `SSet.Edge.isCoCartesian_of_rlp`: every edge is coCartesian for a trivial fibration.
+* `SSet.Edge.isCoCartesian_of_rlp`, `SSet.Edge.exists_lift_of_rlp`: edges lift along a trivial
+  fibration, and all of them are coCartesian.
 * `SSet.markedFamily.rlp_restr_whiskerLeft_points`: the restriction to the `A × {v i}` is a trivial
   fibration.
 
@@ -49,6 +50,27 @@ lemma Edge.isCoCartesian_of_rlp {X Y : SSet.{u}} {p : X ⟶ Y}
   have := hp Λ[n + 2, 0].ι (.infer_property _)
   have sq : CommSq σ₀ Λ[n + 2, 0].ι p τ := ⟨hτ⟩
   exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
+
+/-- Edges lift along a trivial fibration, with given source. -/
+lemma Edge.exists_lift_of_rlp {X Y : SSet.{u}} {p : X ⟶ Y}
+    (hp : (monomorphisms SSet.{u}).rlp p) {x : X _⦋0⦌} {y : Y _⦋0⦌} (e : Edge (p.app _ x) y) :
+    ∃ (x' : X _⦋0⦌) (f : Edge x x'), p.app _ f.edge = e.edge := by
+  let i : Δ[0] ⟶ Δ[1] := const (stdSimplex.obj₀Equiv.symm 0)
+  have : Mono i := stdSimplex.isTerminalObj₀.mono_from i
+  have := hp i (.infer_property _)
+  have sq : CommSq (const x) i p (yonedaEquiv.symm e.edge) := ⟨by
+    rw [const_comp, const_comp]
+    exact congrArg const e.yonedaEquiv_symm_edge_app_zero.symm⟩
+  let l : Δ[1] ⟶ X := sq.lift
+  let u : Edge (stdSimplex.obj₀Equiv.symm 0 : (Δ[1] : SSet.{u}) _⦋0⦌)
+      (stdSimplex.obj₀Equiv.symm 1) :=
+    Edge.mk (yonedaEquiv (𝟙 Δ[1])) (by ext a; fin_cases a; rfl) (by ext a; fin_cases a; rfl)
+  have hl : l.app _ (stdSimplex.obj₀Equiv.symm 0) = x := by
+    have := congrArg yonedaEquiv sq.fac_left
+    rwa [const_comp, yonedaEquiv_const, yonedaEquiv_const] at this
+  refine ⟨_, Edge.mk (u.map l).edge ((u.map l).src_eq.trans hl) (u.map l).tgt_eq, ?_⟩
+  refine (yonedaEquiv_comp (𝟙 _) (l ≫ p)).symm.trans ?_
+  rw [Category.id_comp, sq.fac_right, Equiv.apply_symm_apply]
 
 namespace markedFamily
 

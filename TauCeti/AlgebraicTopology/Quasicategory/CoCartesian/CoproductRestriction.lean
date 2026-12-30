@@ -178,9 +178,10 @@ variable {M : Set (K _⦋1⦌)} {M₁ : Set (K₁ _⦋1⦌)}
 /-- **The coCartesian edges for the restriction to a summand**, for functors which preserve marked
 edges. -/
 theorem isCoCartesian_restr_of_isColimit [InnerFibration q] {G G' : (markedFamily q f M) _⦋0⦌}
-    (φ : Edge G G') (hj : ∀ e ∈ M₁, j₁.app _ e ∈ M)
+    (φ : Edge G G') {f₁ : K₁ ⊗ Z ⟶ B} (h : f₁ = j₁ ▷ Z ≫ f) (hj : ∀ e ∈ M₁, j₁.app _ e ∈ M)
     (hφ : ∀ k : K₂ _⦋0⦌, (φ.map (ι q f M ≫ ihomFamily.evalAt q f (j₂.app _ k))).IsCoCartesian q) :
-    φ.IsCoCartesian (restr q j₁ (f := f) rfl hj) := by
+    φ.IsCoCartesian (restr q j₁ h hj) := by
+  subst h
   refine Edge.IsCoCartesian.of_comp_mono (m := ι q _ M₁) ?_
   rw [restr_ι]
   exact .of_map_fullEnhancedSubcategory_ι
@@ -189,13 +190,14 @@ theorem isCoCartesian_restr_of_isColimit [InnerFibration q] {G G' : (markedFamil
 /-- **Lifting along the restriction to a summand**, for functors which preserve marked edges. The
 marked edges of `K = K₁ ⊔ K₂` are supposed to be marked edges of `K₁` or edges of `K₂`. -/
 theorem exists_edge_restr_eq_of_isColimit [B.Quasicategory] [CoCartesianFibration q]
-    (hj : ∀ e ∈ M₁, j₁.app _ e ∈ M)
+    {f₁ : K₁ ⊗ Z ⟶ B} (h : f₁ = j₁ ▷ Z ≫ f) (hj : ∀ e ∈ M₁, j₁.app _ e ∈ M)
     (hM : ∀ e ∈ M, (∃ e₁ ∈ M₁, j₁.app _ e₁ = e) ∨ ∃ e₂, j₂.app _ e₂ = e)
-    {G : (markedFamily q f M) _⦋0⦌} {G₁ : (markedFamily q (j₁ ▷ Z ≫ f) M₁) _⦋0⦌}
-    (e : Edge ((restr q j₁ (f := f) rfl hj).app _ G) G₁) :
+    {G : (markedFamily q f M) _⦋0⦌} {G₁ : (markedFamily q f₁ M₁) _⦋0⦌}
+    (e : Edge ((restr q j₁ h hj).app _ G) G₁) :
     ∃ (G' : (markedFamily q f M) _⦋0⦌) (φ : Edge G G'),
       (∀ k : K₂ _⦋0⦌, (φ.map (ι q f M ≫ ihomFamily.evalAt q f (j₂.app _ k))).IsCoCartesian q) ∧
-        (restr q j₁ (f := f) rfl hj).app _ φ.edge = e.edge := by
+        (restr q j₁ h hj).app _ φ.edge = e.edge := by
+  subst h
   have hr {n} (x : (markedFamily q f M) _⦋n⦌) : ((restr q j₁ (f := f) rfl hj).app _ x).val =
       (ihomFamily.restr q j₁ (f := f) rfl).app _ x.val := by
     have := NatTrans.congr_app (restr_ι (q := q) (M := M) j₁ (f := f) rfl hj) (op ⦋n⦌)
@@ -217,7 +219,7 @@ theorem exists_edge_restr_eq_of_isColimit [B.Quasicategory] [CoCartesianFibratio
     · have h₂ : PreservesMarked {a | j₂.app _ a ∈ M}
           ((ihomFamily.restr q j₂ (f := f) rfl).app _ G) := hG.restr rfl fun _ h ↦ h
       have := (preservesMarked_restr_iff j₂ (f := f) rfl).1 (h₂.of_edge (φ.map _) fun k ↦
-        (hφ k).of_edge_eq (by rw [← restr_evalAt j₂ (f := f) rfl]; rfl)) (Edge.mk' a₂)
+        (hφ k).of_edge_eq (by rw [← ihomFamily.restr_evalAt j₂ (f := f) rfl]; rfl)) (Edge.mk' a₂)
           (haa.symm ▸ ha : j₂.app _ a₂ ∈ M)
       exact this.of_edge_eq (congrArg (fun a ↦ (ev q f).app _ (a, _)) haa)
   have hφM : φ.edge ∈ ((ihomFamily q f).fullEnhancedSubcategory (PreservesMarked M)).obj _ :=

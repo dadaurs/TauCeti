@@ -123,6 +123,27 @@ lemma restr_ι (j : K' ⟶ K) (h : f' = j ▷ Z ≫ f) (hj : ∀ e ∈ M', j.app
     restr q j h hj ≫ ι q f' M' = ι q f M ≫ ihomFamily.restr q j h :=
   fullEnhancedSubcategory.map_ι _ _
 
+/-- Restriction is functorial in the shape. -/
+lemma restr_restr {K'' : SSet.{u}} {f'' : K'' ⊗ Z ⟶ B} {M'' : Set (K'' _⦋1⦌)} (j : K' ⟶ K)
+    (j' : K'' ⟶ K') {j'' : K'' ⟶ K} (hj'' : j' ≫ j = j'') (h : f' = j ▷ Z ≫ f)
+    (h' : f'' = j' ▷ Z ≫ f') (h'' : f'' = j'' ▷ Z ≫ f) (hj : ∀ e ∈ M', j.app _ e ∈ M)
+    (hj' : ∀ e ∈ M'', j'.app _ e ∈ M') (hk : ∀ e ∈ M'', j''.app _ e ∈ M) :
+    restr q j h hj ≫ restr q j' h' hj' = restr q j'' h'' hk := by
+  subst hj''
+  rw [← cancel_mono (ι q f'' M''), Category.assoc, restr_ι, restr_ι_assoc, restr_ι,
+    ihomFamily.restr_restr j j' h h' h'']
+
+lemma restr_id (h : f = 𝟙 K ▷ Z ≫ f) (hj : ∀ e ∈ M, (𝟙 K : K ⟶ K).app _ e ∈ M) :
+    restr q (𝟙 K) h hj = 𝟙 _ := by
+  rw [← cancel_mono (ι q f M), restr_ι, ihomFamily.restr_id, Category.comp_id, Category.id_comp]
+
+/-- The values of a restriction. -/
+@[reassoc]
+lemma restr_evalAt (j : K' ⟶ K) (h : f' = j ▷ Z ≫ f) (hj : ∀ e ∈ M', j.app _ e ∈ M)
+    (k : K' _⦋0⦌) : restr q j h hj ≫ ι q f' M' ≫ ihomFamily.evalAt q f' k =
+      ι q f M ≫ ihomFamily.evalAt q f (j.app _ k) := by
+  rw [restr_ι_assoc, ihomFamily.restr_evalAt]
+
 /-- Restriction along a monomorphism which preserves the marked edges is an inner fibration. -/
 instance innerFibration_restr [InnerFibration q] (j : K' ⟶ K) [Mono j] (h : f' = j ▷ Z ≫ f)
     (hj : ∀ e ∈ M', j.app _ e ∈ M) : InnerFibration (restr q j h hj) := by
