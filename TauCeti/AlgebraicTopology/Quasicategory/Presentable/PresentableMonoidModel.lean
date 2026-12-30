@@ -145,7 +145,8 @@ theorem presentable : PresentableTensor.objects.{w, w + 1} κ (L.diagram.obj (.m
       hq.cardinalPresentableObjects_fiber.isPresentable
     ⟨(h.isCardinalAccessible_iff κ).2 hq.isCardinalAccessible,
       ((h.isPresentable_iff.{w, max (w + 1) v}).2 this).toHasColimitsOfSize⟩
-  exact ⟨inferInstance, (isCardinalAccessible_uliftFunctor_obj_iff.{w, max (w + 1) v, w + 1}).1 h'.1,
+  exact ⟨inferInstance,
+    (isCardinalAccessible_uliftFunctor_obj_iff.{w, max (w + 1) v, w + 1}).1 h'.1,
     (hasColimitsOfSize_uliftFunctor_obj_iff.{w, max (w + 1) v, w + 1}).1 h'.2⟩
 
 /-- Multiplication by an object of the model preserves small colimits. -/

@@ -114,4 +114,58 @@ theorem exists_comp_simplicialNerveMap_inclusion_eq
   let E := (nerve.edgeMk l).map (G.map i j)
   exact hW (E.ofEq (Equiv.apply_symm_apply _ _).symm (Equiv.apply_symm_apply _ _).symm) h
 
+variable (W) in
+/-- The simplicial functor from a wide simplicial subcategory to the restricted simplicial category
+without a condition on objects. -/
+private noncomputable def toRestricted :
+    EnrichedFunctor SSet.{v} (WideSubcategory W) (Restricted (⊤ : ObjectProperty C) W) where
+  obj X := ⟨X, trivial⟩
+  map X Y := 𝟙 (X ⟶[SSet] Y)
+  map_id X := Category.comp_id _
+  map_comp X Y Z := by
+    rw [id_tensorHom_id]
+    exact (Category.comp_id _).trans (Category.id_comp _).symm
+
+variable (W) in
+private noncomputable def ofRestricted :
+    EnrichedFunctor SSet.{v} (Restricted (⊤ : ObjectProperty C) W) (WideSubcategory W) where
+  obj X := X.obj
+  map X Y := 𝟙 (X.obj ⟶[SSet] Y.obj)
+  map_id X := Category.comp_id _
+  map_comp X Y Z := by
+    refine (Category.comp_id _).trans ((Category.id_comp _).symm.trans ?_)
+    exact congrArg (· ≫ eComp SSet X.obj Y.obj Z.obj) (id_tensorHom_id _ _).symm
+
+/-- **Simplices of a wide subcategory.** A map to the simplicial nerve of `C` factors through the
+simplicial nerve of a wide simplicial subcategory if its edges are given by morphisms of this
+subcategory. -/
+theorem exists_comp_simplicialNerveMap_simplicialInclusion_eq
+    (hW : ∀ ⦃X Y : C⦄ ⦃f g : X ⟶ Y⦄, Edge (homEquiv' X Y f) (homEquiv' X Y g) → W f → W g)
+    {K : SSet.{max u v}} (b : K ⟶ SimplicialNerve C)
+    (hb : ∀ e : K _⦋1⦌, ∃ (X Y : C) (f : X ⟶ Y), W f ∧ (edgeMk f).edge = b.app _ e) :
+    ∃ b', b' ≫ simplicialNerveMap (WideSubcategory.simplicialInclusion W) = b := by
+  have h₁ : simplicialNerveMap (ofRestricted W) ≫
+      simplicialNerveMap (WideSubcategory.simplicialInclusion W) =
+        simplicialNerveMap (inclusion ⊤ W) := by
+    rw [← simplicialNerveMap_comp]
+    refine congrArg simplicialNerveMap (EnrichedFunctor.ext _ (fun _ ↦ rfl) fun X Y ↦ ?_)
+    exact (Category.comp_id _).trans (Category.id_comp _)
+  have h₂ : simplicialNerveMap (toRestricted W) ≫ simplicialNerveMap (inclusion ⊤ W) =
+      simplicialNerveMap (WideSubcategory.simplicialInclusion W) := by
+    rw [← simplicialNerveMap_comp]
+    refine congrArg simplicialNerveMap (EnrichedFunctor.ext _ (fun _ ↦ rfl) fun X Y ↦ ?_)
+    exact (Category.comp_id _).trans (Category.id_comp _)
+  obtain ⟨b', hb'⟩ := exists_comp_simplicialNerveMap_inclusion_eq (P := ⊤) hW b fun y ↦ by
+    obtain ⟨X, Y, f, hf, h⟩ := hb (SSet.yonedaEquiv y)
+    let f' : (⟨X⟩ : WideSubcategory W) ⟶ ⟨Y⟩ := ⟨f, hf⟩
+    refine ⟨SSet.yonedaEquiv.symm (edgeMk f').edge ≫ simplicialNerveMap (toRestricted W), ?_⟩
+    rw [Category.assoc, h₂]
+    refine SSet.yonedaEquiv.injective ?_
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, ← h]
+    refine (congrArg Edge.edge (edgeMk_map_simplicialNerveMap
+      (WideSubcategory.simplicialInclusion W) f')).trans ((Edge.ofEq_edge _ _ _).trans ?_)
+    exact congrArg (fun k ↦ (edgeMk k).edge)
+      ((Equiv.symm_apply_eq _).2 (WideSubcategory.eHomEquiv_ι f'))
+  exact ⟨b' ≫ simplicialNerveMap (ofRestricted W), by rw [Category.assoc, h₁, hb']⟩
+
 end CategoryTheory.SimplicialNerve

@@ -93,7 +93,8 @@ private lemma unaryPart_comp {X Y Z : MultilinearOperators K P} (f : X ⟶ Y) (g
         (proj_unaryPart f j.val i))
   rfl
 
-private lemma equivalentFunctors_of_edge {X Y : MultilinearOperators K P} [IsColimitClass K P]
+/-- Morphisms joined by an edge of the mapping space have equivalent components. -/
+lemma equivalentFunctors_of_edge {X Y : MultilinearOperators K P} [IsColimitClass K P]
     {α : X.idx ⟶ Y.idx} {f g : ∀ j, (component X Y α j : SSet) _⦋0⦌}
     (e : Edge (X := mapping X Y) ⟨α, f⟩ ⟨α, g⟩) (j : Fin Y.idx.len) :
     EquivalentFunctors (ihomObj₀Equiv _ _ (f j).val) (ihomObj₀Equiv _ _ (g j).val) := by
