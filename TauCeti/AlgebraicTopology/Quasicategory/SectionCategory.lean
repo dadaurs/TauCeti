@@ -109,7 +109,8 @@ lemma arrow_restrict_restrict (G : I' ⥤ I) (G' : I'' ⥤ I') {a b : SectionCat
     rfl
   · rw [Category.assoc, baseChangeHomotopy_h_snd, whiskerRight_fst_assoc]
     exact (congrArg (· ≫ nerveMap G') (baseChangeHomotopy_h_snd (isPullback_baseChange Y (G' ⋙ G))
-      (nerveMap (G' ⋙ G)) _ H hH)).trans (by rw [Category.assoc, Category.id_comp, Category.comp_id])
+      (nerveMap (G' ⋙ G)) _ H hH)).trans (by
+        rw [Category.assoc, Category.id_comp, Category.comp_id])
 
 /-- Restriction along the identity. -/
 lemma arrow_restrict_id {a b : SectionCategory Y} (φ : a ⟶ b) :
