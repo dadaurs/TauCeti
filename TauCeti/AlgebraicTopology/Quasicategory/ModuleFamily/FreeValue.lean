@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Underlying
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.CommAlgebra
 public import TauCeti.CategoryTheory.Category.Pointed.SegalAction
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyRestriction
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalBase
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalHom
 import TauCeti.AlgebraicTopology.Quasicategory.Comma.Edge
 import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.FreeTensor
@@ -523,6 +524,7 @@ theorem exists_freePair_unit [(modulesOver A).Quasicategory] {x : (bare A) _⦋0
     (hc : IsIso ((freeTensorAdjunction A c).zigzag x)) :
     ∃ (η : Edge x ((toBare A).app _ M)) (φ : Edge ((freeTensorAdjunction A c).left.app _ x) M),
       η.edge = ((freeTensorAdjunction A c).unit.component x).edge ∧ IsIso (homMk φ) ∧
+        (φ.map (π A)).edge = (nerve.edgeMk (𝟙 (FinPointed.mk.{u} 1))).edge ∧
         Nonempty (FreePair c η φ) := by
   subst hM
   let L := freeTensorAdjunction A c
@@ -539,15 +541,31 @@ theorem exists_freePair_unit [(modulesOver A).Quasicategory] {x : (bare A) _⦋0
   let ε := (L.counit.component (L.left.app _ x)).ofEq h₂ rfl
   have hε : ε.edge = (L.counit.component (L.left.app _ x)).edge := Edge.ofEq_edge _ h₂ rfl
   obtain ⟨φ, hφ⟩ := homMk_surjective (homMk (η.map L.left) ≫ homMk ε)
-  refine ⟨η, φ, hη, ?_, nonempty_freePair c hx ?_ η ?_ φ ε hε hφ⟩
+  have hηq : (η.map (bareπ A)).edge = (nerve.edgeMk (𝟙 (FinPointed.mk.{u} 1))).edge := by
+    refine (congrArg ((bareπ A).app _) hη).trans ((L.unit.map_component_edge ?_ x).trans ?_)
+    · rw [L.unit_comp, Category.id_comp]
+    · exact (congrArg ((nerve FinPointed.{u}).σ 0) hx).trans (edgeMk_id _).symm
+  have hM : (π A).app _ (L.left.app _ x) = (FinPointed.mk 1).vertex :=
+    (ConcreteCategory.congr_hom (NatTrans.congr_app L.left_comp (op ⦋0⦌)) x).trans hx
+  refine ⟨η, φ, hη, ?_, ?_, nonempty_freePair c hx hM η hηq φ ε hε hφ⟩
   · rw [hφ]
     rw [RelativeAdjunction.zigzag_def] at hc
     exact isIso_homMk_comp_homMk_of_edge_eq (e := (L.unit.component x).map L.left)
       (f := L.counit.component (L.left.app _ x)) (congrArg (L.left.app _) hη.symm) hε.symm hc
-  · exact (ConcreteCategory.congr_hom (NatTrans.congr_app L.left_comp (op ⦋0⦌)) x).trans hx
-  · refine (congrArg ((bareπ A).app _) hη).trans ((L.unit.map_component_edge ?_ x).trans ?_)
-    · rw [L.unit_comp, Category.id_comp]
-    · refine (congrArg ((nerve FinPointed.{u}).σ 0) hx).trans (edgeMk_id _).symm
+  · have h₁ : (toBase (π A)).IsHomLift (𝟙 (FinPointed.mk.{u} 1)) (homMk (η.map L.left)) := by
+      exact isHomLift_homMk_iff.2
+        ((congrArg (fun f ↦ f.app (op ⦋1⦌) η.edge) L.left_comp).trans hηq)
+    have h₂ : (toBase (π A)).IsHomLift (𝟙 (FinPointed.mk.{u} 1)) (homMk ε) := by
+      refine isHomLift_homMk_iff.2 ((congrArg ((π A).app _) hε).trans
+        ((L.counit.map_component_edge ?_ _).trans ?_))
+      · rw [L.counit_comp, Category.assoc, L.left_comp, L.right_comp]
+      · refine .trans (congrArg ((nerve FinPointed.{u}).σ 0) ?_) (edgeMk_id _).symm
+        exact (congrArg (fun f ↦ f.app (op ⦋0⦌) (L.left.app _ x)) (show
+          (L.right ≫ L.left) ≫ π A = π A by
+            rw [Category.assoc, L.left_comp, L.right_comp])).trans hM
+    refine isHomLift_homMk_iff.1 ?_
+    rw [hφ]
+    exact (Category.comp_id (𝟙 (FinPointed.mk.{u} 1))) ▸ IsHomLift.comp _ _ _ _ _
 
 end Free
 

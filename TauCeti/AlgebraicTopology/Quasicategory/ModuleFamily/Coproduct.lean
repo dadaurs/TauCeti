@@ -128,7 +128,7 @@ theorem exists_isUniversalArrow_diagonal (B : (algebraFunctors q) _⦋0⦌) :
   have hx : (bareπ A).app _ x = (FinPointed.mk 1).vertex := by
     refine (ConcreteCategory.congr_hom (NatTrans.congr_app L.left_comp (op ⦋0⦌)) x).symm.trans ?_
     exact (congrArg ((π A).app _) hM).symm.trans (hπm B' _)
-  obtain ⟨η₀, φ, hη₀, hφ, ⟨D⟩⟩ := exists_freePair_unit c hx hM
+  obtain ⟨η₀, φ, hη₀, hφ, -, ⟨D⟩⟩ := exists_freePair_unit c hx hM
     (isIso_zigzag_freeTensorAdjunction A c x)
   have hs₀ : (value A modShape).app _ ((algebraModule A (.mk 1)).app _ (selfAlgebra A hq)) =
       (value A algShape).app _ M := by
