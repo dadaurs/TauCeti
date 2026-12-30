@@ -81,6 +81,23 @@ def ofULift : SimplexIndex (uliftFunctor.{u + 1}.obj S) ⥤ ULift.{u + 1} (Simpl
   map_id _ := rfl
   map_comp _ _ := rfl
 
+/-- The categories of simplices of `S` and of its universe lift are equivalent. -/
+@[expose]
+def ofULiftEquivalence :
+    SimplexIndex (uliftFunctor.{u + 1}.obj S) ≌ ULift.{u + 1} (SimplexIndex S) where
+  functor := ofULift S
+  inverse :=
+    { obj x := ULiftHom.up.obj (op ((uliftFunctor.{u + 1}.obj S).elementsMk _
+        (.up x.down.objDown.unop.val)))
+      map f := (ULift.up (Quiver.Hom.op ⟨f.down.unop.hom, by
+        exact congrArg ULift.up f.down.unop.map_val⟩) :
+          ULiftHom.up.obj (op ((uliftFunctor.{u + 1}.obj S).elementsMk _ _)) ⟶
+            ULiftHom.up.obj (op ((uliftFunctor.{u + 1}.obj S).elementsMk _ _)))
+      map_id _ := rfl
+      map_comp _ _ := rfl }
+  unitIso := Iso.refl _
+  counitIso := Iso.refl _
+
 /-- An edge of the category of simplices that preserves last vertices lies over a degenerate edge.
 -/
 lemma edgeMk_map_lastVertex_mem_degenerate {x y : SimplexIndex S} (f : x ⟶ y)
@@ -90,6 +107,16 @@ lemma edgeMk_map_lastVertex_mem_degenerate {x y : SimplexIndex S} (f : x ⟶ y)
     ((mk₁_mem_lastVertexEdges_iff (S := S) f.down).2 hf))
   refine (Edge.map_edge _ _).trans (congrArg ((lastVertexMap.app S).app _) ?_)
   exact (Edge.map_edge _ _).symm.trans (nerve.edgeMk_map_nerveMapHetero_edge _ f)
+
+/-- Restrictions along the last vertex map invert the maps that preserve last vertices. -/
+lemma isEquivalence_map_lastVertex_comp {D : SSet.{u}} [Quasicategory D] (Φ : S ⟶ D)
+    {x y : SimplexIndex S} (f : x ⟶ y)
+    (hf : TauCeti.SimplexCategory.preservesTop f.down.unop.hom.unop) :
+    ((nerve.edgeMk f).map (lastVertex S ≫ Φ)).IsEquivalence := by
+  obtain ⟨v, hv⟩ : ∃ v, S.σ 0 v = ((nerve.edgeMk f).map (lastVertex S)).edge := by
+    simpa [SSet.degenerate_eq_iUnion_range_σ] using edgeMk_map_lastVertex_mem_degenerate S f hf
+  refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 (Edge.isEquivalence_id (Φ.app _ v))
+  exact (SSet.σ_naturality_apply Φ 0 v).symm.trans (congrArg (Φ.app _) hv)
 
 /-- **Descent along the last vertex map.** A functor on the category of simplices of `S` which
 inverts the maps that preserve last vertices comes from a functor on `S`. -/
