@@ -230,6 +230,15 @@ private lemma homMk_elementEdge_eq_iff (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj 
   rw [homEquiv'_apply, homEquiv'_apply]
   rfl
 
+/-- An element homotopic to the image of another under a morphism is, in the homotopy category of the
+nerve of the cograph, the composite with this morphism. -/
+lemma homMk_elementEdge_comp_edgeMk (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj l).obj X)) {l : L}
+    {d Y : D} {x : ((Θ.obj l).obj d) _⦋0⦌} {f : d ⟶ Y} {y : ((Θ.obj l).obj Y) _⦋0⦌}
+    (h : Nonempty (Edge y ((corepMap Θ x Y).app _ (homEquiv' d Y f)))) :
+    homMk (elementEdge x) ≫ homMk ((edgeMk f).map (simplicialNerveMap (inr Θ))) =
+      homMk (elementEdge y) :=
+  (homMk_elementEdge_comp x f).trans ((homMk_elementEdge_eq_iff hΘ).2 h).symm
+
 omit [∀ X Y : D, SSet.KanComplex (X ⟶[SSet] Y)] in
 private lemma elementEdge_surjective {l : L} {d : D}
     (e : Edge ((vertexEquiv (Cograph Θ)).symm (left l))

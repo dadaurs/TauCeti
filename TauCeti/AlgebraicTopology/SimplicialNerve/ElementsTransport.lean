@@ -106,6 +106,11 @@ noncomputable def elementsFunctor (e : M.elements.obj n) : EnrichedFunctor SSet.
   (SSet.yonedaEquiv (elementsHom (n := n.unop.len) (SSet.yonedaEquiv.symm e)) :
     (SimplicialNerve (Collage M)).obj (op ⦋n.unop.len + 1⦌))
 
+lemma elementsFunctor_eq (e : M.elements.obj n) :
+    (elementsFunctor e : (SimplicialNerve (Collage M)).obj (op ⦋n.unop.len + 1⦌)) =
+      SSet.yonedaEquiv ((join.coneIso n.unop.len).inv ≫
+        (coslice.homEquiv (SSet.yonedaEquiv.symm e ≫ M.elementsι)).val) := (rfl)
+
 lemma elementsFunctor_obj_zero (e : M.elements.obj n) :
     (elementsFunctor e).obj ⟨⟨0⟩⟩ = Collage.conePt M := by
   have h := (SSet.yonedaEquiv_naturality (SimplexCategory.const ⦋0⦌ ⦋n.unop.len + 1⦌ 0) _).trans

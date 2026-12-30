@@ -420,6 +420,10 @@ noncomputable def coherentPoint (e : M.elements.obj n) :
     (elementsFunctor_obj_succ_eq e i)
   comp _ _ h := incl_comp_coneValue_eq _ _ _ _ (functor_comp_elementsFunctor e) h
 
+lemma coherentPoint_app (e : M.elements.obj n) (i : ULift.{v} (Fin (n.unop.len + 1))) :
+    (coherentPoint e).app i = coneValue (elementsFunctor e) rfl rfl (elementsFunctor_obj_zero e)
+      (elementsFunctor_obj_succ_eq e i) := (rfl)
+
 variable (M) in
 /-- The comparison of the elements of a copresheaf with the simplices with a coherent point. -/
 noncomputable def elementsToPoints : M.elements ⟶ points M where
@@ -475,6 +479,9 @@ instance : IsIso (elementsToPoints M) := by
 variable (M) in
 /-- **The elements of a simplicial copresheaf are the simplices with a coherent point.** -/
 noncomputable def elementsPointsIso : M.elements ≅ points M := asIso (elementsToPoints M)
+
+lemma elementsPointsIso_hom_app_apply (e : M.elements.obj n) :
+    (elementsPointsIso M).hom.app n e = ⟨M.elementsπ.app n e, coherentPoint e⟩ := (rfl)
 
 @[reassoc (attr := simp)]
 lemma elementsPointsIso_hom_π : (elementsPointsIso M).hom ≫ pointsπ M = M.elementsπ :=

@@ -72,6 +72,10 @@ namespace CoherentPoint
 def vertex (a : CoherentPoint M F) : (M.obj (F.obj ⟨⟨0⟩⟩)) _⦋0⦌ :=
   (a.app ⟨0⟩).app _ (nerveEquiv.symm bot)
 
+lemma vertex_eq (a : CoherentPoint M F) :
+    a.vertex = (a.app ⟨0⟩).app (op ⦋0⦌)
+      (nerveEquiv.symm ⟨{⟨0⟩}, rfl, fun _ hk ↦ hk.le⟩) := (rfl)
+
 lemma vertex_postcomp (a : CoherentPoint M F) (φ : Hom M N) :
     (a.postcomp φ).vertex = (φ.app _).app _ a.vertex := by
   rfl
