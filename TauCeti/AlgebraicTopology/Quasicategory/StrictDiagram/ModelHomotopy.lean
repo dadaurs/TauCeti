@@ -75,7 +75,8 @@ lemma LevelwiseEquivalent.symm {S S' : L ⥤ SSet.{v}} (h : LevelwiseEquivalent 
     LevelwiseEquivalent S' S := Relation.EqvGen.symm _ _ h
 
 lemma LevelwiseEquivalent.trans {S S' S'' : L ⥤ SSet.{v}} (h : LevelwiseEquivalent S S')
-    (h' : LevelwiseEquivalent S' S'') : LevelwiseEquivalent S S'' := Relation.EqvGen.trans _ _ _ h h'
+    (h' : LevelwiseEquivalent S' S'') : LevelwiseEquivalent S S'' :=
+  Relation.EqvGen.trans _ _ _ h h'
 
 lemma LevelwiseEquivalent.comp {L' : Type*} [Category.{v} L'] {S S' : L ⥤ SSet.{v}}
     (h : LevelwiseEquivalent S S') (F : L' ⥤ L) : LevelwiseEquivalent (F ⋙ S) (F ⋙ S') := by
@@ -164,8 +165,10 @@ private lemma levelwiseEquivalent_restrict [E.IsEquivalence] (ε : Fin 2)
   have hN' := sectionModel.quasicategory_obj M E (nerveMap (CategoryTheory.Prod.sectL I ε) ≫ H)
   let β : E ⋙ CategoryTheory.Prod.sectL L ε ⟶
       CategoryTheory.Prod.sectL I ε ⋙ E.prod (𝟭 (Fin 2)) := { app _ := 𝟙 _ }
-  let t := (sectionModel.coneSection (M := M) (s := H) (E := E.prod (𝟭 (Fin 2)))
-    inferInstance).restrictIndex β
+  let t : (cotensorDiagram M (CategoryTheory.Prod.sectL L ε ⋙ intervalModel M E H)).ConeSection E
+      (nerveMap (CategoryTheory.Prod.sectL I ε) ≫ H) :=
+    (sectionModel.coneSection (M := M) (s := H) (E := E.prod (𝟭 (Fin 2)))
+      inferInstance).restrictIndex β
   have (l : L) : Quasicategory
     ((CategoryTheory.Prod.sectL L ε ⋙ intervalModel M E H).obj l) := hN _
   have ht : t.IsEquivalence := fun i ↦ by

@@ -7,6 +7,7 @@ module
 
 
 public import TauCeti.AlgebraicTopology.Quasicategory.StrictDiagram.Comparison
+public import TauCeti.AlgebraicTopology.Quasicategory.StrictDiagram.IndexRestriction
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.EquivalentFunctors
 import TauCeti.AlgebraicTopology.SimplicialNerve.HomotopicMorphisms
 import TauCeti.AlgebraicTopology.SimplicialNerve.Quasicategory
@@ -21,12 +22,12 @@ Let `M` be a simplicial copresheaf on `C` with values in quasicategories, and le
 of `s`. If the values `S (E i) ⟶ M (s i)` of the section are equivalences, then the natural
 transformation consists of equivalences.
 
-We also define the restriction of such sections to subcategories of the index category, and show
-that `M` sends equivalences in `N(C)` to equivalences.
+We also show that `M` sends equivalences in `N(C)` to equivalences.
 
 ## Main definitions
 
-* `CategoryTheory.SimplicialCopresheaf.restrictSection`: the restriction of sections.
+* `CategoryTheory.CopresheafDiagram.ConeSection.IsEquivalence`: sections whose values are
+  equivalences.
 
 ## Main results
 
@@ -173,50 +174,14 @@ section restrict
 variable {I₀ : Type (max u v)} [SmallCategory I₀] {L₀ : Type u} [Category.{v} L₀] {E₀ : I₀ ⥤ L₀}
   {F : L₀ ⥤ L} {G : I₀ ⥤ I} (β : E₀ ⋙ F ⟶ G ⋙ E)
 
-/-- The functor between undercategories given by a square of functors. -/
-@[expose, simps!]
-def underMap (l : L₀) : StructuredArrow l E₀ ⥤ StructuredArrow (F.obj l) E :=
-  StructuredArrow.map₂ (𝟙 (F.obj l)) β
-
-omit [Category.{v} L₀] [∀ X Y : C, KanComplex (X ⟶[SSet] Y)] in
-private lemma homMk_heq {l : L} {i j : I} {h h' : l ⟶ E.obj i} {k k' : l ⟶ E.obj j} (e : h = h')
-    (e' : k = k') (φ : i ⟶ j) (w : h ≫ E.map φ = k) (w' : h' ≫ E.map φ = k') :
-    HEq (StructuredArrow.homMk φ w : StructuredArrow.mk h ⟶ .mk k)
-      (StructuredArrow.homMk φ w' : StructuredArrow.mk h' ⟶ .mk k') := by
-  subst e e'
-  rfl
-
-/-- The restriction of sections along a square of functors. -/
-@[expose, simps]
-def restrictIndex (t : (cotensorDiagram M S).ConeSection E s) :
-    (cotensorDiagram M (F ⋙ S)).ConeSection E₀ (nerveMap G ≫ s) where
-  app l := nerveMap (underMap β l) ≫ t.app (F.obj l)
-  app_π l := (Category.assoc _ _ _).trans (congrArg (nerveMap (underMap β l) ≫ ·) (t.app_π (F.obj l)))
-  naturality {l l'} f := by
-    have h := t.naturality (F.map f)
-    have h' (X : StructuredArrow l' E₀) : 𝟙 _ ≫ F.map (f ≫ X.hom) ≫ β.app X.right =
-        F.map f ≫ 𝟙 _ ≫ F.map X.hom ≫ β.app X.right := by simp
-    refine .trans ?_ ((congrArg (nerveMap (underMap β l') ≫ ·) h).trans
-      (Category.assoc _ _ _).symm)
-    refine (Category.assoc _ _ _).symm.trans (.trans ?_ (Category.assoc _ _ _))
-    refine congrArg (· ≫ t.app (F.obj l)) (congrArg nerveMap
-      (CategoryTheory.Functor.hext (fun X ↦ congrArg StructuredArrow.mk (h' X))
-        fun X Y g ↦ homMk_heq (E := E) (i := G.obj X.right) (j := G.obj Y.right)
-          (h' X) (h' Y) (G.map g.right)
-          (StructuredArrow.w ((StructuredArrow.map f ⋙ underMap β l).map g))
-            (StructuredArrow.w ((underMap β l' ⋙ StructuredArrow.map (F.map f)).map g))) :
-        nerveMap (StructuredArrow.map f ⋙ underMap β l) =
-          nerveMap (underMap β l' ⋙ StructuredArrow.map (F.map f)))
-
 lemma mk_eval_restrictIndex (t : (cotensorDiagram M S).ConeSection E s) {l : L₀} {i : I₀}
     (f : l ⟶ E₀.obj i) :
-    (⟨_, ((t.restrictIndex β).sections l).eval f⟩ : Σ X : C, S.obj (F.obj l) ⟶ M.obj X) =
-      ⟨_, (t.sections (F.obj l)).eval (F.map f ≫ β.app i)⟩ := by
-  refine (CoherentSections.mk_eval _ _).trans (.trans (congrArg pointValue ?_)
-    (CoherentSections.mk_eval _ _).symm)
-  refine congrArg ((t.app (F.obj l)).app (op ⦋0⦌)) ?_
-  refine (nerveMap_app_nerveEquiv_symm _ _).trans (congrArg nerveEquiv.symm ?_)
-  exact congrArg StructuredArrow.mk (Category.id_comp (F.map f ≫ β.app i))
+    (⟨_, (sections (S := F ⋙ S) (t.restrictIndex β) l).eval f⟩ :
+        Σ X : C, S.obj (F.obj l) ⟶ M.obj X) =
+      ⟨_, (t.sections (F.obj l)).eval (F.map f ≫ β.app i)⟩ :=
+  (CoherentSections.mk_eval _ _).trans (.trans (congrArg (pointValue (A := S.obj (F.obj l)))
+    (t.restrictIndex_app_app β f))
+      (CoherentSections.mk_eval (t.sections (F.obj l)) (F.map f ≫ β.app i)).symm)
 
 end restrict
 
