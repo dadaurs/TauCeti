@@ -76,7 +76,7 @@ lemma IsCoCartesianPushforward.of_comp_fullSubcategory_ι {T : SSet.{u}}
 variable {ι : Type w'} {K : ι → SSet.{u}} [CoCartesianFibration q]
 
 /-- The inclusion of the fibers over `⟨1⟩` reflects and preserves colimit cocones. -/
-private lemma isColimitCocone_comp_fiberMap_iff (hP : IsClosedUnderEquivalences P)
+lemma isColimitCocone_comp_fiberMap_iff (hP : IsClosedUnderEquivalences P)
     (hK : PreservesColimitsOfShapes K
       ((fiber q (FinPointed.mk 1).vertex : SSet).fullEnhancedSubcategory P).ι) {i : ι}
     (φ : join (K i) Δ[0] ⟶ (fiber ((fullSubcategory q P).ι ≫ q) (FinPointed.mk 1).vertex : SSet)) :
