@@ -89,7 +89,8 @@ section Cocones
 
 variable {K S X Y : SSet.{u}}
 
-lemma IsColimitCocone.comp_of_preservesCardinalSmallColimits {φ : join K Δ[0] ⟶ X}
+/-- Functors preserving `κ`-small colimits preserve `κ`-small colimit cocones. -/
+public lemma IsColimitCocone.comp_of_preservesCardinalSmallColimits {φ : join K Δ[0] ⟶ X}
     (hφ : IsColimitCocone φ) (hK : HasCardinalLT K.N κ) (f : X ⟶ Y)
     [PreservesCardinalSmallColimits f κ] : IsColimitCocone (φ ≫ f) := by
   have := PreservesCardinalSmallColimits.isColimit_map (f := f) κ hK (Category.id_comp _)
