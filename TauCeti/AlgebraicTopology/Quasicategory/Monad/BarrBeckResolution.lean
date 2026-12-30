@@ -89,13 +89,15 @@ theorem exists_isColimitCocone_of_isBarrBeck (adj : Bicategory.Adjunction F G)
       ((Edge.isEquivalence_ofEq_iff _ _).2 he₁)
     refine ⟨(b.map (evalAt (SSet.yonedaEquiv (join.inr _ _)) _)).ofEq ?_ ?_,
       (Edge.isEquivalence_ofEq_iff _ _).2 (hb.map _)⟩
-    · rw [evalAt_app_ihomObj₀Equiv_symm, ← SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_comp, Category.assoc]
+    · rw [evalAt_app_ihomObj₀Equiv_symm, ← SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_comp,
+        Category.assoc]
     · rw [evalAt_app_ihomObj₀Equiv_symm, ← SSet.yonedaEquiv_comp, hy,
         Equiv.apply_symm_apply]
   · obtain ⟨x, hx⟩ := hφk k
     refine ⟨x, exists_isEquivalence_of_map hKe (nonempty_iso_mk_iff.1 ⟨?_⟩)⟩
     refine (nonempty_iso_mk_iff.2 (hfree x)).some.symm ≪≫ (nonempty_iso_mk_iff.2
-      ⟨((e₁.map (evalAt k _)).ofEq ?_ ?_), (Edge.isEquivalence_ofEq_iff _ _).2 (he₁.map _)⟩).some.symm
+      ⟨((e₁.map (evalAt k _)).ofEq ?_ ?_),
+        (Edge.isEquivalence_ofEq_iff _ _).2 (he₁.map _)⟩).some.symm
     · rw [evalAt_app_ihomObj₀Equiv_symm, NatTrans.comp_app_apply]
     · rw [evalAt_app_ihomObj₀Equiv_symm, NatTrans.comp_app_apply, hx]
 
