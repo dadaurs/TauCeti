@@ -162,11 +162,13 @@ theorem isCoCartesian_of_forall_evalAt [InnerFibration q] {G G' : (ihomFamily q 
   · rw [Category.assoc, lift_π, hτ]
   · rw [MonoidalCategory.whiskerLeft_comp_assoc, whiskerLeft_lift_ev, hl]
 
-/-- Every edge of the parameters lifts to an edge with coCartesian components. -/
-theorem exists_edge_isCoCartesian_evalAt [CoCartesianFibration q] {G : (ihomFamily q f) _⦋0⦌}
-    {z : Z _⦋0⦌} (e : Edge ((π q f).app _ G) z) :
+/-- A homotopy between functors over an edge of the parameters defines an edge of the family. -/
+theorem exists_edge_of_homotopy {G : (ihomFamily q f) _⦋0⦌} {z : Z _⦋0⦌}
+    (e : Edge ((π q f).app _ G) z) (H : K ⊗ Δ[1] ⟶ X)
+    (hH₀ : ι₀ ≫ H = CartesianMonoidalCategory.lift (𝟙 K) (const G) ≫ ev q f)
+    (hHq : H ≫ q = K ◁ yonedaEquiv.symm e.edge ≫ f) :
     ∃ (G' : (ihomFamily q f) _⦋0⦌) (φ : Edge G G'),
-      (∀ k, (φ.map (evalAt q f k)).IsCoCartesian q) ∧ (φ.map (π q f)).edge = e.edge := by
+      yonedaEquiv.symm φ.edge = lift (yonedaEquiv.symm e.edge) H hHq := by
   let e' : Δ[1] ⟶ Z := yonedaEquiv.symm e.edge
   let u : Edge (stdSimplex.obj₀Equiv.symm 0 : (Δ[1] : SSet.{u}) _⦋0⦌)
       (stdSimplex.obj₀Equiv.symm 1) :=
@@ -175,14 +177,6 @@ theorem exists_edge_isCoCartesian_evalAt [CoCartesianFibration q] {G : (ihomFami
     (yonedaEquiv_comp (𝟙 _) e').symm.trans (by rw [Category.id_comp, Equiv.apply_symm_apply])
   have he₀ : e'.app _ (stdSimplex.obj₀Equiv.symm 0) = (π q f).app _ G := by
     rw [← (u.map e').src_eq, Edge.map_edge, hue, e.src_eq]
-  obtain ⟨H, hH₀, hHq, hH⟩ := CoCartesianFibration.exists_lift_homotopy q
-    (CartesianMonoidalCategory.lift (𝟙 K) (const G) ≫ ev q f) (K ◁ e' ≫ f) (by
-      rw [Category.assoc, ev_comp, ← Category.assoc, ← Category.assoc]
-      congr 1
-      refine CartesianMonoidalCategory.hom_ext _ _ (by simp) ?_
-      simp only [Category.assoc, whiskerLeft_snd, lift_snd_assoc, const_comp]
-      rw [← he₀]
-      simp)
   let a : Δ[1] ⟶ ihomFamily q f := lift e' H hHq
   have ha₀ : a.app _ (stdSimplex.obj₀Equiv.symm 0) = G := by
     have : (const (stdSimplex.obj₀Equiv.symm 0) : Δ[0] ⟶ Δ[1]) ≫ a = const G := by
@@ -197,17 +191,89 @@ theorem exists_edge_isCoCartesian_evalAt [CoCartesianFibration q] {G : (ihomFami
         rw [h₁, h₂, Category.assoc, Category.assoc, hH₀]
     rw [const_comp] at this
     simpa only [yonedaEquiv_const] using congrArg yonedaEquiv this
-  let φ : Edge G (a.app _ (stdSimplex.obj₀Equiv.symm 1)) :=
-    Edge.mk (u.map a).edge ((u.map a).src_eq.trans ha₀) (u.map a).tgt_eq
-  refine ⟨_, φ, fun k ↦ ?_, ?_⟩
-  · refine (hH k).of_edge_eq ?_
-    have h₁ : a ≫ evalAt q f k = CartesianMonoidalCategory.lift (const k) (𝟙 Δ[1]) ≫ H := by
-      rw [comp_evalAt, ← whiskerLeft_lift_ev e' H hHq, lift_whiskerLeft_assoc, Category.id_comp]
-    rw [← h₁]
-    exact (congrArg yonedaEquiv (Category.id_comp (a ≫ evalAt q f k))).symm.trans
-      (yonedaEquiv_comp _ _)
-  · refine Eq.trans ?_ hue
-    exact (ConcreteCategory.congr_hom (NatTrans.congr_app (lift_π e' H hHq) _) u.edge)
+  refine ⟨_, Edge.mk (u.map a).edge ((u.map a).src_eq.trans ha₀) (u.map a).tgt_eq, ?_⟩
+  exact (Equiv.symm_apply_eq _).2 ((yonedaEquiv_comp (𝟙 _) a).symm.trans
+    (by rw [Category.id_comp]))
+
+/-- The image in the parameters of the edge defined by a homotopy. -/
+lemma map_π_edge_of_eq_lift {G G' : (ihomFamily q f) _⦋0⦌} {φ : Edge G G'} {e : Δ[1] ⟶ Z}
+    {H : K ⊗ Δ[1] ⟶ X} {h : H ≫ q = K ◁ e ≫ f} (hφ : yonedaEquiv.symm φ.edge = lift e H h) :
+    (φ.map (π q f)).edge = yonedaEquiv e := by
+  rw [Edge.map_edge, ← lift_π e H h, ← hφ, yonedaEquiv_symm_comp, Equiv.apply_symm_apply]
+
+/-- The components of the edge defined by a homotopy. -/
+lemma map_evalAt_edge_of_eq_lift {G G' : (ihomFamily q f) _⦋0⦌} {φ : Edge G G'} {e : Δ[1] ⟶ Z}
+    {H : K ⊗ Δ[1] ⟶ X} {h : H ≫ q = K ◁ e ≫ f} (hφ : yonedaEquiv.symm φ.edge = lift e H h)
+    (k : K _⦋0⦌) : (φ.map (evalAt q f k)).edge =
+      yonedaEquiv (CartesianMonoidalCategory.lift (const k) (𝟙 Δ[1]) ≫ H) := by
+  have h₁ : lift e H h ≫ evalAt q f k =
+      CartesianMonoidalCategory.lift (const k) (𝟙 Δ[1]) ≫ H := by
+    refine .trans ?_ (congrArg (CartesianMonoidalCategory.lift (const k) (𝟙 Δ[1]) ≫ ·)
+      (whiskerLeft_lift_ev e H h))
+    rw [comp_evalAt, lift_whiskerLeft_assoc, Category.id_comp]
+  rw [← h₁, ← hφ, yonedaEquiv_comp, Equiv.apply_symm_apply, Edge.map_edge]
+
+private lemma ι₀_whiskerLeft_edge {W : SSet.{u}} {w w' : W _⦋0⦌} (e : Edge w w') :
+    ι₀ ≫ K ◁ yonedaEquiv.symm e.edge = CartesianMonoidalCategory.lift (𝟙 K) (const w) := by
+  refine CartesianMonoidalCategory.hom_ext _ _ (by simp) ?_
+  simp only [Category.assoc, whiskerLeft_snd, lift_snd]
+  refine .trans ?_ (congrArg const e.yonedaEquiv_symm_edge_app_zero)
+  simp
+
+private lemma ι₀_whiskerLeft_edge_comp {G : (ihomFamily q f) _⦋0⦌} {z : Z _⦋0⦌}
+    (e : Edge ((π q f).app _ G) z) : ι₀ ≫ K ◁ yonedaEquiv.symm e.edge ≫ f =
+      (CartesianMonoidalCategory.lift (𝟙 K) (const G) ≫ ev q f) ≫ q := by
+  rw [← Category.assoc, ι₀_whiskerLeft_edge, Category.assoc, ev_comp, lift_whiskerLeft_assoc,
+    const_comp]
+
+/-- Every edge of the parameters lifts to an edge with coCartesian components. -/
+theorem exists_edge_isCoCartesian_evalAt [CoCartesianFibration q] {G : (ihomFamily q f) _⦋0⦌}
+    {z : Z _⦋0⦌} (e : Edge ((π q f).app _ G) z) :
+    ∃ (G' : (ihomFamily q f) _⦋0⦌) (φ : Edge G G'),
+      (∀ k, (φ.map (evalAt q f k)).IsCoCartesian q) ∧ (φ.map (π q f)).edge = e.edge := by
+  obtain ⟨H, hH₀, hHq, hH⟩ := CoCartesianFibration.exists_lift_homotopy q
+    (CartesianMonoidalCategory.lift (𝟙 K) (const G) ≫ ev q f)
+    (K ◁ yonedaEquiv.symm e.edge ≫ f) (ι₀_whiskerLeft_edge_comp e)
+  obtain ⟨G', φ, hφ⟩ := exists_edge_of_homotopy e H hH₀ hHq
+  exact ⟨G', φ, fun k ↦ (hH k).of_edge_eq (map_evalAt_edge_of_eq_lift hφ k).symm,
+    (map_π_edge_of_eq_lift hφ).trans (Equiv.apply_symm_apply _ _)⟩
+
+/-- **Extending coCartesian edges along a monomorphism of shapes.** Let `j : K' ⟶ K` be a
+monomorphism and `G` a functor on `K`. An edge out of the restriction of `G` to `K'` with
+coCartesian components is the restriction of an edge out of `G` with coCartesian components. -/
+theorem exists_edge_restr_eq [CoCartesianFibration q] {K' : SSet.{u}} (j : K' ⟶ K) [Mono j]
+    {f' : K' ⊗ Z ⟶ B} (h : f' = j ▷ Z ≫ f) {G : (ihomFamily q f) _⦋0⦌}
+    {G₁ : (ihomFamily q f') _⦋0⦌} (e : Edge ((restr q j h).app _ G) G₁)
+    (he : ∀ k, (e.map (evalAt q f' k)).IsCoCartesian q) :
+    ∃ (G' : (ihomFamily q f) _⦋0⦌) (φ : Edge G G'),
+      (∀ k, (φ.map (evalAt q f k)).IsCoCartesian q) ∧ (restr q j h).app _ φ.edge = e.edge := by
+  let e' : Δ[1] ⟶ ihomFamily q f' := yonedaEquiv.symm e.edge
+  let z : Edge ((π q f).app _ G) ((π q f').app _ G₁) :=
+    Edge.mk (e.map (π q f')).edge ((e.map (π q f')).src_eq.trans
+      (ConcreteCategory.congr_hom (NatTrans.congr_app (restr_π (q := q) j h) _) G)) (Edge.tgt_eq _)
+  have hz : yonedaEquiv.symm z.edge = e' ≫ π q f' := (yonedaEquiv_symm_comp _ _).symm
+  obtain ⟨H, hHj, hH₀, hHq, hH⟩ := CoCartesianFibration.exists_lift_homotopy_extension q j
+    (CartesianMonoidalCategory.lift (𝟙 K) (const G) ≫ ev q f)
+    (K ◁ yonedaEquiv.symm z.edge ≫ f) (ι₀_whiskerLeft_edge_comp z) (K' ◁ e' ≫ ev q f')
+    (by
+      rw [← Category.assoc, ι₀_whiskerLeft_edge, ← const_comp, ← lift_whiskerLeft_assoc,
+        whiskerLeft_restr_ev, lift_whiskerRight_assoc, comp_lift_assoc, comp_const,
+        Category.comp_id, Category.id_comp]) (by
+      rw [Category.assoc, ev_comp, hz, ← MonoidalCategory.whiskerLeft_comp_assoc]
+      exact (congrArg (K' ◁ (e' ≫ π q f') ≫ ·) h).trans (whisker_exchange_assoc _ _ _)) (fun k ↦ (he k).of_edge_eq (by
+        have h₁ : CartesianMonoidalCategory.lift (const k) (𝟙 Δ[1]) ≫ K' ◁ e' ≫ ev q f' =
+            e' ≫ evalAt q f' k := by
+          rw [comp_evalAt, lift_whiskerLeft_assoc, Category.id_comp]
+        rw [h₁, yonedaEquiv_symm_comp]
+        exact (Equiv.apply_symm_apply _ _).symm))
+  obtain ⟨G', φ, hφ⟩ := exists_edge_of_homotopy z H hH₀ hHq
+  refine ⟨G', φ, fun k ↦ (hH k).of_edge_eq (map_evalAt_edge_of_eq_lift hφ k).symm, ?_⟩
+  refine yonedaEquiv.symm.injective ?_
+  rw [← yonedaEquiv_symm_comp, hφ]
+  refine hom_ext ?_ ?_
+  · rw [Category.assoc, restr_π, lift_π, hz]
+  · rw [MonoidalCategory.whiskerLeft_comp_assoc, whiskerLeft_restr_ev, whisker_exchange_assoc,
+      whiskerLeft_lift_ev, hHj]
 
 /-- Functor categories into a coCartesian fibration form coCartesian fibrations. -/
 instance coCartesianFibration_π [CoCartesianFibration q] : CoCartesianFibration (π q f) where
