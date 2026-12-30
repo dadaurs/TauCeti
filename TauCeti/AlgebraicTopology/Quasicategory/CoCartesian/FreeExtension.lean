@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Relative
+public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.UniversalArrowComma
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Sweep
 public import TauCeti.AlgebraicTopology.Quasicategory.FunctorFamily
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
@@ -644,7 +645,7 @@ theorem isIso_zigzag_relativeAdjunction [B.Quasicategory] [Z.Quasicategory]
 /-- **The adjunct of a map of functors, objectwise.** Let `η : G ⟶ i^* M`. The value at `x` of its
 adjunct `F G ⟶ M` corresponds to the composite `G (T x) ⟶ M (i T x) ⟶ M x` under the transport
 `G (T x) ⟶ (F G) x`. -/
-lemma homMk_freeHomotopy_component_comp_adjunct [X.Quasicategory] [(ihomFamily q β).Quasicategory]
+lemma homMk_freeHomotopy_component_comp_adjunct [(ihomFamily q β).Quasicategory]
     {G : (ihomFamily q (i ▷ Z ≫ β)) _⦋0⦌} {M : (ihomFamily q β) _⦋0⦌}
     (η : Edge G ((ihomFamily.restr q i rfl).app _ M)) (φ : Edge ((R.freeFunctor c β).app _ G) M)
     (hφ : homMk φ = homMk (η.map (R.freeFunctor c β)) ≫ homMk ((R.freeCounit c β).component M))
@@ -667,6 +668,19 @@ lemma homMk_freeHomotopy_component_comp_adjunct [X.Quasicategory] [(ihomFamily q
   refine .trans ?_ (Category.assoc _ _ _)
   exact congrArg (· ≫ homMk _)
     ((R.freeHomotopy c β).homMk_component_naturality ((Edge.id x).tensor η)).symm
+
+/-- **Universal maps of functors.** A map `η : G ⟶ i^* M` is universal if its adjunct
+`F G ⟶ M` is an equivalence. -/
+theorem isUniversalArrow_restr [B.Quasicategory] [Z.Quasicategory] [CoCartesianFibration q]
+    {k₀ : K₀ ⟶ L} (h₀ : R.IsConstantOn k₀) {G : (ihomFamily q (i ▷ Z ≫ β)) _⦋0⦌}
+    {M : (ihomFamily q β) _⦋0⦌} (η : Edge G ((ihomFamily.restr q i rfl).app _ M))
+    (φ : Edge ((R.freeFunctor c β).app _ G) M)
+    (hφ : homMk φ = homMk (η.map (R.freeFunctor c β)) ≫ homMk ((R.freeCounit c β).component M))
+    (h : φ.IsEquivalence) :
+    IsUniversalArrow (ihomFamily.restr q i rfl : ihomFamily q β ⟶ ihomFamily q (i ▷ Z ≫ β)) η :=
+  (R.relativeAdjunction c β h₀).isUniversalArrow_of_isIso
+    (R.isIso_zigzag_relativeAdjunction c β h₀) η
+    (hφ ▸ (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk φ).1 h)
 
 end Zigzag
 

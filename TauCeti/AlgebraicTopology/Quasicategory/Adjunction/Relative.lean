@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.OneTriangle
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Basic
 public import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.Precomposition
@@ -124,13 +125,23 @@ noncomputable def adjunction (h : ∀ c, IsIso (A.zigzag c)) :
     ((homotopyClass₂_comp_eq_id_iff _ _).2 ((homMk_comp_eq_id_iff _ _).2
       ⟨A.triangle, by simp, by simp, by simp⟩))
 
-private lemma mapHomotopyCategory_adjunction_unit_app (h : ∀ c, IsIso (A.zigzag c)) (c : C _⦋0⦌) :
+/-- The unit of the adjunction of homotopy categories given by a relative adjunction. -/
+lemma mapHomotopyCategory_adjunction_unit_app (h : ∀ c, IsIso (A.zigzag c)) (c : C _⦋0⦌) :
     (A.adjunction h).mapHomotopyCategory.unit.app (HomotopyCategory.mk c) =
       homMk (A.unit.component c) :=
   (A.adjunction h).mapHomotopyCategory_unit_app_eq_component A.unit
     (Bicategory.Adjunction.ofHomotopiesOfIsIso_unit (C := ⟨C, inferInstance⟩)
       (D := ⟨D, inferInstance⟩) (F := ObjectProperty.homMk A.left)
       (G := ObjectProperty.homMk A.right) A.unit A.counit h _).symm c
+
+/-- The counit of the adjunction of homotopy categories given by a relative adjunction. -/
+lemma mapHomotopyCategory_adjunction_counit_app (h : ∀ c, IsIso (A.zigzag c)) (d : D _⦋0⦌) :
+    (A.adjunction h).mapHomotopyCategory.counit.app (HomotopyCategory.mk d) =
+      homMk (A.counit.component d) :=
+  (A.adjunction h).mapHomotopyCategory_counit_app_eq_component A.counit
+    (Bicategory.Adjunction.ofHomotopiesOfIsIso_counit (C := ⟨C, inferInstance⟩)
+      (D := ⟨D, inferInstance⟩) (F := ObjectProperty.homMk A.left)
+      (G := ObjectProperty.homMk A.right) A.unit A.counit h _).symm d
 
 open rightMappingSpace in
 /-- A left adjoint `F` sends an edge `e : x ⟶ y` to one which `z` sees as an equivalence if the

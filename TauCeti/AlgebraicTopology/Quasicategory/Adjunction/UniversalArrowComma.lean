@@ -5,9 +5,10 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.CoCartesianTransformation
+public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Relative
 public import TauCeti.AlgebraicTopology.Quasicategory.Comma.Edge
+public import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful
 public import TauCeti.AlgebraicTopology.Quasicategory.InitialVertex
 public import TauCeti.AlgebraicTopology.Quasicategory.MappingSpace.Bifunctor
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.FullyFaithful
@@ -26,8 +27,12 @@ universal in the sense of quasicategories: precomposition with `m` identifies th
 
 ## Main results
 
+* `SSet.isUniversalArrow_comp_iff`, `SSet.IsUniversalArrow.of_fullyFaithful`: universal arrows and
+  fully faithful functors.
 * `CategoryTheory.Bicategory.Adjunction.isIso_mapClass_comp_precompClass_of_isUniversalArrow`
 * `CategoryTheory.Bicategory.Adjunction.isInitialVertex_comma_of_isUniversalArrow`
+* `SSet.comma.isUniversalArrow_of_isInitialVertex`
+* `SSet.RelativeAdjunction.isUniversalArrow_of_isIso`
 
 ## References
 
@@ -45,13 +50,71 @@ namespace SSet
 /-- The composite of a universal arrow with the image of an equivalence is a universal arrow. -/
 lemma IsUniversalArrow.comp_isIso {C D : SSet.{u}} {R : D ⟶ C} {c : C _⦋0⦌} {d d₁ : D _⦋0⦌}
     {m : Edge c (R.app _ d)} (hm : IsUniversalArrow R m) {m₁ : Edge c (R.app _ d₁)}
-    (φ : HomotopyCategory.mk d ⟶ HomotopyCategory.mk d₁) [IsIso φ]
+    (φ : HomotopyCategory.mk d ⟶ HomotopyCategory.mk d₁) (hφ : IsIso φ)
     (h : homMk m ≫ (mapHomotopyCategory R).map φ = homMk m₁) : IsUniversalArrow R m₁ := by
   intro d'
   refine (congrArg Function.Bijective (funext fun ψ ↦ ?_)).mp
     ((hm d').comp ((isIso_iff_coyoneda_map_bijective φ).1 inferInstance (HomotopyCategory.mk d')))
   refine (congrArg (homMk m ≫ ·) ((mapHomotopyCategory R).map_comp φ ψ)).trans ?_
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ (mapHomotopyCategory R).map ψ) h)
+
+section FullyFaithful
+
+variable {C C' D D' : SSet.{u}}
+
+/-- Universal arrows are preserved and reflected by fully faithful functors of the target. -/
+lemma isUniversalArrow_comp_iff [C.Quasicategory] [C'.Quasicategory] [D.Quasicategory] {R : D ⟶ C}
+    (i : C ⟶ C') [IsFullyFaithful i] {c : C _⦋0⦌} {d : D _⦋0⦌} (η : Edge c (R.app _ d)) :
+    IsUniversalArrow (R ≫ i) (η.map i) ↔ IsUniversalArrow R η := by
+  have := IsFullyFaithful.faithful_mapHomotopyCategory i
+  have := IsFullyFaithful.full_mapHomotopyCategory i
+  refine forall_congr' fun d' ↦ ?_
+  have h : (fun φ : HomotopyCategory.mk d ⟶ HomotopyCategory.mk d' ↦
+      homMk (η.map i) ≫ (mapHomotopyCategory (R ≫ i)).map φ) =
+      (fun f : HomotopyCategory.mk c ⟶ HomotopyCategory.mk (R.app _ d') ↦
+        (mapHomotopyCategory i).map f) ∘
+        fun φ : HomotopyCategory.mk d ⟶ HomotopyCategory.mk d' ↦
+          homMk η ≫ (mapHomotopyCategory R).map φ := by
+    funext φ
+    obtain ⟨φ, rfl⟩ := homMk_surjective φ
+    exact ((mapHomotopyCategory i).map_comp (homMk η) (homMk (φ.map R))).symm
+  exact (congrArg Function.Bijective h).to_iff.trans
+    (Function.Bijective.of_comp_iff' ⟨(mapHomotopyCategory i).map_injective,
+      (mapHomotopyCategory i).map_surjective⟩ _)
+
+/-- A universal arrow to a value of `R` at an object of a full subcategory is universal for the
+restriction of `R`. -/
+lemma IsUniversalArrow.precomp [D.Quasicategory] [D'.Quasicategory] {R : D ⟶ C} (j : D' ⟶ D)
+    [IsFullyFaithful j] {c : C _⦋0⦌} {d : D' _⦋0⦌} {η : Edge c (R.app _ (j.app _ d))}
+    (hη : IsUniversalArrow R η) : IsUniversalArrow (j ≫ R) η := by
+  have := IsFullyFaithful.faithful_mapHomotopyCategory j
+  have := IsFullyFaithful.full_mapHomotopyCategory j
+  intro d'
+  have h : (fun φ : HomotopyCategory.mk d ⟶ HomotopyCategory.mk d' ↦
+      homMk η ≫ (mapHomotopyCategory (j ≫ R)).map φ) =
+      (fun φ : HomotopyCategory.mk (j.app _ d) ⟶ HomotopyCategory.mk (j.app _ d') ↦
+        homMk η ≫ (mapHomotopyCategory R).map φ) ∘ (mapHomotopyCategory j).map := by
+    funext φ
+    obtain ⟨φ, rfl⟩ := homMk_surjective φ
+    rfl
+  exact (congrArg Function.Bijective h).mpr
+    ((hη _).comp ⟨(mapHomotopyCategory j).map_injective, (mapHomotopyCategory j).map_surjective⟩)
+
+/-- Universal arrows for a functor `R` between quasicategories give universal arrows for its
+restriction `R'` to full subcategories. -/
+lemma IsUniversalArrow.of_fullyFaithful [C.Quasicategory] [C'.Quasicategory] [D.Quasicategory]
+    [D'.Quasicategory] {R : D ⟶ C} {R' : D' ⟶ C'} {i : C' ⟶ C} {j : D' ⟶ D} [IsFullyFaithful i]
+    [IsFullyFaithful j] (w : R' ≫ i = j ≫ R) {c : C' _⦋0⦌} {d : D' _⦋0⦌}
+    {η : Edge (i.app _ c) (R.app _ (j.app _ d))} (hη : IsUniversalArrow R η)
+    {η' : Edge c (R'.app _ d)} (h : (η'.map i).edge = η.edge) : IsUniversalArrow R' η' := by
+  rw [← isUniversalArrow_comp_iff i]
+  suffices ∀ (S : D' ⟶ C) (_ : S = j ≫ R) (θ : Edge (i.app _ c) (S.app _ d))
+      (_ : θ.edge = η.edge), IsUniversalArrow S θ from this _ w (η'.map i) h
+  rintro S rfl θ hθ
+  obtain rfl : θ = η := Edge.ext hθ
+  exact hη.precomp j
+
+end FullyFaithful
 
 private lemma comma.exists_isEquivalence {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
     {i : A ⟶ B} {b : B _⦋0⦌} {v w : (comma i b) _⦋0⦌} {a : A _⦋0⦌} (hv : (comma.π i b).app _ v = a)
@@ -65,6 +128,34 @@ private lemma comma.exists_isEquivalence {A B : SSet.{u}} [A.Quasicategory] [B.Q
   obtain ⟨e, he⟩ := comma.exists_edge_of_compStruct f τ
   exact ⟨e, (Edge.isEquivalence_map_iff_of_leftFibration (comma.π i b) e).1
     ((Edge.isEquivalence_iff_of_edge_eq he).2 hf)⟩
+
+/-- An initial vertex of a comma quasicategory is a universal arrow. -/
+theorem comma.isUniversalArrow_of_isInitialVertex {A B : SSet.{u}} [A.Quasicategory]
+    [B.Quasicategory] {i : A ⟶ B} {b : B _⦋0⦌} {z : (comma i b) _⦋0⦌}
+    (hz : (comma i b).IsInitialVertex z) : IsUniversalArrow i (comma.leg z) := by
+  intro a
+  constructor
+  · intro φ φ' h
+    obtain ⟨f, rfl⟩ := homMk_surjective φ
+    obtain ⟨f', rfl⟩ := homMk_surjective φ'
+    obtain ⟨m, hm⟩ : ∃ m : B.Edge b (i.app _ a), homMk m = homMk (comma.leg z) ≫
+      homMk (f.map i) := homMk_surjective _
+    obtain ⟨w, rfl, hw⟩ := comma.exists_leg_edge_eq a m
+    obtain rfl : comma.leg w = m := Edge.ext hw
+    obtain ⟨τ⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 hm.symm
+    obtain ⟨τ'⟩ := (homMk_comp_homMk_eq_iff (comma.leg z) (f'.map i) _).1 (h.symm.trans hm.symm)
+    obtain ⟨e, he⟩ := comma.exists_edge_of_compStruct f τ
+    obtain ⟨e', he'⟩ := comma.exists_edge_of_compStruct f' τ'
+    obtain rfl : e.map (comma.π i b) = f := Edge.ext he
+    obtain rfl : e'.map (comma.π i b) = f' := Edge.ext he'
+    exact congrArg (mapHomotopyCategory (comma.π i b)).map
+      (hz.isInitialMk.hom_ext (homMk e) (homMk e'))
+  · intro ψ
+    obtain ⟨m, rfl⟩ := homMk_surjective ψ
+    obtain ⟨w, rfl, hw⟩ := comma.exists_leg_edge_eq a m
+    obtain rfl : comma.leg w = m := Edge.ext hw
+    obtain ⟨e⟩ := hz.nonempty_edge w
+    exact ⟨homMk (e.map (comma.π i b)), homMk_comp_homMk (comma.legCompStruct e)⟩
 
 end SSet
 
@@ -81,6 +172,19 @@ lemma isUniversalArrow_unit {c : C.obj _⦋0⦌} {u : Edge c (R.hom.app _ (L.hom
     (adj.mapHomotopyCategory.homEquiv (HomotopyCategory.mk c) (HomotopyCategory.mk d)).bijective
   exact (Adjunction.homEquiv_unit _ _ _ _).trans
     (congrArg (· ≫ (SSet.mapHomotopyCategory R.hom).map φ) hu)
+
+/-- An arrow `c ⟶ R d` is universal if the corresponding arrow `L c ⟶ d` is an equivalence. -/
+lemma isUniversalArrow_of_isIso {c : C.obj _⦋0⦌} {d : D.obj _⦋0⦌} (η : Edge c (R.hom.app _ d))
+    (h : IsIso ((adj.mapHomotopyCategory.homEquiv (HomotopyCategory.mk c)
+      (HomotopyCategory.mk d)).symm (homMk η))) : IsUniversalArrow R.hom η := by
+  obtain ⟨u, hu⟩ : ∃ u : Edge c (R.hom.app _ (L.hom.app _ c)),
+      homMk u = adj.mapHomotopyCategory.unit.app (HomotopyCategory.mk c) := homMk_surjective _
+  refine IsUniversalArrow.comp_isIso (adj.isUniversalArrow_unit hu.symm) _ h (.trans ?_
+    ((adj.mapHomotopyCategory.homEquiv (HomotopyCategory.mk c)
+      (HomotopyCategory.mk d)).apply_symm_apply (homMk η)))
+  refine .trans ?_ (Adjunction.homEquiv_unit _ _ _ _).symm
+  rw [hu]
+  rfl
 
 include adj in
 /-- Precomposition with a universal arrow `c ⟶ R d` identifies the mapping spaces out of `d` with
@@ -122,3 +226,21 @@ theorem isInitialVertex_comma_of_isUniversalArrow {c : C.obj _⦋0⦌}
   exact he.isInitialVertex_iff.1 hz₀
 
 end CategoryTheory.Bicategory.Adjunction
+
+namespace SSet.RelativeAdjunction
+
+variable {C D S : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {p : C ⟶ S} {q : D ⟶ S}
+  (A : RelativeAdjunction p q)
+
+/-- An arrow `η : c ⟶ R d` is universal if the composite `L c ⟶ L R d ⟶ d` of its image with the
+counit is an equivalence. -/
+lemma isUniversalArrow_of_isIso (h : ∀ c, IsIso (A.zigzag c)) {c : C _⦋0⦌} {d : D _⦋0⦌}
+    (η : Edge c (A.right.app _ d))
+    (hη : IsIso (homMk (η.map A.left) ≫ homMk (A.counit.component d))) :
+    IsUniversalArrow A.right η := by
+  refine (A.adjunction h).isUniversalArrow_of_isIso (D := ⟨D, inferInstance⟩) η ?_
+  refine (congrArg (fun φ ↦ IsIso φ) ((Adjunction.homEquiv_counit _ _ _ _).trans
+    (congrArg (homMk (η.map A.left) ≫ ·) ?_))).mpr hη
+  exact A.mapHomotopyCategory_adjunction_counit_app h d
+
+end SSet.RelativeAdjunction
