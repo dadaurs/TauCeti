@@ -203,6 +203,30 @@ lemma isIso_homClass [InnerFibration p] [B.Quasicategory] {a b : LiftCategory p 
     InducedCategory.hom_ext (IsIso.hom_inv_id (homMk (homotopyEdge H hH))),
     InducedCategory.hom_ext (IsIso.inv_hom_id (homMk (homotopyEdge H hH)))⟩
 
+/-- The components of a homotopy whose class is an isomorphism are equivalences. -/
+lemma isEquivalence_component_of_isIso [InnerFibration p] [B.Quasicategory] {a b : LiftCategory p r}
+    {H : Homotopy a.val b.val} {hH : H.h ≫ p = fst _ _ ≫ r} (h : IsIso (homClass H hH))
+    (k : K _⦋0⦌) : (H.component k).IsEquivalence := by
+  have := quasicategory_of_innerFibration p
+  have key (a : LiftCategory p r) :
+      ∃ (J : Homotopy a.val a.val) (hJ : J.h ≫ p = fst _ _ ≫ r), homClass J hJ = 𝟙 a ∧
+        ∀ k, homMk (J.component k) = 𝟙 _ := by
+    have hc : fst K Δ[1] ≫ a.val ≫ p = fst _ _ ≫ r := by rw [a.property]
+    let J : Homotopy a.val a.val := .mk' (fst _ _ ≫ a.val) (ι₀_fst_assoc _ _) (ι₁_fst_assoc _ _)
+    exact ⟨J, hc, homClass_eq_id J _ rfl, fun k ↦ (congrArg homMk (J.component_eq_id rfl k)).trans
+      (homMk_id _)⟩
+  obtain ⟨J, hJ, hJ'⟩ := exists_homClass_eq (inv (homClass H hH))
+  obtain ⟨J₁, hJ₁, h₁, h₁'⟩ := key a
+  obtain ⟨J₂, hJ₂, h₂, h₂'⟩ := key b
+  rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
+  refine ⟨homMk (J.component k), ?_, ?_⟩
+  · refine (homMk_component_comp_homMk_component
+      (h₀₁ := hH) (h₁₂ := hJ) (h₀₂ := hJ₁) ?_ k).trans (h₁' k)
+    rw [hJ', h₁, IsIso.hom_inv_id]
+  · refine (homMk_component_comp_homMk_component
+      (h₀₁ := hJ) (h₁₂ := hH) (h₀₂ := hJ₂) ?_ k).trans (h₂' k)
+    rw [hJ', h₂, IsIso.inv_hom_id]
+
 section Functor
 
 private lemma homMk_eq_eqToHom_comp {V : SSet.{u}} {x y x' y' : V _⦋0⦌} {e : Edge x y}
