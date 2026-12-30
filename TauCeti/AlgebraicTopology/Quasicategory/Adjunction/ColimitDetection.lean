@@ -61,7 +61,8 @@ theorem exists_lift_of_isIso_restrictionClass (i : L ⟶ K) [Mono i] {q : L ⟶ 
     (SpacesΔ.isIso_homotopyClass_iff (A := RightFibration.fiberSpace (π p) x)
       (B := RightFibration.fiberSpace (π (i ≫ p)) x) _).1 (by
         rwa [restrictionClass_def] at hi)
-  have sq : CommSq (fiber.lift a (π p) x ha) j (fiber.map m hm x) (fiber.lift b (π (i ≫ p)) x hb) := by
+  have sq : CommSq (fiber.lift a (π p) x ha) j (fiber.map m hm x)
+      (fiber.lift b (π (i ≫ p)) x hb) := by
     refine ⟨(cancel_mono (fiber (π (i ≫ p)) x).ι).1 ?_⟩
     simpa using hab
   have := ((rlp_monomorphisms_iff_isWeakHomotopyEquivalence (fiber.map m hm x)).2 hw) j
@@ -79,7 +80,8 @@ lemma isIso_restrictionClass_iff_of_isIso_coneComparison {D : SSet.{u}} [D.Quasi
     (hq : IsIso (coneComparison g q c e)) :
     IsIso (restrictionClass (p := p ≫ g) (q := q ≫ g) i (by rw [← Category.assoc, h]) x) ↔
       IsIso (restrictionClass i h c) := by
-  rw [← isIso_comp_left_iff (coneComparison g p c e), coneComparison_comp_restrictionClass g c i h e,
+  rw [← isIso_comp_left_iff (coneComparison g p c e),
+    coneComparison_comp_restrictionClass g c i h e,
     isIso_comp_right_iff]
 
 end SSet.slice

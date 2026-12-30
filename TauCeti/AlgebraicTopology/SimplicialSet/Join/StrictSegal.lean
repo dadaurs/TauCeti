@@ -166,8 +166,8 @@ lemma map_const_comp_eq_of_inl_eq_const {c : C _⦋0⦌} (h : inl A B ≫ g = co
   have h₁ : map (stdSimplex.δ 1) (𝟙 _) ≫ k = map (stdSimplex.δ 0) (𝟙 _) ≫ k := by
     rw [hk, hk]
     exact congrArg (fun x ↦ (stdSimplexIso 0 0).hom ≫ yonedaEquiv.symm x) (δ_one_eq_δ_zero h₂)
-  rw [← Category.assoc, ← Category.assoc, ← map_comp, ← map_comp, stdSimplex.δ_comp_yonedaEquiv_symm,
-    stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, e.tgt_eq, Category.id_comp,
+  rw [← Category.assoc, ← Category.assoc, ← map_comp, ← map_comp,
+    stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, e.tgt_eq, Category.id_comp,
     yonedaEquiv_symm_zero, yonedaEquiv_symm_zero] at h₁
   exact h₁
 
@@ -189,8 +189,8 @@ lemma map_const_comp_eq_of_inr_eq_const {c : C _⦋0⦌} (h : inr A B ≫ g = co
   have h₁ : map (𝟙 _) (stdSimplex.δ 1) ≫ k = map (𝟙 _) (stdSimplex.δ 0) ≫ k := by
     rw [hk, hk]
     exact congrArg (fun x ↦ (stdSimplexIso 0 0).hom ≫ yonedaEquiv.symm x) (δ_two_eq_δ_one h₀)
-  rw [← Category.assoc, ← Category.assoc, ← map_comp, ← map_comp, stdSimplex.δ_comp_yonedaEquiv_symm,
-    stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, e.tgt_eq, Category.id_comp,
+  rw [← Category.assoc, ← Category.assoc, ← map_comp, ← map_comp,
+    stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, e.tgt_eq, Category.id_comp,
     yonedaEquiv_symm_zero, yonedaEquiv_symm_zero] at h₁
   exact h₁
 

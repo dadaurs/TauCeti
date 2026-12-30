@@ -97,7 +97,8 @@ theorem exists_adjunction_fiber_last (p : E ⟶ Δ[n]) [CoCartesianFibration p] 
     triangle_comp := stdSimplex.isTerminalObj₀.hom_ext _ _ }
   refine ⟨ObjectProperty.homMk F, U, ⟨A.adjunction fun x ↦ ?_⟩, by simpa [U] using hH, hU⟩
   have hV (y) : (V.component y).edge = (Edge.id y).edge := by
-    rw [Homotopy.component_edge, Homotopy.mk'_h, lift_fst, Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
+    rw [Homotopy.component_edge, Homotopy.mk'_h, lift_fst, Edge.id_edge,
+      σ_zero_eq_yonedaEquiv_const]
   have h := Homotopy.homMk_component_naturality U (U.component x)
   obtain ⟨h', hh'⟩ := homMk_surjective (homMk ((U.component x).map (𝟙 E)) ≫
     homMk (U.component ((F ≫ D.ι).app _ x)))
@@ -110,7 +111,8 @@ theorem exists_adjunction_fiber_last (p : E ⟶ Δ[n]) [CoCartesianFibration p] 
     (Edge.IsCoCartesian.isEquivalence_of_map_fiber_ι hw')
   have hV' : (V.component (F.app _ x)).edge = (Edge.id (F.app _ ((F ≫ D.ι).app _ x))).edge := by
     rw [hV]
-    exact congrArg (fun y ↦ (Edge.id y).edge) (ConcreteCategory.congr_hom (NatTrans.congr_app hι _) (F.app _ x)).symm
+    exact congrArg (fun y ↦ (Edge.id y).edge)
+      (ConcreteCategory.congr_hom (NatTrans.congr_app hι _) (F.app _ x)).symm
   rw [RelativeAdjunction.zigzag_def]
   refine isIso_homMk_comp_homMk_of_edge_eq (e := (U.component x).map F)
     (f := Edge.id _) rfl hV'.symm (by rw [homMk_id, Category.comp_id]; exact hi)
