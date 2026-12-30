@@ -70,7 +70,8 @@ variable {M M' : FinPointed.{u} ⥤ SSet.{u}} [∀ n, Quasicategory (M.obj n)]
   {R R' : (commAlgebras (projection (toFinPointed K P)) : SSet) _⦋0⦌}
 
 omit [IsColimitClass K P] in
-private lemma equivalentFunctors_of_isEquivalence {X : SSet.{u + 1}} {q : X ⟶ nerve FinPointed}
+/-- The sections given by equivalent commutative algebras are equivalent. -/
+lemma equivalentFunctors_of_isEquivalence {X : SSet.{u + 1}} {q : X ⟶ nerve FinPointed}
     [InnerFibration q]
     {R R' : (commAlgebras q : SSet) _⦋0⦌} {e : Edge R R'} (he : e.IsEquivalence) :
     EquivalentFunctors (ihomOver.obj₀Equiv R.val).val (ihomOver.obj₀Equiv R'.val).val := by
@@ -87,11 +88,11 @@ private lemma equivalentFunctors_of_isEquivalence {X : SSet.{u + 1}} {q : X ⟶ 
 theorem IsAssociatedAlgebra.levelwiseEquivalent (h₀ : ∃ a, (M.obj (.mk 1)).IsInitialVertex a)
     (h₀' : ∃ a, (M'.obj (.mk 1)).IsInitialVertex a) (hS : IsSegalDiagram M)
     (hS' : IsSegalDiagram M') (h : hM.IsAssociatedAlgebra hA R)
-    (h' : hM'.IsAssociatedAlgebra hA' R') {e : Edge R R'} (he : e.IsEquivalence) :
+    (h' : hM'.IsAssociatedAlgebra hA' R')
+    (he : EquivalentFunctors (ihomOver.obj₀Equiv R.val).val (ihomOver.obj₀Equiv R'.val).val) :
     LevelwiseEquivalent M M' :=
   MultilinearDiagram.IsMultilinear.IsAssociated.levelwiseEquivalent (M := monoidDiagram M)
-    (M' := monoidDiagram M') (fun _ _ ↦ h₀) hS (fun _ _ ↦ h₀') hS' h h'
-      (equivalentFunctors_of_isEquivalence he)
+    (M' := monoidDiagram M') (fun _ _ ↦ h₀) hS (fun _ _ ↦ h₀') hS' h h' he
 
 end IsMultilinearMonoid
 

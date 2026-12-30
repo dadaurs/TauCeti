@@ -7,6 +7,7 @@ module
 
 
 public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.PresentableFamily
+import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Op
 import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.EssentiallySmall
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.UniverseBound
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexTensorSelf
@@ -55,6 +56,16 @@ noncomputable def PresentableTensor.quasiInverse :
     InfinityOperad.Hom (RexTensor.proj.{w, w + 1} κ)
       (projection (toFinPointed smallShape.{w, w + 1} (PresentableTensor.objects.{w, w + 1} κ))) :=
   (PresentableTensor.exists_quasiInverse hκ hκ').choose_spec.choose_spec.choose
+
+/-- The quasi-inverse factors through the functors that preserve `κ`-compact objects, and it is
+inverse to the passage to `κ`-compact objects. -/
+lemma PresentableTensor.exists_quasiInverse_hom_eq :
+    ∃ s : RexTensor.{w, w + 1} κ ⟶ PresentableTensor.{w, w + 1} κ,
+      (quasiInverse hκ hκ').hom = s ≫ ι κ ∧
+        EquivalentFunctors (s ≫ toRexTensor κ) (𝟙 _) := by
+  obtain ⟨h, -, hH⟩ :=
+    (PresentableTensor.exists_quasiInverse hκ hκ').choose_spec.choose_spec.choose_spec
+  exact ⟨_, h, (EquivalentFunctors.of_homotopy _ hH).symm⟩
 
 /-- A model of `CAlg(Pr^L_κ)` in the universe `w + 1`, with the universal strict family of
 `κ`-presentable symmetric monoidal quasicategories over it. -/

@@ -65,6 +65,15 @@ lemma preservesTop_cone_map {x y : SimplexIndex (cosliceModel K c : SSet.{u})} (
 @[expose]
 def vertex : SimplexIndex K := ULiftHom.up.obj (op (K.elementsMk (op ⦋0⦌) c))
 
+/-- The last vertex map on the simplex given by a vertex. -/
+lemma lastVertex_app_vertex : (lastVertex K).app (op ⦋0⦌) (nerveEquiv.symm (vertex c)) = c := by
+  refine (congrArg ((TauCeti.SSet.lastVertexMap.app K).app (op ⦋0⦌))
+    (nerveMapHetero_app_nerveEquiv_symm.{u, 0, u} ULiftHom.down (vertex c))).trans
+      ((TauCeti.SSet.lastVertexMap_app_nerveEquiv_symm _).trans ?_)
+  refine (congrArg (fun a ↦ K.map a c)
+    (Quiver.Hom.unop_inj (Subsingleton.elim _ _) : _ = 𝟙 (op ⦋0⦌))).trans ?_
+  exact ConcreteCategory.congr_hom (K.map_id _) _
+
 /-- The inclusions of the cone point. -/
 @[expose]
 def coneVertex : (Functor.const (SimplexIndex (cosliceModel K c : SSet.{u}))).obj (vertex c) ⟶
