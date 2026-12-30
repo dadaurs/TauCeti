@@ -143,7 +143,7 @@ theorem PreservesProductColimits.isColimitCocone_comp_map
     {m n : FinPointed.{u}} (f : m ⟶ n) {ψ : join (S i) Δ[0] ⟶ M.obj m} (hψ : IsColimitCocone ψ) :
     IsColimitCocone (ψ ≫ M.map f) := by
   refine ((hS n).isColimitCocone_comp_iff _).1 (isColimitCocone_of_forall_proj fun j ↦ ?_)
-  obtain ⟨g, hg, hg'⟩ := h.isMultilinearMonoid hS f j
+  obtain ⟨g, hg, hg'⟩ := (isMultilinearMonoid_iff S M).1 (h.isMultilinearMonoid hS) f j
   have hg' : EquivalentFunctors (M.map f ≫ M.map (FinPointed.ρ j))
     (piObj.lift (fiberProjections M f j) ≫ g) := hg'
   refine (hg'.comp_left ψ).isColimitCocone_iff.2 ?_
