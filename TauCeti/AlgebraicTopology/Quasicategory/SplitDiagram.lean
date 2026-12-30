@@ -117,6 +117,12 @@ theorem _root_.SSet.simplicialShape.exists_cocone :
   · exact (isColimitCocone_comp_iff c' T (Category.id_comp _)).2
       (isColimit_map_inclusion_comp_adjoinBot_op T hc' _)
 
+/-- Constant simplicial cocones are colimit cocones. -/
+theorem _root_.SSet.simplicialShape.isColimitCocone_const [D.Quasicategory] (d : D _⦋0⦌) :
+    IsColimitCocone (const d : join simplicialShape.{u} Δ[0] ⟶ D) := by
+  obtain ⟨φ₀, -, -, h⟩ := simplicialShape.exists_cocone.{u}
+  simpa using h (const d)
+
 /-- Every functor preserves colimits of split simplicial objects. -/
 theorem isColimitCocone_comp [C.Quasicategory] [D.Quasicategory]
     {φ : join simplicialShape.{u} Δ[0] ⟶ C} (hp : IsSplitSimplicialObject (join.inl _ _ ≫ φ))
