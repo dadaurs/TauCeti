@@ -5,7 +5,9 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Comparison
 public import TauCeti.AlgebraicTopology.Quasicategory.LiftCategory
+public import TauCeti.CategoryTheory.Comma.AgreeUpToTarget
 
 /-!
 # Base change of lifts
@@ -19,7 +21,11 @@ along a functor of the index categories.
 ## Main definitions
 
 * `SSet.LiftCategory.baseChange`: the functor.
-* `SSet.LiftCategory.baseChangePush`: the compatibility with maps over the base.
+
+## Main results
+
+* `SSet.LiftCategory.arrow_push_baseChange`: the compatibility with maps over the base.
+* `SSet.LiftCategory.arrow_precomp_baseChange`: the compatibility with restriction.
 
 ## References
 
@@ -100,39 +106,76 @@ lemma baseChange_map_homClass {a c : LiftCategory p r} (H : Homotopy a.val c.val
   · rw [homEquiv_comp_baseChangeMap, Equiv.apply_symm_apply, baseChangeHomotopy_h_comp]
   · rw [(ihomOver.homEquiv _).property, baseChangeHomotopy_h_snd]
 
-variable {Y Y' : SSet.{u}} {s : Y' ⟶ Y} {q' : Y' ⟶ S'} {q : Y ⟶ S} (sq' : IsPullback s q' q b)
+/-- The base change of a coCartesian lift is coCartesian. -/
+lemma isCoCartesian_map_baseChange {a : LiftCategory p r} {x y : K' _⦋0⦌} (e : Edge x y)
+    (he : ((e.map i).map a.val).IsCoCartesian p) :
+    (e.map ((baseChange sq i h).obj a).val).IsCoCartesian p' := by
+  have h' : ((e.map ((baseChange sq i h).obj a).val).map t).IsCoCartesian p :=
+    he.of_edge_eq (congrArg (fun F ↦ F.app (op ⦋1⦌) e.edge) (baseChange_obj_val_comp sq i h a)).symm
+  exact h'.of_isPullback sq
+
+/-- Classes of homotopies with the same underlying map are equal. -/
+lemma arrow_homClass_eq {a c a' c' : LiftCategory p r} (ha : a.val = a'.val) (hc : c.val = c'.val)
+    {H : Homotopy a.val c.val} {H' : Homotopy a'.val c'.val} (hH : H.h ≫ p = fst _ _ ≫ r)
+    (hH' : H'.h ≫ p = fst _ _ ≫ r) (w : H.h = H'.h) :
+    Arrow.mk (homClass H hH) = Arrow.mk (homClass H' hH') := by
+  obtain rfl : a = a' := Subtype.ext ha
+  obtain rfl : c = c' := Subtype.ext hc
+  exact congrArg Arrow.mk (homClass_congr w hH)
+
+/-- **Base change is determined by its composite with the projection.** -/
+lemma arrow_baseChange_map_homClass_eq {a c : LiftCategory p r} (H : Homotopy a.val c.val)
+    (hH : H.h ≫ p = fst _ _ ≫ r) {a' c' : LiftCategory p' r'} (H' : Homotopy a'.val c'.val)
+    (hH' : H'.h ≫ p' = fst _ _ ≫ r') (ha : a'.val ≫ t = i ≫ a.val) (hc : c'.val ≫ t = i ≫ c.val)
+    (w : H'.h ≫ t = i ▷ _ ≫ H.h) :
+    Arrow.mk ((baseChange sq i h).map (homClass H hH)) = Arrow.mk (homClass H' hH') := by
+  rw [baseChange_map_homClass]
+  refine arrow_homClass_eq (sq.hom_ext ?_ ?_) (sq.hom_ext ?_ ?_) _ _ (sq.hom_ext ?_ ?_)
+  · rw [baseChange_obj_val_comp, ha]
+  · rw [((baseChange sq i h).obj a).property, a'.property]
+  · rw [baseChange_obj_val_comp, hc]
+  · rw [((baseChange sq i h).obj c).property, c'.property]
+  · rw [baseChangeHomotopy_h_comp, w]
+  · rw [baseChangeHomotopy_h_snd, hH']
+
+variable [InnerFibration p]
 
 /-- **Base change commutes with maps over the base.** -/
-noncomputable def baseChangePush [InnerFibration p] (F : X ⟶ Y) (hF : F ≫ q = p) (F' : X' ⟶ Y')
-    (hF' : F' ≫ q' = p') (w : F' ≫ s = t ≫ F) :
-    baseChange sq i h ⋙ push F' hF' r' ≅ push F hF r ⋙ baseChange sq' i h :=
-  have ho (a : LiftCategory p r) : (push F' hF' r').obj ((baseChange sq i h).obj a) =
-      (baseChange sq' i h).obj ((push F hF r).obj a) := by
-    refine Subtype.ext (sq'.hom_ext ?_ ?_)
-    · rw [baseChange_obj_val_comp, push_obj_val, push_obj_val, Category.assoc, w,
-        baseChange_obj_val_comp_assoc]
-    · exact ((push F' hF' r').obj _).property.trans ((baseChange sq' i h).obj _).property.symm
-  NatIso.ofComponents (fun a ↦ eqToIso (ho a)) fun {a c} φ ↦ by
-    obtain ⟨H, hH, rfl⟩ := exists_homClass_eq φ
-    have h₁ := (congrArg (push F' hF' r').map (baseChange_map_homClass sq i h H hH)).trans
-      (push_map_homClass F' hF' _ (baseChangeHomotopy_h_snd sq i h H hH))
-    have h₂ := (congrArg (baseChange sq' i h).map (push_map_homClass F hF H hH)).trans
-      (baseChange_map_homClass sq' i h (a := (push F hF r).obj a) (c := (push F hF r).obj c)
-        (H.postcomp F) _)
-    refine (congrArg (· ≫ _) (h₁.trans (homClass_eq_eqToHom_comp (ho a) (ho c).symm
-      (H' := baseChangeHomotopy sq' i h (a := (push F hF r).obj a) (c := (push F hF r).obj c)
-        (H.postcomp F) (by rw [Homotopy.postcomp_h, Category.assoc, hF, hH]))
-      (sq'.hom_ext ?_ ?_) _))).trans ?_
-    · refine ((congrArg (· ≫ s) (Homotopy.postcomp_h _ F')).trans ?_).trans
-        ((congrArg (i ▷ _ ≫ ·) (Homotopy.postcomp_h H F)).symm.trans
-          (baseChangeHomotopy_h_comp sq' i h (a := (push F hF r).obj a)
-            (c := (push F hF r).obj c) (H.postcomp F) _).symm)
-      rw [Category.assoc, w, baseChangeHomotopy_h_comp_assoc]
-    · refine ((congrArg (· ≫ q') (Homotopy.postcomp_h _ F')).trans ?_).trans
-        (baseChangeHomotopy_h_snd sq' i h (a := (push F hF r).obj a)
-          (c := (push F hF r).obj c) (H.postcomp F) _).symm
-      rw [Category.assoc, hF', baseChangeHomotopy_h_snd]
-    · refine .trans ?_ (congrArg (eqToHom (ho a) ≫ ·) h₂).symm
-      simp
+lemma arrow_push_baseChange {Y Y' : SSet.{u}} {s : Y' ⟶ Y} {q' : Y' ⟶ S'} {q : Y ⟶ S}
+    (sq' : IsPullback s q' q b) (F : X ⟶ Y) (hF : F ≫ q = p) (F' : X' ⟶ Y')
+    (hF' : F' ≫ q' = p') (w : F' ≫ s = t ≫ F) {a c : LiftCategory p r} (φ : a ⟶ c) :
+    Arrow.mk ((baseChange sq' i h).map ((push F hF r).map φ)) =
+      Arrow.mk ((push F' hF' r').map ((baseChange sq i h).map φ)) := by
+  obtain ⟨H, hH, rfl⟩ := exists_homClass_eq φ
+  have w' : (baseChangeHomotopy sq i h H hH).h ≫ F' ≫ s = i ▷ _ ≫ H.h ≫ F := by
+    rw [w, baseChangeHomotopy_h_comp_assoc]
+  have ho (a : LiftCategory p r) : (((baseChange sq i h).obj a).val ≫ F') ≫ s = i ≫ a.val ≫ F := by
+    rw [Category.assoc, w, baseChange_obj_val_comp_assoc]
+  rw [baseChange_map_homClass, push_map_homClass, push_map_homClass]
+  exact arrow_baseChange_map_homClass_eq sq' i h (a := (push F hF r).obj a)
+    (c := (push F hF r).obj c) (H.postcomp F) _ (a' := (push F' hF' r').obj _)
+      (c' := (push F' hF' r').obj _) _ _ (ho a) (ho c)
+        ((congrArg (· ≫ s) (Homotopy.postcomp_h _ F')).trans ((Category.assoc _ _ _).trans
+          (w'.trans (congrArg (i ▷ _ ≫ ·) (Homotopy.postcomp_h H F)).symm)))
+
+/-- **Base change commutes with restriction.** -/
+lemma arrow_precomp_baseChange {J J' : SSet.{u}} (j : J ⟶ K) (j' : J' ⟶ K') (k : J' ⟶ J)
+    (w : j' ≫ i = k ≫ j) {l : J ⟶ S} {l' : J' ⟶ S'} (hl : j ≫ r = l) (hl' : j' ≫ r' = l')
+    {a c : LiftCategory p r} (φ : a ⟶ c) :
+    Arrow.mk ((baseChange sq k (by rw [← hl, ← hl', Category.assoc, ← h, reassoc_of% w])).map
+      ((precomp j p hl).map φ)) =
+        Arrow.mk ((precomp j' p' hl').map ((baseChange sq i h).map φ)) := by
+  obtain ⟨H, hH, rfl⟩ := exists_homClass_eq φ
+  have ho (a : LiftCategory p r) : (j' ≫ ((baseChange sq i h).obj a).val) ≫ t = k ≫ j ≫ a.val := by
+    rw [Category.assoc, baseChange_obj_val_comp, reassoc_of% w]
+  have w' : (j' ▷ _ ≫ (baseChangeHomotopy sq i h H hH).h) ≫ t = k ▷ _ ≫ j ▷ _ ≫ H.h := by
+    rw [Category.assoc, baseChangeHomotopy_h_comp, ← comp_whiskerRight_assoc, w,
+      comp_whiskerRight_assoc]
+  rw [baseChange_map_homClass, precomp_map_homClass, precomp_map_homClass]
+  exact arrow_baseChange_map_homClass_eq sq k _ (a := (precomp j p hl).obj a)
+    (c := (precomp j p hl).obj c) (H.precomp j) _ (a' := (precomp j' p' hl').obj _)
+      (c' := (precomp j' p' hl').obj _) _ _ (ho a) (ho c)
+        ((congrArg (· ≫ t) (Homotopy.precomp_h _ j')).trans
+          (w'.trans (congrArg (k ▷ _ ≫ ·) (Homotopy.precomp_h H j)).symm))
 
 end SSet.LiftCategory
