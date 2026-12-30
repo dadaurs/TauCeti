@@ -7,11 +7,11 @@ module
 
 
 public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.SelfAlgebra
+public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.UnitAlgebra
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Functors
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.RelativeEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyRestriction
-import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.UnitAlgebra
 
 /-!
 # Modules over the unit algebra
@@ -86,6 +86,19 @@ private lemma isCoCartesian_evalHom_bareι (hA : IsUnit A) (x : (bare A) _⦋0�
 variable [SymmetricMonoidal q]
 
 attribute [local instance high] modulesOver.coCartesianFibration
+
+/-- Tensor products with a unit algebra: the map from the object to the pair of the algebra and the
+object is coCartesian. -/
+theorem isCoCartesian_evalHom_insertUnit_of_isUnit (hA : IsUnit A)
+    (G : (moduleFamily q linear.{u}) _⦋0⦌) (n : (nerve FinPointed.{u}) _⦋0⦌)
+    (hG : (restr q nullShape linear).app _ G = (base A).app _ n) :
+    (evalHom G insertUnit).IsCoCartesian q := by
+  have h : yonedaEquiv.symm G ≫ restr q nullShape linear = yonedaEquiv.symm n ≫ base A :=
+    yonedaEquiv.injective (by
+      rw [yonedaEquiv_comp, yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, hG])
+  have h' : (bareι A).app _ (yonedaEquiv ((isPullback_bareι A).lift _ _ h)) = G := by
+    rw [← yonedaEquiv_comp, (isPullback_bareι A).lift_fst, Equiv.apply_symm_apply]
+  exact h' ▸ isCoCartesian_of_unit _ (isCoCartesian_evalHom_bareι hA _ _)
 
 /-- **Every module over a unit algebra is free.** -/
 theorem isEquivalence_counit_of_isUnit (hA : IsUnit A) (hq : HasFiberwiseRealizations q)

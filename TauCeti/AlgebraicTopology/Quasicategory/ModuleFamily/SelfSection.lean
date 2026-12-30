@@ -106,6 +106,24 @@ lemma ι_forget (A : (commAlgebras q : SSet) _⦋0⦌) :
   rw [modulesOver.forgetTensor_eq_evalAt, forget, modulesOver.toModuleFamily, Category.assoc]
 
 variable (q) in
+@[reassoc]
+lemma toFamily_forgetAction_evalMod : toFamily q ≫ forgetAction q ≫ evalMod q = forget q := by
+  rw [forget, ← forgetAction_evalAt]
+
+@[reassoc]
+lemma toFamily_π : toFamily q ≫ moduleFamily.π q (𝟭 MarkedFinPointed.{u}) = π q ≫ snd _ _ := by
+  have h₁ : toAlgebra q ≫ moduleFamily.π q (nullShape ⋙ linear.{u}) = moduleFamily.π q (𝟭 _) :=
+    (markedFamily.restr_ι_assoc _ _ (fun _ h ↦ h) _).trans (congrArg _ (ihomFamily.restr_π _ _))
+  rw [← h₁, (isPullback q).w_assoc, moduleFamily.algebraFamily_π]
+
+@[reassoc]
+lemma forget_comp : forget q ≫ q = π q ≫ snd _ _ := by
+  have h₂ : forgetAction q ≫ moduleFamily.π q linear.{u} = moduleFamily.π q (𝟭 _) :=
+    (markedFamily.restr_ι_assoc _ _ (fun _ h ↦ h) _).trans (congrArg _ (ihomFamily.restr_π _ _))
+  rw [forget, ← forgetAction_evalAt, Category.assoc, Category.assoc, evalMod_comp, h₂,
+    toFamily_π]
+
+variable (q) in
 private lemma self_aux : moduleFamily.algebraFamilyOf q (𝟭 _) ≫ moduleFamily.toAlgebra q =
     𝟙 _ ≫ moduleFamily.algebraFamily q := by
   rw [Category.id_comp, ← cancel_mono (markedFamily.ι q _ _), Category.assoc,
@@ -199,7 +217,8 @@ theorem isCoCartesian_map_self [SymmetricMonoidal q] (hq : HasFiberwiseRealizati
     let S := (φ.tensor (Edge.id n₀)).map (self q)
     have hS : (S.map (π q)).edge = (φ.tensor (Edge.id n₀)).edge :=
       congrArg (fun g ↦ g.app (op ⦋1⦌) (φ.tensor (Edge.id n₀)).edge) (self_π (q := q))
-    obtain ⟨y, l, hl, hle⟩ := CoCartesianFibration.exists_isCoCartesian_lift (p := π q) (S.map (π q))
+    obtain ⟨y, l, hl, hle⟩ :=
+      CoCartesianFibration.exists_isCoCartesian_lift (p := π q) (S.map (π q))
     obtain ⟨g, σ, hσ⟩ := hl.exists_compStruct S hle.symm
     -- The comparison map lies in the fibre over `(B, 0)`.
     have hg : (π q).app _ g.edge = (((Edge.id B).edge, (nerve FinPointed.{u}).σ 0 n₀) :
