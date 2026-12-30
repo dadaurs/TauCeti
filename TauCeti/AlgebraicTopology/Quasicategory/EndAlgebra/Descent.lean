@@ -47,7 +47,6 @@ equivalent to an endomorphism functor of the family of symmetric monoidal functo
 @[expose]
 def IsEndFunctor {K : SSet.{u}} (S : FinPointed.{u} × SimplexIndex K ⥤ SSet.{u}) (c : K _⦋0⦌)
     (u : (S.obj (.mk 0, SimplexIndex.vertex c)) _⦋0⦌)
-    [∀ n, Quasicategory ((monoidFamily.member S (SimplexIndex.vertex c)).obj n)]
     (R : (cosliceModel K c : SSet.{u}) ⟶
       commAlgebras (π (monoidFamily.member S (SimplexIndex.vertex c)))) : Prop :=
   ∃ R' : nerve (SimplexIndex (cosliceModel K c : SSet.{u})) ⟶

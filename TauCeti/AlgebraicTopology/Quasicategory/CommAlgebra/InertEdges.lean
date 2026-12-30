@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Underlying
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cancellation
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalBase
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalConservative
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Uniqueness
 
@@ -22,8 +23,6 @@ coCartesian edges.
 
 ## Main results
 
-* `SSet.IsSegalAlong.isCoCartesian_of_forall_comp`: an edge is coCartesian if its composites with
-  the coCartesian edges over a Segal family are.
 * `SSet.ihomFamily.preservesMarked_of_forall_ρ`: the criterion for commutative algebras.
 
 ## References
@@ -43,34 +42,6 @@ namespace SSet
 open HomotopyCategory
 
 variable {X S : SSet.{u}}
-
-/-- **CoCartesian edges are detected on Segal components.** Let `p` satisfy the Segal condition
-along the edges `e i : s ⟶ r i`. An edge `a : x ⟶ y` with target over `s` is coCartesian if its
-composites with coCartesian edges `y ⟶ y' i` over the edges `e i` are coCartesian. -/
-theorem IsSegalAlong.isCoCartesian_of_forall_comp {ι : Type*} [S.Quasicategory] {p : X ⟶ S}
-    [CoCartesianFibration p] {s : S _⦋0⦌} {r : ι → S _⦋0⦌} {e : ∀ i, Edge s (r i)}
-    [HasProduct fun i ↦ (fiber p (r i) : SSet)] (hp : IsSegalAlong p e) {x y : X _⦋0⦌}
-    (a : Edge x y) (hy : p.app _ y = s)
-    (h : ∀ i, ∃ (y' : X _⦋0⦌) (c : Edge y y') (d : Edge x y'), c.IsCoCartesian p ∧
-      (c.map p).edge = (e i).edge ∧ d.IsCoCartesian p ∧ Nonempty (Edge.CompStruct a c d)) :
-    a.IsCoCartesian p := by
-  have : X.Quasicategory := quasicategory_of_innerFibration p
-  obtain ⟨z, a', ha', hae⟩ := CoCartesianFibration.exists_isCoCartesian_lift (p := p) (a.map p)
-  obtain ⟨v, c, hc⟩ := ha'.exists_compStruct a hae.symm
-  have hv : (v.map p).edge = S.σ 0 s := by
-    rw [Edge.map_edge, ← c.d₀, δ_naturality_apply, hc]
-    refine (δ_comp_σ_of_le_apply (i := (0 : Fin 2)) (j := 0) le_rfl _).trans (congrArg _ ?_)
-    refine (congrArg _ hae).trans ?_
-    exact (a.map p).tgt_eq.trans hy
-  refine ha'.of_compStruct (Edge.IsEquivalence.isCoCartesian ?_ p) c
-  refine hp.isEquivalence_of_forall_square_of_map_eq v hv fun i ↦ ?_
-  obtain ⟨y', b, d, hb, hbe, hd, ⟨τ⟩⟩ := h i
-  obtain ⟨w, ⟨σ⟩⟩ := Edge.exists_compStruct v b
-  have hw : homMk a' ≫ homMk w = homMk d := by
-    rw [← homMk_comp_homMk σ, ← Category.assoc, homMk_comp_homMk c, homMk_comp_homMk τ]
-  refine ⟨y', y', w, b, Edge.id _, ha'.right_of_compStruct hd
-    ((homMk_comp_homMk_eq_iff _ _ _).1 hw).some, hb, hbe, Edge.isEquivalence_id _, ?_⟩
-  rw [homMk_id, Category.comp_id, homMk_comp_homMk σ]
 
 variable {q : X ⟶ nerve FinPointed.{u}} [SymmetricMonoidal q]
 

@@ -16,7 +16,8 @@ import TauCeti.AlgebraicTopology.Quasicategory.Presentable.ULift
 /-!
 # Products of compact objects in strict models
 
-Let `C` be a `κ`-presentably symmetric monoidal quasicategory with a strict model `L`. The operations
+Let `C` be a `κ`-presentably symmetric monoidal quasicategory with a strict model `L`. The
+operations
 `L⟨n⟩ ⟶ L⟨1⟩` send `n`-tuples of `κ`-compact objects to `κ`-compact objects.
 
 ## Main definitions
@@ -72,7 +73,8 @@ theorem PreservesCompactProducts.of_natTrans {M N : FinPointed.{u} ⥤ SSet.{u}}
 /-- The condition that products of compact objects are compact descends along universe lifts. -/
 theorem PreservesCompactProducts.of_uliftMonoid {L : FinPointed.{max w u} ⥤ SSet.{max w u}}
     [∀ n, Quasicategory (L.obj n)] [IsCardinalAccessible (L.obj (.mk 1)) κ]
-    (h : PreservesCompactProducts κ (uliftMonoid.{max w u, v} L)) : PreservesCompactProducts κ L := by
+    (h : PreservesCompactProducts κ (uliftMonoid.{max w u, v} L)) :
+    PreservesCompactProducts κ L := by
   intro n f y hy
   let n' : FinPointed.{max w u v} := .mk n.len
   have hv (g : n ⟶ .mk 1) : IsCardinalCompact (((uliftMonoid.{max w u, v} L).map

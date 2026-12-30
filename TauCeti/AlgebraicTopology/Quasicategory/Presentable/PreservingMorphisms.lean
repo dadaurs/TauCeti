@@ -68,7 +68,8 @@ theorem preserving_iff_forall_isCardinalCompact (f : X ⟶ Y) :
   · refine ((compactRestriction.{w, u} κ).mem_iff _).2 fun v ↦ ?_
     have hy := H ((piObj fun i : FinPointed.Hom.Over f.1 l ↦ X.fam i.val).map v.op
       (fun i ↦ (y i).val)) fun i ↦
-        (mem_compactObjects_obj_zero_iff _).1 (((X.fam i.val).compactObjects κ).map v.op (y i).property)
+        (mem_compactObjects_obj_zero_iff _).1
+          (((X.fam i.val).compactObjects κ).map v.op (y i).property)
     rw [h] at hy
     refine Set.mem_of_eq_of_mem ?_ ((mem_compactObjects_obj_zero_iff _).2 hy)
     have ha : a ≫ v.op = 𝟙 _ := Quiver.Hom.unop_inj (Subsingleton.elim _ _)
@@ -100,7 +101,8 @@ theorem preserving_of_isEquivalence {f : X ⟶ Y} (hf : (edgeMk f).IsEquivalence
     have h := (Edge.isEquivalence_iff_of_edge_eq
       ((Edge.map_edge _ _).trans (projection_app_edgeMk_edge _ f))).1 (hf.map q)
     have := (nerve.isEquivalence_edgeMk_iff _).1 h
-    exact (FinPointed.Hom.isInert_iff _).2 ((FinPointed.Hom.isInert_iff ((toFinPointed _ _).map f)).1
+    exact (FinPointed.Hom.isInert_iff _).2
+      ((FinPointed.Hom.isInert_iff ((toFinPointed _ _).map f)).1
       ((FinPointed.inert_iff ((toFinPointed _ _).map f)).1 (FinPointed.inert_of_isIso _)))
   rw [preserving_iff_forall_isCardinalCompact]
   intro l y hy

@@ -109,7 +109,7 @@ lemma edgeMk_map_lastVertex_mem_degenerate {x y : SimplexIndex S} (f : x ⟶ y)
   exact (Edge.map_edge _ _).symm.trans (nerve.edgeMk_map_nerveMapHetero_edge _ f)
 
 /-- Restrictions along the last vertex map invert the maps that preserve last vertices. -/
-lemma isEquivalence_map_lastVertex_comp {D : SSet.{u}} [Quasicategory D] (Φ : S ⟶ D)
+lemma isEquivalence_map_lastVertex_comp {D : SSet.{u}} (Φ : S ⟶ D)
     {x y : SimplexIndex S} (f : x ⟶ y)
     (hf : TauCeti.SimplexCategory.preservesTop f.down.unop.hom.unop) :
     ((nerve.edgeMk f).map (lastVertex S ≫ Φ)).IsEquivalence := by

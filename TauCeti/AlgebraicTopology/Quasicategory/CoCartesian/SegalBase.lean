@@ -46,36 +46,33 @@ namespace SSet
 
 open HomotopyCategory
 
-/-- **CoCartesian edges are detected on Segal components.** An edge `f : x ⟶ y` is coCartesian if
-its composites with coCartesian projections of `y` are coCartesian. -/
-theorem IsSegalAlong.isCoCartesian_of_forall_comp {X S : SSet.{u}} [S.Quasicategory]
-    {p : X ⟶ S} [CoCartesianFibration p] {ι : Type v} {s : S _⦋0⦌} {r : ι → S _⦋0⦌}
-    {e : ∀ i, Edge s (r i)} [HasProduct fun i ↦ (fiber p (r i) : SSet)] (hp : IsSegalAlong p e)
-    {x y : X _⦋0⦌} (hy : p.app _ y = s) (f : Edge x y) {y' : ι → X _⦋0⦌}
-    (c : ∀ i, Edge y (y' i)) (hc : ∀ i, (c i).IsCoCartesian p)
-    (hce : ∀ i, ((c i).map p).edge = (e i).edge) (k : ∀ i, Edge x (y' i))
-    (hk : ∀ i, (k i).IsCoCartesian p) (h : ∀ i, homMk f ≫ homMk (c i) = homMk (k i)) :
-    f.IsCoCartesian p := by
+/-- **CoCartesian edges are detected on Segal components.** Let `p` satisfy the Segal condition
+along the edges `e i : s ⟶ r i`. An edge `a : x ⟶ y` with target over `s` is coCartesian if its
+composites with coCartesian edges `y ⟶ y' i` over the edges `e i` are coCartesian. -/
+theorem IsSegalAlong.isCoCartesian_of_forall_comp {X S : SSet.{u}} {ι : Type*} [S.Quasicategory]
+    {p : X ⟶ S} [CoCartesianFibration p] {s : S _⦋0⦌} {r : ι → S _⦋0⦌} {e : ∀ i, Edge s (r i)}
+    [HasProduct fun i ↦ (fiber p (r i) : SSet)] (hp : IsSegalAlong p e) {x y : X _⦋0⦌}
+    (a : Edge x y) (hy : p.app _ y = s)
+    (h : ∀ i, ∃ (y' : X _⦋0⦌) (c : Edge y y') (d : Edge x y'), c.IsCoCartesian p ∧
+      (c.map p).edge = (e i).edge ∧ d.IsCoCartesian p ∧ Nonempty (Edge.CompStruct a c d)) :
+    a.IsCoCartesian p := by
   have : X.Quasicategory := quasicategory_of_innerFibration p
-  subst hy
-  obtain ⟨z, j, hj, hje⟩ := CoCartesianFibration.exists_isCoCartesian_lift (p := p) (f.map p)
-  obtain ⟨t, a, ha⟩ := hj.exists_compStruct f hje.symm
-  have ht : (t.map p).edge = S.σ 0 (p.app _ y) := by
-    refine Eq.trans ?_ ((congrArg (S.δ 0) ha).trans ?_)
-    · rw [← δ_naturality_apply, a.d₀]
-      rfl
-    · refine (δ_comp_σ_of_le_apply (i := (0 : Fin 2)) (j := 0) le_rfl _).trans (congrArg _ ?_)
-      exact (congrArg (S.δ 0) hje).trans (f.map p).tgt_eq
-  have hjt : homMk j ≫ homMk t = homMk f := homMk_comp_homMk a
-  refine hj.of_compStruct ((hp.isEquivalence_of_forall_square_of_map_eq t ht fun i ↦ ?_)
-    |>.isCoCartesian p) a
-  obtain ⟨m, hm⟩ := homMk_surjective (homMk t ≫ homMk (c i))
-  have hjm : homMk j ≫ homMk m = homMk (k i) := by
-    rw [hm, ← h i, ← hjt, Category.assoc]
-  obtain ⟨b⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 hjm
-  refine ⟨_, _, m, c i, .id _, hj.right_of_compStruct (hk i) b, hc i, hce i,
-    Edge.isEquivalence_id _, ?_⟩
-  rw [homMk_id, Category.comp_id, hm]
+  obtain ⟨z, a', ha', hae⟩ := CoCartesianFibration.exists_isCoCartesian_lift (p := p) (a.map p)
+  obtain ⟨v, c, hc⟩ := ha'.exists_compStruct a hae.symm
+  have hv : (v.map p).edge = S.σ 0 s := by
+    rw [Edge.map_edge, ← c.d₀, δ_naturality_apply, hc]
+    refine (δ_comp_σ_of_le_apply (i := (0 : Fin 2)) (j := 0) le_rfl _).trans (congrArg _ ?_)
+    refine (congrArg _ hae).trans ?_
+    exact (a.map p).tgt_eq.trans hy
+  refine ha'.of_compStruct (Edge.IsEquivalence.isCoCartesian ?_ p) c
+  refine hp.isEquivalence_of_forall_square_of_map_eq v hv fun i ↦ ?_
+  obtain ⟨y', b, d, hb, hbe, hd, ⟨τ⟩⟩ := h i
+  obtain ⟨w, ⟨σ⟩⟩ := Edge.exists_compStruct v b
+  have hw : homMk a' ≫ homMk w = homMk d := by
+    rw [← homMk_comp_homMk σ, ← Category.assoc, homMk_comp_homMk c, homMk_comp_homMk τ]
+  refine ⟨y', y', w, b, Edge.id _, ha'.right_of_compStruct hd
+    ((homMk_comp_homMk_eq_iff _ _ _).1 hw).some, hb, hbe, Edge.isEquivalence_id _, ?_⟩
+  rw [homMk_id, Category.comp_id, homMk_comp_homMk σ]
 
 /-- **The Segal condition in the homotopy category.** Let `y` be an object over `c`, let
 `f j : c ⟶ m j` be inert maps such that every element of `c` other than the basepoint is sent to an
@@ -145,11 +142,11 @@ theorem IsSegal.isCoCartesian_of_projTwo {X : SSet.{u}} {q : X ⟶ nerve FinPoin
     (hcf : ∀ j, ((c j).map q).edge = (nerve.edgeMk (projTwo.{u} j)).edge) (k : ∀ j, Edge x (z j))
     (hk : ∀ j, (k j).IsCoCartesian q) (h : ∀ j, homMk f ≫ homMk (c j) = homMk (k j)) :
     f.IsCoCartesian q :=
+  have : X.Quasicategory := quasicategory_of_innerFibration q
   (hq.isSegalAlong_of_isInert (fun j : ULift.{u} (Fin 2) ↦ projTwo j.down)
     (fun j ↦ isInert_projTwo j.down) (fun i ↦ (Equiv.ulift.existsUnique_congr fun {_} ↦ Iff.rfl).2
-      (existsUnique_projTwo i))).isCoCartesian_of_forall_comp hy f (fun j ↦ c j.down)
-    (fun j ↦ hc j.down) (fun j ↦ hcf j.down) (fun j ↦ k j.down) (fun j ↦ hk j.down)
-    fun j ↦ h j.down
+      (existsUnique_projTwo i))).isCoCartesian_of_forall_comp f hy fun j ↦
+        ⟨_, c j.down, k j.down, hc _, hcf _, hk _, (homMk_comp_homMk_eq_iff _ _ _).1 (h _)⟩
 
 /-- Edges over the identity of `⟨0⟩` are equivalences. -/
 theorem IsSegal.isEquivalence_of_map_eq_id {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}

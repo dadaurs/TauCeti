@@ -60,7 +60,7 @@ variable {I : Type (max u v)} [SmallCategory I] {I₀ : Type (max u v)} [SmallCa
 namespace ConeSection
 
 /-- The functor between undercategories given by a square of functors. -/
-@[expose, simps!]
+@[expose, simps! obj_left obj_right obj_hom map_right]
 def underMap (l : L₀) : StructuredArrow l E₀ ⥤ StructuredArrow (F.obj l) E :=
   StructuredArrow.map₂ (𝟙 (F.obj l)) β
 
