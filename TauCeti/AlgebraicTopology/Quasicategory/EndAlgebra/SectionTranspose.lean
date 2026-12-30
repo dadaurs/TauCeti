@@ -84,6 +84,13 @@ lemma whiskerLeft_evaluation {W : SSet.{u}} (a : W ⟶ sectionMonoid X) :
     nerve T ◁ a ≫ evaluation X = nerve T ◁ (a ≫ markedFamily.ι _ _ _) ≫ ihomFamily.ev _ _ := by
   rw [evaluation, MonoidalCategory.whiskerLeft_comp_assoc]
 
+/-- The value of the evaluation on a map to the product. -/
+@[reassoc]
+lemma lift_evaluation {W : SSet.{u}} (k : W ⟶ nerve T) (a : W ⟶ sectionMonoid X) :
+    CartesianMonoidalCategory.lift k a ≫ evaluation X =
+      CartesianMonoidalCategory.lift k (a ≫ markedFamily.ι _ _ _) ≫ ihomFamily.ev _ _ := by
+  rw [evaluation, lift_whiskerLeft_assoc]
+
 variable {X} [∀ l, Quasicategory (X.obj l)]
 
 /-- The evaluation of a coCartesian edge of coherent sections is coCartesian. -/
