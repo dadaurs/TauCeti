@@ -57,6 +57,9 @@ namespace LiftCategory
 
 variable {X Y B K K' : SSet.{u}} {p : X ⟶ B} {q : Y ⟶ B} {r : K ⟶ B}
 
+/-- A map `a : K ⟶ X` over `B`, as an object of the homotopy category of lifts. -/
+abbrev of (a : K ⟶ X) (h : a ≫ p = r) : LiftCategory p r := ⟨a, h⟩
+
 private lemma yonedaEquiv_homEquiv_symm_val (g : {g : K ⊗ Δ[1] ⟶ X // g ≫ p = fst _ _ ≫ r}) :
     (yonedaEquiv (ihomOver.homEquiv.symm g)).val = yonedaEquiv (curry g.val) :=
   (yonedaEquiv_comp _ (ihomOver p r).ι).symm.trans (by rw [ihomOver.homEquiv_symm_apply_ι])
@@ -123,6 +126,67 @@ private lemma isEquivalence_of_map_fiber_ι {Y S : SSet.{u}} [Quasicategory Y] [
   subst hA
   exact (h.isCoCartesian r).isEquivalence_of_map_fiber_ι
 
+/-- Two homotopies with the same underlying map have the same class. -/
+lemma homClass_congr {a b : LiftCategory p r} {H H' : Homotopy a.val b.val} (h : H.h = H'.h)
+    (hH : H.h ≫ p = fst _ _ ≫ r) : homClass H hH = homClass H' (h ▸ hH) := by
+  refine InducedCategory.hom_ext (congrArg homMk (Edge.ext ?_))
+  rw [homotopyEdge_edge, homotopyEdge_edge]
+  exact congrArg (fun g ↦ yonedaEquiv (ihomOver.homEquiv.symm g)) (Subtype.ext h)
+
+/-- The class of a constant homotopy between equal maps. -/
+lemma homClass_eq_eqToHom {a b : LiftCategory p r} (h : a = b) (H : Homotopy a.val b.val)
+    (hH : H.h ≫ p = fst _ _ ≫ r) (hc : H.h = fst _ _ ≫ a.val) : homClass H hH = eqToHom h := by
+  subst h
+  exact homClass_eq_id H hH hc
+
+/-- The class of a homotopy does not depend on the presentation of its ends. -/
+lemma homClass_eq_eqToHom_comp {a b a' b' : LiftCategory p r} (ha : a = a') (hb : b' = b)
+    {H : Homotopy a.val b.val} {H' : Homotopy a'.val b'.val} (h : H.h = H'.h)
+    (hH : H.h ≫ p = fst _ _ ≫ r) :
+    homClass H hH = eqToHom ha ≫ homClass H' (h ▸ hH) ≫ eqToHom hb := by
+  subst ha hb
+  rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  exact homClass_congr h hH
+
+/-- **Composition of homotopies**: a map `K ⊗ Δ[2] ⟶ X` over `B` gives a commutative triangle. -/
+lemma homClass_comp_homClass {a b c : LiftCategory p r} {H₀₁ : Homotopy a.val b.val}
+    {H₁₂ : Homotopy b.val c.val} {H₀₂ : Homotopy a.val c.val} (h₀₁ : H₀₁.h ≫ p = fst _ _ ≫ r)
+    (h₁₂ : H₁₂.h ≫ p = fst _ _ ≫ r) (h₀₂ : H₀₂.h ≫ p = fst _ _ ≫ r) (σ : K ⊗ Δ[2] ⟶ X)
+    (hσ : σ ≫ p = fst _ _ ≫ r) (h₂ : K ◁ stdSimplex.δ 2 ≫ σ = H₀₁.h)
+    (h₀ : K ◁ stdSimplex.δ 0 ≫ σ = H₁₂.h) (h₁ : K ◁ stdSimplex.δ 1 ≫ σ = H₀₂.h) :
+    homClass H₀₁ h₀₁ ≫ homClass H₁₂ h₁₂ = homClass H₀₂ h₀₂ := by
+  have key (i : Fin 3) {g : K ⊗ Δ[1] ⟶ X} (hg : g ≫ p = fst _ _ ≫ r)
+      (h : K ◁ stdSimplex.δ i ≫ σ = g) :
+      (ihomOver p r : SSet).δ i (yonedaEquiv (ihomOver.homEquiv.symm ⟨σ, hσ⟩)) =
+        yonedaEquiv (ihomOver.homEquiv.symm ⟨g, hg⟩) := by
+    subst h
+    rw [← stdSimplex.yonedaEquiv_δ_comp]
+    refine congrArg yonedaEquiv (ihomOver.hom_ext ?_)
+    rw [ihomOver.homEquiv_comp_coe, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  refine InducedCategory.hom_ext ?_
+  exact homMk_comp_homMk (.mk _ (key 2 h₀₁ h₂) (key 0 h₁₂ h₀)
+    (key 1 h₀₂ h₁))
+
+private lemma map_ι_map_evalAt_edge {a b : {a : K ⟶ X // a ≫ p = r}} (H : Homotopy a.val b.val)
+    (hH : H.h ≫ p = fst _ _ ≫ r) (k : K _⦋0⦌) :
+    (((homotopyEdge H hH).map (ihomOver p r).ι).map (evalAt k X)).edge =
+      (H.component k).edge := by
+  rw [Homotopy.component_edge, Edge.map_edge, Edge.map_edge, homotopyEdge_edge]
+  refine .trans (congrArg ((evalAt k X).app _) (yonedaEquiv_homEquiv_symm_val _)) ?_
+  rw [← yonedaEquiv_comp, curry_evalAt]
+
+/-- The components of a composite are composites of components. -/
+lemma homMk_component_comp_homMk_component {a b c : LiftCategory p r} {H₀₁ : Homotopy a.val b.val}
+    {H₁₂ : Homotopy b.val c.val} {H₀₂ : Homotopy a.val c.val} {h₀₁ : H₀₁.h ≫ p = fst _ _ ≫ r}
+    {h₁₂ : H₁₂.h ≫ p = fst _ _ ≫ r} {h₀₂ : H₀₂.h ≫ p = fst _ _ ≫ r}
+    (h : homClass H₀₁ h₀₁ ≫ homClass H₁₂ h₁₂ = homClass H₀₂ h₀₂) (k : K _⦋0⦌) :
+    homMk (H₀₁.component k) ≫ homMk (H₁₂.component k) = homMk (H₀₂.component k) := by
+  have h' := congrArg (mapHomotopyCategory ((ihomOver p r).ι ≫ evalAt k X)).map
+    (congrArg InducedCategory.Hom.hom h)
+  refine homMk_comp_homMk_eq_of_edge_eq (map_ι_map_evalAt_edge H₀₁ h₀₁ k)
+    (map_ι_map_evalAt_edge H₁₂ h₁₂ k) (map_ι_map_evalAt_edge H₀₂ h₀₂ k) ?_
+  exact (Functor.map_comp _ _ _).symm.trans h'
+
 /-- A homotopy whose components are equivalences gives an isomorphism. -/
 lemma isIso_homClass [InnerFibration p] [B.Quasicategory] {a b : LiftCategory p r}
     (H : Homotopy a.val b.val) (hH : H.h ≫ p = fst _ _ ≫ r)
@@ -132,10 +196,7 @@ lemma isIso_homClass [InnerFibration p] [B.Quasicategory] {a b : LiftCategory p 
   have he : (homotopyEdge H hH).IsEquivalence := by
     refine isEquivalence_of_map_fiber_ι (ihomOver_eq_fiber _ _) _
       ((Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt _).2 fun k ↦ ?_)
-    refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 (h k)
-    rw [Homotopy.component_edge, Edge.map_edge, Edge.map_edge, homotopyEdge_edge]
-    refine .trans ?_ (congrArg ((evalAt k X).app _) (yonedaEquiv_homEquiv_symm_val _)).symm
-    rw [← yonedaEquiv_comp, curry_evalAt]
+    exact (Edge.isEquivalence_iff_of_edge_eq (map_ι_map_evalAt_edge H hH k).symm).1 (h k)
   have : IsIso (homMk (homotopyEdge H hH)) :=
     (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 he
   exact ⟨InducedCategory.homMk (inv (homMk (homotopyEdge H hH))),
@@ -328,13 +389,6 @@ lemma precomp_map_homClass (i : K' ⟶ K) {r' : K' ⟶ B} (h : i ≫ r = r') {a 
       (H.precomp i) _ ?_
   rw [ihomOver.homEquiv_comp_pre_coe, Equiv.apply_symm_apply, Homotopy.precomp_h]
 
-/-- Two homotopies with the same underlying map have the same class. -/
-lemma homClass_congr {a b : LiftCategory p r} {H H' : Homotopy a.val b.val} (h : H.h = H'.h)
-    (hH : H.h ≫ p = fst _ _ ≫ r) : homClass H hH = homClass H' (h ▸ hH) := by
-  refine InducedCategory.hom_ext (congrArg homMk (Edge.ext ?_))
-  rw [homotopyEdge_edge, homotopyEdge_edge]
-  exact congrArg (fun g ↦ yonedaEquiv (ihomOver.homEquiv.symm g)) (Subtype.ext h)
-
 section Interchange
 
 variable [InnerFibration p] {Z : SSet.{u}} {t : Z ⟶ B}
@@ -357,6 +411,13 @@ lemma push_id_map {a b : LiftCategory p r} (φ : a ⟶ b) :
   rw [push_map_homClass]
   refine homClass_congr ?_ _
   simp only [Homotopy.postcomp_h, Category.comp_id]
+
+lemma precomp_id_map {a b : LiftCategory p r} (φ : a ⟶ b) :
+    (precomp (𝟙 K) p (Category.id_comp r)).map φ = φ := by
+  obtain ⟨H, hH, rfl⟩ := exists_homClass_eq φ
+  rw [precomp_map_homClass]
+  refine homClass_congr ?_ _
+  simp only [Homotopy.precomp_h, id_whiskerRight, Category.id_comp]
 
 lemma precomp_map_precomp_map {K'' : SSet.{u}} (i : K' ⟶ K) {r' : K' ⟶ B} (h : i ≫ r = r')
     (j : K'' ⟶ K') {r'' : K'' ⟶ B} (h' : j ≫ r' = r'') {a b : LiftCategory p r} (φ : a ⟶ b) :
