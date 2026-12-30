@@ -25,8 +25,9 @@ commutative algebras of `C`. For the units, its values are the endomorphism alge
 
 ## Main definitions and results
 
-* `SSet.arrows f x hx`: the family of the quasicategories of arrows `f_t c ⟶ x (n, t)`.
-* `SSet.exists_endAlgebra`: the functor to commutative algebras.
+* `SSet.IsEndAlgebra f x hx R`: the functor `R` to commutative algebras is given by the universal
+  arrows `f_t c ⟶ x (n, t)`.
+* `SSet.exists_isEndAlgebra`: such functors exist.
 
 ## References
 
@@ -79,18 +80,21 @@ lemma isCoCartesian_map_arrowsToBase {a b : (leftComma.diagram f x hx).weightedN
     ((mapCoCartesianFunctor (leftComma.diagramπ f x hx)).isCoCartesian_map e he)).of_edge_eq
       (by simp [arrowsToBase])
 
-variable (hV : IsSegalDiagram V) (hX : ∀ t, IsSegalDiagram (CategoryTheory.Prod.sectL _ t ⋙ X))
-  (h : ∀ l, ∃ z, (leftComma (f.app l) (x l)).IsTerminalVertex z)
-
-include hV hX h
+/-- A functor `R` from `T` to the commutative algebras of `C` is an *endomorphism functor* of the
+family `f_t : C ⟶ D_t` at the objects `x` if its values are the sources of the universal arrows
+`f_t c ⟶ x (n, t)`, naturally in `(n, t)`. -/
+@[expose]
+def IsEndAlgebra (R : nerve T ⟶ commAlgebras (π V)) : Prop :=
+  ∃ s : nerve (FinPointed.{u} × T) ⟶ (leftComma.diagram f x hx).weightedNerve,
+    s ≫ π _ = 𝟙 _ ∧ (∀ k : (nerve (FinPointed.{u} × T)) _⦋0⦌,
+      IsTerminalVertexOver (π (leftComma.diagram f x hx)) (s.app _ k)) ∧
+    commAlgebras.toDiagram R = s ≫ arrowsToBase f x hx
 
 /-- **The endomorphism algebra in families.** -/
-theorem exists_endAlgebra :
-    ∃ (s : nerve (FinPointed.{u} × T) ⟶ (leftComma.diagram f x hx).weightedNerve)
-      (R : nerve T ⟶ commAlgebras (π V)),
-      s ≫ π _ = 𝟙 _ ∧ (∀ k : (nerve (FinPointed.{u} × T)) _⦋0⦌,
-        IsTerminalVertexOver (π (leftComma.diagram f x hx)) (s.app _ k)) ∧
-      commAlgebras.toDiagram R = s ≫ arrowsToBase f x hx := by
+theorem exists_isEndAlgebra (hV : IsSegalDiagram V)
+    (hX : ∀ t, IsSegalDiagram (CategoryTheory.Prod.sectL _ t ⋙ X))
+    (h : ∀ l, ∃ z, (leftComma (f.app l) (x l)).IsTerminalVertex z) :
+    ∃ R : nerve T ⟶ commAlgebras (π V), IsEndAlgebra f x hx R := by
   have := hV.symmetricMonoidal_π
   obtain ⟨s, hs, hs', hs''⟩ := exists_section_isTerminalVertex (leftComma.diagram f x hx) h
   have hρ (n : FinPointed.{u}) (i : Fin n.len) (t : T) :
@@ -114,7 +118,7 @@ theorem exists_endAlgebra :
         rfl
       · refine (isCoCartesian_map_arrowsToBase f x hx _ (hρ n i t)).of_edge_eq ?_
         exact (commAlgebras.edgeMk_map_sectL t (s ≫ arrowsToBase f x hx) (FinPointed.ρ i)).symm
-  exact ⟨s, R, hs, hs', hR⟩
+  exact ⟨R, s, hs, hs', hR⟩
 
 end SSet
 
