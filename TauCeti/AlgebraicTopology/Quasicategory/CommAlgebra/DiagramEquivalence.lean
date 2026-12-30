@@ -124,7 +124,8 @@ lemma _root_.SSet.EquivalentFunctors.uncurry {K W Y : SSet.{u}} [Quasicategory Y
   refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 ((hH z).map (evalAt k Y))
   rw [Homotopy.component_edge, Edge.map_edge, Homotopy.component_edge, Homotopy.uncurry_h,
     ← yonedaEquiv_comp]
-  rw [← MonoidalClosed.curry_uncurry H.h, MonoidalClosed.uncurry_curry, Category.assoc, curry_evalAt]
+  rw [← MonoidalClosed.curry_uncurry H.h, MonoidalClosed.uncurry_curry, Category.assoc,
+    curry_evalAt]
   rfl
 
 /-- Equivalent functors to commutative algebras have equivalent diagrams. -/
