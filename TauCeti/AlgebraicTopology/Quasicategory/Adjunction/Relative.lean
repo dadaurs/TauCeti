@@ -105,6 +105,10 @@ noncomputable def zigzag (c : C _⦋0⦌) [D.Quasicategory] :
     HomotopyCategory.mk (A.left.app _ c) ⟶ HomotopyCategory.mk (A.left.app _ c) :=
   homMk ((A.unit.component c).map A.left) ≫ homMk (A.counit.component (A.left.app _ c))
 
+lemma zigzag_def (c : C _⦋0⦌) [D.Quasicategory] : A.zigzag c =
+    homMk ((A.unit.component c).map A.left) ≫ homMk (A.counit.component (A.left.app _ c)) :=
+  (rfl)
+
 section Adjunction
 
 variable [C.Quasicategory] [D.Quasicategory]

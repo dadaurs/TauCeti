@@ -5,15 +5,40 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Relative
-public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cleavage
-public import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Family
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Sweep
+public import TauCeti.AlgebraicTopology.Quasicategory.FunctorFamily
+import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
+import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cancellation
+import TauCeti.AlgebraicTopology.Quasicategory.Comma.Edge
+import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.Component
 
 /-!
 # Free extension of functors along a coreflection
 
-TODO
+Let `i : L ⟶ P` be a functor with a right adjoint `T : P ⟶ L`, and `β : P × Z ⟶ B` a family of
+diagrams in the base of a coCartesian fibration `q : X ⟶ B`. Restriction along `i` sends functors
+`M : P ⟶ X` over `β` to functors `L ⟶ X`. It has a left adjoint relative to `Z`, the free functor,
+which sends `G` to `x ↦ β(ε_x)_! G (T x)`, where `ε_x : i T x ⟶ x` is the counit. If the
+coreflection is constant on a part `K₀` of `L`, then the adjunction is relative to the functors on
+`K₀`. This applies to modules over varying algebras with their free module functor.
+
+All the structure is given by transport along simplices in families (`SSet.FreeExtension.sweep`).
+One of the triangle identities is also of this form. The other one is only proved up to an
+equivalence: the component `z` at `x` of the composite `F G ⟶ F i^* F G ⟶ F G` satisfies
+`c ≫ z = c`, where `c : G (T x) ⟶ (F G) x` is the coCartesian transport. This follows from the
+naturality of the transport and suffices, by `SSet.RelativeAdjunction.adjunction`.
+
+## Main definitions
+
+* `SSet.Coreflection`: a functor with a right adjoint, given by homotopies.
+* `SSet.Coreflection.freeFunctor`: the free functor.
+* `SSet.Coreflection.relativeAdjunction`: the free functor is left adjoint to restriction.
+
+## Main results
+
+* `SSet.Coreflection.isIso_zigzag_relativeAdjunction`: the remaining triangle is an equivalence.
 -/
 
 public section
@@ -24,171 +49,7 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Simplicial
 
 namespace SSet
 
-variable {X B K K' P L Z V V' : SSet.{u}}
-
-namespace FreeExtension
-
-variable {q : X ⟶ B} (c : UnitalCleavage q) {β : P ⊗ Z ⟶ B} {k : K ⟶ P} {f : K ⊗ Z ⟶ B}
-  (hf : f = k ▷ Z ≫ β)
-
-/-- Let `φ : V ⟶ Fun_B(K, X)` be a family of functors over the restriction of `β` along
-`k : K ⟶ P`, let `v : V ⟶ K` be a family of objects and `s : V × Δ[1] ⟶ P` a family of arrows of `P`
-which starts at `k v`. This is the coCartesian lift of `β s` starting at `φ v`. -/
-noncomputable def transport (v : V ⟶ K) (s : V ⊗ Δ[1] ⟶ P) (hs : ι₀ ≫ s = v ≫ k)
-    (φ : V ⟶ ihomFamily q f) : V ⊗ Δ[1] ⟶ X :=
-  c.lift (lift v φ ≫ ihomFamily.ev q f) (lift s (fst _ _ ≫ φ ≫ ihomFamily.π q f) ≫ β) (by
-    subst hf
-    rw [Category.assoc, ihomFamily.ev_comp, comp_lift_assoc, hs, lift_whiskerLeft_assoc,
-      lift_whiskerRight_assoc, ι₀_fst_assoc])
-
-variable (v : V ⟶ K) (s : V ⊗ Δ[1] ⟶ P) (hs : ι₀ ≫ s = v ≫ k) (φ : V ⟶ ihomFamily q f)
-
-@[reassoc (attr := simp)]
-lemma ι₀_transport : ι₀ ≫ transport c hf v s hs φ = lift v φ ≫ ihomFamily.ev q f :=
-  c.ι₀_lift _ _ _
-
-@[reassoc (attr := simp)]
-lemma transport_comp :
-    transport c hf v s hs φ ≫ q = lift s (fst _ _ ≫ φ ≫ ihomFamily.π q f) ≫ β :=
-  c.lift_comp _ _ _
-
-lemma transport_congr {s s' : V ⊗ Δ[1] ⟶ P} (hs : ι₀ ≫ s = v ≫ k) (h : s = s') :
-    transport c hf v s hs φ = transport c hf v s' (h ▸ hs) φ := by
-  subst h
-  rfl
-
-@[reassoc]
-lemma whiskerRight_transport (w : V' ⟶ V) : w ▷ Δ[1] ≫ transport c hf v s hs φ =
-    transport c hf (w ≫ v) (w ▷ Δ[1] ≫ s) (by simp [hs]) (w ≫ φ) := by
-  rw [transport, c.whiskerRight_lift, transport]
-  congr 1
-
-lemma transport_const : transport c hf v (fst _ _ ≫ v ≫ k) (by simp) φ =
-    fst _ _ ≫ lift v φ ≫ ihomFamily.ev q f := by
-  subst hf
-  rw [transport, ← c.lift_fst_comp]
-  congr 1
-  rw [Category.assoc, ihomFamily.ev_comp, lift_whiskerLeft_assoc, lift_whiskerRight_assoc,
-    comp_lift_assoc]
-
-lemma transport_restr {f' : K' ⊗ Z ⟶ B} (j : K' ⟶ K) (h : f' = j ▷ Z ≫ f) (v' : V ⟶ K')
-    (hs' : ι₀ ≫ s = v' ≫ j ≫ k) :
-    transport c (β := β) (k := j ≫ k) (by rw [h, hf, comp_whiskerRight_assoc]) v' s hs'
-      (φ ≫ ihomFamily.restr q j h) = transport c hf (v' ≫ j) s (by simpa using hs') φ := by
-  rw [transport, transport]
-  congr 1
-  · rw [← lift_whiskerRight_assoc, ← ihomFamily.whiskerLeft_restr_ev _ h, lift_whiskerLeft_assoc]
-  · simp
-
-/-- The contraction of a simplex to its last vertex is compatible with maps of simplices that
-preserve the last vertex. -/
-private lemma whiskerRight_contractionLast {m n : ℕ} (d : Δ[m] ⟶ (Δ[n] : SSet.{u}))
-    (hd : yonedaEquiv d (Fin.last m) = Fin.last n) :
-    d ▷ _ ≫ (stdSimplex.contractionLast n).h = (stdSimplex.contractionLast m).h ≫ d := by
-  ext ⟨⟨l⟩⟩ ⟨σ, e⟩ j
-  refine congrArg Fin.val ?_
-  refine (stdSimplex.contractionLast_h_app_apply (d.app _ σ) e j).trans ?_
-  refine Eq.trans ?_ ((stdSimplex.hom_app_apply d _ j).trans (congrArg (yonedaEquiv d)
-    (stdSimplex.contractionLast_h_app_apply σ e j))).symm
-  rw [stdSimplex.hom_app_apply]
-  split_ifs <;> simp [hd]
-
-private lemma whiskerRight_const_contraction (V : SSet.{u}) (n : ℕ) :
-    (const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : V ⟶ Δ[n]) ▷ _ ≫
-      (stdSimplex.contractionLast n).h = const (stdSimplex.obj₀Equiv.symm (Fin.last n)) := by
-  have h : (const (stdSimplex.obj₀Equiv.symm (Fin.last n)) : V ⟶ Δ[n]) ▷ Δ[1] =
-      lift (const (stdSimplex.obj₀Equiv.symm (Fin.last n))) (snd _ _) := by
-    ext1 <;> simp
-  rw [h, stdSimplex.lift_const_last_contractionLast_h]
-
-section Sweep
-
-variable {A A' W W' : SSet.{u}} {n : ℕ}
-
-private lemma ι₀_path {a : W ⟶ Δ[n]} {θ : A ⊗ Δ[n] ⟶ P} {v : A ⊗ W ⟶ P} (hv : v = A ◁ a ≫ θ) :
-    ι₀ ≫ lift (fst _ _ ≫ fst _ _)
-      ((snd _ _ ≫ a) ▷ _ ≫ (stdSimplex.contractionLast n).h) ≫ θ = v := by
-  rw [hv, comp_lift_assoc, ι₀_fst_assoc, ι₀_comp_assoc, (stdSimplex.contractionLast n).h₀,
-    Category.comp_id]
-  congr 1
-
-/-- Let `θ : A × Δ[n] ⟶ P` be a family of simplices, `a : W ⟶ Δ[n]` a family of points of the
-simplex, and `v` a lift of the resulting objects of `P` to `K`. For a family `φ` of functors
-`G : K ⟶ X` over `β`, this is the family of objects of `X` obtained from `G v` by coCartesian
-transport along the arrow of `P` from the point `a` of the simplex `θ` to its last vertex. -/
-noncomputable def sweep (φ : W ⟶ ihomFamily q f) (a : W ⟶ Δ[n]) (θ : A ⊗ Δ[n] ⟶ P)
-    (v : A ⊗ W ⟶ K) (hv : v ≫ k = A ◁ a ≫ θ) : A ⊗ W ⟶ X :=
-  ι₁ ≫ transport c hf v (lift (fst _ _ ≫ fst _ _)
-    ((snd _ _ ≫ a) ▷ _ ≫ (stdSimplex.contractionLast n).h) ≫ θ) (ι₀_path hv) (snd _ _ ≫ φ)
-
-variable (φ : W ⟶ ihomFamily q f) (a : W ⟶ Δ[n]) (θ : A ⊗ Δ[n] ⟶ P) (v : A ⊗ W ⟶ K)
-  (hv : v ≫ k = A ◁ a ≫ θ)
-
-variable {φ a θ v} in
-lemma sweep_congr {φ' : W ⟶ ihomFamily q f} {a' : W ⟶ Δ[n]} {θ' : A ⊗ Δ[n] ⟶ P} {v' : A ⊗ W ⟶ K}
-    (hφ : φ = φ') (ha : a = a') (hθ : θ = θ') (hv' : v = v') :
-    sweep c hf φ a θ v hv = sweep c hf φ' a' θ' v' (by subst hφ ha hθ hv'; exact hv) := by
-  subst hφ ha hθ hv'
-  rfl
-
-lemma sweep_comp {r : A ⟶ P}
-    (hr : lift (𝟙 A) (const (stdSimplex.obj₀Equiv.symm (Fin.last n))) ≫ θ = r) :
-    sweep c hf φ a θ v hv ≫ q = r ▷ _ ≫ P ◁ (φ ≫ ihomFamily.π q f) ≫ β := by
-  subst hr
-  rw [sweep, Category.assoc, transport_comp, comp_lift_assoc, comp_lift_assoc, ι₁_fst_assoc,
-    ι₁_comp_assoc, (stdSimplex.contractionLast n).h₁, comp_const, ι₁_fst_assoc]
-  simp only [← Category.assoc]
-  congr 1
-
-lemma whiskerLeft_sweep (w : W' ⟶ W) : A ◁ w ≫ sweep c hf φ a θ v hv =
-    sweep c hf (w ≫ φ) (w ≫ a) θ (A ◁ w ≫ v) (by simp [hv]) := by
-  rw [sweep, ← ι₁_comp_assoc, whiskerRight_transport, sweep]
-  congr 2
-
-lemma whiskerRight_sweep (j : A' ⟶ A) : j ▷ _ ≫ sweep c hf φ a θ v hv =
-    sweep c hf φ a (j ▷ _ ≫ θ) (j ▷ _ ≫ v) (by simp [hv, whisker_exchange_assoc]) := by
-  rw [sweep, ← ι₁_comp_assoc, whiskerRight_transport, sweep]
-  congr 2
-
-lemma sweep_comp_simplex {m : ℕ} (b : W ⟶ Δ[m]) (d : Δ[m] ⟶ Δ[n])
-    (hd : yonedaEquiv d (Fin.last m) = Fin.last n) (hv : v ≫ k = A ◁ (b ≫ d) ≫ θ) :
-    sweep c hf φ (b ≫ d) θ v hv = sweep c hf φ b (A ◁ d ≫ θ) v (by simpa using hv) := by
-  rw [sweep, sweep]
-  congr 2
-  rw [← Category.assoc (snd _ _), comp_whiskerRight_assoc, whiskerRight_contractionLast d hd,
-    lift_whiskerLeft_assoc, Category.assoc]
-
-lemma sweep_const (hv : v ≫ k = A ◁ const (stdSimplex.obj₀Equiv.symm (Fin.last n)) ≫ θ) :
-    sweep c hf φ (const (stdSimplex.obj₀Equiv.symm (Fin.last n))) θ v hv =
-      lift v (snd _ _ ≫ φ) ≫ ihomFamily.ev q f := by
-  have h : lift (fst _ _ ≫ fst _ _) ((snd A W ≫
-      const (stdSimplex.obj₀Equiv.symm (Fin.last n))) ▷ Δ[1] ≫
-        (stdSimplex.contractionLast n).h) ≫ θ = fst _ _ ≫ v ≫ k := by
-    rw [comp_const, whiskerRight_const_contraction, hv]
-    simp only [← Category.assoc]
-    congr 1
-  rw [sweep, transport_congr c hf _ _ _ h, transport_const, ι₁_fst_assoc]
-
-lemma sweep_fst_comp (θ₀ : A ⟶ P) (v₀ : A ⟶ K) (hv : (fst _ _ ≫ v₀) ≫ k = A ◁ a ≫ fst _ _ ≫ θ₀)
-    (hθ : θ₀ = v₀ ≫ k) :
-    sweep c hf φ a (fst _ _ ≫ θ₀) (fst _ _ ≫ v₀) hv = v₀ ▷ _ ≫ K ◁ φ ≫ ihomFamily.ev q f := by
-  subst hθ
-  have h : lift (fst _ _ ≫ fst _ _) ((snd A W ≫ a) ▷ Δ[1] ≫ (stdSimplex.contractionLast n).h) ≫
-      fst _ _ ≫ v₀ ≫ k = fst _ _ ≫ (fst _ _ ≫ v₀) ≫ k := by simp
-  rw [sweep, transport_congr c hf _ _ _ h, transport_const, ι₁_fst_assoc, ← tensorHom_def_assoc]
-  congr 1
-
-lemma sweep_restr {f' : K' ⊗ Z ⟶ B} (j : K' ⟶ K) (h : f' = j ▷ Z ≫ f) (v' : A ⊗ W ⟶ K')
-    (hv' : v' ≫ j ≫ k = A ◁ a ≫ θ) :
-    sweep c (β := β) (k := j ≫ k) (by rw [h, hf, comp_whiskerRight_assoc])
-      (φ ≫ ihomFamily.restr q j h) a θ v' hv' = sweep c hf φ a θ (v' ≫ j) (by simpa using hv') := by
-  rw [sweep, sweep, ← transport_restr c hf _ _ j h v' (by rw [ι₀_path hv']), Category.assoc]
-
-end Sweep
-
-end FreeExtension
-
-variable {K₀ : SSet.{u}}
+variable {X B K₀ P L Z : SSet.{u}}
 
 /-- A coreflection of simplicial sets: functors `i : L ⟶ P` and `T : P ⟶ L`, with a unit
 `l ⟶ T i l` and a counit `i T x ⟶ x` which satisfy the triangle identities. The first one is
@@ -471,6 +332,295 @@ noncomputable def relativeAdjunction :
     · rw [sweep_fst_comp c _ _ _ _ _ _ (by simp), whisker_exchange_assoc]
 
 end RelativeAdjunction
+
+section Zigzag
+
+open HomotopyCategory
+
+/-- The transport homotopy from `(x, G) ↦ G (T x)` to `(x, G) ↦ (F G) x`. -/
+private noncomputable def freeHomotopy : Homotopy
+    (lift (fst _ _ ≫ R.right) (snd _ _) ≫ ihomFamily.ev q (i ▷ Z ≫ β))
+    (P ◁ R.freeFunctor c β ≫ ihomFamily.ev q β) :=
+  .mk' (sweepLift c (β := β) (k := i) rfl (𝟙 _) (zero _ 1) R.counit.h (fst _ _ ≫ R.right)
+    (by rw [whiskerLeft_zero_comp, Category.assoc])) (by simp)
+    (by rw [ι₁_sweepLift, whiskerLeft_freeFunctor_ev])
+
+private lemma isCoCartesian_freeHomotopy_component (x : (P ⊗ ihomFamily q (i ▷ Z ≫ β)) _⦋0⦌) :
+    ((R.freeHomotopy c β).component x).IsCoCartesian q := by
+  refine (isCoCartesian_sweepLift c (β := β) (k := i) rfl (𝟙 _) (zero _ 1) R.counit.h
+    (fst _ _ ≫ R.right) (by rw [whiskerLeft_zero_comp, Category.assoc]) x).of_edge_eq ?_
+  rw [Homotopy.component_edge]
+  rfl
+
+/-- The transport homotopy which ends in the unit of the free functor. -/
+private noncomputable def unitHomotopy : Homotopy
+    (lift (L ◁ snd _ _ ≫ R.unit.h) (snd _ _ ≫ fst _ _) ≫ ihomFamily.ev q (i ▷ Z ≫ β))
+    (L ◁ (R.freeUnit c β).h ≫ ihomFamily.ev q _) :=
+  .mk' (sweepLift c (β := β) (k := i) rfl (fst _ _) (snd _ _ ≫ stdSimplex.δ 2) R.triangle
+      (L ◁ snd _ _ ≫ R.unit.h) (by simp [δ_two_triangle])) (by simp)
+    (by rw [ι₁_sweepLift, whiskerLeft_freeUnit_ev])
+
+private lemma unitHomotopy_zero : (L ◁ ι₀) ▷ _ ≫ (R.unitHomotopy c β).h =
+    fst _ _ ≫ ihomFamily.ev q (i ▷ Z ≫ β) := by
+  rw [unitHomotopy, Homotopy.mk'_h, whiskerLeft_sweepLift]
+  refine (sweepLift_congr c rfl _ (φ' := 𝟙 _) (by simp) (ι₀_snd_δ_two _) rfl
+    (whiskerLeft_ι₀_comp _)).trans ?_
+  rw [sweepLift_comp_simplex c rfl _ _ _ _ _ (by rfl)]
+  refine (sweepLift_congr c rfl _ rfl rfl R.δ_one_triangle rfl).trans ?_
+  rw [sweepLift_fst_comp c rfl _ _ _ _ _ (by simp)]
+  simp
+
+private lemma unitHomotopy_one : (L ◁ ι₁) ▷ _ ≫ (R.unitHomotopy c β).h =
+    (i ▷ _) ▷ _ ≫ (R.freeHomotopy c β).h := by
+  rw [unitHomotopy, Homotopy.mk'_h, whiskerLeft_sweepLift, freeHomotopy, Homotopy.mk'_h,
+    whiskerRight_sweepLift]
+  refine (sweepLift_congr c rfl _ (φ' := 𝟙 _) (by simp) (ι₁_snd_δ_two _) rfl
+    (v' := i ▷ _ ≫ fst _ _ ≫ R.right) ((whiskerLeft_ι₁_comp _).trans (by simp))).trans ?_
+  rw [sweepLift_comp_simplex c rfl _ _ _ _ _ (by rfl)]
+  exact sweepLift_congr c rfl _ rfl rfl R.δ_zero_triangle rfl
+
+/-- The transport homotopy which ends in the counit of the free functor. -/
+private noncomputable def counitHomotopy : Homotopy
+    (lift (P ◁ snd _ _ ≫ R.counit.h) (snd _ _ ≫ fst _ _) ≫ ihomFamily.ev q β)
+    (P ◁ (R.freeCounit c β).h ≫ ihomFamily.ev q _) :=
+  .mk' (sweepLift c (β := β) (k := 𝟙 P) (by simp) (fst _ _) (snd _ _) R.counit.h
+      (P ◁ snd _ _ ≫ R.counit.h) (by simp)) (by simp)
+    (by rw [ι₁_sweepLift, whiskerLeft_freeCounit_ev])
+
+private lemma counitHomotopy_zero : (P ◁ ι₀) ▷ _ ≫ (R.counitHomotopy c β).h =
+    (P ◁ ihomFamily.restr q i rfl) ▷ _ ≫ (R.freeHomotopy c β).h := by
+  rw [counitHomotopy, Homotopy.mk'_h, whiskerLeft_sweepLift, freeHomotopy, Homotopy.mk'_h,
+    whiskerLeft_sweepLift]
+  refine .trans ?_ (sweepLift_congr c rfl _ (φ' := 𝟙 _ ≫ ihomFamily.restr q i rfl)
+    (a' := zero _ 1) (v' := fst _ _ ≫ R.right) (by simp) (comp_const _ _) rfl
+    (whiskerLeft_fst_assoc _ _ _)).symm
+  refine .trans ?_ (sweepLift_restr c (k := 𝟙 P) (by simp) _ _ _ i rfl _ (by
+    rw [whiskerLeft_zero_comp]; simp)).symm
+  exact sweepLift_congr c _ _ (by simp) rfl rfl ((whiskerLeft_ι₀_comp _).trans (by simp))
+
+private lemma counitHomotopy_one : (P ◁ ι₁) ▷ _ ≫ (R.counitHomotopy c β).h =
+    fst _ _ ≫ ihomFamily.ev q β := by
+  rw [counitHomotopy, Homotopy.mk'_h, whiskerLeft_sweepLift]
+  refine (sweepLift_congr c _ _ (φ' := 𝟙 _) (a' := last _ 1)
+    (v' := fst _ _) (by simp) rfl rfl ((whiskerLeft_ι₁_comp _).trans (by simp))).trans ?_
+  rw [sweepLift_const]
+  simp
+
+/-- A commutative square in the homotopy category from a map out of `Δ[1] ⊗ Δ[1]`. -/
+private lemma homMk_comp_homMk_eq_of_square [X.Quasicategory] {x y z w : X _⦋0⦌}
+    (a : Edge x y) (b : Edge y w) (a' : Edge x z) (b' : Edge z w) (s : Δ[1] ⊗ Δ[1] ⟶ X)
+    (ha : a.edge = yonedaEquiv (ι₀ ≫ s))
+    (hb : b.edge = yonedaEquiv (lift (const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ s))
+    (ha' : a'.edge = yonedaEquiv (lift (const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ s))
+    (hb' : b'.edge = yonedaEquiv (ι₁ ≫ s)) :
+    homMk a ≫ homMk b = homMk a' ≫ homMk b' := by
+  let H : Homotopy (ι₀ ≫ s) (ι₁ ≫ s) := .mk' s rfl rfl
+  let e : Edge (yonedaEquiv (stdSimplex.δ 1) : (Δ[1] : SSet.{u}) _⦋0⦌)
+      (yonedaEquiv (stdSimplex.δ 0)) := Edge.mk (yonedaEquiv (𝟙 _))
+        (by rw [← stdSimplex.yonedaEquiv_δ_comp, Category.comp_id])
+        (by rw [← stdSimplex.yonedaEquiv_δ_comp, Category.comp_id])
+  have h := H.homMk_component_naturality e
+  have h₀ : (yonedaEquiv (stdSimplex.δ 1) : (Δ[1] : SSet.{u}) _⦋0⦌) =
+    stdSimplex.obj₀Equiv.symm 0 := by ext j; fin_cases j; rfl
+  have h₁ : (yonedaEquiv (stdSimplex.δ 0) : (Δ[1] : SSet.{u}) _⦋0⦌) =
+    stdSimplex.obj₀Equiv.symm 1 := by ext j; fin_cases j; rfl
+  have e₁ : (e.map (ι₀ ≫ s)).edge = a.edge := by
+    rw [ha, Edge.map_edge]
+    exact (yonedaEquiv_comp (𝟙 Δ[1]) (ι₀ ≫ s)).symm.trans (by rw [Category.id_comp])
+  have e₂ : (H.component (yonedaEquiv (stdSimplex.δ 0))).edge = b.edge := by
+    rw [hb, Homotopy.component_edge, h₁, Homotopy.mk'_h]
+  have e₃ : (H.component (yonedaEquiv (stdSimplex.δ 1))).edge = a'.edge := by
+    rw [ha', Homotopy.component_edge, h₀, Homotopy.mk'_h]
+  have e₄ : (e.map (ι₁ ≫ s)).edge = b'.edge := by
+    rw [hb', Edge.map_edge]
+    exact (yonedaEquiv_comp (𝟙 Δ[1]) (ι₁ ≫ s)).symm.trans (by rw [Category.id_comp])
+  obtain rfl : _ = x := by rw [← a.src_eq, ← e₁, Edge.src_eq]
+  obtain rfl : _ = w := by rw [← b.tgt_eq, ← e₂, Edge.tgt_eq]
+  exact homMk_comp_homMk_eq_comp_of_edge_eq e₁ e₂ e₃ e₄ h
+
+private lemma isEquivalence_of_edge_eq_const [X.Quasicategory] {x y : X _⦋0⦌} {e : Edge x y}
+    {v : X _⦋0⦌} (h : e.edge = yonedaEquiv (const v)) : e.IsEquivalence :=
+  (Edge.isEquivalence_iff_of_edge_eq
+    ((h.trans (σ_zero_eq_yonedaEquiv_const v).symm).trans (Edge.id_edge v).symm).symm).1
+    (Edge.isEquivalence_id v)
+
+private lemma isEquivalence_map_of_homMk_eq {Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+    (f : X ⟶ Y) {x y z : X _⦋0⦌} {a : Edge x y} {b : Edge y z} {m : Edge x z}
+    (hm : homMk m = homMk a ≫ homMk b) (ha : (a.map f).IsEquivalence)
+    (hb : (b.map f).IsEquivalence) : (m.map f).IsEquivalence := by
+  rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk] at ha hb ⊢
+  have h : homMk (m.map f) = homMk (a.map f) ≫ homMk (b.map f) :=
+    (congrArg (mapHomotopyCategory f).map hm).trans (Functor.map_comp _ _ _)
+  rw [h]
+  infer_instance
+
+private lemma app_yonedaEquiv_pair {A W Y : SSet.{u}} {n : ℕ} (f : A ⊗ W ⟶ Y) (a : Δ[n] ⟶ A)
+    (w : Δ[n] ⟶ W) : f.app _ (yonedaEquiv a, yonedaEquiv w) = yonedaEquiv (lift a w ≫ f) :=
+  rfl
+
+private lemma lift_const_zero_comp {A W : SSet.{u}} (a : A _⦋0⦌) (w : W _⦋0⦌) :
+    lift (const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 Δ[1]) ≫
+      lift (const a) (lift (const w) (𝟙 Δ[1])) ▷ Δ[1] =
+      lift (const (a, w)) (𝟙 Δ[1]) ≫ (A ◁ ι₀) ▷ _ := by
+  rw [lift_whiskerRight, lift_whiskerRight]
+  congr 1
+
+private lemma lift_const_one_comp {A W : SSet.{u}} (a : A _⦋0⦌) (w : W _⦋0⦌) :
+    lift (const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 Δ[1]) ≫
+      lift (const a) (lift (const w) (𝟙 Δ[1])) ▷ Δ[1] =
+      lift (const (a, w)) (𝟙 Δ[1]) ≫ (A ◁ ι₁) ▷ _ := by
+  rw [lift_whiskerRight, lift_whiskerRight]
+  congr 1
+
+/-- The chain of squares which shows that `c ≫ z₁ ≫ z₂ = c`. -/
+private lemma homMk_comp_homMk_comp_homMk_eq [X.Quasicategory] {p₀ p₁ p₁' p₂ r₀ r₁ : X _⦋0⦌}
+    (e : Edge p₀ r₀) (e₁ : Edge p₁ r₁) (e₂ : Edge p₂ p₁') (a : Edge p₀ p₁) (a' : Edge p₀ p₁')
+    (v : Edge p₁' r₀) (v' : Edge p₁ r₀) (t : Edge p₀ p₂) (w : Edge p₂ p₀) (z₁ : Edge r₀ r₁)
+    (z₂ : Edge r₁ r₀) (ha : a.edge = a'.edge) (hv : v.edge = v'.edge)
+    (h₁ : homMk a ≫ homMk e₁ = homMk e ≫ homMk z₁) (h₂ : homMk t ≫ homMk e₂ = homMk a')
+    (h₃ : homMk v' = homMk e₁ ≫ homMk z₂) (h₄ : homMk w ≫ homMk e = homMk e₂ ≫ homMk v)
+    (h₅ : homMk t ≫ homMk w = 𝟙 _) :
+    homMk e ≫ homMk z₁ ≫ homMk z₂ = homMk e := by
+  obtain rfl : p₁ = p₁' := by rw [← a.tgt_eq, ha, a'.tgt_eq]
+  obtain rfl := Edge.ext ha
+  obtain rfl := Edge.ext hv
+  rw [← reassoc_of% h₁, ← h₃, ← h₂, Category.assoc, ← h₄, reassoc_of% h₅]
+
+/-- The free functor along a coreflection is left adjoint to restriction, relative to the functors
+on a part where the coreflection is constant. -/
+theorem isIso_zigzag_relativeAdjunction [B.Quasicategory] [Z.Quasicategory]
+    [CoCartesianFibration q] {k₀ : K₀ ⟶ L} (h₀ : R.IsConstantOn k₀)
+    (G : (ihomFamily q (i ▷ Z ≫ β)) _⦋0⦌) : IsIso ((R.relativeAdjunction c β h₀).zigzag G) := by
+  have := quasicategory_of_innerFibration q
+  obtain ⟨m, hm⟩ := homMk_surjective ((R.relativeAdjunction c β h₀).zigzag G)
+  rw [← hm, ← Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk, ihomFamily.isEquivalence_iff]
+  rw [RelativeAdjunction.zigzag_def] at hm
+  let u := (R.freeUnit c β).component G
+  let ε := (R.freeCounit c β).component ((R.freeFunctor c β).app _ G)
+  replace hm : homMk m = homMk (u.map (R.freeFunctor c β)) ≫ homMk ε := hm
+  have hu : (ihomFamily.π q β).app _ (u.map (R.freeFunctor c β)).edge =
+      yonedaEquiv (const ((ihomFamily.π q _).app _ G)) := by
+    rw [Edge.map_edge, Homotopy.component_edge, ← yonedaEquiv_comp,
+      ← yonedaEquiv_comp, Category.assoc, Category.assoc, freeFunctor_π, freeUnit_π, lift_fst_assoc,
+      const_comp]
+  have hε : (ihomFamily.π q β).app _ ε.edge =
+      yonedaEquiv (const ((ihomFamily.π q _).app _ G)) := by
+    rw [Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc, freeCounit_π,
+      lift_fst_assoc, const_comp, ← NatTrans.comp_app_apply, freeFunctor_π]
+  refine ⟨isEquivalence_map_of_homMk_eq _ hm (isEquivalence_of_edge_eq_const hu)
+    (isEquivalence_of_edge_eq_const hε), fun x ↦ ?_⟩
+  rw [ihomFamily.evalAt_eq]
+  let f₀ := lift (fst P _ ≫ R.right) (snd _ _) ≫ ihomFamily.ev q (i ▷ Z ≫ β)
+  let f₁ := P ◁ R.freeFunctor c β ≫ ihomFamily.ev q β
+  let evL := ihomFamily.ev q (i ▷ Z ≫ β)
+  let evP := ihomFamily.ev q β
+  let H := R.freeHomotopy c β
+  let l := R.right.app _ x
+  let G' := (R.freeFunctor c β ≫ ihomFamily.restr q i rfl).app _ G
+  let e := H.component (x, G)
+  let e₁ := H.component (x, G')
+  let e₂ := H.component (i.app _ l, G)
+  let a := ((Edge.id x).tensor u).map f₀
+  let v := ((R.counit.component x).tensor (Edge.id G)).map f₁
+  let t := ((R.unit.component l).tensor (Edge.id G)).map evL
+  let w := ((R.counit.component x).tensor (Edge.id G)).map f₀
+  let z₁ := ((Edge.id x).tensor u).map f₁
+  let z₂ := ((Edge.id x).tensor ε).map evP
+  have hp : f₀.app _ (x, G') = f₁.app _ (i.app _ l, G) :=
+    congrArg (fun f ↦ f.app _ (l, (R.freeFunctor c β).app _ G))
+      (ihomFamily.whiskerLeft_restr_ev (q := q) (f := β) i rfl)
+  let a' : Edge (f₀.app _ (x, G)) (f₁.app _ (i.app _ l, G)) :=
+    .mk a.edge a.src_eq (a.tgt_eq.trans hp)
+  let v' : Edge (f₀.app _ (x, G')) (f₁.app _ (x, G)) :=
+    .mk v.edge (v.src_eq.trans hp.symm) v.tgt_eq
+  have h₁ : homMk a ≫ homMk e₁ = homMk e ≫ homMk z₁ :=
+    H.homMk_component_naturality ((Edge.id x).tensor u)
+  have h₂ : homMk t ≫ homMk e₂ = homMk a' := by
+    refine (homMk_comp_homMk_eq_of_square t e₂ (Edge.id _) a'
+      (lift (const l) (lift (const G) (𝟙 _)) ▷ Δ[1] ≫ (R.unitHomotopy c β).h) ?_ ?_ ?_ ?_).trans ?_
+    · rw [ι₀_comp_assoc, (R.unitHomotopy c β).h₀]
+      rw [Edge.map_edge, Edge.tensor_edge, Homotopy.component_edge, Edge.id_edge,
+        σ_zero_eq_yonedaEquiv_const]
+      refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
+      rw [comp_lift_assoc, lift_whiskerLeft_assoc, lift_snd, lift_snd_assoc, lift_fst]
+    · rw [← Category.assoc, lift_const_one_comp, Category.assoc, unitHomotopy_one,
+        lift_whiskerRight_assoc, const_comp]
+      exact Homotopy.component_edge _ _
+    · rw [← Category.assoc, lift_const_zero_comp, Category.assoc, unitHomotopy_zero,
+        lift_fst_assoc, const_comp, Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
+      rfl
+    · rw [ι₁_comp_assoc, (R.unitHomotopy c β).h₁]
+      change a.edge = _
+      rw [Edge.map_edge, Edge.tensor_edge, Homotopy.component_edge, Edge.id_edge,
+        σ_zero_eq_yonedaEquiv_const]
+      refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
+      rw [lift_whiskerLeft_assoc, comp_lift_assoc, lift_fst_assoc, lift_snd, const_comp]
+    · exact (congrArg (· ≫ homMk a') (homMk_id _)).trans (Category.id_comp _)
+  have h₃ : homMk v' = homMk e₁ ≫ homMk z₂ := by
+    refine .trans ?_ (homMk_comp_homMk_eq_of_square v' (Edge.id _) e₁ z₂
+      (lift (const x) (lift (const ((R.freeFunctor c β).app _ G)) (𝟙 _)) ▷ Δ[1] ≫
+        (R.counitHomotopy c β).h) ?_ ?_ ?_ ?_)
+    · rw [homMk_id, Category.comp_id]
+    · rw [ι₀_comp_assoc, (R.counitHomotopy c β).h₀]
+      change v.edge = _
+      rw [Edge.map_edge, Edge.tensor_edge, Homotopy.component_edge, Edge.id_edge,
+        σ_zero_eq_yonedaEquiv_const]
+      refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
+      rw [comp_lift_assoc, lift_whiskerLeft_assoc]
+      refine congrArg₂ (fun s t ↦ lift s t ≫ evP) ?_ ?_
+      · rw [lift_whiskerLeft_assoc, lift_snd]
+      · rw [lift_snd_assoc, lift_fst, const_comp]
+    · rw [← Category.assoc, lift_const_one_comp, Category.assoc, counitHomotopy_one,
+        lift_fst_assoc, const_comp, Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
+      rfl
+    · rw [← Category.assoc, lift_const_zero_comp, Category.assoc, counitHomotopy_zero,
+        lift_whiskerRight_assoc, const_comp]
+      exact Homotopy.component_edge _ _
+    · rw [ι₁_comp_assoc, (R.counitHomotopy c β).h₁]
+      change evP.app _ ((Edge.id x).edge, ε.edge) = _
+      rw [Homotopy.component_edge, Edge.id_edge,
+        σ_zero_eq_yonedaEquiv_const]
+      refine (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv ?_)
+      rw [lift_whiskerLeft_assoc]
+  have h₄ : homMk w ≫ homMk e = homMk e₂ ≫ homMk v :=
+    H.homMk_component_naturality ((R.counit.component x).tensor (Edge.id G))
+  have h₅ : homMk t ≫ homMk w = 𝟙 _ := by
+    obtain ⟨τ⟩ := R.nonempty_compStruct x
+    refine (homMk_comp_homMk ((τ.tensor (.idComp (Edge.id G))).map evL)).trans ?_
+    rw [← homMk_id]
+    refine congrArg homMk (Edge.ext ?_)
+    rw [Edge.map_edge, Edge.tensor_edge]
+    exact (σ_naturality_apply evL 0 (l, G))
+  have h := homMk_comp_homMk_comp_homMk_eq e e₁ e₂ a a' v v' t w z₁ z₂ rfl rfl h₁ h₂ h₃ h₄ h₅
+  let n := ((Edge.id x).tensor m).map evP
+  have hz : homMk n = homMk z₁ ≫ homMk z₂ := by
+    obtain ⟨τ⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 hm.symm
+    exact (homMk_comp_homMk (((Edge.CompStruct.idComp (Edge.id x)).tensor τ).map evP)).symm
+  obtain ⟨τ⟩ := (homMk_comp_homMk_eq_iff e n e).1 ((congrArg (homMk e ≫ ·) hz).trans h)
+  have hq (s : (ihomFamily q β) _⦋1⦌) : q.app _ (evP.app _ ((Edge.id x).edge, s)) =
+      β.app _ (yonedaEquiv (const x), (ihomFamily.π q β).app _ s) := by
+    rw [Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
+    exact congrArg (fun f ↦ f.app _ (yonedaEquiv (const x), s)) (ihomFamily.ev_comp q β)
+  have hc (g : Z _⦋0⦌) : β.app _ (yonedaEquiv (const (X := Δ[1]) x), yonedaEquiv (const g)) =
+      yonedaEquiv (const (β.app _ (x, g))) :=
+    (app_yonedaEquiv_pair _ _ _).trans (congrArg yonedaEquiv
+      ((congrArg (· ≫ β) (show lift (const x) (const g) = const (x, g) from rfl)).trans
+        (const_comp _ _)))
+  refine (Edge.isEquivalence_iff_of_edge_eq (e := n) ?_).1
+    ((Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map _ q).2
+    ⟨(R.isCoCartesian_freeHomotopy_component c β (x, G)).right_of_compStruct
+      (R.isCoCartesian_freeHomotopy_component c β (x, G)) τ,
+      isEquivalence_map_of_homMk_eq _ hz
+        (isEquivalence_of_edge_eq_const (v := β.app _ (x, (ihomFamily.π q _).app _ G)) ?_)
+        (isEquivalence_of_edge_eq_const (v := β.app _ (x, (ihomFamily.π q _).app _ G)) ?_)⟩)
+  · rw [Edge.map_edge, Edge.tensor_edge, Edge.id_edge, σ_zero_eq_yonedaEquiv_const]
+    rfl
+  · refine (hq _).trans ?_
+    exact (congrArg (fun s ↦ β.app _ (yonedaEquiv (const x), s)) hu).trans (hc _)
+  · refine (hq _).trans ?_
+    exact (congrArg (fun s ↦ β.app _ (yonedaEquiv (const x), s)) hε).trans (hc _)
+
+end Zigzag
 
 end Coreflection
 
