@@ -126,30 +126,50 @@ lemma self_toModuleFamily : self A ≫ ι A ≫ modules.toFamily q =
     CartesianMonoidalCategory.lift (const A) (𝟙 (nerve FinPointed.{u})) ≫
       moduleFamily.algebraFamilyOf q (𝟭 _) := (isPullback A).lift_fst _ _ _
 
-/-- The values of the module `S ↦ A(S ∧ n)`. -/
-lemma self_evalAt (k : (nerve MarkedFinPointed.{u}) _⦋0⦌) :
-    self A ≫ toModuleFamily A ≫ markedFamily.ι q _ _ ≫ ihomFamily.evalAt q _ k =
-      CartesianMonoidalCategory.lift (CartesianMonoidalCategory.lift (const k) (𝟙 _) ≫
-        moduleShape (𝟭 _)) (const A) ≫ univAlgebra q := by
+/-- The section `n ↦ A(n)` given by a commutative algebra. -/
+noncomputable abbrev algebraSection : nerve FinPointed.{u} ⟶ X :=
+  CartesianMonoidalCategory.lift (𝟙 _) (const A) ≫ univAlgebra q
+
+lemma algebraSection_comp : algebraSection A ≫ q = 𝟙 _ := by
+  rw [Category.assoc, univAlgebra_comp, lift_fst]
+
+lemma isCoCartesian_map_algebraSection ⦃m n : (nerve FinPointed.{u}) _⦋0⦌⦄ (e : Edge m n)
+    (he : FinPointed.inert e.edge.hom) : (e.map (algebraSection A)).IsCoCartesian q :=
+  (isCoCartesian_univAlgebra q A e he).of_edge_eq
+    (congrArg (fun z ↦ (univAlgebra q).app _ (e.edge, z)) (const_app_one A e.edge)).symm
+
+/-- The module `A` is given by the functor `(S, n) ↦ A(S ∧ n)`. -/
+lemma self_ev : nerve MarkedFinPointed.{u} ◁ (self A ≫ toModuleFamily A ≫ markedFamily.ι q _ _) ≫
+    ihomFamily.ev q _ = moduleShape (𝟭 _) ≫ algebraSection A := by
   have h : self A ≫ toModuleFamily A ≫ markedFamily.ι q _ _ = CartesianMonoidalCategory.lift
       (const A) (𝟙 (nerve FinPointed.{u})) ≫ moduleFamily.algebraFamilyOf q (𝟭 _) ≫
         markedFamily.ι q _ _ := by
     rw [toModuleFamily, ← Category.assoc, self_toModuleFamily, Category.assoc]
-  refine (congrArg (· ≫ ihomFamily.evalAt q _ k) h).trans ?_
-  rw [ihomFamily.comp_evalAt, ← CartesianMonoidalCategory.lift_whiskerLeft_assoc,
-    moduleFamily.algebraFamilyOf_ev, comp_lift_assoc, comp_lift_assoc]
-  simp only [lift_fst, lift_snd, lift_snd_assoc]
+  rw [h, MonoidalCategory.whiskerLeft_comp_assoc, moduleFamily.algebraFamilyOf_ev,
+    comp_lift_assoc, comp_lift_assoc, comp_lift_assoc]
+  simp only [whiskerLeft_fst, whiskerLeft_snd_assoc, lift_fst, lift_snd, Category.comp_id,
+    comp_const]
+  refine congrArg (· ≫ _) (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_)
+  · simp
+  · simp
+
+/-- The values of the module `S ↦ A(S ∧ n)`. -/
+lemma self_evalAt (k : (nerve MarkedFinPointed.{u}) _⦋0⦌) :
+    self A ≫ toModuleFamily A ≫ markedFamily.ι q _ _ ≫ ihomFamily.evalAt q _ k =
+      CartesianMonoidalCategory.lift (const k) (𝟙 _) ≫ moduleShape (𝟭 _) ≫ algebraSection A := by
+  rw [← self_ev, lift_whiskerLeft_assoc, Category.id_comp]
+  exact (ihomFamily.comp_evalAt (self A ≫ toModuleFamily A ≫ markedFamily.ι q _ _) k)
 
 /-- The object of `C` underlying the module `A` is `A`. -/
-lemma self_forgetTensor : self A ≫ forgetTensor A =
-    CartesianMonoidalCategory.lift (𝟙 _) (const A) ≫ univAlgebra q := by
+lemma self_forgetTensor : self A ≫ forgetTensor A = algebraSection A := by
   rw [forgetTensor_eq_evalAt, self_evalAt]
   have h : CartesianMonoidalCategory.lift
-      (const ((nerveMap linear.{u}).app _ moduleFamily.modVertex)) (𝟙 (nerve FinPointed.{u})) ≫ moduleShape (𝟭 _) = 𝟙 _ := by
+      (const ((nerveMap linear.{u}).app _ moduleFamily.modVertex)) (𝟙 (nerve FinPointed.{u})) ≫
+        moduleShape (𝟭 _) = 𝟙 _ := by
     refine Eq.trans ?_ moduleFamily.lift_modVertex_moduleShape
     rw [show moduleShape linear.{u} = nerveMap linear ▷ _ ≫ moduleShape (𝟭 _) from
       moduleShape_comp linear (𝟭 _), lift_whiskerRight_assoc, const_comp]
-  rw [h]
+  rw [reassoc_of% h]
 
 variable [SymmetricMonoidal q] (hq : HasFiberwiseRealizations q)
 

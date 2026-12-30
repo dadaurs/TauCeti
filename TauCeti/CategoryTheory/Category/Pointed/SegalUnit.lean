@@ -49,6 +49,11 @@ def toPoint : FinPointed.mk.{u} 1 ⟶ .mk 0 := ⟨![0, 0], rfl⟩
 @[expose]
 def ofPoint : FinPointed.mk.{u} 0 ⟶ .mk 1 := ⟨![0], rfl⟩
 
+lemma isInert_toPoint : toPoint.{u}.IsInert := by
+  refine (FinPointed.Hom.isInert_iff _).2 ?_
+  unfold ExistsUnique
+  decide
+
 lemma inclZero_projTwo_zero : inclZero.{u} ≫ projTwo 0 = 𝟙 _ := FinPointed.hom_ext (by decide)
 
 lemma inclZero_projTwo_one : inclZero.{u} ≫ projTwo 1 = toPoint ≫ ofPoint :=

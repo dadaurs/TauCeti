@@ -105,6 +105,12 @@ lemma of_isHomLift {c : J → ℱ} (s : ∀ j, b ⟶ c j) [∀ j, Q.IsHomLift (s
 
 end IsHomLift
 
+/-- The Segal condition does not depend on the index set. -/
+lemma of_equiv {J' : Type*} (e : J' ≃ J) (h : IsSegalCone Q fun j ↦ r (e j)) : IsSegalCone Q r := by
+  intro x f g hg
+  obtain ⟨k, ⟨hk, hk'⟩, hu⟩ := h f (fun j ↦ g (e j)) fun j ↦ hg (e j)
+  exact ⟨k, ⟨hk, e.forall_congr_right.1 hk'⟩, fun l hl ↦ hu l ⟨hl.1, fun j ↦ hl.2 (e j)⟩⟩
+
 end IsSegalCone
 
 end IsSegalCone
@@ -168,6 +174,16 @@ lemma foldTwo_eq : foldTwo.{u} = FinPointed.fold (.mk 2) := by
 lemma projTwo_eq (j : Fin 2) : projTwo.{u} j = FinPointed.ρ (n := .mk 2) j := by
   refine FinPointed.hom_ext fun i ↦ .trans ?_ (FinPointed.ρ_toFun (n := .mk 2) j i).symm
   revert i j
+  decide
+
+lemma isInert_projTwo (j : Fin 2) : (projTwo.{u} j).IsInert := by
+  refine (FinPointed.Hom.isInert_iff _).2 ?_
+  revert j
+  unfold ExistsUnique
+  decide
+
+lemma existsUnique_projTwo : ∀ i : Fin 2, ∃! j, (projTwo.{u} j).toFun i.succ ≠ 0 := by
+  unfold ExistsUnique
   decide
 
 private lemma eq_of_incl_comp {b : MarkedFinPointed.{u}} {f g : actionShape ⟶ b}

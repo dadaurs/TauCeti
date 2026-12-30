@@ -29,6 +29,7 @@ a morphism to such an object is coCartesian if its components are.
 * `SSet.IsSegalAlong.isCoCartesian_of_forall_comp`: coCartesian edges are detected on components.
 * `SSet.IsSegal.isSegalCone_homMk`: coCartesian projections form a Segal cone in the homotopy
   category.
+* `SSet.IsSegal.isEquivalence_of_map_eq_id`: edges over the identity of `⟨0⟩` are equivalences.
 
 ## References
 
@@ -39,7 +40,7 @@ public section
 
 universe u v
 
-open CategoryTheory Limits Simplicial Opposite TauCeti
+open CategoryTheory Limits Simplicial Opposite TauCeti TauCeti.MarkedFinPointed
 
 namespace SSet
 
@@ -124,5 +125,38 @@ theorem IsSegal.isSegalCone_homMk {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}
     have : (toBase q).IsHomLift (f j) (homMk (g' j)) := isHomLift_homMk_iff.2 (hg' j)
     refine Functor.IsStronglyCocartesian.ext (toBase q) φ (homMk k) (f j) ?_
     rw [hkg', ← hv.2 j, ← h₂, Category.assoc]
+
+/-- The projections of an object over `⟨2⟩` satisfy the Segal condition in the homotopy category. -/
+theorem IsSegal.isSegalCone_homMk_projTwo {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}
+    [CoCartesianFibration q] (hq : IsSegal q) {y : X _⦋0⦌}
+    (hy : q.app _ y = (FinPointed.mk 2).vertex) {z : Fin 2 → X _⦋0⦌} (r : ∀ j, Edge y (z j)) (hr : ∀ j, (r j).IsCoCartesian q)
+    (hrf : ∀ j, ((r j).map q).edge = (nerve.edgeMk (projTwo.{u} j)).edge) :
+    IsSegalCone (toBase q) fun j ↦ homMk (r j) :=
+  .of_equiv Equiv.ulift.{u} (hq.isSegalCone_homMk (fun j : ULift.{u} (Fin 2) ↦ projTwo j.down)
+    (fun j ↦ isInert_projTwo j.down) (fun i ↦ (Equiv.ulift.existsUnique_congr fun {_} ↦ Iff.rfl).2
+      (existsUnique_projTwo i)) hy _ (fun j ↦ hr j.down) fun j ↦ hrf j.down)
+
+/-- CoCartesian edges with target over `⟨2⟩` are detected on the two projections. -/
+theorem IsSegal.isCoCartesian_of_projTwo {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}
+    [CoCartesianFibration q] (hq : IsSegal q) {x y : X _⦋0⦌}
+    (hy : q.app _ y = (FinPointed.mk 2).vertex) (f : Edge x y) {z : Fin 2 → X _⦋0⦌}
+    (c : ∀ j, Edge y (z j)) (hc : ∀ j, (c j).IsCoCartesian q)
+    (hcf : ∀ j, ((c j).map q).edge = (nerve.edgeMk (projTwo.{u} j)).edge) (k : ∀ j, Edge x (z j))
+    (hk : ∀ j, (k j).IsCoCartesian q) (h : ∀ j, homMk f ≫ homMk (c j) = homMk (k j)) :
+    f.IsCoCartesian q :=
+  (hq.isSegalAlong_of_isInert (fun j : ULift.{u} (Fin 2) ↦ projTwo j.down)
+    (fun j ↦ isInert_projTwo j.down) (fun i ↦ (Equiv.ulift.existsUnique_congr fun {_} ↦ Iff.rfl).2
+      (existsUnique_projTwo i))).isCoCartesian_of_forall_comp hy f (fun j ↦ c j.down)
+    (fun j ↦ hc j.down) (fun j ↦ hcf j.down) (fun j ↦ k j.down) (fun j ↦ hk j.down)
+    fun j ↦ h j.down
+
+/-- Edges over the identity of `⟨0⟩` are equivalences. -/
+theorem IsSegal.isEquivalence_of_map_eq_id {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}
+    [CoCartesianFibration q] (hq : IsSegal q) {x y : X _⦋0⦌} (g : Edge x y)
+    (hg : (g.map q).edge = (nerve FinPointed.{u}).σ 0 (FinPointed.mk 0).vertex) :
+    g.IsEquivalence :=
+  (hq.isSegalAlong_of_isInert (J := PEmpty.{u + 1}) (c := .mk 0) (m := fun a ↦ a.elim)
+    (fun a ↦ a.elim) (fun a ↦ a.elim) fun i ↦ i.elim0).isEquivalence_of_forall_square_of_map_eq g hg
+      fun a ↦ a.elim
 
 end SSet
