@@ -48,7 +48,7 @@ detect equivalences. So they generate the `κ`-compact objects under `κ`-small 
 
 public section
 
-universe w
+universe w u
 
 open CategoryTheory MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite Simplicial
 
@@ -116,7 +116,7 @@ lemma isCardinalCompact_evalAt_of_isColimit [Fact κ.IsRegular] {S K : SSet.{w +
   exact (congrArg (IsCardinalCompact · κ) h).mp this
 
 /-- A small set of `κ`-compact objects of a `κ`-accessible quasicategory detects equivalences. -/
-theorem IsCardinalAccessible.exists_isEquivalence_of_isEquivalenceFrom (D : SSet.{w + 1})
+theorem IsCardinalAccessible.exists_isEquivalence_of_isEquivalenceFrom (D : SSet.{max w u})
     [Quasicategory D] (κ : Cardinal.{w}) [IsCardinalAccessible D κ] :
     ∃ S : Set (D _⦋0⦌), Small.{w} S ∧ (∀ b ∈ S, IsCardinalCompact b κ) ∧
       ∀ ⦃y z : D _⦋0⦌⦄ (e : Edge y z), (∀ b ∈ S, e.IsEquivalenceFrom b) → e.IsEquivalence := by
@@ -146,7 +146,7 @@ theorem isCardinalAccessible_ihom_op (hκ : κ.IsRegular) (hκ' : Cardinal.aleph
   have hcD := HasColimitsOfSize.hasCardinalFilteredColimits.{w, w + 1} D κ
   have hcE := HasColimitsOfSize.hasCardinalFilteredColimits.{w, w + 1} ((ihom A.op).obj D) κ
   have := (smallSpaces.cardinalPresentableObjects.{w} hκ).1
-  obtain ⟨S, _, hS, hS'⟩ := IsCardinalAccessible.exists_isEquivalence_of_isEquivalenceFrom D κ
+  obtain ⟨S, _, hS, hS'⟩ := IsCardinalAccessible.exists_isEquivalence_of_isEquivalenceFrom.{w, w + 1} D κ
   choose T M adj hTM hT using exists_copower.{w} (⟨D, inferInstance⟩ : QCat.{w + 1})
   -- The generators.
   let G (x : A _⦋0⦌ × S) : ((ihom A.op).obj D) _⦋0⦌ :=
