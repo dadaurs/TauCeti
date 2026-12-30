@@ -81,6 +81,7 @@ lemma IsCoCartesianPushforward.of_equivalentFunctors {X S K : SSet.{u}} {p : X �
 variable {X W : SSet.{u}} (q : X ⟶ nerve FinPointed.{u})
 
 /-- The functor `t` is the tensor product of the symmetric monoidal quasicategory `q`. -/
+@[expose]
 def IsTensorFunctor (t : (fiber q (FinPointed.mk 1).vertex : SSet) ⊗
     (fiber q (FinPointed.mk 1).vertex : SSet) ⟶ (fiber q (FinPointed.mk 1).vertex : SSet)) :
     Prop :=

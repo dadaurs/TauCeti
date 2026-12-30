@@ -177,7 +177,8 @@ theorem isBarrBeck_underlying (hq : HasFiberwiseRealizations q) :
     exact congrArg _ ((markedFamily.restr_ι_assoc _ _ _ _).trans
       (congrArg _ (ihomFamily.restr_π _ _))).symm
 
-private lemma exists_adjoint_inverse {C D : QCat.{u}} {F : C ⟶ D} (hF : IsCategoricalEquivalence F) :
+/-- A categorical equivalence has a left adjoint, which is an inverse. -/
+lemma exists_adjoint_inverse {C D : QCat.{u}} {F : C ⟶ D} (hF : IsCategoricalEquivalence F) :
     ∃ G : D ⟶ C, Nonempty (Bicategory.Adjunction G F) ∧
       EquivalentFunctors (F.hom ≫ G.hom) (𝟙 _) := by
   obtain ⟨e, rfl⟩ := (isCategoricalEquivalence_iff_exists_equivalence F).1 hF
