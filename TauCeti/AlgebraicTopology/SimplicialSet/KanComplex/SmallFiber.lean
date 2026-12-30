@@ -15,7 +15,9 @@ import TauCeti.AlgebraicTopology.SimplicialSet.KanComplex.SmallModel
 Let `p : E ⟶ B` be a Kan fibration of Kan complexes. If `E` and `B` have the homotopy types of
 small Kan complexes then so do the fibres of `p`
 (`TauCeti.HasSmallSpaceModel.fiber`). By the long exact sequence of homotopy groups the classes in
-`π n F` with a given image in `π n E` form a quotient of a subset of `π (n + 1) B`.
+`π n F` with a given image in `π n E` form a quotient of a subset of `π (n + 1) B`. Conversely `E`
+has a small model if `B` and all fibres of `p` have small models
+(`TauCeti.HasSmallSpaceModel.of_fiber`).
 
 ## References
 
@@ -89,6 +91,45 @@ theorem HasSmallSpaceModel.fiber {E B : SSet.{u}} [KanComplex B] {p : E ⟶ B} [
       exact ⟨a, by simp [ha]⟩
     · have : IsEmpty {x | π.map (n := n + 1) (SSet.fiber p b).ι
           (fiber.ι_app_basePoint p he) x = c} := ⟨fun ⟨x, hx⟩ ↦ hc ⟨x, hx⟩⟩
+      infer_instance
+
+/-- The source of a Kan fibration has a small model if the target and all fibres have small
+models. -/
+theorem HasSmallSpaceModel.of_fiber {E B : SSet.{u}} [KanComplex B] {p : E ⟶ B} [Fibration p]
+    (hB : HasSmallSpaceModel.{w} B)
+    (hp : ∀ b, HasSmallSpaceModel.{w} (SSet.fiber p b : SSet.{u})) :
+    HasSmallSpaceModel.{w} E := by
+  have : KanComplex E := isFibrant_of_fibration p
+  have := hB.small_π₀
+  refine hasSmallSpaceModel_iff_small_π.2 ⟨?_, fun e n ↦ ?_⟩
+  · refine small_of_small_fibers (mapπ₀ p) fun c ↦ ?_
+    by_cases hc : ∃ e : E _⦋0⦌, mapπ₀ p (π₀.mk e) = c
+    · obtain ⟨e, rfl⟩ := hc
+      have := (hp (p.app _ e)).small_π₀
+      refine small_subset (s := Set.range (mapπ₀ (SSet.fiber p (p.app _ e)).ι)) fun x hx ↦ ?_
+      obtain ⟨a, rfl⟩ := (π.zeroEquiv _ e).surjective x
+      obtain ⟨y, rfl⟩ := (HomotopySequence.map_eq_one_iff (p := p) (he := rfl) a).1
+        ((π.zeroEquiv _ _).injective (by
+          rw [π.zeroEquiv_map, π.zeroEquiv_one]
+          exact hx))
+      exact ⟨π.zeroEquiv _ _ y, (π.zeroEquiv_map _ _ _).symm⟩
+    · have : IsEmpty {x | mapπ₀ p x = c} := ⟨fun ⟨x, hx⟩ ↦ by
+        obtain ⟨z, rfl⟩ := π₀.mk_surjective x
+        exact hc ⟨z, hx⟩⟩
+      infer_instance
+  · have := hB.small_π n (p.app _ e)
+    have := (hp (p.app _ e)).small_π n (fiber.basePoint p rfl)
+    refine small_of_small_fibers (π.map (n := n + 1) p (rfl : p.app _ e = _)) fun c ↦ ?_
+    by_cases hc : ∃ y, π.map (n := n + 1) p (rfl : p.app _ e = _) y = c
+    · obtain ⟨y, rfl⟩ := hc
+      refine small_subset (s := Set.range fun a ↦
+        π.map (SSet.fiber p (p.app _ e)).ι (fiber.ι_app_basePoint p rfl) a * y) fun x hx ↦ ?_
+      obtain ⟨a, ha⟩ := (HomotopySequence.map_eq_one_iff (p := p) (he := rfl) (x * y⁻¹)).1 (by
+        rw [π.map_mul, show π.map _ _ x = π.map _ _ y from hx, ← π.map_mul, mul_inv_cancel]
+        exact eq_one_of_mul_self (by rw [← π.map_mul, _root_.mul_one]))
+      exact ⟨a, by simp [ha]⟩
+    · have : IsEmpty {x | π.map (n := n + 1) p (rfl : p.app _ e = _) x = c} :=
+        ⟨fun ⟨x, hx⟩ ↦ hc ⟨x, hx⟩⟩
       infer_instance
 
 end TauCeti

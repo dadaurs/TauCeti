@@ -28,6 +28,8 @@ coCartesian edge out of `x`.
 
 ## Main results
 
+* `SSet.isIso_rightMappingSpace_map_fiber_ι`: fibres over the vertices of a simplex have the same
+  mapping spaces.
 * `SSet.rlp_monomorphisms_of_isWeakHomotopyEquivalence_fiber_map`: the criterion.
 
 ## References
@@ -75,6 +77,11 @@ private lemma isIso_map_ι_of_eq {A : V.Subcomplex} {P : V _⦋0⦌ → Prop}
   subst h
   exact isIso_map_fullEnhancedSubcategory_ι P x y
 
+/-- The inclusion of the fibre over a vertex of a simplex induces isomorphisms on mapping spaces. -/
+theorem isIso_rightMappingSpace_map_fiber_ι {k : ℕ} (r : V ⟶ Δ[k]) (j : Δ[k] _⦋0⦌)
+    (x y : (fiber r j : SSet) _⦋0⦌) : IsIso (rightMappingSpace.map x y (fiber r j).ι) :=
+  isIso_map_ι_of_eq (fiber_eq_fullEnhancedSubcategory r j) x y
+
 /-- On two objects of the same fibre over a vertex of a simplex. -/
 private lemma isWeakHomotopyEquivalence_map_of_eq {k : ℕ} {r : V ⟶ Δ[k]} {r' : W ⟶ Δ[k]}
     (t : V ⟶ W) (ht : t ≫ r' = r)
@@ -88,8 +95,8 @@ private lemma isWeakHomotopyEquivalence_map_of_eq {k : ℕ} {r : V ⟶ Δ[k]} {r
   obtain ⟨y₀, hy₀⟩ : ∃ y₀ : (fiber r (r.app _ y) : SSet) _⦋0⦌, (fiber r _).ι.app _ y₀ = y :=
     ⟨fiber.basePoint r rfl, fiber.ι_app_basePoint r rfl⟩
   have h₁ := h _ x₀ y₀
-  have h₂ := isIso_map_ι_of_eq (fiber_eq_fullEnhancedSubcategory r (r.app _ y)) x₀ y₀
-  have h₃ := isIso_map_ι_of_eq (fiber_eq_fullEnhancedSubcategory r' (r.app _ y))
+  have h₂ := isIso_rightMappingSpace_map_fiber_ι r (r.app _ y) x₀ y₀
+  have h₃ := isIso_rightMappingSpace_map_fiber_ι r' (r.app _ y)
     ((fiber.map t ht _).app _ x₀) ((fiber.map t ht _).app _ y₀)
   have h₄ : IsWeakHomotopyEquivalence (rightMappingSpace.map x₀ y₀
       (fiber.map t ht (r.app _ y) ≫ (fiber r' (r.app _ y)).ι)) := by
