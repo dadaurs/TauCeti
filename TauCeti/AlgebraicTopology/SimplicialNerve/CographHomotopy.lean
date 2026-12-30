@@ -8,6 +8,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CorepresentableDiagram
 public import TauCeti.AlgebraicTopology.SimplicialNerve.CographSimplex
+import TauCeti.AlgebraicTopology.SimplexCategory.PushTo
 
 /-!
 # Natural transformations to the simplicial nerve given by sections of coherent points
@@ -56,6 +57,8 @@ structure ConeSection (Θ : CopresheafDiagram L D) (E : I ⥤ L)
     nerveMap (StructuredArrow.map f) ≫ app l = app l' ≫ (Θ.map f).pointsMap
 
 namespace ConeSection
+
+open SimplexCategory (pushTo)
 
 variable {Θ : CopresheafDiagram L D} {E : I ⥤ L} {s : nerve I ⟶ SimplicialNerve D}
   (t : ConeSection Θ E s)
@@ -137,10 +140,6 @@ private lemma le_start {n : ℕ} {φ : Fin (n + 1) →o Fin 2} {i : Fin (n + 1)}
   · classical
     rw [start, dite_eq_right (by rintro ⟨j, hj⟩; exact h' ⟨j, by simpa using hj⟩)] at hi
     exact hi (Fin.le_last _)
-
-/-- The map that sends the elements before `c` to `c`. -/
-private def pushTo (c : Fin (n.unop.len + 1)) : n.unop ⟶ n.unop :=
-  SimplexCategory.Hom.mk ⟨fun j ↦ max c j, fun _ _ h ↦ max_le_max_left c h⟩
 
 private lemma eqToHom_eq_map {I : Type*} [Category* I] {n : ℕ} (σ : ComposableArrows I n)
     {i j : Fin (n + 1)}
