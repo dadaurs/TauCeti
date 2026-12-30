@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CoCartesianArr
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalRestriction
 import TauCeti.AlgebraicTopology.Quasicategory.LocallySmall.Slice
 import TauCeti.AlgebraicTopology.Quasicategory.Slice.ConstantFamily
+import TauCeti.AlgebraicTopology.Quasicategory.VertexReplacement
 
 /-!
 # Diagrams of arrows over a coCartesian arrow
@@ -32,20 +33,16 @@ namespace SSet
 variable {X S E : SSet.{u}} {p : X ⟶ S} {s t : S _⦋0⦌} {e : Edge s t} {g : X ⟶ E}
   {κ : Cardinal.{w}}
 
-/-- Maps out of a discrete simplicial set agree when they agree on vertices. -/
-private lemma discrete_hom_ext {J : Type u} {Z : SSet.{u}}
-    {f f' : (Functor.const SimplexCategoryᵒᵖ).obj J ⟶ Z}
-    (h : ∀ j : J, f.app (op ⦋0⦌) j = f'.app (op ⦋0⦌) j) : f = f' := by
-  refine NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun j ↦ ?_)
-  exact (NatTrans.naturality_apply f (n.unop.const ⦋0⦌ 0).op j).trans
-    ((congrArg _ (h j)).trans (NatTrans.naturality_apply f' (n.unop.const ⦋0⦌ 0).op j).symm)
-
 variable (p e g) in
 /-- The functor from the coCartesian arrows over `A` to the arrows of `E` over the image of `A`. -/
 noncomputable def coCartesianArrows.toArrowOver (A : (coCartesianArrows p e : SSet) _⦋0⦌) :
     slice (const A : Δ[0] ⟶ coCartesianArrows p e) ⟶
       slice (const ((toArrow p e g).app _ A) : Δ[0] ⟶ (ihom Δ[1]).obj E) :=
   slice.map (𝟙 _) (toArrow p e g) (by rw [const_comp, Category.id_comp])
+
+lemma coCartesianArrows.toArrowOver_π (A : (coCartesianArrows p e : SSet) _⦋0⦌) :
+    toArrowOver p e g A ≫ slice.π _ = slice.π _ ≫ toArrow p e g := by
+  rw [toArrowOver, slice.map_π]
 
 lemma coCartesianArrows.homEquiv_comp_toArrowOver_coe {A : (coCartesianArrows p e : SSet) _⦋0⦌}
     {Z : SSet.{u}} (f : Z ⟶ slice (const A : Δ[0] ⟶ coCartesianArrows p e)) :
@@ -69,7 +66,7 @@ theorem IsStrictCompactEmbedding.exists_lift_toArrowOver [CoCartesianFibration p
   let d₀ : (Functor.const SimplexCategoryᵒᵖ).obj (K _⦋0⦌) ⟶
     slice (const A : Δ[0] ⟶ coCartesianArrows p e) := points v
   have hj (k : K _⦋0⦌) : j.app _ k = k := points_app_zero id k
-  have hd₀ : d₀ ≫ toArrowOver p e g A = j ≫ D := discrete_hom_ext fun k ↦ by
+  have hd₀ : d₀ ≫ toArrowOver p e g A = j ≫ D := hom_ext_of_const fun k ↦ by
     rw [NatTrans.comp_app_apply, NatTrans.comp_app_apply, hj, h]
     exact congrArg _ (points_app_zero v k)
   let a := (coCartesianLifts.homEquiv (slice.homEquiv d₀).val).val
