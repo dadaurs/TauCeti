@@ -203,6 +203,15 @@ lemma pow_add (c d : ℕ) : T.pow (c + d) = T.pow d ≫ T.pow c := by
 /-- The underlying endofunctor of a coherent monad. -/
 noncomputable abbrev endofunctor : X ⟶ X := T.pow 1
 
+/-- On objects, the powers of the monad are the iterates of the endofunctor. -/
+lemma pow_app_eq_iterate (c : ℕ) (x : X _⦋0⦌) :
+    (T.pow c).app _ x = (T.endofunctor.app (op ⦋0⦌))^[c] x := by
+  induction c generalizing x with
+  | zero => rw [pow_zero]; rfl
+  | succ c ih =>
+    rw [pow_add, Function.iterate_succ_apply, ← ih]
+    rfl
+
 lemma cotensor_smul_vertex (c : ℕ) (v : B ⟶ X) :
     (T.cotensor B).smul (MonadShape.vertex c) ((ihomObj₀Equiv B X).symm v) =
       (ihomObj₀Equiv B X).symm (v ≫ T.pow c) := by

@@ -31,7 +31,7 @@ public section
 
 universe u
 
-open CategoryTheory Simplicial MonoidalCategory MonoidalClosed SSet SSet.QCat SSet.HomotopyCategory
+open CategoryTheory Opposite Simplicial MonoidalCategory MonoidalClosed SSet SSet.QCat SSet.HomotopyCategory
 
 namespace CategoryTheory.Bicategory.Adjunction
 
@@ -48,15 +48,16 @@ private lemma exists_isEquivalence_of_map {X Y : QCat.{u}} {f : X ⟶ Y}
 
 /-- **The bar resolution.** Let `F ⊣ G` be an adjunction of quasicategories such that `G` satisfies
 the conditions of the Barr–Beck–Lurie theorem. Every object `d` of `D` is the colimit of a `G`-split
-simplicial object of `D` all of whose terms are equivalent to objects in the image of `F`. -/
+simplicial object of `D` whose terms are equivalent to the objects `F (G F)ⁿ G d`. -/
 theorem exists_isColimitCocone_of_isBarrBeck (adj : Bicategory.Adjunction F G)
     (hG : IsBarrBeck G.hom) (d : D.obj _⦋0⦌) :
     ∃ ψ : join simplicialShape.{u} Δ[0] ⟶ D.obj, IsColimitCocone ψ ∧
       IsSplitSimplicialObject ((join.inl _ _ ≫ ψ) ≫ G.hom) ∧
       (∃ e : Edge (SSet.yonedaEquiv (join.inr _ _ ≫ ψ)) d, e.IsEquivalence) ∧
-      ∀ k : simplicialShape.{u} _⦋0⦌, ∃ (c : C.obj _⦋0⦌)
-        (e : Edge (F.hom.app _ c) ((join.inl _ _ ≫ ψ).app _ k)), e.IsEquivalence := by
-  obtain ⟨T, K, -, hK, hfree, h⟩ := adj.exists_coherentMonad_isCategoricalEquivalence_iff
+      ∀ k : simplicialShape.{u} _⦋0⦌, ∃ (n : ℕ)
+        (e : Edge (F.hom.app _ (((F.hom ≫ G.hom).app (op ⦋0⦌))^[n] (G.hom.app _ d)))
+          ((join.inl _ _ ≫ ψ).app _ k)), e.IsEquivalence := by
+  obtain ⟨T, K, hT, hK, hfree, h⟩ := adj.exists_coherentMonad_isCategoricalEquivalence_iff
   have hKe := h.2 hG
   obtain ⟨φ, hφ, hy, hφk, S, hS⟩ :=
     CoherentMonad.algebras.exists_isColimitCocone_free (K.hom.app _ d)
@@ -92,9 +93,14 @@ theorem exists_isColimitCocone_of_isBarrBeck (adj : Bicategory.Adjunction F G)
         Category.assoc]
     · rw [evalAt_app_ihomObj₀Equiv_symm, ← SSet.yonedaEquiv_comp, hy,
         Equiv.apply_symm_apply]
-  · obtain ⟨x, hx⟩ := hφk k
-    refine ⟨x, exists_isEquivalence_of_map hKe (nonempty_iso_mk_iff.1 ⟨?_⟩)⟩
-    refine (nonempty_iso_mk_iff.2 (hfree x)).some.symm ≪≫ (nonempty_iso_mk_iff.2
+  · obtain ⟨n, hx⟩ := hφk k
+    have hn : (T.pow n).app _ (T.forget.app _ (K.hom.app _ d)) =
+        ((F.hom ≫ G.hom).app (op ⦋0⦌))^[n] (G.hom.app _ d) := by
+      rw [← hT, ← hK, NatTrans.comp_app_apply]
+      exact T.pow_app_eq_iterate n _
+    rw [hn] at hx
+    refine ⟨n, exists_isEquivalence_of_map hKe (nonempty_iso_mk_iff.1 ⟨?_⟩)⟩
+    refine (nonempty_iso_mk_iff.2 (hfree _)).some.symm ≪≫ (nonempty_iso_mk_iff.2
       ⟨((e₁.map (evalAt k _)).ofEq ?_ ?_),
         (Edge.isEquivalence_ofEq_iff _ _).2 (he₁.map _)⟩).some.symm
     · rw [evalAt_app_ihomObj₀Equiv_symm, NatTrans.comp_app_apply]

@@ -210,7 +210,9 @@ theorem coCartesianFibration [CategoricalFibration q]
         |>.exists_isColimitCocone_of_isBarrBeck (A.isBarrBeck_pullback hq hc hG _) x'
     obtain ⟨y, f, hf, hfe⟩ := IsColimitCocone.exists_isCoCartesian_lift_simplicialShape (p := q) e
       (isColimitCocone_comp_fst _ hq hψ) (comp_fst_comp _ ψ) (fun k ↦ by
-        obtain ⟨c, i, hi⟩ := hk k
+        obtain ⟨c, i, hi⟩ : ∃ (c : (Limits.pullback p b) _⦋0⦌)
+            (i : Edge ((A.pullback b).left.app _ c) ((join.inl _ _ ≫ ψ).app _ k)),
+              i.IsEquivalence := (hk k).imp' _ fun _ h ↦ h
         have hz' : q.app _ (A.left.app _ ((Limits.pullback.fst p b).app _ c)) = q.app _ x := by
           rw [← NatTrans.comp_app_apply, A.left_comp]
           exact map_fst_app _ c

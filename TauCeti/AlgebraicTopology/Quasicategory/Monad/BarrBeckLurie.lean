@@ -166,8 +166,8 @@ theorem isCategoricalEquivalence_iff_isBarrBeck (K : D ⟶ (⟨T.algebras, infer
     fun y ↦ ?_
   obtain ⟨φ, hφ, hy, hfree, S, hS⟩ := algebras.exists_isColimitCocone_free y
   refine ⟨_, φ, hφ, by rw [hy, Equiv.apply_symm_apply], fun k ↦ ?_, fun L e he ↦ ?_⟩
-  · obtain ⟨c, hc⟩ := hfree k
-    obtain ⟨x, e, he, hx⟩ := hK c
+  · obtain ⟨n, hc⟩ := hfree k
+    obtain ⟨x, e, he, hx⟩ := hK ((T.pow n).app _ (T.forget.app _ y))
     obtain ⟨e', he'⟩ := exists_isEquivalence_inv he
     exact ⟨x, e'.ofEq rfl (by rw [← hc, NatTrans.comp_app_apply]),
       (Edge.isEquivalence_ofEq_iff _ _).2 he', hx⟩

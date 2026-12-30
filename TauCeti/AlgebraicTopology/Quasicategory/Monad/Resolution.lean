@@ -149,8 +149,9 @@ simplicial object. -/
 theorem exists_isColimitCocone_free [X.Quasicategory] (φ : (T.algebras : SSet) _⦋0⦌) :
     ∃ Φ : join (SSet.uliftFunctor.{u}.obj (nerve SimplexCategoryᵒᵖ)) Δ[0] ⟶ T.algebras,
       IsColimitCocone Φ ∧ (join.inr _ _ ≫ Φ = yonedaEquiv.symm φ) ∧
-      (∀ k : SSet.uliftFunctor.{u}.obj (nerve SimplexCategoryᵒᵖ) _⦋0⦌, ∃ x,
-        Φ.app _ ((join.inl _ _).app _ k) = T.free.app _ x) ∧
+      (∀ k : SSet.uliftFunctor.{u}.obj (nerve SimplexCategoryᵒᵖ) _⦋0⦌, ∃ n : ℕ,
+        Φ.app _ ((join.inl _ _).app _ k) =
+          T.free.app _ ((T.pow n).app _ (T.forget.app _ φ))) ∧
       ∃ S : SSet.uliftFunctor.{u}.obj (nerve BotPreservingᵒᵖ) ⟶ X,
         join.inl _ _ ≫ Φ ≫ T.forget = SSet.uliftFunctor.{u}.map (nerveMap
           (_root_.AugmentedSimplexCategory.inclusion ⋙
@@ -200,7 +201,10 @@ theorem exists_isColimitCocone_free [X.Quasicategory] (φ : (T.algebras : SSet) 
     exact h _ (uliftFunctorObjEquiv_down _ _ _)
   · intro k
     let n := ((k.down : Fin 1 ⥤ SimplexCategoryᵒᵖ).obj 0).unop.len
-    refine ⟨eval.app _ (AlgebraShape.vertex n, φ), .trans ?_ (glueRight_eq_free φ
+    have hn : (T.pow n).app _ (T.forget.app _ φ) = eval.app _ (AlgebraShape.vertex n, φ) := by
+      rw [pow_app_vertex, forget_app, ← eval_smul]
+      exact congrArg (fun v ↦ eval.app _ (v, φ)) (AlgebraShape.functor_ext_zero rfl)
+    refine ⟨n, hn ▸ .trans ?_ (glueRight_eq_free φ
       (AlgebraShape.ofAugmented.app _ (f.app _ k)) (AlgebraShape.vertex n)
       (AlgebraShape.functor_ext_zero ?_))⟩
     · refine .trans ?_ (hR₀ _)
