@@ -47,6 +47,7 @@ variable {Q : SSet.{u}}
 
 /-- A subcomplex `K` of `Q` is *filler closed* when for every simplex `σ` of `Q` and every set `J`
 of faces of `σ` lying in `K`, some simplex of `K` has the same faces as `σ` in `J`. -/
+@[expose]
 def IsFillerClosed (K : Q.Subcomplex) : Prop :=
   ∀ ⦃n : ℕ⦄ (J : Set (Fin (n + 2))) (σ : Q _⦋n + 1⦌), (∀ j ∈ J, Q.δ j σ ∈ K.obj (op ⦋n⦌)) →
     ∃ τ ∈ K.obj (op ⦋n + 1⦌), ∀ j ∈ J, Q.δ j τ = Q.δ j σ

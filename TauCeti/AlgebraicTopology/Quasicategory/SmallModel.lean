@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.LocallySmall
+public import TauCeti.AlgebraicTopology.SimplicialSet.Subcomplex.FillerClosed
 import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Equivalence
 import TauCeti.AlgebraicTopology.SimplicialSet.KanComplex.SmallModel
 
@@ -84,15 +85,19 @@ private lemma exists_filler_rightMappingSpace {K : C.Subcomplex} (hK : K.IsFille
   exact (rightMappingSpace.coe_δ j ⟨τ, hτ'⟩).trans
     ((h _ trivial).trans (rightMappingSpace.coe_δ j σ).symm)
 
-/-- **Small models of locally small quasicategories.** A locally small quasicategory with a small
-set of vertices has a subcomplex with a small set of simplices which is a quasicategory, contains
-all vertices, and whose inclusion is a categorical equivalence. -/
-theorem exists_small_isCategoricalEquivalence_ι (C : SSet.{u}) [C.Quasicategory]
+/-- **A criterion for small models.** For a locally small quasicategory `C` with a small set of
+vertices there are a small set `S` of simplices, which contains all vertices, and small sets `R s`
+of simplices for each simplex `s`, such that the inclusion of a filler closed subcomplex is a
+categorical equivalence as soon as the subcomplex contains `S` and contains `R s` for each of its
+simplices `s`. The simplices represent the homotopy classes of the right mapping spaces. -/
+theorem exists_small_isCategoricalEquivalence_ι_of_isFillerClosed (C : SSet.{u}) [C.Quasicategory]
     [IsLocallySmall.{w} C] [Small.{w} (C _⦋0⦌)] :
-    ∃ (K : C.Subcomplex) (_ : Quasicategory (K : SSet.{u})),
-      Small.{w} (Σ n : ℕ, (K : SSet.{u}) _⦋n⦌) ∧
-      QCat.IsCategoricalEquivalence (X := ⟨K, inferInstance⟩) (Y := ⟨C, inferInstance⟩)
-        (ObjectProperty.homMk K.ι) := by
+    ∃ (S : Set (Σ n : ℕ, C _⦋n⦌)) (R : (Σ n : ℕ, C _⦋n⦌) → Set (Σ n : ℕ, C _⦋n⦌)),
+      Small.{w} S ∧ (∀ s, Small.{w} (R s)) ∧ (∀ x : C _⦋0⦌, ⟨0, x⟩ ∈ S) ∧
+      ∀ (K : C.Subcomplex) (hK : K.IsFillerClosed), (∀ s ∈ S, s.2 ∈ K.obj (op ⦋s.1⦌)) →
+        (∀ ⦃n : ℕ⦄, ∀ x ∈ K.obj (op ⦋n⦌), ∀ s ∈ R ⟨n, x⟩, s.2 ∈ K.obj (op ⦋s.1⦌)) →
+        QCat.IsCategoricalEquivalence (X := ⟨K, hK.quasicategory⟩) (Y := ⟨C, inferInstance⟩)
+          (ObjectProperty.homMk K.ι) := by
   have hS (x y : C _⦋0⦌) := IsLocallySmall.hasSmallSpaceModel.{w} x y
   have hπ₀ (x y : C _⦋0⦌) := (hS x y).small_π₀
   have hπ (x y : C _⦋0⦌) (n : ℕ) (v) := (hS x y).small_π n v
@@ -108,13 +113,13 @@ theorem exists_small_isCategoricalEquivalence_ι (C : SSet.{u}) [C.Quasicategory
       ⟨fun ⟨v, hv⟩ ⟨v', hv'⟩ ↦ Subtype.ext (Subtype.ext
         (eq_of_heq (Sigma.mk.inj_iff.1 (hv.trans hv'.symm)).2))⟩
     infer_instance
-  obtain ⟨K, hs, hK, hK₀, hK₁⟩ := Subcomplex.exists_small_isFillerClosed.{w} (Q := C)
-    (R := fun s ↦ Set.range fun d : Σ (v : V s) (n : ℕ),
-        KanComplex.π (n + 1) (C.rightMappingSpace v.1 v.2.1 : SSet.{u}) v.2.2.val ↦
-      ⟨d.2.1 + 2, (yonedaEquiv (ρ d.2.2).map).val⟩) (fun _ ↦ inferInstance)
-    (Set.range (fun x : C _⦋0⦌ ↦ ⟨0, x⟩) ∪
+  refine ⟨Set.range (fun x : C _⦋0⦌ ↦ ⟨0, x⟩) ∪
       Set.range fun d : Σ (x : C _⦋0⦌) (y : C _⦋0⦌), π₀ (C.rightMappingSpace x y : SSet.{u}) ↦
-        ⟨1, (π₀.mk_surjective d.2.2).choose.val⟩)
+        ⟨1, (π₀.mk_surjective d.2.2).choose.val⟩,
+    fun s ↦ Set.range fun d : Σ (v : V s) (n : ℕ),
+        KanComplex.π (n + 1) (C.rightMappingSpace v.1 v.2.1 : SSet.{u}) v.2.2.val ↦
+      ⟨d.2.1 + 2, (yonedaEquiv (ρ d.2.2).map).val⟩, inferInstance, fun _ ↦ inferInstance,
+    fun x ↦ .inl ⟨x, rfl⟩, fun K hK hK₀ hK₁ ↦ ?_⟩
   have := hK.quasicategory
   have key (x y : (K : SSet.{u}) _⦋0⦌) :
       IsWeakHomotopyEquivalence (rightMappingSpace.map x y K.ι) := by
@@ -129,8 +134,21 @@ theorem exists_small_isCategoricalEquivalence_ι (C : SSet.{u}) [C.Quasicategory
       have h' := KanComplex.π.mk_mem_range_map_of_mem_range (rightMappingSpace.map x y K.ι) (ρ a)
         ((rightMappingSpace.mem_range_map_ι_app_iff x y _).2 h)
       rwa [(KanComplex.π.mk_surjective a).choose_spec] at h'
-  exact ⟨K, this, hs, (QCat.isCategoricalEquivalence_iff _).2 ⟨key, fun x ↦
-    ⟨⟨x, hK₀ _ (.inl ⟨x, rfl⟩)⟩, .id x, Edge.isEquivalence_id x⟩⟩⟩
+  exact (QCat.isCategoricalEquivalence_iff _).2 ⟨key, fun x ↦
+    ⟨⟨x, hK₀ _ (.inl ⟨x, rfl⟩)⟩, .id x, Edge.isEquivalence_id x⟩⟩
+
+/-- **Small models of locally small quasicategories.** A locally small quasicategory with a small
+set of vertices has a subcomplex with a small set of simplices which is a quasicategory, contains
+all vertices, and whose inclusion is a categorical equivalence. -/
+theorem exists_small_isCategoricalEquivalence_ι (C : SSet.{u}) [C.Quasicategory]
+    [IsLocallySmall.{w} C] [Small.{w} (C _⦋0⦌)] :
+    ∃ (K : C.Subcomplex) (_ : Quasicategory (K : SSet.{u})),
+      Small.{w} (Σ n : ℕ, (K : SSet.{u}) _⦋n⦌) ∧
+      QCat.IsCategoricalEquivalence (X := ⟨K, inferInstance⟩) (Y := ⟨C, inferInstance⟩)
+        (ObjectProperty.homMk K.ι) := by
+  obtain ⟨S, R, _, hR, -, h⟩ := exists_small_isCategoricalEquivalence_ι_of_isFillerClosed.{w} C
+  obtain ⟨K, hs, hK, hK₀, hK₁⟩ := Subcomplex.exists_small_isFillerClosed.{w} hR S
+  exact ⟨K, hK.quasicategory, hs, h K hK hK₀ hK₁⟩
 
 /-- A locally `w`-small quasicategory with a `w`-small set of vertices is categorically equivalent
 to the universe lift of a quasicategory in the universe `w`. -/
