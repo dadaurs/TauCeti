@@ -49,7 +49,7 @@ open QCat MultilinearOperators HomotopyCategory
 variable {κ : Cardinal.{w}}
 
 /-- Edges in the image of the inclusion are given by functors that preserve compact objects. -/
-private lemma exists_preserving_edge (d : PresentableTensor.{w, u} κ _⦋1⦌) :
+lemma exists_preserving_edge (d : PresentableTensor.{w, u} κ _⦋1⦌) :
     ∃ (X Y : MultilinearOperators smallShape.{w, u} (objects.{w, u} κ)) (f : X ⟶ Y),
       (compactRestriction.{w, u} κ).preserving f ∧ (edgeMk f).edge = (ι κ).app _ d := by
   obtain ⟨X, hX⟩ := (vertexEquiv _).symm.surjective ((PresentableTensor.{w, u} κ).δ 1 d)
