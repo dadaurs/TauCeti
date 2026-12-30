@@ -66,7 +66,7 @@ lemma strictModel.isCoCartesianPushforward_map [CoCartesianFibration q] {m n : F
   rwa [Category.assoc] at h
 
 /-- The target of a coCartesian edge has a property when the pushforward has it. -/
-lemma IsCoCartesianPushforward.prop_basePoint [CoCartesianFibration q] {n : FinPointed.{u}}
+lemma IsCoCartesianPushforward.prop_basePoint {n : FinPointed.{u}}
     {f : n ⟶ .mk 1} {s : W ⟶ X} {g : W ⟶ (fiber q (FinPointed.mk 1).vertex : SSet)}
     (h : IsCoCartesianPushforward q (nerve.edgeMk f) s g)
     {P : (fiber q (FinPointed.mk 1).vertex : SSet) _⦋0⦌ → Prop} (hP : IsClosedUnderEquivalences P)
@@ -109,7 +109,8 @@ lemma mem_fullSubcategory_iff_of_isCoCartesianPushforward [CoCartesianFibration 
 
 namespace IsTensorFunctor
 
-variable {t : (fiber q (FinPointed.mk 1).vertex : SSet) ⊗ (fiber q (FinPointed.mk 1).vertex : SSet) ⟶
+variable
+  {t : (fiber q (FinPointed.mk 1).vertex : SSet) ⊗ (fiber q (FinPointed.mk 1).vertex : SSet) ⟶
   (fiber q (FinPointed.mk 1).vertex : SSet)}
   {P : (fiber q (FinPointed.mk 1).vertex : SSet) _⦋0⦌ → Prop}
 

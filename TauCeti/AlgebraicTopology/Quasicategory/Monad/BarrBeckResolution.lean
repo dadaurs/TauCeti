@@ -31,7 +31,8 @@ public section
 
 universe u
 
-open CategoryTheory Opposite Simplicial MonoidalCategory MonoidalClosed SSet SSet.QCat SSet.HomotopyCategory
+open CategoryTheory Opposite Simplicial MonoidalCategory MonoidalClosed SSet SSet.QCat
+  SSet.HomotopyCategory
 
 namespace CategoryTheory.Bicategory.Adjunction
 

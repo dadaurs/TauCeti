@@ -59,7 +59,8 @@ theorem markedFamily.isCoCartesianPushforward_evalAt {f : K ⊗ Z ⟶ B} {M : Se
   have h (k : K _⦋0⦌) : g ≫ ι q f M ≫ ihomFamily.evalAt q f k =
       CartesianMonoidalCategory.lift (const k) (𝟙 W) ≫ K ◁ (g ≫ ι q f M) ≫ ihomFamily.ev q f := by
     rw [← Category.assoc, ihomFamily.comp_evalAt, lift_whiskerLeft_assoc, Category.id_comp]
-  refine ⟨.mk' (CartesianMonoidalCategory.lift (snd _ _ ≫ yonedaEquiv.symm e.edge) (fst _ _) ≫ K ◁ (g ≫ ι q f M) ≫
+  refine ⟨.mk' (CartesianMonoidalCategory.lift (snd _ _ ≫ yonedaEquiv.symm e.edge) (fst _ _) ≫
+    K ◁ (g ≫ ι q f M) ≫
     ihomFamily.ev q f) ?_ ?_, ?_, fun x ↦ ?_⟩
   · rw [h, ← Category.assoc, comp_lift, e.ι₀_snd_yonedaEquiv_symm_edge, ι₀_fst]
   · rw [hg', h, ← Category.assoc, comp_lift, e.ι₁_snd_yonedaEquiv_symm_edge, ι₁_fst]

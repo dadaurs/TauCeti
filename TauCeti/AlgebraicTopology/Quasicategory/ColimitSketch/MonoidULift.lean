@@ -256,8 +256,8 @@ variable {M N : FinPointed.{u} ⥤ SSet.{u}} [∀ n, Quasicategory (M.obj n)]
 include hα
 
 omit [∀ n, Quasicategory (M.obj n)] [∀ n, Quasicategory (N.obj n)] hα in
-/-- Finite products of categorical equivalences are categorical equivalences. -/
-theorem isCategoricalEquivalence_piObjMap {J : Type} [Finite J] {X Y : J → SSet.{u}}
+/-- Products of categorical equivalences are categorical equivalences. -/
+theorem isCategoricalEquivalence_piObjMap {J : Type} {X Y : J → SSet.{u}}
     [∀ j, Quasicategory (X j)] [∀ j, Quasicategory (Y j)] {f : ∀ j, X j ⟶ Y j}
     (hf : ∀ j, IsCategoricalEquivalence (X := ⟨X j, inferInstance⟩) (Y := ⟨Y j, inferInstance⟩)
       (ObjectProperty.homMk (f j))) :

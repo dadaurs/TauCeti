@@ -299,7 +299,6 @@ end SSet.RexTensor
 theorem SSet.PreservesTensorColimits.of_smallShape {κ : Cardinal.{w}} {ι : Type*}
     {K : ι → SSet.{max w u}} (hK : IsCardinalShapeFamily κ K) {X : SSet.{max w u}}
     {q : X ⟶ nerve FinPointed.{max w u}}
-    [HasColimitsOfSize.{w, max w u} (fiber q (FinPointed.mk 1).vertex : SSet)]
     (h : PreservesTensorColimits smallShape.{w, u} q) : PreservesTensorColimits K q := by
   intro a
   obtain ⟨s, t, h₀, h₁, h₂, ht⟩ := h a

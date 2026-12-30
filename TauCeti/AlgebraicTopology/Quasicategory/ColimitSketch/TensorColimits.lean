@@ -76,7 +76,8 @@ variable {q} in
 the maps of the strict model. -/
 lemma exists_lift {T : SSet.{u}} {m : FinPointed.{u}} (s : T ⟶ X)
     (hs : s ≫ q = const m.vertex) : ∃ s' : T ⟶ (strictModel q).obj m,
-      s' ≫ eval q m ≫ (fiber q m.vertex).ι = s ∧ ∀ {n : FinPointed.{u}} (f : m ⟶ n) (g : T ⟶ (fiber q n.vertex : SSet)),
+      s' ≫ eval q m ≫ (fiber q m.vertex).ι = s ∧ ∀ {n : FinPointed.{u}} (f : m ⟶ n)
+        (g : T ⟶ (fiber q n.vertex : SSet)),
         IsCoCartesianPushforward q (nerve.edgeMk f) s g →
           EquivalentFunctors (s' ≫ (strictModel q).map f ≫ eval q n) g := by
   let s₁ : T ⟶ (fiber q m.vertex : SSet) := fiber.lift s q _ hs

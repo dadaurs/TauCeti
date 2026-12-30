@@ -146,7 +146,8 @@ theorem isCardinalAccessible_ihom_op (hκ : κ.IsRegular) (hκ' : Cardinal.aleph
   have hcD := HasColimitsOfSize.hasCardinalFilteredColimits.{w, w + 1} D κ
   have hcE := HasColimitsOfSize.hasCardinalFilteredColimits.{w, w + 1} ((ihom A.op).obj D) κ
   have := (smallSpaces.cardinalPresentableObjects.{w} hκ).1
-  obtain ⟨S, _, hS, hS'⟩ := IsCardinalAccessible.exists_isEquivalence_of_isEquivalenceFrom.{w, w + 1} D κ
+  obtain ⟨S, _, hS, hS'⟩ :=
+    IsCardinalAccessible.exists_isEquivalence_of_isEquivalenceFrom.{w, w + 1} D κ
   choose T M adj hTM hT using exists_copower.{w} (⟨D, inferInstance⟩ : QCat.{w + 1})
   -- The generators.
   let G (x : A _⦋0⦌ × S) : ((ihom A.op).obj D) _⦋0⦌ :=

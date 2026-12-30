@@ -55,7 +55,7 @@ theorem isLocallySmall_fiber [K.Quasicategory] [Small.{w} (Σ n : ℕ, K _⦋n�
 
 /-- Let `r` be an inner fibration over the parameters between two quasicategories of functors from
 small quasicategories to `X`. Then the fibres of `r` are locally small. -/
-theorem isLocallySmall_fiber_of_comp [Z.Quasicategory] [K.Quasicategory] [K'.Quasicategory]
+theorem isLocallySmall_fiber_of_comp [K.Quasicategory] [K'.Quasicategory]
     [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [Small.{w} (Σ n : ℕ, K' _⦋n⦌)] {f : K ⊗ Z ⟶ B}
     {f' : K' ⊗ Z ⟶ B} {M : Set (K _⦋1⦌)} {M' : Set (K' _⦋1⦌)}
     (r : markedFamily q f M ⟶ markedFamily q f' M') [InnerFibration r]

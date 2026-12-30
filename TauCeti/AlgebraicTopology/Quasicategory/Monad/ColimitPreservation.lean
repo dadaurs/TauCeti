@@ -27,7 +27,8 @@ colimits.
 
 ## Main results
 
-* `SSet.isColimitCocone_of_forall_isColimitCocone`: a realization of colimit cocones is a colimit cocone.
+* `SSet.isColimitCocone_of_forall_isColimitCocone`: a realization of colimit cocones is a colimit
+  cocone.
 * `CategoryTheory.Bicategory.Adjunction.isColimitCocone_comp_of_isBarrBeck`: the criterion.
 
 ## References
@@ -104,7 +105,8 @@ theorem isColimitCocone_comp_of_isBarrBeck (adj : Bicategory.Adjunction F G)
   refine isColimitCocone_of_forall_isColimitCocone (key T hT ψ hψ) (fun k ↦ ?_)
     ((e.map ((ihom S).map T.hom)).ofEq
       (by rw [← SSet.yonedaEquiv_comp, Category.assoc])
-      (by rw [Equiv.eq_symm_apply, ihomObj₀Equiv_ihom_map_app, Equiv.apply_symm_apply])) ((Edge.isEquivalence_ofEq_iff _ _).2 (he.map _))
+      (by rw [Equiv.eq_symm_apply, ihomObj₀Equiv_ihom_map_app, Equiv.apply_symm_apply]))
+        ((Edge.isEquivalence_ofEq_iff _ _).2 (he.map _))
   obtain ⟨n, i, hi⟩ := hk k
   -- The terms of the resolution are colimit cocones.
   have hn : ∀ (n : ℕ) (x : ((ihom S).obj C.obj) _⦋0⦌), IsColimitCocone (ihomObj₀Equiv _ _ x) →

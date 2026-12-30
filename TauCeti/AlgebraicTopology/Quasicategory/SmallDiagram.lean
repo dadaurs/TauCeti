@@ -185,6 +185,7 @@ theorem exists_small_diagram {J : Type (max w u)} [Category.{v} J] [Small.{w} J]
   have h₂ := (h j).comp h₁
   exact (QCat.IsCategoricalEquivalence.iff_of_comm_iso
     (X := ⟨uliftFunctor.{u}.obj (L j), inferInstance⟩) (Y := ⟨M.obj j, inferInstance⟩)
-    (X' := ⟨M₂.obj j, inferInstance⟩) (Y' := ⟨M.obj j, inferInstance⟩) (e' j) (Iso.refl _) (Category.comp_id _)).2 h₂
+    (X' := ⟨M₂.obj j, inferInstance⟩) (Y' := ⟨M.obj j, inferInstance⟩) (e' j) (Iso.refl _)
+      (Category.comp_id _)).2 h₂
 
 end SSet

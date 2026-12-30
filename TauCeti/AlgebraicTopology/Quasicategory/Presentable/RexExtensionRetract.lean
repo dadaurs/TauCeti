@@ -198,7 +198,7 @@ include hη hP' hΓ k in
 relations of `Rex_κ`. If `ψ` preserves small colimits and `Φ ≫ ψ` agrees with the canonical functor
 to `Rex_κ` on finite simplicial sets, naturally on all of the source, then `R ≫ ψ` is an
 equivalence. -/
-theorem isCategoricalEquivalence_comp [Quasicategory D] {Φ : nerve (ShapeMarked T) ⟶ D}
+theorem isCategoricalEquivalence_comp {Φ : nerve (ShapeMarked T) ⟶ D}
     (hΦ : InvertsRexRelations e e₀ Φ) {R : RexCardinal.{w, w} κ ⟶ D}
     (hR : EquivalentFunctors (TauCeti.SSet.lastVertexMap.app (RexCardinal.{w, w} κ) ≫ R)
         (nerveMapHetero.{0, w, w + 1} ((rexMarking e hK).model e₀) ≫ Φ))

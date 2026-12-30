@@ -49,7 +49,7 @@ open CategoryTheory MonoidalCategory CartesianMonoidalCategory MonoidalClosed Si
 namespace SSet
 
 /-- Restrictions of a functor of two variables to equivalent objects are equivalent. -/
-lemma equivalentFunctors_lift_const {C D W : SSet.{u}} [Quasicategory C] [Quasicategory D]
+lemma equivalentFunctors_lift_const {C D W : SSet.{u}} [Quasicategory D]
     (t : C ⊗ W ⟶ D) {a a' : C _⦋0⦌} (e : Edge a a') (he : e.IsEquivalence) : EquivalentFunctors
       (CartesianMonoidalCategory.lift (const a) (𝟙 W) ≫ t)
       (CartesianMonoidalCategory.lift (const a') (𝟙 W) ≫ t) := by

@@ -24,8 +24,8 @@ monoidal `∞`-category of multilinear functors.
 
 ## Main definitions
 
-* `SSet.IsMultilinearMonoid.IsAssociatedAlgebra`: the commutative algebra object associated with `M`,
-  characterized by a universal property.
+* `SSet.IsMultilinearMonoid.IsAssociatedAlgebra`: the commutative algebra object associated
+  with `M`, characterized by a universal property.
 
 ## Main results
 
@@ -221,8 +221,8 @@ lemma exists_represents (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u}} (β : m 
   exact congrArg (piObj.lift _ ≫ ·) (Equiv.apply_symm_apply _ _)
 
 /-- A commutative algebra object `R` in the symmetric monoidal `∞`-category of multilinear functors
-is *associated* with `M` if `R⟨n⟩` corepresents the functors out of `M⟨n⟩` which are multilinear over
-the inert projections, coherently in `n`. -/
+is *associated* with `M` if `R⟨n⟩` corepresents the functors out of `M⟨n⟩` which are multilinear
+over the inert projections, coherently in `n`. -/
 @[expose]
 def IsAssociatedAlgebra (hA : P (M.obj (.mk 1)))
     (R : (InfinityOperad.commAlgebras (projection (toFinPointed K P)) : SSet) _⦋0⦌) : Prop :=

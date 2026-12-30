@@ -137,7 +137,8 @@ theorem exists_isTensorFunctor (q : X ⟶ nerve FinPointed.{u}) [SymmetricMonoid
 
 namespace IsTensorFunctor
 
-variable {t : (fiber q (FinPointed.mk 1).vertex : SSet) ⊗ (fiber q (FinPointed.mk 1).vertex : SSet) ⟶
+variable
+  {t : (fiber q (FinPointed.mk 1).vertex : SSet) ⊗ (fiber q (FinPointed.mk 1).vertex : SSet) ⟶
   (fiber q (FinPointed.mk 1).vertex : SSet)}
 
 /-- **Uniqueness of the tensor product.** The tensor product of two families is given by the tensor
