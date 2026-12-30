@@ -31,6 +31,7 @@ functors if `T(x, 𝟙) = T'(x, 𝟙)`.
 * `SSet.arrowSource w`: pairs of an object `x` of `W` and an arrow `f : w x ⟶ d`.
 * `SSet.IsArrowPushforward q T`: the condition on `T`.
 * `SSet.IsArrowPushforward.functor`: the functor to the weighted nerve of the strict model.
+* `SSet.IsArrowPushforward.exists_homotopy_functor_of_comp_eq`: the uniqueness of the functor.
 
 ## References
 
@@ -190,21 +191,21 @@ private def idArrowTrans : Arrow.leftFunc ⋙ idArrow ⟶ 𝟭 (Arrow C) where
   naturality f g φ := Arrow.hom_ext _ _ ((Category.comp_id φ.left).trans
     (Category.id_comp φ.left).symm) (Arrow.w φ)
 
+private lemma idArrowTrans_h_left : (idArrowTrans (C := C)).nerveHomotopy.h ≫
+    nerveMap Arrow.leftFunc = fst _ _ ≫ nerveMap Arrow.leftFunc := by
+  rw [← NatTrans.nerveHomotopy_whiskerRight_h]
+  have : Functor.whiskerRight (idArrowTrans (C := C)) Arrow.leftFunc =
+    𝟙 (Arrow.leftFunc (C := C)) := rfl
+  rw [this]
+  exact NatTrans.nerveHomotopy_id_h _
+
 /-- The pairs contract to the pairs of an object and an identity, over `W`. -/
-private lemma exists_contraction :
-    ∃ H : Homotopy (arrowSourceFst w ≫ arrowSourceId w) (𝟙 (arrowSource w)),
-      H.h ≫ arrowSourceFst w = fst _ _ ≫ arrowSourceFst w := by
-  have h : (idArrowTrans (C := C)).nerveHomotopy.h ≫ nerveMap Arrow.leftFunc =
-      fst _ _ ≫ nerveMap Arrow.leftFunc := by
-    rw [← NatTrans.nerveHomotopy_whiskerRight_h]
-    have : Functor.whiskerRight (idArrowTrans (C := C)) Arrow.leftFunc =
-      𝟙 (Arrow.leftFunc (C := C)) := rfl
-    rw [this]
-    exact NatTrans.nerveHomotopy_id_h _
-  refine ⟨.mk' (pullback.lift (fst _ _ ≫ arrowSourceFst w)
+private noncomputable def contraction :
+    Homotopy (arrowSourceFst w ≫ arrowSourceId w) (𝟙 (arrowSource w)) := by
+  refine .mk' (pullback.lift (fst _ _ ≫ arrowSourceFst w)
     (arrowSourceSnd w ▷ _ ≫ (idArrowTrans (C := C)).nerveHomotopy.h) (by
-      rw [Category.assoc, Category.assoc, h, whiskerRight_fst_assoc, pullback.condition])) ?_ ?_,
-    pullback.lift_fst _ _ _⟩
+      rw [Category.assoc, Category.assoc, idArrowTrans_h_left, whiskerRight_fst_assoc,
+        pullback.condition])) ?_ ?_
   · ext1
     · rw [Category.assoc, pullback.lift_fst, Category.assoc, arrowSourceId_fst, Category.comp_id,
         ← Category.assoc, ι₀_fst, Category.id_comp]
@@ -216,6 +217,34 @@ private lemma exists_contraction :
     · rw [Category.assoc, pullback.lift_fst, ← Category.assoc, ι₁_fst]
     · rw [Category.assoc, pullback.lift_snd, ι₁_comp_assoc, Homotopy.h₁, Category.id_comp]
       exact Category.comp_id _
+
+@[reassoc]
+private lemma contraction_h_fst :
+    (contraction w).h ≫ pullback.fst _ _ = fst _ _ ≫ arrowSourceFst w :=
+  pullback.lift_fst _ _ _
+
+@[reassoc]
+private lemma contraction_h_snd : (contraction w).h ≫ pullback.snd _ _ =
+    arrowSourceSnd w ▷ _ ≫ (idArrowTrans (C := C)).nerveHomotopy.h :=
+  pullback.lift_snd _ _ _
+
+variable {w} in
+private lemma whiskerRight_contraction_h {w' : W' ⟶ nerve C} (i : W' ⟶ W) (h : i ≫ w = w') :
+    arrowSourceMap i h ▷ _ ≫ (contraction w).h = (contraction w').h ≫ arrowSourceMap i h := by
+  ext1
+  · rw [Category.assoc, Category.assoc, contraction_h_fst, whiskerRight_fst_assoc,
+      arrowSourceMap_fst, contraction_h_fst_assoc]
+  · rw [Category.assoc, Category.assoc, contraction_h_snd, arrowSourceMap_snd,
+      contraction_h_snd, ← comp_whiskerRight_assoc, arrowSourceMap_snd]
+
+variable {w} in
+instance {w' : W' ⟶ nerve C} (i : W' ⟶ W) [Mono i] (h : i ≫ w = w') :
+    Mono (arrowSourceMap i h) where
+  right_cancellation a b hab := by
+    ext1
+    · rw [← cancel_mono i, Category.assoc, Category.assoc, ← arrowSourceMap_fst i h,
+        reassoc_of% hab]
+    · rw [← arrowSourceMap_snd i h, reassoc_of% hab]
 
 end ArrowPair
 
@@ -419,14 +448,32 @@ private lemma ι₁_arrowCylinder : arrowSourceMap (w := fst W Δ[1] ≫ w) (w' 
   · rw [arrowCylinder, Category.assoc, lift_snd, arrowSourceMap_fst_assoc, ι₁_snd, ι₁_snd,
       comp_const]
 
+private lemma whiskerRight_arrowCylinder (i : W' ⟶ W) :
+    arrowSourceMap (w := fst W Δ[1] ≫ w) (w' := fst W' Δ[1] ≫ i ≫ w) (i ▷ Δ[1])
+      (by rw [whiskerRight_fst_assoc]) ≫ arrowCylinder w =
+        arrowCylinder (i ≫ w) ≫ arrowSourceMap i rfl ▷ _ := by
+  refine CartesianMonoidalCategory.hom_ext _ _ ?_ ?_
+  · rw [Category.assoc, Category.assoc, whiskerRight_fst, arrowCylinder, arrowCylinder, lift_fst,
+      lift_fst_assoc]
+    ext1
+    · rw [Category.assoc, Category.assoc, arrowSourceMap_fst, arrowSourceMap_fst,
+        arrowSourceMap_fst_assoc, arrowSourceMap_fst_assoc, whiskerRight_fst]
+    · rw [Category.assoc, Category.assoc, arrowSourceMap_snd, arrowSourceMap_snd,
+        arrowSourceMap_snd, arrowSourceMap_snd]
+  · rw [Category.assoc, Category.assoc, whiskerRight_snd, arrowCylinder, arrowCylinder, lift_snd,
+      lift_snd, arrowSourceMap_fst_assoc, whiskerRight_snd]
+
 variable {T' : arrowSource w ⟶ E} (hT' : IsArrowPushforward q T')
 
 include hT hT' in
 /-- Two families of pushforwards which agree on the identity arrows are equivalent. -/
 private lemma exists_homotopy_pushforward [CoCartesianFibration q]
-    (h : arrowSourceId w ≫ T = arrowSourceId w ≫ T') :
-    ∃ L : Homotopy T T', L.h ≫ q = fst _ _ ≫ T ≫ q ∧ ∀ x, (L.component x).IsEquivalence := by
-  obtain ⟨H, hH⟩ := exists_contraction w
+    (h : arrowSourceId w ≫ T = arrowSourceId w ≫ T') (i : W' ⟶ W) [Mono i]
+    (hi : arrowSourceMap i rfl ≫ T = arrowSourceMap i rfl ≫ T') :
+    ∃ L : Homotopy T T', L.h ≫ q = fst _ _ ≫ T ≫ q ∧ (∀ x, (L.component x).IsEquivalence) ∧
+      arrowSourceMap i rfl ▷ _ ≫ L.h = fst _ _ ≫ arrowSourceMap i rfl ≫ T := by
+  let H := contraction w
+  have hH := contraction_h_fst w
   have hc (z : (arrowSource w) _⦋0⦌) : ((H.component z).map (arrowSourceFst w)).edge =
       W.σ 0 ((arrowSourceFst w).app _ ((arrowSourceFst w ≫ arrowSourceId w).app _ z)) := by
     have h₀ : (arrowSourceFst w).app _ ((arrowSourceFst w ≫ arrowSourceId w).app _ z) =
@@ -444,7 +491,8 @@ private lemma exists_homotopy_pushforward [CoCartesianFibration q]
   let H₂ : Homotopy ((arrowSourceFst w ≫ arrowSourceId w) ≫ T) T' :=
     .mk' (H.h ≫ T') (by rw [← Category.assoc, H.h₀, Category.assoc, Category.assoc, h])
       (by rw [← Category.assoc, H.h₁, Category.id_comp])
-  refine Homotopy.exists_of_isCoCartesian (p := q) H₁ H₂ ?_ (fun z ↦ ?_) fun z ↦ ?_
+  refine Homotopy.exists_of_isCoCartesian_of_whiskerRight_eq (p := q) H₁ H₂ ?_ (fun z ↦ ?_)
+    (fun z ↦ ?_) (arrowSourceMap i rfl) ?_
   · rw [Homotopy.mk'_h, Homotopy.mk'_h, Category.assoc, Category.assoc, hT.comp_eq, hT'.comp_eq]
   · refine (hT.isCoCartesian (H.component z) (hc z)).of_edge_eq ?_
     rw [Edge.map_edge, Homotopy.component_edge, Homotopy.component_edge, Homotopy.mk'_h,
@@ -452,15 +500,21 @@ private lemma exists_homotopy_pushforward [CoCartesianFibration q]
   · refine (hT'.isCoCartesian (H.component z) (hc z)).of_edge_eq ?_
     rw [Edge.map_edge, Homotopy.component_edge, Homotopy.component_edge, Homotopy.mk'_h,
       ← yonedaEquiv_comp, Category.assoc]
+  · rw [Homotopy.mk'_h, Homotopy.mk'_h, ← Category.assoc, ← Category.assoc,
+      whiskerRight_contraction_h, Category.assoc, Category.assoc, hi]
 
 include hT hT' in
-/-- **Uniqueness of pushforwards.** If `T` and `T'` agree on the identity arrows, then they give
-equivalent functors to the weighted nerve of the strict model. -/
-theorem exists_homotopy_functor [CoCartesianFibration q]
-    (h : arrowSourceId w ≫ T = arrowSourceId w ≫ T') :
+/-- **Relative uniqueness of pushforwards.** If `T` and `T'` agree on the identity arrows, then they
+give equivalent functors to the weighted nerve of the strict model. The equivalence can be chosen
+constant on a simplicial subset `W'` of `W` over which `T` and `T'` agree. -/
+theorem exists_homotopy_functor_of_comp_eq [CoCartesianFibration q]
+    (h : arrowSourceId w ≫ T = arrowSourceId w ≫ T') (i : W' ⟶ W) [Mono i]
+    {w' : W' ⟶ nerve C} (hw : i ≫ w = w')
+    (hi : arrowSourceMap i hw ≫ T = arrowSourceMap i hw ≫ T') :
     ∃ K : Homotopy hT.functor hT'.functor, K.h ≫ weightedNerve.π _ = fst _ _ ≫ w ∧
-      ∀ x, (K.component x).IsEquivalence := by
-  obtain ⟨L, hL, hLc⟩ := hT.exists_homotopy_pushforward hT' h
+      (∀ x, (K.component x).IsEquivalence) ∧ i ▷ _ ≫ K.h = fst _ _ ≫ i ≫ hT.functor := by
+  subst hw
+  obtain ⟨L, hL, hLc, hLi⟩ := hT.exists_homotopy_pushforward hT' h i hi
   -- The values of the homotopy on edges with constant component in `Δ[1]`.
   have hL₀ {z z' : (arrowSource w) _⦋0⦌} (e : Edge z z')
       (he : (e.map (arrowSourceFst w)).edge = W.σ 0 ((arrowSourceFst w).app _ z))
@@ -472,7 +526,7 @@ theorem exists_homotopy_functor [CoCartesianFibration q]
       exact (ConcreteCategory.congr_hom (NatTrans.congr_app L.h₀ (op ⦋1⦌)) e.edge).symm
     · refine (hT'.isCoCartesian e he).of_edge_eq ?_
       exact (ConcreteCategory.congr_hom (NatTrans.congr_app L.h₁ (op ⦋1⦌)) e.edge).symm
-  let i : Edge (stdSimplex.obj₀Equiv.symm 0 : (Δ[1] : SSet.{u}) _⦋0⦌)
+  let ε : Edge (stdSimplex.obj₀Equiv.symm 0 : (Δ[1] : SSet.{u}) _⦋0⦌)
     (stdSimplex.obj₀Equiv.symm 1) := Edge.mk (yonedaEquiv (𝟙 Δ[1]))
     (by rw [← stdSimplex.yonedaEquiv_δ_comp, Category.comp_id, stdSimplex.δ_one_eq_const,
       yonedaEquiv_const])
@@ -496,24 +550,32 @@ theorem exists_homotopy_functor [CoCartesianFibration q]
       rw [← Category.assoc, ι₀_arrowCylinder, L.h₀])))
     ((hP.comp_functor ι₁ (by rw [ι₁_fst_assoc])).trans (functor_congr _ _ (by
       rw [← Category.assoc, ι₁_arrowCylinder, L.h₁])))
-  refine ⟨K, hP.functor_π, fun x ↦ ?_⟩
+  refine ⟨K, hP.functor_π, fun x ↦ ?_, ?_⟩
+  swap
+  · have h₁ : i ▷ Δ[1] ≫ fst W Δ[1] ≫ w = fst W' Δ[1] ≫ i ≫ w := by rw [whiskerRight_fst_assoc]
+    rw [Homotopy.mk'_h, hP.comp_functor _ h₁, hT.comp_functor i rfl,
+      (hT.arrowSourceMap_comp i rfl).comp_functor (fst W' Δ[1]) rfl]
+    refine functor_congr _ _ ?_
+    refine ((Category.assoc _ _ _).symm.trans
+      (congrArg (· ≫ L.h) (whiskerRight_arrowCylinder i))).trans ?_
+    rw [Category.assoc, hLi, arrowCylinder, lift_fst_assoc]
   refine (Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map _
     (weightedNerve.π (strictModel q))).2 ⟨?_, ?_⟩
-  · refine (hP.isCoCartesian_map_functor ((Edge.id x).tensor i) fun {z z'} e he ↦ ?_).of_edge_eq
+  · refine (hP.isCoCartesian_map_functor ((Edge.id x).tensor ε) fun {z z'} e he ↦ ?_).of_edge_eq
       ?_
     · let e₁ := e.map (arrowSourceMap (fst _ _) rfl)
-      have h₁ : (((Edge.id ((arrowSourceMap (fst W Δ[1]) rfl).app _ z)).tensor i).map
+      have h₁ : (((Edge.id ((arrowSourceMap (fst W Δ[1]) rfl).app _ z)).tensor ε).map
           L.h).IsCoCartesian q :=
         ((hLc ((arrowSourceMap (fst W Δ[1]) rfl).app _ z)).isCoCartesian q).of_edge_eq (by
           rw [Homotopy.component_edge, yonedaEquiv_comp]
           exact congrArg (L.h.app _) (Prod.ext (const_app_one (W := Δ[1]) _ _) rfl))
       have h₂ := hL₀ e₁ ?_ (stdSimplex.obj₀Equiv.symm 1)
       · refine (h₁.of_compStruct h₂
-          (((Edge.CompStruct.idComp e₁).tensor (Edge.CompStruct.compId i)).map L.h)).of_edge_eq ?_
+          (((Edge.CompStruct.idComp e₁).tensor (Edge.CompStruct.compId ε)).map L.h)).of_edge_eq ?_
         exact congrArg (L.h.app (op ⦋1⦌)) (Prod.ext rfl (congrArg Prod.snd he).symm)
       · have hz : (arrowSourceFst _).app _ z = (x, stdSimplex.obj₀Equiv.symm 0) :=
           (e.map (arrowSourceFst _)).src_eq.symm.trans ((congrArg
-            ((W ⊗ Δ[1] : SSet.{u}).δ 1) he).trans ((Edge.id x).tensor i).src_eq)
+            ((W ⊗ Δ[1] : SSet.{u}).δ 1) he).trans ((Edge.id x).tensor ε).src_eq)
         refine (hfst _).trans ((congrArg Prod.fst he).trans ((Edge.id_edge x).trans ?_))
         exact congrArg (W.σ 0) ((hfst z).trans (congrArg Prod.fst hz)).symm
     · rw [Edge.map_edge, Homotopy.component_edge, Homotopy.mk'_h, yonedaEquiv_comp]
@@ -523,6 +585,19 @@ theorem exists_homotopy_functor [CoCartesianFibration q]
     rw [Edge.map_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc,
       Homotopy.mk'_h, functor_π, lift_fst_assoc, const_comp, Edge.id_edge,
       σ_zero_eq_yonedaEquiv_const]
+
+include hT hT' in
+/-- **Uniqueness of pushforwards.** If `T` and `T'` agree on the identity arrows, then they give
+equivalent functors to the weighted nerve of the strict model. -/
+theorem exists_homotopy_functor [CoCartesianFibration q]
+    (h : arrowSourceId w ≫ T = arrowSourceId w ≫ T') :
+    ∃ K : Homotopy hT.functor hT'.functor, K.h ≫ weightedNerve.π _ = fst _ _ ≫ w ∧
+      ∀ x, (K.component x).IsEquivalence := by
+  obtain ⟨K, hK, hK', -⟩ := hT.exists_homotopy_functor_of_comp_eq hT' h (⊥ : W.Subcomplex).ι rfl
+    (NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _
+      fun x ↦ (show False from ((arrowSourceFst _).app n x :
+        ((⊥ : W.Subcomplex) : SSet).obj n).property).elim))
+  exact ⟨K, hK, hK'⟩
 
 end Homotopy
 

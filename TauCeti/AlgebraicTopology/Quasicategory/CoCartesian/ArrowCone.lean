@@ -233,6 +233,34 @@ lemma arrowSourceId_arrowCone : arrowSourceId (weightedNerve.π Φ) ≫ arrowCon
     · rw [Category.assoc, arrowSourceId_fst]
     · exact (arrowOver_congr h₀ rfl _).trans (arrowOver_id _ _ ht')
 
+/-- Pushforward along arrows is natural in the diagram. -/
+@[reassoc]
+lemma arrowSourceMap_arrowCone {Ψ : C ⥤ SSet.{u}} (α : Φ ⟶ Ψ) :
+    arrowSourceMap (weightedNerve.map α) (weightedNerve.map_π α) ≫ arrowCone Ψ =
+      arrowCone Φ ≫ weightedNerve.map α := by
+  refine weightedNerve.hom_ext_push (by
+    rw [Category.assoc, arrowCone_π, arrowSourceMap_snd_assoc, Category.assoc, weightedNerve.map_π,
+      arrowCone_π]) fun n v d t ht ↦ ?_
+  have ht₀ : (v ≫ arrowSourceSnd (weightedNerve.π Φ)) ≫ nerveMap Arrow.rightFunc =
+      t ≫ nerve.overForget d := by
+    rw [← ht, Category.assoc, Category.assoc, arrowCone_π, arrowSourceMap_snd_assoc]
+  have h₁ : (v ≫ arrowSourceMap (weightedNerve.map α) (weightedNerve.map_π α)) ≫
+      arrowSourceSnd (weightedNerve.π Ψ) = v ≫ arrowSourceSnd (weightedNerve.π Φ) := by
+    rw [Category.assoc, arrowSourceMap_snd]
+  have h₂ : (v ≫ arrowSourceMap (weightedNerve.map α) (weightedNerve.map_π α)) ≫
+      arrowSourceFst (weightedNerve.π Ψ) =
+        (v ≫ arrowSourceFst (weightedNerve.π Φ)) ≫ weightedNerve.map α := by
+    rw [Category.assoc, arrowSourceMap_fst, Category.assoc]
+  refine (weightedNerve.push_congr₂ (Category.assoc _ _ _).symm rfl _).trans
+    ((push_comp_arrowCone _ t (by rw [h₁, ht₀])).trans ?_)
+  refine Eq.trans ?_ (weightedNerve.push_congr₂ (Category.assoc _ _ _) rfl
+    (by rw [Category.assoc, weightedNerve.map_π, Category.assoc, arrowCone_π, ← Category.assoc,
+      ht₀]))
+  rw [← weightedNerve.push_comp_app _ _ (by
+    rw [Category.assoc, arrowCone_π, ← Category.assoc, ht₀]), push_comp_arrowCone _ _ ht₀,
+    weightedNerve.push_comp_app]
+  exact weightedNerve.push_congr₂ h₂ (arrowOver_congr h₁ rfl _) _
+
 /-- The simplices of the cone under `b`. -/
 private lemma underCone_app {b : C} {n : ℕ} (u : ComposableArrows (Under b) n)
     (y : (Φ.obj b) _⦋n⦌) :
@@ -440,16 +468,31 @@ lemma strictModel.map_lift (G : CoCartesianFunctor (weightedNerve.π Φ) q) :
 /-- **The strict natural transformation recovers the functor.** Let `G` be a functor from `∫ Φ` to
 `∫ X` over the nerve of `C` which preserves coCartesian edges. After composition with the canonical
 equivalence from `∫ X` to the total space of its strict model, `G` is equivalent over `C` to the
-functor induced by the strict natural transformation of `G`. -/
+functor induced by the strict natural transformation of `G`. If `V ⟶ Φ` is a natural transformation
+which gives a monomorphism `∫ V ⟶ ∫ Φ`, and `G` restricts to the functor induced by a natural
+transformation `V ⟶ X`, then the equivalence can be chosen constant on `∫ V`. -/
 theorem strictModel.exists_homotopy_map_lift
-    (G : CoCartesianFunctor (weightedNerve.π Φ) (weightedNerve.π X)) :
+    (G : CoCartesianFunctor (weightedNerve.π Φ) (weightedNerve.π X)) {V : C ⥤ SSet.{u}}
+    (m : V ⟶ Φ) [Mono (weightedNerve.map m)] (f : V ⟶ X)
+    (h : weightedNerve.map m ≫ G.hom = weightedNerve.map f) :
     ∃ K : Homotopy (weightedNerve.map (strictModel.lift G))
         (G.hom ≫ weightedNerve.map (strictModel.lift (.id (weightedNerve.π X)))),
       K.h ≫ weightedNerve.π _ = fst _ _ ≫ weightedNerve.π Φ ∧
-        ∀ x, (K.component x).IsEquivalence := by
+        (∀ x, (K.component x).IsEquivalence) ∧ weightedNerve.map m ▷ _ ≫ K.h =
+          fst _ _ ≫ weightedNerve.map m ≫ weightedNerve.map (strictModel.lift G) := by
   rw [strictModel.map_lift, strictModel.map_lift,
     IsArrowPushforward.comp_functor _ G.hom G.hom_comp]
-  refine IsArrowPushforward.exists_homotopy_functor _ _ ?_
+  refine IsArrowPushforward.exists_homotopy_functor_of_comp_eq _ _ ?_ _ (weightedNerve.map_π m) ?_
+  swap
+  · have h₁ : arrowSourceMap (weightedNerve.map m) (weightedNerve.map_π m) ≫
+        arrowSourceMap G.hom G.hom_comp =
+          arrowSourceMap (weightedNerve.map f) (weightedNerve.map_π f) := by
+      ext1
+      · rw [Category.assoc, arrowSourceMap_fst, arrowSourceMap_fst_assoc, h, arrowSourceMap_fst]
+      · rw [Category.assoc, arrowSourceMap_snd, arrowSourceMap_snd, arrowSourceMap_snd]
+    rw [arrowSourceMap_arrowCone_assoc, h, reassoc_of% h₁, arrowSourceMap_arrowCone_assoc,
+      CoCartesianFunctor.id_hom]
+    exact congrArg (arrowCone V ≫ ·) (Category.comp_id _).symm
   have h : arrowSourceId (weightedNerve.π Φ) ≫ arrowSourceMap G.hom G.hom_comp =
       G.hom ≫ arrowSourceId (weightedNerve.π X) := by
     ext1
