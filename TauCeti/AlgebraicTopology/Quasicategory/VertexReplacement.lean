@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.EquivalentFu
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration.Core
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalRestriction
+import TauCeti.AlgebraicTopology.SimplicialSet.Discrete
 
 /-!
 # Replacing the vertices of a diagram
@@ -35,10 +36,9 @@ variable {K Y : SSet.{u}}
 
 /-- Maps out of a discrete simplicial set agree when they agree on vertices. -/
 lemma hom_ext_of_const {J : Type u} {f f' : (Functor.const SimplexCategoryᵒᵖ).obj J ⟶ Y}
-    (h : ∀ j : J, f.app (op ⦋0⦌) j = f'.app (op ⦋0⦌) j) : f = f' := by
-  refine NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun j ↦ ?_)
-  exact (NatTrans.naturality_apply f (n.unop.const ⦋0⦌ 0).op j).trans
-    ((congrArg _ (h j)).trans (NatTrans.naturality_apply f' (n.unop.const ⦋0⦌ 0).op j).symm)
+    (h : ∀ j : J, f.app (op ⦋0⦌) j = f'.app (op ⦋0⦌) j) : f = f' :=
+  (constHomEquiv J).injective (funext fun j ↦ by
+    rw [constHomEquiv_apply, constHomEquiv_apply, h])
 
 /-- A family of edges as a homotopy of discrete diagrams. -/
 private def discreteHomotopy {J : Type u} {x y : J → Y _⦋0⦌} (e : ∀ j, Edge (x j) (y j)) :
