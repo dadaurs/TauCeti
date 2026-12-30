@@ -216,7 +216,8 @@ theorem isLevelwiseEquivalence_compareDiagram (hq : ∀ l, Quasicategory (H.obj 
     (e : (𝟭 _).prod Q ⋙ S.functor ≅ (𝟭 _).prod i ⋙ H) :
     IsLevelwiseEquivalence (S.compareDiagram i Q e) := by
   have h₁ : IsLevelwiseEquivalence e.hom :=
-    have (l : FinPointed.{w + 1} × J₀) : Quasicategory (((𝟭 _).prod Q ⋙ S.functor).obj l) := S.quasicategory _
+    have (l : FinPointed.{w + 1} × J₀) : Quasicategory (((𝟭 _).prod Q ⋙ S.functor).obj l) :=
+      S.quasicategory _
     have (l : FinPointed.{w + 1} × J₀) : Quasicategory (((𝟭 _).prod i ⋙ H).obj l) := hq _
     isLevelwiseEquivalence_of_isIso _
   refine (S.isLevelwiseEquivalence_lastVertexMap Q).comp ((h₁.whiskerLeft _).comp ?_)
