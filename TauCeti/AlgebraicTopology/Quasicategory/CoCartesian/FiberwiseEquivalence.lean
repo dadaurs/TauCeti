@@ -34,6 +34,8 @@ coCartesian edges over the constant edges of `S`.
 ## Main results
 
 * `SSet.CoCartesianFunctor.exists_factorization`: the factorization.
+* `SSet.CoCartesianFunctor.IsFiberwiseEquivalence.exists_inverse`: fibrewise equivalences are
+  invertible.
 * `SSet.CoCartesianFunctor.isCategoricalEquivalence_mapMarkedFamily`: postcomposition is a
   categorical equivalence.
 
@@ -226,14 +228,21 @@ private lemma exists_app_eq (p : W ⟶ S) [InnerFibration p] [S.Quasicategory] {
 
 end relativePath
 
+/-- A functor of inner fibrations over the base is a fibrewise equivalence if it induces categorical
+equivalences of the fibres. -/
+@[expose]
+def CoCartesianFunctor.IsFiberwiseEquivalence {p : V ⟶ S} {p' : W ⟶ S} [InnerFibration p]
+    [InnerFibration p'] (F : CoCartesianFunctor p p') : Prop :=
+  ∀ s, QCat.IsCategoricalEquivalence (X := ⟨fiber p s, inferInstance⟩)
+    (Y := ⟨fiber p' s, inferInstance⟩) (ObjectProperty.homMk (F.fiberMap s))
+
 open relativePath in
 /-- **Factorization of fibrewise equivalences.** A functor of coCartesian fibrations over a
 quasicategory which preserves coCartesian edges and is a categorical equivalence on every fibre is a
 section of a trivial fibration over the base, followed by a trivial fibration over the base. -/
 theorem CoCartesianFunctor.exists_factorization [S.Quasicategory] {p : V ⟶ S} {p' : W ⟶ S}
     [CoCartesianFibration p] [CoCartesianFibration p'] (F : CoCartesianFunctor p p')
-    (hF : ∀ s, QCat.IsCategoricalEquivalence (X := ⟨fiber p s, inferInstance⟩)
-      (Y := ⟨fiber p' s, inferInstance⟩) (ObjectProperty.homMk (F.fiberMap s))) :
+    (hF : F.IsFiberwiseEquivalence) :
     ∃ (P : SSet.{u}) (r : P ⟶ V) (u : P ⟶ W) (c : V ⟶ P), (monomorphisms SSet.{u}).rlp r ∧
       (monomorphisms SSet.{u}).rlp u ∧ c ≫ r = 𝟙 V ∧ c ≫ u = F.hom ∧ u ≫ p' = r ≫ p := by
   have := quasicategory_of_innerFibration p
@@ -319,6 +328,8 @@ theorem CoCartesianFunctor.exists_factorization [S.Quasicategory] {p : V ⟶ S} 
 
 namespace CoCartesianFunctor
 
+section
+
 variable {K Z : SSet.{u}} {p : V ⟶ S} {p' : W ⟶ S} (f : K ⊗ Z ⟶ S) (M : Set (K _⦋1⦌))
 
 /-- Postcomposition with a functor preserving coCartesian edges, on families of functors which send
@@ -351,8 +362,7 @@ coCartesian fibrations is a categorical equivalence of the families of functors 
 send given edges to coCartesian edges. -/
 theorem isCategoricalEquivalence_mapMarkedFamily [S.Quasicategory] [Z.Quasicategory]
     [CoCartesianFibration p] [CoCartesianFibration p'] (F : CoCartesianFunctor p p')
-    (hF : ∀ s, QCat.IsCategoricalEquivalence (X := ⟨fiber p s, inferInstance⟩)
-      (Y := ⟨fiber p' s, inferInstance⟩) (ObjectProperty.homMk (F.fiberMap s))) :
+    (hF : F.IsFiberwiseEquivalence) :
     QCat.IsCategoricalEquivalence (X := ⟨markedFamily p f M, inferInstance⟩)
       (Y := ⟨markedFamily p' f M, inferInstance⟩)
       (ObjectProperty.homMk (F.mapMarkedFamily f M)) := by
@@ -396,6 +406,74 @@ theorem isCategoricalEquivalence_mapMarkedFamily [S.Quasicategory] [Z.Quasicateg
   have h₃ : QCat.IsCategoricalEquivalence c' :=
     .of_comp_right (g := r') (.of_rlp_monomorphisms hR) (h₁ ▸ .id A)
   exact h₂ ▸ h₃.comp (.of_rlp_monomorphisms hU)
+
+end
+
+section
+
+variable {U : SSet.{u}} {p : V ⟶ S} {p' : W ⟶ S} {p'' : U ⟶ S}
+
+lemma isFiberwiseEquivalence_id [InnerFibration p] : (id p).IsFiberwiseEquivalence := fun s ↦ by
+  rw [id_fiberMap]
+  exact .id _
+
+lemma IsFiberwiseEquivalence.comp [InnerFibration p] [InnerFibration p'] [InnerFibration p'']
+    {F : CoCartesianFunctor p p'} {G : CoCartesianFunctor p' p''} (hF : F.IsFiberwiseEquivalence)
+    (hG : G.IsFiberwiseEquivalence) : (F.comp G).IsFiberwiseEquivalence := fun s ↦ by
+  rw [comp_fiberMap]
+  exact (hF s).comp (hG s)
+
+/-- A trivial fibration over the base is a fibrewise equivalence, and so are its sections. -/
+private lemma isCategoricalEquivalence_fiberMap_of_rlp [InnerFibration p] [InnerFibration p']
+    {t : V ⟶ W} (ht : t ≫ p' = p) (h : (monomorphisms SSet.{u}).rlp t) (s : S _⦋0⦌) :
+    QCat.IsCategoricalEquivalence (X := ⟨fiber p s, inferInstance⟩)
+      (Y := ⟨fiber p' s, inferInstance⟩) (ObjectProperty.homMk (fiber.map t ht s)) := by
+  subst ht
+  exact .of_rlp_monomorphisms (MorphismProperty.of_isPullback (fiber.isPullback_map t rfl s) h)
+
+/-- **Inverses of fibrewise equivalences.** If there is a fibrewise equivalence of coCartesian
+fibrations over a quasicategory, then there is one in the other direction. -/
+theorem IsFiberwiseEquivalence.exists_inverse [S.Quasicategory] [CoCartesianFibration p]
+    [CoCartesianFibration p'] {F : CoCartesianFunctor p p'} (hF : F.IsFiberwiseEquivalence) :
+    ∃ G : CoCartesianFunctor p' p, G.IsFiberwiseEquivalence := by
+  obtain ⟨P, r, u, c, hr, hu, -, -, hur⟩ := F.exists_factorization hF
+  have := (CategoricalFibration.of_rlp_monomorphisms hr).toInnerFibration
+  have : InnerFibration (r ≫ p) :=
+    ⟨innerFibrations.comp_mem _ _ (mem_innerFibrations r) (mem_innerFibrations p)⟩
+  obtain ⟨d, hd⟩ : ∃ d : W ⟶ P, d ≫ u = 𝟙 W :=
+    have := hu (initial.to W) (.infer_property _)
+    have sq : CommSq (initial.to P) (initial.to W) u (𝟙 W) := ⟨initial.hom_ext _ _⟩
+    ⟨sq.lift, sq.fac_right⟩
+  have hd' : d ≫ r ≫ p = p' := by rw [← hur, reassoc_of% hd]
+  let G : CoCartesianFunctor p' p :=
+    { hom := d ≫ r
+      hom_comp := by rw [Category.assoc, hd']
+      isCoCartesian_map e he := by
+        have h₁ : (e.map d).IsCoCartesian (r ≫ p) := by
+          rw [← hur, (e.map d).isCoCartesian_comp_iff_of_rlp hu]
+          exact he.of_edge_eq
+            (ConcreteCategory.congr_hom (NatTrans.congr_app hd _) e.edge).symm
+        exact ((e.map d).isCoCartesian_comp_iff_of_rlp hr).1 h₁ }
+  refine ⟨G, fun s ↦ ?_⟩
+  let A : QCat.{u} := ⟨fiber p' s, inferInstance⟩
+  let B : QCat.{u} := ⟨fiber (r ≫ p) s, inferInstance⟩
+  let D : QCat.{u} := ⟨fiber p s, inferInstance⟩
+  let d' : A ⟶ B := ObjectProperty.homMk (fiber.map d hd' s)
+  let u' : B ⟶ A := ObjectProperty.homMk (fiber.map u hur s)
+  let r' : B ⟶ D := ObjectProperty.homMk (fiber.map r rfl s)
+  have hu' : QCat.IsCategoricalEquivalence u' :=
+    isCategoricalEquivalence_fiberMap_of_rlp hur hu s
+  have hr' : QCat.IsCategoricalEquivalence r' :=
+    isCategoricalEquivalence_fiberMap_of_rlp rfl hr s
+  have h₁ : d' ≫ u' = 𝟙 A := by
+    refine ObjectProperty.hom_ext _ ((fiber.map_comp d hd' u hur s).symm.trans ?_)
+    rw [← cancel_mono (fiber p' s).ι, fiber.map_ι, hd, Category.comp_id]
+    exact (Category.id_comp _).symm
+  have h₂ : d' ≫ r' = ObjectProperty.homMk (G.fiberMap s) :=
+    ObjectProperty.hom_ext _ (fiber.map_comp d hd' r rfl s).symm
+  exact h₂ ▸ (QCat.IsCategoricalEquivalence.of_comp_right (g := u') hu' (h₁ ▸ .id A)).comp hr'
+
+end
 
 end CoCartesianFunctor
 

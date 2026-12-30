@@ -20,8 +20,8 @@ nerve of any diagram levelwise equivalent to the strict model of `q`.
 
 ## Main results
 
-* `SSet.LevelwiseEquivalent.nonempty_equivalence_markedFamily`: sections of weighted nerves.
-* `SSet.commAlgebras.nonempty_equivalence_of_levelwiseEquivalent`: commutative algebras.
+* `SSet.LevelwiseEquivalent.exists_coCartesianFunctor`: weighted nerves.
+* `SSet.commAlgebras.isCategoricalEquivalence_map`: commutative algebras.
 
 ## References
 
@@ -41,13 +41,11 @@ section
 
 variable {C : Type u} [SmallCategory C] {Φ Ψ : C ⥤ SSet.{u}}
 
-/-- A levelwise equivalence induces equivalences of the fibres of the weighted nerves. -/
-theorem isCategoricalEquivalence_fiberMap_mapCoCartesianFunctor [∀ b, Quasicategory (Φ.obj b)]
-    [∀ b, Quasicategory (Ψ.obj b)] {θ : Φ ⟶ Ψ} (hθ : IsLevelwiseEquivalence θ)
-    (s : (nerve C) _⦋0⦌) :
-    QCat.IsCategoricalEquivalence (X := ⟨fiber (weightedNerve.π Φ) s, inferInstance⟩)
-      (Y := ⟨fiber (weightedNerve.π Ψ) s, inferInstance⟩)
-      (ObjectProperty.homMk ((weightedNerve.mapCoCartesianFunctor θ).fiberMap s)) := by
+/-- A levelwise equivalence of diagrams induces a fibrewise equivalence of the weighted nerves. -/
+theorem IsLevelwiseEquivalence.isFiberwiseEquivalence [∀ b, Quasicategory (Φ.obj b)]
+    [∀ b, Quasicategory (Ψ.obj b)] {θ : Φ ⟶ Ψ} (hθ : IsLevelwiseEquivalence θ) :
+    (weightedNerve.mapCoCartesianFunctor θ).IsFiberwiseEquivalence := by
+  intro s
   obtain ⟨b, rfl⟩ := nerveEquiv.symm.surjective s
   obtain ⟨_, _, hθ⟩ := hθ
   refine (QCat.IsCategoricalEquivalence.iff_of_comm_iso
@@ -59,81 +57,84 @@ theorem isCategoricalEquivalence_fiberMap_mapCoCartesianFunctor [∀ b, Quasicat
   simp only [ObjectProperty.homMk_hom, CoCartesianFunctor.fiberMap,
     weightedNerve.mapCoCartesianFunctor_hom]
 
-variable {K Z : SSet.{u}} (f : K ⊗ Z ⟶ nerve C) (M : Set (K _⦋1⦌)) [Z.Quasicategory]
-
-private def SectionsEquivalent (Φ Ψ : C ⥤ SSet.{u}) : Prop :=
+/-- Two diagrams of quasicategories have equivalent weighted nerves. -/
+private def Related (Φ Ψ : C ⥤ SSet.{u}) : Prop :=
   ((∀ b, Quasicategory (Φ.obj b)) ↔ ∀ b, Quasicategory (Ψ.obj b)) ∧
     ∀ (_ : ∀ b, Quasicategory (Φ.obj b)) (_ : ∀ b, Quasicategory (Ψ.obj b)),
-      Nonempty (Bicategory.Equivalence
-        (⟨markedFamily (weightedNerve.π Φ) f M, inferInstance⟩ : QCat.{u})
-        ⟨markedFamily (weightedNerve.π Ψ) f M, inferInstance⟩)
+      ∃ F : CoCartesianFunctor (weightedNerve.π Φ) (weightedNerve.π Ψ), F.IsFiberwiseEquivalence
 
-private lemma LevelwiseEquivalent.sectionsEquivalent (h : LevelwiseEquivalent Φ Ψ) :
-    SectionsEquivalent f M Φ Ψ := by
+private lemma LevelwiseEquivalent.related (h : LevelwiseEquivalent Φ Ψ) : Related Φ Ψ := by
   induction h with
   | rel _ _ h =>
     obtain ⟨θ, h₁, h₂, hθ⟩ := h
-    refine ⟨iff_of_true h₁ h₂, fun _ _ ↦ ?_⟩
-    obtain ⟨e, -⟩ := (QCat.isCategoricalEquivalence_iff_exists_equivalence _).1
-      ((weightedNerve.mapCoCartesianFunctor θ).isCategoricalEquivalence_mapMarkedFamily f M
-        (isCategoricalEquivalence_fiberMap_mapCoCartesianFunctor ⟨h₁, h₂, hθ⟩))
-    exact ⟨e⟩
-  | refl _ => exact ⟨Iff.rfl, fun _ _ ↦ ⟨.id _⟩⟩
+    exact ⟨iff_of_true h₁ h₂, fun _ _ ↦
+      ⟨_, IsLevelwiseEquivalence.isFiberwiseEquivalence ⟨h₁, h₂, hθ⟩⟩⟩
+  | refl _ => exact ⟨Iff.rfl, fun _ _ ↦ ⟨.id _, CoCartesianFunctor.isFiberwiseEquivalence_id⟩⟩
   | symm _ _ _ h =>
     refine ⟨h.1.symm, fun h₁ h₂ ↦ ?_⟩
-    obtain ⟨e⟩ := h.2 h₂ h₁
-    exact ⟨e.symm⟩
+    obtain ⟨_, hF⟩ := h.2 h₂ h₁
+    exact hF.exists_inverse
   | trans _ _ _ _ _ h h' =>
     refine ⟨h.1.trans h'.1, fun h₁ h₂ ↦ ?_⟩
-    obtain ⟨e⟩ := h.2 h₁ (h.1.1 h₁)
-    obtain ⟨e'⟩ := h'.2 (h.1.1 h₁) h₂
-    exact ⟨e.trans e'⟩
+    have h₃ := h.1.1 h₁
+    obtain ⟨F, hF⟩ := h.2 h₁ h₃
+    obtain ⟨G, hG⟩ := h'.2 h₃ h₂
+    exact ⟨F.comp G, hF.comp hG⟩
 
-/-- **Sections of weighted nerves.** Levelwise equivalent diagrams of quasicategories have
-equivalent quasicategories of sections of their weighted nerves. -/
-theorem LevelwiseEquivalent.nonempty_equivalence_markedFamily (h : LevelwiseEquivalent Φ Ψ)
+/-- **Weighted nerves of levelwise equivalent diagrams.** Levelwise equivalent diagrams of
+quasicategories have weighted nerves which are equivalent over the base. -/
+theorem LevelwiseEquivalent.exists_coCartesianFunctor (h : LevelwiseEquivalent Φ Ψ)
     [h₁ : ∀ b, Quasicategory (Φ.obj b)] [h₂ : ∀ b, Quasicategory (Ψ.obj b)] :
-    Nonempty (Bicategory.Equivalence
-      (⟨markedFamily (weightedNerve.π Φ) f M, inferInstance⟩ : QCat.{u})
-      ⟨markedFamily (weightedNerve.π Ψ) f M, inferInstance⟩) :=
-  (h.sectionsEquivalent f M).2 h₁ h₂
+    ∃ F : CoCartesianFunctor (weightedNerve.π Φ) (weightedNerve.π Ψ), F.IsFiberwiseEquivalence :=
+  h.related.2 h₁ h₂
 
-/-- The quasicategory of sections of a coCartesian fibration `q` is equivalent to that of the
-weighted nerve of a diagram which is levelwise equivalent to the strict model of `q`. -/
-theorem strictModel.nonempty_equivalence_markedFamily {X : SSet.{u}} (q : X ⟶ nerve C)
-    [CoCartesianFibration q] [∀ b, Quasicategory (Φ.obj b)]
+/-- A coCartesian fibration `q` over the nerve of a category is equivalent to the weighted nerve of
+any diagram which is levelwise equivalent to the strict model of `q`. -/
+theorem LevelwiseEquivalent.exists_coCartesianFunctor_of_strictModel {X : SSet.{u}}
+    {q : X ⟶ nerve C} [CoCartesianFibration q] [∀ b, Quasicategory (Φ.obj b)]
     (h : LevelwiseEquivalent Φ (strictModel q)) :
-    Nonempty (Bicategory.Equivalence
-      (⟨markedFamily (weightedNerve.π Φ) f M, inferInstance⟩ : QCat.{u})
-      ⟨markedFamily q f M, inferInstance⟩) := by
+    ∃ F : CoCartesianFunctor (weightedNerve.π Φ) q, F.IsFiberwiseEquivalence := by
   obtain ⟨F, hF⟩ := strictModel.exists_coCartesianFunctor q
-  obtain ⟨e⟩ := h.nonempty_equivalence_markedFamily f M
-  obtain ⟨e', -⟩ := (QCat.isCategoricalEquivalence_iff_exists_equivalence _).1
-    (F.isCategoricalEquivalence_mapMarkedFamily f M hF)
-  exact ⟨e.trans e'.symm⟩
+  obtain ⟨G, hG⟩ := hF.exists_inverse
+  obtain ⟨H, hH⟩ := h.exists_coCartesianFunctor
+  exact ⟨H.comp G, hH.comp hG⟩
 
 end
 
-/-- **Commutative algebras in a strict model.** Let `q` be a symmetric monoidal quasicategory, or
-any coCartesian fibration over the nerve of finite pointed sets. The commutative algebras in `q` are
-equivalent to those in the weighted nerve of a diagram which is levelwise equivalent to the strict
-model of `q`. -/
-theorem commAlgebras.nonempty_equivalence_of_levelwiseEquivalent {X : SSet.{u}}
-    (q : X ⟶ nerve FinPointed.{u}) [CoCartesianFibration q] {Φ : FinPointed.{u} ⥤ SSet.{u}}
-    [∀ b, Quasicategory (Φ.obj b)] (h : LevelwiseEquivalent Φ (strictModel q)) :
-    Nonempty (Bicategory.Equivalence
-      (⟨commAlgebras (weightedNerve.π Φ), inferInstance⟩ : QCat.{u})
-      ⟨commAlgebras q, inferInstance⟩) := by
-  obtain ⟨e⟩ := strictModel.nonempty_equivalence_markedFamily algebraShape algebraInertEdges q h
-  have i {Y : SSet.{u}} (r : Y ⟶ nerve FinPointed.{u}) [InnerFibration r] :
-      Nonempty (Bicategory.Equivalence (⟨commAlgebras r, inferInstance⟩ : QCat.{u})
-        ⟨algebraFunctors r, inferInstance⟩) :=
-    ((QCat.isCategoricalEquivalence_iff_exists_equivalence _).1
-      (.of_isIso (ObjectProperty.isoMk Quasicategory
-        (X := (⟨commAlgebras r, inferInstance⟩ : QCat.{u}))
-        (Y := (⟨algebraFunctors r, inferInstance⟩ : QCat.{u})) (commAlgebrasIso r)).hom)).nonempty
-  obtain ⟨e₁⟩ := i (weightedNerve.π Φ)
-  obtain ⟨e₂⟩ := i q
-  exact ⟨(e₁.trans e).trans e₂.symm⟩
+section
+
+variable {X Y : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}} {q' : Y ⟶ nerve FinPointed.{u}}
+
+/-- A coCartesian functor over the nerve of finite pointed sets is a map of `∞`-operads. -/
+@[expose, simps]
+def CoCartesianFunctor.toHom (F : CoCartesianFunctor q q') : InfinityOperad.Hom q q' where
+  hom := F.hom
+  hom_comp := F.hom_comp
+  isCoCartesian_map f hf _ := F.isCoCartesian_map f hf
+
+/-- **Invariance of commutative algebras.** A symmetric monoidal equivalence induces a categorical
+equivalence of the quasicategories of commutative algebras. -/
+theorem commAlgebras.isCategoricalEquivalence_map [CoCartesianFibration q]
+    [CoCartesianFibration q'] {F : CoCartesianFunctor q q'} (hF : F.IsFiberwiseEquivalence) :
+    QCat.IsCategoricalEquivalence (X := ⟨commAlgebras q, inferInstance⟩)
+      (Y := ⟨commAlgebras q', inferInstance⟩)
+      (ObjectProperty.homMk (functors.map (𝟙 _) F.toHom)) := by
+  have h := F.isCategoricalEquivalence_mapMarkedFamily algebraShape algebraInertEdges hF
+  have key : (commAlgebrasIso q).inv ≫ functors.map (𝟙 _) F.toHom =
+      F.mapMarkedFamily algebraShape algebraInertEdges ≫ (commAlgebrasIso q').inv := by
+    rw [← cancel_mono (commAlgebras q').ι]
+    refine ihomOver.homEquiv.injective (Subtype.ext ?_)
+    rw [Category.assoc, Category.assoc, commAlgebrasIso_inv, commAlgebrasIso_inv]
+    refine (functors.homEquiv_comp_map_ι_coe _ _ _).trans ?_
+    rw [homEquiv_ofAlgebraFunctors_ι, ihomOver.homEquiv_comp_coe, homEquiv_ofAlgebraFunctors_ι,
+      ← MonoidalCategory.whiskerLeft_comp_assoc, CoCartesianFunctor.mapMarkedFamily_ι,
+      MonoidalCategory.whiskerLeft_comp_assoc, ihomFamily.whiskerLeft_postcomp_ev, Category.assoc,
+      CoCartesianFunctor.toHom_hom]
+  refine (QCat.IsCategoricalEquivalence.iff_of_comm_iso (commAlgebrasIso q) (commAlgebrasIso q')
+    ?_).2 h
+  have key' := ((Iso.inv_comp_eq _).1 key).trans (Category.assoc _ _ _).symm
+  exact (Iso.eq_comp_inv _).1 key'
+
+end
 
 end SSet

@@ -425,10 +425,7 @@ public section
 its strict model**: there is a functor over the base which preserves coCartesian edges and is a
 categorical equivalence on the fibres. -/
 theorem strictModel.exists_coCartesianFunctor [CoCartesianFibration q] :
-    ∃ F : CoCartesianFunctor q (weightedNerve.π (strictModel q)), ∀ s,
-      QCat.IsCategoricalEquivalence (X := ⟨fiber q s, inferInstance⟩)
-        (Y := ⟨fiber (weightedNerve.π (strictModel q)) s, inferInstance⟩)
-        (ObjectProperty.homMk (F.fiberMap s)) := by
+    ∃ F : CoCartesianFunctor q (weightedNerve.π (strictModel q)), F.IsFiberwiseEquivalence := by
   obtain ⟨G, ⟨P⟩⟩ := arrowPushforward.exists_pushforward q
   exact ⟨P.coCartesianFunctor, P.isCategoricalEquivalence_fiberMap⟩
 
