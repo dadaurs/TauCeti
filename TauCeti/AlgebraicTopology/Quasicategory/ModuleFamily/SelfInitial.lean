@@ -196,13 +196,6 @@ private lemma isEquivalence_adjunct (hqS : IsSegal q) (c : UnitalCleavage q)
   exact (Edge.isEquivalence_iff_of_edge_eq ht).1
     ((Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk t).2 hs)
 
-private lemma map_component_edge {Y Z B : SSet.{u}} {p : Z ⟶ B} {f g : Y ⟶ Z}
-    (H : Homotopy f g) (hH : H.h ≫ p = fst _ _ ≫ f ≫ p) (y : Y _⦋0⦌) :
-    ((H.component y).map p).edge = B.σ 0 (p.app _ (f.app _ y)) := by
-  rw [Edge.map_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc, hH,
-    lift_fst_assoc, const_comp, σ_zero_eq_yonedaEquiv_const]
-  rfl
-
 end SSet.modulesOver
 
 namespace SSet.modulesOver
@@ -259,7 +252,7 @@ theorem isCoCartesian_map_self_ofPoint :
     Edge.ofEq_edge _ (hr n) rfl
   have hεπ (n : FinPointed.{u}) :
       ((ε n).map (π A)).edge = (nerve FinPointed.{u}).σ 0 n.vertex := by
-    refine (congrArg ((π A).app _) (hε n)).trans ((map_component_edge L.counit ?_ _).trans
+    refine (congrArg ((π A).app _) (hε n)).trans ((L.counit.map_component_edge ?_ _).trans
       (congrArg _ ?_))
     · rw [L.counit_comp, Category.assoc, L.left_comp, L.right_comp]
     · refine (congrArg (fun g ↦ g.app (op ⦋0⦌) ((self A).app _ n.vertex)) (show

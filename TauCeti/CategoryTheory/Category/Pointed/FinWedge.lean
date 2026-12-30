@@ -44,16 +44,19 @@ namespace TauCeti.FinPointed
 variable {m n m' n' k : FinPointed.{u}}
 
 /-- The inclusion of the first summand of the wedge sum. -/
+@[expose]
 def wedgeInl (m n : FinPointed.{u}) : m ⟶ mk (m.len + n.len) where
   toFun := Fin.cases 0 fun i ↦ (Fin.castAdd n.len i).succ
   map_zero := rfl
 
 /-- The inclusion of the second summand of the wedge sum. -/
+@[expose]
 def wedgeInr (m n : FinPointed.{u}) : n ⟶ mk (m.len + n.len) where
   toFun := Fin.cases 0 fun i ↦ (Fin.natAdd m.len i).succ
   map_zero := rfl
 
 /-- The map out of the wedge sum with given restrictions to the summands. -/
+@[expose]
 def wedgeDesc (f : m ⟶ k) (g : n ⟶ k) : mk (m.len + n.len) ⟶ k where
   toFun := Fin.cases 0 (Fin.addCases (fun i ↦ f.toFun i.succ) fun j ↦ g.toFun j.succ)
   map_zero := rfl

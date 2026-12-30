@@ -51,6 +51,14 @@ namespace SSet
 
 open HomotopyCategory
 
+/-- The components of a homotopy over the base are edges over degenerate edges. -/
+lemma Homotopy.map_component_edge {Y Z B : SSet.{u}} {p : Z ⟶ B} {f g : Y ⟶ Z}
+    (H : Homotopy f g) (hH : H.h ≫ p = fst _ _ ≫ f ≫ p) (y : Y _⦋0⦌) :
+    ((H.component y).map p).edge = B.σ 0 (p.app _ (f.app _ y)) := by
+  rw [Edge.map_edge, Homotopy.component_edge, ← yonedaEquiv_comp, Category.assoc, hH,
+    lift_fst_assoc, const_comp, σ_zero_eq_yonedaEquiv_const]
+  rfl
+
 namespace Coreflection
 
 variable {X B L P Z : SSet.{u}} {i : L ⟶ P} (R : Coreflection i) {q : X ⟶ B}
@@ -507,6 +515,39 @@ theorem nonempty_freePair {x : (bare A) _⦋0⦌} {M : (modulesOver A) _⦋0⦌}
       (congrArg (fun f ↦ (mapShape A M f).edge) linear_map_toMod.symm) hp₁ ?_
     refine (Edge.ofEq_edge _ _ _).trans ?_
     rw [bareEval_def]
+
+/-- The formula for the unit of the adjunction. -/
+theorem exists_freePair_unit [(modulesOver A).Quasicategory] {x : (bare A) _⦋0⦌}
+    (hx : (bareπ A).app _ x = (FinPointed.mk 1).vertex)
+    {M : (modulesOver A) _⦋0⦌} (hM : M = (freeTensorAdjunction A c).left.app _ x)
+    (hc : IsIso ((freeTensorAdjunction A c).zigzag x)) :
+    ∃ (η : Edge x ((toBare A).app _ M)) (φ : Edge ((freeTensorAdjunction A c).left.app _ x) M),
+      η.edge = ((freeTensorAdjunction A c).unit.component x).edge ∧ IsIso (homMk φ) ∧
+        Nonempty (FreePair c η φ) := by
+  subst hM
+  let L := freeTensorAdjunction A c
+  have hr := freeTensorAdjunction_right A c
+  have h₁ : (L.left ≫ L.right).app _ x = (toBare A).app _ (L.left.app _ x) := by
+    rw [← hr]
+    rfl
+  have h₂ : (L.right ≫ L.left).app _ (L.left.app _ x) =
+      L.left.app _ ((toBare A).app _ (L.left.app _ x)) := by
+    rw [← hr]
+    rfl
+  let η := (L.unit.component x).ofEq rfl h₁
+  have hη : η.edge = (L.unit.component x).edge := Edge.ofEq_edge _ rfl h₁
+  let ε := (L.counit.component (L.left.app _ x)).ofEq h₂ rfl
+  have hε : ε.edge = (L.counit.component (L.left.app _ x)).edge := Edge.ofEq_edge _ h₂ rfl
+  obtain ⟨φ, hφ⟩ := homMk_surjective (homMk (η.map L.left) ≫ homMk ε)
+  refine ⟨η, φ, hη, ?_, nonempty_freePair c hx ?_ η ?_ φ ε hε hφ⟩
+  · rw [hφ]
+    rw [RelativeAdjunction.zigzag_def] at hc
+    exact isIso_homMk_comp_homMk_of_edge_eq (e := (L.unit.component x).map L.left)
+      (f := L.counit.component (L.left.app _ x)) (congrArg (L.left.app _) hη.symm) hε.symm hc
+  · exact (ConcreteCategory.congr_hom (NatTrans.congr_app L.left_comp (op ⦋0⦌)) x).trans hx
+  · refine (congrArg ((bareπ A).app _) hη).trans ((L.unit.map_component_edge ?_ x).trans ?_)
+    · rw [L.unit_comp, Category.id_comp]
+    · refine (congrArg ((nerve FinPointed.{u}).σ 0) hx).trans (edgeMk_id _).symm
 
 end Free
 
