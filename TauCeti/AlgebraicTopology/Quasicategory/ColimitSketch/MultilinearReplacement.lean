@@ -85,7 +85,7 @@ def multilinearOverPre (θ : T' ⟶ T) {a : ∀ i, A' i ⟶ A i}
     rw [ihomObj₀Equiv_pre_app]
     exact hF.precomp_of_equivalentFunctors ha h)
 
-lemma multilinearOverPre_ι [Quasicategory D] {a : ∀ i, A' i ⟶ A i}
+lemma multilinearOverPre_ι {a : ∀ i, A' i ⟶ A i}
     (ha : ∀ i, PreservesColimitsOfShapes K (a i))
     (h : ∀ i, EquivalentFunctors (q' i ≫ a i) (θ ≫ q i)) :
     multilinearOverPre (D := D) θ ha h ≫ Subcomplex.ι _ = Subcomplex.ι _ ≫ (pre θ).app D :=
