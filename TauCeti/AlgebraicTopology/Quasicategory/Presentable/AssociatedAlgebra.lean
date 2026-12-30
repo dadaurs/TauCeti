@@ -23,7 +23,8 @@ functors factors through the wide subcategory of the functors that preserve `κ`
 
 ## Main results
 
-* `SSet.IsMultilinearMonoid.Represents.preserving`
+* `SSet.MultilinearDiagram.Represents.preserving`
+* `SSet.MultilinearDiagram.IsMultilinear.IsAssociated.exists_comp_ι_eq`
 * `SSet.IsMultilinearMonoid.IsAssociatedAlgebra.exists_comp_ι_eq`
 
 ## References
@@ -66,57 +67,99 @@ theorem exists_preserving_of_homMk_comp_eq
 
 end PresentableTensor
 
+namespace MultilinearDiagram
+
+attribute [local instance] uliftCategory
+
+variable {L : Type (max w u)} [SmallCategory L] {M : MultilinearDiagram L}
+
+/-- The maps of a diagram of quasicategories, which are thought of as products, send tuples of
+`κ`-compact objects to tuples of `κ`-compact objects. -/
+@[expose]
+def PreservesCompactTuples (κ : Cardinal.{w}) (M : MultilinearDiagram L) : Prop :=
+  ∀ ⦃l l' : L⦄ (β : l ⟶ l') (x : (M.functor.obj l) _⦋0⦌),
+    (∀ i, IsCardinalCompact ((M.proj l i).app _ x) κ) →
+      ∀ j, IsCardinalCompact ((M.functor.map β ≫ M.proj l' j).app _ x) κ
+
+variable [∀ l, Quasicategory (M.functor.obj l)]
+
+/-- The morphisms that represent the maps of `M` send tuples of `κ`-compact objects to `κ`-compact
+objects. -/
+theorem Represents.preserving [hq : ∀ l i, Quasicategory (M.factor l i)]
+    (hS : ∀ l, IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
+      (Y := ⟨piObj (M.factor l), inferInstance⟩) (ObjectProperty.homMk (piObj.lift (M.proj l))))
+    (hA : ∀ l i, objects.{w, u} κ (M.factor l i)) (hM : M.PreservesCompactTuples κ)
+    {m n : L} {β : m ⟶ n} {g : sequence smallShape.{w, u} M hA m ⟶
+      sequence smallShape.{w, u} M hA n} (hg : Represents hA β g) :
+    (compactRestriction.{w, u} κ).preserving g := by
+  classical
+  obtain ⟨g, g'⟩ := g
+  obtain ⟨rfl, hg⟩ := hg
+  have hA' (i) : IsCardinalAccessible (M.factor m i) κ := (hA m i).choose_spec.1
+  have hA'' (i) : HasColimitsOfSize.{w, u} (M.factor m i) := (hA m i).choose_spec.2
+  choose a ha using fun i ↦ HasColimitsOfSize.exists_isInitialVertex.{w, u} (C := M.factor m i)
+  have ha' (i) : IsCardinalCompact (a i) κ :=
+    have := IsCardinalAccessible.hasCardinalFilteredColimits (C := M.factor m i) (κ := κ)
+    (ha i).isCardinalCompact (IsCardinalAccessible.isRegular (M.factor m i)).aleph0_le
+  refine (preserving_iff_forall_isCardinalCompact _).2 fun j y hy ↦ ?_
+  let z : (piObj (M.factor m)) _⦋0⦌ := fun i ↦
+    if h : (M.index.map β).toFun i.succ = j.succ then y ⟨i, h⟩ else a i
+  have hz i : IsCardinalCompact (z i) κ := by
+    by_cases h : (M.index.map β).toFun i.succ = j.succ
+    · exact cast (congrArg (IsCardinalCompact · κ) (dite_eq_left h).symm) (hy ⟨i, h⟩)
+    · exact cast (congrArg (IsCardinalCompact · κ) (dite_eq_right h).symm) (ha' i)
+  have : (mapHomotopyCategory (piObj.lift (M.proj m))).IsEquivalence :=
+    (hS m).isEquivalence_mapHomotopyCategory
+  obtain ⟨x, e, he⟩ := (essSurj_mapHomotopyCategory_iff (piObj.lift (M.proj m))).1 inferInstance z
+  have hx i : IsCardinalCompact ((M.proj m i).app _ x) κ :=
+    (he.map (piObj.proj _ i)).isCardinalCompact_iff.2 (hz i)
+  let r : piObj (M.factor m) ⟶
+      piObj fun i : FinPointed.Hom.Over (M.index.map β) j ↦ M.factor m i.val :=
+    piObj.lift fun i ↦ piObj.proj _ i.val
+  have hr : r.app _ z = y := funext fun i ↦ dite_eq_left i.property
+  have : ((sequence smallShape.{w, u} M hA n).fam j).Quasicategory := hq n j
+  have h₁ := (he.map (r ≫ MultilinearOperators.functor (X := sequence smallShape.{w, u} M hA m)
+    (Y := sequence smallShape.{w, u} M hA n) ⟨M.index.map β, g'⟩ j)).isCardinalCompact_iff
+      (κ := κ)
+  have h₂ := hM β x hx j
+  obtain ⟨c⟩ := EquivalentFunctors.nonempty_iso_app
+    (Y := (sequence smallShape.{w, u} M hA n).fam j) (hg j) x
+  obtain ⟨c, hc⟩ := nonempty_iso_mk_iff.1 ⟨c⟩
+  have h₃ := h₁.1 (hc.isCardinalCompact_iff.2 h₂)
+  rw [← hr]
+  exact h₃
+
+/-- **Associated functors preserve compact objects.** If the maps of a diagram send tuples of
+`κ`-compact objects to `κ`-compact objects, then every associated functor factors through the wide
+subcategory of the functors of several variables that preserve `κ`-compact objects. -/
+theorem IsMultilinear.IsAssociated.exists_comp_ι_eq [∀ l i, Quasicategory (M.factor l i)]
+    (hS : ∀ l, IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
+      (Y := ⟨piObj (M.factor l), inferInstance⟩) (ObjectProperty.homMk (piObj.lift (M.proj l))))
+    {hA : ∀ l i, objects.{w, u} κ (M.factor l i)} (hM : M.PreservesCompactTuples κ)
+    {hM' : M.IsMultilinear smallShape.{w, u}} {I : Type (max w u + 1)} [SmallCategory I]
+    {E : I ⥤ ULift.{max w u + 1} L}
+    {s : nerve I ⟶ SimplicialNerve (MultilinearOperators smallShape.{w, u} (objects.{w, u} κ))}
+    (hs : hM'.IsAssociated hA E s) :
+    ∃ b : nerve I ⟶ PresentableTensor.{w, u} κ, b ≫ PresentableTensor.ι κ = s := by
+  have h₀ (l i) : ∃ a, (M.factor l i).IsInitialVertex a :=
+    have : HasColimitsOfSize.{w, u} (M.factor l i) := (hA l i).choose_spec.2
+    HasColimitsOfSize.exists_isInitialVertex.{w, u}
+  obtain ⟨e, he, h⟩ := hs.exists_edges h₀ hS
+  refine exists_comp_simplicialNerveMap_simplicialInclusion_eq
+    (fun _ _ _ _ ↦ preserving_of_edge) _ fun d ↦ ?_
+  obtain ⟨m, n, β, rfl⟩ : ∃ (m n : I) (β : m ⟶ n), (nerve.edgeMk β).edge = d :=
+    ⟨_, _, _, ComposableArrows.mk₁_hom d⟩
+  obtain ⟨g, hg⟩ := hM'.exists_represents hA (l := (E.obj m).down) (l' := (E.obj n).down) (E.map β)
+  exact exists_preserving_of_homMk_comp_eq (he m) (he n) (Represents.preserving hS hA hM hg)
+    (h β g hg)
+
+end MultilinearDiagram
+
 namespace IsMultilinearMonoid
 
 attribute [local instance] uliftCategory
 
 variable {M : FinPointed.{max w u} ⥤ SSet.{max w u}} [∀ n, Quasicategory (M.obj n)]
-
-/-- The morphisms that represent the operations of `M` send tuples of `κ`-compact objects to
-`κ`-compact objects. -/
-theorem Represents.preserving (hS : IsSegalDiagram M)
-    (hA : objects.{w, u} κ (M.obj (.mk 1))) (hM : PreservesCompactProducts κ M)
-    {m n : FinPointed.{max w u}} {β : m ⟶ n} {g : constantSequence smallShape.{w, u} M hA m ⟶
-      constantSequence smallShape.{w, u} M hA n} (hg : Represents hA β g) :
-    (compactRestriction.{w, u} κ).preserving g := by
-  classical
-  obtain ⟨g, g'⟩ := g
-  obtain ⟨rfl, hg⟩ := hg
-  have : IsCardinalAccessible (M.obj (.mk 1)) κ := hA.choose_spec.1
-  have : HasColimitsOfSize.{w, u} (M.obj (.mk 1)) := hA.choose_spec.2
-  obtain ⟨a, ha⟩ : ∃ a, (M.obj (.mk 1)).IsInitialVertex a :=
-    HasColimitsOfSize.exists_isInitialVertex.{w, u}
-  have ha' : IsCardinalCompact a κ :=
-    have := IsCardinalAccessible.hasCardinalFilteredColimits (C := M.obj (.mk 1)) (κ := κ)
-    ha.isCardinalCompact (IsCardinalAccessible.isRegular (M.obj (.mk 1))).aleph0_le
-  refine (preserving_iff_forall_isCardinalCompact _).2 fun j y hy ↦ ?_
-  let z : (piObj fun _ : Fin m.len ↦ M.obj (.mk 1)) _⦋0⦌ := fun i ↦
-    if h : g.toFun i.succ = j.succ then y ⟨i, h⟩ else a
-  have hz i : IsCardinalCompact (z i) κ := by
-    by_cases h : g.toFun i.succ = j.succ
-    · exact cast (congrArg (IsCardinalCompact · κ) (dite_eq_left h).symm) (hy ⟨i, h⟩)
-    · exact cast (congrArg (IsCardinalCompact · κ) (dite_eq_right h).symm) ha'
-  have : (mapHomotopyCategory (piObj.lift fun i ↦ M.map (FinPointed.ρ (n := m) i))).IsEquivalence :=
-    (hS m).isEquivalence_mapHomotopyCategory
-  obtain ⟨x, e, he⟩ := (essSurj_mapHomotopyCategory_iff
-    (piObj.lift fun i ↦ M.map (FinPointed.ρ (n := m) i))).1 inferInstance z
-  have hx i : IsCardinalCompact ((M.map (FinPointed.ρ i)).app _ x) κ :=
-    (he.map (piObj.proj _ i)).isCardinalCompact_iff.2 (hz i)
-  let r : (piObj fun _ : Fin m.len ↦ M.obj (.mk 1)) ⟶
-      piObj fun _ : FinPointed.Hom.Over g j ↦ M.obj (.mk 1) := piObj.lift fun i ↦ piObj.proj _ i.val
-  have hr : r.app _ z = y := funext fun i ↦ dite_eq_left i.property
-  have : ((constantSequence smallShape.{w, u} M hA n).fam j).Quasicategory :=
-    inferInstanceAs (M.obj (.mk 1)).Quasicategory
-  have h₁ := (he.map (r ≫ functor (X := constantSequence smallShape.{w, u} M hA m)
-    (Y := constantSequence smallShape.{w, u} M hA n) ⟨g, g'⟩ j)).isCardinalCompact_iff (κ := κ)
-  have h₂ := hM (g ≫ FinPointed.ρ j) x hx
-  rw [M.map_comp] at h₂
-  obtain ⟨c⟩ := EquivalentFunctors.nonempty_iso_app
-    (Y := (constantSequence smallShape.{w, u} M hA n).fam j) (hg j) x
-  obtain ⟨c, hc⟩ := nonempty_iso_mk_iff.1 ⟨c⟩
-  have h₃ := h₁.1 (hc.isCardinalCompact_iff.2 h₂)
-  rw [← hr]
-  exact h₃
 
 /-- **The associated algebra preserves compact objects.** A commutative algebra associated with
 `M` factors through the wide subcategory of the functors of several variables that preserve
@@ -127,19 +170,10 @@ theorem IsAssociatedAlgebra.exists_comp_ι_eq (hS : IsSegalDiagram M)
       (projection (toFinPointed smallShape.{w, u} (objects.{w, u} κ))) : SSet) _⦋0⦌}
     (hR : hM'.IsAssociatedAlgebra hA R) :
     ∃ b : nerve FinPointed.{max w u + 1} ⟶ PresentableTensor.{w, u} κ,
-      b ≫ PresentableTensor.ι κ = (ihomOver.obj₀Equiv R.val).val := by
-  have : HasColimitsOfSize.{w, u} (M.obj (.mk 1)) := hA.choose_spec.2
-  obtain ⟨a, ha⟩ := HasColimitsOfSize.exists_isInitialVertex.{w, u} (C := M.obj (.mk 1))
-  obtain ⟨e, he, h⟩ := MultilinearDiagram.IsMultilinear.IsAssociated.exists_edges
-    (M := monoidDiagram M) (hM := hM') (fun _ _ ↦ ⟨a, ha⟩) hS hR
-  refine exists_comp_simplicialNerveMap_simplicialInclusion_eq
-    (fun _ _ _ _ ↦ preserving_of_edge) _ fun d ↦ ?_
-  obtain ⟨m, n, β, rfl⟩ : ∃ (m n : FinPointed.{max w u + 1}) (β : m ⟶ n),
-      (nerve.edgeMk β).edge = d := ⟨_, _, _, ComposableArrows.mk₁_hom d⟩
-  obtain ⟨g, hg⟩ := MultilinearDiagram.IsMultilinear.exists_represents (M := monoidDiagram M)
-    (hM := hM') (fun _ _ ↦ hA) (lowerFinPointed.map β)
-  exact exists_preserving_of_homMk_comp_eq (he m) (he n) 
-    (Represents.preserving hS hA hM hg) (h β g hg)
+      b ≫ PresentableTensor.ι κ = (ihomOver.obj₀Equiv R.val).val :=
+  MultilinearDiagram.IsMultilinear.IsAssociated.exists_comp_ι_eq (M := monoidDiagram M) hS
+    (fun _ _ β x hx j ↦ (congrArg (fun k ↦ IsCardinalCompact (k.app (op ⦋0⦌) x) κ)
+      (M.map_comp β (FinPointed.ρ j))).mp (hM _ x hx)) hR
 
 end IsMultilinearMonoid
 
