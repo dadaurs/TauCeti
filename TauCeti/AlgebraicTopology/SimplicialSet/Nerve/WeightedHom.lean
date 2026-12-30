@@ -163,6 +163,17 @@ noncomputable def push (z : V ⟶ Φ.weightedNerve) (t : V ⟶ nerve (Over b))
       rwa [z.naturality_apply f x, t.naturality_apply f x] at this)).trans
         (pushSimplex_map f.unop _ _ (base_app_eq h x) _)
 
+/-- The value of `push z t` on a simplex `x` is the image of the last simplex of the family of
+`z x`. -/
+lemma push_app (z : V ⟶ Φ.weightedNerve) (t : V ⟶ nerve (Over b))
+    (h : z ≫ π Φ = t ≫ nerve.overForget b) {n : ℕ} (x : V _⦋n⦌) {s : Simplex Φ n}
+    (hs : z.app _ x = s) {r : ComposableArrows (Over b) n} (hr : t.app _ x = r)
+    (h' : s.base = r ⋙ Over.forget b) :
+    (push z t h).app _ x = (Φ.map (eqToHom (Functor.congr_obj h' (Fin.last n)) ≫
+      (r.obj (Fin.last n)).hom)).app _ (s.fib (Fin.last n)) := by
+  subst hs hr
+  rfl
+
 lemma comp_push (v : V' ⟶ V) (z : V ⟶ Φ.weightedNerve) (t : V ⟶ nerve (Over b))
     (h : z ≫ π Φ = t ≫ nerve.overForget b) :
     v ≫ push z t h = push (v ≫ z) (v ≫ t) (by rw [Category.assoc, h, Category.assoc]) := by
@@ -173,7 +184,7 @@ lemma push_congr {z z' : V ⟶ Φ.weightedNerve} (hz : z = z') (t : V ⟶ nerve 
   subst hz
   rfl
 
-private lemma push_congr₂ {z z' : V ⟶ Φ.weightedNerve} (hz : z = z') {t t' : V ⟶ nerve (Over b)}
+lemma push_congr₂ {z z' : V ⟶ Φ.weightedNerve} (hz : z = z') {t t' : V ⟶ nerve (Over b)}
     (ht : t = t') (h : z ≫ π Φ = t ≫ nerve.overForget b) :
     push z t h = push z' t' (hz ▸ ht ▸ h) := by
   subst hz ht

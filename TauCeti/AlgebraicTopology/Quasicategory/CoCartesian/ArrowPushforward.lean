@@ -51,7 +51,8 @@ variable {C : Type u} [SmallCategory C]
 section ArrowPair
 
 /-- The composite of arrows into and out of `b`. -/
-private def compFunctor (b : C) : Under b × Over b ⥤ Arrow C where
+@[expose, simps]
+def underOverComp (b : C) : Under b × Over b ⥤ Arrow C where
   obj p := Arrow.mk (p.2.hom ≫ p.1.hom)
   map f := Arrow.homMk f.2.left f.1.right
 
@@ -63,15 +64,16 @@ private lemma arrowHomMk_eq {X Y X' Y' : C} {f f' : X ⟶ Y} {g g' : X' ⟶ Y'} 
   subst hf hg
   simp
 
-private lemma compFunctor_naturality {b b' : C} (f : b ⟶ b') :
-    (Under.map f).prod (𝟭 (Over b)) ⋙ compFunctor b =
-      (𝟭 (Under b')).prod (Over.map f) ⋙ compFunctor b' :=
+private lemma underOverComp_naturality {b b' : C} (f : b ⟶ b') :
+    (Under.map f).prod (𝟭 (Over b)) ⋙ underOverComp b =
+      (𝟭 (Under b')).prod (Over.map f) ⋙ underOverComp b' :=
   CategoryTheory.Functor.ext (fun _ ↦ congrArg Arrow.mk (Category.assoc _ _ _).symm)
     fun _ _ _ ↦ arrowHomMk_eq (Category.assoc _ _ _).symm (Category.assoc _ _ _).symm _ _
 
 /-- The composite of strings of arrows into and out of `b`. -/
+@[expose]
 def arrowComp (b : C) : nerve (Under b) ⊗ nerve (Over b) ⟶ nerve (Arrow C) where
-  app _ := ↾fun p ↦ Functor.prod' p.1 p.2 ⋙ compFunctor b
+  app _ := ↾fun p ↦ Functor.prod' p.1 p.2 ⋙ underOverComp b
   naturality _ _ _ := rfl
 
 @[reassoc (attr := simp)]
@@ -95,7 +97,7 @@ lemma lift_const_arrowComp {V : SSet.{u}} (b : C) :
 lemma whiskerRight_arrowComp {b b' : C} (f : b ⟶ b') : nerveMap (Under.map f) ▷ _ ≫ arrowComp b =
     _ ◁ nerveMap (Over.map f) ≫ arrowComp b' := by
   refine NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun p ↦ ?_)
-  exact congrArg (Functor.prod' p.1 p.2 ⋙ ·) (compFunctor_naturality f)
+  exact congrArg (Functor.prod' p.1 p.2 ⋙ ·) (underOverComp_naturality f)
 
 variable {W W' : SSet.{u}} (w : W ⟶ nerve C)
 
@@ -166,7 +168,8 @@ lemma arrowOverPair_fst (b : C) :
   rw [arrowOverPair, Category.assoc, arrowPair_fst, lift_snd_assoc, Category.id_comp]
 
 /-- The functor `c ↦ 𝟙 c`. -/
-private def idArrow : C ⥤ Arrow C where
+@[expose, simps]
+def idArrow : C ⥤ Arrow C where
   obj c := Arrow.mk (𝟙 c)
   map f := Arrow.homMk f f
 
@@ -177,7 +180,8 @@ noncomputable def arrowSourceId : W ⟶ arrowSource w :=
 @[reassoc (attr := simp)]
 lemma arrowSourceId_fst : arrowSourceId w ≫ pullback.fst _ _ = 𝟙 _ := pullback.lift_fst _ _ _
 
-private lemma arrowSourceId_snd : arrowSourceId w ≫ arrowSourceSnd w = w ≫ nerveMap idArrow :=
+@[reassoc]
+lemma arrowSourceId_snd : arrowSourceId w ≫ arrowSourceSnd w = w ≫ nerveMap idArrow :=
   pullback.lift_snd _ _ _
 
 /-- The transformation `𝟙 ⟶ f`. -/
@@ -225,13 +229,6 @@ structure IsArrowPushforward (T : arrowSource w ⟶ E) : Prop where
   isCoCartesian {z z' : (arrowSource w) _⦋0⦌} (e : Edge z z')
     (he : (e.map (arrowSourceFst w)).edge = W.σ 0 ((arrowSourceFst w).app _ z)) :
     (e.map T).IsCoCartesian q
-
-private lemma push_congr₂ {Φ : C ⥤ SSet.{u}} {V : SSet.{u}} {b : C} {z z' : V ⟶ Φ.weightedNerve}
-    (hz : z = z') {t t' : V ⟶ nerve (Over b)} (ht : t = t')
-    (h : z ≫ weightedNerve.π Φ = t ≫ nerve.overForget b) :
-    weightedNerve.push z t h = weightedNerve.push z' t' (hz ▸ ht ▸ h) := by
-  subst hz ht
-  rfl
 
 namespace IsArrowPushforward
 
@@ -303,7 +300,7 @@ private lemma push_comp_functor {V : SSet.{u}} {b : C} (v : V ⟶ W) (t : V ⟶ 
     (h : v ≫ w = t ≫ nerve.overForget b) :
     weightedNerve.push (v ≫ hT.functor) t (by rw [Category.assoc, functor_π, h]) =
       pullback.lift v t h ≫ hT.toStrictModel.app b := by
-  refine (push_congr₂ (Category.assoc v _ _).symm rfl _).trans ?_
+  refine (weightedNerve.push_congr₂ (Category.assoc v _ _).symm rfl _).trans ?_
   rw [← weightedNerve.push_comp_app _ _ (by rw [Category.assoc, toWeightedNerve_π, h]),
     weightedNerve.push_comp_toWeightedNerve]
 
@@ -320,7 +317,7 @@ lemma eq_functor {F : W ⟶ (strictModel q).weightedNerve} (hF : F ≫ weightedN
       (by rw [Category.assoc, hF, pullback.condition]) = hT.toStrictModel.app b :=
     strictModel.hom_ext ((h b).trans (hT.whiskerLeft_toStrictModel_universal b).symm)
   rw [← h₁, weightedNerve.comp_push]
-  exact push_congr₂ (by rw [pullback.lift_fst_assoc])
+  exact weightedNerve.push_congr₂ (by rw [pullback.lift_fst_assoc])
     (pullback.lift_snd _ _ _).symm _
 
 /-- The functor is natural in `W`. -/
@@ -334,7 +331,7 @@ lemma comp_functor {w' : W' ⟶ nerve C} (i : W' ⟶ W) (h : i ≫ w = w') :
   have h₁ : weightedNerve.push (pullback.fst (i ≫ w) (nerve.overForget b) ≫ i ≫ hT.functor)
       (pullback.snd _ _) (by rw [Category.assoc, Category.assoc, functor_π, pullback.condition]) =
         k ≫ hT.toStrictModel.app b :=
-    (push_congr₂ (Category.assoc _ _ _).symm rfl _).trans
+    (weightedNerve.push_congr₂ (Category.assoc _ _ _).symm rfl _).trans
       (hT.push_comp_functor _ _ (by rw [Category.assoc, pullback.condition]))
   have h₂ : _ ◁ k ≫ arrowPair w b = arrowPair (i ≫ w) b ≫ arrowSourceMap i rfl := by
     ext1
