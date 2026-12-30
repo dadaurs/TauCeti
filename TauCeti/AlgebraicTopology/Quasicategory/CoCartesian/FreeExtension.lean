@@ -172,7 +172,8 @@ noncomputable def freeUnit : Homotopy (𝟙 (ihomFamily q (i ▷ Z ≫ β)))
       have h : L ◁ (R.freeFunctor c β ≫ ihomFamily.restr q i rfl) ≫ ihomFamily.ev q (i ▷ Z ≫ β) =
           sweep c (β := β) (k := i) rfl (𝟙 _) (zero _ 1) (i ▷ _ ≫ R.counit.h)
             (i ▷ _ ≫ fst _ _ ≫ R.right) (by
-              rw [whisker_exchange_assoc, whiskerLeft_zero_comp, Category.assoc, Category.assoc]) := by
+              rw [whisker_exchange_assoc, whiskerLeft_zero_comp, Category.assoc,
+                Category.assoc]) := by
         rw [whiskerLeft_comp_assoc, ihomFamily.whiskerLeft_restr_ev, whisker_exchange_assoc,
           whiskerLeft_freeFunctor_ev, whiskerRight_sweep]
       rw [h, whiskerLeft_comp_assoc, ihomFamily.whiskerLeft_lift_ev, whiskerLeft_sweep]

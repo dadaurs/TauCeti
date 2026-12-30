@@ -16,8 +16,8 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.InternalHom.Family
 Let `q : X ⟶ B` be a map with a unital cleavage and `β : P × Z ⟶ B` a family of maps with parameters
 in `Z`. A functor `G : K ⟶ X` over the restriction of `β` along a map `k : K ⟶ P` can be transported
 along the arrows of `P`: for an object `v` of `K` and an arrow `s : k v ⟶ x` of `P` we obtain an
-object of `X` over `β x`, the target of the coCartesian lift of `β s` starting at `G v`. This is done
-in families, and depends strictly naturally on all data (`SSet.FreeExtension.transport`).
+object of `X` over `β x`, the target of the coCartesian lift of `β s` starting at `G v`. This is
+done in families, and depends strictly naturally on all data (`SSet.FreeExtension.transport`).
 
 The case needed most is the following. Let `θ` be a family of simplices of `P`. Any point of the
 simplex has an arrow to the last vertex, and we transport along this arrow

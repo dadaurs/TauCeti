@@ -340,10 +340,12 @@ theorem Edge.isCoCartesian_of_isInitialVertexOver_arrowRestriction [S.Quasicateg
   have hk₁ : ι₁ ≫ k = 𝟙 _ := by
     rw [← cancel_mono (Subcomplex.ι _), Category.assoc, hk, ι₁_comp_assoc, Homotopy.h₁,
       Category.comp_id, Category.id_comp]
-  have hι₀ (A : SSet.{u}) : lift (const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 A) ≫ (β_ _ _).hom = ι₀ := by
+  have hι₀ (A : SSet.{u}) : lift (const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 A) ≫ (β_ _ _).hom =
+      ι₀ := by
     rw [lift_braiding_hom]
     rfl
-  have hι₁ (A : SSet.{u}) : lift (const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 A) ≫ (β_ _ _).hom = ι₁ := by
+  have hι₁ (A : SSet.{u}) : lift (const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 A) ≫ (β_ _ _).hom =
+      ι₁ := by
     rw [lift_braiding_hom]
     rfl
   let c : (Λ[n + 2, 0] : SSet) ⟶ (ihom Δ[1]).obj X := curry ((β_ _ _).hom ≫ k ≫ σ₀)
@@ -365,7 +367,8 @@ theorem Edge.isCoCartesian_of_isInitialVertexOver_arrowRestriction [S.Quasicateg
     rw [ihomObj₀Equiv_app, uncurry_curry, lift_braiding_hom_assoc]
   rw [isInitialVertexOver_iff] at h
   obtain ⟨⟨⟨l, hl, hl'⟩⟩⟩ := h
-    (t := boundary.toHorn 0 ≫ c) (b := stdSimplex.δ 0 ≫ d) ⟨by rw [Category.assoc, hcd, boundary.toHorn_ι_assoc]⟩ (by
+    (t := boundary.toHorn 0 ≫ c) (b := stdSimplex.δ 0 ≫ d)
+    ⟨by rw [Category.assoc, hcd, boundary.toHorn_ι_assoc]⟩ (by
       apply (ihomObj₀Equiv _ _).injective
       rw [NatTrans.comp_app_apply, hc, Equiv.apply_symm_apply]
       apply yonedaEquiv.injective
@@ -394,7 +397,8 @@ theorem Edge.isCoCartesian_of_isInitialVertexOver_arrowRestriction [S.Quasicateg
       rw [← ht]
       exact congrArg _ (Subtype.ext ((boundary.vertex_val _ _).trans (horn.vertex_val _ _).symm))
     rw [ht₀, hc]
-    refine ((Edge.isEquivalence_id (σ₀.app _ (horn.vertex (n + 1) 0))).isCoCartesian p).of_edge_eq ?_
+    refine ((Edge.isEquivalence_id (σ₀.app _ (horn.vertex (n + 1) 0))).isCoCartesian
+      p).of_edge_eq ?_
     have hk₂ : lift (const (horn.vertex (n + 1) 0)) (𝟙 Δ[1]) ≫ k = const (horn.vertex _ 0) := by
       rw [← cancel_mono (Subcomplex.ι _), Category.assoc, hk, lift_whiskerRight_assoc, const_comp]
       refine .trans ?_ ((stdSimplex.lift_const_zero_contraction_h (n + 2) (𝟙 Δ[1])).trans ?_)
