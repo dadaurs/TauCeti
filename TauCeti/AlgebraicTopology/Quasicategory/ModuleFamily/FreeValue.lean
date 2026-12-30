@@ -157,15 +157,17 @@ noncomputable abbrev mapShape (M : (modulesOver A) _⦋0⦌) {k k' : MarkedFinPo
 
 variable {A}
 
+lemma toModuleFamily_ι_π :
+    (toModuleFamily A ≫ markedFamily.ι q _ _) ≫ ihomFamily.π q _ = π A := by
+  have h₁ : toAlgebra q ≫ moduleFamily.π q (nullShape ⋙ linear.{u}) = moduleFamily.π q _ :=
+    (markedFamily.restr_ι_assoc _ _ _ _).trans (congrArg _ (ihomFamily.restr_π _ _))
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₁.symm).trans ?_)
+  rw [(isPullback A).w_assoc]
+  exact (congrArg (π A ≫ ·) (base_π A)).trans (Category.comp_id _)
+
 lemma π_functorOf (M : (modulesOver A) _⦋0⦌) :
-    (ihomFamily.π q _).app _ (functorOf A M) = (π A).app _ M := by
-  have h : (toModuleFamily A ≫ markedFamily.ι q _ _) ≫ ihomFamily.π q _ = π A := by
-    have h₁ : toAlgebra q ≫ moduleFamily.π q (nullShape ⋙ linear.{u}) = moduleFamily.π q _ :=
-      (markedFamily.restr_ι_assoc _ _ _ _).trans (congrArg _ (ihomFamily.restr_π _ _))
-    refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₁.symm).trans ?_)
-    rw [(isPullback A).w_assoc]
-    exact (congrArg (π A ≫ ·) (base_π A)).trans (Category.comp_id _)
-  exact ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋0⦌)) M
+    (ihomFamily.π q _).app _ (functorOf A M) = (π A).app _ M :=
+  ConcreteCategory.congr_hom (NatTrans.congr_app (toModuleFamily_ι_π (A := A)) (op ⦋0⦌)) M
 
 lemma map_mapShape_edge {n : FinPointed.{u}} {M : (modulesOver A) _⦋0⦌}
     (hM : (π A).app _ M = n.vertex) {k k' : MarkedFinPointed.{u}} (f : k ⟶ k') :
@@ -355,7 +357,7 @@ private lemma bareι_evalAt_algVertex : bareι A ≫ markedFamily.ι q _ _ ≫
 
 omit [CoCartesianFibration q] in
 /-- The value of a module at the algebra is the algebra. -/
-private lemma value_algShape : value A algShape = π A ≫ base A ≫
+lemma value_algShape : value A algShape = π A ≫ base A ≫
       markedFamily.ι q _ _ ≫ ihomFamily.evalAt q _ (FinPointed.mk 1).vertex := by
   rw [← (isPullback A).w_assoc]
   refine congrArg (toModuleFamily A ≫ ·) (Eq.symm ?_)

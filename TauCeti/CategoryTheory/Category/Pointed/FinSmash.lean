@@ -154,4 +154,34 @@ lemma Hom.IsInert.smash_map {x y : FinPointed.{u} × FinPointed.{u}} {f : x ⟶ 
   obtain ⟨h, h'⟩ := pair_injective (hz.symm.trans (smash_map_toFun_pair f _ _)) hk
   rw [hi _ h.symm, hj _ h'.symm]
 
+/-- If a smash product of two maps with nontrivial targets is inert, then so are the maps. -/
+lemma Hom.IsInert.of_smash_map {x y : FinPointed.{u} × FinPointed.{u}} {f : x ⟶ y}
+    (h : (smash.map f).IsInert) (h₁ : y.1.len ≠ 0) (h₂ : y.2.len ≠ 0) :
+    f.1.IsInert ∧ f.2.IsInert := by
+  have key (k : Fin (y.1.len + 1)) (l : Fin (y.2.len + 1)) (hk : k ≠ 0) (hl : l ≠ 0) :
+      ∃ i j, f.1.toFun i = k ∧ f.2.toFun j = l ∧ (∀ i', f.1.toFun i' = k → i' = i) ∧
+        ∀ j', f.2.toFun j' = l → j' = j := by
+    have hkl : pair k l ≠ 0 := fun h₀ ↦ (pair_eq_zero_iff.1 h₀).elim hk hl
+    obtain ⟨z, hz, hzu⟩ := h.existsUnique hkl
+    have hz₀ : z ≠ 0 := by
+      rintro rfl
+      rw [(smash.map f).map_zero] at hz
+      exact hkl hz.symm
+    obtain ⟨a, b, rfl⟩ := exists_pair_eq hz₀
+    obtain ⟨ha, hb⟩ := pair_injective (hz.symm.trans (smash_map_toFun_pair f _ _)) hkl
+    refine ⟨a.succ, b.succ, ha.symm, hb.symm, fun i' hi' ↦ ?_, fun j' hj' ↦ ?_⟩
+    · have hi := hzu (pair i' b.succ) ((smash_map_toFun_pair f _ _).trans (by rw [hi', ← hb]))
+      exact (pair_injective hi.symm hz₀).1.symm
+    · have hj := hzu (pair a.succ j') ((smash_map_toFun_pair f _ _).trans (by rw [hj', ← ha]))
+      exact (pair_injective hj.symm hz₀).2.symm
+  have h₁' : Fin.last y.1.len ≠ 0 := fun h ↦ h₁ (congrArg Fin.val h)
+  have h₂' : Fin.last y.2.len ≠ 0 := fun h ↦ h₂ (congrArg Fin.val h)
+  constructor
+  · refine (Hom.isInert_iff _).2 fun k hk ↦ ?_
+    obtain ⟨i, -, hi, -, hu, -⟩ := key k _ hk h₂'
+    exact ⟨i, hi, hu⟩
+  · refine (Hom.isInert_iff _).2 fun l hl ↦ ?_
+    obtain ⟨-, j, -, hj, -, hu⟩ := key _ l h₁' hl
+    exact ⟨j, hj, hu⟩
+
 end TauCeti.FinPointed

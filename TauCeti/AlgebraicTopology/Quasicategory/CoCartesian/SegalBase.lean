@@ -129,7 +129,8 @@ theorem IsSegal.isSegalCone_homMk {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}
 /-- The projections of an object over `⟨2⟩` satisfy the Segal condition in the homotopy category. -/
 theorem IsSegal.isSegalCone_homMk_projTwo {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}
     [CoCartesianFibration q] (hq : IsSegal q) {y : X _⦋0⦌}
-    (hy : q.app _ y = (FinPointed.mk 2).vertex) {z : Fin 2 → X _⦋0⦌} (r : ∀ j, Edge y (z j)) (hr : ∀ j, (r j).IsCoCartesian q)
+    (hy : q.app _ y = (FinPointed.mk 2).vertex) {z : Fin 2 → X _⦋0⦌} (r : ∀ j, Edge y (z j))
+    (hr : ∀ j, (r j).IsCoCartesian q)
     (hrf : ∀ j, ((r j).map q).edge = (nerve.edgeMk (projTwo.{u} j)).edge) :
     IsSegalCone (toBase q) fun j ↦ homMk (r j) :=
   .of_equiv Equiv.ulift.{u} (hq.isSegalCone_homMk (fun j : ULift.{u} (Fin 2) ↦ projTwo j.down)

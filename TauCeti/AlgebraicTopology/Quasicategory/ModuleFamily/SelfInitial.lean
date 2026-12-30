@@ -15,6 +15,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Nerve
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalBase
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalHom
 import TauCeti.AlgebraicTopology.Quasicategory.Comma.Edge
+import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.AlgebraAction
 import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.FreeValue
 import TauCeti.AlgebraicTopology.Quasicategory.StrictModel.HoFunctor
 public import TauCeti.CategoryTheory.Category.Pointed.SegalUnit
@@ -26,10 +27,10 @@ import Mathlib.Tactic.FinCases
 Let `A` be a commutative algebra in a symmetric monoidal quasicategory `C` with realizations which
 are preserved by the tensor product. We show that `A`, as a commutative algebra in `Mod_A(C)`, is
 the initial one. The initial commutative algebra sends all maps of finite pointed sets to
-coCartesian edges, and a map of commutative algebras is an equivalence if it is one on underlying objects, so it
-suffices that the unit map `A(⟨0⟩) ⟶ A(⟨1⟩)` of modules is coCartesian. For this we compare `A(⟨1⟩)`
-with the free module on the unit of `C`: the comparison map is given by `A ⊗ 1 ⟶ A ⊗ A ⟶ A`, which
-is an equivalence by the unitality of `A`.
+coCartesian edges, and a map of commutative algebras is an equivalence if it is one on underlying
+objects, so it suffices that the unit map `A(⟨0⟩) ⟶ A(⟨1⟩)` of modules is coCartesian. For this we
+compare `A(⟨1⟩)` with the free module on the unit of `C`: the comparison map is given by
+`A ⊗ 1 ⟶ A ⊗ A ⟶ A`, which is an equivalence by the unitality of `A`.
 
 ## Main results
 
@@ -54,31 +55,6 @@ namespace SSet.modulesOver
 open HomotopyCategory moduleFamily
 
 variable {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}} (A : (commAlgebras q : SSet) _⦋0⦌)
-
-private lemma value_self (k : MarkedFinPointed.{u}) (n : FinPointed.{u}) :
-    (value A k).app _ ((self A).app _ n.vertex) =
-      (algebraSection A).app _ (smashForget.obj (k, n)).vertex := by
-  refine (ihomFamily.ev_app_mk _ _).symm.trans ?_
-  refine (congrArg (fun g : nerve MarkedFinPointed.{u} ⊗ nerve FinPointed.{u} ⟶ X ↦
-    g.app (op ⦋0⦌) (nerveEquiv.symm k, n.vertex)) (self_ev A)).trans ?_
-  exact congrArg ((algebraSection A).app _) (nerveEquiv.injective rfl)
-
-private lemma mapShape_self_edge (n : FinPointed.{u}) {k k' : MarkedFinPointed.{u}} (f : k ⟶ k') :
-    (mapShape A ((self A).app _ n.vertex) f).edge = ((nerve.edgeMk
-      (smashForget.map (X := (k, n)) (Y := (k', n)) (f, 𝟙 n))).map (algebraSection A)).edge := by
-  refine (ihomFamily.mapEdge_edge _ _).trans ?_
-  have h := congrArg (fun g : nerve MarkedFinPointed.{u} ⊗ nerve FinPointed.{u} ⟶ X ↦
-    g.app (op ⦋1⦌) ((nerve.edgeMk f).edge, (nerve.edgeMk (𝟙 n)).edge)) (self_ev A)
-  refine Eq.trans ?_ (h.trans ?_)
-  · refine congrArg (fun z ↦ (ihomFamily.ev q (moduleShape (𝟭 _))).app (op ⦋1⦌)
-      ((nerve.edgeMk f).edge, z)) ?_
-    rw [Edge.id_edge]
-    refine (σ_naturality_apply (self A ≫ toModuleFamily A ≫ markedFamily.ι q _ _) 0
-      n.vertex).symm.trans ?_
-    exact congrArg ((self A ≫ toModuleFamily A ≫ markedFamily.ι q _ _).app (op ⦋1⦌))
-      (nerve.σ_zero_nerveEquiv_symm n)
-  · refine congrArg ((algebraSection A).app (op ⦋1⦌)) ?_
-    exact ComposableArrows.ext₁ rfl rfl ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- The functor from finite pointed sets to the homotopy category given by a commutative algebra. -/
 private noncomputable abbrev hoSection : FinPointed.{u} ⥤ X.HomotopyCategory :=
