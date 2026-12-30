@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.TensorColimits
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyColimit
 public import TauCeti.AlgebraicTopology.Quasicategory.Sifted
+import TauCeti.AlgebraicTopology.Quasicategory.AccessibleFunctor.Constant
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberColimit
 import TauCeti.AlgebraicTopology.Quasicategory.CardinalSmallColimit
@@ -37,6 +38,8 @@ pushforward along edges of `N(Fin_*)`, and therefore are colimits in `C^⊗`.
 * `SSet.isColimitCocone_of_forall_proj`, `SSet.IsColimitCocone.comp_proj`: colimits in a product.
 * `SSet.PreservesProductColimits.isColimitCocone_comp_map`: the operations of a homotopy commutative
   monoid preserve sifted colimits.
+* `SSet.PreservesTensorColimits.isColimitCocone_comp_transport`: sifted colimits in the fibres are
+  preserved by the transport functors.
 * `SSet.PreservesTensorColimits.hasFiberwiseRealizations`: the criterion.
 
 ## References
@@ -93,13 +96,6 @@ theorem isColimitCocone_of_forall_proj {ψ : join K Δ[0] ⟶ piObj A}
     exact piObj.hom_ext hl
   · rw [coslice.homEquiv_comp_map_coe, Equiv.apply_symm_apply, Category.comp_id]
     exact piObj.hom_ext hl'
-
-/-- Colimit cocones under the same diagram are equivalent. -/
-private lemma IsColimitCocone.equivalentFunctors {Y : SSet.{u}} [Y.Quasicategory]
-    {φ ψ : join K Δ[0] ⟶ Y} (hφ : IsColimitCocone φ) (hψ : IsColimitCocone ψ)
-    (h : join.inl _ _ ≫ φ = join.inl _ _ ≫ ψ) : EquivalentFunctors φ ψ := by
-  obtain ⟨e, he⟩ := EquivalentFunctors.iff_exists_edge.1 (EquivalentFunctors.of_eq h)
-  exact EquivalentFunctors.iff_exists_edge.2 (hφ.exists_isEquivalence hψ he)
 
 /-- If the factors of a product have colimits of a shape, then the components of a colimit cocone in
 the product are colimit cocones. -/
@@ -174,6 +170,86 @@ private lemma simplicialShape.isConnected : simplicialShape.{u}.IsConnected := b
   obtain ⟨b, rfl⟩ := π₀.mk_surjective b
   exact (h a).symm.trans (h b)
 
+/-- Constant cocones of weakly contractible shape are colimit cocones. -/
+lemma isColimitCocone_const_of_isWeaklyContractible {K D : SSet.{u}} [IsWeaklyContractible K]
+    [D.Quasicategory] (d : D _⦋0⦌) : IsColimitCocone (const d : join K Δ[0] ⟶ D) := by
+  let p : join K Δ[0] ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
+  have hp : p ≫ const d = const d := by rw [comp_const]
+  have h := isColimit_map_of_isTerminal_of_isWeaklyContractible (const d : Δ[0] ⟶ D)
+    stdSimplex.isTerminalObj₀ (Category.id_comp _) (coslice.objEquiv.symm ⟨p, rfl⟩)
+  rw [← isColimitCocone_iff, coslice.objEquiv_map_app_coe, join.map_id, Category.id_comp,
+    Equiv.apply_symm_apply] at h
+  rwa [← hp]
+
+/-- If the underlying quasicategory of `q` has colimits of a shape, then so do the values of the
+strict model of `q`. -/
+private lemma strictModel.exists_isColimitCocone [SymmetricMonoidal q] {K : SSet.{u}}
+    (hC : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ K) (fiber q (FinPointed.mk 1).vertex))
+    {n : FinPointed.{u}} (d : K ⟶ (strictModel q).obj n) :
+    ∃ φ : join K Δ[0] ⟶ (strictModel q).obj n, join.inl _ _ ≫ φ = d ∧ IsColimitCocone φ := by
+  have hS := strictModel.isCategoricalEquivalence_segal q SymmetricMonoidal.isSegal
+  have he n := strictModel.isCategoricalEquivalence_eval q n
+  let M := strictModel q
+  have hM₁ (d : K ⟶ M.obj (.mk 1)) :
+      ∃ φ : join K Δ[0] ⟶ M.obj (.mk 1), join.inl _ _ ≫ φ = d ∧ IsColimitCocone φ := by
+    obtain ⟨φ, hφ, hφ'⟩ := hC ⟨⟩ (d ≫ strictModel.eval q (.mk 1))
+    obtain ⟨c, hc, -⟩ := (he (.mk 1)).exists_isColimit d ⟨_, (isColimitCocone_iff_of_eq hφ).1 hφ'⟩
+    exact ⟨_, (coslice.objEquiv c).property, (isColimitCocone_iff c).2 hc⟩
+  choose φ hφ hφ' using fun i : Fin n.len ↦ hM₁ (d ≫ M.map (FinPointed.ρ i))
+  obtain ⟨c, hc, -⟩ := (hS n).exists_isColimit d
+    ⟨_, (isColimitCocone_iff_of_eq (φ := piObj.lift φ)
+      (f := d ≫ piObj.lift fun i ↦ M.map (FinPointed.ρ i))
+      (piObj.hom_ext fun i ↦ hφ i)).1
+      (isColimitCocone_of_forall_proj hφ')⟩
+  exact ⟨_, (coslice.objEquiv c).property, (isColimitCocone_iff c).2 hc⟩
+
+/-- The transport functors of a symmetric monoidal quasicategory preserve colimits of a sifted
+shape `K` if constant cocones of shape `K` are colimit cocones. -/
+private lemma isColimitCocone_comp_transport_of_const [SymmetricMonoidal q]
+    {K : SSet.{u}} [K.Quasicategory] [IsSifted K]
+    (h : PreservesTensorColimits (fun _ : PUnit.{1} ↦ K) q)
+    (hC : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ K) (fiber q (FinPointed.mk 1).vertex))
+    (h₀ : ∀ d : (strictModel q).obj (.mk 1) _⦋0⦌, IsColimitCocone (const d : join K Δ[0] ⟶ _))
+    {s t : (nerve FinPointed.{u}) _⦋0⦌} {e : Edge s t}
+    (F : CoCartesianTransport q e) {φ : join K Δ[0] ⟶ (fiber q s : SSet)}
+    (hφ : IsColimitCocone φ) : IsColimitCocone (φ ≫ F.functor) := by
+  have hS := strictModel.isCategoricalEquivalence_segal q SymmetricMonoidal.isSegal
+  have he n := strictModel.isCategoricalEquivalence_eval q n
+  let M := strictModel q
+  obtain ⟨m, rfl⟩ : ∃ m, FinPointed.vertex m = s := nerveEquiv.symm.surjective s
+  obtain ⟨n, rfl⟩ : ∃ n, FinPointed.vertex n = t := nerveEquiv.symm.surjective t
+  have (n : FinPointed.{u}) : Quasicategory (fiber q n.vertex : SSet) := inferInstance
+  obtain ⟨f, rfl⟩ := nerve.edgeMk_surjective e
+  -- Lift the cocone to the strict model.
+  have sq : CommSq (initial.to _) (initial.to _) (strictModel.eval q m) φ :=
+    ⟨initialIsInitial.hom_ext _ _⟩
+  have := strictModel.rlp_eval q m (initial.to (join K Δ[0])) (.infer_property _)
+  obtain ⟨ψ, rfl⟩ : ∃ ψ, ψ ≫ strictModel.eval q m = φ := ⟨sq.lift, sq.fac_right⟩
+  have hψ := ((he m).isColimitCocone_comp_iff _).1 hφ
+  have h₂ : EquivalentFunctors (strictModel.eval q m ≫ F.functor)
+      (M.map f ≫ strictModel.eval q n) :=
+    EquivalentFunctors.iff_exists_edge.2 (strictModel.exists_isEquivalence_map_eval q f F)
+  rw [Category.assoc]
+  refine (h₂.comp_left ψ).isColimitCocone_iff.2 ?_
+  rw [← Category.assoc]
+  refine ((he n).isColimitCocone_comp_iff _).2 ?_
+  exact h.preservesProductColimits.isColimitCocone_comp_map (i := ⟨⟩) hS
+    (fun _ ↦ strictModel.exists_isColimitCocone hC) h₀ f hψ
+
+/-- **The transports of a symmetric monoidal quasicategory preserve sifted colimits.** Let `K` be a
+sifted and weakly contractible quasicategory, such that the underlying quasicategory of `q` has
+colimits of shape `K` which are preserved by `a ⊗ -` for all `a`. Then all transport functors of
+`q` preserve colimits of shape `K`. -/
+theorem PreservesTensorColimits.isColimitCocone_comp_transport [SymmetricMonoidal q]
+    {K : SSet.{u}} [K.Quasicategory] [IsSifted K] [IsWeaklyContractible K]
+    (h : PreservesTensorColimits (fun _ : PUnit.{1} ↦ K) q)
+    (hC : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ K) (fiber q (FinPointed.mk 1).vertex))
+    {s t : (nerve FinPointed.{u}) _⦋0⦌} {e : Edge s t}
+    (F : CoCartesianTransport q e) {φ : join K Δ[0] ⟶ (fiber q s : SSet)}
+    (hφ : IsColimitCocone φ) : IsColimitCocone (φ ≫ F.functor) :=
+  isColimitCocone_comp_transport_of_const h hC
+    (fun d ↦ isColimitCocone_const_of_isWeaklyContractible d) F hφ
+
 /-- **Realizations in a symmetric monoidal quasicategory.** Let `q` be a symmetric monoidal
 quasicategory whose underlying quasicategory has geometric realizations, and let `a ⊗ -` preserve
 them for all `a`. Then `q` has fibrewise realizations. -/
@@ -183,34 +259,15 @@ theorem PreservesTensorColimits.hasFiberwiseRealizations [SymmetricMonoidal q]
       (fiber q (FinPointed.mk 1).vertex)) : HasFiberwiseRealizations q := by
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have : X.Quasicategory := quasicategory_of_innerFibration q
-  have hS := strictModel.isCategoricalEquivalence_segal q SymmetricMonoidal.isSegal
   have he n := strictModel.isCategoricalEquivalence_eval q n
-  let M := strictModel q
   have : IsSifted simplicialShape.{u} := isSifted_uliftFunctor_nerve_simplexCategory_op
-  -- The strict model has realizations, first on objects over `⟨1⟩`, and then on all objects.
-  have hM₁ (d : simplicialShape.{u} ⟶ M.obj (.mk 1)) :
-      ∃ φ : join simplicialShape.{u} Δ[0] ⟶ M.obj (.mk 1), join.inl _ _ ≫ φ = d ∧
-        IsColimitCocone φ := by
-    obtain ⟨φ, hφ, hφ'⟩ := hC ⟨⟩ (d ≫ strictModel.eval q (.mk 1))
-    obtain ⟨c, hc, -⟩ := (he (.mk 1)).exists_isColimit d ⟨_, (isColimitCocone_iff_of_eq hφ).1 hφ'⟩
-    exact ⟨_, (coslice.objEquiv c).property, (isColimitCocone_iff c).2 hc⟩
-  have hM {n : FinPointed.{u}} (d : simplicialShape.{u} ⟶ M.obj n) :
-      ∃ φ : join simplicialShape.{u} Δ[0] ⟶ M.obj n, join.inl _ _ ≫ φ = d ∧
-        IsColimitCocone φ := by
-    choose φ hφ hφ' using fun i : Fin n.len ↦ hM₁ (d ≫ M.map (FinPointed.ρ i))
-    obtain ⟨c, hc, -⟩ := (hS n).exists_isColimit d
-      ⟨_, (isColimitCocone_iff_of_eq (φ := piObj.lift φ)
-        (f := d ≫ piObj.lift fun i ↦ M.map (FinPointed.ρ i))
-        (piObj.hom_ext fun i ↦ hφ i)).1
-        (isColimitCocone_of_forall_proj hφ')⟩
-    exact ⟨_, (coslice.objEquiv c).property, (isColimitCocone_iff c).2 hc⟩
   refine hasFiberwiseRealizations_iff.2 fun b d hd ↦ ?_
   obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective b
   -- Lift the diagram to the strict model.
   have sq : CommSq (initial.to _) (initial.to _) (strictModel.eval q n) (fiber.lift d q _ hd) :=
     ⟨initialIsInitial.hom_ext _ _⟩
   have := strictModel.rlp_eval q n (initial.to simplicialShape.{u}) (.infer_property _)
-  obtain ⟨ψ, hψ, hψ'⟩ := hM sq.lift
+  obtain ⟨ψ, hψ, hψ'⟩ := strictModel.exists_isColimitCocone hC sq.lift
   have hψ₁ : join.inl _ _ ≫ ψ ≫ strictModel.eval q n = fiber.lift d q _ hd := by
     rw [reassoc_of% hψ, sq.fac_right]
   refine ⟨(ψ ≫ strictModel.eval q n) ≫ (fiber q _).ι, ?_, ?_, ?_⟩
@@ -218,20 +275,12 @@ theorem PreservesTensorColimits.hasFiberwiseRealizations [SymmetricMonoidal q]
       ((congrArg (· ≫ (fiber q _).ι) hψ₁).trans (fiber.lift_ι _ _ _ _))
   · have := simplicialShape.isConnected.{u}
     refine isColimitCocone_comp_fiber_ι _ fun b' e ψ' hψ'' ↦ ?_
-    obtain ⟨m, rfl⟩ := nerveEquiv.symm.surjective b'
-    obtain ⟨f, rfl⟩ := nerve.edgeMk_surjective e
-    obtain ⟨F⟩ := CoCartesianFibration.exists_transport q (nerve.edgeMk f)
-    have : Quasicategory (fiber q m.vertex : SSet) := inferInstance
-    have h₁ := (F.isCoCartesianPushforward (ψ ≫ strictModel.eval q n)).equivalentFunctors hψ''
-    have h₂ : EquivalentFunctors (strictModel.eval q n ≫ F.functor)
-        (M.map f ≫ strictModel.eval q m) :=
-      EquivalentFunctors.iff_exists_edge.2 (strictModel.exists_isEquivalence_map_eval q f F)
-    rw [Category.assoc] at h₁
-    refine ((h₂.comp_left ψ).symm.trans h₁).isColimitCocone_iff.1 ?_
-    rw [← Category.assoc]
-    refine ((he m).isColimitCocone_comp_iff _).2 ?_
-    exact h.preservesProductColimits.isColimitCocone_comp_map (i := ⟨⟩) hS (fun _ ↦ hM₁)
-      (fun d ↦ simplicialShape.isColimitCocone_const d) f hψ'
+    obtain ⟨F⟩ := CoCartesianFibration.exists_transport q e
+    refine ((F.isCoCartesianPushforward (ψ ≫ strictModel.eval q n)).equivalentFunctors
+      hψ'').isColimitCocone_iff.1 ?_
+    exact isColimitCocone_comp_transport_of_const h hC
+      (fun d ↦ simplicialShape.isColimitCocone_const d) F
+      (((he n).isColimitCocone_comp_iff _).2 hψ')
   · exact (Category.assoc _ _ _).trans
       ((congrArg ((ψ ≫ strictModel.eval q n) ≫ ·) (fiber.ι_comp q _)).trans (comp_const _ _))
 

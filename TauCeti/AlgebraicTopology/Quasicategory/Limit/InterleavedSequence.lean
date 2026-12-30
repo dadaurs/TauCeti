@@ -212,10 +212,14 @@ private lemma rightAnodyneExtensions_interleaved {z : infiniteSpine.{u} ⟶ tria
       hs, ← Category.assoc, ← Category.assoc, edge_long]
 
 /-- The sequence without its first edge. -/
-private noncomputable def tail : infiniteSpine.{u} ⟶ infiniteSpine :=
+noncomputable def tail : infiniteSpine.{u} ⟶ infiniteSpine :=
   desc (fun n ↦ edge (n + 1)) fun n ↦ inr_edge (n + 1)
 
-private lemma rightAnodyneExtensions_tail : rightAnodyneExtensions tail.{u} := by
+lemma edge_tail (n : ℕ) : edge.{u} n ≫ tail = edge (n + 1) :=
+  edge_desc _ _ _
+
+/-- The inclusion of the sequence without its first edge is right anodyne. -/
+lemma rightAnodyneExtensions_tail : rightAnodyneExtensions tail.{u} := by
   rw [rightAnodyneExtensions_eq_llp]
   intro E B p hp
   have : RightFibration p := ⟨hp⟩

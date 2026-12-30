@@ -119,6 +119,13 @@ lemma EquivalentFunctors.isColimitCocone_iff {φ ψ : join K Δ[0] ⟶ Y}
   have ⟨H, hH⟩ := h.exists_homotopy
   isColimitCocone_iff_of_homotopy H hH
 
+/-- Colimit cocones under the same diagram are equivalent. -/
+lemma IsColimitCocone.equivalentFunctors {Y : SSet.{u}} [Y.Quasicategory]
+    {φ ψ : join K Δ[0] ⟶ Y} (hφ : IsColimitCocone φ) (hψ : IsColimitCocone ψ)
+    (h : join.inl _ _ ≫ φ = join.inl _ _ ≫ ψ) : EquivalentFunctors φ ψ := by
+  obtain ⟨e, he⟩ := EquivalentFunctors.iff_exists_edge.1 (EquivalentFunctors.of_eq h)
+  exact EquivalentFunctors.iff_exists_edge.2 (hφ.exists_isEquivalence hψ he)
+
 section Strict
 
 variable {s : Y ⟶ X₀} {q : X₀ ⟶ Y} {t : X₀ ⟶ X₁} {d₀ d₁ : X₁ ⟶ X₀}
