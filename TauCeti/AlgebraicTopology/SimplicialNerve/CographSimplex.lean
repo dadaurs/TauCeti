@@ -40,7 +40,33 @@ open CategoryTheory EnrichedCategory MonoidalCategory CartesianMonoidalCategory 
 
 universe v u
 
-namespace CategoryTheory.CopresheafDiagram
+namespace CategoryTheory
+
+/-- Simplicial functors on the thickening of `{0, 1}` are equal if they agree on the objects and on
+the mapping simplicial set from `0` to `1`. -/
+lemma SimplicialThickening.functor_ext_of_two {C : Type u} [EnrichedCategory SSet.{v} C]
+    {F G : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin 2))) C}
+    (h : ∀ i, F.obj i = G.obj i) (h' : F.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ ≫ eqToHom (by rw [h, h]) =
+      G.map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩) : F = G := by
+  obtain ⟨o, m, h₁, h₂⟩ := F
+  obtain ⟨o', m', h₁', h₂'⟩ := G
+  obtain rfl : o = o' := funext h
+  replace h' : m ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ = m' ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ := (Category.comp_id _).symm.trans h'
+  have key (i) : m i i = m' i i := (cancel_epi (eId SSet i)).1 ((h₁ i).trans (h₁' i).symm)
+  obtain rfl : m = m' := by
+    funext i j
+    obtain ⟨⟨i⟩⟩ := i
+    obtain ⟨⟨j⟩⟩ := j
+    fin_cases i <;> fin_cases j
+    · exact key _
+    · exact h'
+    · ext q s
+      exact absurd (SimplicialThickening.Path.le ((show ComposableArrows
+        (SimplicialThickening.Path (⟨1⟩ : ULift.{v} (Fin 2)) ⟨0⟩) _ from s).obj 0)) (by decide)
+    · exact key _
+  rfl
+
+namespace CopresheafDiagram
 
 variable {L : Type u} [Category.{v} L] {D : Type u} [Category.{v} D] [SimplicialCategory D]
 
@@ -200,8 +226,8 @@ def functor : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n 
   map_id i := d.map_id i.as _ rfl
   map_comp i j k := d.map_comp i.as j.as k.as _ _ _ rfl rfl rfl
 
-/-- The restriction along a monotone map `θ`. For the diagram `right` and the coherent points one may
-use another monotone map `ψ`, which will be assumed to agree with `θ` after the cut. -/
+/-- The restriction along a monotone map `θ`. For the diagram `right` and the coherent points one
+may use another monotone map `ψ`, which will be assumed to agree with `θ` after the cut. -/
 @[expose, simps]
 def restrict {m : ℕ} (θ ψ : ULift.{v} (Fin (m + 1)) →o ULift.{v} (Fin (n + 1))) :
     CutData Θ m where
@@ -288,6 +314,113 @@ theorem functor_restrict {m : ℕ} {θ ψ : ULift.{v} (Fin (m + 1)) →o ULift.{
     let x' : ComposableArrows (SimplicialThickening.Path i j) q.unop.len := x
     exact Set.image_congr fun k hk ↦ h k (d.cut_mono _ _ (θ.monotone ((x'.obj t).left_le _ hk)) hi)
 
+/-- The simplicial functor to the cograph for a cut without elements before the cut. -/
+theorem functor_of_cut_eq_true (h : ∀ i, d.cut i = true) :
+    d.functor = d.right.comp SSet (inr Θ) := by
+  suffices H : ∀ (i : ULift.{v} (Fin (n + 1))) (b) (_ : d.cut i = b),
+      d.obj b i = .right (d.right.obj ⟨i⟩) by
+    refine EnrichedFunctor.ext SSet (fun i ↦ H _ _ rfl) fun i j ↦ ?_
+    suffices H' : ∀ (b b') (hi : d.cut i.as = b) (hj : d.cut j.as = b'),
+        d.map i.as j.as b b' hi hj ≫ eqToHom (by rw [H _ b hi, H _ b' hj]; rfl) =
+          (d.right.comp SSet (inr Θ)).map i j by
+      exact H' _ _ rfl rfl
+    intro b b' hi hj
+    obtain rfl : b = true := hi.symm.trans (h _)
+    obtain rfl : b' = true := hj.symm.trans (h _)
+    exact (Category.comp_id _).trans (Category.comp_id _).symm
+  intro i b hi
+  obtain rfl : b = true := hi.symm.trans (h _)
+  rfl
+
+/-- The simplicial functor to the cograph for a cut without elements after the cut. -/
+theorem functor_of_cut_eq_false (h : ∀ i, d.cut i = false) :
+    d.functor = SimplicialThickening.ofFunctor (d.left ⋙ inl Θ) := by
+  suffices H : ∀ (i : ULift.{v} (Fin (n + 1))) (b) (_ : d.cut i = b),
+      d.obj b i = .left (d.left.obj i) by
+    refine EnrichedFunctor.ext SSet (fun i ↦ H _ _ rfl) fun i j ↦ ?_
+    suffices H' : ∀ (b b') (hi : d.cut i.as = b) (hj : d.cut j.as = b'),
+        d.map i.as j.as b b' hi hj ≫ eqToHom (by rw [H _ b hi, H _ b' hj]; rfl) =
+          (SimplicialThickening.ofFunctor (d.left ⋙ inl Θ)).map i j by
+      exact H' _ _ rfl rfl
+    intro b b' hi hj
+    obtain rfl : b = false := hi.symm.trans (h _)
+    obtain rfl : b' = false := hj.symm.trans (h _)
+    refine (Category.comp_id _).trans ?_
+    ext q s
+    rfl
+  intro i b hi
+  obtain rfl : b = false := hi.symm.trans (h _)
+  rfl
+
+/-- Cuts with the same cut and the same functor to `L` are equal if the coherent points, considered
+as simplices of `SimplicialCopresheaf.points`, are equal. -/
+lemma mk_eq {cut : ULift.{v} (Fin (n + 1)) → Bool} {cut_mono}
+    {left : ULift.{v} (Fin (n + 1)) ⥤ L} {right right' : EnrichedFunctor SSet.{v}
+      (SimplicialThickening (ULift.{v} (Fin (n + 1)))) D} {point point' point_map point_map'}
+    (h : right = right') (h' : ∀ i hi, (⟨right, point i hi⟩ : Σ F, (Θ.obj (left.obj i)).CoherentPoint
+      F) = ⟨right', point' i hi⟩) :
+    (⟨cut, cut_mono, left, right, point, point_map⟩ : CutData Θ n) =
+      ⟨cut, cut_mono, left, right', point', point_map'⟩ := by
+  subst h
+  obtain rfl : point = point' := funext₂ fun i hi ↦ eq_of_heq (Sigma.mk.inj (h' i hi)).2
+  rfl
+
+/-- The morphism of the cograph given by a cut of `{0, 1}` with `0` before and `1` after the cut. -/
+@[expose]
+def arrow (d : CutData Θ 1) (h₀ : d.cut ⟨0⟩ = false) :
+    (.left (d.left.obj ⟨0⟩) : Cograph Θ) ⟶ .right (d.right.obj ⟨⟨1⟩⟩) :=
+  Cograph.homOfElement (((d.point ⟨0⟩ h₀).app ⟨1⟩).app (op ⦋0⦌)
+    (nerveEquiv.symm ⟨{⟨1⟩}, rfl, fun _ hk ↦ hk.le⟩))
+
+/-- The simplicial functor to the cograph for a cut of `{0, 1}` with `0` before and `1` after the
+cut is given by a morphism. -/
+theorem functor_eq_ofFunctor_mk₁ (d : CutData Θ 1) (h₀ : d.cut ⟨0⟩ = false)
+    (h₁ : d.cut ⟨1⟩ = true) :
+    d.functor = SimplicialThickening.ofFunctor (Monotone.functor
+      (f := (ULift.down : ULift.{v} (Fin 2) → _)) (fun _ _ h ↦ h) ⋙
+        ComposableArrows.mk₁ (d.arrow h₀)) := by
+  have H (i) (b) (hi : d.cut i = b) : d.obj b i = (Monotone.functor
+      (f := (ULift.down : ULift.{v} (Fin 2) → _)) (fun _ _ h ↦ h) ⋙
+        ComposableArrows.mk₁ (d.arrow h₀)).obj i := by
+    obtain ⟨i⟩ := i
+    match i with
+    | 0 =>
+      obtain rfl : b = false := hi.symm.trans h₀
+      rfl
+    | 1 =>
+      obtain rfl : b = true := hi.symm.trans h₁
+      rfl
+  refine SimplicialThickening.functor_ext_of_two (fun i ↦ H _ _ rfl) ?_
+  suffices h : ∀ (b b') (hi : d.cut ⟨0⟩ = b) (hj : d.cut ⟨1⟩ = b'),
+      d.map ⟨0⟩ ⟨1⟩ b b' hi hj ≫ eqToHom (by rw [H _ b hi, H _ b' hj]; rfl) =
+        (SimplicialThickening.ofFunctor (Monotone.functor
+          (f := (ULift.down : ULift.{v} (Fin 2) → _)) (fun _ _ h ↦ h) ⋙
+            ComposableArrows.mk₁ (d.arrow h₀))).map ⟨⟨0⟩⟩ ⟨⟨1⟩⟩ by
+    exact h _ _ rfl rfl
+  intro b b' hi hj
+  obtain rfl : b = false := hi.symm.trans h₀
+  obtain rfl : b' = true := hj.symm.trans h₁
+  refine (Category.comp_id _).trans ?_
+  ext q s
+  let s' : ComposableArrows (SimplicialThickening.Path (⟨0⟩ : ULift.{v} (Fin 2)) ⟨1⟩) q.unop.len :=
+    s
+  let y : (nerve (TopSet (⟨1⟩ : ULift.{v} (Fin 2)))) _⦋0⦌ :=
+    nerveEquiv.symm ⟨{⟨1⟩}, rfl, fun _ hk ↦ hk.le⟩
+  have h : (nerveMap (d.tail h₁)).app q s = (nerve _).map (SimplexCategory.const q.unop ⦋0⦌ 0).op
+      y := by
+    refine nerve.ext_of_isThin (C := TopSet (⟨1⟩ : ULift.{v} (Fin 2))) (funext fun t ↦
+      Subtype.ext (Set.ext fun k ↦ ?_))
+    change (k ∈ (s'.obj t).I ∧ d.cut k = true) ↔ k = ⟨1⟩
+    obtain ⟨k⟩ := k
+    match k with
+    | 0 => simp [h₀]
+    | 1 => simpa [h₁] using (s'.obj t).right
+  refine (congrArg (((d.point ⟨0⟩ h₀).app ⟨1⟩).app q) h).trans ?_
+  refine (NatTrans.naturality_apply ((d.point ⟨0⟩ h₀).app ⟨1⟩) _ y).trans ?_
+  rfl
+
 end CutData
 
-end CategoryTheory.CopresheafDiagram
+end CopresheafDiagram
+
+end CategoryTheory
