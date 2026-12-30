@@ -142,8 +142,8 @@ theorem isInitialVertex_pointsVertex [∀ X Y : C, KanComplex (X ⟶[SSet] Y)]
     (points M).IsInitialVertex (pointsVertex X x) := by
   let e := elementsVertex (Collage.idHom X)
   have h₁ : M.elements.IsInitialVertex ((Hom.ofElement x).elementsMap.app _ e) :=
-    (Hom.isInitialVertex_elementsMap_app_iff _ (fun Y ↦ inferInstanceAs (KanComplex (X ⟶[SSet] Y))) hM
-      hx _).2 (isInitialVertex_elementsVertex_idHom X)
+    (Hom.isInitialVertex_elementsMap_app_iff _
+      (fun Y ↦ inferInstanceAs (KanComplex (X ⟶[SSet] Y))) hM hx _).2 (isInitialVertex_elementsVertex_idHom X)
   have h₂ : (Hom.ofElement x).elementsMap.app _ e = elementsVertex (coneHom
       (eHomEquiv SSet (𝟙 X) ≫ (Hom.ofElement x).app X)) :=
     (elementsMap_app_elementsVertex _ _).trans (congrArg elementsVertex
@@ -240,7 +240,8 @@ theorem exists_edge_act {X Y : C} {x : (M.obj X) _⦋0⦌} {y : (M.obj Y) _⦋0�
     SimplicialThickening.ofFunctor (Monotone.functor (f := (ULift.down : ULift.{v} (Fin 2) → _))
       (fun _ _ h ↦ h) ⋙ ComposableArrows.mk₁ g)
   obtain ⟨a, ha⟩ : ∃ a : CoherentPoint M (n := 1) G, (⟨G, a⟩ : Σ F, CoherentPoint M F) = e.edge :=
-    ⟨pointOf (n := op ⦋1⦌) e.edge G (hg'.trans ((edgeMk_edge _).trans (fromNerve_app_apply _ _ _))), mk_pointOf (n := op ⦋1⦌) _ _ _⟩
+    ⟨pointOf (n := op ⦋1⦌) e.edge G (hg'.trans ((edgeMk_edge _).trans (fromNerve_app_apply _ _ _))),
+      mk_pointOf (n := op ⦋1⦌) _ _ _⟩
   have h₀ := vertex_eq_of_eq _ ((congrArg ((points M).δ 1) ha).trans e.src_eq)
   have h₁ := vertex_eq_of_eq _ ((congrArg ((points M).δ 0) ha).trans e.tgt_eq)
   refine nonempty_edge_act g a (eq_of_heq (.trans ?_ h₀))

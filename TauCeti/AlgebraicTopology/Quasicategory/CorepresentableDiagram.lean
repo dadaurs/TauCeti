@@ -132,6 +132,9 @@ noncomputable def corepMap {l : L} {d : D} (r : ((Θ.obj l).obj d) _⦋0⦌) (Y 
     (d ⟶[SSet] Y) ⟶ (Θ.obj l).obj Y :=
   lift (SSet.const r) (𝟙 _) ≫ (Θ.obj l).act d Y
 
+lemma corepMap_eq {l : L} {d : D} (r : ((Θ.obj l).obj d) _⦋0⦌) (Y : D) :
+    corepMap Θ r Y = lift (SSet.const r) (𝟙 _) ≫ (Θ.obj l).act d Y := (rfl)
+
 lemma corepMap_app_apply {l : L} {d : D} (r : ((Θ.obj l).obj d) _⦋0⦌) (Y : D)
     {n : SimplexCategoryᵒᵖ} (f : (d ⟶[SSet] Y).obj n) :
     (corepMap Θ r Y).app n f = ((Θ.obj l).act d Y).app n
@@ -230,8 +233,8 @@ private lemma homMk_elementEdge_eq_iff (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj 
   rw [homEquiv'_apply, homEquiv'_apply]
   rfl
 
-/-- An element homotopic to the image of another under a morphism is, in the homotopy category of the
-nerve of the cograph, the composite with this morphism. -/
+/-- An element homotopic to the image of another under a morphism is the composite with this
+morphism, in the homotopy category of the nerve of the cograph. -/
 lemma homMk_elementEdge_comp_edgeMk (hΘ : ∀ l X, SSet.KanComplex ((Θ.obj l).obj X)) {l : L}
     {d Y : D} {x : ((Θ.obj l).obj d) _⦋0⦌} {f : d ⟶ Y} {y : ((Θ.obj l).obj Y) _⦋0⦌}
     (h : Nonempty (Edge y ((corepMap Θ x Y).app _ (homEquiv' d Y f)))) :
