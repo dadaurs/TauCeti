@@ -58,7 +58,7 @@ lemma HasColimitsOfSize.hasColimitsOfShapes_simplicialShape {Y : SSet.{max w v}}
   rw [join.inl_map_assoc, hφ, i.inv_hom_id_assoc]
 
 /-- Tensor products which preserve small colimits preserve realizations. -/
-lemma PreservesTensorColimits.simplicialShape_of_small [SymmetricMonoidal q]
+lemma PreservesTensorColimits.simplicialShape_of_small
     (h : PreservesTensorColimits smallShape.{w, v} q) :
     PreservesTensorColimits (fun _ : PUnit.{1} ↦ simplicialShape.{max w v}) q := fun a ↦ by
   let i : smallShape.{w, v} (SSet.uliftFunctor.{w}.obj (nerve SimplexCategoryᵒᵖ)) ≅

@@ -132,8 +132,8 @@ theorem mem_of_isCoCartesian {x y : X _⦋0⦌} (hx : x ∈ (fullSubfamily a q P
     (g : Edge x y) (hg : g.IsCoCartesian p) : y ∈ (fullSubfamily a q P).obj (op ⦋0⦌) := by
   have (s : S _⦋0⦌) : CoCartesianFibration (q s) := .of_isPullback (sq s)
   have hex (x : X _⦋0⦌) : ∃ s y, (a s).app _ y = x := by
-    obtain ⟨y, hy, -⟩ := Types.exists_of_isPullback ((sq (p.app _ x).2).app (op ⦋0⦌)) x (p.app _ x).1
-      (lift_id_const_app_zero _ _).symm
+    obtain ⟨y, hy, -⟩ := Types.exists_of_isPullback ((sq (p.app _ x).2).app (op ⦋0⦌)) x
+      (p.app _ x).1 (lift_id_const_app_zero _ _).symm
     exact ⟨_, y, hy⟩
   obtain ⟨s, x, rfl⟩ := hex x
   obtain ⟨s', y, rfl⟩ := hex y

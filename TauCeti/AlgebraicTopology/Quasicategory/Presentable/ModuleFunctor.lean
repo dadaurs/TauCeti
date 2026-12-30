@@ -258,7 +258,8 @@ theorem isRexObject_compactModules (hκ' : Cardinal.aleph0 < κ)
   let i := fiber.isoOfIsPullbackOfEq sq (lift_id_const_app_zero A (FinPointed.mk 1).vertex)
   let F : (⟨fiber (compactModules.proj κ q) ((FinPointed.mk 1).vertex, A), inferInstance⟩ :
       QCat.{max (w + 1) v}) ⟶
-        ⟨fiber (compactOperators κ (modulesOver.π A)) (FinPointed.mk 1).vertex, inferInstance⟩ := ObjectProperty.homMk i.inv
+        ⟨fiber (compactOperators κ (modulesOver.π A)) (FinPointed.mk 1).vertex, inferInstance⟩ :=
+    ObjectProperty.homMk i.inv
   have : IsIso F := ⟨ObjectProperty.homMk i.hom, ObjectProperty.hom_ext _ i.inv_hom_id,
     ObjectProperty.hom_ext _ i.hom_inv_id⟩
   exact .of_isCategoricalEquivalence (.of_isIso F) hA.isRexObject_compactOperators

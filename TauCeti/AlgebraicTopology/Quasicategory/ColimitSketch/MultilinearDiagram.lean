@@ -116,7 +116,8 @@ lemma values_ext {n : L} {Y : MultilinearOperators K P} {k : SimplexCategoryᵒ�
 def actSimplex {n : L} {Y Z : MultilinearOperators K P} {k : SimplexCategoryᵒᵖ}
     (f : (values K M P n Y).obj k) (g : (mapping Y Z).obj k) : (values K M P n Z).obj k :=
   have (l : Fin Y.idx.len) : (Y.fam l).Quasicategory := IsColimitClass.quasicategory K (Y.prop l)
-  ⟨f.1 ≫ g.1, fun l ↦ ⟨(familyComp (M.functor.obj n) (fun j : FinPointed.Hom.Over g.1 l ↦ Y.fam j.val)
+  ⟨f.1 ≫ g.1, fun l ↦ ⟨(familyComp (M.functor.obj n)
+      (fun j : FinPointed.Hom.Over g.1 l ↦ Y.fam j.val)
       (Z.fam l)).app k (fun j ↦ (f.2 j.val).val, (g.2 l).val),
     familyComp_mem (q := M.fiberProjections (f.1 ≫ g.1) l) (overIncl f.1 g.1 l)
       (bijective_overIncl f.1 g.1 l) (fun j ↦ (f.2 j.val).property) (g.2 l).property⟩⟩
@@ -131,7 +132,8 @@ def copresheaf (n : L) : SimplicialCopresheaf (MultilinearOperators K P) where
       naturality k k' f := by
         ext x
         refine Sigma.ext rfl (heq_of_eq (funext fun l ↦ Subtype.ext ?_))
-        exact (map_familyComp_app (M.functor.obj n) (fun j : FinPointed.Hom.Over x.2.1 l ↦ Y.fam j.val)
+        exact (map_familyComp_app (M.functor.obj n)
+          (fun j : FinPointed.Hom.Over x.2.1 l ↦ Y.fam j.val)
           (Z.fam l) f (fun j ↦ (x.1.2 j.val).val) (x.2.2 l).val).symm }
   act_id Y := by
     ext k x
@@ -193,7 +195,8 @@ def diagram : CopresheafDiagram (ULift.{u + 1} L) (MultilinearOperators K P) whe
         exact pre_app_familyComp_app _ _ _ _ _ }
   map_id n Y := by
     ext k x
-    refine values_ext ((congrArg (· ≫ x.1) (M.index.map_id n.down)).trans (Category.id_comp _)) fun l ↦ ?_
+    refine values_ext ((congrArg (· ≫ x.1) (M.index.map_id n.down)).trans
+      (Category.id_comp _)) fun l ↦ ?_
     refine Functor.functorHom_ext fun c a ↦ ?_
     ext z
     refine (pre_app_app_app _ _ _ _).trans (congrArg (Functor.HomObj.app (x.2 l).val c a) ?_)

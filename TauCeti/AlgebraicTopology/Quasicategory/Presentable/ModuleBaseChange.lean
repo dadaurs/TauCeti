@@ -69,7 +69,8 @@ theorem isCardinalCompact_transport (hκ' : Cardinal.aleph0 < κ)
     [Quasicategory (fiber (modulesOver.π B) (FinPointed.mk 1).vertex : SSet)]
     {x : (fiber (modulesOver.π A) (FinPointed.mk 1).vertex : SSet) _⦋0⦌}
     (hx : IsCardinalCompact x κ) : IsCardinalCompact
-      (((modules.fiberIsoOver A _).hom ≫ T.functor ≫ (modules.fiberIsoOver B _).inv).app _ x) κ := by
+      (((modules.fiberIsoOver A _).hom ≫ T.functor ≫ (modules.fiberIsoOver B _).inv).app _ x)
+        κ := by
   have := hq.symmetricMonoidal
   have hc : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have := hc.toInnerFibration
