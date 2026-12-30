@@ -84,6 +84,9 @@ noncomputable def freeUnit (hs : s ≫ bareEval A = 𝟙 X) :
         forgetTensor_def]
       simp only [Category.assoc])
 
+lemma freeUnit_h (hs : s ≫ bareEval A = 𝟙 X) : (freeUnit c hs).h =
+    s ▷ _ ≫ (freeTensorAdjunction A c).unit.h ≫ bareEval A := (rfl)
+
 lemma freeUnit_component_edge (hs : s ≫ bareEval A = 𝟙 X) (x : X _⦋0⦌) :
     ((freeUnit c hs).component x).edge =
       (bareEval A).app _ ((freeTensorAdjunction A c).unit.component (s.app _ x)).edge := by
