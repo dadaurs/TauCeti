@@ -8,6 +8,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.TensorColimits
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexTensorEvaluation
+public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.SeparateColimits
 public import TauCeti.AlgebraicTopology.Quasicategory.RexFunctors.TensorHom
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.Limit
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.SimplicialUniversalArrow
@@ -25,7 +26,8 @@ colimits.
 
 * `SSet.RexTensor.isCoCartesianPushforward_fold`: the left adjoint of the internal hom out of
   `A` is the pushforward of the family `T ↦ (A, T)` along the fold map.
-* `SSet.RexTensor.preservesTensorColimits`.
+* `SSet.RexTensor.preservesTensorColimits`: the tensor product preserves small colimits in each
+  variable.
 
 ## References
 
@@ -269,9 +271,9 @@ theorem isCoCartesianPushforward_fold (hκ' : Cardinal.aleph0 < κ)
   exact (hc T).of_edge_eq (H.component_edge T)
 
 include hκ in
-/-- **Tensor products preserve colimits.** -/
+/-- **Tensor products preserve small colimits in each variable.** -/
 theorem preservesTensorColimits (hκ' : Cardinal.aleph0 < κ) :
-    PreservesTensorColimits (shape.{w, w + 2} κ) (proj.{w, w + 1} κ) := by
+    PreservesTensorColimits smallShape.{w, w + 2} (proj.{w, w + 1} κ) := by
   intro a
   let U := underlyingIso.{w, w + 1} κ
   obtain ⟨⟨A, hA⟩, h⟩ := (vertexEquiv _).symm.surjective (U.inv.app _ a)
@@ -286,13 +288,23 @@ theorem preservesTensorColimits (hκ' : Cardinal.aleph0 < κ) :
   · have h := (isCoCartesianPushforward_one hA).precomp U.inv
     rwa [U.inv_hom_id] at h
   · exact (isCoCartesianPushforward_fold hA hκ hκ' adj).precomp U.inv
-  · refine (isCardinalShapeFamily_shape.{w, w + 2} κ).preservesColimitsOfShapes ?_
-    have := PreservesCardinalSmallColimits.of_preservesColimitsOfSize.{w, w + 2} L.hom κ
-    have h₁ := PreservesCardinalSmallColimits.of_isIso.{w, w + 2} (κ := κ) U.inv
-    have h₂ := PreservesCardinalSmallColimits.of_isIso.{w, w + 2} (κ := κ) U.hom
-    have h₃ := PreservesCardinalSmallColimits.comp.{w, w + 2} (κ := κ) L.hom U.hom
-    exact PreservesCardinalSmallColimits.comp.{w, w + 2} (κ := κ) U.inv (L.hom ≫ U.hom)
+  · rw [preservesColimitsOfShapes_smallShape_iff]
+    have h₁ : PreservesColimitsOfSize.{w, w + 2} U.inv := .of_isIso _
+    have h₂ : PreservesColimitsOfSize.{w, w + 2} U.hom := .of_isIso _
+    exact .comp U.inv (L.hom ≫ U.hom)
 
 end SSet.RexTensor
+
+/-- A tensor product which preserves small colimits in each variable preserves `κ`-small ones. -/
+theorem SSet.PreservesTensorColimits.of_smallShape {κ : Cardinal.{w}} {ι : Type*}
+    {K : ι → SSet.{max w u}} (hK : IsCardinalShapeFamily κ K) {X : SSet.{max w u}}
+    {q : X ⟶ nerve FinPointed.{max w u}}
+    [HasColimitsOfSize.{w, max w u} (fiber q (FinPointed.mk 1).vertex : SSet)]
+    (h : PreservesTensorColimits smallShape.{w, u} q) : PreservesTensorColimits K q := by
+  intro a
+  obtain ⟨s, t, h₀, h₁, h₂, ht⟩ := h a
+  have := (preservesColimitsOfShapes_smallShape_iff t).1 ht
+  exact ⟨s, t, h₀, h₁, h₂, hK.preservesColimitsOfShapes
+    (PreservesCardinalSmallColimits.of_preservesColimitsOfSize.{w, u} t κ)⟩
 
 end

@@ -6,9 +6,11 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.MonoidAlgebra
+public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.PresentablyMonoidalAlgebra
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexAccessible
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexTensorAlgebra
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexTensorClosed
+import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexTensorColimits
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.TensorFullSubcategory
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.CardinalSmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentable
@@ -39,8 +41,8 @@ and such a quasicategory is a commutative algebra object of `RexTensor κ`.
 
 ## Main results
 
-* `SSet.RexTensor.preservesTensorColimits_compact`: the tensor product of `κ`-compact objects
-  preserves `κ`-small colimits in each variable.
+* `SSet.RexTensor.isCardinalPresentablyMonoidal_proj`: the tensor product of `κ`-presentable
+  quasicategories is a `κ`-presentably symmetric monoidal structure on `Pr^L_κ`.
 * `SSet.RexTensor.exists_commAlgebra_prLCardinal`: the commutative algebra object, with its
   operations.
 
@@ -91,7 +93,7 @@ theorem isCategoricalEquivalence_prLUnderlying (hκ : κ.IsRegular) (hκ' : Card
 noncomputable abbrev compactProj (κ : Cardinal.{w}) :
     (fullSubcategory (proj.{w, w + 1} κ) fun x ↦ IsCardinalCompact x κ : SSet.{w + 2}) ⟶
       nerve FinPointed.{w + 2} :=
-  (fullSubcategory (proj.{w, w + 1} κ) fun x ↦ IsCardinalCompact x κ).ι ≫ proj.{w, w + 1} κ
+  compactOperators.{w, w + 2} κ (proj.{w, w + 1} κ)
 
 private lemma cardinalPresentableObjects_fiber (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ) :
     cardinalPresentableObjects.{w, w + 2} κ
@@ -101,25 +103,16 @@ private lemma cardinalPresentableObjects_fiber (hκ : κ.IsRegular) (hκ' : Card
   ⟨(h.isCardinalAccessible_iff κ).1 h'.1,
     ((h.isPresentable_iff.{w, w + 2}).1 h'.isPresentable).toHasColimitsOfSize⟩
 
-private lemma preservesColimitsOfShapes_ι_of_eq {ι : Type*} {K : ι → SSet.{v}} {X : SSet.{v}}
-    {S T : X.Subcomplex} (h : S = T) (hS : PreservesColimitsOfShapes K S.ι) :
-    PreservesColimitsOfShapes K T.ι := h ▸ hS
-
-/-- The tensor product of `κ`-compact objects preserves `κ`-small colimits in each variable. -/
-theorem preservesTensorColimits_compact (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ) :
-    PreservesTensorColimits (shape.{w, w + 2} κ) (compactProj κ) := by
-  obtain ⟨_, _⟩ := cardinalPresentableObjects_fiber hκ hκ'
-  have : HasCardinalSmallColimits
-      (fiber (proj.{w, w + 1} κ) (FinPointed.mk 1).vertex : SSet) κ :=
-    .of_hasColimitsOfSize.{w, w + 2} _ _
-  have : CoCartesianFibration (proj.{w, w + 1} κ) :=
-    (symmetricMonoidal.{w, w + 1} hκ').toCoCartesianFibration
-  have hK := (isCardinalShapeFamily_shape.{w, w + 2} κ).preservesColimitsOfShapes
-    (IsCardinalAccessible.preservesCardinalSmallColimits_compactObjects_ι
-      (fiber (proj.{w, w + 1} κ) (FinPointed.mk 1).vertex : SSet) κ)
-  exact (preservesTensorColimits hκ hκ').fullSubcategory
-    (isClosedUnderEquivalences_isCardinalCompact _ κ) (isTensorClosed_isCardinalCompact hκ hκ')
-    (preservesColimitsOfShapes_ι_of_eq (compactObjects_eq _ _) hK)
+/-- **`Pr^L_κ` is `κ`-presentably symmetric monoidal.** For an uncountable regular cardinal `κ`, the
+symmetric monoidal quasicategory `RexTensor κ`, whose underlying quasicategory is equivalent to
+`PrLCardinal κ`, is `κ`-presentably symmetric monoidal. -/
+theorem isCardinalPresentablyMonoidal_proj (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ) :
+    IsCardinalPresentablyMonoidal.{w, w + 2} κ (proj.{w, w + 1} κ) where
+  symmetricMonoidal := symmetricMonoidal.{w, w + 1} hκ'
+  hasColimitsOfSize := (cardinalPresentableObjects_fiber hκ hκ').2
+  isCardinalAccessible := (cardinalPresentableObjects_fiber hκ hκ').1
+  preservesTensorColimits := preservesTensorColimits hκ hκ'
+  isTensorClosed := isTensorClosed_isCardinalCompact hκ hκ'
 
 private lemma exists_isCategoricalEquivalence_compactPart_prLCardinal (hκ : κ.IsRegular)
     (hκ' : Cardinal.aleph0 < κ) :
@@ -163,13 +156,13 @@ theorem exists_commAlgebra_prLCardinal (hκ : κ.IsRegular) (hκ' : Cardinal.ale
         Represents hM (.mk β.toFun β.map_zero) g →
           homMk (e m) ≫ homMk ((nerve.edgeMk β).map (ihomOver.obj₀Equiv R.val).val) =
             homMk (edgeMk g) ≫ homMk (e n) := by
-  have hsm := symmetricMonoidal_compact hκ hκ'
+  have hsm := (isCardinalPresentablyMonoidal_proj hκ hκ').symmetricMonoidal_compactOperators
   have : CoCartesianFibration (compactProj κ) := hsm.toCoCartesianFibration
   obtain ⟨f, hf⟩ := exists_isCategoricalEquivalence_compactPart_prLCardinal hκ hκ'
   have h' := (cardinalPresentableObjects_prLCardinal hκ hκ').isRexObject_compactPart
   have hC := IsRexObject.of_isCategoricalEquivalence hf h'
   obtain ⟨hM, R, e, hi, h₁, h₂⟩ := exists_commAlgebra.{w + 2, w} hκ' (compactProj κ) hsm.isSegal hC
-    (preservesTensorColimits_compact hκ hκ')
+    (isCardinalPresentablyMonoidal_proj hκ hκ').preservesTensorColimits_compactOperators
   refine ⟨hM, R, e, ?_, h₁, h₂⟩
   obtain ⟨i⟩ := hi
   refine ⟨i ≪≫ ?_⟩
