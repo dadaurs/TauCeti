@@ -58,36 +58,44 @@ lemma _root_.CategoryTheory.Limits.IsInitial.lift_const_nerveContraction_h {C : 
 
 namespace SSet
 
-variable {C : Type u} [SmallCategory C] {E : SSet.{u}} (q : E ⟶ nerve C)
+variable {C : Type u} [SmallCategory C]
 
-/-- The strict model of a coCartesian fibration over the nerve of a category. -/
+section
+
+variable {E B : SSet.{u}} (q : E ⟶ B) (φ : nerve C ⟶ B)
+
+/-- The strict model of the pullback of a coCartesian fibration along a map `φ` from the nerve of a
+category. -/
 @[expose]
-def strictModel : C ⥤ SSet.{u} where
-  obj c := coCartesianLifts q (nerveMap (Under.forget c))
+def strictModelAlong : C ⥤ SSet.{u} where
+  obj c := coCartesianLifts q (nerveMap (Under.forget c) ≫ φ)
   map f := coCartesianLifts.restrict q (nerveMap (Under.map f)) rfl
   map_id c := coCartesianLifts.restrict_eq_id _ _
     ((congrArg nerveMap (Under.mapId_eq c)).trans (TauCeti.nerveMap_id _))
   map_comp {c c' c''} f g := by
     have h := coCartesianLifts.restrict_comp_restrict (q := q)
-      (φ := nerveMap (Under.forget c)) (φ' := nerveMap (Under.forget c'))
-      (φ'' := nerveMap (Under.forget c'')) (nerveMap (Under.map f)) rfl (nerveMap (Under.map g)) rfl
+      (φ := nerveMap (Under.forget c) ≫ φ) (φ' := nerveMap (Under.forget c') ≫ φ)
+      (φ'' := nerveMap (Under.forget c'') ≫ φ) (nerveMap (Under.map f)) rfl
+      (nerveMap (Under.map g)) rfl
     exact (coCartesianLifts.restrict_congr (congrArg nerveMap (Under.mapComp_eq f g)) _ _).trans
       h.symm
 
-namespace strictModel
+namespace strictModelAlong
 
-lemma obj_eq (c : C) : (strictModel q).obj c = coCartesianLifts q (nerveMap (Under.forget c)) :=
+lemma obj_eq (c : C) :
+    (strictModelAlong q φ).obj c = coCartesianLifts q (nerveMap (Under.forget c) ≫ φ) :=
   (rfl)
 
-instance [InnerFibration q] (c : C) : Quasicategory ((strictModel q).obj c) :=
+instance [InnerFibration q] (c : C) : Quasicategory ((strictModelAlong q φ).obj c) :=
   inferInstanceAs (Quasicategory (coCartesianLifts q _ : SSet))
 
 /-- Evaluation at the identity of `c`. -/
 @[expose]
-def eval (c : C) : (strictModel q).obj c ⟶ fiber q (nerveEquiv.symm c) :=
+def eval (c : C) : (strictModelAlong q φ).obj c ⟶ fiber q (φ.app _ (nerveEquiv.symm c)) :=
   coCartesianLifts.eval q (T := nerve (Under c)) (nerveEquiv.symm (Under.mk (𝟙 c))) rfl
 
-theorem rlp_eval [CoCartesianFibration q] (c : C) : (monomorphisms SSet.{u}).rlp (eval q c) :=
+theorem rlp_eval [Quasicategory B] [CoCartesianFibration q] (c : C) :
+    (monomorphisms SSet.{u}).rlp (eval q φ c) :=
   coCartesianLifts.rlp_eval (IsInitial.nerveContraction Under.mkIdInitial).h
     (IsInitial.nerveContraction Under.mkIdInitial).h₀
     (IsInitial.nerveContraction Under.mkIdInitial).h₁
@@ -95,21 +103,56 @@ theorem rlp_eval [CoCartesianFibration q] (c : C) : (monomorphisms SSet.{u}).rlp
 
 /-- The maps of the strict model correspond to coCartesian transport of the fibres. -/
 theorem exists_isEquivalence_map_eval [InnerFibration q] {c c' : C} (f : c ⟶ c')
-    (F : CoCartesianTransport q (nerve.edgeMk f)) : 
-    ∃ α : Edge ((ihomObj₀Equiv _ _).symm (eval q c ≫ F.functor))
-      ((ihomObj₀Equiv _ _).symm ((strictModel q).map f ≫ eval q c')), α.IsEquivalence := by
+    (F : CoCartesianTransport q ((nerve.edgeMk f).map φ)) :
+    ∃ α : Edge ((ihomObj₀Equiv _ _).symm (eval q φ c ≫ F.functor))
+      ((ihomObj₀Equiv _ _).symm ((strictModelAlong q φ).map f ≫ eval q φ c')),
+        α.IsEquivalence := by
   let e : Under.mk (𝟙 c) ⟶ (Under.map f).obj (Under.mk (𝟙 c')) := Under.homMk f
-  have h : (strictModel q).map f ≫ eval q c' = coCartesianLifts.eval q
-      (φ := nerveMap (Under.forget c))
+  have h : (strictModelAlong q φ).map f ≫ eval q φ c' = coCartesianLifts.eval q
+      (φ := nerveMap (Under.forget c) ≫ φ)
       (nerveEquiv.symm ((Under.map f).obj (Under.mk (𝟙 c')))) rfl :=
-    coCartesianLifts.restrict_comp_eval (q := q) (φ := nerveMap (Under.forget c))
-      (φ' := nerveMap (Under.forget c')) (nerveMap (Under.map f)) rfl
+    coCartesianLifts.restrict_comp_eval (q := q) (φ := nerveMap (Under.forget c) ≫ φ)
+      (φ' := nerveMap (Under.forget c') ≫ φ) (nerveMap (Under.map f)) rfl
       (nerveEquiv.symm (Under.mk (𝟙 c'))) rfl
   rw [h]
-  exact coCartesianLifts.exists_isEquivalence_eval (q := q) (φ := nerveMap (Under.forget c))
-    (nerve.edgeMk e) (e' := nerve.edgeMk f)
-    ((Edge.map_edge _ _).symm.trans
-      ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap _ _)).trans (Edge.ofEq_edge _ _ _))) rfl rfl F
+  exact coCartesianLifts.exists_isEquivalence_eval (q := q) (φ := nerveMap (Under.forget c) ≫ φ)
+    (nerve.edgeMk e) (e' := (nerve.edgeMk f).map φ)
+    ((congrArg (φ.app _) ((Edge.map_edge _ _).symm.trans
+      ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap _ _)).trans (Edge.ofEq_edge _ _ _)))).trans
+        (Edge.map_edge _ _).symm) rfl rfl F
+
+end strictModelAlong
+
+end
+
+variable {E : SSet.{u}} (q : E ⟶ nerve C)
+
+/-- The strict model of a coCartesian fibration over the nerve of a category. -/
+@[expose]
+def strictModel : C ⥤ SSet.{u} := strictModelAlong q (𝟙 _)
+
+namespace strictModel
+
+lemma obj_eq (c : C) : (strictModel q).obj c = coCartesianLifts q (nerveMap (Under.forget c)) :=
+  (rfl)
+
+instance [InnerFibration q] (c : C) : Quasicategory ((strictModel q).obj c) :=
+  inferInstanceAs (Quasicategory ((strictModelAlong q (𝟙 _)).obj c))
+
+/-- Evaluation at the identity of `c`. -/
+@[expose]
+def eval (c : C) : (strictModel q).obj c ⟶ fiber q (nerveEquiv.symm c) :=
+  strictModelAlong.eval q (𝟙 _) c
+
+theorem rlp_eval [CoCartesianFibration q] (c : C) : (monomorphisms SSet.{u}).rlp (eval q c) :=
+  strictModelAlong.rlp_eval q (𝟙 _) c
+
+/-- The maps of the strict model correspond to coCartesian transport of the fibres. -/
+theorem exists_isEquivalence_map_eval [InnerFibration q] {c c' : C} (f : c ⟶ c')
+    (F : CoCartesianTransport q (nerve.edgeMk f)) :
+    ∃ α : Edge ((ihomObj₀Equiv _ _).symm (eval q c ≫ F.functor))
+      ((ihomObj₀Equiv _ _).symm ((strictModel q).map f ≫ eval q c')), α.IsEquivalence :=
+  strictModelAlong.exists_isEquivalence_map_eval q (𝟙 _) f F
 
 end strictModel
 

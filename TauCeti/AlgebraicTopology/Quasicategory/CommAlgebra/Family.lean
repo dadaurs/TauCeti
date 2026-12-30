@@ -41,7 +41,8 @@ variable {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}} {T : Type u} [SmallCate
 private lemma toDiagram_eq (Φ : nerve T ⟶ commAlgebras q) :
     toDiagram Φ = (nerve.prodIso _ _).hom ≫ nerve FinPointed.{u} ◁ Φ ≫
       moduleFamily.univAlgebra q :=
-  (toDiagram_def Φ).trans <| congrArg ((nerve.prodIso _ _).hom ≫ ·) (ihomOver.homEquiv_comp_coe Φ (commAlgebras q).ι)
+  (toDiagram_def Φ).trans <| congrArg ((nerve.prodIso _ _).hom ≫ ·)
+    (ihomOver.homEquiv_comp_coe Φ (commAlgebras q).ι)
 
 /-- An edge of the `∞`-category of commutative algebras in the image of the nerve of a category is
 an equivalence if it is one on underlying objects. -/
@@ -51,7 +52,8 @@ theorem isEquivalence_map_of_toDiagram [SymmetricMonoidal q] {Φ : nerve T ⟶ c
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have : X.Quasicategory := quasicategory_of_innerFibration q
   have h₁ := algebraFunctors.isEquivalence_of_evalAt_one
-    (((nerve.edgeMk f).map Φ).map (commAlgebrasIso q).hom) ((Edge.isEquivalence_iff_of_edge_eq ?_).1 h)
+    (((nerve.edgeMk f).map Φ).map (commAlgebrasIso q).hom)
+      ((Edge.isEquivalence_iff_of_edge_eq ?_).1 h)
   · have h₂ := h₁.map (commAlgebrasIso q).inv
     refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 h₂
     exact congrArg (fun k ↦ k.app _ ((nerve.edgeMk f).map Φ).edge) (commAlgebrasIso q).hom_inv_id
@@ -74,7 +76,7 @@ theorem isEquivalence_map_of_toDiagram [SymmetricMonoidal q] {Φ : nerve T ⟶ c
               ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap (CategoryTheory.Prod.snd _ _)
                 (𝟙 (FinPointed.mk.{u} 1) ×ₘ f))).trans (Edge.ofEq_edge _ _ _)))))
     · rw [← whiskerLeft_toAlgebraFunctors_ev, ← Category.assoc (toAlgebraFunctors q),
-        ← Category.assoc Φ, ihomFamily.comp_evalAt, ← whiskerLeft_comp_assoc, lift_whiskerLeft_assoc,
-        Category.id_comp]
+        ← Category.assoc Φ, ihomFamily.comp_evalAt, ← whiskerLeft_comp_assoc,
+        lift_whiskerLeft_assoc, Category.id_comp]
 end SSet.commAlgebras
 end

@@ -56,7 +56,8 @@ private noncomputable abbrev constantFunctor (κ : Cardinal.{w}) (n : FinPointed
     (MultilinearOperators.embedding n)
 
 /-- The map `M(⟨n⟩, f)` is represented by the family of `n` copies of `M(⟨1⟩, f)`. -/
-private lemma exists_represents_transition (hC : ∀ t, IsRexObject κ ⟨M.obj (.mk 1, t), inferInstance⟩)
+private lemma exists_represents_transition
+    (hC : ∀ t, IsRexObject κ ⟨M.obj (.mk 1, t), inferInstance⟩)
     {t t' : T} (f : t ⟶ t') (hf : IsCategoricalEquivalence
       (X := ⟨M.obj (.mk 1, t), inferInstance⟩) (Y := ⟨M.obj (.mk 1, t'), inferInstance⟩)
         (ObjectProperty.homMk (monoidFamily.transition M f))) (n : FinPointed.{max w u}) :
