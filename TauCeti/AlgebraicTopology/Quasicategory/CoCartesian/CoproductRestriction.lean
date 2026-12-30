@@ -25,6 +25,7 @@ lift.
   `SSet.markedFamily.isCoCartesian_restr_of_isColimit`: the criterion for coCartesian edges.
 * `SSet.ihomFamily.exists_edge_restr_eq_of_isColimit`,
   `SSet.markedFamily.exists_edge_restr_eq_of_isColimit`: the existence of lifts.
+* `SSet.markedFamily.isPullback_restr_of_isColimit`: functors on `K₁ ⊔ K₂` are pairs of functors.
 
 ## References
 
@@ -225,6 +226,57 @@ theorem exists_edge_restr_eq_of_isColimit [B.Quasicategory] [CoCartesianFibratio
     (φ.mem_fullEnhancedSubcategory_obj_iff (PreservesMarked M)).2 ⟨hG, hG'⟩
   exact ⟨⟨G', (mem_fullEnhancedSubcategory_obj_zero_iff _ _).2 hG'⟩, φ.toSubcomplex _ hφM,
     fun k ↦ (hφ k).of_edge_eq rfl, Subtype.ext ((hr _).trans hφe)⟩
+
+/-- **Functors on a coproduct.** The functors on `K = K₁ ⊔ K₂` which preserve marked edges are the
+pairs of such functors on `K₁` and `K₂` with the same parameter, if the marked edges of `K` are
+those of `K₁` and `K₂`. -/
+theorem isPullback_restr_of_isColimit {M₂ : Set (K₂ _⦋1⦌)} {f₁ : K₁ ⊗ Z ⟶ B} {f₂ : K₂ ⊗ Z ⟶ B}
+    (h₁ : f₁ = j₁ ▷ Z ≫ f) (h₂ : f₂ = j₂ ▷ Z ≫ f) (hj₁ : ∀ e ∈ M₁, j₁.app _ e ∈ M)
+    (hj₂ : ∀ e ∈ M₂, j₂.app _ e ∈ M)
+    (hM : ∀ e ∈ M, (∃ e₁ ∈ M₁, j₁.app _ e₁ = e) ∨ ∃ e₂ ∈ M₂, j₂.app _ e₂ = e) :
+    IsPullback (restr q j₂ h₂ hj₂) (restr q j₁ h₁ hj₁) (ι q f₂ M₂ ≫ π q f₂)
+      (ι q f₁ M₁ ≫ π q f₁) := by
+  subst h₁ h₂
+  have key {W : SSet.{u}} (a₂ : W ⟶ markedFamily q (j₂ ▷ Z ≫ f) M₂)
+      (a₁ : W ⟶ markedFamily q (j₁ ▷ Z ≫ f) M₁)
+      (h : a₂ ≫ ι q _ M₂ ≫ π q _ = a₁ ≫ ι q _ M₁ ≫ π q _) :
+      ∃ a : W ⟶ markedFamily q f M, a ≫ restr q j₂ (f := f) rfl hj₂ = a₂ ∧
+        a ≫ restr q j₁ (f := f) rfl hj₁ = a₁ := by
+    obtain ⟨a, ha₁, ha₂⟩ := ihomFamily.exists_comp_restr_eq hK (a₁ ≫ ι q _ M₁) (a₂ ≫ ι q _ M₂)
+      (by rw [Category.assoc, Category.assoc, h])
+    have ha (w : W _⦋0⦌) : PreservesMarked M (a.app _ w) := by
+      refine preservesMarked_iff.2 fun k k' e he ↦ ?_
+      obtain ⟨e₁, he₁, h'⟩ | ⟨e₂, he₂, h'⟩ := hM _ he
+      · have hw : (ihomFamily.restr q j₁ (f := f) rfl).app _ (a.app _ w) = (a₁.app _ w).val :=
+          ConcreteCategory.congr_hom (NatTrans.congr_app ha₁ _) w
+        have := (preservesMarked_restr_iff j₁ (f := f) rfl).1
+          (hw ▸ (mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 (a₁.app _ w).property)
+          (Edge.mk' e₁) he₁
+        exact this.of_edge_eq (congrArg (fun a ↦ (ev q f).app _ (a, _)) h')
+      · have hw : (ihomFamily.restr q j₂ (f := f) rfl).app _ (a.app _ w) = (a₂.app _ w).val :=
+          ConcreteCategory.congr_hom (NatTrans.congr_app ha₂ _) w
+        have := (preservesMarked_restr_iff j₂ (f := f) rfl).1
+          (hw ▸ (mem_fullEnhancedSubcategory_obj_zero_iff _ _).1 (a₂.app _ w).property)
+          (Edge.mk' e₂) he₂
+        exact this.of_edge_eq (congrArg (fun a ↦ (ev q f).app _ (a, _)) h')
+    refine ⟨Subcomplex.lift a ((range_le_fullEnhancedSubcategory_iff _ _).2 ha), ?_, ?_⟩
+    · rw [← cancel_mono (ι q _ M₂), Category.assoc, restr_ι,
+        Subcomplex.lift_ι_assoc, ha₂]
+    · rw [← cancel_mono (ι q _ M₁), Category.assoc, restr_ι,
+        Subcomplex.lift_ι_assoc, ha₁]
+  refine ⟨⟨by rw [restr_ι_assoc, restr_ι_assoc, ihomFamily.restr_π, ihomFamily.restr_π]⟩,
+    ⟨PullbackCone.isLimitAux' _ fun s ↦ ⟨(key _ _ s.condition).choose,
+      (key _ _ s.condition).choose_spec.1, (key _ _ s.condition).choose_spec.2,
+      fun {m} hm₂ hm₁ ↦ ?_⟩⟩⟩
+  have h := (key _ _ s.condition).choose_spec
+  rw [← cancel_mono (ι q f M)]
+  refine ihomFamily.hom_ext_restr hK ?_ ?_
+  · exact ((Category.assoc _ _ _).trans (congrArg (m ≫ ·) (restr_ι j₁ (f := f) rfl hj₁).symm)).trans
+      ((congrArg (· ≫ ι q _ M₁) (hm₁.trans h.2.symm)).trans
+        (congrArg (_ ≫ ·) (restr_ι j₁ (f := f) rfl hj₁)))
+  · exact ((Category.assoc _ _ _).trans (congrArg (m ≫ ·) (restr_ι j₂ (f := f) rfl hj₂).symm)).trans
+      ((congrArg (· ≫ ι q _ M₂) (hm₂.trans h.1.symm)).trans
+        (congrArg (_ ≫ ·) (restr_ι j₂ (f := f) rfl hj₂)))
 
 end markedFamily
 

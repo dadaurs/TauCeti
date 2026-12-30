@@ -64,9 +64,6 @@ section
 
 variable [InnerFibration q]
 
-instance : InnerFibration (restr q nullShape linear.{u}) :=
-  markedFamily.innerFibration_restr (nerveMap nullShape) (moduleShape_comp nullShape linear) _
-
 instance : InnerFibration (toAlgebra q) :=
   markedFamily.innerFibration_restr (nerveMap (nullShape ⋙ linear))
     (moduleShape_comp (nullShape ⋙ linear) (𝟭 _)) _
