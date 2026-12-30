@@ -88,7 +88,9 @@ private lemma app_map_ι {s : S _⦋0⦌} {x y : (fiber p s : SSet) _⦋0⦌} (g
   rw [← Edge.map_edge, g.map_map_edge_of_comp_eq (fiber.ι_comp p s), Edge.map_edge,
       const_app_one, Edge.id_edge]
 
-private lemma homMk_eq_of_map_ι [InnerFibration p] [X.Quasicategory] {s : S _⦋0⦌}
+/-- The inclusion of a fibre over a strict Segal simplicial set is faithful on homotopy
+categories. -/
+lemma homMk_eq_of_map_ι [InnerFibration p] [X.Quasicategory] {s : S _⦋0⦌}
     {x y : (fiber p s : SSet) _⦋0⦌} {g g' : Edge x y}
     (h : homMk (g.map (fiber p s).ι) = homMk (g'.map (fiber p s).ι)) : homMk g = homMk g' := by
   obtain ⟨c⟩ := (homMk_eq_homMk_iff _ _).1 h

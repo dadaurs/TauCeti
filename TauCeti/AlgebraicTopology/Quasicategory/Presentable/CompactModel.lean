@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.StrictEmbedding
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.EquivalentEdges
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalHom
 import TauCeti.AlgebraicTopology.Quasicategory.Comma.Edge
 import TauCeti.AlgebraicTopology.Quasicategory.HomotopyCategory.Homotopy
 import TauCeti.AlgebraicTopology.Quasicategory.VertexReplacement
@@ -86,18 +87,6 @@ private lemma homMk_comp_eq_of_map [IsFullyFaithful g] {x y y' z : X _⦋0⦌} {
   rw [Functor.map_comp, Functor.map_comp, mapHomotopyCategory_map_homMk,
     mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk]
   exact h
-
-omit [CoCartesianFibration p] [X.Quasicategory] [E.Quasicategory] [S.Quasicategory] in
-/-- Commutative squares in the homotopy category only depend on the underlying edges. -/
-lemma HomotopyCategory.homMk_square_of_edge_eq {x y₁ y₂ z x' y₁' y₂' z' : E _⦋0⦌} {e₁ : Edge x y₁}
-    {f₁ : Edge y₁ z} {e₂ : Edge x y₂} {f₂ : Edge y₂ z} {e₁' : Edge x' y₁'} {f₁' : Edge y₁' z'}
-    {e₂' : Edge x' y₂'} {f₂' : Edge y₂' z'} (he₁ : e₁.edge = e₁'.edge) (hf₁ : f₁.edge = f₁'.edge)
-    (he₂ : e₂.edge = e₂'.edge) (hf₂ : f₂.edge = f₂'.edge)
-    (h : homMk e₁ ≫ homMk f₁ = homMk e₂ ≫ homMk f₂) :
-    homMk e₁' ≫ homMk f₁' = homMk e₂' ≫ homMk f₂' := by
-  obtain rfl : x = x' := by rw [← e₁.src_eq, ← e₁'.src_eq, he₁]
-  obtain rfl : z = z' := by rw [← f₁.tgt_eq, ← f₁'.tgt_eq, hf₁]
-  exact homMk_comp_homMk_eq_comp_of_edge_eq he₁ hf₁ he₂ hf₂ h
 
 /-- The lift of a functor with compact models is given by compact models. -/
 private lemma isCoCartesian_of_compactModel (hg : IsStrictCompactEmbedding κ p g)
@@ -182,7 +171,7 @@ theorem IsStrictCompactEmbedding.exists_lift_of_compactModel (hg : IsStrictCompa
     rfl
   have key {s t : S _⦋0⦌} (e : Edge s t) (he : e.edge ∈ M) :=
     isCoCartesian_of_compactModel hg hp χ hχ (fun {s t} e ↦ by
-      refine homMk_square_of_edge_eq ?_ (hχC _) (hχC _) rfl (C.homMk_component_naturality e)
+      refine homMk_square_of_edge_eq (C.homMk_component_naturality e) ?_ (hχC _) (hχC _) rfl
       rw [← hN, Edge.map_edge, Edge.map_edge, Edge.map_edge, NatTrans.comp_app_apply])
         L.component hL e (hU e he).some
   exact ⟨ι₀ ≫ l, L, χ, fun s ↦ ⟨hχ s, hL s⟩, fun s ↦ (key (Edge.id s) (hM s)).1,

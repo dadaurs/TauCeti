@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactModel
 import TauCeti.AlgebraicTopology.Quasicategory.AccessibleFunctor.Objectwise
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalHom
 import TauCeti.AlgebraicTopology.Quasicategory.Comma.Edge
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SliceFactorization
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Objectwise
@@ -174,8 +175,8 @@ private lemma exists_compactModel {N : S ⟶ E} {A : S ⟶ X} (U : Homotopy N (A
       rw [NatTrans.comp_app_apply, e.yonedaEquiv_symm_edge_app_one])
     isEquivalence_tgtEdge := (Edge.isEquivalence_ofEq_iff _ _).2 (hH i₁)
     comm := by
-      refine homMk_square_of_edge_eq rfl (Edge.ofEq_edge _ _ _).symm (Edge.ofEq_edge _ _ _).symm
-        ?_ (H.homMk_component_naturality e₀₁)
+      refine homMk_square_of_edge_eq (H.homMk_component_naturality e₀₁) rfl
+        (Edge.ofEq_edge _ _ _).symm (Edge.ofEq_edge _ _ _).symm ?_
       rw [Edge.map_edge, Edge.map_edge, NatTrans.comp_app_apply, he₀₁]
     toSection := c
     map_toSection := by
