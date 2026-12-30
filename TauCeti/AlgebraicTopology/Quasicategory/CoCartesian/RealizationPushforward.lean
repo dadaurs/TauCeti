@@ -67,7 +67,7 @@ theorem isColimitCocone_comp_fiber_ι [B.Quasicategory] [InnerFibration q]
     {b : B _⦋0⦌} {ψ : join simplicialShape.{u} Δ[0] ⟶ (fiber q b : SSet)}
     (hψ : IsColimitCocone ψ) : IsColimitCocone (ψ ≫ (fiber q b).ι) := by
   have : X.Quasicategory := quasicategory_of_innerFibration q
-  obtain ⟨ψ', hd, hψ', hψq⟩ := hasFiberwiseRealizations_iff.1 hq b
+  obtain ⟨ψ', hd, hψ', hψq⟩ := hasFiberwiseColimits_iff.1 hq b
     ((join.inl _ _ ≫ ψ) ≫ (fiber q b).ι) (by rw [Category.assoc, fiber.ι_comp, comp_const])
   have h : fiber.lift ψ' q b hψq ≫ (fiber q b).ι = ψ' := fiber.lift_ι _ _ _ _
   refine IsColimitCocone.comp_of_comp (φ := fiber.lift ψ' q b hψq)
@@ -87,7 +87,7 @@ theorem isColimitCocone_comp_eval (hq : HasFiberwiseRealizations q) {T : SSet.{u
   let e := markedFamily.fiberIsoCoCartesianLifts q φ' z
   let p := markedFamily.ι q φ' Set.univ ≫ ihomFamily.π q φ'
   have hp : HasFiberwiseRealizations p := by
-    refine hasFiberwiseRealizations_iff.2 fun z d hd ↦ ?_
+    refine hasFiberwiseColimits_iff.2 fun z d hd ↦ ?_
     obtain ⟨χ, h₁, h₂, h₃, -⟩ := markedFamily.exists_isColimitCocone_evalAt hq d hd
     exact ⟨χ, h₁, h₂, h₃⟩
   have hψ' : IsColimitCocone (ψ ≫ e.inv) := by

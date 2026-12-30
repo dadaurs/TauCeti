@@ -102,7 +102,7 @@ theorem preservesTensorColimits_of_isBarrBeck (adj : Bicategory.Adjunction F G)
   have : Quasicategory C := inferInstance
   have hDq : Quasicategory D := inferInstance
   have hD : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u}) D := fun _ d ↦ by
-    obtain ⟨ψ, hd, hψ, hψr⟩ := hasFiberwiseRealizations_iff.1 hr _ (d ≫ (fiber r _).ι)
+    obtain ⟨ψ, hd, hψ, hψr⟩ := hasFiberwiseColimits_iff.1 hr _ (d ≫ (fiber r _).ι)
       (by rw [Category.assoc, fiber.ι_comp, comp_const])
     refine ⟨fiber.lift ψ r _ hψr, ?_, isColimitCocone_of_comp_fiber_ι_simplicialShape
       (by rwa [fiber.lift_ι])⟩

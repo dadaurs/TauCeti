@@ -170,17 +170,6 @@ private lemma simplicialShape.isConnected : simplicialShape.{u}.IsConnected := b
   obtain ⟨b, rfl⟩ := π₀.mk_surjective b
   exact (h a).symm.trans (h b)
 
-/-- Constant cocones of weakly contractible shape are colimit cocones. -/
-lemma isColimitCocone_const_of_isWeaklyContractible {K D : SSet.{u}} [IsWeaklyContractible K]
-    [D.Quasicategory] (d : D _⦋0⦌) : IsColimitCocone (const d : join K Δ[0] ⟶ D) := by
-  let p : join K Δ[0] ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
-  have hp : p ≫ const d = const d := by rw [comp_const]
-  have h := isColimit_map_of_isTerminal_of_isWeaklyContractible (const d : Δ[0] ⟶ D)
-    stdSimplex.isTerminalObj₀ (Category.id_comp _) (coslice.objEquiv.symm ⟨p, rfl⟩)
-  rw [← isColimitCocone_iff, coslice.objEquiv_map_app_coe, join.map_id, Category.id_comp,
-    Equiv.apply_symm_apply] at h
-  rwa [← hp]
-
 /-- If the underlying quasicategory of `q` has colimits of a shape, then so do the values of the
 strict model of `q`. -/
 private lemma strictModel.exists_isColimitCocone [SymmetricMonoidal q] {K : SSet.{u}}
@@ -261,7 +250,7 @@ theorem PreservesTensorColimits.hasFiberwiseRealizations [SymmetricMonoidal q]
   have : X.Quasicategory := quasicategory_of_innerFibration q
   have he n := strictModel.isCategoricalEquivalence_eval q n
   have : IsSifted simplicialShape.{u} := isSifted_uliftFunctor_nerve_simplexCategory_op
-  refine hasFiberwiseRealizations_iff.2 fun b d hd ↦ ?_
+  refine hasFiberwiseColimits_iff.2 fun b d hd ↦ ?_
   obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective b
   -- Lift the diagram to the strict model.
   have sq : CommSq (initial.to _) (initial.to _) (strictModel.eval q n) (fiber.lift d q _ hd) :=

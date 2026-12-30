@@ -97,8 +97,8 @@ lemma HasFiberwiseRealizations.of_isPullback [S.Quasicategory] [S'.Quasicategory
     {j : S ⟶ S'}
     (sq : IsPullback i p p' j) [InnerFibration p'] (h : HasFiberwiseRealizations p') :
     HasFiberwiseRealizations p := by
-  refine hasFiberwiseRealizations_iff.2 fun b d hd ↦ ?_
-  obtain ⟨ψ, hψd, hψ, hψp⟩ := hasFiberwiseRealizations_iff.1 h (j.app _ b) (d ≫ i) (by
+  refine hasFiberwiseColimits_iff.2 fun b d hd ↦ ?_
+  obtain ⟨ψ, hψd, hψ, hψp⟩ := hasFiberwiseColimits_iff.1 h (j.app _ b) (d ≫ i) (by
     rw [Category.assoc, sq.w, reassoc_of% hd, const_comp])
   have w : ψ ≫ p' = const b ≫ j := by rw [hψp, const_comp]
   have h₁ : sq.lift _ _ w ≫ i = ψ := sq.lift_fst _ _ w

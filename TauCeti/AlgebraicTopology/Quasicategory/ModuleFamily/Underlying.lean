@@ -167,7 +167,7 @@ theorem isBarrBeck_underlying (hq : HasFiberwiseRealizations q) :
   refine IsBarrBeck.comp_of_isCategoricalEquivalence (C := pullbackLinear q A)
     (E := pullbackModules q A) (K := (isoModules q A).hom) ?_ (.of_isIso _)
   refine (freeAdjunction c).isBarrBeck_pullback
-    (markedFamily.hasFiberwiseRealizations_restr hq _ _ _) ?_ ?_ A
+    (markedFamily.hasFiberwiseColimits_restr hq _ _ _) ?_ ?_ A
   · rw [freeAdjunction_right]
     exact fun _ _ e he ↦ isEquivalence_of_map_forgetAction e he
   · rw [freeAdjunction_right]

@@ -88,7 +88,7 @@ noncomputable def forget :
 theorem hasFiberwiseRealizations_π (hq : HasFiberwiseRealizations q) :
     HasFiberwiseRealizations (π A) := by
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
-  exact .of_isPullback (isPullback A) (markedFamily.hasFiberwiseRealizations_restr hq _ _ _)
+  exact .of_isPullback (isPullback A) (markedFamily.hasFiberwiseColimits_restr hq _ _ _)
 
 /-- Realizations in the fibres of `Mod_A(C)^⊗` are computed pointwise. -/
 theorem isColimitCocone_comp_evalAt (hq : HasFiberwiseRealizations q)
@@ -100,7 +100,7 @@ theorem isColimitCocone_comp_evalAt (hq : HasFiberwiseRealizations q)
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have := coCartesianFibration_π A hq
   have hr : HasFiberwiseRealizations (toAlgebra q) :=
-    markedFamily.hasFiberwiseRealizations_restr hq _ _ _
+    markedFamily.hasFiberwiseColimits_restr hq _ _ _
   let D : QCat.{u} := ⟨fiber (π A) n, inferInstance⟩
   let j : D ⟶ fiberModules q ((base A).app _ n) := ObjectProperty.homMk (fiberIso A n).hom
   have hj : IsIso j := ⟨ObjectProperty.homMk (fiberIso A n).inv,

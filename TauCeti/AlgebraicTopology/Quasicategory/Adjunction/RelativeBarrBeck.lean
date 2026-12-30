@@ -138,7 +138,7 @@ private lemma exists_isColimitCocone_fiber (hq : HasFiberwiseRealizations q)
     (d : simplicialShape.{u} ⟶ Limits.pullback q (const s : Δ[0] ⟶ S)) :
     ∃ ψ : join simplicialShape.{u} Δ[0] ⟶ Limits.pullback q (const s : Δ[0] ⟶ S),
       join.inl _ _ ≫ ψ = d ∧ IsColimitCocone ψ ∧ IsColimitCocone (ψ ≫ Limits.pullback.fst _ _) := by
-  obtain ⟨ψ, hd, hψ, hψq⟩ := hasFiberwiseRealizations_iff.1 hq s (d ≫ Limits.pullback.fst _ _)
+  obtain ⟨ψ, hd, hψ, hψq⟩ := hasFiberwiseColimits_iff.1 hq s (d ≫ Limits.pullback.fst _ _)
     (comp_fst_comp s d)
   have h : Limits.pullback.lift ψ (stdSimplex.isTerminalObj₀.from _) (by rw [hψq, comp_const]) ≫
       Limits.pullback.fst q (const s : Δ[0] ⟶ S) = ψ := Limits.pullback.lift_fst _ _ _
@@ -226,7 +226,7 @@ theorem coCartesianFibration [CategoricalFibration q]
           ((Edge.isEquivalence_ofEq_iff _ _).2 (hi.map _)) (by
             rw [hz']
             exact (congrArg _ (Edge.ofEq_edge _ _ _)).trans (map_map_fst_edge _ _))
-        exact ⟨z, f', hf', h'.trans hfe⟩) (hasFiberwiseRealizations_iff.1 hq t)
+        exact ⟨z, f', hf', h'.trans hfe⟩) (hasFiberwiseColimits_iff.1 hq t)
     have h₀ : (Limits.pullback.fst q b).app _ (yonedaEquiv (join.inr _ _ ≫ ψ)) =
         yonedaEquiv (join.inr _ _ ≫ ψ ≫ Limits.pullback.fst q b) := by
       rw [← Category.assoc, ← yonedaEquiv_comp]

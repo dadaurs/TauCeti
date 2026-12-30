@@ -106,7 +106,7 @@ theorem coCartesianFibration_toAlgebra [SymmetricMonoidal q] (hq : HasFiberwiseR
   obtain ⟨c⟩  := CoCartesianFibration.nonempty_unitalCleavage q
   have : CategoricalFibration (toAlgebra q) := markedFamily.categoricalFibration_restr _ _ _
   refine (freeAdjunction c).coCartesianFibration (isIso_zigzag_freeAdjunction c)
-    (markedFamily.hasFiberwiseRealizations_restr hq _ _ _) ?_ ?_ ?_
+    (markedFamily.hasFiberwiseColimits_restr hq _ _ _) ?_ ?_ ?_
   · rw [freeAdjunction_right]
     exact fun _ _ e he ↦ isEquivalence_of_map_forgetAction e he
   · rw [freeAdjunction_right]

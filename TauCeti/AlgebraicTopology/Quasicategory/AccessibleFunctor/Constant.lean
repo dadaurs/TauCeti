@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.AccessibleFunctor
 public import TauCeti.AlgebraicTopology.Quasicategory.Final.Colimit
+public import TauCeti.AlgebraicTopology.Quasicategory.Limit.RelativeColimit
 import TauCeti.AlgebraicTopology.SimplicialSet.CardinalFiltered.WeaklyContractible
 
 /-!
@@ -56,6 +57,17 @@ theorem isColimit_map_of_isTerminal_of_isWeaklyContractible (F : T ⟶ D)
   have := kanComplex_of_isTerminal ht
   have hf := (isFinal_iff_isWeaklyContractible_of_isTerminal p ht).2 inferInstance
   exact (isTerminalVertex_of_isTerminal ht _).isColimit_map_of_isFinal hf rfl F h
+
+/-- Constant cocones of weakly contractible shape are colimit cocones. -/
+theorem isColimitCocone_const_of_isWeaklyContractible [IsWeaklyContractible K]
+    (d : D _⦋0⦌) : IsColimitCocone (const d : join K Δ[0] ⟶ D) := by
+  let p : join K Δ[0] ⟶ Δ[0] := stdSimplex.isTerminalObj₀.from _
+  have hp : p ≫ const d = const d := by rw [comp_const]
+  have h := isColimit_map_of_isTerminal_of_isWeaklyContractible (const d : Δ[0] ⟶ D)
+    stdSimplex.isTerminalObj₀ (Category.id_comp _) (coslice.objEquiv.symm ⟨p, rfl⟩)
+  rw [← isColimitCocone_iff, coslice.objEquiv_map_app_coe, join.map_id, Category.id_comp,
+    Equiv.apply_symm_apply] at h
+  rwa [← hp]
 
 variable {κ : Cardinal.{w}}
 
