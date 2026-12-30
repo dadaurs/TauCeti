@@ -68,7 +68,8 @@ lemma tautological_map_proj {X Y : MultilinearOperators K P} (f : X ⟶ Y) (j : 
   rw [tautological_toFunctor_map_proj, ← proj_unaryPart f j i]
   rfl
 
-private lemma functor_comp {X Y Z : MultilinearOperators K P} (f : X ⟶ Y) (g : Y ⟶ Z)
+/-- The components of a composite. -/
+lemma functor_comp {X Y Z : MultilinearOperators K P} (f : X ⟶ Y) (g : Y ⟶ Z)
     (l : Fin Z.idx.len) : functor (f ≫ g) l =
       piObj.lift (fun j ↦ piObj.reindex (overIncl f.1 g.1 l j) (fun i ↦ X.fam i.val) ≫
         functor f j.val) ≫ functor g l :=

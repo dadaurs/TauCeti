@@ -34,7 +34,7 @@ colimits.
 
 ## Main results
 
-* `SSet.OperatorRestriction.rlp_restriction_map`: the restriction is a trivial fibration on mapping
+* `SSet.OperatorRestriction.rlp_restrictMap`: the restriction is a trivial fibration on mapping
   spaces.
 
 ## References
