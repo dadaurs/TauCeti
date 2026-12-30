@@ -29,6 +29,7 @@ nontrivial automorphisms.
 * `SSet.algebraFunctors.exists_toSection_eq`: the sections which are commutative algebras.
 * `SSet.algebraFunctors.exists_edge`: maps of commutative algebras from homotopies.
 * `SSet.homotopy_h_eq_fst`: homotopies from the identity of `N(Fin_*)` to itself.
+* `SSet.homotopy_h_eq_fst_fst`: homotopies from a projection to `N(Fin_*)` to itself.
 -/
 
 public section
@@ -39,6 +40,43 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Simplicial
   TauCeti.FinPointed
 
 namespace SSet
+
+/-- A homotopy between equal maps to a strict Segal simplicial set is constant if its components are
+degenerate. -/
+theorem Homotopy.h_eq_of_component {W S : SSet.{u}} [IsStrictSegal S] {p : W ⟶ S}
+    (H : Homotopy p p) (hk : ∀ w, (H.component w).edge = (Edge.id (p.app _ w)).edge) :
+    H.h = fst _ _ ≫ p := by
+  let φ : Edge (X := (Δ[1] : SSet.{u})) _ _ := .mk' (yonedaEquiv (𝟙 Δ[1]))
+  have hc (k : W _⦋0⦌) : (((Edge.id k).tensor φ).map H.h).edge = (H.component k).edge := by
+    rw [Homotopy.component_edge, yonedaEquiv_comp, Edge.map_edge]
+    exact congrArg (H.h.app _) (Prod.ext (yonedaEquiv_const_one k).symm rfl)
+  have h₀ (e : W _⦋1⦌) (t : (Δ[1] : SSet.{u}) _⦋1⦌) (ht : ∀ i, t i = 0) :
+      H.h.app _ ((e, t) : (W ⊗ Δ[1] : SSet.{u}) _⦋1⦌) = p.app _ e :=
+    (congrArg (H.h.app _) (Prod.ext (ι₀_app_fst _).symm (stdSimplex.ext _ _ fun i ↦ by
+      rw [ι₀_app_snd_apply]; exact ht i))).trans
+        (ConcreteCategory.congr_hom (NatTrans.congr_app H.h₀ _) e)
+  have h₁ (e : W _⦋1⦌) (t : (Δ[1] : SSet.{u}) _⦋1⦌) (ht : ∀ i, t i = 1) :
+      H.h.app _ ((e, t) : (W ⊗ Δ[1] : SSet.{u}) _⦋1⦌) = p.app _ e :=
+    (congrArg (H.h.app _) (Prod.ext (ι₁_app_fst _).symm (stdSimplex.ext _ _ fun i ↦ by
+      rw [ι₁_app_snd_apply]; exact ht i))).trans
+        (ConcreteCategory.congr_hom (NatTrans.congr_app H.h₁ _) e)
+  have hφ₁ (i) : (Edge.id ((Δ[1] : SSet.{u}).δ 0 (yonedaEquiv (𝟙 Δ[1])))).edge i = 1 := by
+    fin_cases i <;> rfl
+  refine IsStrictSegal.hom_ext fun ⟨e, t⟩ ↦ ?_
+  by_cases ht₀ : t 1 = 0
+  · exact h₀ e t fun i ↦ le_antisymm
+      (((stdSimplex.asOrderHom t).monotone (Fin.le_last i)).trans ht₀.le) (Fin.zero_le _)
+  by_cases ht₁ : t 0 = 1
+  · exact h₁ e t fun i ↦ le_antisymm (Fin.le_last _)
+      (ht₁.ge.trans ((stdSimplex.asOrderHom t).monotone (Fin.zero_le i)))
+  obtain rfl : t = φ.edge := stdSimplex.ext _ _ fun i ↦ by
+    fin_cases i
+    · exact by_contra fun h ↦ ht₁ (Fin.eq_one_of_ne_zero _ h)
+    · exact Fin.eq_one_of_ne_zero _ ht₀
+  have T₁ := ((Edge.CompStruct.idComp (.mk' e)).tensor (.compId φ)).map H.h
+  refine T₁.edge_eq_of_isStrictSegal (Edge.CompStruct.idComp ((Edge.mk' e).map p)) ?_
+    ((h₁ _ _ hφ₁).trans (Edge.map_edge _ _).symm)
+  exact (hc _).trans (hk _)
 
 /-- A homotopy from the identity of `N(Fin_*)` to itself is constant if its component at `⟨1⟩` is
 an equivalence. -/
@@ -106,23 +144,31 @@ theorem homotopy_h_eq_fst (H : Homotopy (𝟙 (nerve FinPointed.{u})) (𝟙 _))
     have := congrArg Edge.edge (hβ n)
     rw [hid, nerve.edgeMk_id] at this
     exact this.symm
-  refine IsStrictSegal.hom_ext fun ⟨e, t⟩ ↦ ?_
-  by_cases ht₀ : t 1 = 0
-  · exact h₀ e t fun i ↦ le_antisymm
-      (((stdSimplex.asOrderHom t).monotone (Fin.le_last i)).trans ht₀.le) (Fin.zero_le _)
-  by_cases ht₁ : t 0 = 1
-  · exact h₁ e t fun i ↦ le_antisymm (Fin.le_last _)
-      (ht₁.ge.trans ((stdSimplex.asOrderHom t).monotone (Fin.zero_le i)))
-  obtain rfl : t = φ.edge := stdSimplex.ext _ _ fun i ↦ by
-    fin_cases i
-    · exact by_contra fun h ↦ ht₁ (Fin.eq_one_of_ne_zero _ h)
-    · exact Fin.eq_one_of_ne_zero _ ht₀
-  have T₁ := ((Edge.CompStruct.idComp (.mk' e)).tensor (.compId φ)).map H.h
-  refine T₁.edge_eq_of_isStrictSegal (Edge.CompStruct.idComp (.mk' e)) ?_ (h₁ _ _ hφ₁)
-  rw [hc]
-  obtain ⟨n, hn⟩ := nerveEquiv.symm.surjective ((nerve FinPointed.{u}).δ 1 e)
-  rw [← hn]
+  refine (H.h_eq_of_component fun n ↦ ?_).trans (Category.comp_id _)
+  obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective n
   exact hk n
+
+/-- A homotopy from the projection `N(Fin_*) × Z ⟶ N(Fin_*)` to itself is constant if its components
+over `⟨1⟩` are equivalences. -/
+theorem homotopy_h_eq_fst_fst {Z : SSet.{u}} (H : Homotopy (fst (nerve FinPointed.{u}) Z) (fst _ Z))
+    (h : ∀ z : Z _⦋0⦌, (H.component ((FinPointed.mk 1).vertex, z)).IsEquivalence) :
+    H.h = fst _ _ ≫ fst _ _ := by
+  refine H.h_eq_of_component fun ⟨n, z⟩ ↦ ?_
+  let j : nerve FinPointed.{u} ⟶ nerve FinPointed.{u} ⊗ Z := lift (𝟙 _) (const z)
+  have hj : j ≫ fst _ _ = 𝟙 _ := lift_fst _ _
+  let H' : Homotopy (𝟙 (nerve FinPointed.{u})) (𝟙 _) :=
+    .mk' (j ▷ Δ[1] ≫ H.h) (by rw [← hj, ← (H.precomp j).h₀, Homotopy.precomp_h])
+      (by rw [← hj, ← (H.precomp j).h₁, Homotopy.precomp_h])
+  have hH (m) : (H'.component m).edge = (H.component (m, z)).edge := by
+    rw [Homotopy.component_edge, Homotopy.component_edge, Homotopy.mk'_h, ← Category.assoc]
+    refine congrArg (fun k ↦ yonedaEquiv (k ≫ H.h)) ?_
+    refine CartesianMonoidalCategory.hom_ext _ _ ?_ ?_
+    · rw [Category.assoc, whiskerRight_fst, lift_fst_assoc, lift_fst, comp_lift]
+      rfl
+    · rw [Category.assoc, whiskerRight_snd, lift_snd, lift_snd]
+  have h' := homotopy_h_eq_fst H' ((Edge.isEquivalence_iff_of_edge_eq (hH _)).2 (h z))
+  exact (hH n).symm.trans (congrArg Edge.edge (H'.component_eq_id
+    (h'.trans (Category.comp_id _).symm) n))
 
 namespace algebraFunctors
 

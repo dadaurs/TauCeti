@@ -6,7 +6,6 @@ Authors: The Tau Ceti contributors
 module
 
 
-
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexTensorDescent
 public import Mathlib.CategoryTheory.Products.Basic
 
