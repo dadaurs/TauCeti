@@ -414,7 +414,7 @@ private lemma counitHomotopy_one : (P ◁ ι₁) ▷ _ ≫ (R.counitHomotopy c �
   simp
 
 /-- A commutative square in the homotopy category from a map out of `Δ[1] ⊗ Δ[1]`. -/
-private lemma homMk_comp_homMk_eq_of_square [X.Quasicategory] {x y z w : X _⦋0⦌}
+private lemma homMk_comp_homMk_eq_of_square {x y z w : X _⦋0⦌}
     (a : Edge x y) (b : Edge y w) (a' : Edge x z) (b' : Edge z w) (s : Δ[1] ⊗ Δ[1] ⟶ X)
     (ha : a.edge = yonedaEquiv (ι₀ ≫ s))
     (hb : b.edge = yonedaEquiv (lift (const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ s))
@@ -445,13 +445,13 @@ private lemma homMk_comp_homMk_eq_of_square [X.Quasicategory] {x y z w : X _⦋0
   obtain rfl : _ = w := by rw [← b.tgt_eq, ← e₂, Edge.tgt_eq]
   exact homMk_comp_homMk_eq_comp_of_edge_eq e₁ e₂ e₃ e₄ h
 
-private lemma isEquivalence_of_edge_eq_const [X.Quasicategory] {x y : X _⦋0⦌} {e : Edge x y}
+private lemma isEquivalence_of_edge_eq_const {x y : X _⦋0⦌} {e : Edge x y}
     {v : X _⦋0⦌} (h : e.edge = yonedaEquiv (const v)) : e.IsEquivalence :=
   (Edge.isEquivalence_iff_of_edge_eq
     ((h.trans (σ_zero_eq_yonedaEquiv_const v).symm).trans (Edge.id_edge v).symm).symm).1
     (Edge.isEquivalence_id v)
 
-private lemma isEquivalence_map_of_homMk_eq {Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+private lemma isEquivalence_map_of_homMk_eq {Y : SSet.{u}} [Y.Quasicategory]
     (f : X ⟶ Y) {x y z : X _⦋0⦌} {a : Edge x y} {b : Edge y z} {m : Edge x z}
     (hm : homMk m = homMk a ≫ homMk b) (ha : (a.map f).IsEquivalence)
     (hb : (b.map f).IsEquivalence) : (m.map f).IsEquivalence := by
@@ -480,7 +480,7 @@ private lemma lift_const_one_comp {A W : SSet.{u}} (a : A _⦋0⦌) (w : W _⦋0
   congr 1
 
 /-- The chain of squares which shows that `c ≫ z₁ ≫ z₂ = c`. -/
-private lemma homMk_comp_homMk_comp_homMk_eq [X.Quasicategory] {p₀ p₁ p₁' p₂ r₀ r₁ : X _⦋0⦌}
+private lemma homMk_comp_homMk_comp_homMk_eq {p₀ p₁ p₁' p₂ r₀ r₁ : X _⦋0⦌}
     (e : Edge p₀ r₀) (e₁ : Edge p₁ r₁) (e₂ : Edge p₂ p₁') (a : Edge p₀ p₁) (a' : Edge p₀ p₁')
     (v : Edge p₁' r₀) (v' : Edge p₁ r₀) (t : Edge p₀ p₂) (w : Edge p₂ p₀) (z₁ : Edge r₀ r₁)
     (z₂ : Edge r₁ r₀) (ha : a.edge = a'.edge) (hv : v.edge = v'.edge)

@@ -73,7 +73,7 @@ lemma descend_step (n : ℕ) (i : Fin n) :
       transition X R (Nat.le_of_lt i.isLt) ≫ constMaps coherentIso (X i.val) :=
   Family.lift_step _ i
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma descend_ev_last (n : ℕ) :
     descend X R n ≫ (segment X R n).ev (Fin.last n) = 𝟙 (X n) :=
   (descend_ev X R n _).trans (transition_refl X R n)

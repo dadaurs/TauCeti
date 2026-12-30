@@ -131,7 +131,7 @@ theorem PreservesMarked.of_edge [B.Quasicategory] [CoCartesianFibration q] {M : 
     (((Edge.CompStruct.compId e).tensor (Edge.CompStruct.idComp φ)).map (ev q f)))
     (((Edge.CompStruct.idComp e).tensor (Edge.CompStruct.compId φ)).map (ev q f))
 
-lemma isClosedUnderEquivalences_preservesMarked [B.Quasicategory] [Z.Quasicategory]
+lemma isClosedUnderEquivalences_preservesMarked [B.Quasicategory]
     [CoCartesianFibration q] (M : Set (K _⦋1⦌)) :
     IsClosedUnderEquivalences (PreservesMarked (q := q) (f := f) M) := by
   have := quasicategory_of_innerFibration q

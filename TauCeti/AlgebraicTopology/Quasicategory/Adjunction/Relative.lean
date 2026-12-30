@@ -83,7 +83,7 @@ structure RelativeAdjunction (p : C ⟶ S) (q : D ⟶ S) where
 
 /-- Whether a composite in the homotopy category is an isomorphism depends only on the underlying
 `1`-simplices. -/
-lemma isIso_homMk_comp_homMk_of_edge_eq {X : SSet.{u}} [X.Quasicategory]
+lemma isIso_homMk_comp_homMk_of_edge_eq {X : SSet.{u}}
     {x y z x' y' z' : X _⦋0⦌} {e : X.Edge x y} {f : X.Edge y z} {e' : X.Edge x' y'}
     {f' : X.Edge y' z'} (he : e.edge = e'.edge) (hf : f.edge = f'.edge)
     (h : IsIso (homMk e ≫ homMk f)) : IsIso (homMk e' ≫ homMk f') := by
@@ -102,11 +102,11 @@ attribute [reassoc (attr := simp)] left_comp right_comp unit_comp counit_comp δ
 variable {p : C ⟶ S} {q : D ⟶ S} (A : RelativeAdjunction p q)
 
 /-- The composite `F c ⟶ F G F c ⟶ F c` of the unit and the counit, in the homotopy category. -/
-noncomputable def zigzag (c : C _⦋0⦌) [D.Quasicategory] :
+noncomputable def zigzag (c : C _⦋0⦌) :
     HomotopyCategory.mk (A.left.app _ c) ⟶ HomotopyCategory.mk (A.left.app _ c) :=
   homMk ((A.unit.component c).map A.left) ≫ homMk (A.counit.component (A.left.app _ c))
 
-lemma zigzag_def (c : C _⦋0⦌) [D.Quasicategory] : A.zigzag c =
+lemma zigzag_def (c : C _⦋0⦌) : A.zigzag c =
     homMk ((A.unit.component c).map A.left) ≫ homMk (A.counit.component (A.left.app _ c)) :=
   (rfl)
 

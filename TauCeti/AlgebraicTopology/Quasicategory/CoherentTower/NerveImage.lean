@@ -127,7 +127,6 @@ noncomputable def nerveUnderVertex {A B : TowerSection R} (f : A ⟶ B) :
     (coslice (const A.nerveVertex : Δ[0] ⟶ (nerveDiagram R).sections)) _⦋0⦌ :=
   A.nerveCosliceIso.hom.app _ (nerveEquiv.symm (Under.mk f))
 
-@[simp]
 lemma nerveUnderVertex_π {A B : TowerSection R} (f : A ⟶ B) :
     (coslice.π (const A.nerveVertex : Δ[0] ⟶ (nerveDiagram R).sections)).app _
       (nerveUnderVertex f) = B.nerveVertex := by

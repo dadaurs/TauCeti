@@ -93,7 +93,8 @@ private lemma isCoCartesianPushforward_of_isPullback [CoCartesianFibration p] [S
       ← comp_whiskerRight_assoc, h',
       reassoc_of% const_zero_whiskerRight_comp_contractionLast_h]
   · refine ((Edge.isCoCartesian_iff_map_of_isPullback sq _).1 (hc (φ'.app _ x))).of_edge_eq ?_
-    rw [Edge.map_edge, Homotopy.component_edge, Edge.mk'_edge, Homotopy.mk'_h, ← yonedaEquiv_comp, Category.assoc,
+    rw [Edge.map_edge, Homotopy.component_edge, Edge.mk'_edge, Homotopy.mk'_h,
+      ← yonedaEquiv_comp, Category.assoc,
       lift_whiskerRight_assoc, const_comp]
 
 /-- A vertex of a cone `K ⋆ Δ[0]` receives an edge from a vertex `k₀` of `K`, if all vertices of `K`
@@ -238,8 +239,8 @@ private lemma exists_lift_coslice {c : S _⦋0⦌} {k₀ : K _⦋0⦌} (hK : ∀
 coCartesian fibration over a strict Segal quasicategory, such as the nerve of a category. A cocone
 in the fibre over `c` is a colimit cocone in `X`, if its pushforward along every edge `c ⟶ c'` is a
 colimit cocone in the fibre over `c'`. -/
-theorem isColimitCocone_comp_fiber_ι [X.Quasicategory] {c : S _⦋0⦌} {k₀ : K _⦋0⦌} (hK : ∀ k, Nonempty (Edge k₀ k))
-    (φ : join K Δ[0] ⟶ (fiber p c : SSet))
+theorem isColimitCocone_comp_fiber_ι [X.Quasicategory] {c : S _⦋0⦌} {k₀ : K _⦋0⦌}
+    (hK : ∀ k, Nonempty (Edge k₀ k)) (φ : join K Δ[0] ⟶ (fiber p c : SSet))
     (H : ∀ (c' : S _⦋0⦌) (e : Edge c c') (ψ : join K Δ[0] ⟶ (fiber p c' : SSet)),
       IsCoCartesianPushforward p e (φ ≫ (fiber p c).ι) ψ → IsColimitCocone ψ) :
     IsColimitCocone (φ ≫ (fiber p c).ι) := by

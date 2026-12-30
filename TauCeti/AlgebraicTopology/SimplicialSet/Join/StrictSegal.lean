@@ -167,8 +167,8 @@ lemma map_const_comp_eq_of_inl_eq_const {c : C _⦋0⦌} (h : inl A B ≫ g = co
     rw [hk, hk]
     exact congrArg (fun x ↦ (stdSimplexIso 0 0).hom ≫ yonedaEquiv.symm x) (δ_one_eq_δ_zero h₂)
   rw [← Category.assoc, ← Category.assoc, ← map_comp, ← map_comp,
-    stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, e.tgt_eq, Category.id_comp,
-    yonedaEquiv_symm_zero, yonedaEquiv_symm_zero] at h₁
+    stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, e.tgt_eq,
+    Category.id_comp, yonedaEquiv_symm_zero, yonedaEquiv_symm_zero] at h₁
   exact h₁
 
 /-- If `g` is constant on `B`, then the edges attached to `(a, b)` and `(a, b')` agree if there is
@@ -190,8 +190,8 @@ lemma map_const_comp_eq_of_inr_eq_const {c : C _⦋0⦌} (h : inr A B ≫ g = co
     rw [hk, hk]
     exact congrArg (fun x ↦ (stdSimplexIso 0 0).hom ≫ yonedaEquiv.symm x) (δ_two_eq_δ_one h₀)
   rw [← Category.assoc, ← Category.assoc, ← map_comp, ← map_comp,
-    stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, e.tgt_eq, Category.id_comp,
-    yonedaEquiv_symm_zero, yonedaEquiv_symm_zero] at h₁
+    stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, e.tgt_eq,
+    Category.id_comp, yonedaEquiv_symm_zero, yonedaEquiv_symm_zero] at h₁
   exact h₁
 
 /-- Maps from a join to a strict Segal simplicial set which are constant on `A` and agree on `B`

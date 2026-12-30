@@ -61,7 +61,6 @@ def points (v : J → K _⦋0⦌) : (Functor.const SimplexCategoryᵒᵖ).obj J 
 lemma points_app (v : J → K _⦋0⦌) (n : SimplexCategoryᵒᵖ) (i : J) :
     (points v).app n i = K.map (n.unop.const _ 0).op (v i) := (rfl)
 
-@[simp]
 lemma points_app_zero (v : J → K _⦋0⦌) (i : J) : (points v).app (op ⦋0⦌) i = v i := by
   rw [points_app, Subsingleton.elim (⦋0⦌.const ⦋0⦌ 0) (𝟙 _)]
   simp

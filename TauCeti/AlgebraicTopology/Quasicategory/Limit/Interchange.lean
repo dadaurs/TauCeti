@@ -23,6 +23,8 @@ closed under objectwise colimits.
 * `SSet.coslice.isColimit_map_of_forall_isColimit`: if a cocone under a diagram of functors has
   colimit cocones as values, then its cone point preserves each colimit that is preserved by all
   functors in the diagram.
+* `SSet.coslice.isColimit_diag`: a functor of two variables that preserves the colimits of a sifted
+  shape in each variable preserves them in both variables simultaneously.
 * `SSet.preservesColimitsOfSize_of_forall_isColimit`: if a cocone under a diagram of functors to a
   quasicategory has colimit cocones as values, and every functor in the diagram preserves colimits
   of size `w`, then so does its cone point.
@@ -281,6 +283,46 @@ theorem isColimit_of_forall_isColimit {p : K ⟶ (ihom (join L Δ[0])).obj C} (c
   rw [lift_whiskerLeft_assoc, const_comp, ← ihomObj₀Equiv_app, ← ConcreteCategory.comp_apply,
     ← NatTrans.comp_app, (objEquiv c).property, ← isColimit_iff_isTrivial]
   exact hp k
+
+/-- **Colimits over the diagonal.** Let the diagonal of `K` be right anodyne, for example let `K` be
+sifted. Let `G` be a functor of two variables in cones `K ⋆ Δ[0]`, such that all `G(s, -)` and, for
+the vertices `k` of `K`, all `G(-, k)` are colimit cocones. Then the diagonal `G(s, s)` is a colimit
+cocone. -/
+theorem isColimit_diag (hK : rightAnodyneExtensions (lift (𝟙 K) (𝟙 K)))
+    (G : join K Δ[0] ⊗ join K Δ[0] ⟶ C)
+    (h₁ : ∀ s, IsColimit (join.inl _ _ ≫ lift (const s) (𝟙 _) ≫ G) (objEquiv.symm ⟨_, rfl⟩))
+    (h₂ : ∀ k : K _⦋0⦌, IsColimit
+      (join.inl _ _ ≫ lift (𝟙 _) (const ((join.inl K Δ[0]).app _ k)) ≫ G)
+        (objEquiv.symm ⟨_, rfl⟩)) :
+    IsColimit (join.inl _ _ ≫ lift (𝟙 _) (𝟙 _) ≫ G) (objEquiv.symm ⟨_, rfl⟩) := by
+  replace h₁ s := (isColimit_iff_isTrivial _).1 (h₁ s)
+  replace h₂ k := (isColimit_iff_isTrivial _).1 (h₂ k)
+  rw [isColimit_iff_isTrivial]
+  let v : (join K Δ[0]) _⦋0⦌ := yonedaEquiv (join.inr K Δ[0])
+  have hv : rightAnodyneExtensions (const v : Δ[0] ⟶ _) := by
+    rw [← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+    exact join.rightAnodyneExtensions_inr K
+  -- The restriction of cocones from the product of the cones to `K ⊗ K` is trivial.
+  have h₃ : IsTrivial (join.inl K Δ[0] ▷ K ≫ join K Δ[0] ◁ join.inl K Δ[0]) G := by
+    refine (isTrivial_whiskerLeft _ h₁).comp (isTrivial_whiskerRight _ fun k ↦ ?_)
+    rw [lift_whiskerLeft_assoc, const_comp]
+    exact h₂ k
+  -- Hence so is the restriction to the diagonal of `K`, and to the diagonal of the cone.
+  have h₄ := h₃.comp (.of_rightAnodyne hK _)
+  have h₅ : IsTrivial (lift (𝟙 (join K Δ[0])) (𝟙 _)) G := by
+    have : Mono (lift (𝟙 (join K Δ[0])) (𝟙 _)) :=
+      (SplitMono.mk (fst _ _) (lift_fst _ _)).mono
+    refine .of_comp_right (.of_rightAnodyne hv _) ?_
+    have : (const v : Δ[0] ⟶ _) ≫ lift (𝟙 (join K Δ[0])) (𝟙 _) =
+        const v ≫ lift (𝟙 (join K Δ[0])) (const v) := by ext : 1 <;> simp
+    rw [this]
+    exact (IsTrivial.of_rightAnodyne (hv.lift_const _) _).comp (.of_rightAnodyne hv _)
+  refine .of_comp_left h₅ ?_
+  have : join.inl K Δ[0] ≫ lift (𝟙 (join K Δ[0])) (𝟙 _) =
+      lift (𝟙 K) (𝟙 K) ≫ join.inl K Δ[0] ▷ K ≫ join K Δ[0] ◁ join.inl K Δ[0] := by
+    ext : 1 <;> simp
+  rw [this]
+  exact h₄
 
 /-- **An objectwise colimit of functors preserves the colimits that the functors preserve.** Let
 `D` be a quasicategory and `c` a cocone under a diagram `p : K ⟶ Fun(S, D)` whose value at every

@@ -70,7 +70,7 @@ noncomputable def restrictAccessible :
         pre_app_app_ihomObj₀Equiv_symm, Equiv.apply_symm_apply]
       exact h
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma restrictAccessible_map_ι :
     restrictAccessible κ C D ≫ (ihom _).map (compactPartι D κ).hom =
       (compactAccessibleFunctors κ C D).ι ≫ (pre (compactPartι C κ).hom).app _ := by

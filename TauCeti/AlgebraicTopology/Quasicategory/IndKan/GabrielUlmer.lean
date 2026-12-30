@@ -42,7 +42,7 @@ noncomputable def indMapFunctor :
     IsCardinalAccessible.extendFromCompactObjects C.obj D.obj κ
 
 /-- Extension restricts to the given family followed by the inclusion of compact objects. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem indMapFunctor_pre :
     indMapFunctor κ C D ≫ (pre (compactPartι C κ).hom).app D.obj =
       (ihom _).map (compactPartι D κ).hom := by

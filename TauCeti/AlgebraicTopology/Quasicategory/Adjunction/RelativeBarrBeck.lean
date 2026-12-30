@@ -185,7 +185,7 @@ theorem isBarrBeck_pullback [InnerFibration q] (hq : HasFiberwiseRealizations q)
 to `S` such that `q : D ⟶ S` has fibrewise realizations, preserved by the conservative functor `G`.
 If the edges of `S` have coCartesian lifts at the objects in the image of `F`, then `q` is a
 coCartesian fibration. -/
-theorem coCartesianFibration [C.Quasicategory] [CategoricalFibration q]
+theorem coCartesianFibration [CategoricalFibration q]
     (h : ∀ c, IsIso (A.zigzag c)) (hq : HasFiberwiseRealizations q)
     (hc : ∀ ⦃x y : D _⦋0⦌⦄ (e : Edge x y), (e.map A.right).IsEquivalence → e.IsEquivalence)
     (hG : ∀ (s : S _⦋0⦌) (ψ : join simplicialShape.{u} Δ[0] ⟶ D), ψ ≫ q = const s →
