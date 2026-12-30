@@ -124,7 +124,8 @@ theorem IsStrictCompactEmbedding.exists_isCompactOver (hg : IsStrictCompactEmbed
     apply slice.homEquiv.injective
     apply Subtype.ext
     rw [homEquiv_comp_toArrowOver_coe, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  have hK (k : K _⦋0⦌) : IsCardinalCompact ((source p e).app _ ((slice.π _).app _ (Q.app _ k))) κ := by
+  have hK (k : K _⦋0⦌) :
+      IsCardinalCompact ((source p e).app _ ((slice.π _).app _ (Q.app _ k))) κ := by
     rw [← NatTrans.comp_app_apply, ← NatTrans.comp_app_apply, ← Category.assoc, slice.comp_π,
       Equiv.apply_symm_apply, Category.assoc, hψ, (coslice.objEquiv a).property]
     exact hq k
