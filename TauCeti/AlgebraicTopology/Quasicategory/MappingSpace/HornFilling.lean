@@ -33,6 +33,7 @@ fibration requires.
 
 * `SSet.coslice.isWeakHomotopyEquivalence_fiber_map_iff_precomp`: restriction of cocones between
   shapes with terminal vertices is precomposition with an edge.
+* `SSet.coslice.isWeakHomotopyEquivalence_fiber_map_horn_one_zero_iff`: the case of an edge.
 * `SSet.exists_extension_horn_zero_of_precomp`: the horn filling theorem.
 * `SSet.rightMappingSpace.isWeakHomotopyEquivalence_precomp_iff_of_iso`: whether precomposition is a
   weak homotopy equivalence depends only on the arrow of the homotopy category up to isomorphism.
@@ -126,10 +127,37 @@ theorem isWeakHomotopyEquivalence_fiber_map_iff_precomp {K L : SSet.{u}} (θ : L
 end coslice
 
 /-- The vertex of the horn `Λ[1, 0]` is terminal. -/
-private lemma isTerminalVertex_horn_one_zero (l : (Λ[1, 0] : SSet.{u}) _⦋0⦌) :
+lemma isTerminalVertex_horn_one_zero (l : (Λ[1, 0] : SSet.{u}) _⦋0⦌) :
     (Λ[1, 0] : SSet.{u}).IsTerminalVertex l :=
   (isTerminalVertex_iff _).2 fun _ _ _ ↦ ⟨const l, (cancel_mono Λ[1, 0].ι).1 (by
     rw [horn_one_ι_eq_const, Category.assoc, comp_const, comp_const, comp_const])⟩
+
+/-- Restriction of cocones on an edge `e : x ⟶ y` along `Λ[1, 0] ⟶ Δ[1]`, that is, to cocones on its
+source, is a weak homotopy equivalence on the cocones with apex `z` exactly when precomposition with
+`e` is a weak homotopy equivalence on mapping spaces to `z`. -/
+theorem coslice.isWeakHomotopyEquivalence_fiber_map_horn_one_zero_iff (p : Δ[1] ⟶ C) (z : C _⦋0⦌)
+    {x y : C _⦋0⦌} (e : C.Edge x y) (he : yonedaEquiv p = e.edge) :
+    IsWeakHomotopyEquivalence (fiber.map (q := π p) (q' := π (Λ[1, 0].ι ≫ p))
+      (coslice.map Λ[1, 0].ι (𝟙 C) (by simp) :
+        coslice p ⟶ coslice (Λ[1, 0].ι ≫ p)) (by rw [map_π, Category.comp_id]) z) ↔
+      IsWeakHomotopyEquivalence (rightMappingSpace.precomp z e) := by
+  let l : (Λ[1, 0] : SSet.{u}) _⦋0⦌ := ⟨stdSimplex.obj₀Equiv.symm 0, by
+    rw [mem_horn_iff_notMem_range]
+    exact ⟨1, by decide, by rintro ⟨i, hi⟩; exact absurd hi (by simp [stdSimplex.const])⟩⟩
+  let m : (Δ[1] : SSet.{u}).Edge (Λ[1, 0].ι.app _ l) (stdSimplex.obj₀Equiv.symm (Fin.last 1)) :=
+    Edge.mk (stdSimplex.edge 1 0 1 (Fin.zero_le _))
+      (stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl)
+      (stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl)
+  refine (coslice.isWeakHomotopyEquivalence_fiber_map_iff_precomp Λ[1, 0].ι
+    (stdSimplex.isTerminalVertex_last 1) (isTerminalVertex_horn_one_zero l) m p z).trans ?_
+  have hm : (m.map p).edge = e.edge := by
+    rw [← he, Edge.map_edge]
+    conv_rhs => rw [← Category.id_comp p, yonedaEquiv_comp]
+    exact congrArg _ (stdSimplex.ext _ _ fun i ↦ by fin_cases i <;> rfl)
+  obtain rfl := (m.map p).src_eq.symm.trans ((congrArg (C.δ 1) hm).trans e.src_eq)
+  obtain rfl := (m.map p).tgt_eq.symm.trans ((congrArg (C.δ 0) hm).trans e.tgt_eq)
+  obtain rfl : m.map p = e := Edge.ext hm
+  exact Iff.rfl
 
 /-- The restriction of cocones along `Λ[1, 0] ⟶ Δ[1]` has contractible fibres over the cocones with
 apex `z`, if precomposition with the diagram is a weak homotopy equivalence on mapping spaces to
@@ -149,23 +177,7 @@ private lemma isWeaklyContractible_fiber_map_horn_one_zero (p : Δ[1] ⟶ C)
     LeftFibration.of_isPullback (fiber.isPullback_map q hq z)
   have := LeftFibration.fibration_of_kanComplex (fiber.map q hq z)
   rw [rlp_monomorphisms_iff_isWeakHomotopyEquivalence]
-  let l : (Λ[1, 0] : SSet.{u}) _⦋0⦌ := ⟨stdSimplex.obj₀Equiv.symm 0, by
-    rw [mem_horn_iff_notMem_range]
-    exact ⟨1, by decide, by rintro ⟨i, hi⟩; exact absurd hi (by simp [stdSimplex.const])⟩⟩
-  let m : (Δ[1] : SSet.{u}).Edge (Λ[1, 0].ι.app _ l) (stdSimplex.obj₀Equiv.symm (Fin.last 1)) :=
-    Edge.mk (stdSimplex.edge 1 0 1 (Fin.zero_le _))
-      (stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl)
-      (stdSimplex.ext _ _ fun i ↦ by fin_cases i; rfl)
-  refine (coslice.isWeakHomotopyEquivalence_fiber_map_iff_precomp Λ[1, 0].ι
-    (stdSimplex.isTerminalVertex_last 1) (isTerminalVertex_horn_one_zero l) m p z).2 ?_
-  have hm : (m.map p).edge = e.edge := by
-    rw [← he, Edge.map_edge]
-    conv_rhs => rw [← Category.id_comp p, yonedaEquiv_comp]
-    exact congrArg _ (stdSimplex.ext _ _ fun i ↦ by fin_cases i <;> rfl)
-  obtain rfl := (m.map p).src_eq.symm.trans ((congrArg (C.δ 1) hm).trans e.src_eq)
-  obtain rfl := (m.map p).tgt_eq.symm.trans ((congrArg (C.δ 0) hm).trans e.tgt_eq)
-  obtain rfl : m.map p = e := Edge.ext hm
-  exact h
+  exact (coslice.isWeakHomotopyEquivalence_fiber_map_horn_one_zero_iff p z e he).2 h
 
 /-- `SSet.exists_extension_horn_zero_of_precomp` in terms of joins: the horn is the pushout-join
 `(Λ[1, 0] ⋆ Δ[m]) ∪ (Δ[1] ⋆ ∂Δ[m])`, and filling it is lifting a boundary along the restriction of
