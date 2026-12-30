@@ -98,8 +98,9 @@ theorem ihomFamily.preservesMarked_of_forall_ρ {G : (ihomFamily q algebraShape)
     exact congrArg (fun g : _ ⟶ nerve FinPointed.{u} ↦ g.app (op ⦋1⦌)
       ((nerve.edgeMk (ρ i)).edge, (Edge.id G).edge)) (ihomFamily.ev_comp q algebraShape)
 
-/-- The variant of `ihomFamily.preservesMarked_of_forall_ρ` for sections: a section of `q` sends inert morphisms to
-coCartesian edges if it sends the projections `ρ i` to coCartesian edges. -/
+/-- The variant of `ihomFamily.preservesMarked_of_forall_ρ` for sections: a section
+of `q` sends inert morphisms to coCartesian edges if it sends the projections `ρ i` to coCartesian
+edges. -/
 theorem isCoCartesian_map_of_forall_ρ {g : nerve FinPointed.{u} ⟶ X} (hg : g ≫ q = 𝟙 _)
     (h : ∀ (n : FinPointed.{u}) (i : Fin n.len), ((nerve.edgeMk (ρ i)).map g).IsCoCartesian q)
     {x y : (nerve FinPointed.{u}) _⦋0⦌} (e : Edge x y) (he : inert e.edge.hom) :
