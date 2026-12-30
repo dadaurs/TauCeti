@@ -26,6 +26,7 @@ over `N(Fin_*)`. This holds since the identity functor of `Fin_*` has no nontriv
 
 * `SSet.commAlgebras.equivalentFunctors_of_homEquiv`
 * `SSet.commAlgebras.equivalentFunctors_of_toDiagram`: the case of the nerve of a category.
+* `SSet.EquivalentFunctors.toDiagram`: the converse.
 
 ## References
 
@@ -112,6 +113,28 @@ theorem equivalentFunctors_of_homEquiv {Φ Φ' : Z ⟶ commAlgebras q}
     (lift (const z) (𝟙 Δ[1]) ≫ f))) hWι.symm)
   rw [yonedaEquiv_comp, yonedaEquiv_comp, evalAt_app_curry_app, NatTrans.comp_app_apply]
   exact congrArg (H.h.app _) rfl
+
+/-- Equivalent functors to a functor quasicategory correspond to equivalent functors on the
+product. -/
+lemma _root_.SSet.EquivalentFunctors.uncurry {K W Y : SSet.{u}} [Quasicategory Y]
+    {f g : W ⟶ (ihom K).obj Y} (h : EquivalentFunctors f g) :
+    EquivalentFunctors (MonoidalClosed.uncurry f) (MonoidalClosed.uncurry g) := by
+  obtain ⟨H, hH⟩ := h.exists_homotopy
+  refine .of_homotopy H.uncurry fun ⟨k, z⟩ ↦ ?_
+  refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 ((hH z).map (evalAt k Y))
+  rw [Homotopy.component_edge, Edge.map_edge, Homotopy.component_edge, Homotopy.uncurry_h,
+    ← yonedaEquiv_comp]
+  rw [← MonoidalClosed.curry_uncurry H.h, MonoidalClosed.uncurry_curry, Category.assoc, curry_evalAt]
+  rfl
+
+/-- Equivalent functors to commutative algebras have equivalent diagrams. -/
+theorem _root_.SSet.EquivalentFunctors.toDiagram {T : Type u} [SmallCategory T]
+    {Φ Φ' : nerve T ⟶ commAlgebras q} (h : EquivalentFunctors Φ Φ') :
+    EquivalentFunctors (toDiagram Φ) (toDiagram Φ') := by
+  have : X.Quasicategory := quasicategory_of_innerFibration q
+  rw [toDiagram_def, toDiagram_def, ihomOver.homEquiv_apply_coe, ihomOver.homEquiv_apply_coe,
+    Category.assoc, Category.assoc]
+  exact ((h.comp_right ((commAlgebras q).ι ≫ (ihomOver q (𝟙 _)).ι)).uncurry).comp_left _
 
 /-- **Equivalences of functors to commutative algebras** on the nerve of a category are natural
 equivalences of the corresponding diagrams. -/
