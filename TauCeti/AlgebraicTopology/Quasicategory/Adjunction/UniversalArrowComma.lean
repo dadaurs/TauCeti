@@ -58,6 +58,18 @@ lemma IsUniversalArrow.comp_isIso {C D : SSet.{u}} {R : D ⟶ C} {c : C _⦋0⦌
   refine (congrArg (homMk m ≫ ·) ((mapHomotopyCategory R).map_comp φ ψ)).trans ?_
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ (mapHomotopyCategory R).map ψ) h)
 
+/-- An arrow is universal if its composite with an equivalence is universal. -/
+lemma IsUniversalArrow.of_isEquivalence_comp {C D : SSet.{u}} [C.Quasicategory] {R : D ⟶ C}
+    {c c' : C _⦋0⦌} {d : D _⦋0⦌} {m : Edge c' (R.app _ d)} {m' : Edge c (R.app _ d)}
+    (hm : IsUniversalArrow R m') {θ : Edge c c'} (hθ : θ.IsEquivalence)
+    (h : homMk θ ≫ homMk m = homMk m') : IsUniversalArrow R m := by
+  have := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 hθ
+  intro d'
+  have hθ' := (isIso_iff_coyoneda_map_bijective (homMk θ)).1 this (HomotopyCategory.mk (R.app _ d'))
+  refine (Function.Bijective.of_comp_iff' hθ' _).1 ?_
+  refine (congrArg Function.Bijective (funext fun φ ↦ ?_)).mp (hm d')
+  exact (congrArg (· ≫ (mapHomotopyCategory R).map φ) h).symm.trans (Category.assoc _ _ _)
+
 section FullyFaithful
 
 variable {C C' D D' : SSet.{u}}

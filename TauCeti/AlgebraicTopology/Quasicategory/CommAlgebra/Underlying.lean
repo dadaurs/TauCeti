@@ -46,6 +46,58 @@ lemma tensor_id_map_ev_edge {G G' : (ihomFamily q f) _⦋0⦌} (φ : Edge G G') 
   rw [Edge.map_edge, Edge.map_edge, evalAt_eq]
   exact congrArg (fun s ↦ (ev q f).app _ (s, φ.edge)) (const_app_one k φ.edge).symm
 
+private lemma evalAt_app_zero (G : (ihomFamily q f) _⦋0⦌) (k : K _⦋0⦌) :
+    (ev q f).app _ ((k, G) : (K ⊗ ihomFamily q f : SSet.{u}) _⦋0⦌) = (evalAt q f k).app _ G := by
+  have hk : (const k : ihomFamily q f ⟶ K).app _ G = k := by
+    refine (show _ = K.map (SimplexCategory.const _ _ 0).op k from rfl).trans ?_
+    simp [SimplexCategory.const_eq_id]
+  rw [evalAt_eq]
+  exact congrArg (fun s ↦ (ev q f).app _ ((s, G) : (K ⊗ ihomFamily q f : SSet.{u}) _⦋0⦌)) hk.symm
+
+variable (q f) in
+/-- The edge from the value of a functor at `k` to its value at `k'` given by an edge `k ⟶ k'` of
+the shape. -/
+noncomputable def mapEdge (G : (ihomFamily q f) _⦋0⦌) {k k' : K _⦋0⦌} (e : Edge k k') :
+    Edge ((evalAt q f k).app _ G) ((evalAt q f k').app _ G) :=
+  .mk ((e.tensor (Edge.id G)).map (ev q f)).edge 
+    (((e.tensor (Edge.id G)).map (ev q f)).src_eq.trans (evalAt_app_zero G k))
+    (((e.tensor (Edge.id G)).map (ev q f)).tgt_eq.trans (evalAt_app_zero G k'))
+
+lemma mapEdge_edge (G : (ihomFamily q f) _⦋0⦌) {k k' : K _⦋0⦌} (e : Edge k k') :
+    (mapEdge q f G e).edge = ((e.tensor (Edge.id G)).map (ev q f)).edge :=
+  (rfl)
+
+/-- The edge between two values of a functor lies over the image of the edge of the shape. -/
+lemma map_mapEdge_edge (G : (ihomFamily q f) _⦋0⦌) {k k' : K _⦋0⦌}
+    (e : Edge k k') : ((mapEdge q f G e).map q).edge =
+      f.app _ ((e.edge, (π q f).app _ (Edge.id G).edge) : (K ⊗ Z : SSet.{u}) _⦋1⦌) :=
+  congrArg (fun g : K ⊗ ihomFamily q f ⟶ B ↦ g.app (op ⦋1⦌) (e.edge, (Edge.id G).edge))
+    (ev_comp q f)
+
+/-- The value of a map of functors at `k` lies over the image of the identity of `k`. -/
+lemma map_map_evalAt_edge {G G' : (ihomFamily q f) _⦋0⦌} (φ : Edge G G') (k : K _⦋0⦌) :
+    ((φ.map (evalAt q f k)).map q).edge =
+      f.app _ (((Edge.id k).edge, (π q f).app _ φ.edge) : (K ⊗ Z : SSet.{u}) _⦋1⦌) :=
+  (congrArg (q.app _) (tensor_id_map_ev_edge φ k)).symm.trans
+    (congrArg (fun g : K ⊗ ihomFamily q f ⟶ B ↦ g.app (op ⦋1⦌) ((Edge.id k).edge, φ.edge))
+      (ev_comp q f))
+
+/-- Maps of functors are natural in edges of the shape. -/
+lemma homMk_map_evalAt_comp_mapEdge {G G' : (ihomFamily q f) _⦋0⦌}
+    (φ : Edge G G') {k k' : K _⦋0⦌} (e : Edge k k') :
+    homMk (φ.map (evalAt q f k)) ≫ homMk (mapEdge q f G' e) =
+      homMk (mapEdge q f G e) ≫ homMk (φ.map (evalAt q f k')) := by
+  have h₁ := ((Edge.CompStruct.idComp e).tensor (.compId φ)).map (ev q f)
+  have h₂ := ((Edge.CompStruct.compId e).tensor (.idComp φ)).map (ev q f)
+  let a : Edge ((evalAt q f k).app _ G) ((evalAt q f k').app _ G') :=
+    .mk ((e.tensor φ).map (ev q f)).edge
+      (((e.tensor φ).map (ev q f)).src_eq.trans (evalAt_app_zero G k))
+      (((e.tensor φ).map (ev q f)).tgt_eq.trans (evalAt_app_zero G' k'))
+  exact (homMk_comp_homMk (e₀₂ := a) (.mk h₁.simplex
+    (h₁.d₂.trans (tensor_id_map_ev_edge φ k)) h₁.d₀ h₁.d₁)).trans
+      (homMk_comp_homMk (e₀₂ := a) (.mk h₂.simplex
+        h₂.d₂ (h₂.d₀.trans (tensor_id_map_ev_edge φ k')) h₂.d₁)).symm
+
 /-- Maps of functors are natural in edges of the shape. -/
 lemma homMk_tensor_id_map_ev_comp {G G' : (ihomFamily q f) _⦋0⦌} (φ : Edge G G')
     {k k' : K _⦋0⦌} (e : Edge k k') :
@@ -58,6 +110,12 @@ lemma homMk_tensor_id_map_ev_comp {G G' : (ihomFamily q f) _⦋0⦌} (φ : Edge 
 end ihomFamily
 
 variable {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}
+
+variable (q) in
+/-- The value of a commutative algebra at a finite pointed set. -/
+noncomputable abbrev algebraFunctors.eval (k : (nerve FinPointed.{u}) _⦋0⦌) :
+    algebraFunctors q ⟶ X :=
+  markedFamily.ι q _ _ ≫ ihomFamily.evalAt q algebraShape k
 
 /-- A commutative algebra sends inert maps to coCartesian edges. -/
 lemma algebraFunctors.isCoCartesian_map_ev (A : (algebraFunctors q) _⦋0⦌) {m n : FinPointed.{u}}
