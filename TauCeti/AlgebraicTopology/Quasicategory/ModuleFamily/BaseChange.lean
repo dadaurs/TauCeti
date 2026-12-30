@@ -189,6 +189,12 @@ lemma fiberIsoOver_hom_ι (n : (nerve FinPointed.{u}) _⦋0⦌) :
   fiber.isoOfIsPullback_hom_ι _ _
 
 omit [SymmetricMonoidal q] in
+lemma fiberIsoOver_hom_app_coe {n : (nerve FinPointed.{u}) _⦋0⦌}
+    (z : (fiber (modulesOver.π A) n : SSet) _⦋0⦌) :
+    ((fiberIsoOver A n).hom.app _ z).val = (modulesOver.ι A).app _ z.val :=
+  congrArg (fun f ↦ f.app (op ⦋0⦌) z) (fiberIsoOver_hom_ι (A := A) n)
+
+omit [SymmetricMonoidal q] in
 private lemma fiberIsoOver_hom_comp (n : (nerve FinPointed.{u}) _⦋0⦌) :
     (fiberIsoOver A n).hom ≫ (fiber.isoOfIsPullback (isPullback q) (vertexOver A n)).hom =
       (modulesOver.fiberIso A n).hom := by
