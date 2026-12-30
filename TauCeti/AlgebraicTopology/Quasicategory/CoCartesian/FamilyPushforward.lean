@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FamilyFiber
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Pushforward
+import TauCeti.AlgebraicTopology.SimplicialSet.Homotopy.OfEdge
 
 /-!
 # Pushforwards in families of functors
@@ -44,8 +45,9 @@ private lemma yonedaEquiv_symm_pair {f : K ⊗ Z ⟶ B} (e : K _⦋1⦌) (z : Z 
     lift (yonedaEquiv.symm e) (const z) ≫ f = yonedaEquiv.symm (f.app _ (e, Z.σ 0 z)) := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
-  refine congrArg (f.app _) (Prod.ext (Equiv.apply_symm_apply _ _) ?_)
-  exact (σ_zero_eq_yonedaEquiv_const z).symm
+  have h : yonedaEquiv (lift (yonedaEquiv.symm e) (const z)) = (e, Z.σ 0 z) :=
+    Prod.ext (yonedaEquiv.apply_symm_apply e) (σ_zero_eq_yonedaEquiv_const z).symm
+  exact congrArg (f.app _) h
 
 /-- **Marked edges define pushforwards.** -/
 theorem markedFamily.isCoCartesianPushforward_evalAt {f : K ⊗ Z ⟶ B} {M : Set (K _⦋1⦌)}
@@ -55,9 +57,9 @@ theorem markedFamily.isCoCartesianPushforward_evalAt {f : K ⊗ Z ⟶ B} {M : Se
     (hg' : g' ≫ (fiber q b').ι = g ≫ ι q f M ≫ ihomFamily.evalAt q f k') :
     IsCoCartesianPushforward q ε (g ≫ ι q f M ≫ ihomFamily.evalAt q f k) g' := by
   have h (k : K _⦋0⦌) : g ≫ ι q f M ≫ ihomFamily.evalAt q f k =
-      lift (const k) (𝟙 W) ≫ K ◁ (g ≫ ι q f M) ≫ ihomFamily.ev q f := by
+      CartesianMonoidalCategory.lift (const k) (𝟙 W) ≫ K ◁ (g ≫ ι q f M) ≫ ihomFamily.ev q f := by
     rw [← Category.assoc, ihomFamily.comp_evalAt, lift_whiskerLeft_assoc, Category.id_comp]
-  refine ⟨.mk' (lift (snd _ _ ≫ yonedaEquiv.symm e.edge) (fst _ _) ≫ K ◁ (g ≫ ι q f M) ≫
+  refine ⟨.mk' (CartesianMonoidalCategory.lift (snd _ _ ≫ yonedaEquiv.symm e.edge) (fst _ _) ≫ K ◁ (g ≫ ι q f M) ≫
     ihomFamily.ev q f) ?_ ?_, ?_, fun x ↦ ?_⟩
   · rw [h, ← Category.assoc, comp_lift, e.ι₀_snd_yonedaEquiv_symm_edge, ι₀_fst]
   · rw [hg', h, ← Category.assoc, comp_lift, e.ι₁_snd_yonedaEquiv_symm_edge, ι₁_fst]
@@ -65,9 +67,12 @@ theorem markedFamily.isCoCartesianPushforward_evalAt {f : K ⊗ Z ⟶ B} {M : Se
       ← MonoidalCategory.whiskerLeft_comp_assoc, Category.assoc, hz, lift_whiskerLeft_assoc,
       comp_const, ← hε, ← yonedaEquiv_symm_pair, comp_lift_assoc, comp_const]
   · refine (isCoCartesian_of_app g x e he).of_edge_eq ?_
-    rw [Edge.map_edge, Homotopy.mk'_h]
-    refine Eq.trans ?_ (yonedaEquiv_comp (yonedaEquiv.symm e.edge) _).symm.symm
-    sorry
+    have h' : CartesianMonoidalCategory.lift (const x) (𝟙 Δ[1]) ≫ CartesianMonoidalCategory.lift
+        (snd _ _ ≫ yonedaEquiv.symm e.edge) (fst _ _) =
+          yonedaEquiv.symm e.edge ≫ CartesianMonoidalCategory.lift (𝟙 K) (const x) := by
+      ext1 <;> simp
+    rw [Edge.map_edge, Homotopy.mk'_h, reassoc_of% h', yonedaEquiv_comp, Equiv.apply_symm_apply]
+    rfl
 
 /-- **Free functors are given by pushforwards.** -/
 theorem Coreflection.isCoCartesianPushforward_freeFunctor_evalAt {i : L ⟶ P} (R : Coreflection i)
@@ -79,12 +84,21 @@ theorem Coreflection.isCoCartesianPushforward_freeFunctor_evalAt {i : L ⟶ P} (
   refine ⟨.mk' (lift (const x) g ▷ Δ[1] ≫ (R.freeHomotopy c β).h) ?_ ?_, ?_, fun w ↦ ?_⟩
   · rw [ι₀_comp_assoc, (R.freeHomotopy c β).h₀, ihomFamily.comp_evalAt, ← Category.assoc,
       comp_lift, lift_fst_assoc, lift_snd, const_comp]
-  · rw [ι₁_comp_assoc, (R.freeHomotopy c β).h₁, hg', ← Category.assoc, ihomFamily.comp_evalAt,
+  · rw [ι₁_comp_assoc, (R.freeHomotopy c β).h₁, hg', ← Category.assoc g, ihomFamily.comp_evalAt,
       lift_whiskerLeft_assoc]
   · rw [Homotopy.mk'_h, Category.assoc, R.freeHomotopy_h_comp, ← hε, ← yonedaEquiv_symm_pair]
-    sorry
+    have h' : lift (const x) g ▷ Δ[1] ≫ lift (fst _ _ ≫ fst _ _) (snd _ _) =
+        snd _ _ ≫ lift (const x) (𝟙 Δ[1]) := by
+      ext1 <;> simp
+    refine (Category.assoc _ _ _).symm.trans (.trans ?_ (Category.assoc _ _ _))
+    refine congrArg (· ≫ β) (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_)
+    · rw [Category.assoc, lift_fst, reassoc_of% h', Category.assoc, lift_fst,
+        Homotopy.component_edge, Equiv.symm_apply_apply]
+    · rw [Category.assoc, lift_snd, Category.assoc, lift_snd, whiskerRight_fst_assoc,
+        lift_snd_assoc, hz, comp_const, comp_const]
   · refine (R.isCoCartesian_freeHomotopy_component c β (x, g.app _ w)).of_edge_eq ?_
-    rw [Homotopy.component_edge, Homotopy.mk'_h]
-    sorry
+    rw [Homotopy.component_edge, Homotopy.mk'_h, lift_whiskerRight_assoc, comp_lift, comp_const,
+      const_comp]
+    rfl
 
 end SSet

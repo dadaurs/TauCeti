@@ -56,12 +56,22 @@ noncomputable def forgetActionFiber :
     (fiber (toAlgebra q) A : SSet) ⟶ fiber (restr q nullShape linear.{u}) A :=
   fiber.map (forgetAction q) (forgetAction_restr q) A
 
+@[reassoc (attr := simp)]
+lemma forgetActionFiber_ι : forgetActionFiber q A ≫ (fiber (restr q nullShape linear.{u}) A).ι =
+    (fiber (toAlgebra q) A).ι ≫ forgetAction q :=
+  fiber.map_ι _ _ _
+
 variable {b : (nerve FinPointed.{u}) _⦋0⦌}
   (h : (moduleShape linear.{u}).app _ (modVertex, (π q (nullShape ⋙ linear.{u})).app _ A) = b)
 
 /-- The underlying object of a module over a fixed algebra. -/
 noncomputable def underlying : (fiber (toAlgebra q) A : SSet) ⟶ fiber q b :=
   forgetActionFiber q A ≫ evalFiber q A h
+
+@[reassoc (attr := simp)]
+lemma underlying_ι : underlying q A h ≫ (fiber q b).ι =
+    (fiber (toAlgebra q) A).ι ≫ forgetAction q ≫ evalMod q := by
+  rw [underlying, Category.assoc, evalFiber_ι, forgetActionFiber_ι_assoc]
 
 variable [SymmetricMonoidal q]
 
@@ -97,6 +107,11 @@ variable {q} (c : UnitalCleavage q)
 noncomputable def freeFiber :
     (fiber (restr q nullShape linear.{u}) A : SSet) ⟶ fiber (toAlgebra q) A :=
   fiber.map (freeAdjunction c).left (freeAdjunction c).left_comp A
+
+@[reassoc (attr := simp)]
+lemma freeFiber_ι : freeFiber A c ≫ (fiber (toAlgebra q) A).ι =
+    (fiber (restr q nullShape linear.{u}) A).ι ≫ (freeAdjunction c).left :=
+  fiber.map_ι _ _ _
 
 private lemma isoLinear_hom_left : (isoLinear q A).hom.hom ≫
     ((freeAdjunction c).pullback (const A : Δ[0] ⟶ _)).left = freeFiber A c ≫
