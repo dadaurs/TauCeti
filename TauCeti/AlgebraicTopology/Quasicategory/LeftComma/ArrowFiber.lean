@@ -55,7 +55,8 @@ namespace SSet
 variable {A X Z W : SSet.{u}}
 
 /-- The map from the cylinder to the cocone lies over `Δ[1]`. -/
-private lemma cylinderToCocone_π (Z : SSet.{u}) :
+@[reassoc]
+lemma join.cylinderToCocone_π (Z : SSet.{u}) :
     join.cylinderToCocone Z ≫ join.π _ _ = snd Z Δ[1] := by
   have h₀ : ι₀ ≫ join.cylinderToCocone Z ≫ join.π _ _ = ι₀ ≫ snd Z Δ[1] := by simp
   have h₁ : ι₁ ≫ join.cylinderToCocone Z ≫ join.π _ _ = ι₁ ≫ snd Z Δ[1] := by simp
@@ -95,7 +96,7 @@ private lemma cylinder_hom_ext {K L : SSet.{u}} {F G : Z ⊗ Δ[1] ⟶ join K L}
 @[reassoc]
 lemma join.whiskerRight_cylinderToCocone (f : Z ⟶ W) :
     f ▷ Δ[1] ≫ cylinderToCocone W = cylinderToCocone Z ≫ map f (𝟙 _) := by
-  refine cylinder_hom_ext (by rw [Category.assoc, cylinderToCocone_π, whiskerRight_snd]) ?_ ?_
+  refine cylinder_hom_ext (by rw [Category.assoc, join.cylinderToCocone_π, whiskerRight_snd]) ?_ ?_
   · rw [ι₀_comp_assoc, ι₀_cylinderToCocone, ι₀_cylinderToCocone_assoc, inl_map]
   · rw [ι₁_comp_assoc, ι₁_cylinderToCocone, ι₁_cylinderToCocone_assoc, inr_map, Category.id_comp,
       ← Category.assoc,
@@ -137,6 +138,20 @@ lemma coconeArrow_const (y : X _⦋0⦌) :
     coconeArrow (const y : join Z Δ[0] ⟶ X) = const ((ihomObj₀Equiv _ _).symm (const y)) := by
   rw [coconeArrow, const_ihomObj₀Equiv_symm]
   simp only [comp_const]
+
+/-- The family of arrows of a cocone sends an object to the leg of the cocone. -/
+lemma coconeArrow_app_of_comp_eq (c : join Z Δ[0] ⟶ X) (z : Z _⦋0⦌) {a b : X _⦋0⦌}
+    (e : Edge a b) (h : join.map (yonedaEquiv.symm z) (𝟙 _) ≫ c =
+      (join.stdSimplexIso 0 0).hom ≫ yonedaEquiv.symm e.edge) :
+    (coconeArrow c).app _ z = (ihomObj₀Equiv _ _).symm (yonedaEquiv.symm e.edge) := by
+  have h₁ : yonedaEquiv.symm z ≫ coconeArrow c =
+      const ((ihomObj₀Equiv _ _).symm (yonedaEquiv.symm e.edge)) := by
+    refine (comp_coconeArrow _ _).trans ?_
+    rw [h, coconeArrow, const_ihomObj₀Equiv_symm,
+      join.stdSimplexIso_zero_zero_hom, join.cylinderToCocone_π_assoc]
+    simp
+  have h₂ := congrArg yonedaEquiv h₁
+  rwa [yonedaEquiv_comp, Equiv.apply_symm_apply, yonedaEquiv_const] at h₂
 
 /-- The slice over an object has a terminal object with constant cocone. -/
 private lemma exists_isTerminalVertex_slice [X.Quasicategory] (y : X _⦋0⦌) (p : Δ[0] ⟶ X)
