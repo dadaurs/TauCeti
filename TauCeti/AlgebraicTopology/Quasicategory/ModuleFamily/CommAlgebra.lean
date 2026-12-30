@@ -194,6 +194,14 @@ noncomputable def algebraForget : algebraFunctors (π A) ⟶ algebraFunctors q :
     (preservesMarked_forgetTensor A hq)
 
 @[reassoc]
+lemma algebraForget_ev : nerve FinPointed.{u} ◁ (algebraForget A hq ≫ markedFamily.ι q _ _) ≫
+    ihomFamily.ev q algebraShape =
+      nerve FinPointed.{u} ◁ markedFamily.ι (π A) _ _ ≫ ihomFamily.ev (π A) algebraShape ≫
+        forgetTensor A := by
+  rw [algebraForget, fullEnhancedSubcategory.map_ι, MonoidalCategory.whiskerLeft_comp_assoc,
+    ihomFamily.whiskerLeft_postcomp_ev]
+
+@[reassoc]
 lemma algebraForget_evalAt (k : (nerve FinPointed.{u}) _⦋0⦌) :
     algebraForget A hq ≫ markedFamily.ι q _ _ ≫ ihomFamily.evalAt q algebraShape k =
       (markedFamily.ι (π A) _ _ ≫ ihomFamily.evalAt (π A) algebraShape k) ≫ forgetTensor A := by

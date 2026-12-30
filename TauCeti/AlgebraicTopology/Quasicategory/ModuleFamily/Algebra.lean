@@ -81,39 +81,68 @@ lemma id_mem_inertEdges {A : Type u} [Category.{u} A] (J : A ⥤ MarkedFinPointe
   exact (congrArg MarkedFinPointed.Hom.hom (J.map_id (ComposableArrows.left k))) ▸
     (FinPointed.inert_iff _).1 (FinPointed.inert.id_mem _)
 
-/-- The map `(n, (A, m)) ↦ (n ∧ m, A)`. -/
-private noncomputable def shuffle : nerve FinPointed.{u} ⊗ ((commAlgebras q : SSet) ⊗
+section
+
+variable {S : Type u} [Category.{u} S] (J : S ⥤ MarkedFinPointed.{u})
+
+/-- The map `(s, (A, m)) ↦ (J(s) ∧ m, A)`. -/
+private noncomputable def shuffle : nerve S ⊗ ((commAlgebras q : SSet) ⊗
     nerve FinPointed.{u}) ⟶ nerve FinPointed.{u} ⊗ (commAlgebras q : SSet) :=
   CartesianMonoidalCategory.lift (CartesianMonoidalCategory.lift (fst _ _) (snd _ _ ≫ snd _ _) ≫
-    moduleShape (nullShape ⋙ linear)) (snd _ _ ≫ fst _ _)
+    moduleShape J) (snd _ _ ≫ fst _ _)
 
-/-- **Commutative algebras as families of functors.** The map which sends a commutative algebra `A`
-and a finite pointed set `m` to the functor `n ↦ A(n ∧ m)`. -/
-noncomputable def algebraFamily : (commAlgebras q : SSet) ⊗ nerve FinPointed.{u} ⟶
-    moduleFamily q (nullShape ⋙ linear.{u}) :=
-  markedFamily.lift (snd _ _) (shuffle q ≫ univAlgebra q)
+/-- **Commutative algebras as modules.** The map which sends a commutative algebra `A` and a finite
+pointed set `m` to the functor `s ↦ A(J(s) ∧ m)`. -/
+noncomputable def algebraFamilyOf : (commAlgebras q : SSet) ⊗ nerve FinPointed.{u} ⟶
+    moduleFamily q J :=
+  markedFamily.lift (snd _ _) (shuffle q J ≫ univAlgebra q)
     (by rw [Category.assoc, univAlgebra_comp]; rfl) fun w x y e he ↦ by
       refine (isCoCartesian_univAlgebra q w.1 ((e.tensor (Edge.id w.2)).map
-        (moduleShape (nullShape ⋙ linear))) (inert_moduleShape e he _ (inert_id _))).of_edge_eq ?_
+        (moduleShape J)) (inert_moduleShape e he _ (inert_id _))).of_edge_eq ?_
       exact congrArg₂ (fun z z' ↦ (univAlgebra q).app _
-        ((moduleShape (nullShape ⋙ linear)).app _ (e.edge, z), z'))
+        ((moduleShape J).app _ (e.edge, z), z'))
           (const_app_one w.2 e.edge).symm (const_app_one w.1 e.edge).symm
 
 @[reassoc]
-lemma algebraFamily_π : algebraFamily q ≫ π q (nullShape ⋙ linear.{u}) = snd _ _ := by
-  rw [algebraFamily, π, markedFamily.lift_ι_assoc, ihomFamily.lift_π]
+lemma algebraFamilyOf_π : algebraFamilyOf q J ≫ π q J = snd _ _ := by
+  rw [algebraFamilyOf, π, markedFamily.lift_ι_assoc, ihomFamily.lift_π]
+
+/-- The values of the functor `s ↦ A(J(s) ∧ m)`. -/
+@[reassoc]
+lemma algebraFamilyOf_ev : nerve S ◁ (algebraFamilyOf q J ≫ markedFamily.ι q _ _) ≫
+    ihomFamily.ev q (moduleShape J) = CartesianMonoidalCategory.lift
+      (CartesianMonoidalCategory.lift (fst _ _) (snd _ _ ≫ snd _ _) ≫ moduleShape J)
+      (snd _ _ ≫ fst _ _) ≫ univAlgebra q := by
+  rw [algebraFamilyOf, markedFamily.lift_ι, ihomFamily.whiskerLeft_lift_ev, shuffle]
+
+/-- The functor `m ↦ A(J(-) ∧ m)` sends inert maps to coCartesian edges. -/
+theorem isCoCartesian_algebraFamilyOf [CoCartesianFibration q] (A : (commAlgebras q : SSet) _⦋0⦌)
+    ⦃m m' : (nerve FinPointed.{u}) _⦋0⦌⦄ (ε : Edge m m') (hε : FinPointed.inert ε.edge.hom) :
+    (((Edge.id A).tensor ε).map (algebraFamilyOf q J)).IsCoCartesian (π q J) := by
+  refine (markedFamily.isCoCartesian_iff_forall_evalAt _).2 fun k ↦ ?_
+  refine (isCoCartesian_univAlgebra q A (((Edge.id k).tensor ε).map
+    (moduleShape J)) (inert_moduleShape _ (id_mem_inertEdges _ _) ε hε)).of_edge_eq ?_
+  refine .trans ?_ (markedFamily.map_map_evalAt_edge (algebraFamilyOf q J) _ k).symm
+  rw [algebraFamilyOf_ev]
+  rfl
+
+end
+
+/-- **Commutative algebras as families of functors.** The map which sends a commutative algebra `A`
+and a finite pointed set `m` to the functor `n ↦ A(n ∧ m)`. -/
+noncomputable abbrev algebraFamily : (commAlgebras q : SSet) ⊗ nerve FinPointed.{u} ⟶
+    moduleFamily q (nullShape ⋙ linear.{u}) :=
+  algebraFamilyOf q (nullShape ⋙ linear)
+
+@[reassoc]
+lemma algebraFamily_π : algebraFamily q ≫ π q (nullShape ⋙ linear.{u}) = snd _ _ :=
+  algebraFamilyOf_π _ _
 
 /-- The functor `m ↦ A(- ∧ m)` sends inert maps to coCartesian edges. -/
 theorem isCoCartesian_algebraFamily [CoCartesianFibration q] (A : (commAlgebras q : SSet) _⦋0⦌)
     ⦃m m' : (nerve FinPointed.{u}) _⦋0⦌⦄ (ε : Edge m m') (hε : FinPointed.inert ε.edge.hom) :
     (((Edge.id A).tensor ε).map (algebraFamily q)).IsCoCartesian
-      (π q (nullShape ⋙ linear.{u})) := by
-  refine (markedFamily.isCoCartesian_iff_forall_evalAt _).2 fun k ↦ ?_
-  refine (isCoCartesian_univAlgebra q A (((Edge.id k).tensor ε).map
-    (moduleShape (nullShape ⋙ linear))) (inert_moduleShape _ (id_mem_inertEdges _ _) ε
-      hε)).of_edge_eq ?_
-  refine .trans ?_ (markedFamily.map_map_evalAt_edge (algebraFamily q) _ k).symm
-  rw [algebraFamily, markedFamily.lift_ι, ihomFamily.whiskerLeft_lift_ev]
-  rfl
+      (π q (nullShape ⋙ linear.{u})) :=
+  isCoCartesian_algebraFamilyOf q _ A ε hε
 
 end SSet.moduleFamily
