@@ -146,10 +146,12 @@ theorem isCoCartesianPushforward_pairFamily_one : IsCoCartesianPushforward q
     exact congrArg (fun f ↦ (nerve.edgeMk f).edge) smash_linear_map_toMod
   · exact evalFiber_ι q A _
 
-private abbrev modObject : (nerve MarkedFinPointed.{u}) _⦋0⦌ :=
+/-- The set `{m}` marked at `m`, as a vertex. -/
+abbrev modObject : (nerve MarkedFinPointed.{u}) _⦋0⦌ :=
   nerveEquiv.symm (mod (.mk 0))
 
-private lemma counit_edge :
+/-- The counit of the adjunction which forgets the marked point, at the set `{m}`. -/
+lemma linearAdjunction_counit_component_edge :
     (linearAdjunction.{u}.nerveCoreflection.counit.component modObject).edge =
       (nerve.edgeMk (linearAdjunction.counit.app (mod (.mk 0)))).edge := by
   rw [← NatTrans.nerveHomotopy_h_app_verticalEdge, Homotopy.component_edge,
@@ -174,7 +176,7 @@ theorem isCoCartesianPushforward_pairFamily_fold (c : UnitalCleavage q) :
     have e : ((fiber (restr q nullShape linear.{u}) A).ι ≫ markedFamily.ι q _ _) ≫
         ihomFamily.evalAt q _ pairVertex = pairFamily q A := Category.assoc _ _ _
     exact e ▸ h
-  · rw [counit_edge]
+  · rw [linearAdjunction_counit_component_edge]
     refine Eq.trans ?_ (congrArg (fun f ↦ (nerve.edgeMk f).edge) smash_linearAdjunction_counit)
     refine ComposableArrows.ext₁ rfl rfl ?_
     refine .trans ?_ ((Category.id_comp _).trans (Category.comp_id _)).symm

@@ -106,6 +106,19 @@ lemma freeTensorAdjunction_right (c : UnitalCleavage q) :
       rw [toBare_bareι, freeAdjunction_right]))
     ((freeTensorAdjunction A c).right_comp.trans (toBare_bareπ A).symm)
 
+/-- The free module functor is a base change of the free functor on families of functors. -/
+@[reassoc]
+lemma freeTensorAdjunction_left_toModuleFamily (c : UnitalCleavage q) :
+    (freeTensorAdjunction A c).left ≫ toModuleFamily A = bareι A ≫ (freeAdjunction c).left :=
+  (freeAdjunction c).baseChange_left_fst (isPullback_bareι A) (isPullback A)
+
+/-- The counit of the free module functor is a base change of the counit of the free functor on
+families of functors. -/
+lemma toModuleFamily_counit_component_edge (c : UnitalCleavage q) (M : (modulesOver A) _⦋0⦌) :
+    (toModuleFamily A).app _ ((freeTensorAdjunction A c).counit.component M).edge =
+      ((freeAdjunction c).counit.component ((toModuleFamily A).app _ M)).edge :=
+  (freeAdjunction c).fst_baseChange_counit_component_edge (isPullback_bareι A) (isPullback A) M
+
 theorem isIso_zigzag_freeTensorAdjunction (c : UnitalCleavage q) (x : (bare A) _⦋0⦌) :
     IsIso ((freeTensorAdjunction A c).zigzag x) :=
   (freeAdjunction c).isIso_zigzag_baseChange _ _ (isIso_zigzag_freeAdjunction c) x

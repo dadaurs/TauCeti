@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.FiberedCategory.HomLift
 public import TauCeti.CategoryTheory.Category.Pointed.MarkedTwo
+import Mathlib.Tactic.FinCases
 
 /-!
 # Algebras in modules, in the homotopy category
@@ -168,6 +169,46 @@ lemma projTwo_eq (j : Fin 2) : projTwo.{u} j = FinPointed.ρ (n := .mk 2) j := b
   refine FinPointed.hom_ext fun i ↦ .trans ?_ (FinPointed.ρ_toFun (n := .mk 2) j i).symm
   revert i j
   decide
+
+private lemma eq_of_incl_comp {b : MarkedFinPointed.{u}} {f g : actionShape ⟶ b}
+    (h : ∀ i : Fin 2, (incl (.mk 1) false ≫ f.hom).toFun i = g.hom.toFun i.castSucc) : f = g :=
+  ofBool_hom_ext (n := .mk 1) (t := false) (FinPointed.hom_ext fun i ↦ (h i).trans
+    (congrArg g.hom.toFun (incl_false_toFun (.mk 1) i).symm))
+
+/-- The projection to the algebra comes from the objects without action. -/
+lemma linear_map_toNull : linear.map toNull = toAlg.{u} := by
+  refine eq_of_incl_comp fun i ↦ ?_
+  refine (congrArg (FinPointed.Hom.toFun · i) (incl_linear_map toNull)).trans ?_
+  refine (congrArg (FinPointed.Hom.toFun · i) ((Category.id_comp _).trans (incl_true _))).trans ?_
+  fin_cases i <;> rfl
+
+/-- The projection to the module comes from the objects without action. -/
+lemma linear_map_toMod : linear.map toMod = toModule.{u} := by
+  refine eq_of_incl_comp fun i ↦ ?_
+  refine (congrArg (FinPointed.Hom.toFun · i) (incl_linear_map toMod)).trans ?_
+  refine (incl_false_toFun (.mk 0) _).trans ?_
+  fin_cases i <;> rfl
+
+/-- The action is the counit of the adjunction which forgets the marked point. -/
+lemma linearAdjunction_counit_app_modShape : linearAdjunction.counit.app modShape = action.{u} := by
+  refine eq_of_incl_comp fun i ↦ ?_
+  refine (congrArg (FinPointed.Hom.toFun · i) (incl_linearAdjunction_counit_app modShape)).trans ?_
+  fin_cases i <;> rfl
+
+lemma smashForget_map_toAlg : smashForget.map (X := (actionShape, .mk 1)) (Y := (algShape, .mk 1))
+    (toAlg.{u}, 𝟙 _) = projTwo 0 := by
+  rw [projTwo_eq, ← linear_map_toNull]
+  exact smash_linear_map_toNull
+
+lemma smashForget_map_toModule : smashForget.map (X := (actionShape, .mk 1))
+    (Y := (modShape, .mk 1)) (toModule.{u}, 𝟙 _) = projTwo 1 := by
+  rw [projTwo_eq, ← linear_map_toMod]
+  exact smash_linear_map_toMod
+
+lemma smashForget_map_action : smashForget.map (X := (actionShape, .mk 1)) (Y := (modShape, .mk 1))
+    (action.{u}, 𝟙 _) = foldTwo := by
+  rw [foldTwo_eq, ← linearAdjunction_counit_app_modShape]
+  exact smash_linearAdjunction_counit
 
 /-- The Segal condition for a functor on `MarkedFinPointed × Fin_*` over the smash product: families
 of inert maps to sets with one element which form a bijection exhibit the value as a product. -/
