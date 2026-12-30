@@ -103,7 +103,8 @@ private lemma agreeUpToTarget_map_comp {C D : Type*} [Category* C] [Category* D]
 
 /-- **Transfer along a span of equivalences.** -/
 theorem exists_transfer {Y H : I ⥤ SSet.{u}} {a₀ b₀ : V' ⟶ V} {a : Y ⟶ X} {b : Y ⟶ H}
-    [∀ i, Quasicategory (X.obj i)] (hb : IsLevelwiseEquivalence b) {tX : K ⋙ V ⟶ X} {tY : K ⋙ V' ⟶ Y} {tH : K ⋙ V ⟶ H}
+    [∀ i, Quasicategory (X.obj i)] (hb : IsLevelwiseEquivalence b) {tX : K ⋙ V ⟶ X}
+    {tY : K ⋙ V' ⟶ Y} {tH : K ⋙ V ⟶ H}
     (ha' : tY ≫ a = K.whiskerLeft a₀ ≫ tX) (hb' : tY ≫ b = K.whiskerLeft b₀ ≫ tH)
     {D₀ : B ⥤ SSet.{u}} {d₀ : D₀ ⟶ V'} (h₀ : IsLevelwiseEquivalence (d₀ ≫ b₀))
     (h₀' : d₀ ≫ a₀ = d₀ ≫ b₀) {e : SectionCategory V} {z : SectionCategory H}
