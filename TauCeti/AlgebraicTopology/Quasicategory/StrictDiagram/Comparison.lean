@@ -75,22 +75,24 @@ theorem small [Small.{v} I] [LocallySmall.{v} I] (K : SSet.{v}) (l : L) :
   exact congrArg (Sigma.mk _) (congrFun (congrFun h n) x)
 
 /-- The element of `Fun(K, M X)^≃` given by a map. -/
-private def mkValue {K : SSet.{v}} {X : C} (g : K ⟶ M.obj X) : ((M.cotensor K).obj X) _⦋0⦌ :=
+@[expose]
+def cotensorVertex {K : SSet.{v}} {X : C} (g : K ⟶ M.obj X) : ((M.cotensor K).obj X) _⦋0⦌ :=
   ⟨(ihomObj₀Equiv K _).symm g, mem_core_obj_zero _⟩
 
 private lemma hom_app_eq_pointsVertex {K : SSet.{v}} {l : L} (a : CoherentSections M E s K l)
     {i : I} (f : l ⟶ E.obj i) : a.hom.app (op ⦋0⦌) (nerveEquiv.symm (StructuredArrow.mk f)) =
-      pointsVertex (diagramObj s i) (mkValue (a.eval f)) := by
+      pointsVertex (diagramObj s i) (cotensorVertex (a.eval f)) := by
   let v : (nerve (StructuredArrow l E)) _⦋0⦌ := nerveEquiv.symm (StructuredArrow.mk f)
   refine (mk_pointOf _ _ (a.hom_app_π v)).symm.trans ((pointsVertex_vertex _).symm.trans ?_)
   refine congrArg (pointsVertex (diagramObj s i)) (Subtype.ext ?_)
   refine (Equiv.eq_symm_apply _).2 ?_
   exact ((a.eval_eq f).trans (CoherentPoint.value_eq _)).symm
 
-private lemma ofElement_mkValue {K : SSet.{v}} {X Y : C} (h : K ⟶ M.obj X) (g : X ⟶ Y) :
-    ((Hom.ofElement (mkValue h)).app Y).app _ (homEquiv' X Y g) =
-      mkValue (h ≫ M.toFunctor.map g) := by
-  let x : ((M.cotensor K).obj X) _⦋0⦌ := mkValue h
+/-- The action of a morphism on the element given by a map. -/
+lemma ofElement_cotensorVertex {K : SSet.{v}} {X Y : C} (h : K ⟶ M.obj X) (g : X ⟶ Y) :
+    ((Hom.ofElement (cotensorVertex h)).app Y).app _ (homEquiv' X Y g) =
+      cotensorVertex (h ≫ M.toFunctor.map g) := by
+  let x : ((M.cotensor K).obj X) _⦋0⦌ := cotensorVertex h
   have h₁ : (SSet.const x : (X ⟶[SSet] Y) ⟶ _).app (op ⦋0⦌) (homEquiv' X Y g) = x := by simp
   refine (congrArg (fun z ↦ ((M.cotensor K).act X Y).app (op ⦋0⦌) (z, homEquiv' X Y g)) h₁).trans ?_
   refine Subtype.ext (Functor.functorHom_ext fun c a ↦ ?_)
@@ -116,7 +118,7 @@ theorem equivalentFunctors_eval (hM : ∀ X, (M.obj X).Quasicategory) {K : SSet.
     exact (Edge.map_edge _ _).symm.trans ((congrArg Edge.edge (nerve.edgeMk_map_nerveMap
       (StructuredArrow.proj l E) ψ)).trans (Edge.ofEq_edge _ _ _))
   refine EquivalentFunctors.iff_exists_edge.2 ⟨(e.map (core _).ι).ofEq rfl ?_, ?_⟩
-  · exact congrArg Subtype.val (ofElement_mkValue _ _)
+  · exact congrArg Subtype.val (ofElement_cotensorVertex _ _)
   · exact (Edge.isEquivalence_ofEq_iff _ _).2 ((core.isEquivalence e).map _)
 
 end SimplicialCopresheaf.CoherentSections
