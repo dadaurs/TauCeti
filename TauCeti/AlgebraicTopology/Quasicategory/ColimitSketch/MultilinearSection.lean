@@ -8,6 +8,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.MultilinearDiagram
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.CoCartesian
+import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.InertLift
 
 /-!
 # The functor associated with a diagram of multilinear functors
@@ -180,7 +181,6 @@ theorem exists_isAssociated [∀ l, Quasicategory (M.functor.obj l)] (hP : ∀ l
     (hS : ∀ l, QCat.IsCategoricalEquivalence (X := ⟨M.functor.obj l, inferInstance⟩)
       (Y := ⟨piObj (M.factor l), inferInstance⟩)
         (ObjectProperty.homMk (piObj.lift (M.proj l))))
-    [CoCartesianFibration (projection (toFinPointed K P))]
     {I : Type (u + 1)} [SmallCategory I] (E : I ⥤ ULift.{u + 1} L) :
     ∃ (s : nerve I ⟶ SimplicialNerve (MultilinearOperators K P))
       (e : ∀ i, Edge ((vertexEquiv _).symm (sequence K M hP (E.obj i).down))

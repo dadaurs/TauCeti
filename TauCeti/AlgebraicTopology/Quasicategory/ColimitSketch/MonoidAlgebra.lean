@@ -9,8 +9,9 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.MonoidDiagram
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.MultilinearSection
 public import TauCeti.AlgebraicTopology.Quasicategory.InfinityOperad.Algebras
+import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Fiber
+import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.InertLift
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Unary
-import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cancellation
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 
@@ -66,11 +67,6 @@ abbrev Represents (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u}} (β : m ⟶ n)
     (g : constantSequence K M hA m ⟶ constantSequence K M hA n) : Prop :=
   MultilinearDiagram.Represents (M := monoidDiagram M) (fun _ _ ↦ hA) β g
 
-/-- The fibres of an inert map have at most one element. -/
-private lemma subsingleton_over {m n : FinPointed.{u}} {β : m ⟶ n} (hβ : β.IsInert)
-    (l : Fin n.len) : Subsingleton (FinPointed.Hom.Over β l) :=
-  ⟨fun i j ↦ Subtype.ext (hβ.eq_of_toFun_succ_eq i.property j.property)⟩
-
 /-- An inert map followed by an inert projection is an inert projection. -/
 private lemma comp_ρ_eq {m n : FinPointed.{u}} {β : m ⟶ n} (hβ : β.IsInert) {l : Fin n.len}
     (i : FinPointed.Hom.Over β l) : β ≫ FinPointed.ρ l = FinPointed.ρ i.val := by
@@ -89,13 +85,8 @@ omit [∀ n, Quasicategory (M.obj n)] [IsColimitClass K P] in
 lemma exists_represents_of_isInert (hA : P (M.obj (.mk 1))) {m n : FinPointed.{u}} {β : m ⟶ n}
     (hβ : β.IsInert) : ∃ g : constantSequence K M hA m ⟶ constantSequence K M hA n,
       Represents hA β g ∧ IsUniversal g := by
-  have hi (l : Fin n.len) : Nonempty (FinPointed.Hom.Over β l) := by
-    obtain ⟨i, hi, -⟩ := hβ.existsUnique (Fin.succ_ne_zero l)
-    obtain ⟨j, rfl⟩ := FinPointed.exists_eq_succ_of_toFun_ne_zero (g := β)
-      (hi ▸ Fin.succ_ne_zero l)
-    exact ⟨⟨j, hi⟩⟩
-  let i l := (hi l).some
-  have := subsingleton_over hβ
+  let i l := (nonempty_over_of_isInert hβ l).some
+  have := subsingleton_over_of_isInert hβ
   refine ⟨⟨β, fun l ↦ ⟨projSimplex (fun _ ↦ M.obj (.mk 1)) (i l) _, 
     @projSimplex_mem _ _ (FinPointed.Hom.Over β l) (this l) _ _ _⟩⟩,
     ⟨rfl, fun l ↦ ⟨eqToIso (congrArg (fun F ↦ mk ((ihomObj₀Equiv _ _).symm F)) ?_)⟩⟩, fun l ↦ ?_⟩
@@ -113,7 +104,6 @@ multilinear functors whose values are equivalent to the sequences `(A, …, A)` 
 morphisms are represented by the operations of `M`. Then `s` sends inert maps to coCartesian
 edges. -/
 lemma isCoCartesian_map_of_isInert (hA : P (M.obj (.mk 1)))
-    [CoCartesianFibration (projection (toFinPointed K P))]
     {s : nerve FinPointed.{u + 1} ⟶ SimplicialNerve (MultilinearOperators K P)}
     {e : ∀ n : FinPointed.{u + 1}, Edge
       ((vertexEquiv _).symm (constantSequence K M hA (.mk n.len))) (s.app _ (nerveEquiv.symm n))}
@@ -137,8 +127,15 @@ lemma isCoCartesian_map_of_isInert (hA : P (M.obj (.mk 1)))
   have hc' : c.IsCoCartesian (projection (toFinPointed K P)) :=
     (isCoCartesian_edgeMk g hg').of_compStruct ((he n).isCoCartesian _)
       ((homMk_comp_homMk_eq_iff _ _ _).1 hc.symm).some
-  exact ((he m).isCoCartesian _).right_of_compStruct hc'
-    ((homMk_comp_homMk_eq_iff _ _ _).1 (hβ.trans hc.symm)).some
+  have hm := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 (he m)
+  obtain ⟨c', hc₁⟩ := homMk_surjective (inv (homMk (e m)))
+  have hc₂ : c'.IsEquivalence := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).2 (by
+    rw [hc₁]
+    infer_instance)
+  refine (hc₂.isCoCartesian _).of_compStruct hc' ((homMk_comp_homMk_eq_iff _ _ _).1 ?_).some
+  rw [hc₁, IsIso.inv_comp_eq]
+  exact hc.trans hβ.symm
+
 /-- A commutative algebra object `R` in the symmetric monoidal `∞`-category of multilinear functors
 is *associated* with `M` if `R⟨n⟩` corepresents the functors out of `M⟨n⟩` which are multilinear
 over the inert projections, coherently in `n`. -/
@@ -158,8 +155,7 @@ theorem exists_commAlgebra (hM : IsMultilinearMonoid K M) (hA : P (M.obj (.mk 1)
     {a : (M.obj (.mk 1)) _⦋0⦌} (ha : (M.obj (.mk 1)).IsInitialVertex a)
     (hS : ∀ n : FinPointed.{u}, QCat.IsCategoricalEquivalence (X := ⟨M.obj n, inferInstance⟩)
       (Y := ⟨piObj fun _ : Fin n.len ↦ M.obj (.mk 1), inferInstance⟩)
-        (ObjectProperty.homMk (piObj.lift fun i ↦ M.map (FinPointed.ρ i))))
-    [CoCartesianFibration (projection (toFinPointed K P))] :
+        (ObjectProperty.homMk (piObj.lift fun i ↦ M.map (FinPointed.ρ i)))) :
     ∃ (R : (InfinityOperad.commAlgebras (projection (toFinPointed K P)) : SSet) _⦋0⦌)
       (e : ∀ n : FinPointed.{u + 1}, Edge
         ((vertexEquiv _).symm (constantSequence K M hA (.mk n.len)))

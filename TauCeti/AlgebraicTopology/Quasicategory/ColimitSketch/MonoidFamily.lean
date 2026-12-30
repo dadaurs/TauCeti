@@ -272,7 +272,7 @@ theorem exists_isAssociated (hM : IsMultilinearFamily K M) (hP : ∀ t, P (M.obj
       (Y := ⟨piObj fun _ : Fin n.len ↦ (monoidFamily.member M t).obj (.mk 1), inferInstance⟩)
         (ObjectProperty.homMk
           (piObj.lift fun i ↦ (monoidFamily.member M t).map (FinPointed.ρ i))))
-    [CoCartesianFibration (projection (toFinPointed K P))] (E : T' ⥤ ULift.{u + 1} T) :
+    (E : T' ⥤ ULift.{u + 1} T) :
     ∃ (Φ : nerve T' ⟶ commAlgebras (projection (toFinPointed K P)))
       (e : ∀ i : FinPointed.{u + 1} × T', Edge
         ((vertexEquiv _).symm (MultilinearDiagram.sequence K (monoidFamily M) (fun l _ ↦ hP l.2)

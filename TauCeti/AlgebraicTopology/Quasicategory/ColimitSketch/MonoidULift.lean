@@ -192,20 +192,12 @@ theorem isSegalDiagram_uliftMonoid_iff :
 
 variable {κ : Cardinal.{w}}
 
-/-- The condition that multiplication by each object preserves `κ`-small colimits is invariant under
-universe lifts. -/
-theorem preservesProductColimits_uliftMonoid_iff [(L.obj (.mk 1)).HasCardinalSmallColimits κ] :
-    PreservesProductColimits (RexTensor.shape.{w, v} κ) (uliftMonoid.{w, v} L) ↔
-      PreservesProductColimits (RexTensor.shape.{w, w} κ) L := by
-  have := hasCardinalSmallColimits_uliftFunctor_obj.{w, v} (κ := κ) (L.obj (.mk 1))
-  have hK := RexTensor.isCardinalShapeFamily_shape.{w, v} κ
-  have hK' := RexTensor.isCardinalShapeFamily_shape.{w, w} κ
-  have hf (f : L.obj (.mk 1) ⟶ L.obj (.mk 1)) :
-      PreservesColimitsOfShapes (RexTensor.shape.{w, v} κ) (uliftFunctor.{v}.map f) ↔
-        PreservesColimitsOfShapes (RexTensor.shape.{w, w} κ) f :=
-    ((hK.preservesColimitsOfShapes_iff _).trans
-      (preservesCardinalSmallColimits_uliftFunctor_map_iff.{w, v} f)).trans
-        (hK'.preservesColimitsOfShapes_iff _).symm
+/-- The condition that multiplication by each object preserves colimits is invariant under universe
+lifts, if this is so for the condition that an endofunctor of `L⟨1⟩` preserves colimits. -/
+theorem preservesProductColimits_uliftMonoid_iff_of_forall {ι : Type*} {ι' : Type*}
+    {K : ι → SSet.{max w v}} {K' : ι' → SSet.{w}} (hf : ∀ f : L.obj (.mk 1) ⟶ L.obj (.mk 1),
+      PreservesColimitsOfShapes K (uliftFunctor.{v}.map f) ↔ PreservesColimitsOfShapes K' f) :
+    PreservesProductColimits K (uliftMonoid.{w, v} L) ↔ PreservesProductColimits K' L := by
   let s' (s : L.obj (.mk 1) ⟶ L.obj (.mk 2)) : (uliftMonoid.{w, v} L).obj (.mk 1) ⟶
       (uliftMonoid.{w, v} L).obj (.mk 2) := uliftFunctor.{v}.map s
   have h₁ (s : L.obj (.mk 1) ⟶ L.obj (.mk 2)) (i : Fin 2) (g : L.obj (.mk 1) ⟶ L.obj (.mk 1)) :
@@ -215,9 +207,9 @@ theorem preservesProductColimits_uliftMonoid_iff [(L.obj (.mk 1)).HasCardinalSma
     rw [uliftMonoid_map_ρ]
     exact (iff_of_eq (congrArg (EquivalentFunctors · _) (uliftFunctor.{v}.map_comp _ _).symm)).trans
       (equivalentFunctors_uliftFunctor_map_iff.{v} _ _)
-  have h₂ (s : L.obj (.mk 1) ⟶ L.obj (.mk 2)) : PreservesColimitsOfShapes (RexTensor.shape.{w, v} κ)
+  have h₂ (s : L.obj (.mk 1) ⟶ L.obj (.mk 2)) : PreservesColimitsOfShapes K
       (s' s ≫ (uliftMonoid.{w, v} L).map (FinPointed.fold (.mk 2))) ↔
-        PreservesColimitsOfShapes (RexTensor.shape.{w, w} κ)
+        PreservesColimitsOfShapes K'
           (s ≫ L.map (FinPointed.fold (.mk 2))) := by
     rw [uliftMonoid_map_fold]
     exact (iff_of_eq (congrArg (PreservesColimitsOfShapes _ ·)
@@ -243,6 +235,19 @@ theorem preservesProductColimits_uliftMonoid_iff [(L.obj (.mk 1)).HasCardinalSma
     obtain ⟨s, hs₀, hs₁, hs⟩ := h a
     exact ⟨s' s, (congrArg (EquivalentFunctors _ ·) (h₃ a)).mpr ((h₁ s 0 _).2 hs₀),
       (congrArg (EquivalentFunctors _ ·) h₄).mpr ((h₁ s 1 _).2 hs₁), (h₂ s).2 hs⟩
+
+/-- The condition that multiplication by each object preserves `κ`-small colimits is invariant under
+universe lifts. -/
+theorem preservesProductColimits_uliftMonoid_iff [(L.obj (.mk 1)).HasCardinalSmallColimits κ] :
+    PreservesProductColimits (RexTensor.shape.{w, v} κ) (uliftMonoid.{w, v} L) ↔
+      PreservesProductColimits (RexTensor.shape.{w, w} κ) L := by
+  have := hasCardinalSmallColimits_uliftFunctor_obj.{w, v} (κ := κ) (L.obj (.mk 1))
+  have hK := RexTensor.isCardinalShapeFamily_shape.{w, v} κ
+  have hK' := RexTensor.isCardinalShapeFamily_shape.{w, w} κ
+  exact preservesProductColimits_uliftMonoid_iff_of_forall L fun f ↦
+    ((hK.preservesColimitsOfShapes_iff _).trans
+      (preservesCardinalSmallColimits_uliftFunctor_map_iff.{w, v} f)).trans
+        (hK'.preservesColimitsOfShapes_iff _).symm
 
 end ULift
 

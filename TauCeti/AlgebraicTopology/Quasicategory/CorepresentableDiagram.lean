@@ -32,7 +32,7 @@ by an object `a l` of `D`: there is an element `r l` of `Θ(l)(a l)` such that t
 of a functor from the nerve of `L` to the simplicial nerve of `D`.
 
 We prove this relative to a category `B`. Let `πD : D ⥤ B` be a locally constant functor inducing a
-coCartesian fibration of nerves, let `πL : L ⥤ B` be a functor, and let `deg` be a compatible degree
+categorical fibration of nerves, let `πL : L ⥤ B` be a functor, and let `deg` be a compatible degree
 of the elements of `Θ`, for which the elements `r l` are isomorphisms. Then the diagram can be
 chosen strictly over that given by `πL`. This produces sections of coCartesian fibrations, such as
 algebras in a symmetric monoidal `∞`-category, from strict diagrams of functors.
@@ -419,7 +419,7 @@ theorem exists_diagram_of_isWeakHomotopyEquivalence
       deg l d' (((Θ.obj l).act d d').app _ (x, homEquiv' d d' g)) = deg l d x ≫ πD.map g)
     (h₃ : ∀ (l : L) (d : D) (x : ((Θ.obj l).obj d) _⦋1⦌),
       deg l d (((Θ.obj l).obj d).δ 1 x) = deg l d (((Θ.obj l).obj d).δ 0 x))
-    (h₄ : ∀ l, IsIso (deg l (a l) (r l))) [CoCartesianFibration (projection πD)]
+    (h₄ : ∀ l, IsIso (deg l (a l) (r l))) [CategoricalFibration (projection πD)]
     {I : Type (max u v)} [SmallCategory I] (E : I ⥤ L) :
     ∃ (s : nerve I ⟶ SimplicialNerve D)
       (e : ∀ i, Edge ((vertexEquiv D).symm (a (E.obj i))) (s.app _ (nerveEquiv.symm i))),
@@ -440,7 +440,7 @@ theorem exists_diagram_of_isWeakHomotopyEquivalence
     (exists_isInitialVertex_comma_inr hΘ hr)
   let P := projection (desc πL πD deg h₁ h₂)
   have hP : G.hom ≫ P = projection πD := simplicialNerveMap_inr_projection h₁ h₂
-  have : CoCartesianFibration (G.hom ≫ P) := by rwa [hP]
+  have : CategoricalFibration (G.hom ≫ P) := by rwa [hP]
   let T : nerve I ⟶ SimplicialNerve (Cograph Θ) := nerveToSimplicialNerve (E ⋙ inl Θ)
   have hT (x : (nerve I) _⦋0⦌) : T.app _ x =
       (vertexEquiv _).symm (left (E.obj (nerveEquiv x))) := by

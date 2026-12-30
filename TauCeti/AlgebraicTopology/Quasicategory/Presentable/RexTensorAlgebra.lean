@@ -110,8 +110,6 @@ theorem exists_commAlgebra_of_functor (hκ : Cardinal.aleph0 < κ)
   have := hC.hasCardinalSmallColimits
   obtain ⟨a, ha⟩ := HasCardinalSmallColimits.exists_isInitialVertex (M.obj (.mk 1)) hκ.le
   have := hasTensors.{w, u} hκ
-  have hcc : CoCartesianFibration (proj.{w, u} κ) :=
-    (symmetricMonoidal.{w, u} hκ).toCoCartesianFibration
   obtain ⟨R, e, he₁, he₂, he₃, he₄⟩ := h.exists_commAlgebra hM ha hS
   refine ⟨R, e, ?_, he₁, he₃, he₄⟩
   -- The underlying object.

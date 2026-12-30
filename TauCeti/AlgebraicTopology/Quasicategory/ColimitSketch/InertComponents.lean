@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 
+public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.InertLift
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.StrictModel
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Unary
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.OverBase
@@ -152,18 +153,6 @@ private lemma equivalentFunctors_unaryPart_comp [IsColimitClass K P]
   have h₃ := h₂ i ⟨i, (congrArg _ hi).trans hj⟩ this (subsingleton_over_id X i)
   exact ((EquivalentFunctors.of_eq (unaryPart_comp h k i ⟨j, hj⟩ ⟨i, hi⟩).symm).trans h₃).trans
     (.of_eq (unaryPart_id i))
-
-/-- Over an inert map there is one element in each fibre. -/
-lemma subsingleton_over_of_isInert {m n : FinPointed.{u}} {α : m ⟶ n} (hα : α.IsInert)
-    (j : Fin n.len) : Subsingleton (FinPointed.Hom.Over α j) :=
-  ⟨fun i i' ↦ Subtype.ext (hα.eq_of_toFun_succ_eq i.property i'.property)⟩
-
-lemma nonempty_over_of_isInert {m n : FinPointed.{u}} {α : m ⟶ n} (hα : α.IsInert)
-    (j : Fin n.len) : Nonempty (FinPointed.Hom.Over α j) := by
-  obtain ⟨i, hi, -⟩ := hα.existsUnique (Fin.succ_ne_zero j)
-  obtain ⟨i, rfl⟩ := FinPointed.exists_eq_succ_of_toFun_ne_zero (g := α)
-    (hi ▸ Fin.succ_ne_zero j)
-  exact ⟨⟨i, hi⟩⟩
 
 /-- **Components of coCartesian edges over inert maps.** -/
 theorem isCategoricalEquivalence_unaryPart_of_isCoCartesian [IsColimitClass K P]

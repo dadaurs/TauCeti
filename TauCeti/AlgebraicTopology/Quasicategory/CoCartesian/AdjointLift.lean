@@ -7,6 +7,8 @@ module
 
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
+public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalFibration
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.QuasiInverse
 public import TauCeti.AlgebraicTopology.Quasicategory.Adjunction
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.MappingSpace
 import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
@@ -17,7 +19,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 # Lifting diagrams through a left adjoint, over a base
 
 Let `i : N ⟶ J` be a functor of quasicategories with a left adjoint, and let `P : J ⟶ S` be a
-functor whose restriction to `N` is a coCartesian fibration. Let `T : K ⟶ J` be a diagram with a
+functor whose restriction to `N` is a categorical fibration. Let `T : K ⟶ J` be a diagram with a
 universal arrow `r x : T x ⟶ i (a x)` for every vertex `x` of `K`, whose image in `S` is an
 equivalence. Then there is a diagram `s : K ⟶ N` over the same diagram of `S` as `T`, together with
 equivalences `a x ≃ s x`, whose values on edges are determined up to homotopy by the universal
@@ -25,8 +27,8 @@ arrows. More precisely, there is a natural transformation from `T` to `s ≫ i` 
 the universal arrows `r x`.
 
 The composite of `T` with the left adjoint is a diagram which lies over that of `T` up to natural
-equivalence only. We transport it along this natural equivalence, using coCartesian lifts of
-homotopies.
+equivalence only. We transport it along this natural equivalence, by lifting homotopies whose
+components are equivalences.
 
 ## Main results
 
@@ -119,7 +121,7 @@ variable {N J : QCat.{u}} {F : J ⟶ N} {G : N ⟶ J}
 
 /-- **Lifting diagrams through a left adjoint, over a base.** -/
 theorem exists_diagram_of_universalArrows (adj : Bicategory.Adjunction F G) {S K : SSet.{u}}
-    [S.Quasicategory] (P : J.obj ⟶ S) [CoCartesianFibration (G.hom ≫ P)] (T : K ⟶ J.obj)
+    [S.Quasicategory] (P : J.obj ⟶ S) [CategoricalFibration (G.hom ≫ P)] (T : K ⟶ J.obj)
     (a : K _⦋0⦌ → N.obj _⦋0⦌) (r : ∀ x, Edge (T.app _ x) (G.hom.app _ (a x)))
     (hr : ∀ x y, Function.Bijective fun f : HomotopyCategory.mk (a x) ⟶ HomotopyCategory.mk y ↦
       homMk (r x) ≫ (mapHomotopyCategory G.hom).map f)
@@ -180,7 +182,14 @@ theorem exists_diagram_of_universalArrows (adj : Bicategory.Adjunction F G) {S K
     rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk, hS']
     exact IsIso.comp_isIso' ((Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 (hP x))
       (hPf x)
-  obtain ⟨L, hL₀, hLP, hL⟩ := CoCartesianFibration.exists_lift_homotopy (G.hom ≫ P) s₀ J'.h J'.h₀
+  have hJe (x) : (J'.component x).IsEquivalence := by
+    rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
+    exact ⟨_, (hJ' x).2, (hJ' x).1⟩
+  obtain ⟨L, hL₀, hLP, hL⟩ := exists_lift_homotopy_of_forall_vertex (G.hom ≫ P) s₀ J'.h J'.h₀
+    (fun _ ↦ True) fun x ↦ by
+      obtain ⟨y, g, hg, hg'⟩ := CategoricalFibration.exists_isEquivalence_lift
+        (p := G.hom ≫ P) (s₀.app _ x) (J'.component x) (hJe x)
+      exact ⟨y, g, hg.isCoCartesian _, trivial, hg'.trans (Homotopy.component_edge _ _)⟩
   let s : K ⟶ N.obj := ι₁ ≫ L
   have hs : s ≫ G.hom ≫ P = T ≫ P := by
     rw [Category.assoc, hLP, J'.h₁]
@@ -190,11 +199,9 @@ theorem exists_diagram_of_universalArrows (adj : Bicategory.Adjunction F G) {S K
       Category.assoc, Homotopy.mk'_h, hLP]
   have hLe (x) : (L'.component x).IsEquivalence := by
     refine (Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map _ (G.hom ≫ P)).2 ⟨?_, ?_⟩
-    · refine (hL x).of_edge_eq ?_
+    · refine (hL x).1.of_edge_eq ?_
       rw [Edge.mk'_edge, Homotopy.component_edge, Homotopy.mk'_h]
-    · refine (Edge.isEquivalence_iff_of_edge_eq (hL' x)).2 ?_
-      rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
-      exact ⟨_, (hJ' x).2, (hJ' x).1⟩
+    · exact (Edge.isEquivalence_iff_of_edge_eq (hL' x)).2 (hJe x)
   have hLi (x) : IsIso (homMk (L'.component x)) :=
     (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 (hLe x)
   choose e he using fun x ↦ homMk_surjective (f₀ x ≫ homMk (L'.component x))

@@ -136,7 +136,8 @@ theorem exists_quasiInverse {κ : Cardinal.{w}} (hκ : κ.IsRegular) (hκ' : Car
         (MultilinearOperators.toFinPointed smallShape.{w, w + 1} (objects.{w, w + 1} κ)))),
       F.hom = s ≫ ι κ ∧ H.h ≫ RexTensor.proj κ = fst _ _ ≫ RexTensor.proj κ ∧
       ∀ x, (H.component x).IsEquivalence := by
-  have := RexTensor.symmetricMonoidal.{w, w + 1} hκ'
+  have : CoCartesianFibration (RexTensor.proj.{w, w + 1} κ) :=
+    (RexTensor.symmetricMonoidal.{w, w + 1} hκ').toCoCartesianFibration
   obtain ⟨s, H, hH, hH'⟩ := (compactRestriction.{w, w + 1} κ).exists_quasiInverse
     (IsRexObject.{w, w + 1} κ) (preservesCardinalSmallColimits.{w, w + 1} κ) fun A hA ↦ by
       obtain ⟨_, hA⟩ := hA
