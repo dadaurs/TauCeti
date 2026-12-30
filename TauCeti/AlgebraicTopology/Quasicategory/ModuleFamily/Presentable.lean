@@ -46,23 +46,35 @@ namespace SSet
 
 variable {X : SSet.{max w v}} {q : X ⟶ nerve FinPointed.{max w v}}
 
+/-- Realizations are small colimits. -/
+lemma HasColimitsOfSize.hasColimitsOfShapes_simplicialShape {Y : SSet.{max w v}}
+    [HasColimitsOfSize.{w, v} Y] :
+    HasColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{max w v}) Y := fun _ f ↦ by
+  let i : smallShape.{w, v} (SSet.uliftFunctor.{w}.obj (nerve SimplexCategoryᵒᵖ)) ≅
+      simplicialShape.{max w v} := SSet.uliftFunctorCompIso.{0, w, v}.app _
+  obtain ⟨φ, hφ, hφ'⟩ := hasColimitsOfShapes_smallShape_iff.{w, v}.2
+    ‹HasColimitsOfSize.{w, v} Y› _ (i.hom ≫ f)
+  refine ⟨join.map i.inv (𝟙 _) ≫ φ, ?_, (isColimitCocone_map_comp_iff i.inv φ).2 hφ'⟩
+  rw [join.inl_map_assoc, hφ, i.inv_hom_id_assoc]
+
+/-- Tensor products which preserve small colimits preserve realizations. -/
+lemma PreservesTensorColimits.simplicialShape_of_small [SymmetricMonoidal q]
+    (h : PreservesTensorColimits smallShape.{w, v} q) :
+    PreservesTensorColimits (fun _ : PUnit.{1} ↦ simplicialShape.{max w v}) q := fun a ↦ by
+  let i : smallShape.{w, v} (SSet.uliftFunctor.{w}.obj (nerve SimplexCategoryᵒᵖ)) ≅
+      simplicialShape.{max w v} := SSet.uliftFunctorCompIso.{0, w, v}.app _
+  obtain ⟨s, t, h₀, h₁, h₂, ht⟩ := h a
+  exact ⟨s, t, h₀, h₁, h₂, fun _ φ hφ ↦ (isColimitCocone_map_comp_iff i.hom _).1
+    (ht _ _ ((isColimitCocone_map_comp_iff i.hom φ).2 hφ))⟩
+
 /-- If the tensor product preserves small colimits in each variable, then there are fibrewise
 realizations. -/
 theorem PreservesTensorColimits.hasFiberwiseRealizations_of_small [SymmetricMonoidal q]
     (h : PreservesTensorColimits smallShape.{w, v} q)
     [HasColimitsOfSize.{w, v} (fiber q (FinPointed.mk 1).vertex : SSet)] :
-    HasFiberwiseRealizations q := by
-  let i : smallShape.{w, v} (SSet.uliftFunctor.{w}.obj (nerve SimplexCategoryᵒᵖ)) ≅
-      simplicialShape.{max w v} := SSet.uliftFunctorCompIso.{0, w, v}.app _
-  have hC := hasColimitsOfShapes_smallShape_iff.{w, v}.2
-    ‹HasColimitsOfSize.{w, v} (fiber q (FinPointed.mk 1).vertex : SSet)›
-  refine PreservesTensorColimits.hasFiberwiseRealizations (fun a ↦ ?_) fun _ f ↦ ?_
-  · obtain ⟨s, t, h₀, h₁, h₂, ht⟩ := h a
-    exact ⟨s, t, h₀, h₁, h₂, fun _ φ hφ ↦ (isColimitCocone_map_comp_iff i.hom _).1
-      (ht _ _ ((isColimitCocone_map_comp_iff i.hom φ).2 hφ))⟩
-  · obtain ⟨φ, hφ, hφ'⟩ := hC _ (i.hom ≫ f)
-    refine ⟨join.map i.inv (𝟙 _) ≫ φ, ?_, (isColimitCocone_map_comp_iff i.inv φ).2 hφ'⟩
-    rw [join.inl_map_assoc, hφ, i.inv_hom_id_assoc]
+    HasFiberwiseRealizations q :=
+  h.simplicialShape_of_small.hasFiberwiseRealizations
+    HasColimitsOfSize.hasColimitsOfShapes_simplicialShape.{w, v}
 
 end SSet
 
