@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Equivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.RelativeColimit
+import TauCeti.AlgebraicTopology.Quasicategory.FullSubcategory.Limit
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCoconeUniqueness
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.TrivialFibration
 import TauCeti.AlgebraicTopology.Quasicategory.RelativeInitialVertex
@@ -27,6 +28,8 @@ faithful on all objects.
 ## Main results
 
 * `SSet.QCat.isCategoricalEquivalence_of_exists_isColimitCocone`.
+* `SSet.QCat.isWeakHomotopyEquivalence_map_of_exists_isColimitCocone`: full faithfulness is closed
+  under colimits.
 
 ## References
 
@@ -187,6 +190,88 @@ theorem isCategoricalEquivalence_of_exists_isColimitCocone {X Y : QCat.{u}} (f :
     obtain ⟨z', -, hz'⟩ := exists_pathTarget_app_eq f.hom e₃
       (e₃.isEquivalence_iff_isIso_homotopyCategoryHomMk.2 (he₃ ▸ IsIso.comp_isIso' he₂ he))
     exact ⟨z', hz'⟩
+
+end QCat
+
+/-- A cocone in a full subcategory is a colimit cocone if it is one in the ambient quasicategory. -/
+private lemma isColimitCocone_of_comp_ι {P : Y _⦋0⦌ → Prop}
+    {φ : join K Δ[0] ⟶ (Y.fullEnhancedSubcategory P : SSet)}
+    (h : IsColimitCocone (φ ≫ (Y.fullEnhancedSubcategory P).ι)) : IsColimitCocone φ := by
+  let c : (coslice (join.inl _ _ ≫ φ)) _⦋0⦌ := coslice.objEquiv.symm ⟨φ, rfl⟩
+  have hc : (coslice.objEquiv c).val = φ := congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+  rw [← hc, isColimitCocone_iff]
+  refine coslice.isColimit_of_map_fullEnhancedSubcategory_ι P _ c ?_
+  rw [← isColimitCocone_iff, coslice.objEquiv_map_app_coe, join.map_id, Category.id_comp, hc]
+  exact h
+
+/-- Full faithfulness of a functor to a full subcategory can be tested in the ambient
+quasicategory. -/
+private lemma isWeakHomotopyEquivalence_map_comp_ι_iff {P : Y _⦋0⦌ → Prop}
+    (g : X ⟶ (Y.fullEnhancedSubcategory P : SSet)) (a b : X _⦋0⦌) :
+    IsWeakHomotopyEquivalence (rightMappingSpace.map a b (g ≫ (Y.fullEnhancedSubcategory P).ι)) ↔
+      IsWeakHomotopyEquivalence (rightMappingSpace.map a b g) := by
+  have := rightMappingSpace.isIso_map_fullEnhancedSubcategory_ι P (g.app _ a) (g.app _ b)
+  rw [rightMappingSpace.map_comp]
+  exact ⟨fun _ ↦ .of_postcomp _ (rightMappingSpace.map (g.app _ a) (g.app _ b)
+    (Y.fullEnhancedSubcategory P).ι), fun _ ↦ inferInstance⟩
+
+namespace QCat
+
+/-- **Full faithfulness is closed under colimits.** Let `f : X ⟶ Y` be a functor such that every
+object `x` of `X` is the colimit of a diagram which `f` preserves and on whose values `f` is fully
+faithful, that is, `f` induces weak homotopy equivalences on the mapping spaces out of them. Then
+`f` is fully faithful. -/
+theorem isWeakHomotopyEquivalence_map_of_exists_isColimitCocone {X Y : QCat.{u}} (f : X ⟶ Y)
+    (H : ∀ x : X.obj _⦋0⦌, ∃ (K : SSet.{u}) (ψ : join K Δ[0] ⟶ X.obj), IsColimitCocone ψ ∧
+      IsColimitCocone (ψ ≫ f.hom) ∧ yonedaEquiv (join.inr _ _ ≫ ψ) = x ∧
+      ∀ (k : K _⦋0⦌) x', IsWeakHomotopyEquivalence
+        (rightMappingSpace.map ((join.inl _ _ ≫ ψ).app _ k) x' f.hom)) (x x' : X.obj _⦋0⦌) :
+    IsWeakHomotopyEquivalence (rightMappingSpace.map x x' f.hom) := by
+  -- Replace `Y` by the full subcategory on the image of `f`.
+  let P (y : Y.obj _⦋0⦌) : Prop := ∃ x, f.hom.app _ x = y
+  let T : QCat.{u} := ⟨Y.obj.fullEnhancedSubcategory P, inferInstance⟩
+  let g : X ⟶ T := ObjectProperty.homMk (Subcomplex.lift f.hom
+    ((range_le_fullEnhancedSubcategory_iff _ _).2 fun a ↦ ⟨a, rfl⟩))
+  have hfg (a b) : IsWeakHomotopyEquivalence (rightMappingSpace.map a b f.hom) ↔
+      IsWeakHomotopyEquivalence (rightMappingSpace.map a b g.hom) :=
+    isWeakHomotopyEquivalence_map_comp_ι_iff g.hom a b
+  suffices hg : IsCategoricalEquivalence g from
+    (hfg x x').2 (hg.isWeakHomotopyEquivalence_rightMappingSpace_map x x')
+  let q := pathTarget g.hom
+  let r := pullback.fst g.hom (isomSource T.obj)
+  let w := pullback.snd g.hom (isomSource T.obj)
+  have := quasicategory_of_innerFibration q
+  have h₀ := isom.rlp_evalAt (C := T.obj) 0
+  have h₁ := isom.rlp_evalAt (C := T.obj) 1
+  have hr : (monomorphisms SSet.{u}).rlp r := MorphismProperty.pullback_fst _ _ h₀
+  have hw : r ≫ g.hom = w ≫ isomSource T.obj := pullback.condition
+  refine isCategoricalEquivalence_of_rlp_pathTarget g
+    (rlp_monomorphisms_of_isInitialVertexOver (fun z ↦ ?_) fun y ↦ ?_)
+  · obtain ⟨K, ψ, hψ₁, hψ₂, hz, hK⟩ := H (r.app _ z)
+    -- Lift the cocone to the path fibration, with vertex `z`.
+    have sq : CommSq (yonedaEquiv.symm z) (join.inr K Δ[0]) r ψ := ⟨by
+      rw [yonedaEquiv_symm_comp, ← hz, Equiv.symm_apply_apply]⟩
+    have := hr (join.inr K Δ[0]) (monomorphisms.infer_property _)
+    let χ := sq.lift
+    have hχ : IsColimitCocone χ := by
+      rw [← isColimitCocone_comp_iff_of_rlp hr, sq.fac_right]
+      exact hψ₁
+    have hχq : IsColimitCocone (χ ≫ q) := by
+      rw [← Category.assoc, isColimitCocone_comp_iff_of_rlp h₁,
+        ← isColimitCocone_comp_iff_of_rlp h₀, Category.assoc, ← hw, sq.fac_right_assoc]
+      exact isColimitCocone_of_comp_ι hψ₂
+    have h := hχ.isInitialVertexOver hχq fun k ↦
+      isInitialVertexOver_of_isWeakHomotopyEquivalence fun z' ↦
+        isWeakHomotopyEquivalence_map_pathTarget g.hom _ z' (by
+          have hk : r.app _ (χ.app _ ((join.inl K Δ[0]).app _ k)) =
+              (join.inl _ _ ≫ ψ).app _ k := by
+            rw [← NatTrans.comp_app_apply, sq.fac_right, ← NatTrans.comp_app_apply]
+          exact (hfg _ _).1 (hk ▸ hK k (r.app _ z')))
+    rwa [sq.fac_left, Equiv.apply_symm_apply] at h
+  · obtain ⟨x, hx⟩ := (mem_fullEnhancedSubcategory_obj_zero_iff P _).1 y.property
+    obtain rfl : g.hom.app _ x = y := Subtype.ext hx
+    obtain ⟨z, -, hz⟩ := exists_pathTarget_app_eq g.hom (Edge.id _) (Edge.isEquivalence_id _)
+    exact ⟨z, hz⟩
 
 end QCat
 
