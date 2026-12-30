@@ -71,7 +71,8 @@ private lemma isCoCartesian_of_isEquivalence {G : (ihomFamily q (i ▷ Z ≫ β)
     (φ : Edge ((R.freeFunctor c β).app _ G) M)
     (hφ : homMk φ = homMk (η.map (R.freeFunctor c β)) ≫ homMk ((R.freeCounit c β).component M))
     (h : φ.IsEquivalence) (x : P _⦋0⦌) :
-    ∃ g, g.IsCoCartesian q ∧ homMk (R.valueRight β η x) ≫ homMk (R.valueCounit β M x) = homMk g := by
+    ∃ g, g.IsCoCartesian q ∧
+      homMk (R.valueRight β η x) ≫ homMk (R.valueCounit β M x) = homMk g := by
   have : X.Quasicategory := quasicategory_of_innerFibration q
   obtain ⟨g, hg⟩ := homMk_surjective (homMk (R.valueRight β η x) ≫ homMk (R.valueCounit β M x))
   refine ⟨g, ?_, hg.symm⟩
@@ -126,8 +127,8 @@ theorem isEquivalence_adjunct_postcomp (T : CoCartesianFunctor q q')
   have h₁ := ihomFamily.whiskerLeft_postcomp_ev (f := i ▷ Z ≫ β) T.hom T.hom_comp
   have h₂ := ihomFamily.whiskerLeft_postcomp_ev (f := β) T.hom T.hom_comp
   have e₁ : (T.hom.app _ (R.valueRight β η x).edge) = (R.valueRight β η' x).edge := by
-    refine (congrArg (fun f ↦ f.app (op ⦋1⦌) (R.right.app _ (Edge.id x).edge, η.edge)) h₁).symm.trans
-      ?_
+    refine (congrArg (fun f ↦ f.app (op ⦋1⦌)
+      (R.right.app _ (Edge.id x).edge, η.edge)) h₁).symm.trans ?_
     exact congrArg (fun z ↦ (ihomFamily.ev q' (i ▷ Z ≫ β)).app (op ⦋1⦌)
       (R.right.app _ (Edge.id x).edge, z)) hη'.symm
   have e₂ : (T.hom.app _ (R.valueCounit β M x).edge) = (R.valueCounit β

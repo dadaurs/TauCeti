@@ -12,6 +12,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Composition
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Cancellation
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.LiftComparison
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Uniqueness
 import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.Linear
 
@@ -61,16 +62,12 @@ theorem isCoCartesian_map_right [S.Quasicategory] [CoCartesianFibration p]
       (he.of_edge_eq rfl) ((homMk_comp_homMk_eq_iff _ _ _).1 hd.symm).some
     exact hdc.left_of_compStruct (hε y) ((homMk_comp_homMk_eq_iff _ _ _).1
       ((A.counit.homMk_component_naturality e).trans hd.symm)).some
-  have hk : (k.map A.left).IsCoCartesian q :=
-    (A.isCoCartesian_map h ha).right_of_compStruct (hLR.of_edge_eq rfl) (σ.map A.left)
-  have hkq : ((k.map A.left).map q).IsEquivalence := by
-    refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 (Edge.isEquivalence_id (p.app _ z))
-    refine .trans ?_ (congrArg (fun f ↦ f.app _ k.edge) A.left_comp).symm
-    refine .trans ?_ (congrArg (p.app _) σ.d₀)
-    refine .trans ?_ ((p.naturality_apply _ _).trans (congrArg (S.δ 0) hσ)).symm
-    refine .trans ?_ (S.δ_comp_σ_of_le_apply (i := 0) (j := 0) le_rfl _).symm
-    exact congrArg (S.σ 0) ((congrArg (p.app _) a.tgt_eq).symm.trans (p.naturality_apply _ _))
-  have hk' := (Edge.isEquivalence_iff_isCoCartesian_and_isEquivalence_map _ q).2 ⟨hk, hkq⟩
+  have hk' : (k.map A.left).IsEquivalence :=
+    (A.isCoCartesian_map h ha).isEquivalence_of_map_compStruct (hLR.of_edge_eq rfl)
+      (σ.map A.left) (by
+      refine (ConcreteCategory.congr_hom (NatTrans.congr_app A.left_comp _) σ.simplex).trans ?_
+      exact hσ.trans (congrArg _ (ConcreteCategory.congr_hom
+        (NatTrans.congr_app A.left_comp _) a.edge).symm))
   have hk'' : (k.map (A.left ≫ A.right)).IsEquivalence := (hk'.map A.right).of_edge_eq rfl
   have hn := A.unit.homMk_component_naturality k
   have h₁ := (Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 (hη z)
