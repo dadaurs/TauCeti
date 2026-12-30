@@ -431,8 +431,8 @@ variable {a : FinPointed.{u} ⥤ 𝒳} (e' : a ⋙ Q ≅ 𝟭 _) (H : smashForge
 
 include hH in
 /-- **The action on an algebra in modules is a multiplication.** Let `Φ` satisfy the Segal
-condition, and let `H` be a transformation from a functor `a` of finite pointed sets to `Φ` which is invertible
-at the algebra. Then the action is the composite of a map `w` with components the map given by
+condition, and let `H` be a transformation from a functor `a` of finite pointed sets to `Φ` which is
+invertible at the algebra. Then the action is the composite of a map `w` with components the map given by
 `H` and the projection to the module, and the multiplication `Φ(m, ⟨2⟩) ⟶ Φ(m, ⟨1⟩)`. -/
 theorem exists_action_eq : ∃ w : Φ.obj (actionShape, .mk 1) ⟶ Φ.obj (modShape, .mk 2),
     Q.map w ≫ e.hom.app (modShape, .mk 2) = e.hom.app (actionShape, .mk 1) ∧
