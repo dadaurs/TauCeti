@@ -14,7 +14,9 @@ import TauCeti.AlgebraicTopology.Quasicategory.Arrow.Equivalences
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.EquivalentEdges
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.OperatorQuasiInverse
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactDetection
+import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.GabrielUlmer
+import TauCeti.AlgebraicTopology.SimplicialNerve.TrivialFibration
 
 /-!
 # Presentable quasicategories and their compact objects, monoidally
@@ -104,6 +106,16 @@ private lemma inert_hom_of_eq {σ τ : ComposableArrows FinPointed.{u} 1} (h : �
     (hτ : FinPointed.inert τ.hom) : FinPointed.inert σ.hom :=
   h ▸ hτ
 
+private lemma isInert_hom {X Y : WideSubcategory (compactRestriction.{w, u} κ).preserving}
+    (f : X ⟶ Y) (he : FinPointed.inert ((edgeMk f).map (proj κ)).edge.hom) : f.hom.1.IsInert := by
+  have h := inert_hom_of_eq (((congrArg ((projection _).app _) ((congrArg Edge.edge
+    (edgeMk_map_simplicialNerveMap _ f)).trans ((Edge.ofEq_edge _ _ _).trans
+      (congrArg (fun k ↦ (edgeMk k).edge)
+      ((Equiv.symm_apply_eq _).2 (WideSubcategory.eHomEquiv_ι f)))))).trans
+        (projection_app_edgeMk_edge _ _)).symm) he
+  have h' := (FinPointed.Hom.isInert_iff _).1 ((FinPointed.inert_iff _).1 h)
+  exact (FinPointed.Hom.isInert_iff _).2 h'
+
 /-- **CoCartesian edges over inert maps are detected on compact objects.** -/
 theorem isCoCartesian_map_ι {x y : PresentableTensor.{w, u} κ _⦋0⦌} (e : Edge x y)
     (he : FinPointed.inert (e.map (proj κ)).edge.hom)
@@ -115,16 +127,26 @@ theorem isCoCartesian_map_ι {x y : PresentableTensor.{w, u} κ _⦋0⦌} (e : E
   obtain ⟨f, rfl⟩ := edgeMk_surjective e
   refine (compactRestriction.{w, u} κ).isCoCartesian_of_restriction
     (PQ₀ := cardinalPresentableObjects.{w, u} κ) (W₀ := preservesSmallColimits.{w, max w u})
-    (fun {A B} hA hB k hk _ _ k₀ h₀ h ↦ ?_) f ?_ h
-  · exact isCategoricalEquivalence_of_compactPart hA hB ((preservesSmallColimits_iff.{w, u} k).1 hk)
-      (k₀ := k₀) h₀ h
-  · have h := inert_hom_of_eq (((congrArg ((projection _).app _) ((congrArg Edge.edge
-      (edgeMk_map_simplicialNerveMap _ f)).trans ((Edge.ofEq_edge _ _ _).trans
-        (congrArg (fun k ↦ (edgeMk k).edge)
-        ((Equiv.symm_apply_eq _).2 (WideSubcategory.eHomEquiv_ι f)))))).trans
-          (projection_app_edgeMk_edge _ _)).symm) he
-    have h' := (FinPointed.Hom.isInert_iff _).1 ((FinPointed.inert_iff _).1 h)
-    exact (FinPointed.Hom.isInert_iff _).2 h'
+    (fun {A B} hA hB k hk _ _ k₀ h₀ h ↦ ?_) f (isInert_hom f he) h
+  exact isCategoricalEquivalence_of_compactPart hA hB ((preservesSmallColimits_iff.{w, u} k).1 hk)
+    (k₀ := k₀) h₀ h
+
+/-- **CoCartesian edges over inert maps restrict to compact objects.** -/
+theorem isCoCartesian_map_toRexTensor {x y : PresentableTensor.{w, u} κ _⦋0⦌} (e : Edge x y)
+    (he : FinPointed.inert (e.map (proj κ)).edge.hom) (h : (e.map (ι κ)).IsCoCartesian
+      (projection (MultilinearOperators.toFinPointed smallShape.{w, u} (objects.{w, u} κ)))) :
+    (e.map (toRexTensor κ)).IsCoCartesian (RexTensor.proj κ) := by
+  obtain ⟨X, rfl⟩ := (vertexEquiv _).symm.surjective x
+  obtain ⟨Y, rfl⟩ := (vertexEquiv _).symm.surjective y
+  obtain ⟨f, rfl⟩ := edgeMk_surjective e
+  refine (compactRestriction.{w, u} κ).isCoCartesian_restriction
+    (PQ := IsRexObject.{w, max w u} κ) (W := preservesCardinalSmallColimits.{w, max w u} κ)
+    (fun {A B} hA hB k _ _ k₀ hk h ↦ ?_) f (isInert_hom f he) h
+  have : IsCardinalAccessible A.obj κ := hA.choose_spec.1
+  have : IsCardinalAccessible B.obj κ := hB.choose_spec.1
+  obtain ⟨e, he⟩ := hk.compactObjects κ
+  refine (isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e, ?_⟩
+  exact compactPart_hom_ext (ObjectProperty.hom_ext _ (he.trans h.symm))
 
 /-- **Gabriel–Ulmer duality for functors of several variables.** Passage to `κ`-compact objects has
 a quasi-inverse over finite pointed sets, which defines a map of `∞`-operads to the `∞`-operad of
@@ -151,6 +173,21 @@ theorem exists_quasiInverse {κ : Cardinal.{w}} (hκ : κ.IsRegular) (hκ' : Car
   refine isCoCartesian_map_ι (e.map s) ?_ ?_
   · exact inert_hom_of_eq (congrArg (fun q ↦ q.app _ e.edge) hs) hi
   · exact (he.of_comp_eq_comp (hH' x) (hH' y) (H.homMk_component_naturality e))
+
+/-- **Gabriel–Ulmer duality for functors of several variables** as an equivalence of
+quasicategories. -/
+theorem isCategoricalEquivalence_toRexTensor {κ : Cardinal.{w}} (hκ : κ.IsRegular)
+    (hκ' : Cardinal.aleph0 < κ) : IsCategoricalEquivalence
+      (X := ⟨PresentableTensor.{w, w + 1} κ, inferInstance⟩)
+      (Y := ⟨RexTensor.{w, w + 1} κ, inferInstance⟩)
+      (ObjectProperty.homMk (toRexTensor κ)) := by
+  obtain ⟨s, H, -, -, -, hH⟩ := exists_quasiInverse hκ hκ'
+  refine (isCategoricalEquivalence_iff _).2
+    ⟨isWeakHomotopyEquivalence_rightMappingSpace_map_simplicialNerveMap _
+      (compactRestriction.{w, w + 1} κ).rlp_restrictMap, fun y ↦ ?_⟩
+  obtain ⟨d, hd⟩ := HomotopyCategory.nonempty_iso_mk_iff.1
+    ⟨(HomotopyCategory.nonempty_iso_mk_iff.2 ⟨_, hH y⟩).some.symm⟩
+  exact ⟨s.app _ y, d, hd⟩
 
 end PresentableTensor
 

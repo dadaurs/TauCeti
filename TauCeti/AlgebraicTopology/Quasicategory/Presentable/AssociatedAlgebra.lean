@@ -86,7 +86,8 @@ theorem Represents.preserving (hS : IsSegalDiagram M)
   have : HasColimitsOfSize.{w, u} (M.obj (.mk 1)) := hA.choose_spec.2
   obtain ⟨a, ha⟩ : ∃ a, (M.obj (.mk 1)).IsInitialVertex a :=
     HasColimitsOfSize.exists_isInitialVertex.{w, u}
-  have ha' : IsCardinalCompact a κ := have := IsCardinalAccessible.hasCardinalFilteredColimits (C := M.obj (.mk 1)) (κ := κ)
+  have ha' : IsCardinalCompact a κ :=
+    have := IsCardinalAccessible.hasCardinalFilteredColimits (C := M.obj (.mk 1)) (κ := κ)
     ha.isCardinalCompact (IsCardinalAccessible.isRegular (M.obj (.mk 1))).aleph0_le
   refine (preserving_iff_forall_isCardinalCompact _).2 fun j y hy ↦ ?_
   let z : (piObj fun _ : Fin m.len ↦ M.obj (.mk 1)) _⦋0⦌ := fun i ↦
