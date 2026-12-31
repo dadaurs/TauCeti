@@ -234,8 +234,8 @@ theorem Represents.comp {L : Type (max u v)} [SmallCategory L] {T : L ⥤ C}
     congrArg ((P.toFunctor.map (T.map (σ.map (z i)))).app (op ⦋0⦌)) (by simp; rfl)
   have hv₀ : m'.toPoints.app (op ⦋0⦌) (nerveEquiv.symm (d 0)) =
       pointsVertex (T.obj l) p := by
-    refine (CompatibleVertices.toPoints_app_vertex m' (d 0)).trans (congrArg (pointsVertex (T.obj l))
-      ((hv (d 0)).trans ?_))
+    refine (CompatibleVertices.toPoints_app_vertex m' (d 0)).trans
+      (congrArg (pointsVertex (T.obj l)) ((hv (d 0)).trans ?_))
     have h₁ : σ.map (z (d 0)) = 𝟙 l :=
       (congrArg σ.map (ULift.ext (Subsingleton.elim _ _))).trans (σ.map_id _)
     refine (congrArg (fun a ↦ (P.toFunctor.map (T.map a)).app (op ⦋0⦌) p) h₁).trans ?_
