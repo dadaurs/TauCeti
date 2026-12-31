@@ -165,9 +165,11 @@ lemma exists_represents_of_eq (h₀ : (points P).IsInitialVertex e₀) {X : C} {
 variable [(points Q).Quasicategory] [LeftFibration ρ.pointsMap]
 
 /-- **Every morphism is represented by an element.** -/
-theorem exists_represents {X : C} {q : (Q.obj X) _⦋0⦌} (α :
-    HomotopyCategory.mk (ρ.pointsMap.app _ e₀) ⟶ HomotopyCategory.mk (pointsVertex X q)) :
+theorem exists_represents {X : C} {q : (Q.obj X) _⦋0⦌} {y : (points Q) _⦋0⦌}
+    (hy : pointsVertex X q = y)
+    (α : HomotopyCategory.mk (ρ.pointsMap.app _ e₀) ⟶ HomotopyCategory.mk y) :
     ∃ p, (ρ.app X).app _ p = q ∧ Represents ρ e₀ p α := by
+  subst hy
   obtain ⟨a, rfl⟩ := homMk_surjective α
   obtain ⟨p, hp, e, he⟩ := LeftFibration.exists_edge_lift ρ.pointsMap a
   obtain ⟨p, rfl⟩ := exists_pointsVertex_eq (X := X) p (by
@@ -180,9 +182,11 @@ theorem exists_represents {X : C} {q : (Q.obj X) _⦋0⦌} (α :
 
 /-- **Elements that represent the same morphism are homotopic in the fiber.** -/
 theorem Represents.exists_edge {X : C} {p p' : (P.obj X) _⦋0⦌} {q : (Q.obj X) _⦋0⦌}
-    {α : HomotopyCategory.mk (ρ.pointsMap.app _ e₀) ⟶ HomotopyCategory.mk (pointsVertex X q)}
+    {y : (points Q) _⦋0⦌} (hy : pointsVertex X q = y)
+    {α : HomotopyCategory.mk (ρ.pointsMap.app _ e₀) ⟶ HomotopyCategory.mk y}
     (h : Represents ρ e₀ p α) (h' : Represents ρ e₀ p' α) :
     ∃ e : Edge p p', (ρ.app X).app _ e.edge = (Q.obj X).σ 0 q := by
+  subst hy
   obtain ⟨e, he, rfl⟩ := h
   obtain ⟨e', he', h⟩ := h'
   obtain ⟨t, ht⟩ := LeftFibration.exists_edge_of_homMk_comp_eq ρ.pointsMap e' e
