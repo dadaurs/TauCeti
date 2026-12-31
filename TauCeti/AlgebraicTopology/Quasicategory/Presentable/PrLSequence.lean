@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactRestriction
+public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.PrLSequentialColimit
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexSequence
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.AdjointFunctorTheorem
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.GabrielUlmer
@@ -18,7 +19,8 @@ Let `κ` be an uncountable regular cardinal, and let `L n : C n ⟶ C (n + 1)` b
 functors between `κ`-presentable quasicategories that preserve small colimits and `κ`-compact
 objects. We construct a `κ`-presentable quasicategory `P` with a cocone over the sequence, which has
 a two-dimensional universal property for cocones of left adjoint functors to an arbitrary locally
-small quasicategory with small colimits.
+small quasicategory with small colimits, and which is a colimit in the quasicategory `PrLCardinal
+κ`.
 
 The sequence of the quasicategories of `κ`-compact objects is represented by a sequence of
 monomorphisms between small quasicategories, and `P` is the quasicategory whose `κ`-compact objects
@@ -90,16 +92,19 @@ theorem exists_isCompactModel_sequence {C : ℕ → QCat.{max w u}}
 /-- **Sequential colimits of `κ`-presentable quasicategories.** A sequence of functors between
 `κ`-presentable quasicategories that preserve small colimits and `κ`-compact objects has a cocone
 of such functors to a `κ`-presentable quasicategory which is a colimit for cocones of left adjoint
-functors to locally small quasicategories with small colimits. -/
+functors to locally small quasicategories with small colimits, and which is a colimit in the
+quasicategory `PrLCardinal κ`. -/
 theorem exists_isWeakColimitAt_isLeftAdjoint (hκ : Cardinal.aleph0 < κ) (hκ' : κ.IsRegular)
     {C : ℕ → QCat.{w + 1}} (hC : ∀ n, cardinalPresentableObjects.{w, w + 1} κ (C n))
     {L : ∀ n, C n ⟶ C (n + 1)} (hL : ∀ n, preservesColimitsAndCompactObjects.{w} κ (L n)) :
-    ∃ (P : QCat.{w + 1}) (_ : cardinalPresentableObjects.{w, w + 1} κ P) (c : TowerCocone L P),
-      (∀ n, preservesColimitsAndCompactObjects.{w} κ (c.ι n)) ∧
-      ∀ (M : QCat.{w + 1}) [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, w + 1} M.obj],
-        c.IsWeakColimitAt fun X (f : X ⟶ M) ↦ IsLeftAdjoint f := by
+    ∃ (P : QCat.{w + 1}) (hP : cardinalPresentableObjects.{w, w + 1} κ P) (c : TowerCocone L P)
+      (hc : ∀ n, preservesColimitsAndCompactObjects.{w} κ (c.ι n)),
+      (∀ (M : QCat.{w + 1}) [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, w + 1} M.obj],
+        c.IsWeakColimitAt fun X (f : X ⟶ M) ↦ IsLeftAdjoint f) ∧
+      IsSequentialColimit (fun n ↦ prLEdge (hC n) (hC (n + 1)) (L n) (hL n))
+        fun n ↦ prLEdge (hC n) hP (c.ι n) (hc n) := by
   obtain ⟨F, _, _, j, hF, hF', hj, ⟨s⟩⟩ := exists_isCompactModel_sequence hC hL
-  obtain ⟨B, hB, b, hb, hw, hu, -⟩ := exists_rexSequentialColimit.{w, w + 1} hκ hF hF'
+  obtain ⟨B, hB, b, hb, hw, hu, r, hr, hr₁, hr₂⟩ := exists_rexSequentialColimit.{w, w + 1} hκ hF hF'
   obtain ⟨P, hP, f, hf⟩ := hB.exists_isCategoricalEquivalence_compactPart hκ'
   let k : B ⟶ P := f ≫ compactPartι P κ
   have hk : IsCompactModel κ k := ⟨f, hf, rfl⟩
@@ -125,14 +130,19 @@ theorem exists_isWeakColimitAt_isLeftAdjoint (hκ : Cardinal.aleph0 < κ) (hκ' 
   have hc₁ (n : ℕ) : preservesSmallColimits.{w} (c.ι n) :=
     have := (hC n).isPresentable
     (preservesSmallColimits_iff_isLeftAdjoint.{w, w + 1} (c.ι n)).2 (hc n)
-  refine ⟨P, hP, c, fun n ↦ ⟨hc₁ n, ((hj n).preservesCompactObjects_iff _).2 fun a ↦ ?_⟩,
-    fun M _ _ ↦ (hu M).of_isPrecompEquivalence s (fun n ↦ (hj n).isPrecompEquivalence (hC n))
-      (hk.isPrecompEquivalence hP) hc' fun n f hf ↦ hcomp (hc n) hf⟩
-  · obtain ⟨θ, -⟩ := hc'
+  have hc₂ (n : ℕ) : preservesColimitsAndCompactObjects.{w} κ (c.ι n) := by
+    refine ⟨hc₁ n, ((hj n).preservesCompactObjects_iff _).2 fun a ↦ ?_⟩
+    obtain ⟨θ, -⟩ := hc'
     obtain ⟨e⟩ := nonempty_iso_app (θ n) a
     obtain ⟨g, hg⟩ := HomotopyCategory.nonempty_iso_mk_iff.1 ⟨e⟩
     exact hg.isCardinalCompact_iff.2
       ((mem_compactObjects_obj_zero_iff _).1 (f.hom.app _ ((b n).hom.app _ a)).property)
+  refine ⟨P, hP, c, hc₂, fun M _ _ ↦ (hu M).of_isPrecompEquivalence s
+    (fun n ↦ (hj n).isPrecompEquivalence (hC n)) (hk.isPrecompEquivalence hP) hc'
+      fun n f hf ↦ hcomp (hc n) hf, ?_⟩
+  obtain ⟨θ, -⟩ := hc'
+  exact isSequentialColimit_prLEdge_of_isCompactModel hκ' hF hC hB hP hF' hb hL hc₂ hj hk
+    (fun n ↦ ⟨s n⟩) (fun n ↦ ⟨(θ n).symm⟩) (hr.isSequentialColimit hr₁ hr₂)
 
 end SSet
 

@@ -35,7 +35,8 @@ of small quasicategories.
 ## Main results
 
 * `SSet.QCat.isWeakLimitAt_mate`: a colimit along left adjoints is a limit along right adjoints.
-* `SSet.QCat.exists_isWeakColimitAt_omega`: the coherent limit is the colimit.
+* `SSet.QCat.exists_isWeakColimitAt_omega`: the coherent limit is the colimit, in the
+  two-dimensional sense and in the quasicategory `PrLCardinal κ`.
 
 ## References
 
@@ -99,15 +100,17 @@ theorem isCategoricalEquivalence_of_isWeakLimitAt [∀ n, IsLocallySmall.{w} (C 
 private theorem exists_equivalence_omega {κ : Cardinal.{w}} (hκ : Cardinal.aleph0 < κ)
     (hκ' : κ.IsRegular) (hC : ∀ n, cardinalPresentableObjects.{w, w + 1} κ (C n))
     (hL : ∀ n, preservesColimitsAndCompactObjects.{w} κ (L n)) :
-    ∃ (P : QCat.{w + 1}) (_ : cardinalPresentableObjects.{w, w + 1} κ P) (c : TowerCocone L P)
-      (_ : ∀ n, preservesColimitsAndCompactObjects.{w} κ (c.ι n))
+    ∃ (P : QCat.{w + 1}) (hP : cardinalPresentableObjects.{w, w + 1} κ P) (c : TowerCocone L P)
+      (hc : ∀ n, preservesColimitsAndCompactObjects.{w} κ (c.ι n))
       (_ : ∀ (M : QCat.{w + 1}) [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, w + 1} M.obj],
-        c.IsWeakColimitAt fun X (f : X ⟶ M) ↦ IsLeftAdjoint f) (p : ∀ n, P ⟶ C n)
+        c.IsWeakColimitAt fun X (f : X ⟶ M) ↦ IsLeftAdjoint f)
+      (_ : IsSequentialColimit (fun n ↦ prLEdge (hC n) (hC (n + 1)) (L n) (hL n))
+        fun n ↦ prLEdge (hC n) hP (c.ι n) (hc n)) (p : ∀ n, P ⟶ C n)
       (a : ∀ n, c.ι n ⊣ p n) (e : P ≌ omega R),
       ((omegaCone R).precomp e.hom).Equivalent (c.mate adj a) := by
   have hC' (n : ℕ) := (hC n).isPresentable
   have (n : ℕ) : IsLocallySmall.{w} (C n).obj := (hC' n).toIsAccessible.isLocallySmall
-  obtain ⟨P, hP, c, hc, hcM⟩ := exists_isWeakColimitAt_isLeftAdjoint hκ hκ' hC hL
+  obtain ⟨P, hP, c, hc, hcM, hcs⟩ := exists_isWeakColimitAt_isLeftAdjoint hκ hκ' hC hL
   have := hP.isPresentable
   have : IsLocallySmall.{w} P.obj := hP.isPresentable.toIsAccessible.isLocallySmall
   have hι (n : ℕ) : IsLeftAdjoint (c.ι n) :=
@@ -117,7 +120,7 @@ private theorem exists_equivalence_omega {κ : Cardinal.{w}} (hκ : Cardinal.ale
   have hΦ' : IsCategoricalEquivalence Φ :=
     isCategoricalEquivalence_of_isWeakLimitAt (isWeakLimitAt_mate adj hcM a) hΦ
   obtain ⟨e, rfl⟩ := (isCategoricalEquivalence_iff_exists_equivalence Φ).1 hΦ'
-  exact ⟨P, hP, c, hc, hcM, _, a, e, hΦ⟩
+  exact ⟨P, hP, c, hc, hcM, hcs, _, a, e, hΦ⟩
 
 /-- **The coherent limit along right adjoints is the colimit along left adjoints.** Let `L n` be a
 sequence of functors between `κ`-presentable quasicategories that preserve small colimits and
@@ -125,16 +128,19 @@ sequence of functors between `κ`-presentable quasicategories that preserve smal
 `R n` is `κ`-presentable, and its projections have left adjoints that preserve `κ`-compact objects.
 The left adjoints form a cocone over the sequence, whose cone of right adjoints is the limit cone,
 and which is a colimit for cocones of left adjoint functors to locally small quasicategories with
-small colimits. -/
+small colimits. It is also a colimit in the quasicategory `PrLCardinal κ`. -/
 theorem exists_isWeakColimitAt_omega {κ : Cardinal.{w}} (hκ : Cardinal.aleph0 < κ)
     (hκ' : κ.IsRegular) (hC : ∀ n, cardinalPresentableObjects.{w, w + 1} κ (C n))
     (hL : ∀ n, preservesColimitsAndCompactObjects.{w} κ (L n)) :
-    cardinalPresentableObjects.{w, w + 1} κ (omega R) ∧
-      ∃ (c : TowerCocone L (omega R)) (a : ∀ n, c.ι n ⊣ omegaProj R n),
-        c.mate adj a = omegaCone R ∧ (∀ n, preservesColimitsAndCompactObjects.{w} κ (c.ι n)) ∧
-        ∀ (M : QCat.{w + 1}) [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, w + 1} M.obj],
-          c.IsWeakColimitAt fun X (f : X ⟶ M) ↦ IsLeftAdjoint f := by
-  obtain ⟨P, hP, c, hc, hcM, p, a, e, he⟩ := exists_equivalence_omega adj hκ hκ' hC hL
+    ∃ (hω : cardinalPresentableObjects.{w, w + 1} κ (omega R)) (c : TowerCocone L (omega R))
+      (a : ∀ n, c.ι n ⊣ omegaProj R n)
+      (hc : ∀ n, preservesColimitsAndCompactObjects.{w} κ (c.ι n)),
+      c.mate adj a = omegaCone R ∧
+      (∀ (M : QCat.{w + 1}) [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, w + 1} M.obj],
+        c.IsWeakColimitAt fun X (f : X ⟶ M) ↦ IsLeftAdjoint f) ∧
+      IsSequentialColimit (fun n ↦ prLEdge (hC n) (hC (n + 1)) (L n) (hL n))
+        fun n ↦ prLEdge (hC n) hω (c.ι n) (hc n) := by
+  obtain ⟨P, hP, c, hc, hcM, hcs, p, a, e, he⟩ := exists_equivalence_omega adj hκ hκ' hC hL
   have he' : IsCategoricalEquivalence e.hom :=
     (isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e, rfl⟩
   have hω : cardinalPresentableObjects.{w, w + 1} κ (omega R) := by
@@ -143,12 +149,18 @@ theorem exists_isWeakColimitAt_omega {κ : Cardinal.{w}} (hκ : Cardinal.aleph0 
     have := he'.isPresentable.{w, w + 1}
     exact ⟨he'.isCardinalAccessible.{w, w + 1} κ, inferInstance⟩
   obtain ⟨b, hb⟩ := TowerCocone.exists_postcomp_equivalent_comate adj a e he
+  have he'' := he'.preservesColimitsAndCompactObjects.{w, w + 1} (κ := κ)
   have hb' (n : ℕ) : preservesColimitsAndCompactObjects.{w} κ (c.ι n ≫ e.hom) :=
-    MorphismProperty.comp_mem _ _ _ (hc n)
-      ⟨he'.preservesSmallColimits_and_accessibleRightAdjoints.{w, w + 1}.1,
-        fun x hx ↦ (he'.isCardinalCompact_iff.{w, w + 1} x κ).2 hx⟩
-  exact ⟨hω, TowerCocone.comate adj (omegaCone R) b, b, TowerCocone.comate_mate adj _ b, hb',
-    fun M _ _ ↦ (hcM M).postcomp e.isPrecompEquivalence_isLeftAdjoint hb⟩
+    MorphismProperty.comp_mem _ _ _ (hc n) he''
+  refine ⟨hω, TowerCocone.comate adj (omegaCone R) b, b, hb', TowerCocone.comate_mate adj _ b,
+    fun M _ _ ↦ (hcM M).postcomp e.isPrecompEquivalence_isLeftAdjoint hb, ?_⟩
+  refine hcs.of_isEquivalence (fun _ ↦ .id _) (fun _ ↦ Edge.isEquivalence_id _)
+    (prLEdge hP hω e.hom he'') (isEquivalence_prLEdge.{w, w + 1} hP hω he' he'')
+    (fun n ↦ ?_) fun n ↦ ?_
+  · rw [HomotopyCategory.homMk_id, HomotopyCategory.homMk_id]
+    exact (Category.comp_id _).trans (Category.id_comp _).symm
+  · rw [HomotopyCategory.homMk_id]
+    exact (homMk_prLEdge_comp _ hP _ (hc n) he'' (hb' n)).trans (Category.id_comp _).symm
 
 end SSet.QCat
 

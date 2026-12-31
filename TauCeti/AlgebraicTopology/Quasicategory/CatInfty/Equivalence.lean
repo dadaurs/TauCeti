@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.Subcategory
 public import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence
-import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.MappingSpace
+import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.HomotopyClass
 import TauCeti.AlgebraicTopology.SimplicialNerve.Homotopy
 
 /-!
@@ -37,42 +37,7 @@ open QCat
 
 variable (P : ObjectProperty QCat.{u}) (W : FunctorProperty.{u}) [W.IsMultiplicative]
 
-variable {X Y Z : QCat.{u}} (hx : P X) (hy : P Y) (hz : P Z)
-
-private lemma toSSet_map_app_homEquiv' (F : X ⟶ Y) (hF : W F) :
-    ((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app _
-        (homEquiv' _ _ (homMk P W hx hy F hF)) =
-      (ihomObj₀Equiv X.obj Y.obj).symm F.hom := by
-  rw [← homEquiv'_eq]
-  refine congrArg (unitHomEquiv _) (eHomEquiv_homMk_toSSet_map P W hx hy F hF)
-
-private lemma nonempty_edge {F G : X ⟶ Y} (hF : W F) (hG : W G) (α : F ≅ G) :
-    Nonempty ((sHom (objMk P W X hx) (objMk P W Y hy)).Edge
-      (homEquiv' _ _ (homMk P W hx hy F hF)) (homEquiv' _ _ (homMk P W hx hy G hG))) := by
-  obtain ⟨a, ha⟩ := exists_isEquivalence_of_iso α
-  have hj : Function.Injective
-      (((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app (op ⦋0⦌)) :=
-    (mono_iff_injective _).1 inferInstance
-  obtain ⟨t, ht⟩ : ∃ t, ((toSSet P W).map (objMk P W X hx) (objMk P W Y hy)).app
-      (op ⦋1⦌) t = a.edge := by
-    let b : Edge (X := functorsOfProperty W X Y) ⟨_, (mem_functorsOfProperty_iff W F).2 hF⟩
-        ⟨_, (mem_functorsOfProperty_iff W G).2 hG⟩ :=
-      a.toSubcomplex _ (by
-        rw [functorsOfProperty_eq]
-        refine (a.mem_fullEnhancedSubcategory_obj_iff _).2 ⟨?_, ?_⟩
-        · rwa [← homEquiv'_eq, Equiv.symm_apply_apply]
-        · rwa [← homEquiv'_eq, Equiv.symm_apply_apply])
-    have hb : b.IsEquivalence :=
-      (Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff _ b).1 ha
-    refine ⟨(sHomIso P W hx hy).inv.app _ ⟨b.edge, (b.edge_mem_core_iff).2 hb⟩, ?_⟩
-    have h := sHomIso_hom_comp_ι_ι P W hx hy
-    rw [← Iso.eq_inv_comp] at h
-    exact (ConcreteCategory.congr_hom (congrArg (fun φ ↦ NatTrans.app φ (op ⦋1⦌)) h) _).symm
-  exact ⟨.mk t
-    (hj (((SSet.δ_naturality_apply _ _ _).trans (congrArg _ ht)).trans
-      (a.src_eq.trans (toSSet_map_app_homEquiv' P W hx hy F hF).symm)))
-    (hj (((SSet.δ_naturality_apply _ _ _).trans (congrArg _ ht)).trans
-      (a.tgt_eq.trans (toSSet_map_app_homEquiv' P W hx hy G hG).symm)))⟩
+variable {X Y : QCat.{u}} (hx : P X) (hy : P Y)
 
 /-- **Categorical equivalences are equivalences in subquasicategories of `Cat∞`.** -/
 theorem isEquivalence_edgeEquiv_symm {F : X ⟶ Y}

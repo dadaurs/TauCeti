@@ -144,6 +144,7 @@ variable {P P' : ObjectProperty QCat.{u}} {W W' : FunctorProperty.{u}} [W.IsMult
 
 /-- The map of mapping spaces of `ofMono`: the restriction to cores of the given functor between
 functor quasicategories. -/
+@[expose]
 noncomputable def ofMonoMap (X Y : subcategory P W) :
     sHom X Y ⟶ sHom (objMk P' W' (Φ (toQCat.obj X.obj.obj)) (hΦ _ X.property))
       (objMk P' W' (Φ (toQCat.obj Y.obj.obj)) (hΦ _ Y.property)) :=
@@ -170,6 +171,7 @@ lemma ofMonoMap_comp (X Y : subcategory P W) :
 /-- The simplicial functor between restrictions of the simplicial presentation of `Cat∞`
 determined by a family of monomorphisms `i X : Φ X ⟶ X` and by functors `r` between functor
 quasicategories that are compatible with restriction along `i`. -/
+@[expose]
 noncomputable def ofMono : EnrichedFunctor SSet.{u} (subcategory P W) (subcategory P' W') :=
   EnrichedFunctor.ofMono (toSSet P W) (toSSet P' W')
     (fun X ↦ objMk P' W' (Φ (toQCat.obj X.obj.obj)) (hΦ _ X.property))

@@ -141,7 +141,8 @@ theorem exists_homotopy [Quasicategory C] {p q : infiniteSpine.{u} ⟶ C}
     rw [BraidedCategory.braiding_naturality_right_assoc,
       BraidedCategory.braiding_naturality_right_assoc]
     exact congrArg ((β_ _ _).hom ≫ ·)
-      ((square.δ_rev_tensorHom_id_comp_eq_iff (σ n) (σ (n + 1)) 1 0).2 ((h₂ n).trans (h₃ (n + 1)).symm))
+      ((square.δ_rev_tensorHom_id_comp_eq_iff (σ n) (σ (n + 1)) 1 0).2
+        ((h₂ n).trans (h₃ (n + 1)).symm))
   let h : infiniteSpine ⊗ Δ[1] ⟶ C := (β_ _ _).hom ≫ uncurry (desc φ hφ)
   have hσ (n : ℕ) : ((join.stdSimplexIso 0 0).inv ≫ edge n) ▷ Δ[1] ≫ h = σ n := by
     rw [BraidedCategory.braiding_naturality_left_assoc, ← uncurry_natural_left, Category.assoc,

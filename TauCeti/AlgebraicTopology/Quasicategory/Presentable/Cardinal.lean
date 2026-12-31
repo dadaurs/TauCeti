@@ -5,10 +5,12 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.MappingSpace
 public import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.OfMono
 public import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.FunctorEquivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Category
 public import TauCeti.AlgebraicTopology.Quasicategory.IdempotentComplete.Basic
+import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.HomotopyClass
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.CardinalSmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.EssentiallySmall
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.IdempotentCompletion
@@ -146,6 +148,26 @@ theorem compactObjectsFunctor_app_vertex {C : QCat.{max w u}}
       CatInftyΔ.vertex _ _ (compactPart C κ) h.isRexObject_compactPart :=
   (simplicialNerveMap_app_vertexEquiv_symm (compactObjectsSimplicialFunctor κ) _).trans
     (congrArg (vertexEquiv _).symm (CatInftyΔ.ofMono_obj _ _ _ _ _ _))
+
+/-- On edges, `compactObjectsFunctor κ` takes the restriction of a functor to `κ`-compact objects.
+-/
+theorem exists_edgeMk_map_compactObjectsFunctor {C D : QCat.{max w u}}
+    (hC : cardinalPresentableObjects.{w, u} κ C) (hD : cardinalPresentableObjects.{w, u} κ D)
+    (F : C ⟶ D) (hF : preservesColimitsAndCompactObjects.{w} κ F) :
+    ∃ (G : compactPart C κ ⟶ compactPart D κ) (hG : preservesCardinalSmallColimits.{w} κ G),
+      G ≫ compactPartι D κ = compactPartι C κ ≫ F ∧
+      ((edgeMk (CatInftyΔ.homMk _ (preservesColimitsAndCompactObjects.{w} κ) hC hD F hF)).map
+        (compactObjectsFunctor.{w, u} κ)).edge =
+      (edgeMk (CatInftyΔ.homMk (IsRexObject.{w, max w u} κ) (preservesCardinalSmallColimits.{w} κ)
+        hC.isRexObject_compactPart hD.isRexObject_compactPart G hG)).edge :=
+  CatInftyΔ.exists_edgeMk_map_ofMono (fun C ↦ compactPart C κ)
+    (fun _ h ↦ h.isRexObject_compactPart) (fun C ↦ compactPartι C κ) (restrictToCompact' κ)
+    (fun C D hC hD ↦ by
+      have := hC.1
+      have := hC.2
+      have := hD.1
+      have := hD.2
+      exact restrictToCompact_ι) hC hD F hF
 
 /-- **Gabriel–Ulmer duality, full faithfulness.** The functor `C ↦ C^κ` from `κ`-presentable
 quasicategories to small idempotent complete quasicategories with `κ`-small colimits is fully
