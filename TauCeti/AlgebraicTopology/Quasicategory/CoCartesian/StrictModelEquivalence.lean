@@ -5,13 +5,12 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-
+public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.ArrowPushforward
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberwiseEquivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.StrictModel
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.WeightedNerve
 import TauCeti.AlgebraicTopology.Quasicategory.Cartesian.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Op
-import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.ArrowPushforward
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Families
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.Uniqueness
 import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.NatTrans
@@ -29,6 +28,8 @@ coherently, by lifting the tautological homotopy from the source to the target o
 
 ## Main results
 
+* `SSet.arrowPushforward.exists_isArrowPushforward`: pushforwards along arrows, which are constant
+  on identities.
 * `SSet.strictModel.exists_coCartesianFunctor`: the comparison with the weighted nerve of the strict
   model.
 
@@ -59,18 +60,36 @@ private structure Pushforward {q : X ⟶ nerve C} (G : arrowSource q ⟶ X) wher
   homotopy_comp : homotopy.h ≫ q = arrowHomotopy q
   isCoCartesian (z) : (homotopy.component z).IsCoCartesian q
 
+private lemma arrowSourceId_arrowHomotopy :
+    arrowSourceId q ▷ Δ[1] ≫ arrowHomotopy q = fst _ _ ≫ q := by
+  have h : Functor.whiskerLeft idArrow (Arrow.leftToRight (C := C)) = 𝟙 (𝟭 C) := by
+    ext c
+    rfl
+  rw [arrowHomotopy, ← comp_whiskerRight_assoc, arrowSourceId_snd, comp_whiskerRight_assoc,
+    ← NatTrans.nerveHomotopy_whiskerLeft_h]
+  refine (congrArg (fun η : 𝟭 C ⟶ 𝟭 C ↦ q ▷ Δ[1] ≫ η.nerveHomotopy.h) h).trans ?_
+  rw [NatTrans.nerveHomotopy_id_h, whiskerRight_fst_assoc]
+  exact congrArg (fst _ _ ≫ ·) (Category.comp_id q)
+
 private lemma exists_pushforward [CoCartesianFibration q] :
-    ∃ G : arrowSource q ⟶ X, Nonempty (Pushforward G) := by
-  obtain ⟨H, h₀, hq, hc⟩ := CoCartesianFibration.exists_lift_homotopy q (arrowSourceFst q)
-    (arrowHomotopy q) (by
-      rw [arrowHomotopy, ι₀_comp_assoc, Homotopy.h₀, pullback.condition])
-  exact ⟨ι₁ ≫ H, ⟨{
+    ∃ G : arrowSource q ⟶ X, Nonempty (Pushforward G) ∧ arrowSourceId q ≫ G = 𝟙 X := by
+  have : Mono (arrowSourceId q) := mono_of_mono_fac (arrowSourceId_fst q)
+  obtain ⟨H, hi, h₀, hq, hc⟩ := CoCartesianFibration.exists_lift_homotopy_extension q
+    (arrowSourceId q) (arrowSourceFst q) (arrowHomotopy q) (by
+      rw [arrowHomotopy, ι₀_comp_assoc, Homotopy.h₀, pullback.condition]) (fst _ _)
+    (by rw [ι₀_fst, arrowSourceId_fst]) (arrowSourceId_arrowHomotopy q).symm fun x ↦ by
+      have := quasicategory_of_innerFibration q
+      refine ((Edge.isEquivalence_id x).isCoCartesian q).of_edge_eq ?_
+      rw [Edge.mk'_edge, CartesianMonoidalCategory.lift_fst]
+      exact ((yonedaEquiv_const_one x).trans (Edge.id_edge x).symm).symm
+  refine ⟨ι₁ ≫ H, ⟨{
     comp_eq := by rw [Category.assoc, hq, arrowHomotopy, ι₁_comp_assoc, Homotopy.h₁]
     homotopy := .mk' H h₀ rfl
     homotopy_comp := hq
     isCoCartesian z := (hc z).of_edge_eq (by
       rw [Homotopy.component_edge]
-      rfl) }⟩⟩
+      rfl) }⟩, ?_⟩
+  rw [← ι₁_comp_assoc, hi, ι₁_fst]
 
 namespace Pushforward
 
@@ -276,13 +295,24 @@ end arrowPushforward
 
 public section
 
+/-- **Pushforwards along arrows exist.** They can be chosen to be constant on identities, and the
+functor to the weighted nerve of the strict model which they define is a categorical equivalence on
+the fibres. -/
+theorem arrowPushforward.exists_isArrowPushforward [CoCartesianFibration q] :
+    ∃ (T : arrowSource q ⟶ X) (hT : IsArrowPushforward q T) (_ : arrowSourceId q ≫ T = 𝟙 X)
+      (F : CoCartesianFunctor q (weightedNerve.π (strictModel q))),
+        F.hom = hT.functor ∧ F.IsFiberwiseEquivalence := by
+  obtain ⟨G, ⟨P⟩, hG⟩ := arrowPushforward.exists_pushforward q
+  exact ⟨G, P.isArrowPushforward, hG, P.coCartesianFunctor, rfl,
+    P.isCategoricalEquivalence_fiberMap⟩
+
 /-- **A coCartesian fibration over the nerve of a category is equivalent to the weighted nerve of
 its strict model**: there is a functor over the base which preserves coCartesian edges and is a
 categorical equivalence on the fibres. -/
 theorem strictModel.exists_coCartesianFunctor [CoCartesianFibration q] :
     ∃ F : CoCartesianFunctor q (weightedNerve.π (strictModel q)), F.IsFiberwiseEquivalence := by
-  obtain ⟨G, ⟨P⟩⟩ := arrowPushforward.exists_pushforward q
-  exact ⟨P.coCartesianFunctor, P.isCategoricalEquivalence_fiberMap⟩
+  obtain ⟨-, -, -, F, -, hF⟩ := arrowPushforward.exists_isArrowPushforward q
+  exact ⟨F, hF⟩
 
 end
 
