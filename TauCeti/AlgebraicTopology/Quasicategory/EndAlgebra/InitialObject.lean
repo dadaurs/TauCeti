@@ -27,6 +27,8 @@ criterion `SSet.LeftFibration.exists_tautologicalHomotopy_of_isLocalization` for
 ## Main declarations
 
 * `SSet.UniversalPresentableFamily.exists_vertex_of_map`: objects given by maps to the unit.
+* `SSet.UniversalPresentableFamily.exists_transformation_of_vertex`: the tautological
+  transformation, in terms of maps to units.
 * `SSet.UniversalPresentableFamily.exists_homotopy_of_hasExtensionProperty`: the transformation.
 
 ## References
@@ -237,7 +239,8 @@ private lemma agreeUpToTarget_restrict_transpose (k : T ⥤ J) (t₀ : T) (y : N
 
 end Transpose
 
-private lemma nerveMap_const_comp_lastVertex {D : Type (w + 1)} [SmallCategory D]
+/-- The last vertices of a constant diagram of vertices. -/
+lemma nerveMap_const_comp_lastVertex {D : Type (w + 1)} [SmallCategory D]
     {K : SSet.{w + 1}} (x : K _⦋0⦌) :
     nerveMap ((Functor.const D).obj (SimplexIndex.vertex x)) ≫ lastVertex K = const x := by
   rw [nerveMap_const, const_comp, nerve.objEquiv_symm_eq]
@@ -335,6 +338,71 @@ theorem exists_vertex_of_map
   exact comp_eq_comp_eqToHom ((h rfl (H := τ.precomp (const w₀))
     (Homotopy.precomp_h _ _)).trans hγ)
 
+/-- **The restriction of the tautological transformation.** Let `w₀` be an object of the
+undercategory corresponding to a map `φ`. The transformation from `A` to the endomorphism algebras
+on the undercategory corresponds to a natural family of maps to units, whose value at `w₀` is
+`φ`. -/
+theorem exists_transformation_of_vertex
+    {R : (cosliceModel S.base c : SSet.{w + 1}) ⟶ commAlgebras (π (S.member c))}
+    {R' : nerve (SimplexIndex (cosliceModel S.base c : SSet.{w + 1})) ⟶
+      commAlgebras (π (S.member c))}
+    (ρ : Homotopy R' (lastVertex _ ≫ R)) (hρ : ∀ x, (ρ.component x).IsEquivalence)
+    {u : SectionCategory (coneFamily S.family.functor (cone c))}
+    {ε : (SectionCategory.map (coneMap S.family.functor (coneVertex c))).obj (toSection R') ⟶ u}
+    {k₀ : E₀ ⟶ (cosliceModel S.base c : SSet.{w + 1})}
+    {A : (commAlgebras (π (S.member c)) : SSet) _⦋0⦌} (τ : Homotopy (const A) (k₀ ≫ R))
+    (w₀ : E₀ _⦋0⦌)
+    {F : CoCartesianFunctor (π (S.member c))
+      (π (monoidFamily.member (coneFamily S.family.functor (cone c)) (vertex (k₀.app _ w₀))))}
+    {a : SectionCategory (S.member c)}
+    {b : SectionCategory (monoidFamily.member (coneFamily S.family.functor (cone c))
+      (vertex (k₀.app _ w₀)))}
+    {φ : (LiftCategory.push F.hom F.hom_comp (𝟙 _)).obj a ⟶ b}
+    {D : Type (w + 1)} [SmallCategory D] (y : D)
+    (β : Homotopy (const A) (nerveMap ((Functor.const D).obj (vertex (k₀.app _ w₀))) ≫ R'))
+    (hβ : cls β ≫
+      cls (ρ.precomp (nerveMap ((Functor.const D).obj (vertex (k₀.app _ w₀))))) =
+        cls (τ.precomp (const w₀) : Homotopy (const A) (const w₀ ≫ k₀ ≫ R)) ≫
+          eqToHom (by
+            rw [← Category.assoc, const_comp, ← Category.assoc, nerveMap_const_comp_lastVertex]))
+    (hφ : AgreeUpToTarget (transpose ε ((Functor.const D).obj (vertex (k₀.app _ w₀))) β)
+      ((restrict (CategoryTheory.Prod.fst FinPointed.{w + 1} D)
+        (monoidFamily.member (coneFamily S.family.functor (cone c))
+          (vertex (k₀.app _ w₀)))).map φ)) :
+    ∃ α : Homotopy (const A) (nerveMap (SimplexIndex.map k₀) ≫ R'),
+      cls α ≫ cls (ρ.precomp (nerveMap (SimplexIndex.map k₀)) : Homotopy
+        (nerveMap (SimplexIndex.map k₀) ≫ R')
+          ((nerveMap (SimplexIndex.map k₀) ≫ lastVertex _) ≫ R)) =
+        cls (τ.precomp (lastVertex E₀)) ≫
+          eqToHom (congrArg (· ≫ R) (nerveMap_map_lastVertex k₀).symm) ∧
+      AgreeUpToTarget φ ((restrict (CategoryTheory.Prod.sectL FinPointed.{w + 1} (vertex w₀))
+        (coneFamily S.family.functor (SimplexIndex.map k₀ ⋙ cone c))).map
+          (transpose ε (SimplexIndex.map k₀) α)) := by
+  obtain ⟨α, hα⟩ := exists_cls_comp_eq ρ hρ (nerveMap_map_lastVertex k₀) (τ.precomp (lastVertex E₀))
+  have h₁ := cls_precomp_eq (nerveMap_map_lastVertex k₀) hα
+    (nerveMap ((Functor.const D).obj (vertex w₀)))
+  have h₂ : cls (α.precomp (nerveMap ((Functor.const D).obj (vertex w₀))) :
+      Homotopy (const A) (nerveMap ((Functor.const D).obj (vertex w₀) ⋙ SimplexIndex.map k₀) ≫ R'))
+        = cls β := by
+    have : IsIso (cls (ρ.precomp (nerveMap ((Functor.const D).obj (vertex (k₀.app _ w₀)))))) :=
+      (isIso_cls_iff _).2 fun x ↦ by
+        rw [Homotopy.component_precomp]
+        exact hρ _
+    refine (cancel_mono (cls (ρ.precomp
+      (nerveMap ((Functor.const D).obj (vertex (k₀.app _ w₀))))))).1
+        (h₁.trans (Eq.trans ?_ hβ.symm))
+    have h₅ := nerveMap_const_comp_lastVertex (D := D) w₀
+    refine cls_comp_eqToHom_congr h₅ (τ := τ) ?_ (Homotopy.precomp_h _ _)
+      (congrArg (nerveMap ((Functor.const D).obj (vertex w₀)) ≫ · ≫ R)
+        (nerveMap_map_lastVertex k₀).symm)
+      ((congrArg (· ≫ k₀ ≫ R) h₅).symm.trans
+        (congrArg (nerveMap ((Functor.const D).obj (vertex w₀)) ≫ · ≫ R)
+          (nerveMap_map_lastVertex k₀).symm))
+    refine (Homotopy.precomp_h _ _).trans ((congrArg (_ ≫ ·) (Homotopy.precomp_h _ _)).trans ?_)
+    exact (comp_whiskerRight_assoc _ _ _ _).symm
+  exact ⟨α, hα, agreeUpToTarget_restrict_transpose (ε := ε) (SimplexIndex.map k₀) (vertex w₀) y α h₂
+    hφ⟩
+
 /-- **Transformations from an object of the undercategory of the endomorphism functor.** Let `w₀` be
 such an object, corresponding to a map `φ` with the extension property. Then there is a
 transformation from the constant functor at `w₀` to the identity of the undercategory, in the form
@@ -381,29 +449,7 @@ theorem exists_homotopy_of_hasExtensionProperty
       (t : Homotopy (const (k₀.app _ w₀)) (lastVertex E₀ ≫ k₀)),
         homMk ((ihomEdgeEquiv _ _).symm c') ≫ homMk ((ihomEdgeEquiv _ _).symm (t.postcomp R)) =
           homMk ((ihomEdgeEquiv _ _).symm (τ.precomp (lastVertex E₀))) := by
-  obtain ⟨α, hα⟩ := exists_cls_comp_eq ρ hρ (nerveMap_map_lastVertex k₀) (τ.precomp (lastVertex E₀))
-  have h₁ := cls_precomp_eq (nerveMap_map_lastVertex k₀) hα
-    (nerveMap ((Functor.const D).obj (vertex w₀)))
-  have h₂ : cls (α.precomp (nerveMap ((Functor.const D).obj (vertex w₀))) :
-      Homotopy (const A) (nerveMap ((Functor.const D).obj (vertex w₀) ⋙ SimplexIndex.map k₀) ≫ R'))
-        = cls β := by
-    have : IsIso (cls (ρ.precomp (nerveMap ((Functor.const D).obj (vertex (k₀.app _ w₀)))))) :=
-      (isIso_cls_iff _).2 fun x ↦ by
-        rw [Homotopy.component_precomp]
-        exact hρ _
-    refine (cancel_mono (cls (ρ.precomp
-      (nerveMap ((Functor.const D).obj (vertex (k₀.app _ w₀))))))).1
-        (h₁.trans (Eq.trans ?_ hβ.symm))
-    have h₅ := nerveMap_const_comp_lastVertex (D := D) w₀
-    refine cls_comp_eqToHom_congr h₅ (τ := τ) ?_ (Homotopy.precomp_h _ _)
-      (congrArg (nerveMap ((Functor.const D).obj (vertex w₀)) ≫ · ≫ R)
-        (nerveMap_map_lastVertex k₀).symm)
-      ((congrArg (· ≫ k₀ ≫ R) h₅).symm.trans
-        (congrArg (nerveMap ((Functor.const D).obj (vertex w₀)) ≫ · ≫ R)
-          (nerveMap_map_lastVertex k₀).symm))
-    refine (Homotopy.precomp_h _ _).trans ((congrArg (_ ≫ ·) (Homotopy.precomp_h _ _)).trans ?_)
-    exact (comp_whiskerRight_assoc _ _ _ _).symm
-  have h₃ := agreeUpToTarget_restrict_transpose (ε := ε) (SimplexIndex.map k₀) (vertex w₀) y α h₂ hφ
+  obtain ⟨α, hα, h₃⟩ := S.exists_transformation_of_vertex ρ hρ τ w₀ y β hβ hφ
   obtain ⟨t, ht⟩ := S.exists_transformation_of_hasExtensionProperty ρ hu hε (SimplexIndex.map k₀)
     (vertex w₀) (m := m) hm hm' hF hA h hb α h₃
   have h₄ : (const w₀ : nerve (SimplexIndex E₀) ⟶ E₀) ≫ k₀ = const (k₀.app _ w₀) := const_comp _ _

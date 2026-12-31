@@ -64,7 +64,7 @@ private lemma hasColimitsOfShapes_simplicialShape' {Y : SSet.{w + 1}}
   HasColimitsOfSize.hasColimitsOfShapes_simplicialShape.{w, w + 1}
 
 /-- Strict families of presentable symmetric monoidal quasicategories have strict realizations. -/
-private lemma hasStrictColimits_of_presentable
+lemma hasStrictColimits_of_presentable
     (hY : ∀ t, IsSegalDiagram (monoidFamily.member Y t))
     (hP : ∀ t, HasColimitsOfSize.{w, w + 1} (Y.obj (.mk 1, t)))
     (hm : IsMultilinearFamily smallShape.{w, w + 1} Y) :
