@@ -85,11 +85,11 @@ private lemma isEquivalence_map_of_quasiInverse {T : Type (w + 2)} [SmallCategor
   rw [PresentableFamily.toDiagram_comp_map, hs] at h
   have h₁ : ((nerve.edgeMk (𝟙 (FinPointed.mk.{w + 2} 1) ×ₘ f)).map
       (commAlgebras.toDiagram Φ ≫ s)).IsEquivalence :=
-    PresentableTensor.isEquivalence_of_map_ι hκ hκ' 
+    PresentableTensor.isEquivalence_of_map_ι hκ hκ'
       ((Edge.isEquivalence_iff_of_edge_eq (edge_map_map _ _ _).symm).1 h)
   have h₂ := h₁.map (PresentableTensor.toRexTensor κ)
   have h₃ := hs'.comp_left (commAlgebras.toDiagram Φ)
-  refine (h₃.isEquivalence_map_iff _).1 
+  refine (h₃.isEquivalence_map_iff _).1
     ((Edge.isEquivalence_iff_of_edge_eq (edge_map_map _ _ _)).1 h₂)
 
 /-- **Equivalences of commutative algebras in presentable quasicategories.** If the transition

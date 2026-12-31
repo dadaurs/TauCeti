@@ -159,7 +159,7 @@ variable {X : SSet.{u}} {q : X ⟶ nerve FinPointed.{u}}
 
 /-- The shape of simplicial objects is connected: the object `[0]` has an edge to every object. -/
 lemma simplicialShape.isConnected : simplicialShape.{u}.IsConnected := by
-  have h (k : simplicialShape.{u} _⦋0⦌) : 
+  have h (k : simplicialShape.{u} _⦋0⦌) :
       π₀.mk (X := simplicialShape.{u}) ⟨nerveEquiv.symm (op ⦋0⦌)⟩ = π₀.mk k := by
     obtain ⟨k⟩ := k
     obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective k

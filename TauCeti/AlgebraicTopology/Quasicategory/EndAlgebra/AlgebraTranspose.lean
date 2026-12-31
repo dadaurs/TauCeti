@@ -212,7 +212,8 @@ theorem isIso_cls_of_bijective_transpose (hε : IsUniversal ε) (G : S ⥤ T)
       (SectionCategory.map (((𝟭 FinPointed.{u}).prod G).whiskerLeft f)).map ψ ≫
         transpose ε G β) : IsIso (MapCategory.cls β) := by
   have h₁ := isIso_of_bijective (hε ((𝟭 _).prod G)) h
-  have h₂ : IsIso (sectionHom β) := IsIso.of_isIso_comp_right _ (eqToHom (toSection_nerveMap_comp G R))
+  have h₂ : IsIso (sectionHom β) :=
+    IsIso.of_isIso_comp_right _ (eqToHom (toSection_nerveMap_comp G R))
   have h₃ : IsIso (MapCategory.cls β).hom := by
     rw [MapCategory.cls_hom]
     exact isIso_homMk_of_isIso_sectionHom β

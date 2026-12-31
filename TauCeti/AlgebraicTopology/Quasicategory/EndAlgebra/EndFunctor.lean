@@ -134,6 +134,10 @@ noncomputable def EndFunctor.functor (E : S.EndFunctor q) :
   E.under ≫ uliftFunctor.{w + 2}.map E.strict ≫ (uliftCommAlgebrasIso (S.member E.vertex)).hom ≫
     functors.map (𝟙 _) E.identification.toHom
 
+lemma EndFunctor.functor_def (E : S.EndFunctor q) : E.functor =
+    E.under ≫ uliftFunctor.{w + 2}.map E.strict ≫ (uliftCommAlgebrasIso (S.member E.vertex)).hom ≫
+      functors.map (𝟙 _) E.identification.toHom := (rfl)
+
 variable (S) in
 /-- **Existence of `End(1)`.** Each `κ`-presentably symmetric monoidal quasicategory is represented
 by a vertex of the universal family, and it has a functor `End(1)`. -/

@@ -65,7 +65,8 @@ private lemma isIso_of_comp_eq_comp_eqToHom {C : Type*} [Category* C] {x y z z' 
 
 /-- A universal map of commutative algebras is a universal morphism of sections. -/
 theorem CoCartesianFunctor.IsUniversal.isUniversal_section {V W : FinPointed.{u} ⥤ SSet.{u}}
-    [∀ n, Quasicategory (V.obj n)] [∀ n, Quasicategory (W.obj n)] {F : CoCartesianFunctor (π V) (π W)}
+    [∀ n, Quasicategory (V.obj n)] [∀ n, Quasicategory (W.obj n)]
+    {F : CoCartesianFunctor (π V) (π W)}
     {a : SectionCategory V} {b : SectionCategory W}
     {φ : (LiftCategory.push F.hom F.hom_comp (𝟙 _)).obj a ⟶ b} (h : F.IsUniversal φ) {m : V ⟶ W}
     (hF : F.hom = Functor.weightedNerve.map m) :
@@ -138,7 +139,8 @@ theorem isEquivalence_component_of_isUniversal
   have h₄ := (isIso_cls_iff _).1 (isIso_of_comp_eq_comp_eqToHom hβ) (nerveEquiv.symm y)
   have h₅ := (congrArg Edge.IsEquivalence (Homotopy.component_precomp τ (const w₀ : nerve D ⟶ E₀)
     (nerveEquiv.symm y))).mp h₄
-  have h₆ : (const w₀ : nerve D ⟶ E₀).app (op ⦋0⦌) (nerveEquiv.symm y : (nerve D) _⦋0⦌) = w₀ := by simp
+  have h₆ : (const w₀ : nerve D ⟶ E₀).app (op ⦋0⦌) (nerveEquiv.symm y : (nerve D) _⦋0⦌) = w₀ := by
+    simp
   exact h₆ ▸ h₅
 
 end UniversalPresentableFamily

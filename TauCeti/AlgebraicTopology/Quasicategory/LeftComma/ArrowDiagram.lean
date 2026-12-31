@@ -184,7 +184,7 @@ theorem bijective_of_section [∀ i, (Y.obj i).Quasicategory] [∀ i, (X.obj i).
       (mapHomotopyCategory (ihomOver.map (map f) (map_π f) p)).map φ ≫
         HomotopyCategory.homMk ε := by
   obtain ⟨d', t, hd'⟩ := exists_isPullback_ihomOver_targetDiagram x hx p
-  have h₂ := ihomOver.isPullback_map 
+  have h₂ := ihomOver.isPullback_map
     (Functor.weightedNerve.isPullback_map (isPullback_arrowDiagram f x hx))
     (map_π _) (map_π _) (map_π (targetDiagramι x hx ≫ evalAtDiagram X _)) (map_π _) p
   have h₃ : ihomOver.map (map (targetDiagramι x hx ≫ evalAtDiagram X
