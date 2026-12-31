@@ -11,7 +11,27 @@ import TauCeti.AlgebraicTopology.Quasicategory.HomotopyCategory.Lifting
 import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
 
 /-!
-# Initial objects of the undercategories of the endomorphism functor
+# Objects of the undercategories of the endomorphism functor
+
+Let `S` be the universal strict family of `κ`-presentably symmetric monoidal `∞`-categories, let `c`
+be an object of its base and let `R : K_{c/} ⟶ CAlg(S c)` be the endomorphism functor, which sends
+`f : c ⟶ d` to the endomorphism algebra of the unit of `S d`. Let `A` be a commutative algebra of
+`S c`. An object of the undercategory of `R` at `A` is an object `f : c ⟶ d` with a map from `A` to
+`R f`, or equivalently with a map `φ : f A ⟶ 1` of commutative algebras of `S d`.
+
+This file makes this correspondence precise (`exists_vertex_of_map`), and shows that if `φ` has the
+extension property, then there is a transformation from the constant functor at `(f, φ)` to the
+identity of the undercategory (`exists_homotopy_of_hasExtensionProperty`). It is the input of the
+criterion `SSet.LeftFibration.exists_tautologicalHomotopy_of_isLocalization` for initial objects.
+
+## Main declarations
+
+* `SSet.UniversalPresentableFamily.exists_vertex_of_map`: objects given by maps to the unit.
+* `SSet.UniversalPresentableFamily.exists_homotopy_of_hasExtensionProperty`: the transformation.
+
+## References
+
+* P. Scholze, *Geometry and Higher Category Theory*, Theorem 3.11.
 -/
 
 public section
@@ -51,7 +71,8 @@ private lemma cls_eq_of_component {N Y : SSet.{u}} [Y.Quasicategory] (hN : IsTer
   have := isIso_evalAt_of_isTerminal hN x Y
   have : IsIso (ObjectProperty.homMk (evalAt x Y) :
       (⟨(ihom N).obj Y, inferInstance⟩ : QCat) ⟶ ⟨Y, inferInstance⟩) :=
-    ⟨ObjectProperty.homMk (inv (evalAt x Y)), ObjectProperty.hom_ext _ (IsIso.hom_inv_id (evalAt x Y)),
+    ⟨ObjectProperty.homMk (inv (evalAt x Y)),
+      ObjectProperty.hom_ext _ (IsIso.hom_inv_id (evalAt x Y)),
       ObjectProperty.hom_ext _ (IsIso.inv_hom_id (evalAt x Y))⟩
   have : IsFullyFaithful (evalAt x Y) := (QCat.IsCategoricalEquivalence.of_isIso
     (X := ⟨(ihom N).obj Y, inferInstance⟩) (Y := ⟨Y, inferInstance⟩)
@@ -146,7 +167,8 @@ private lemma exists_vertex [B.Quasicategory] {N E₀ : SSet.{u}} (hN : IsTermin
     (Edge.ofEq_edge (γ.component y) h₀' h₀) h₂
   refine h₁.trans (Eq.symm ?_)
   have h₃ : H.h = (τ.precomp (const w : N ⟶ E₀)).h := hH.trans (Homotopy.precomp_h _ _).symm
-  refine (Homotopy.component_edge _ _).trans ((congrArg (fun r ↦ yonedaEquiv (lift (const y) (𝟙 Δ[1]) ≫ r)) h₃).trans ?_)
+  refine (Homotopy.component_edge _ _).trans ((congrArg
+    (fun r ↦ yonedaEquiv (lift (const y) (𝟙 Δ[1]) ≫ r)) h₃).trans ?_)
   exact (Homotopy.component_edge _ _).symm.trans
     ((congrArg Edge.edge (Homotopy.component_precomp τ (const w) y)).trans
       (congrArg (fun v ↦ (τ.component v).edge) (by simp : (const w : N ⟶ E₀).app _ y = w)))
@@ -171,7 +193,8 @@ end Homotopy
 section Transpose
 
 private lemma agreeUpToTarget_restrict_sectL {I T N : Type u} [SmallCategory I] [SmallCategory T]
-    [SmallCategory N] {Y : I × T ⥤ SSet.{u}} [∀ i, Quasicategory (Y.obj i)] (t₀ : T) (y : N) {a b : SectionCategory Y} (χ : a ⟶ b)
+    [SmallCategory N] {Y : I × T ⥤ SSet.{u}} [∀ i, Quasicategory (Y.obj i)] (t₀ : T) (y : N)
+    {a b : SectionCategory Y} (χ : a ⟶ b)
     {a' b' : SectionCategory (CategoryTheory.Prod.sectL I t₀ ⋙ Y)} (φ : a' ⟶ b')
     (h : AgreeUpToTarget ((restrict ((𝟭 I).prod ((Functor.const N).obj t₀)) Y).map χ)
       ((restrict (CategoryTheory.Prod.fst I N) (CategoryTheory.Prod.sectL I t₀ ⋙ Y)).map φ)) :
@@ -220,11 +243,102 @@ private lemma nerveMap_const_comp_lastVertex {D : Type (w + 1)} [SmallCategory D
   rw [nerveMap_const, const_comp, nerve.objEquiv_symm_eq]
   exact congrArg const (lastVertex_app_vertex x)
 
+private lemma comp_eq_comp_eqToHom {C : Type*} [Category* C] {x y z z' z'' : C} {f : x ⟶ y}
+    {g : y ⟶ z} {k : x ⟶ z'} {h₁ : z' = z''} {h₂ : z = z''}
+    (h : k ≫ eqToHom h₁ = f ≫ g ≫ eqToHom h₂) : f ≫ g = k ≫ eqToHom (h₁.trans h₂.symm) := by
+  subst h₁ h₂
+  simpa using h.symm
+
 namespace UniversalPresentableFamily
 
 variable {κ : Cardinal.{w}} {hκ : κ.IsRegular} {hκ' : Cardinal.aleph0 < κ}
   (S : UniversalPresentableFamily hκ hκ') {c : S.base _⦋0⦌} {E₀ : SSet.{w + 1}}
 
+/-- Restricting the source of a map along a projection. -/
+private lemma map_toSection_const {V : FinPointed.{w + 1} ⥤ SSet.{w + 1}}
+    [∀ n, Quasicategory (V.obj n)]
+    {J D : Type (w + 1)} [SmallCategory J] [SmallCategory D]
+    {X : FinPointed.{w + 1} × J ⥤ SSet.{w + 1}}
+    (f : CategoryTheory.Prod.fst FinPointed.{w + 1} J ⋙ V ⟶ X) (x : J)
+    {m : V ⟶ CategoryTheory.Prod.sectL FinPointed.{w + 1} x ⋙ X}
+    (hm : ∀ n, m.app n = f.app (n, x)) {F : V.weightedNerve ⟶
+      (CategoryTheory.Prod.sectL FinPointed.{w + 1} x ⋙ X).weightedNerve}
+    (hF : F = Functor.weightedNerve.map m) (hF' : F ≫ π _ = π _)
+    {A : (commAlgebras (π V) : SSet) _⦋0⦌} {a : SectionCategory V}
+    (hA : (ihomOver.obj₀Equiv A.val).val = a.val) :
+    (SectionCategory.map (((𝟭 FinPointed.{w + 1}).prod ((Functor.const D).obj x)).whiskerLeft
+      f)).obj (toSection (const A : nerve D ⟶ commAlgebras (π V))) =
+      (restrict (CategoryTheory.Prod.fst FinPointed.{w + 1} D)
+        (CategoryTheory.Prod.sectL FinPointed.{w + 1} x ⋙ X)).obj
+          ((LiftCategory.push F hF' (𝟙 _)).obj a) := by
+  subst hF
+  refine Eq.trans ?_ (SectionCategory.map_whiskerLeft_obj_restrict
+    (CategoryTheory.Prod.fst FinPointed.{w + 1} D) m a)
+  have h : ((𝟭 FinPointed.{w + 1}).prod ((Functor.const D).obj x)).whiskerLeft f =
+      (CategoryTheory.Prod.fst FinPointed.{w + 1} D).whiskerLeft m := by
+    ext l : 2
+    exact (hm l.1).symm
+  refine congrArg₂ (fun g s ↦ (SectionCategory.map g).obj s) h ?_
+  exact (toSection_const a A hA)
+
+/-- **The object of the undercategory given by a map to the unit.** Let `φ` be a map from the image
+of `A` in the member `X` at an object `x` under `c` to the unit. Then `φ` corresponds to a
+transformation `β` from `A` to the endomorphism algebra of `X`, and `(x, β)` is an object of the
+undercategory of the endomorphism functor. -/
+theorem exists_vertex_of_map
+    {R : (cosliceModel S.base c : SSet.{w + 1}) ⟶ commAlgebras (π (S.member c))}
+    {R' : nerve (SimplexIndex (cosliceModel S.base c : SSet.{w + 1})) ⟶
+      commAlgebras (π (S.member c))}
+    (ρ : Homotopy R' (lastVertex _ ≫ R))
+    {u : SectionCategory (coneFamily S.family.functor (cone c))}
+    {ε : (SectionCategory.map (coneMap S.family.functor (coneVertex c))).obj (toSection R') ⟶ u}
+    (hu : IsCoCartesianLift (π _) u.val) (hε : SectionCategory.IsUniversal ε)
+    {k₀ : E₀ ⟶ (cosliceModel S.base c : SSet.{w + 1})}
+    {A : (commAlgebras (π (S.member c)) : SSet) _⦋0⦌} {τ : Homotopy (const A) (k₀ ≫ R)}
+    (hτ : ∀ {x} (η : Edge A (R.app _ x)), ∃ (w : E₀ _⦋0⦌) (η' : Edge A (R.app _ x)),
+      k₀.app _ w = x ∧ η'.edge = (τ.component w).edge ∧ homMk η' = homMk η)
+    {x : (cosliceModel S.base c : SSet.{w + 1}) _⦋0⦌}
+    {m : S.member c ⟶ monoidFamily.member (coneFamily S.family.functor (cone c)) (vertex x)}
+    (hm : ∀ n, m.app n = (coneMap S.family.functor (coneVertex c)).app (n, vertex x))
+    {F : CoCartesianFunctor (π (S.member c))
+      (π (monoidFamily.member (coneFamily S.family.functor (cone c)) (vertex x)))}
+    (hF : F.hom = Functor.weightedNerve.map m) {a : SectionCategory (S.member c)}
+    (hA : (ihomOver.obj₀Equiv A.val).val = a.val)
+    {b : SectionCategory (monoidFamily.member (coneFamily S.family.functor (cone c)) (vertex x))}
+    (φ : (LiftCategory.push F.hom F.hom_comp (𝟙 _)).obj a ⟶ b) (hb : IsCoCartesianLift (π _) b.val)
+    {D : Type (w + 1)} [SmallCategory D] (hD : IsTerminal (nerve D)) (y : D) :
+    ∃ (w₀ : E₀ _⦋0⦌) (hw : k₀.app _ w₀ = x)
+      (β : Homotopy (const A) (nerveMap ((Functor.const D).obj (vertex x)) ≫ R')),
+      cls β ≫ cls (ρ.precomp (nerveMap ((Functor.const D).obj (vertex x)))) =
+        cls (τ.precomp (const w₀) : Homotopy (const A) (const w₀ ≫ k₀ ≫ R)) ≫ eqToHom (by
+            rw [← Category.assoc, const_comp, ← Category.assoc, nerveMap_const_comp_lastVertex,
+              hw]) ∧
+      AgreeUpToTarget (transpose ε ((Functor.const D).obj (vertex x)) β)
+        ((restrict (CategoryTheory.Prod.fst FinPointed.{w + 1} D)
+          (monoidFamily.member (coneFamily S.family.functor (cone c)) (vertex x))).map φ) := by
+  have hx := map_toSection_const (D := D) (X := coneFamily S.family.functor (cone c))
+    (coneMap S.family.functor (coneVertex c)) (vertex x) (m := m) hm (F := F.hom) hF F.hom_comp
+      (a := a) hA
+  have hb' := hb.restrict (CategoryTheory.Prod.fst FinPointed.{w + 1} D)
+  have hX (t) := isSegalDiagram_coneFamily (S := S.family.functor) S.family.isSegalDiagram
+    (cone c) t
+  obtain ⟨β, hβ⟩ := exists_transpose (X := coneFamily S.family.functor (cone c)) hX hu hε
+    ((Functor.const D).obj (vertex x)) (Φ := const A) hx hb'
+      ((restrict (CategoryTheory.Prod.fst FinPointed.{w + 1} D)
+        (monoidFamily.member (coneFamily S.family.functor (cone c)) (vertex x))).map φ)
+  have h₀ : (nerveMap ((Functor.const D).obj (vertex x)) ≫ lastVertex _) ≫ R = const x ≫ R :=
+    congrArg (· ≫ R) (nerveMap_const_comp_lastVertex x)
+  obtain ⟨γ, hγ⟩ := MapCategory.cls_surjective (cls β ≫ cls (ρ.precomp (nerveMap
+    ((Functor.const D).obj (vertex x)))) ≫ eqToHom (congrArg MapCategory.of h₀))
+  obtain ⟨w₀, hw, h⟩ := exists_vertex hD (nerveEquiv.symm y) hτ γ
+  refine ⟨w₀, hw, β, ?_, hβ⟩
+  exact comp_eq_comp_eqToHom ((h rfl (H := τ.precomp (const w₀))
+    (Homotopy.precomp_h _ _)).trans hγ)
+
+/-- **Transformations from an object of the undercategory of the endomorphism functor.** Let `w₀` be
+such an object, corresponding to a map `φ` with the extension property. Then there is a
+transformation from the constant functor at `w₀` to the identity of the undercategory, in the form
+used in the criterion for initial objects. -/
 theorem exists_homotopy_of_hasExtensionProperty
     {R : (cosliceModel S.base c : SSet.{w + 1}) ⟶ commAlgebras (π (S.member c))}
     {R' : nerve (SimplexIndex (cosliceModel S.base c : SSet.{w + 1})) ⟶
@@ -278,7 +392,8 @@ theorem exists_homotopy_of_hasExtensionProperty
         rw [Homotopy.component_precomp]
         exact hρ _
     refine (cancel_mono (cls (ρ.precomp
-      (nerveMap ((Functor.const D).obj (vertex (k₀.app _ w₀))))))).1 (h₁.trans (Eq.trans ?_ hβ.symm))
+      (nerveMap ((Functor.const D).obj (vertex (k₀.app _ w₀))))))).1
+        (h₁.trans (Eq.trans ?_ hβ.symm))
     have h₅ := nerveMap_const_comp_lastVertex (D := D) w₀
     refine cls_comp_eqToHom_congr h₅ (τ := τ) ?_ (Homotopy.precomp_h _ _)
       (congrArg (nerveMap ((Functor.const D).obj (vertex w₀)) ≫ · ≫ R)
