@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Quasicategory.MapCategory.PrecompEquivalence
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.Cardinal
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.AdjointFunctorTheorem
+import TauCeti.AlgebraicTopology.Quasicategory.FullyFaithful.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.InternalHomComparison
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexSmallModel
 import TauCeti.AlgebraicTopology.Quasicategory.RexFunctors.Equivalence
@@ -41,8 +42,21 @@ variable {κ : Cardinal.{w}}
 
 /-- A functor `j : A ⟶ C` is a model for the `κ`-compact objects of `C` if it is the composite of an
 equivalence from `A` to the `κ`-compact objects with the inclusion. -/
+@[expose]
 def IsCompactModel (κ : Cardinal.{w}) {A C : QCat.{u}} (j : A ⟶ C) : Prop :=
   ∃ a : A ⟶ compactPart C κ, IsCategoricalEquivalence a ∧ a ≫ compactPartι C κ = j
+
+/-- A functor preserves `κ`-compact objects if and only if it sends the objects of a model for the
+`κ`-compact objects to `κ`-compact objects. -/
+lemma IsCompactModel.preservesCompactObjects_iff {A C D : QCat.{u}} {j : A ⟶ C}
+    (hj : IsCompactModel κ j) (F : C ⟶ D) : PreservesCompactObjects F κ ↔
+      ∀ a : A.obj _⦋0⦌, IsCardinalCompact ((j ≫ F).hom.app _ a) κ := by
+  obtain ⟨a, ha, rfl⟩ := hj
+  refine ⟨fun h x ↦ h _ ((mem_compactObjects_obj_zero_iff _).1 (a.hom.app _ x).property),
+    fun h x hx ↦ ?_⟩
+  obtain ⟨y, e, he⟩ := ((isCategoricalEquivalence_iff _).1 ha).2
+    ⟨x, (mem_compactObjects_obj_zero_iff _).2 hx⟩
+  exact ((he.map (compactPartι C κ).hom).map F.hom).isCardinalCompact_iff.1 (h y)
 
 /-- Restriction along an equivalence, for functors that preserve `κ`-small colimits. -/
 lemma IsCategoricalEquivalence.isPrecompEquivalence_preservesCardinalSmallColimits
