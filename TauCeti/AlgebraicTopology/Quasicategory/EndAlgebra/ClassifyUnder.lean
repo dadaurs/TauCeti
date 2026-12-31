@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.Classification.EquivalentUnder
 public import TauCeti.AlgebraicTopology.Quasicategory.Classification.Extension
 public import TauCeti.AlgebraicTopology.Quasicategory.Classification.TotalFamily
 public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.ConeNerve
@@ -416,10 +417,8 @@ private theorem exists_transfer {r : nerve (WithInitial L) ⟶ K} {c : K _⦋0�
         (adjoinInitial.compareIso (coneVertices j) i₀ v θ h) =
           d ≫ ((𝟭 _).prod (map (nerveMap (WithInitial.map i₀)))).whiskerLeft b)
     (hr' : nerveMap i₀ ≫ cosliceLift r hc = nerveMap j ≫ lastVertex _) :
-    (∃ (P' : FinPointed.{w + 1} × SimplexIndex (nerve L) ⥤ SSet.{w + 1})
-      (a' : P' ⟶ coneFamily S.functor (map (cosliceLift r hc) ⋙ cone c))
-      (b' : P' ⟶ (𝟭 _).prod (lastObject L) ⋙ Z),
-        IsLevelwiseEquivalence a' ∧ IsLevelwiseEquivalence b') ∧
+    EquivalentUnder (coneMap S.functor (coneVertices (map (cosliceLift r hc))))
+      (((𝟭 _).prod (lastObject L)).whiskerLeft v) ∧
     ∀ {e : SectionCategory (monoidFamily.member S.functor (vertex c))} {z : SectionCategory Z}
       (_ : IsCoCartesianLift (π Z) z.val)
       (φ : (act.{w + 1} (CategoryTheory.Prod.fst _ _) v).obj e ⟶ z),
@@ -446,8 +445,6 @@ private theorem exists_transfer {r : nerve (WithInitial L) ⟶ K} {c : K _⦋0�
         Quasicategory (((𝟭 FinPointed.{w + 1}).prod (lastObject L) ⋙ Z).obj l) := hZ _
     have := isIso_lastObjectMap v
     exact h₇.comp (isLevelwiseEquivalence_of_isIso _)
-  refine ⟨⟨_, ((𝟭 _).prod (coneIndex L)).whiskerLeft a, _, ha.whiskerLeft _, h₆⟩,
-    fun {e z} hz φ ↦ ?_⟩
   let V := monoidFamily.member S.functor (vertex (r.app _ (starVertex L)))
   let V' := monoidFamily.member P (vertex (starVertex L))
   have _ (n) : Quasicategory (V'.obj n) := hb.1 _
@@ -494,6 +491,11 @@ private theorem exists_transfer {r : nerve (WithInitial L) ⟶ K} {c : K _⦋0�
     refine Eq.trans ?_ (Category.comp_id _).symm
     refine (S.functor.map_id _).symm.trans (congrArg S.functor.map (Prod.ext rfl ?_))
     exact SimplexIndex.hom_ext (Quiver.Hom.unop_inj (Subsingleton.elim (α := ⦋0⦌ ⟶ ⦋0⦌) _ _))
+  refine ⟨⟨_, _, _, ((𝟭 _).prod (coneIndex L)).whiskerLeft a, _,
+    (CategoryTheory.Prod.fst _ _).whiskerLeft a₀, (CategoryTheory.Prod.fst _ _).whiskerLeft b₀, tY,
+    (CategoryTheory.Prod.fst _ _).whiskerLeft d₀, ha.whiskerLeft _, h₆,
+    h₀.whiskerLeft (CategoryTheory.Prod.fst _ _),
+    congrArg (CategoryTheory.Prod.fst _ _).whiskerLeft h₀', e₁, e₂⟩, fun {e z} hz φ ↦ ?_⟩
   have e₅ : ((𝟭 _).prod (map (nerveMap i₀))).whiskerLeft tX ≫ γ =
       ((𝟭 _).prod (map (nerveMap i₀))).whiskerLeft tH := by
     ext1
@@ -535,9 +537,9 @@ attribute [local instance] uliftCategory
 restriction of `Z` along `i₀ : L₀ ⥤ L` is given by the universal family and a functor `j` to the
 simplices of the undercategory. Then there is a map `r` from the nerve of `L` to the undercategory
 whose restriction to `L₀` is given by the last vertices of `j`, the restriction of the universal
-family along `r` is equivalent to `Z`, and the maps in `Z` from the image of a section of the member
-at `c` to units give such maps in the universal family. On `L₀` this is compatible with the given
-identification. -/
+family along `r` is equivalent to `Z` under the member at `c`, and the maps in `Z` from the image of
+a section of the member at `c` to units give such maps in the universal family. On `L₀` this is
+compatible with the given identification. -/
 theorem exists_classifyUnder (i₀ : L₀ ⥤ L) [Mono (nerveMap (WithInitial.map i₀))]
     (j : L₀ ⥤ SimplexIndex (cosliceModel S.base c : SSet.{w + 1}))
     {Z : FinPointed.{w + 1} × L ⥤ SSet.{w + 1}} (hZ : ∀ l, Quasicategory (Z.obj l))
@@ -553,10 +555,8 @@ theorem exists_classifyUnder (i₀ : L₀ ⥤ L) [Mono (nerveMap (WithInitial.ma
     (h : coneMap S.family.functor (coneVertices j) ≫ θ.hom = ((𝟭 _).prod i₀).whiskerLeft v) :
     ∃ (r : nerve L ⟶ (cosliceModel S.base c : SSet.{w + 1}))
       (hr : nerveMap i₀ ≫ r = nerveMap j ≫ lastVertex _),
-      (∃ (P : FinPointed.{w + 1} × SimplexIndex (nerve L) ⥤ SSet.{w + 1})
-        (a : P ⟶ coneFamily S.family.functor (map r ⋙ cone c))
-        (b : P ⟶ (𝟭 _).prod (lastObject L) ⋙ Z),
-          IsLevelwiseEquivalence a ∧ IsLevelwiseEquivalence b) ∧
+      EquivalentUnder (coneMap S.family.functor (coneVertices (map r)))
+        (((𝟭 _).prod (lastObject L)).whiskerLeft v) ∧
       ∀ {e : SectionCategory (S.member c)} {z : SectionCategory Z}
         (_ : IsCoCartesianLift (π Z) z.val)
         (φ : (act.{w + 1} (CategoryTheory.Prod.fst _ _) v).obj e ⟶ z),

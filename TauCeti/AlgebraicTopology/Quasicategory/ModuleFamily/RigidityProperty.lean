@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.FreeRigidity
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberwiseEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Op
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberwiseHomotopy
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberwiseInverse
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SplitCoequalizer
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberwiseTotal
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.RectificationHomotopy
@@ -30,7 +31,8 @@ invariant under equivalences (`SSet.CoCartesianFunctor.IsRigid.comp`).
 
 * `SSet.CoCartesianFunctor.IsRigid`: rigid pairs.
 * `SSet.modulesOver.isRigid_freeFunctor`: the rigidity of `Mod_A(C)`.
-* `SSet.CoCartesianFunctor.IsRigid.comp`: invariance under equivalences.
+* `SSet.CoCartesianFunctor.IsRigid.comp`, `SSet.CoCartesianFunctor.HasExtensionProperty.comp`:
+  invariance under equivalences.
 
 ## References
 
@@ -66,27 +68,6 @@ def CoCartesianFunctor.IsRigid {Y : SSet.{u}} {y : Y ⟶ nerve FinPointed.{u}} [
           ((precomp a.val q' a.property).map l ≫ (push G₂.hom G₂.hom_comp (𝟙 _)).map φ) ≫ θ =
             (push G₁.hom G₁.hom_comp (𝟙 _)).map φ → G₂.IsFiberwiseEquivalence
 
-section
-
-variable {Y Y' S : SSet.{u}} [S.Quasicategory] {y : Y ⟶ S} {y' : Y' ⟶ S} [CoCartesianFibration y]
-  [CoCartesianFibration y']
-
-omit [CoCartesianFibration y'] in
-/-- Factoring a functor through an equivalence. -/
-private lemma exists_comp_iso {Z : SSet.{u}} {z : Z ⟶ S} [CoCartesianFibration z]
-    {G₁ : CoCartesianFunctor y z} (h₁ : G₁.IsFiberwiseEquivalence) (G₂ : CoCartesianFunctor y' z) :
-    ∃ (G : CoCartesianFunctor y' y) (κ : of (p := z) (r := y') (G.hom ≫ G₁.hom)
-      (by rw [Category.assoc, G₁.hom_comp, G.hom_comp]) ⟶ of G₂.hom G₂.hom_comp), IsIso κ := by
-  have := h₁.isEquivalence_push y'
-  let e := (push G₁.hom G₁.hom_comp y').objObjPreimageIso (of G₂.hom G₂.hom_comp)
-  obtain ⟨H, hH, hH'⟩ := exists_homClass_eq e.inv
-  have hi : IsIso (homClass H hH) := hH' ▸ e.isIso_inv
-  refine ⟨⟨_, ((push G₁.hom G₁.hom_comp y').objPreimage (of G₂.hom G₂.hom_comp)).property,
-    fun f hf ↦ ?_⟩, e.hom, e.isIso_hom⟩
-  refine (h₁.isCoCartesian_map_iff _).1 ?_
-  exact (G₂.isCoCartesian_map_of_homotopy H
-    (isEquivalence_component_of_isIso (hH := hH) hi) f hf).of_edge_eq rfl
-
 /-- The cancellation in the proof of `isRigid_of_forall_endomorphism`. -/
 private lemma comp_inv_comp_eq {C : Type*} [Category* C] {x₁ x₂ x₃ x₄ x₅ x₆ : C} {l : x₁ ⟶ x₂}
     {k : x₃ ⟶ x₂} [IsIso k] {φ₀ : x₃ ⟶ x₄} {k' : x₄ ⟶ x₅} {φ₂ : x₂ ⟶ x₅} {θ : x₅ ⟶ x₆}
@@ -95,7 +76,6 @@ private lemma comp_inv_comp_eq {C : Type*} [Category* C] {x₁ x₂ x₃ x₄ x�
   simp only [Category.assoc] at h ⊢
   rw [reassoc_of% hk, IsIso.inv_hom_id_assoc, h]
 
-end
 
 /-- Rigidity only has to be checked for endofunctors. -/
 theorem CoCartesianFunctor.isRigid_of_forall_endomorphism [CoCartesianFibration q] {Y : SSet.{u}}
@@ -112,7 +92,9 @@ theorem CoCartesianFunctor.isRigid_of_forall_endomorphism [CoCartesianFibration 
   intro X' q' _ G₁ G₂ h₁ h₂ l hl θ hθ
   have := quasicategory_of_innerFibration y
   have := quasicategory_of_innerFibration q'
-  obtain ⟨G, κ, hκ⟩ := exists_comp_iso h₁ G₂
+  obtain ⟨G, ⟨e⟩⟩ := h₁.exists_comp_iso G₂
+  let κ := e.hom
+  have hκ : IsIso κ := e.isIso_hom
   obtain ⟨H, hH, hH'⟩ := exists_homClass_eq κ
   have hi : IsIso (homClass H hH) := hH' ▸ hκ
   have hHc := isEquivalence_component_of_isIso (hH := hH) hi
@@ -244,6 +226,55 @@ theorem CoCartesianFunctor.IsRigid.comp [CoCartesianFibration q] {Y Y' : SSet.{u
   · refine (congrArg (· ≫ _) (e' G₁ χ.hom).symm).trans (.trans ?_ (e G₁))
     refine .trans ?_ (congrArg (push G₁.hom G₁.hom_comp (𝟙 _)).map h₄)
     exact (map_comp_comp _ _ _ _).symm
+
+/-- The conjugation in the proof of `HasExtensionProperty.comp`. -/
+private lemma conj_inv_comp_eq {C D : Type*} [Category* C] [Category* D] (Φ : C ⥤ D)
+    {x₀ x₁ y₁ y₂ : C} {z₀ z₁ : D} {χ : x₀ ⟶ x₁} {χ' : x₁ ⟶ x₀} {φ : x₀ ⟶ y₁} {φ' : x₁ ⟶ y₂}
+    {β : y₁ ⟶ y₂} {β' : y₂ ⟶ y₁} {γ : Φ.obj y₁ ⟶ z₁} {γ' : Φ.obj x₀ ⟶ z₀} {ψ : z₀ ⟶ z₁}
+    (hχ : χ' ≫ χ = 𝟙 _) (hβ : β ≫ β' = 𝟙 _) (h : φ ≫ β = χ ≫ φ')
+    (hγ : Φ.map φ ≫ γ = γ' ≫ ψ) : Φ.map φ' ≫ Φ.map β' ≫ γ = (Φ.map χ' ≫ γ') ≫ ψ := by
+  have h' : φ' ≫ β' = χ' ≫ φ := by
+    rw [← Category.id_comp φ', ← hχ, Category.assoc χ' χ, ← h, Category.assoc, Category.assoc, hβ,
+      Category.comp_id]
+  rw [Category.assoc, ← hγ, ← Φ.map_comp_assoc, h', Φ.map_comp_assoc]
+
+/-- **Invariance of the extension property under equivalences.** Let `E : D ⟶ D'` be an equivalence
+of symmetric monoidal quasicategories which identifies `φ : F a ⟶ b` with `φ' : F' a ⟶ b'`. If `φ`
+has the extension property, then so does `φ'`. -/
+theorem CoCartesianFunctor.HasExtensionProperty.comp [CoCartesianFibration q] {Y Y' : SSet.{u}}
+    {y : Y ⟶ nerve FinPointed.{u}} {y' : Y' ⟶ nerve FinPointed.{u}} [CoCartesianFibration y]
+    [CoCartesianFibration y'] {F : CoCartesianFunctor q y} {F' : CoCartesianFunctor q y'}
+    {a : LiftCategory q (𝟙 (nerve FinPointed.{u}))} {b : LiftCategory y (𝟙 (nerve FinPointed.{u}))}
+    {b' : LiftCategory y' (𝟙 (nerve FinPointed.{u}))}
+    {φ : (push F.hom F.hom_comp (𝟙 _)).obj a ⟶ b} (h : F.HasExtensionProperty φ)
+    {φ' : (push F'.hom F'.hom_comp (𝟙 _)).obj a ⟶ b'} {E : CoCartesianFunctor y y'}
+    (hE : E.IsFiberwiseEquivalence)
+    (χ : of (p := y') (r := q) (F.hom ≫ E.hom) (by rw [Category.assoc, E.hom_comp, F.hom_comp]) ≅
+      of F'.hom F'.hom_comp) (β : (push E.hom E.hom_comp (𝟙 _)).obj b ≅ b')
+    (hφ : (push E.hom E.hom_comp (𝟙 _)).map φ ≫ β.hom =
+      (precomp a.val y' a.property).map χ.hom ≫ φ') :
+    F'.HasExtensionProperty φ' := by
+  have := quasicategory_of_innerFibration y
+  have := quasicategory_of_innerFibration y'
+  obtain ⟨G, hG, -, ⟨γ⟩⟩ := hE.exists_inverse_iso
+  let P := push G.hom G.hom_comp (𝟙 (nerve FinPointed.{u}))
+  let χ' := (push G.hom G.hom_comp q).mapIso χ.symm
+  let γ' := (precomp F.hom y F.hom_comp).mapIso γ
+  refine h.of_comp G (preservesFiberwiseRealizations_iff.2 fun s c _ hc ↦
+    (hG.isCategoricalEquivalence.isColimitCocone_comp_iff c).2 hc) (χ'.trans γ')
+      (P.map β.inv ≫ (precomp b.val y b.property).map γ.hom) ?_
+  have h₁ : (precomp a.val y a.property).map (χ'.trans γ').hom =
+      P.map ((precomp a.val y' a.property).map χ.inv) ≫
+        (precomp (a.val ≫ F.hom) y (by rw [Category.assoc, F.hom_comp, a.property])).map γ.hom :=
+    ((precomp a.val y a.property).map_comp _ _).trans (congrArg₂ (· ≫ ·)
+      (push_map_precomp_map G.hom G.hom_comp a.val a.property χ.inv).symm
+        (precomp_map_precomp_map F.hom F.hom_comp a.val a.property γ.hom))
+  refine Eq.trans ?_ (congrArg (· ≫ φ) h₁).symm
+  refine conj_inv_comp_eq P ?_ β.hom_inv_id hφ ?_
+  · exact ((precomp a.val y' a.property).map_comp _ _).symm.trans
+      ((congrArg _ χ.inv_hom_id).trans (CategoryTheory.Functor.map_id _ _))
+  · refine (congrArg (· ≫ _) (push_map_push_map E.hom E.hom_comp G.hom G.hom_comp φ)).trans ?_
+    exact (push_map_comp_precomp_map γ.hom φ).trans (congrArg (_ ≫ ·) (push_id_map φ))
 
 variable [SymmetricMonoidal q]
 

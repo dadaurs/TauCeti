@@ -263,7 +263,7 @@ private lemma exists_classifySpan
       IsCardinalCompact ((v.app (.mk 1, t)).app _ x) κ :=
     ((hp.2.2 (.mk 1, t)).isCardinalCompact_iff _ κ).1
       ((congrArg (fun f ↦ IsCardinalCompact (f.app (op ⦋0⦌) x) κ) (hvp' t)).mpr (hfκ t₀ x hx))
-  obtain ⟨r, hr, ⟨Q, a', b', ha', hb'⟩, β, hβ⟩ := S.exists_classifyAlgebra ρ hu hε
+  obtain ⟨r, hr, hr', β, hβ⟩ := S.exists_classifyAlgebra ρ hu hε
     (spanFamily.legs _) (spanFamily.fold t₀ ⋙ k) hZ (spanFamily.isSegalDiagram_member g hp)
     (spanFamily.presentable g hp) (spanFamily.isMultilinearFamily g hp hg)
     (spanFamily.preservesCompactTuples g hS hp hgκ)
@@ -281,6 +281,7 @@ private lemma exists_classifySpan
       ext1
       ext1 l
       exact hm l.1)) hvg) hA hz φ α ((hα.map _).trans hφ)
+  obtain ⟨Q, a', b', ha', hb'⟩ := hr'.exists_span
   refine ⟨r, hr, α, β, fun t ↦ ?_, (hα.map _).trans (.of_arrow_eq h₁),
     (hα.map _).trans (.of_arrow_eq h₂), hβ⟩
   refine S.isEquivalence_map_of_coneFamily hZ ha' hb' _ ?_

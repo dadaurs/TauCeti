@@ -281,10 +281,8 @@ theorem exists_classifyAlgebra
       ((restrict ((𝟭 _).prod i₀) Z).map φ)) :
     ∃ (r : nerve L ⟶ (cosliceModel S.base c : SSet.{w + 1}))
       (hr : nerveMap i₀ ≫ r = nerveMap j ≫ lastVertex _),
-      (∃ (P : FinPointed.{w + 1} × SimplexIndex (nerve L) ⥤ SSet.{w + 1})
-        (a : P ⟶ coneFamily S.family.functor (map r ⋙ cone c))
-        (b : P ⟶ (𝟭 _).prod (lastObject L) ⋙ Z),
-          IsLevelwiseEquivalence a ∧ IsLevelwiseEquivalence b) ∧
+      EquivalentUnder (coneMap S.family.functor (coneVertices (map r)))
+        (((𝟭 _).prod (lastObject L)).whiskerLeft v) ∧
       ∃ β : Homotopy (const A) (r ≫ R),
         MapCategory.cls (β.precomp (nerveMap i₀) : Homotopy (const A) (nerveMap i₀ ≫ r ≫ R)) ≫
           eqToHom (congrArg (· ≫ R) hr) = MapCategory.cls α ≫
