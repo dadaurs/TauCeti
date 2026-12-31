@@ -166,11 +166,10 @@ private lemma conj_map_comp {C D : Type*} [Category* C] [Category* D] (F : C ⥤
   simp
 
 private lemma conj_bijective {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
-    (h : F.FullyFaithful) {x y : C} {x' y' : D} (hx : F.obj x = x') (hy : F.obj y = y') :
-    Function.Bijective fun f : x ⟶ y ↦ eqToHom hx.symm ≫ F.map f ≫ eqToHom hy := by
+    {x y : C} (h : Function.Bijective (F.map : (x ⟶ y) → _)) {x' y' : D} (hx : F.obj x = x')
+    (hy : F.obj y = y') : Function.Bijective fun f : x ⟶ y ↦ eqToHom hx.symm ≫ F.map f ≫ eqToHom hy := by
   subst hx hy
-  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-  exact h.homEquiv.bijective
+  simpa only [eqToHom_refl, Category.id_comp, Category.comp_id] using h
 
 private lemma mk_eq (F : X ⟶ Y) {x : X _⦋0⦌} {y : Y _⦋0⦌} (h : F.app _ x = y) :
     (mapHomotopyCategory F).obj (HomotopyCategory.mk x) = HomotopyCategory.mk y :=
@@ -267,18 +266,26 @@ theorem cls_precomp_comp_cls_postcomp (H : Homotopy f g) {p q : Z ⟶ X} (h : Ho
         <;> simp [ι₁]
     rw [reassoc_of% h', ι₁_comp_assoc, H.h₁]
 
-/-- **Restriction along a localization is fully faithful.** -/
-theorem bijective_pre_map [Y.Quasicategory] {ℓ : Z ⟶ X} {S : Set (Z _⦋1⦌)}
-    (h : IsLocalization ℓ S) (f g : X ⟶ Y) :
+/-- Restriction along `ℓ` is bijective on morphisms from `f` to `g` if this holds in the homotopy
+categories of functors. -/
+theorem bijective_pre_map_of_bijective {ℓ : Z ⟶ X} {f g : X ⟶ Y}
+    (h : Function.Bijective ((mapHomotopyCategory ((MonoidalClosed.pre ℓ).app Y)).map :
+      (HomotopyCategory.mk ((ihomObj₀Equiv _ _).symm f) ⟶
+        HomotopyCategory.mk ((ihomObj₀Equiv _ _).symm g)) → _)) :
     Function.Bijective ((pre ℓ Y).map : (of f ⟶ of g) → _) := by
-  have h' := conj_bijective (mapHomotopyCategory ((MonoidalClosed.pre ℓ).app Y))
-    (h.fullyFaithfulMapHomotopyCategoryPreApp Y)
+  have h' := conj_bijective _ h
     (mk_eq ((MonoidalClosed.pre ℓ).app Y) (pre_app_app_ihomObj₀Equiv_symm ℓ f))
     (mk_eq ((MonoidalClosed.pre ℓ).app Y) (pre_app_app_ihomObj₀Equiv_symm ℓ g))
   refine ⟨fun φ ψ w ↦ InducedCategory.hom_ext (h'.1 ?_), fun ψ ↦ ?_⟩
   · exact congrArg (fun φ : of (ℓ ≫ f) ⟶ of (ℓ ≫ g) ↦ φ.hom) w
   · obtain ⟨φ, hφ⟩ := h'.2 ψ.hom
     exact ⟨InducedCategory.homMk φ, InducedCategory.hom_ext hφ⟩
+
+/-- **Restriction along a localization is fully faithful.** -/
+theorem bijective_pre_map [Y.Quasicategory] {ℓ : Z ⟶ X} {S : Set (Z _⦋1⦌)}
+    (h : IsLocalization ℓ S) (f g : X ⟶ Y) :
+    Function.Bijective ((pre ℓ Y).map : (of f ⟶ of g) → _) :=
+  bijective_pre_map_of_bijective (h.fullyFaithfulMapHomotopyCategoryPreApp Y).homEquiv.bijective
 
 /-- Composition with a map `r` is fully faithful, if `r` induces a fully faithful functor on the
 homotopy categories of functors. -/
@@ -288,7 +295,7 @@ theorem bijective_post_map {r : Y ⟶ W}
   have key (f : X ⟶ Y) : ((ihom X).map r).app _ ((ihomObj₀Equiv _ _).symm f) =
       (ihomObj₀Equiv _ _).symm (f ≫ r) := by
     rw [Equiv.eq_symm_apply, ihomObj₀Equiv_ihom_map_app, Equiv.apply_symm_apply]
-  have h' := conj_bijective (mapHomotopyCategory ((ihom X).map r)) h
+  have h' := conj_bijective (mapHomotopyCategory ((ihom X).map r)) h.homEquiv.bijective
     (mk_eq ((ihom X).map r) (key f)) (mk_eq ((ihom X).map r) (key g))
   refine ⟨fun φ ψ w ↦ InducedCategory.hom_ext (h'.1 ?_), fun ψ ↦ ?_⟩
   · exact congrArg (fun φ : of (f ≫ r) ⟶ of (g ≫ r) ↦ φ.hom) w
