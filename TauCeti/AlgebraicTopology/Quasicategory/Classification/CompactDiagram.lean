@@ -242,7 +242,8 @@ theorem IsClassifiedBy.equivalentFunctors_compactDiagram (hS : S.PreservesCompac
         (PresentableTensor.toRexTensor κ)
   rw [preservingDiagram_comp_toRexTensor, RexTensor.simplicialNerveMap_singleFunctor] at h₂
   refine .of_comp_fiber_ι edge_eq_id_of_isEquivalence_mk_one ?_
-  have h₃ := (hs'.comp_left (nerveMap.{w + 2, w + 2} (CategoryTheory.Prod.sectR (FinPointed.mk.{w + 2} 1) _) ≫
+  have h₃ := (hs'.comp_left
+    (nerveMap.{w + 2, w + 2} (CategoryTheory.Prod.sectR (FinPointed.mk.{w + 2} 1) _) ≫
     commAlgebras.toDiagram (SimplexIndex.lastVertex _ ≫ Ψ))).symm.trans h₂
   rw [nerveMap_sectR_toDiagram] at h₃
   exact h₃
