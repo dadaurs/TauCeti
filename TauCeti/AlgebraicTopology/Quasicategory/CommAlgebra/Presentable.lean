@@ -52,16 +52,16 @@ open CategoryTheory Simplicial Opposite TauCeti
 
 namespace SSet.IsCardinalPresentablyMonoidal
 
-/-- **Filtered colimits of commutative algebras are computed on underlying objects**, for shapes
-which are quasicategories. In contrast to
-`SSet.IsCardinalPresentablyMonoidal.preservesCardinalFilteredColimits_forget`, the ambient
-quasicategory may be large. -/
-theorem isColimitCocone_comp_forget {X : SSet.{max (w + 1) v}}
-    {q : X ⟶ nerve FinPointed.{max (w + 1) v}} {κ : Cardinal.{w}} [CoCartesianFibration q]
-    (hq : IsCardinalPresentablyMonoidal.{w, v} κ q) {K : SSet.{max (w + 1) v}} [K.Quasicategory]
-    [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ]
-    {φ : join K Δ[0] ⟶ algebraFunctors q} (hφ : IsColimitCocone φ) :
-    IsColimitCocone (φ ≫ algebraFunctors.forget q) := by
+section
+
+variable {X : SSet.{max (w + 1) v}} {q : X ⟶ nerve FinPointed.{max (w + 1) v}} {κ : Cardinal.{w}}
+  {K : SSet.{max (w + 1) v}} [K.Quasicategory]
+  [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ]
+
+/-- The colimits of filtered shapes which are quasicategories exist fibrewise. -/
+private lemma hasFiberwiseColimits_of_quasicategory
+    (hq : IsCardinalPresentablyMonoidal.{w, v} κ q) :
+    IsWeaklyContractible K ∧ HasFiberwiseColimits K q := by
   have := hq.symmetricMonoidal
   have := hq.hasColimitsOfSize
   have := hq.isCardinalAccessible
@@ -75,9 +75,31 @@ theorem isColimitCocone_comp_forget {X : SSet.{max (w + 1) v}}
     exact ⟨s, t, h₀, h₁, h₂, (preservesColimitsOfShapes_iff_isColimit_map _ t).2
       fun _ _ _ h _ hc ↦
         PreservesColimitsOfSize.isColimit_map_of_small.{w, max (w + 1) v} t h hc⟩
-  have hK' := hK.hasFiberwiseColimits ((hasColimitsOfShapes_iff_exists_isColimit _).2
-    fun _ p ↦ HasColimitsOfSize.exists_isColimit_of_small.{w, max (w + 1) v} p)
-  exact algebraFunctors.preservesColimitsOfShapes_forget (fun _ : PUnit.{1} ↦ hK') ⟨⟩ _ hφ
+  exact ⟨inferInstance, hK.hasFiberwiseColimits ((hasColimitsOfShapes_iff_exists_isColimit _).2
+    fun _ p ↦ HasColimitsOfSize.exists_isColimit_of_small.{w, max (w + 1) v} p)⟩
+
+/-- **Filtered colimits of commutative algebras exist**, for shapes which are quasicategories. The
+ambient quasicategory may be large. -/
+theorem exists_isColimitCocone_algebraFunctors (hq : IsCardinalPresentablyMonoidal.{w, v} κ q)
+    (d : K ⟶ algebraFunctors q) :
+    ∃ φ : join K Δ[0] ⟶ algebraFunctors q, join.inl _ _ ≫ φ = d ∧ IsColimitCocone φ := by
+  have := hq.symmetricMonoidal
+  obtain ⟨_, hK⟩ := hq.hasFiberwiseColimits_of_quasicategory (K := K)
+  exact algebraFunctors.hasColimitsOfShapes_of_hasFiberwiseColimits
+    (fun _ : PUnit.{1} ↦ hK) ⟨⟩ d
+
+/-- **Filtered colimits of commutative algebras are computed on underlying objects**, for shapes
+which are quasicategories. In contrast to
+`SSet.IsCardinalPresentablyMonoidal.preservesCardinalFilteredColimits_forget`, the ambient
+quasicategory may be large. -/
+theorem isColimitCocone_comp_forget (hq : IsCardinalPresentablyMonoidal.{w, v} κ q)
+    {φ : join K Δ[0] ⟶ algebraFunctors q} (hφ : IsColimitCocone φ) :
+    IsColimitCocone (φ ≫ algebraFunctors.forget q) := by
+  have := hq.symmetricMonoidal
+  obtain ⟨_, hK⟩ := hq.hasFiberwiseColimits_of_quasicategory (K := K)
+  exact algebraFunctors.preservesColimitsOfShapes_forget (fun _ : PUnit.{1} ↦ hK) ⟨⟩ _ hφ
+
+end
 
 variable {X : SSet.{w + 1}} {q : X ⟶ nerve FinPointed.{w + 1}} {κ : Cardinal.{w}}
   [CoCartesianFibration q]
