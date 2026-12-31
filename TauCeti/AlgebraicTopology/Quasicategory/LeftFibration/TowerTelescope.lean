@@ -227,8 +227,10 @@ lemma exists_comp_restrictPoint_eq :
 from the compatible cocones to the limit of the tower that records the cone points is a trivial
 fibration: it has the right lifting property with respect to all monomorphisms. -/
 theorem rlp_of_toStage {L : SSet.{u}} {s : ∀ n, L ⟶ E.obj n}
-    (hs : ∀ n, s (n + 1) ≫ E.map n = s n) (hL : ∀ ⦃B : SSet.{u}⦄ ⦃f g : B ⟶ L⦄, (∀ n, f ≫ s n = g ≫ s n) → f = g)
-    (hc : ∀ n, (E.obj n).IsInitialVertex (T.point n)) {g : T.cocones ⟶ L} (hg : ∀ n, g ≫ s n = T.toStage n) :
+    (hs : ∀ n, s (n + 1) ≫ E.map n = s n)
+    (hL : ∀ ⦃B : SSet.{u}⦄ ⦃f g : B ⟶ L⦄, (∀ n, f ≫ s n = g ≫ s n) → f = g)
+    (hc : ∀ n, (E.obj n).IsInitialVertex (T.point n))
+    {g : T.cocones ⟶ L} (hg : ∀ n, g ≫ s n = T.toStage n) :
     (monomorphisms SSet.{u}).rlp g := by
   intro P Q i hi
   refine ⟨fun {a β} S ↦ ?_⟩
