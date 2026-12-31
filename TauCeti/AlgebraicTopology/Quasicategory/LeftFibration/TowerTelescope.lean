@@ -405,9 +405,9 @@ end Telescope
 
 /-- **Sequential colimits from towers of left fibrations**, in terms of cocones. Let `E` be a tower
 of left fibrations over `X` with limit `L`. Let `β n` be triangles in the `E n`, whose first
-vertices are initial, such that the last edge of `β n` is the image of the first edge of `β (n + 1)`. If the
-last vertices of the triangles form an initial vertex of `L`, then the cocone `φ` under the infinite
-spine in `X` glued from the images of the `β n` is a colimit cocone. -/
+vertices are initial, such that the last edge of `β n` is the image of the first edge of
+`β (n + 1)`. If the last vertices of the triangles form an initial vertex of `L`, then the cocone
+`φ` under the infinite spine in `X` glued from the images of the `β n` is a colimit cocone. -/
 theorem isColimitCocone_infiniteSpine [∀ n, LeftFibration (E.proj n)]
     [∀ n, LeftFibration (E.map n)]
     {L : SSet.{u}} {s : ∀ n, L ⟶ E.obj n} (hs : ∀ n, s (n + 1) ≫ E.map n = s n)

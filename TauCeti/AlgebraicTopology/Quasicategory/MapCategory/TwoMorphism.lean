@@ -46,7 +46,8 @@ noncomputable def toMapCategoryHom (α : f ⟶ g) :
 
 lemma toMapCategoryHom_homotopyClass₂ (H : Homotopy f.hom g.hom) :
     toMapCategoryHom H.homotopyClass₂ = MapCategory.cls H :=
-  (cls_eq_iff_homotopyClass₂_eq _ _).2 (Homotopy.homotopyClass₂_surjective H.homotopyClass₂).choose_spec
+  (cls_eq_iff_homotopyClass₂_eq _ _).2
+    (Homotopy.homotopyClass₂_surjective H.homotopyClass₂).choose_spec
 
 /-- The functor from the category of 1-morphisms between two quasicategories to the homotopy
 category of maps. -/

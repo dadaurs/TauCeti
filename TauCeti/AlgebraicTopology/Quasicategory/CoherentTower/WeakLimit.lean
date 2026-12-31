@@ -87,7 +87,8 @@ private lemma homotopyClass₂_comp_eqToHom {K Y : QCat.{u}} {f g f' g' : K ⟶ 
 private lemma comp_eq_of_eqToHom {B : Type*} [Bicategory B] {K O Y Z : B} (f : K ⟶ O) {p : O ⟶ Z}
     {p' : O ⟶ Y} {r : Y ⟶ Z} (S : p ≅ p' ≫ r) {c : K ⟶ Y} {d : K ⟶ Z} (v : c ≫ r ≅ d)
     (hb : f ≫ p = d) (ha : f ≫ p' = c)
-    (h : f ◁ S.hom ≫ (Bicategory.associator _ _ _).inv ≫ eqToHom (congrArg (· ≫ r) ha) = eqToHom hb ≫ v.inv) :
+    (h : f ◁ S.hom ≫ (Bicategory.associator _ _ _).inv ≫
+      eqToHom (congrArg (· ≫ r) ha) = eqToHom hb ≫ v.inv) :
     eqToHom ha ▷ r ≫ v.hom = ((Bicategory.associator _ _ _).hom ≫ f ◁ S.inv) ≫ eqToHom hb := by
   subst hb ha
   simp only [eqToHom_refl, Category.comp_id, Category.id_comp, Bicategory.id_whiskerRight] at h ⊢
@@ -160,7 +161,7 @@ private theorem exists_lift (K : QCat.{u}) (d : TowerCone R K) :
   exact (congrArg (· ≫ _) (associator_inv_eq_id _ _ _)).trans (Category.id_comp _)
 
 open MapCategory in
-private lemma cls_postcomp_eq {K Z Z' X₀ X₁ : SSet.{u}} [Quasicategory X₀] (r : Z ⟶ Z')
+private lemma cls_postcomp_eq {K Z Z' X₀ X₁ : SSet.{u}} (r : Z ⟶ Z')
     (e₀ : Z' ⟶ X₀) (e₁ : Z ⟶ X₁) (ρ : X₁ ⟶ X₀) (σ : Homotopy (r ≫ e₀) (e₁ ≫ ρ)) {p q : K ⟶ Z}
     (hσ : IsIso (cls (σ.precomp q))) (P : Homotopy p q) (P' : Homotopy (p ≫ r) (q ≫ r))
     (T₁ : Homotopy (p ≫ e₁) (q ≫ e₁)) (T₀ : Homotopy (p ≫ r ≫ e₀) (q ≫ r ≫ e₀))

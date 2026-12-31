@@ -41,7 +41,8 @@ namespace SSet.MapCategory
 open HomotopyCategory
 
 private lemma exists_sequence {S : ℕ → Type*} (r : ∀ n, S n → S (n + 1) → Prop)
-    (h₀ : Nonempty (S 0)) (h : ∀ n s, ∃ s', r n s s') : ∃ s : ∀ n, S n, ∀ n, r n (s n) (s (n + 1)) := by
+    (h₀ : Nonempty (S 0)) (h : ∀ n s, ∃ s', r n s s') :
+    ∃ s : ∀ n, S n, ∀ n, r n (s n) (s (n + 1)) := by
   choose next hnext using h
   exact ⟨fun n ↦ Nat.rec h₀.some next n, fun n ↦ hnext n _⟩
 

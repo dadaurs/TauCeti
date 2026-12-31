@@ -64,7 +64,8 @@ private lemma property_comp {f : Y ⟶ M} (hf : P' ((ihomObj₀Equiv _ _).symm f
 include hq hq' in
 /-- If restriction along `j` is an equivalence between full subcategories of functors, then
 restriction along `j` is bijective on morphisms between functors in these subcategories. -/
-theorem bijective_pre_map_of_isCategoricalEquivalence {f g : Y ⟶ M} (hf : P' ((ihomObj₀Equiv _ _).symm f))
+theorem bijective_pre_map_of_isCategoricalEquivalence {f g : Y ⟶ M}
+    (hf : P' ((ihomObj₀Equiv _ _).symm f))
     (hg : P' ((ihomObj₀Equiv _ _).symm g)) :
     Function.Bijective ((MapCategory.pre j M).map : (.of f ⟶ .of g) → _) := by
   refine MapCategory.bijective_pre_map_of_bijective ?_

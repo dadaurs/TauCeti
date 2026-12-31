@@ -50,13 +50,13 @@ private noncomputable abbrev Hom.comp' {M N P : SimplicialCopresheaf C} (φ : Ho
     rw [reassoc_of% φ.naturality X Y, ψ.naturality, MonoidalCategory.comp_whiskerRight_assoc]
 
 /-- The product of a family of simplicial copresheaves. -/
-private noncomputable abbrev prod {I : Type} [Countable I] (N : I → SimplicialCopresheaf C) :
+private noncomputable abbrev prod {I : Type} (N : I → SimplicialCopresheaf C) :
     SimplicialCopresheaf C :=
   widePullback fun i ↦ (N i).toPoint
 
 section Prod
 
-variable {I : Type} [Countable I] {N : I → SimplicialCopresheaf C}
+variable {I : Type} {N : I → SimplicialCopresheaf C}
 
 private noncomputable abbrev prodπ (i : I) : Hom (prod N) (N i) :=
   widePullback.proj (fun i ↦ (N i).toPoint) i

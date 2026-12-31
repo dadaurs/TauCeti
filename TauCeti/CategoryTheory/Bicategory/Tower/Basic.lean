@@ -138,7 +138,8 @@ theorem IsWeakLimitAt.nonempty_iso_of_comp {Q : B} {c : TowerCone R P} {d : Towe
     (hc : c.IsWeakLimitAt fun X (_ : K ⟶ X) ↦ True) {f : P ⟶ Q}
     (hf : (d.precomp f).Equivalent c) {g h : K ⟶ P}
     (e : g ≫ f ≅ h ≫ f) : Nonempty (g ≅ h) :=
-  hc.nonempty_iso _ _ trivial trivial (((hf.precomp g).symm.trans (d.precomp_comp_equivalent g f).symm).trans
+  hc.nonempty_iso _ _ trivial trivial
+    (((hf.precomp g).symm.trans (d.precomp_comp_equivalent g f).symm).trans
     ((d.precomp_equivalent_of_iso e).trans
       ((d.precomp_comp_equivalent h f).trans (hf.precomp h))))
 

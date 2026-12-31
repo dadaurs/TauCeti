@@ -167,7 +167,8 @@ private lemma conj_map_comp {C D : Type*} [Category* C] [Category* D] (F : C ⥤
 
 private lemma conj_bijective {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
     {x y : C} (h : Function.Bijective (F.map : (x ⟶ y) → _)) {x' y' : D} (hx : F.obj x = x')
-    (hy : F.obj y = y') : Function.Bijective fun f : x ⟶ y ↦ eqToHom hx.symm ≫ F.map f ≫ eqToHom hy := by
+    (hy : F.obj y = y') :
+    Function.Bijective fun f : x ⟶ y ↦ eqToHom hx.symm ≫ F.map f ≫ eqToHom hy := by
   subst hx hy
   simpa only [eqToHom_refl, Category.id_comp, Category.comp_id] using h
 

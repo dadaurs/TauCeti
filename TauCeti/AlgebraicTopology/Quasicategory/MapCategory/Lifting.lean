@@ -40,7 +40,7 @@ open HomotopyCategory
 variable {X Y Z W : SSet.{u}}
 
 private lemma exists_homotopy_of_innerFibration (Ξ : (ihom X).obj Y ⟶ (ihom Z).obj W)
-    [InnerFibration Ξ] [Quasicategory Y] [Quasicategory W] {f g : X ⟶ Y} {f' g' : Z ⟶ W}
+    [InnerFibration Ξ] [Quasicategory W] {f g : X ⟶ Y} {f' g' : Z ⟶ W}
     (hf : Ξ.app _ ((ihomObj₀Equiv _ _).symm f) = (ihomObj₀Equiv _ _).symm f')
     (hg : Ξ.app _ ((ihomObj₀Equiv _ _).symm g) = (ihomObj₀Equiv _ _).symm g')
     (J : Homotopy f g) (J' H : Homotopy f' g') (hJ : curry J.h ≫ Ξ = curry J'.h)
