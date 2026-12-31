@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.EndFunctor
+public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.PresentableAdjunction
 
 /-!
 # The tower of presentable `(∞, n)`-categories
@@ -42,6 +43,8 @@ essentially small quasicategory of `κ`-compact objects.
 
 * `SSet.CardinalPresentablyMonoidal.exists_isFiberwiseEquivalence_member`: the algebra given by `C`
   classifies a symmetric monoidal quasicategory equivalent to `C`.
+* `SSet.CardinalPresentablyMonoidal.exists_adjunction_unitEnd`: the functor `End(1)` has a fully
+  faithful left adjoint, which is a morphism of `Pr^L_κ`.
 * `SSet.nPr_zero`, `SSet.nPr_succ`
 
 ## References
@@ -124,6 +127,20 @@ noncomputable def unitEnd (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ)
     (C : CardinalPresentablyMonoidal κ) :
     (commAlgebras (C.modules hκ hκ').proj : SSet) ⟶ commAlgebras C.proj :=
   (C.endFunctor hκ hκ').functor
+
+/-- The functor `End(1) : CAlg(Mod_C(Pr^L_κ)) ⟶ CAlg(C)` has a fully faithful left adjoint
+`A ↦ Mod_A(C)`, which preserves small colimits and `κ`-compact objects. -/
+theorem exists_adjunction_unitEnd (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ)
+    (C : CardinalPresentablyMonoidal κ) [(commAlgebras C.proj : SSet).Quasicategory]
+    [(commAlgebras (C.modules hκ hκ').proj : SSet).Quasicategory] :
+    ∃ L : (⟨commAlgebras C.proj, inferInstance⟩ : QCat.{w + 2}) ⟶
+        ⟨commAlgebras (C.modules hκ hκ').proj, inferInstance⟩,
+      Nonempty (Bicategory.Adjunction L (ObjectProperty.homMk (C.unitEnd hκ hκ'))) ∧
+        IsFullyFaithful L.hom ∧ QCat.preservesColimitsAndCompactObjects.{w} κ L :=
+  have : (commAlgebras (modulesOver.π ((universalPresentableFamily hκ hκ').algebra
+    (C.endFunctor hκ hκ').vertex)) : SSet).Quasicategory :=
+      inferInstanceAs ((commAlgebras (C.modules hκ hκ').proj : SSet).Quasicategory)
+  (C.endFunctor hκ hκ').exists_adjunction_preservesCompactObjects C.isCardinalPresentablyMonoidal
 
 end CardinalPresentablyMonoidal
 

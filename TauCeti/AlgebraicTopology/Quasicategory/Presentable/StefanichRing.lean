@@ -71,6 +71,8 @@ noncomputable def nPr.unitEnd (n : ℕ) :
     (commAlgebras (nPr hκ hκ' (n + 1)).proj : SSet) ⟶ commAlgebras (nPr hκ hκ' n).proj :=
   (nPr hκ hκ' n).unitEnd hκ hκ'
 
+lemma nPr.unitEnd_def (n : ℕ) : nPr.unitEnd hκ hκ' n = (nPr hκ hκ' n).unitEnd hκ hκ' := (rfl)
+
 /-- **Stefanich rings.** The homotopy limit of the quasicategories `CAlg(nPr)` along the functors
 `End(1)`. The level `n` is `CAlg((n + 1)Pr)`. -/
 @[expose]
