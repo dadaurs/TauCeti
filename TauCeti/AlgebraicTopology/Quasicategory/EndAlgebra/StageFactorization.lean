@@ -71,8 +71,8 @@ private lemma exists_comp_map_leg {J U Y C : SSet.{u}} [U.Quasicategory] [Y.Quas
     refine (isColimitCocone_comp_iff c' r (Category.id_comp _)).1 ?_
     rwa [coslice.objEquiv_map_app_coe, join.map_id, Category.id_comp, Category.assoc]
   obtain ⟨α, rfl⟩ := homMk_surjective α
-  obtain ⟨j, β, hβ⟩ := IsCardinalCompact.exists_homMk_comp_homMk_leg_eq_of_leftFibration (κ := κ) r h₀ hc'
-    (.mk α.edge α.src_eq (α.tgt_eq.trans hπ.symm))
+  obtain ⟨j, β, hβ⟩ := IsCardinalCompact.exists_homMk_comp_homMk_leg_eq_of_leftFibration
+    (κ := κ) r h₀ hc' (.mk α.edge α.src_eq (α.tgt_eq.trans hπ.symm))
   refine ⟨j, homMk β, ?_⟩
   rw [mapHomotopyCategory_map_homMk]
   exact HomotopyCategory.homMk_comp_homMk_eq_of_edge_eq rfl
