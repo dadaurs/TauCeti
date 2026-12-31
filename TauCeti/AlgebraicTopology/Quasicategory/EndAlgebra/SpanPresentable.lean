@@ -111,7 +111,9 @@ theorem presentable (hp : IsLevelwiseEquivalence p) (l) :
   | (_, ⟨some .left⟩) => S.presentable (j.obj t₀)
   | (t, ⟨some .right⟩) => S.presentable (j.obj t)
 
-private lemma isMultilinearFamily_coneFamily :
+/-- The tensor products and the transition functors of a restricted family preserve small
+colimits. -/
+lemma isMultilinearFamily_coneFamily :
     IsMultilinearFamily smallShape.{w, w + 1} (coneFamily S.functor j) :=
   ⟨fun t ↦ (congrArg (IsMultilinearMonoid _) (member_coneFamily S.functor j t)).mpr
       (S.isMultilinearFamily.isMultilinearMonoid (j.obj t)),

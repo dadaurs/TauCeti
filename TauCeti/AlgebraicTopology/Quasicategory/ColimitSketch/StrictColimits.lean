@@ -10,6 +10,8 @@ public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.MonoidFamily
 public import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.MonoidULift
 public import TauCeti.AlgebraicTopology.Quasicategory.Sifted
 import TauCeti.AlgebraicTopology.Quasicategory.AccessibleFunctor.Constant
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.FiberColimit
+import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.RealizationPushforward
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.FiberwiseRealizations
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Invariance
 import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.Sifted
@@ -27,6 +29,8 @@ shape, and all functors of the diagram `M` preserve them.
 ## Main results
 
 * `SSet.IsMultilinearFamily.hasStrictColimits`
+* `SSet.isColimitCocone_comp_app_of_isSegalDiagram`: transformations which preserve colimits of the
+  underlying quasicategories preserve colimits.
 
 ## References
 
@@ -41,7 +45,50 @@ open CategoryTheory Limits MonoidalCategory Simplicial TauCeti
 
 open scoped Prod
 
+namespace CategoryTheory.Functor.weightedNerve
+
+open SSet
+
+variable {B : Type u} [SmallCategory B] {K : SSet.{u}}
+
+/-- Restriction of diagrams with colimits. -/
+lemma HasStrictColimits.comp {B' : Type u} [SmallCategory B'] {Φ : B ⥤ SSet.{u}}
+    (h : HasStrictColimits Φ K) (G : B' ⥤ B) : HasStrictColimits (G ⋙ Φ) K :=
+  ⟨fun b d ↦ h.exists_isColimitCocone (G.obj b) d, fun f ↦ h.isColimitCocone_comp_map (G.map f)⟩
+
+/-- If a transformation induces a functor of weighted nerves which preserves fibrewise colimits,
+then its components preserve colimits. -/
+lemma HasStrictColimits.isColimitCocone_comp_app {Φ Ψ : B ⥤ SSet.{u}}
+    [∀ b, Quasicategory (Φ.obj b)] [∀ b, Quasicategory (Ψ.obj b)] [K.IsConnected]
+    [IsWeaklyContractible K] (hΦ : HasStrictColimits Φ K) (g : Φ ⟶ Ψ) {b : B}
+    (h : ∀ c : join K Δ[0] ⟶ Φ.weightedNerve, c ≫ π Φ = SSet.const (nerveEquiv.symm b) →
+      IsColimitCocone c → IsColimitCocone (c ≫ weightedNerve.map g))
+    {φ : join K Δ[0] ⟶ Φ.obj b} (hφ : IsColimitCocone φ) : IsColimitCocone (φ ≫ g.app b) := by
+  have h₁ := h (φ ≫ ι Φ b) (by rw [Category.assoc, ι_π]; exact comp_const _ _)
+    (isColimitCocone_comp_ι fun f ↦ hΦ.isColimitCocone_comp_map f hφ)
+  rw [Category.assoc, ι_map, ← fiberIso_inv_ι, ← Category.assoc, ← Category.assoc] at h₁
+  exact (isColimitCocone_comp_iff_of_isIso _ (fiberIso Ψ b).inv).1
+    (isColimitCocone_of_comp_fiber_ι h₁)
+
+end CategoryTheory.Functor.weightedNerve
+
 namespace SSet
+
+/-- **Transformations of commutative monoids.** Let `f` be a transformation of functors with the
+Segal condition, such that the functor of the underlying quasicategories preserves colimits of a
+shape, which exist in the source. Then all components of `f` preserve them. -/
+theorem isColimitCocone_comp_app_of_isSegalDiagram {M N : FinPointed.{u} ⥤ SSet.{u}}
+    [∀ n, Quasicategory (M.obj n)] [∀ n, Quasicategory (N.obj n)] (hM : IsSegalDiagram M)
+    (hN : IsSegalDiagram N) (f : M ⟶ N) {K : SSet.{u}}
+    (hC : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ K) (M.obj (.mk 1)))
+    (hf : PreservesColimitsOfShapes (fun _ : PUnit.{1} ↦ K) (f.app (.mk 1))) {n : FinPointed.{u}}
+    {φ : join K Δ[0] ⟶ M.obj n} (hφ : IsColimitCocone φ) : IsColimitCocone (φ ≫ f.app n) := by
+  refine ((hN n).isColimitCocone_comp_iff _).1 (isColimitCocone_of_forall_proj fun j ↦ ?_)
+  have h : IsColimitCocone (φ ≫ M.map (FinPointed.ρ j)) :=
+    (((hM n).isColimitCocone_comp_iff φ).2 hφ).comp_proj (fun _ ↦ hC ⟨⟩) j
+  have h' := hf ⟨⟩ _ h
+  rw [Category.assoc, f.naturality] at h'
+  exact (congrArg IsColimitCocone (Category.assoc _ _ _)).mpr h'
 
 variable {ι : Type w'} {S : ι → SSet.{u}} {T : Type u} [SmallCategory T]
   {M : FinPointed.{u} × T ⥤ SSet.{u}} [∀ l, Quasicategory (M.obj l)]

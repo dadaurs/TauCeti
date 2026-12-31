@@ -5,6 +5,7 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Quasicategory.SectionCategory
 public import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.RectificationHomotopy
 public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.SectionLift
 public import TauCeti.CategoryTheory.Comma.AgreeUpToTarget
@@ -150,13 +151,10 @@ lemma IsCoCartesianLift.of_isIso {X B K : SSet.{u}} {q : X ⟶ B} {r : K ⟶ B} 
     ((LiftCategory.isEquivalence_component_of_isIso ‹_› _).isCoCartesian q) (ha e)
 
 /-- The lift to the constant family with value `C` given by a lift to `C`. -/
-@[expose]
-noncomputable def constantLift (T : Type u) [SmallCategory T] (V : FinPointed.{u} ⥤ SSet.{u}) :
+noncomputable abbrev constantLift (T : Type u) [SmallCategory T] (V : FinPointed.{u} ⥤ SSet.{u}) :
     LiftCategory (weightedNerve.π V) (𝟙 _) ⥤
       LiftCategory (weightedNerve.π (CategoryTheory.Prod.fst FinPointed.{u} T ⋙ V)) (𝟙 _) :=
-  LiftCategory.baseChange (weightedNerve.isPullback_baseChange V (CategoryTheory.Prod.fst _ T))
-    (nerveMap (CategoryTheory.Prod.fst FinPointed.{u} T)) (r := 𝟙 _) (r' := 𝟙 _)
-      (by rw [Category.comp_id, Category.id_comp])
+  SectionCategory.restrict (CategoryTheory.Prod.fst FinPointed.{u} T) V
 
 section Map
 
