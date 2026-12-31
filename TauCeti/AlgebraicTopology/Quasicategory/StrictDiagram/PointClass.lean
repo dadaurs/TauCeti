@@ -148,11 +148,12 @@ def Represents {X : C} (p : (P.obj X) _⦋0⦌) {y : (points Q) _⦋0⦌}
 
 variable {ρ e₀}
 
-lemma Represents.eq {X : C} {p : (P.obj X) _⦋0⦌} {q : (Q.obj X) _⦋0⦌}
-    {α : HomotopyCategory.mk (ρ.pointsMap.app _ e₀) ⟶ HomotopyCategory.mk (pointsVertex X q)}
+lemma Represents.eq {X : C} {p : (P.obj X) _⦋0⦌} {q : (Q.obj X) _⦋0⦌} {y : (points Q) _⦋0⦌}
+    (hy : pointsVertex X q = y)
+    {α : HomotopyCategory.mk (ρ.pointsMap.app _ e₀) ⟶ HomotopyCategory.mk y}
     (h : Represents ρ e₀ p α) : (ρ.app X).app _ p = q := by
   obtain ⟨-, h, -⟩ := h
-  exact pointsVertex_injective X ((pointsMap_app_pointsVertex ρ X p).symm.trans h)
+  exact pointsVertex_injective X ((pointsMap_app_pointsVertex ρ X p).symm.trans (h.trans hy.symm))
 
 /-- Every element represents a morphism. -/
 lemma exists_represents_of_eq (h₀ : (points P).IsInitialVertex e₀) {X : C} {p : (P.obj X) _⦋0⦌}
@@ -178,7 +179,7 @@ theorem exists_represents {X : C} {q : (Q.obj X) _⦋0⦌} {y : (points Q) _⦋0
     exact h.symm.trans ((congrArg _ hp).trans (pointsπ_app_pointsVertex X q)))
   have h : Represents ρ e₀ p (homMk a) := ⟨e, hp, congrArg homMk (Edge.ext
     ((Edge.ofEq_edge _ _ _).trans ((Edge.map_edge _ _).trans he)))⟩
-  exact ⟨p, h.eq, h⟩
+  exact ⟨p, h.eq rfl, h⟩
 
 /-- **Elements that represent the same morphism are homotopic in the fiber.** -/
 theorem Represents.exists_edge {X : C} {p p' : (P.obj X) _⦋0⦌} {q : (Q.obj X) _⦋0⦌}

@@ -91,6 +91,21 @@ abbrev RexSimplicial.toQCatMap {X Y : RexSimplicial.{w, max w u} κ} (f : X ⟶ 
     X.toQCat ⟶ Y.toQCat :=
   CatInftyΔ.toQCat.map f.hom.hom
 
+/-- If the edge of `Fun(B, Z)` given by a homotopy restricts to a degenerate edge of `Fun(A, Z)`,
+then the components of the homotopy at the vertices from `A` are degenerate. -/
+private lemma component_edge_of_pre_eq {A B Z : SSet.{u}} (a : A ⟶ B) {f g : B ⟶ Z}
+    (H : Homotopy f g) {x : ((ihom A).obj Z) _⦋0⦌}
+    (h : ((pre a).app Z).app _ ((ihomEdgeEquiv _ _).symm H).edge = ((ihom A).obj Z).σ 0 x)
+    (v : A _⦋0⦌) :
+    (H.component (a.app _ v)).edge = Z.σ 0 ((ihomObj₀Equiv _ _ x).app _ v) := by
+  rw [H.component_eq_ofEq_map_evalAt]
+  refine (Edge.ofEq_edge _ _ _).trans ((Edge.map_edge _ _).trans ?_)
+  rw [← pre_app_comp_evalAt]
+  refine (congrArg ((evalAt v Z).app _) h).trans ?_
+  refine (NatTrans.naturality_apply (evalAt v Z) _ _).trans (congrArg _ ?_)
+  refine .trans ?_ (evalAt_app_ihomObj₀Equiv_symm v (ihomObj₀Equiv _ _ x))
+  exact congrArg ((evalAt v Z).app _) ((ihomObj₀Equiv _ _).symm_apply_apply _).symm
+
 namespace freeMaps
 
 variable {hK} {A B : SSet.{max w u}} {X Y : RexSimplicial.{w, max w u} κ}
@@ -151,6 +166,24 @@ lemma exists_homotopy {p q : ((freeMaps hK A).obj X) _⦋0⦌} (e : Edge p q) :
     ((ihomObj₀Equiv _ _).symm_apply_apply _).symm ((ihomObj₀Equiv _ _).symm_apply_apply _).symm), by
       rw [Equiv.symm_apply_apply]
       exact (Edge.ofEq_edge _ _ _).trans (Edge.map_edge _ _)⟩
+
+/-- If the restriction of an edge of `Fun(B, X)^≃` along `a : A ⟶ B` is degenerate, then so are the
+components of the homotopy at the vertices from `A`. -/
+lemma component_edge_of_restrict_eq {a : A ⟶ B} {p p' : ((freeMaps hK B).obj X) _⦋0⦌}
+    {e : Edge p p'} {H : Homotopy (value p) (value p')}
+    (hH : ((ihomEdgeEquiv _ _).symm H).edge =
+      (relationMapsι hK (Y := X.toQCat) X.property).app _ e.edge)
+    {q : ((freeMaps hK A).obj X) _⦋0⦌}
+    (h : ((freeMapsRestrict hK a).app X).app _ e.edge = ((freeMaps hK A).obj X).σ 0 q)
+    (v : A _⦋0⦌) :
+    (H.component (a.app _ v)).edge = X.toQCat.obj.σ 0 ((value q).app _ v) := by
+  refine component_edge_of_pre_eq a H (x := (relationMapsι hK (Y := X.toQCat) X.property).app _ q)
+    ?_ v
+  have h₂ := ConcreteCategory.congr_hom (NatTrans.congr_app (relationMapsRestrict_app_ι
+    (R := fun _ _ ↦ False) (R' := fun _ _ ↦ False) hK a (fun _ _ h ↦ h) X.property) (op ⦋1⦌)) e.edge
+  refine (congrArg _ hH).trans (h₂.symm.trans ?_)
+  refine (congrArg ((relationMapsι hK (Y := X.toQCat) X.property).app _) h).trans ?_
+  exact NatTrans.naturality_apply (relationMapsι hK (Y := X.toQCat) X.property) _ _
 
 end freeMaps
 
