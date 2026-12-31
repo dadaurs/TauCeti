@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.CategoryTheory.Bicategory.Tower.Basic
+import TauCeti.CategoryTheory.Bicategory.Adjunction.Transport
 
 /-!
 # Transport of universal properties of towers
@@ -74,6 +75,19 @@ lemma Equivalence.isPrecompEquivalence {X Y M : B} (e : X ≌ Y) {Q' : (Y ⟶ M)
   bijective {f g} _ _ := ⟨whiskerLeft_injective e.counit, fun ζ ↦
     ⟨conjCounit e.counit (e.inv ◁ ζ), whiskerLeft_injective e.unit.symm
       (conjCounit_injective e.counit (conjCounit_whiskerLeft e.counit _))⟩⟩
+
+/-- Composition with an equivalence preserves and reflects left adjoints. -/
+theorem Equivalence.isLeftAdjoint_comp_iff {X Y Z : B} (e : X ≌ Y) (f : Y ⟶ Z) :
+    IsLeftAdjoint (e.hom ≫ f) ↔ IsLeftAdjoint f :=
+  ⟨fun _ ↦ (isLeftAdjoint_iff_of_iso ((α_ _ _ _).symm ≪≫ whiskerRightIso e.counit f ≪≫ λ_ f)).1
+    (.mk (e.symm.adj.comp (Adjunction.ofIsLeftAdjoint (e.hom ≫ f)))),
+    fun _ ↦ .mk (e.adj.comp (Adjunction.ofIsLeftAdjoint f))⟩
+
+/-- Composition with an equivalence, for 1-morphisms with a right adjoint. -/
+lemma Equivalence.isPrecompEquivalence_isLeftAdjoint {X Y M : B} (e : X ≌ Y) :
+    IsPrecompEquivalence e.hom (fun f : Y ⟶ M ↦ IsLeftAdjoint f) fun f ↦ IsLeftAdjoint f :=
+  e.isPrecompEquivalence (fun f ↦ (e.isLeftAdjoint_comp_iff f).symm)
+    fun i ↦ (isLeftAdjoint_iff_of_iso i).1
 
 namespace IsPrecompEquivalence
 
@@ -190,6 +204,41 @@ theorem IsWeakColimitAt.of_isPrecompEquivalence {c : TowerCocone ℓ D} (hc : c.
       ((key f).symm.trans (h.trans (key g)))
     obtain ⟨ψ, -⟩ := hk.exists_iso_eq hf hg φ
     exact ⟨ψ⟩
+
+/-- **Weak colimits and equivalences.** Let `k` be a 1-morphism out of the point of a weak colimit,
+such that composition with `k` is an equivalence. Then composition with `k` gives a weak colimit. -/
+theorem IsWeakColimitAt.postcomp {L : ∀ n, C n ⟶ C (n + 1)} {P P' : B}
+    {Q : ∀ ⦃X : B⦄, (X ⟶ M) → Prop} {c : TowerCocone L P} (hc : c.IsWeakColimitAt Q) {k : P ⟶ P'}
+    (hk : IsPrecompEquivalence k (Q (X := P')) (Q (X := P))) {c' : TowerCocone L P'}
+    (h : (c.postcomp k).Equivalent c') : c'.IsWeakColimitAt Q := by
+  have key (f : P' ⟶ M) : (c.postcomp (k ≫ f)).Equivalent (c'.postcomp f) :=
+    (c.postcomp_comp_equivalent k f).trans (h.postcomp f)
+  refine ⟨fun d hd ↦ ?_, fun f g hf hg h' ↦ ?_⟩
+  · obtain ⟨f, hf, hfd⟩ := hc.exists_desc d hd
+    obtain ⟨g, hg, ⟨φ⟩⟩ := hk.exists_iso f hf
+    exact ⟨g, hg, (key g).symm.trans ((c.postcomp_equivalent_of_iso φ).trans hfd)⟩
+  · obtain ⟨φ⟩ := hc.nonempty_iso _ _ (hk.comp f hf) (hk.comp g hg)
+      ((key f).trans (h'.trans (key g).symm))
+    obtain ⟨ψ, -⟩ := hk.exists_iso_eq hf hg φ
+    exact ⟨ψ⟩
+
+/-- Let `c` be a cocone of 1-morphisms with right adjoints, and `e` an equivalence out of its point.
+If the restriction of a cone `d` along `e` is the cone of right adjoints of `c`, then `c.ι n ≫ e` is
+left adjoint to `d.π n`, compatibly with the 2-morphisms of the cones. -/
+theorem exists_postcomp_equivalent_comate {L : ∀ n, C n ⟶ C (n + 1)} {R : ∀ n, C (n + 1) ⟶ C n}
+    (adj : ∀ n, L n ⊣ R n) {P P' : B} {c : TowerCocone L P} {p : ∀ n, P ⟶ C n}
+    (a : ∀ n, c.ι n ⊣ p n) (e : P ≌ P') {d : TowerCone R P'}
+    (hd : (d.precomp e.hom).Equivalent (c.mate adj a)) :
+    ∃ b : ∀ n, c.ι n ≫ e.hom ⊣ d.π n, (c.postcomp e.hom).Equivalent (comate adj d b) := by
+  obtain ⟨θ, -⟩ := id hd
+  let b (n : ℕ) : c.ι n ≫ e.hom ⊣ d.π n := ((a n).comp e.adj).ofIsoRight
+    (whiskerLeftIso e.inv (θ n).symm ≪≫ (α_ _ _ _).symm ≪≫ whiskerRightIso e.counit _ ≪≫ λ_ _)
+  refine ⟨b, (equivalent_mate_iff adj (c := c.postcomp e.hom) (d := comate adj d b)
+    (fun n ↦ (a n).comp e.adj) b).1 ?_⟩
+  rw [comate_mate, mate_postcomp]
+  exact (hd.symm.precomp e.inv).trans ((d.precomp_comp_equivalent _ _).symm.trans
+    ((d.precomp_equivalent_of_iso e.counit).trans
+      ⟨fun n ↦ λ_ _, fun n ↦ by simp [TowerCone.precomp]⟩))
 
 end TowerCocone
 

@@ -122,9 +122,7 @@ theorem exists_isPrecompEquivalence_isRightAdjoint (A : QCat.{w + 1})
       (fun f ↦ IsLeftAdjoint f) fun _ ↦ True) hy').mpr h
     exact (congrArg (fun q ↦ IsPrecompEquivalence _ q _) (funext fun f ↦ propext
       (isRightAdjoint_iff_isLeftAdjoint_opMap f))).mpr (isPrecompEquivalence_of_op h)
-  · refine ⟨fun ⟨⟨_, a⟩⟩ ↦ .mk (e.adj.comp a), fun ⟨⟨_, a⟩⟩ ↦ ?_⟩
-    exact (isLeftAdjoint_iff_of_iso ((Bicategory.associator _ _ _).symm ≪≫
-      whiskerRightIso e.counit f ≪≫ Bicategory.leftUnitor f)).1 (.mk (e.symm.adj.comp a))
+  · exact (e.isLeftAdjoint_comp_iff f).symm
   · exact fun i ↦ (isLeftAdjoint_iff_of_iso i).1
 
 end SSet.QCat
