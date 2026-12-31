@@ -70,21 +70,24 @@ lemma cardinalPresentableObjects_member (t : SimplexIndex K) :
     cardinalPresentableObjects.{w, w + 1} κ (S.member t) :=
   (S.presentable t).choose_spec
 
+lemma monoidFamily_proj_mk_one (S : PresentableFamily κ K) (t : SimplexIndex K) (i : Fin 1) :
+    (monoidFamily S.functor).proj (.mk 1, t) i = 𝟙 _ := by
+  have h : FinPointed.ρ (n := .mk.{w + 1} 1) i = 𝟙 _ := by
+    rw [Subsingleton.elim i 0]
+    refine FinPointed.hom_ext fun j ↦ ?_
+    rw [FinPointed.ρ_toFun]
+    fin_cases j <;> rfl
+  exact (congrArg (fun g ↦ S.functor.map (g ×ₘ 𝟙 t)) h).trans (S.functor.map_id _)
+
 lemma PreservesCompactObjects.preservesCompactObjects_transition (hS : S.PreservesCompactObjects)
     {t t' : SimplexIndex K} (f : t ⟶ t') :
     QCat.PreservesCompactObjects (S.transition f) κ := by
   intro x hx
-  have h (t : SimplexIndex K) (i : Fin 1) : (monoidFamily S.functor).proj (.mk 1, t) i = 𝟙 _ := by
-    have h' : FinPointed.ρ (n := .mk.{w + 1} 1) i = 𝟙 _ := by
-      rw [Subsingleton.elim i 0]
-      refine FinPointed.hom_ext fun j ↦ ?_
-      rw [FinPointed.ρ_toFun]
-      fin_cases j <;> rfl
-    exact (congrArg (fun g ↦ S.functor.map (g ×ₘ 𝟙 t)) h').trans (S.functor.map_id _)
   have := hS (l := (.mk 1, t)) (l' := (.mk 1, t')) (𝟙 _ ×ₘ f) x
-    (fun i ↦ (congrArg (fun g ↦ IsCardinalCompact (g.app (op ⦋0⦌) x) κ) (h t i)).mpr hx) (0 : Fin 1)
+    (fun i ↦ (congrArg (fun g ↦ IsCardinalCompact (g.app (op ⦋0⦌) x) κ)
+      (S.monoidFamily_proj_mk_one t i)).mpr hx) (0 : Fin 1)
   exact (congrArg (fun g ↦ IsCardinalCompact ((S.functor.map (𝟙 (.mk 1) ×ₘ f) ≫ g).app (op ⦋0⦌) x)
-    κ) (h t' 0)).mp this
+    κ) (S.monoidFamily_proj_mk_one t' 0)).mp this
 
 lemma PreservesCompactObjects.preservesCardinalSmallColimits (hS : S.PreservesCompactObjects)
     {t t' : SimplexIndex K} (f : t ⟶ t') :
