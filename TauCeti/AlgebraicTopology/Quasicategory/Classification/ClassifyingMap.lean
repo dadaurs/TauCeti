@@ -102,7 +102,7 @@ def PreservesCompactObjects : Prop :=
 variable (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ)
 
 /-- The functor on commutative algebras given by Gabriel–Ulmer duality, on diagrams. -/
-private lemma toDiagram_comp_map {T : Type (w + 2)} [SmallCategory T]
+lemma toDiagram_comp_map {T : Type (w + 2)} [SmallCategory T]
     (Φ : nerve T ⟶ commAlgebras (RexTensor.proj.{w, w + 1} κ)) :
     commAlgebras.toDiagram (Φ ≫ functors.map (𝟙 _) (PresentableTensor.quasiInverse hκ hκ')) =
       commAlgebras.toDiagram Φ ≫ (PresentableTensor.quasiInverse hκ hκ').hom := by
