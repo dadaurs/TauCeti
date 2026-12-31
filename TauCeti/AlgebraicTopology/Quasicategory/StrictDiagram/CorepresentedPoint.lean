@@ -30,6 +30,8 @@ is a morphism `g : X ⟶ Y` with a homotopy of `x · g` and `y`.
 ## Main results
 
 * `CategoryTheory.SimplicialCopresheaf.isInitialVertex_pointsVertex`
+* `CategoryTheory.SimplicialCopresheaf.exists_edge_of_pointsMap_eq`: edges between vertices over the
+  same object.
 
 ## References
 
@@ -190,6 +192,16 @@ private lemma vertex_restrict {F : EnrichedFunctor SSet.{v}
   refine congrArg nerveEquiv.symm (?_ : (TopSet.map θ ⟨0⟩ ⟨{⟨0⟩}, _⟩ : TopSet _) = _)
   exact Subtype.ext (Set.image_singleton.trans (Set.pair_eq_singleton _).symm)
 
+private lemma trunc_topSet : (TopSet.trunc (⟨0⟩ : ULift.{v} (Fin 2)) ⟨1⟩)
+    ⟨topSet 0 ⟨1⟩ zero_le_one, Or.inl rfl⟩ = topSet 0 ⟨0⟩ le_rfl :=
+  Subtype.ext (Set.ext fun k ↦ by
+    constructor
+    · rintro ⟨-, hk⟩
+      exact Or.inr (ULift.ext (Fin.le_zero_iff.1 hk))
+    · rintro (rfl | rfl)
+      · exact ⟨Or.inl rfl, Set.self_mem_Iic⟩
+      · exact ⟨Or.inl rfl, Set.self_mem_Iic⟩)
+
 private lemma nonempty_edge_act {X Y : C} (g : X ⟶ Y) (a : CoherentPoint M (n := 1)
     (SimplicialThickening.ofFunctor (Monotone.functor (f := (ULift.down : ULift.{v} (Fin 2) → _))
       (fun _ _ h ↦ h) ⋙ ComposableArrows.mk₁ g))) {x : (M.obj X) _⦋0⦌} {y : (M.obj Y) _⦋0⦌}
@@ -204,18 +216,10 @@ private lemma nonempty_edge_act {X Y : C} (g : X ⟶ Y) (a : CoherentPoint M (n 
   let T' : {S : TopSet (⟨1⟩ : ULift.{v} (Fin 2)) // ⟨0⟩ ∈ S.val} := ⟨T, Or.inl rfl⟩
   have hc := ConcreteCategory.congr_hom (NatTrans.congr_app
     (a.comp ⟨0⟩ ⟨1⟩ (zero_le_one (α := Fin 2))) (op ⦋0⦌)) (nerveEquiv.symm T')
-  have hS : (TopSet.trunc (⟨0⟩ : ULift.{v} (Fin 2)) ⟨1⟩) T' = topSet 0 ⟨0⟩ le_rfl :=
-    Subtype.ext (Set.ext fun k ↦ by
-      constructor
-      · rintro ⟨-, hk⟩
-        exact Or.inr (ULift.ext (Fin.le_zero_iff.1 hk))
-      · rintro (rfl | rfl)
-        · exact ⟨Or.inl rfl, Set.self_mem_Iic⟩
-        · exact ⟨Or.inl rfl, Set.self_mem_Iic⟩)
   have h₁ : (a.app ⟨0⟩).app (op ⦋0⦌) ((nerveMapOrderHom (TopSet.trunc _ _)).app (op ⦋0⦌)
       (nerveEquiv.symm T')) = x := by
     refine (congrArg ((a.app ⟨0⟩).app (op ⦋0⦌)) ?_).trans hx
-    exact nerve.ext_of_isThin (C := TopSet _) (funext fun _ ↦ hS)
+    exact nerve.ext_of_isThin (C := TopSet _) (funext fun _ ↦ trunc_topSet)
   have h₂ : (a.app ⟨1⟩).app (op ⦋0⦌) (nerveEquiv.symm T) =
       (M.act X Y).app (op ⦋0⦌) (x, homEquiv' X Y g) := by
     refine .trans ?_ (hc.trans (congrArg (fun z ↦ (M.act X Y).app (op ⦋0⦌) (z, homEquiv' X Y g))
@@ -249,5 +253,76 @@ theorem exists_edge_act {X Y : C} {x : (M.obj X) _⦋0⦌} {y : (M.obj Y) _⦋0�
     (eq_of_heq (.trans ?_ h₁))
   · exact (vertex_restrict a (SimplexCategory.δ 1).toOrderHom.uliftMap 0 rfl).symm
   · exact (vertex_restrict a (SimplexCategory.δ 0).toOrderHom.uliftMap 1 rfl).symm
+
+/-- The edge between the values of a coherent point at the last vertex. -/
+private def lastEdge {F : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin 2))) C}
+    (a : CoherentPoint M (n := 1) F) :
+    Edge ((a.app ⟨1⟩).app (op ⦋0⦌) (nerveEquiv.symm (topSet 1 ⟨1⟩ le_rfl)))
+      ((a.app ⟨1⟩).app (op ⦋0⦌) (nerveEquiv.symm (topSet 0 ⟨1⟩ zero_le_one))) :=
+  (nerve.edgeMk (homOfLE (show topSet.{v} 1 ⟨1⟩ le_rfl ≤ topSet 0 ⟨1⟩ zero_le_one by
+    rintro k (rfl | rfl) <;> exact Or.inr rfl))).map (a.app ⟨1⟩)
+
+/-- The edge at the last vertex of a degenerate coherent point is degenerate. -/
+private lemma lastEdge_restrict {F : EnrichedFunctor SSet.{v}
+    (SimplicialThickening (ULift.{v} (Fin 1))) C} (a : CoherentPoint M F)
+    (θ : ULift.{v} (Fin 2) →o ULift.{v} (Fin 1)) :
+    (lastEdge (a.restrict (m := 1) θ)).edge = (M.obj (F.obj ⟨θ ⟨1⟩⟩)).σ 0
+      ((a.app (θ ⟨1⟩)).app (op ⦋0⦌) (nerveEquiv.symm ⟨{θ ⟨1⟩}, rfl, fun _ h ↦ h.le⟩)) := by
+  refine Eq.trans ?_ (NatTrans.naturality_apply (a.app (θ ⟨1⟩)) (SimplexCategory.σ 0).op _)
+  refine congrArg ((a.app (θ ⟨1⟩)).app (op ⦋1⦌)) ?_
+  refine nerve.ext_of_isThin (C := TopSet (θ ⟨1⟩)) (funext fun t ↦ Subtype.ext ?_)
+  refine Set.ext fun l ↦ ?_
+  obtain rfl : θ ⟨1⟩ = l := ULift.ext (Subsingleton.elim (α := Fin 1) _ _)
+  exact iff_of_true (TopSet.map θ ⟨1⟩ _).property.1 rfl
+
+/-- **Edges of coherent points over an identity.** An edge between coherent points at the same object
+`X` whose image under a morphism `φ : M ⟶ N` is degenerate gives an edge of `M X`, in the opposite
+direction, whose image in `N X` is degenerate. -/
+theorem exists_edge_of_pointsMap_eq {N : SimplicialCopresheaf C} (φ : Hom M N) {X : C} {x y : (M.obj X) _⦋0⦌}
+    (ε : Edge (pointsVertex X x) (pointsVertex X y)) {z : (N.obj X) _⦋0⦌}
+    (h : φ.pointsMap.app _ ε.edge = (points N).σ 0 (pointsVertex X z)) :
+    ∃ e : Edge y x, (φ.app X).app _ e.edge = (N.obj X).σ 0 z := by
+  let G : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin 2))) C :=
+    SimplicialThickening.ofFunctor ((Functor.const _).obj X)
+  have hG : (pointsπ M).app _ ε.edge = G := congrArg Sigma.fst h
+  obtain ⟨a, ha⟩ : ∃ a : CoherentPoint M (n := 1) G, (⟨G, a⟩ : Σ F, CoherentPoint M F) = ε.edge :=
+    ⟨pointOf (n := op ⦋1⦌) ε.edge G hG, mk_pointOf (n := op ⦋1⦌) _ _ _⟩
+  have h₀ := vertex_eq_of_eq _ ((congrArg ((points M).δ 1) ha).trans ε.src_eq)
+  have h₁ := vertex_eq_of_eq _ ((congrArg ((points M).δ 0) ha).trans ε.tgt_eq)
+  have hx : (a.app ⟨0⟩).app (op ⦋0⦌) (nerveEquiv.symm (topSet 0 ⟨0⟩ le_rfl)) = x :=
+    eq_of_heq (.trans (vertex_restrict a (SimplexCategory.δ 1).toOrderHom.uliftMap 0 rfl).symm h₀)
+  have hy : (a.app ⟨1⟩).app (op ⦋0⦌) (nerveEquiv.symm (topSet 1 ⟨1⟩ le_rfl)) = y :=
+    eq_of_heq (.trans (vertex_restrict a (SimplexCategory.δ 0).toOrderHom.uliftMap 1 rfl).symm h₁)
+  have hx' : (a.app ⟨1⟩).app (op ⦋0⦌) (nerveEquiv.symm (topSet 0 ⟨1⟩ zero_le_one)) = x := by
+    let S : TopSet (⟨1⟩ : ULift.{v} (Fin 2)) := topSet 0 ⟨1⟩ zero_le_one
+    let S' : {S : TopSet (⟨1⟩ : ULift.{v} (Fin 2)) // ⟨0⟩ ∈ S.val} := ⟨S, Or.inl rfl⟩
+    have hc := ConcreteCategory.congr_hom (NatTrans.congr_app
+      (a.comp ⟨0⟩ ⟨1⟩ (zero_le_one (α := Fin 2))) (op ⦋0⦌)) (nerveEquiv.symm S')
+    have h₂ : (nerveMapOrderHom (TopSet.incl (⟨0⟩ : ULift.{v} (Fin 2)) ⟨1⟩)).app (op ⦋0⦌)
+        (nerveEquiv.symm S') = nerveEquiv.symm S :=
+      nerveMap_app_nerveEquiv_symm (TopSet.incl (⟨0⟩ : ULift.{v} (Fin 2)) ⟨1⟩).monotone.functor S'
+    have h₃ : (nerveMapOrderHom (TopSet.trunc (⟨0⟩ : ULift.{v} (Fin 2)) ⟨1⟩)).app (op ⦋0⦌)
+        (nerveEquiv.symm S') = nerveEquiv.symm (topSet 0 ⟨0⟩ le_rfl) :=
+      nerve.ext_of_isThin (C := TopSet _) (funext fun _ ↦ trunc_topSet)
+    refine (congrArg ((a.app ⟨1⟩).app (op ⦋0⦌)) h₂).symm.trans (hc.trans ?_)
+    refine .trans ?_ (ConcreteCategory.congr_hom (NatTrans.congr_app (M.act_id X) (op ⦋0⦌)) x)
+    refine .trans (b := (M.act X X).app (op ⦋0⦌) (x, homEquiv' X X (𝟙 X))) ?_ ?_
+    · exact congrArg (fun c ↦ (M.act X X).app (op ⦋0⦌) (c, homEquiv' X X (𝟙 X)))
+        ((congrArg ((a.app ⟨0⟩).app (op ⦋0⦌)) h₃).trans hx)
+    · exact congrArg (fun f : 𝟙_ SSet.{v} ⟶ (X ⟶[SSet] X) ↦ (M.act X X).app (op ⦋0⦌)
+        (x, f.app (op ⦋0⦌) PUnit.unit)) (eHomEquiv_id SSet X)
+  refine ⟨(lastEdge a).ofEq hy hx', ?_⟩
+  refine (congrArg ((φ.app X).app (op ⦋1⦌)) (Edge.ofEq_edge (lastEdge a) hy hx')).trans ?_
+  let G₀ : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin 1))) C :=
+    SimplicialThickening.ofFunctor ((Functor.const _).obj X)
+  let b : CoherentPoint N (n := 0) G₀ := CoherentPoint.ofVertex z
+  let θ : ULift.{v} (Fin 2) →o ULift.{v} (Fin 1) :=
+    (SimplexCategory.σ (0 : Fin 1)).toOrderHom.uliftMap
+  have h₂ : (⟨G, a.postcomp φ⟩ : Σ F, CoherentPoint N F) = ⟨G, b.restrict (m := 1) θ⟩ :=
+    (congrArg (φ.pointsMap.app (op ⦋1⦌)) ha).trans h
+  have h₃ : a.postcomp φ = b.restrict (m := 1) θ := eq_of_heq (Sigma.mk.inj h₂).2
+  refine (congrArg (fun c ↦ (lastEdge c).edge) h₃).trans ((lastEdge_restrict b θ).trans ?_)
+  exact congrArg ((N.obj X).σ 0)
+    ((CoherentPoint.vertex_eq b).symm.trans (CoherentPoint.vertex_ofVertex (F := G₀) z))
 
 end CategoryTheory.SimplicialCopresheaf
