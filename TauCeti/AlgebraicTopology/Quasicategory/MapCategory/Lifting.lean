@@ -94,15 +94,12 @@ theorem exists_pre_map_eq [Quasicategory Y] (i : Z ⟶ X) [Mono i] {f : X ⟶ Y}
     (β : of (i ≫ f) ≅ of g) : ∃ (g' : X ⟶ Y) (h : i ≫ g' = g) (γ : of f ≅ of g'),
       (pre i Y).map γ.hom ≫ eqToHom (congrArg of h) = β.hom := by
   obtain ⟨H, hH⟩ := cls_surjective β.hom
-  have hH' : IsIso (cls H).hom := by
-    have : IsIso (cls H) := hH ▸ inferInstance
-    exact inferInstanceAs (IsIso ((inducedFunctor _).map (cls H)))
+  have hH' : IsIso (cls H) := hH ▸ inferInstance
   have hf := pre_app_app_ihomObj₀Equiv_symm i f
   obtain ⟨y, e, he, hy⟩ := CategoricalFibration.exists_isEquivalence_lift
     (p := (MonoidalClosed.pre i).app Y) ((ihomObj₀Equiv _ _).symm f)
     (((ihomEdgeEquiv _ _).symm H).ofEq hf.symm rfl)
-    ((Edge.isEquivalence_ofEq_iff _ _).2 ((Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).2
-      (cls_hom H ▸ hH')))
+    ((Edge.isEquivalence_ofEq_iff _ _).2 ((isIso_cls_iff_isEquivalence H).1 hH'))
   replace hy := hy.trans (Edge.ofEq_edge _ hf.symm rfl)
   obtain ⟨g', rfl⟩ := (ihomObj₀Equiv _ _).symm.surjective y
   obtain rfl : i ≫ g' = g := by
@@ -110,11 +107,7 @@ theorem exists_pre_map_eq [Quasicategory Y] (i : Z ⟶ X) [Mono i] {f : X ⟶ Y}
     rw [← pre_app_app_ihomObj₀Equiv_symm, ← (e.map ((MonoidalClosed.pre i).app Y)).tgt_eq,
       Edge.map_edge, hy, Edge.tgt_eq]
   obtain ⟨L, rfl⟩ := (ihomEdgeEquiv _ _).symm.surjective e
-  have hL : IsIso (cls L) := by
-    have : IsIso ((inducedFunctor _).map (cls L)) :=
-      (congrArg (IsIso (C := HomotopyCategory _)) (cls_hom L)).mpr
-        ((Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk _).1 he)
-    exact isIso_of_reflects_iso (cls L) (inducedFunctor _)
+  have hL : IsIso (cls L) := (isIso_cls_iff_isEquivalence L).2 he
   refine ⟨g', rfl, asIso (cls L), ?_⟩
   refine (Category.comp_id ((pre i Y).map (cls L))).trans ?_
   rw [pre_map_cls, ← hH]

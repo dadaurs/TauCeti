@@ -45,13 +45,6 @@ private lemma exists_sequence {S : ℕ → Type*} (r : ∀ n, S n → S (n + 1) 
   choose next hnext using h
   exact ⟨fun n ↦ Nat.rec h₀.some next n, fun n ↦ hnext n _⟩
 
-private lemma eqToHom_comp_cls_comp_eqToHom {X Y : SSet.{u}} {f g f' g' : X ⟶ Y} (hf : f' = f)
-    (hg : g = g') {H : Homotopy f g} {H' : Homotopy f' g'} (h : H.h = H'.h)
-    {t : of f ⟶ of g} (ht : cls H = t) :
-    eqToHom (congrArg of hf) ≫ t ≫ eqToHom (congrArg of hg) = cls H' := by
-  subst hf hg ht
-  simpa using cls_congr h
-
 section Limit
 
 variable {G : ℕᵒᵖ ⥤ SSet.{u}} {c : Cone G}

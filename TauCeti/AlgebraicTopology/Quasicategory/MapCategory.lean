@@ -87,18 +87,57 @@ lemma arrow_cls_eq {f' g' : X ⟶ Y} (hf : f = f') (hg : g = g') {H : Homotopy f
   subst hf hg
   exact congrArg Arrow.mk (cls_congr h)
 
+/-- An equation between composites of classes of homotopies depends only on the underlying maps of
+the homotopies. -/
+lemma cls_comp_cls_eq_of_h_eq {a b c d a' b' c' d' : X ⟶ Y} {H₁ : Homotopy a b} {H₂ : Homotopy b d}
+    {J₁ : Homotopy a c} {J₂ : Homotopy c d} {H₁' : Homotopy a' b'} {H₂' : Homotopy b' d'}
+    {J₁' : Homotopy a' c'} {J₂' : Homotopy c' d'} (h₁ : H₁.h = H₁'.h) (h₂ : H₂.h = H₂'.h)
+    (h₃ : J₁.h = J₁'.h) (h₄ : J₂.h = J₂'.h) (h : cls H₁ ≫ cls H₂ = cls J₁ ≫ cls J₂) :
+    cls H₁' ≫ cls H₂' = cls J₁' ≫ cls J₂' := by
+  obtain rfl : a = a' := by rw [← H₁.h₀, h₁, H₁'.h₀]
+  obtain rfl : b = b' := by rw [← H₁.h₁, h₁, H₁'.h₁]
+  obtain rfl : c = c' := by rw [← J₁.h₁, h₃, J₁'.h₁]
+  obtain rfl : d = d' := by rw [← H₂.h₁, h₂, H₂'.h₁]
+  rwa [← cls_congr h₁, ← cls_congr h₂, ← cls_congr h₃, ← cls_congr h₄]
+
+/-- An equation between classes of homotopies depends only on the underlying maps of the
+homotopies. -/
+lemma cls_eq_of_h_eq {f' g' : X ⟶ Y} {H J : Homotopy f g} {H' J' : Homotopy f' g'}
+    (h₁ : H.h = H'.h) (h₂ : J.h = J'.h) (h : cls H = cls J) : cls H' = cls J' := by
+  obtain rfl : f = f' := by rw [← H.h₀, h₁, H'.h₀]
+  obtain rfl : g = g' := by rw [← H.h₁, h₁, H'.h₁]
+  rwa [← cls_congr h₁, ← cls_congr h₂]
+
+/-- Whether the class of a homotopy is an isomorphism depends only on its underlying map. -/
+lemma isIso_cls_of_h_eq {f' g' : X ⟶ Y} {H : Homotopy f g} {H' : Homotopy f' g'} (h : H.h = H'.h)
+    (hH : IsIso (cls H)) : IsIso (cls H') := by
+  obtain rfl : f = f' := by rw [← H.h₀, h, H'.h₀]
+  obtain rfl : g = g' := by rw [← H.h₁, h, H'.h₁]
+  rwa [← cls_congr h]
+
+/-- Comparison of the classes of two homotopies with the same underlying map. -/
+lemma eqToHom_comp_cls_comp_eqToHom {f' g' : X ⟶ Y} (hf : f' = f) (hg : g = g') {H : Homotopy f g}
+    {H' : Homotopy f' g'} (h : H.h = H'.h) {t : of f ⟶ of g} (ht : cls H = t) :
+    eqToHom (congrArg of hf) ≫ t ≫ eqToHom (congrArg of hg) = cls H' := by
+  subst hf hg ht
+  simpa using cls_congr h
+
+/-- The class of a homotopy is an isomorphism exactly when the homotopy is an equivalence in
+`Fun(X, Y)`. -/
+lemma isIso_cls_iff_isEquivalence [Y.Quasicategory] (H : Homotopy f g) :
+    IsIso (cls H) ↔ ((ihomEdgeEquiv _ _).symm H).IsEquivalence := by
+  rw [Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk]
+  refine ⟨fun h ↦ ⟨(inv (cls H)).hom, ?_, ?_⟩, fun h ↦ ⟨InducedCategory.homMk (inv (homMk
+    ((ihomEdgeEquiv _ _).symm H))), ?_, ?_⟩⟩
+  · exact congrArg (fun φ : of f ⟶ of f ↦ φ.hom) (IsIso.hom_inv_id (cls H))
+  · exact congrArg (fun φ : of g ⟶ of g ↦ φ.hom) (IsIso.inv_hom_id (cls H))
+  · exact InducedCategory.hom_ext (IsIso.hom_inv_id (homMk ((ihomEdgeEquiv _ _).symm H)))
+  · exact InducedCategory.hom_ext (IsIso.inv_hom_id (homMk ((ihomEdgeEquiv _ _).symm H)))
+
 /-- The class of a homotopy is an isomorphism exactly when its components are equivalences. -/
 lemma isIso_cls_iff [Y.Quasicategory] (H : Homotopy f g) :
     IsIso (cls H) ↔ ∀ x, (H.component x).IsEquivalence := by
-  have h₁ : IsIso (cls H) ↔ IsIso (homMk ((ihomEdgeEquiv _ _).symm H)) := by
-    refine ⟨fun h ↦ ⟨(inv (cls H)).hom, ?_, ?_⟩, fun h ↦ ⟨InducedCategory.homMk (inv (homMk
-      ((ihomEdgeEquiv _ _).symm H))), ?_, ?_⟩⟩
-    · exact congrArg (fun φ : of f ⟶ of f ↦ φ.hom) (IsIso.hom_inv_id (cls H))
-    · exact congrArg (fun φ : of g ⟶ of g ↦ φ.hom) (IsIso.inv_hom_id (cls H))
-    · exact InducedCategory.hom_ext (IsIso.hom_inv_id (homMk ((ihomEdgeEquiv _ _).symm H)))
-    · exact InducedCategory.hom_ext (IsIso.inv_hom_id (homMk ((ihomEdgeEquiv _ _).symm H)))
-  rw [h₁, ← Edge.isEquivalence_iff_isIso_homotopyCategoryHomMk,
-    Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt]
+  rw [isIso_cls_iff_isEquivalence, Edge.isEquivalence_iff_forall_isEquivalence_map_evalAt]
   refine forall_congr' fun x ↦ Edge.isEquivalence_iff_of_edge_eq ?_
   rw [ihomEdgeEquiv_symm_map_evalAt_edge, Homotopy.component_edge]
 
@@ -238,6 +277,21 @@ theorem bijective_pre_map [Y.Quasicategory] {ℓ : Z ⟶ X} {S : Set (Z _⦋1⦌
     (mk_eq ((MonoidalClosed.pre ℓ).app Y) (pre_app_app_ihomObj₀Equiv_symm ℓ g))
   refine ⟨fun φ ψ w ↦ InducedCategory.hom_ext (h'.1 ?_), fun ψ ↦ ?_⟩
   · exact congrArg (fun φ : of (ℓ ≫ f) ⟶ of (ℓ ≫ g) ↦ φ.hom) w
+  · obtain ⟨φ, hφ⟩ := h'.2 ψ.hom
+    exact ⟨InducedCategory.homMk φ, InducedCategory.hom_ext hφ⟩
+
+/-- Composition with a map `r` is fully faithful, if `r` induces a fully faithful functor on the
+homotopy categories of functors. -/
+theorem bijective_post_map {r : Y ⟶ W}
+    (h : (mapHomotopyCategory ((ihom X).map r)).FullyFaithful) (f g : X ⟶ Y) :
+    Function.Bijective ((post X r).map : (of f ⟶ of g) → _) := by
+  have key (f : X ⟶ Y) : ((ihom X).map r).app _ ((ihomObj₀Equiv _ _).symm f) =
+      (ihomObj₀Equiv _ _).symm (f ≫ r) := by
+    rw [Equiv.eq_symm_apply, ihomObj₀Equiv_ihom_map_app, Equiv.apply_symm_apply]
+  have h' := conj_bijective (mapHomotopyCategory ((ihom X).map r)) h
+    (mk_eq ((ihom X).map r) (key f)) (mk_eq ((ihom X).map r) (key g))
+  refine ⟨fun φ ψ w ↦ InducedCategory.hom_ext (h'.1 ?_), fun ψ ↦ ?_⟩
+  · exact congrArg (fun φ : of (f ≫ r) ⟶ of (g ≫ r) ↦ φ.hom) w
   · obtain ⟨φ, hφ⟩ := h'.2 ψ.hom
     exact ⟨InducedCategory.homMk φ, InducedCategory.hom_ext hφ⟩
 

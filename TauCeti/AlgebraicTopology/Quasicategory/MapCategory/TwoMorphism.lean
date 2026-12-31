@@ -91,6 +91,13 @@ instance : (toMapCategory X Y).Full := ⟨(bijective_toMapCategory_map _ _).2⟩
 
 instance : (toMapCategory X Y).Faithful := ⟨fun h ↦ (bijective_toMapCategory_map _ _).1 h⟩
 
+/-- The 2-morphism represented by a homotopy is invertible if and only if the class of the homotopy
+is an isomorphism. -/
+lemma isIso_homotopyClass₂_iff_isIso_cls (H : Homotopy f.hom g.hom) :
+    IsIso H.homotopyClass₂ ↔ IsIso (MapCategory.cls H) := by
+  rw [← toMapCategory_map_homotopyClass₂]
+  exact (isIso_iff_of_reflects_iso _ (toMapCategory X Y)).symm
+
 /-- Left whiskering corresponds to restriction. -/
 lemma toMapCategory_map_whiskerLeft (k : Z ⟶ X) (α : f ⟶ g) :
     (toMapCategory Z Y).map (k ◁ α) =
