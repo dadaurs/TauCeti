@@ -41,7 +41,7 @@ the internal hom `Hom_κ(C, D)`. Without the assumption on `C`, the two may diff
 
 public section
 
-universe w
+universe w u
 
 open CategoryTheory SimplicialNerve MonoidalCategory MonoidalClosed Bicategory Simplicial
 
@@ -56,29 +56,29 @@ variable {κ : Cardinal.{w}}
 colimits, and let `D` be a locally small quasicategory with small colimits. Restriction to the
 `κ`-compact objects is an equivalence from the quasicategory of functors `C ⟶ D` that preserve small
 colimits to the quasicategory of functors `C^κ ⟶ D` that preserve `κ`-small colimits. -/
-theorem exists_restrict_presentableLeftFunctors (C D : QCat.{w + 1}) [IsCardinalAccessible C.obj κ]
-    [HasColimitsOfSize.{w, w + 1} C.obj] [IsLocallySmall.{w} D.obj]
-    [HasColimitsOfSize.{w, w + 1} D.obj] :
+theorem exists_restrict_presentableLeftFunctors (C D : QCat.{max w u})
+    [IsCardinalAccessible C.obj κ] [HasColimitsOfSize.{w, u} C.obj] [IsLocallySmall.{w} D.obj]
+    [HasColimitsOfSize.{w, u} D.obj] :
     ∃ q : (presentableLeftFunctors.{w} C D : SSet) ⟶ rexFunctors κ (compactPart C κ).obj D.obj,
       q ≫ Subcomplex.ι _ = Subcomplex.ι _ ≫ (pre (compactPartι C κ).hom).app D.obj ∧
         IsCategoricalEquivalence (X := ⟨presentableLeftFunctors.{w} C D, inferInstance⟩)
           (Y := ⟨rexFunctors κ (compactPart C κ).obj D.obj, inferInstance⟩)
           (ObjectProperty.homMk q) := by
-  obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, w + 1} κ
+  obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, u} κ
   let A₁ : ((ihom C.obj).obj D.obj).Subcomplex :=
-    (ofSSet smallShape.{w, w + 1} C.obj).functors D.obj
+    (ofSSet smallShape.{w, u} C.obj).functors D.obj
   let B₁ : ((ihom (compactPart C κ).obj).obj D.obj).Subcomplex :=
     (ofSSet K (C.obj.compactObjects κ)).functors D.obj
   have : Quasicategory (A₁ : SSet) :=
-    inferInstanceAs (Quasicategory ((ofSSet smallShape.{w, w + 1} C.obj).functors D.obj : SSet))
+    inferInstanceAs (Quasicategory ((ofSSet smallShape.{w, u} C.obj).functors D.obj : SSet))
   have : Quasicategory (B₁ : SSet) :=
     inferInstanceAs (Quasicategory ((ofSSet K (C.obj.compactObjects κ)).functors D.obj : SSet))
   have hA : A₁ = presentableLeftFunctors.{w} C D := by
     rw [presentableLeftFunctors, functorsOfProperty_eq]
     refine congrArg _ (funext fun F ↦ propext ((preservesColimitsOfShapes_smallShape_iff _).trans
-      (.trans ?_ (preservesSmallColimits_iff.{w, w + 1} _).symm)))
-    exact iff_of_eq (congrArg PreservesColimitsOfSize.{w, w + 1} (homEquiv'_symm_hom F).symm)
-  have := HasCardinalSmallColimits.of_hasColimitsOfSize.{w, w + 1} C.obj κ
+      (.trans ?_ (preservesSmallColimits_iff.{w, u} _).symm)))
+    exact iff_of_eq (congrArg PreservesColimitsOfSize.{w, u} (homEquiv'_symm_hom F).symm)
+  have := HasCardinalSmallColimits.of_hasColimitsOfSize.{w, u} C.obj κ
   have : (compactPart C κ).obj.HasCardinalSmallColimits κ :=
     inferInstanceAs ((C.obj.compactObjects κ : SSet).HasCardinalSmallColimits κ)
   have hB : B₁ = rexFunctors κ (compactPart C κ).obj D.obj :=
@@ -86,7 +86,7 @@ theorem exists_restrict_presentableLeftFunctors (C D : QCat.{w + 1}) [IsCardinal
       (hK.preservesColimitsOfShapes_iff (X := (compactPart C κ).obj) _))
   exact exists_isCategoricalEquivalence_of_eq hA hB ⟨_,
     restrictFunctors_ι (X := .ofSSet K (C.obj.compactObjects κ))
-      (Y := .ofSSet smallShape.{w, w + 1} C.obj) _ (isContinuous_ι_comp C.obj κ hK),
+      (Y := .ofSSet smallShape.{w, u} C.obj) _ (isContinuous_ι_comp C.obj κ hK),
     .of_rlp_monomorphisms (rlp_restrictFunctors_ι C.obj κ hK)⟩
 
 /-- **The `κ`-compact functors.** Suppose that the functors `F : S ⟶ D` that preserve `κ`-small
@@ -191,7 +191,7 @@ theorem isCardinalAccessible_presentableLeftFunctors (hκ' : Cardinal.aleph0 < �
   have := IsCardinalAccessible.isLocallySmall (C := D.obj) (κ := κ)
   obtain ⟨h₁, h₂⟩ := hC.isRexObject_compactPart.isCardinalAccessible_rexFunctors hκ hκ'
     (isCardinalCompact_vertex_compactPart hκ hC hC') D.obj
-  obtain ⟨q, hq, hq'⟩ := exists_restrict_presentableLeftFunctors (κ := κ) C D
+  obtain ⟨q, hq, hq'⟩ := exists_restrict_presentableLeftFunctors.{w, w + 1} (κ := κ) C D
   have : IsPresentable.{w, w + 1} (rexFunctors κ (compactPart C κ).obj D.obj : SSet) :=
     { exists_cardinal := ⟨κ, h₁⟩ }
   have := hq'.isPresentable_iff.{w, w + 1}.2 this
@@ -234,7 +234,7 @@ theorem exists_isCategoricalEquivalence_compactPart_presentableLeftFunctors
   obtain ⟨-, h⟩ := hC.isRexObject_compactPart.isCardinalAccessible_rexFunctors hκ hκ'
     (isCardinalCompact_vertex_compactPart hκ hC hC') D.obj
   obtain ⟨f, hf, hf'⟩ := exists_isIso_rexFunctors_compactPart _ D h
-  obtain ⟨q, hq, hq'⟩ := exists_restrict_presentableLeftFunctors (κ := κ) C D
+  obtain ⟨q, hq, hq'⟩ := exists_restrict_presentableLeftFunctors.{w, w + 1} (κ := κ) C D
   obtain ⟨e, he⟩ := hq'.compactObjects κ
   refine ⟨e.hom ≫ inv f, ((isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e, rfl⟩).comp
     (.of_isIso _), ?_⟩

@@ -72,9 +72,9 @@ lemma IsCategoricalEquivalence.isPrecompEquivalence_preservesCardinalSmallColimi
 `κ`-presentable quasicategory and `M` a locally small quasicategory with small colimits. Restriction
 to the `κ`-compact objects is an equivalence from left adjoint functors `C ⟶ M` to functors that
 preserve `κ`-small colimits. -/
-theorem IsCompactModel.isPrecompEquivalence {A C M : QCat.{w + 1}} {j : A ⟶ C}
-    (hj : IsCompactModel κ j) (hC : cardinalPresentableObjects.{w, w + 1} κ C)
-    [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, w + 1} M.obj] :
+theorem IsCompactModel.isPrecompEquivalence {A C M : QCat.{max w u}} {j : A ⟶ C}
+    (hj : IsCompactModel κ j) (hC : cardinalPresentableObjects.{w, u} κ C)
+    [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, u} M.obj] :
     IsPrecompEquivalence j (fun f : C ⟶ M ↦ IsLeftAdjoint f)
       fun f ↦ PreservesCardinalSmallColimits f.hom κ := by
   obtain ⟨a, ha, rfl⟩ := hj
@@ -83,11 +83,11 @@ theorem IsCompactModel.isPrecompEquivalence {A C M : QCat.{w + 1}} {j : A ⟶ C}
   have := hC.isPresentable
   refine ha.isPrecompEquivalence_preservesCardinalSmallColimits.trans ?_
     fun e ↦ (preservesCardinalSmallColimits_iff_of_iso e).1
-  obtain ⟨q, hq, hq'⟩ := exists_restrict_presentableLeftFunctors.{w} (κ := κ) C M
+  obtain ⟨q, hq, hq'⟩ := exists_restrict_presentableLeftFunctors.{w, u} (κ := κ) C M
   exact isPrecompEquivalence_of_isCategoricalEquivalence hq hq'
     (fun f ↦ by
       rw [← homEquiv'_eq, Equiv.symm_apply_apply]
-      exact (preservesSmallColimits_iff_isLeftAdjoint.{w, w + 1} f).symm)
+      exact (preservesSmallColimits_iff_isLeftAdjoint.{w, u} f).symm)
     fun _ ↦ by rw [Equiv.apply_symm_apply]
 
 /-- **Replacement by monomorphisms.** Let `j : A ⟶ C` be a small model for the `κ`-compact objects

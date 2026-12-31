@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactRestric
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.PrLSequentialColimit
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexSequence
 import TauCeti.AlgebraicTopology.Quasicategory.Adjunction.AdjointFunctorTheorem
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.GabrielUlmer
+import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactPartULift
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexSmallModel
 
 /-!
@@ -34,7 +34,7 @@ are the colimit of this sequence.
 
 public section
 
-universe w u
+universe w v u
 
 open CategoryTheory Simplicial Bicategory MonoidalClosed MorphismProperty
 
@@ -95,17 +95,20 @@ of such functors to a `κ`-presentable quasicategory which is a colimit for coco
 functors to locally small quasicategories with small colimits, and which is a colimit in the
 quasicategory `PrLCardinal κ`. -/
 theorem exists_isWeakColimitAt_isLeftAdjoint (hκ : Cardinal.aleph0 < κ) (hκ' : κ.IsRegular)
-    {C : ℕ → QCat.{w + 1}} (hC : ∀ n, cardinalPresentableObjects.{w, w + 1} κ (C n))
+    {C : ℕ → QCat.{max (w + 1) v}} (hC : ∀ n, cardinalPresentableObjects.{w, max (w + 1) v} κ (C n))
     {L : ∀ n, C n ⟶ C (n + 1)} (hL : ∀ n, preservesColimitsAndCompactObjects.{w} κ (L n)) :
-    ∃ (P : QCat.{w + 1}) (hP : cardinalPresentableObjects.{w, w + 1} κ P) (c : TowerCocone L P)
+    ∃ (P : QCat.{max (w + 1) v}) (hP : cardinalPresentableObjects.{w, max (w + 1) v} κ P)
+      (c : TowerCocone L P)
       (hc : ∀ n, preservesColimitsAndCompactObjects.{w} κ (c.ι n)),
-      (∀ (M : QCat.{w + 1}) [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, w + 1} M.obj],
+      (∀ (M : QCat.{max (w + 1) v})
+        [IsLocallySmall.{w} M.obj] [HasColimitsOfSize.{w, max (w + 1) v} M.obj],
         c.IsWeakColimitAt fun X (f : X ⟶ M) ↦ IsLeftAdjoint f) ∧
       IsSequentialColimit (fun n ↦ prLEdge (hC n) (hC (n + 1)) (L n) (hL n))
         fun n ↦ prLEdge (hC n) hP (c.ι n) (hc n) := by
   obtain ⟨F, _, _, j, hF, hF', hj, ⟨s⟩⟩ := exists_isCompactModel_sequence hC hL
-  obtain ⟨B, hB, b, hb, hw, hu, r, hr, hr₁, hr₂⟩ := exists_rexSequentialColimit.{w, w + 1} hκ hF hF'
-  obtain ⟨P, hP, f, hf⟩ := hB.exists_isCategoricalEquivalence_compactPart hκ'
+  obtain ⟨B, hB, b, hb, hw, hu, r, hr, hr₁, hr₂⟩ :=
+    exists_rexSequentialColimit.{w, max (w + 1) v} hκ hF hF'
+  obtain ⟨P, hP, f, hf⟩ := hB.exists_isCategoricalEquivalence_compactPart_max.{w, v} hκ' hκ
   let k : B ⟶ P := f ≫ compactPartι P κ
   have hk : IsCompactModel κ k := ⟨f, hf, rfl⟩
   have := hP.isPresentable
@@ -116,8 +119,8 @@ theorem exists_isWeakColimitAt_isLeftAdjoint (hκ : Cardinal.aleph0 < κ) (hκ' 
     have := (hC n).isPresentable
     have : IsLocallySmall.{w} (C (n + 1)).obj :=
       (hC (n + 1)).isPresentable.toIsAccessible.isLocallySmall
-    exact (preservesSmallColimits_iff_isLeftAdjoint.{w, w + 1} _).1 (hL n).1
-  have hcomp {X Y Z : QCat.{w + 1}} {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsLeftAdjoint f)
+    exact (preservesSmallColimits_iff_isLeftAdjoint.{w, max (w + 1) v} _).1 (hL n).1
+  have hcomp {X Y Z : QCat.{max (w + 1) v}} {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsLeftAdjoint f)
       (hg : IsLeftAdjoint g) : IsLeftAdjoint (f ≫ g) :=
     .mk ((Adjunction.ofIsLeftAdjoint f).comp (Adjunction.ofIsLeftAdjoint g))
   have hk' : PreservesCardinalSmallColimits k.hom κ :=
@@ -129,7 +132,7 @@ theorem exists_isWeakColimitAt_isLeftAdjoint (hκ : Cardinal.aleph0 < κ) (hκ' 
     fun n ↦ (preservesCardinalSmallColimits κ).comp_mem _ _ (hb n) hk'
   have hc₁ (n : ℕ) : preservesSmallColimits.{w} (c.ι n) :=
     have := (hC n).isPresentable
-    (preservesSmallColimits_iff_isLeftAdjoint.{w, w + 1} (c.ι n)).2 (hc n)
+    (preservesSmallColimits_iff_isLeftAdjoint.{w, max (w + 1) v} (c.ι n)).2 (hc n)
   have hc₂ (n : ℕ) : preservesColimitsAndCompactObjects.{w} κ (c.ι n) := by
     refine ⟨hc₁ n, ((hj n).preservesCompactObjects_iff _).2 fun a ↦ ?_⟩
     obtain ⟨θ, -⟩ := hc'
@@ -141,7 +144,7 @@ theorem exists_isWeakColimitAt_isLeftAdjoint (hκ : Cardinal.aleph0 < κ) (hκ' 
     (fun n ↦ (hj n).isPrecompEquivalence (hC n)) (hk.isPrecompEquivalence hP) hc'
       fun n f hf ↦ hcomp (hc n) hf, ?_⟩
   obtain ⟨θ, -⟩ := hc'
-  exact isSequentialColimit_prLEdge_of_isCompactModel hκ' hF hC hB hP hF' hb hL hc₂ hj hk
+  exact isSequentialColimit_prLEdge_of_isCompactModel hκ' hκ hF hC hB hP hF' hb hL hc₂ hj hk
     (fun n ↦ ⟨s n⟩) (fun n ↦ ⟨(θ n).symm⟩) (hr.isSequentialColimit hr₁ hr₂)
 
 end SSet

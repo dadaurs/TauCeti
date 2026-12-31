@@ -13,7 +13,7 @@ import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.Equivalence
 import TauCeti.AlgebraicTopology.Quasicategory.CatInfty.HomotopyClass
 import TauCeti.AlgebraicTopology.Quasicategory.CategoricalEquivalence.Presentable
 import TauCeti.AlgebraicTopology.Quasicategory.CoCartesian.SegalHom
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.GabrielUlmer
+import TauCeti.AlgebraicTopology.Quasicategory.Presentable.CompactPartULift
 import TauCeti.AlgebraicTopology.Quasicategory.Presentable.RexSmallModel
 import TauCeti.AlgebraicTopology.SimplicialNerve.Homotopy
 
@@ -42,7 +42,7 @@ in `RexCardinal κ`. We prove this in terms of models `A n ⟶ C n` for the `κ`
 
 public section
 
-universe w u
+universe w v u
 
 open CategoryTheory Simplicial Bicategory SimplicialNerve
 
@@ -118,10 +118,12 @@ private lemma nonempty_iso_of_comp_compactPartι {A C : QCat.{u}} {f g : A ⟶ c
 quasicategory, all preserving small colimits and `κ`-compact objects. If models for the restrictions
 to `κ`-compact objects exhibit a colimit in `RexCardinal κ`, then the functors `l n` exhibit `P` as
 the colimit of the sequence `L n` in `PrLCardinal κ`. -/
-theorem isSequentialColimit_prLEdge_of_isCompactModel (hκ : κ.IsRegular) {A C : ℕ → QCat.{w + 1}}
-    (hA : ∀ n, IsRexObject.{w, w + 1} κ (A n))
-    (hC : ∀ n, cardinalPresentableObjects.{w, w + 1} κ (C n)) {B P : QCat.{w + 1}}
-    (hB : IsRexObject.{w, w + 1} κ B) (hP : cardinalPresentableObjects.{w, w + 1} κ P)
+theorem isSequentialColimit_prLEdge_of_isCompactModel (hκ : κ.IsRegular) (hκ' : Cardinal.aleph0 < κ)
+    {A C : ℕ → QCat.{max (w + 1) v}}
+    (hA : ∀ n, IsRexObject.{w, max (w + 1) v} κ (A n))
+    (hC : ∀ n, cardinalPresentableObjects.{w, max (w + 1) v} κ (C n)) {B P : QCat.{max (w + 1) v}}
+    (hB : IsRexObject.{w, max (w + 1) v} κ B)
+    (hP : cardinalPresentableObjects.{w, max (w + 1) v} κ P)
     {i : ∀ n, A n ⟶ A (n + 1)} (hi : ∀ n, PreservesCardinalSmallColimits (i n).hom κ)
     {b : ∀ n, A n ⟶ B} (hb : ∀ n, PreservesCardinalSmallColimits (b n).hom κ)
     {L : ∀ n, C n ⟶ C (n + 1)} (hL : ∀ n, preservesColimitsAndCompactObjects.{w} κ (L n))
@@ -132,32 +134,33 @@ theorem isSequentialColimit_prLEdge_of_isCompactModel (hκ : κ.IsRegular) {A C 
       fun n ↦ edgeMk (rexHom (hA n) hB (b n) (hb n))) :
     IsSequentialColimit (fun n ↦ prLEdge (hC n) (hC (n + 1)) (L n) (hL n))
       fun n ↦ prLEdge (hC n) hP (l n) (hl n) := by
-  refine .of_map (isCategoricalEquivalence_compactObjectsFunctor hκ) ?_
+  refine .of_map (isCategoricalEquivalence_compactObjectsFunctor_max.{w, v} hκ hκ') ?_
   choose a ha haj using hj
   obtain ⟨f, hf, rfl⟩ := hk
   -- Equivalences in `RexCardinal κ` from the models to the compact objects.
-  let v {X Y : QCat.{w + 1}} (hX : IsRexObject.{w, w + 1} κ X)
-      (hY : cardinalPresentableObjects.{w, w + 1} κ Y) (g : X ⟶ compactPart Y κ)
+  let v {X Y : QCat.{max (w + 1) v}} (hX : IsRexObject.{w, max (w + 1) v} κ X)
+      (hY : cardinalPresentableObjects.{w, max (w + 1) v} κ Y) (g : X ⟶ compactPart Y κ)
       (hg : IsCategoricalEquivalence g) :
-      Edge (CatInftyΔ.vertex _ _ X hX : RexCardinal.{w, w + 1} κ _⦋0⦌)
-        ((compactObjectsFunctor.{w, w + 1} κ).app _ (CatInftyΔ.vertex _ _ Y hY)) :=
+      Edge (CatInftyΔ.vertex _ _ X hX : RexCardinal.{w, max (w + 1) v} κ _⦋0⦌)
+        ((compactObjectsFunctor.{w, max (w + 1) v} κ).app _ (CatInftyΔ.vertex _ _ Y hY)) :=
     (edgeMk (rexHom hX hY.isRexObject_compactPart g hg.preservesCardinalSmallColimits)).ofEq rfl
       (compactObjectsFunctor_app_vertex κ hY).symm
-  have hve {X Y : QCat.{w + 1}} (hX : IsRexObject.{w, w + 1} κ X)
-      (hY : cardinalPresentableObjects.{w, w + 1} κ Y) (g : X ⟶ compactPart Y κ)
+  have hve {X Y : QCat.{max (w + 1) v}} (hX : IsRexObject.{w, max (w + 1) v} κ X)
+      (hY : cardinalPresentableObjects.{w, max (w + 1) v} κ Y) (g : X ⟶ compactPart Y κ)
       (hg : IsCategoricalEquivalence g) : (edgeMk (rexHom hX hY.isRexObject_compactPart g
         hg.preservesCardinalSmallColimits)).edge = (v hX hY g hg).edge :=
     (Edge.ofEq_edge _ rfl (compactObjectsFunctor_app_vertex κ hY).symm).symm
-  have hv {X Y : QCat.{w + 1}} (hX : IsRexObject.{w, w + 1} κ X)
-      (hY : cardinalPresentableObjects.{w, w + 1} κ Y) (g : X ⟶ compactPart Y κ)
+  have hv {X Y : QCat.{max (w + 1) v}} (hX : IsRexObject.{w, max (w + 1) v} κ X)
+      (hY : cardinalPresentableObjects.{w, max (w + 1) v} κ Y) (g : X ⟶ compactPart Y κ)
       (hg : IsCategoricalEquivalence g) : (v hX hY g hg).IsEquivalence := by
     refine (Edge.isEquivalence_ofEq_iff _ _).2 ?_
     have h := edgeEquiv_symm_eq_edgeMk_rexHom hX hY.isRexObject_compactPart g
       hg.preservesCardinalSmallColimits
     exact (congrArg Edge.IsEquivalence h).mp (isEquivalence_edgeEquiv_rexCardinal hg hX _)
-  have key {X X' Y Y' : QCat.{w + 1}} (hX : IsRexObject.{w, w + 1} κ X)
-      (hX' : IsRexObject.{w, w + 1} κ X') (hY : cardinalPresentableObjects.{w, w + 1} κ Y)
-      (hY' : cardinalPresentableObjects.{w, w + 1} κ Y') (F : X ⟶ X')
+  have key {X X' Y Y' : QCat.{max (w + 1) v}} (hX : IsRexObject.{w, max (w + 1) v} κ X)
+      (hX' : IsRexObject.{w, max (w + 1) v} κ X')
+      (hY : cardinalPresentableObjects.{w, max (w + 1) v} κ Y)
+      (hY' : cardinalPresentableObjects.{w, max (w + 1) v} κ Y') (F : X ⟶ X')
       (hF : PreservesCardinalSmallColimits F.hom κ) (G : Y ⟶ Y')
       (hG : preservesColimitsAndCompactObjects.{w} κ G) (g : X ⟶ compactPart Y κ)
       (hg : IsCategoricalEquivalence g) (g' : X' ⟶ compactPart Y' κ)
@@ -165,8 +168,9 @@ theorem isSequentialColimit_prLEdge_of_isCompactModel (hκ : κ.IsRegular) {A C 
       (e : Nonempty (F ≫ g' ≫ compactPartι Y' κ ≅ (g ≫ compactPartι Y κ) ≫ G)) :
       homMk (edgeMk (rexHom hX hX' F hF)) ≫ homMk (v hX' hY' g' hg') =
         homMk (v hX hY g hg) ≫ homMk ((prLEdge hY hY' G hG).map
-          (compactObjectsFunctor.{w, w + 1} κ)) := by
-    obtain ⟨H, hH, hH₁, hH₂⟩ := exists_edgeMk_map_compactObjectsFunctor.{w, w + 1} κ hY hY' G hG
+          (compactObjectsFunctor.{w, max (w + 1) v} κ)) := by
+    obtain ⟨H, hH, hH₁, hH₂⟩ :=
+      exists_edgeMk_map_compactObjectsFunctor.{w, max (w + 1) v} κ hY hY' G hG
     have he : Nonempty (F ≫ g' ≅ g ≫ H) := nonempty_iso_of_comp_compactPartι
       ⟨Bicategory.associator _ _ _ ≪≫ e.some ≪≫ Bicategory.associator _ _ _ ≪≫
         eqToIso (congrArg (g ≫ ·) hH₁.symm) ≪≫ (Bicategory.associator _ _ _).symm⟩

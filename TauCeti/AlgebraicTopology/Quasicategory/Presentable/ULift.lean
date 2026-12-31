@@ -193,6 +193,29 @@ private lemma isWeakHomotopyEquivalence_map_of_iso {A B D : SSet.{u}} (i : A ⟶
     infer_instance
   exact .of_postcomp _ (comma.map _ hψ)
 
+/-- Let `c` be a colimit cocone in the universe lift of `C`, on a small diagram `K`. Mapping out of
+the lift of `x` takes `c` to a colimit of spaces if mapping out of `x` does this for all colimit
+cocones in `C` on small diagrams whose universe lift is isomorphic to `K`. -/
+theorem isWeakHomotopyEquivalence_map_uliftFunctorObjEquiv {x : C _⦋0⦌} (K : SSet.{max w u v})
+    [Small.{w} (Σ n : ℕ, K _⦋n⦌)] {p : K ⟶ uliftFunctor.{v}.obj C} {c : (coslice p) _⦋0⦌}
+    (hc : coslice.IsColimit p c)
+    (h : ∀ (L : SSet.{max w u}) [Small.{w} (Σ n : ℕ, L _⦋n⦌)],
+      Nonempty (uliftFunctor.{v}.obj L ≅ K) → ∀ φ : join L Δ[0] ⟶ C, IsColimitCocone φ →
+        IsWeakHomotopyEquivalence (comma.map (i := φ) (b := x) (join.inl L Δ[0]) rfl)) :
+    IsWeakHomotopyEquivalence (comma.map (b := C.uliftFunctorObjEquiv.{v} _ x) (join.inl K Δ[0])
+      (coslice.objEquiv c).property) := by
+  obtain ⟨L, _, ⟨e⟩⟩ := exists_iso_uliftFunctor_obj_of_small.{w, v, u} K
+  obtain ⟨φ, hφ⟩ := uliftCocone_bijective.{v}.2
+    (join.map e.hom (𝟙 _) ≫ (coslice.objEquiv c).val)
+  have hφ' : IsColimitCocone φ := by
+    rw [← isColimitCocone_uliftCocone_iff.{v}, hφ, isColimitCocone_map_comp_iff]
+    exact (isColimitCocone_iff c).2 hc
+  have := h L ⟨e⟩ φ hφ'
+  have := isWeakHomotopyEquivalence_map_uliftCocone.{v} (x := x) φ
+  refine isWeakHomotopyEquivalence_map_of_iso e.inv (φ := uliftCocone φ) ?_ _
+  rw [hφ, ← join.map_comp_assoc]
+  simp
+
 /-- The universe lift of a `κ`-compact vertex is `κ`-compact. -/
 theorem IsCardinalCompact.uliftFunctorObjEquiv {x : C _⦋0⦌} [IsCardinalCompact x κ] :
     IsCardinalCompact (C.uliftFunctorObjEquiv.{v} _ x) κ where
@@ -200,21 +223,12 @@ theorem IsCardinalCompact.uliftFunctorObjEquiv {x : C _⦋0⦌} [IsCardinalCompa
     have := IsCardinalCompact.hasCardinalFilteredColimits (κ := κ) x
     hasCardinalFilteredColimits_uliftFunctor_obj
   isWeakHomotopyEquivalence_map K _ _ p c hc := by
-    obtain ⟨L, _, ⟨e⟩⟩ := exists_iso_uliftFunctor_obj_of_small.{w, v, u} K
+    refine isWeakHomotopyEquivalence_map_uliftFunctorObjEquiv.{w} K hc fun L _ ⟨e⟩ φ hφ ↦ ?_
     have : L.IsCardinalFiltered κ :=
       (isCardinalFiltered_uliftFunctor_obj_iff L).1 (.of_iso e.symm)
-    obtain ⟨φ, hφ⟩ := uliftCocone_bijective.{v}.2
-      (join.map e.hom (𝟙 _) ≫ (coslice.objEquiv c).val)
-    have hφ' : IsColimitCocone φ := by
-      rw [← isColimitCocone_uliftCocone_iff.{v}, hφ, isColimitCocone_map_comp_iff]
-      exact (isColimitCocone_iff c).2 hc
-    have h := IsCardinalCompact.isWeakHomotopyEquivalence_map κ (x := x) hφ'
-    have := isWeakHomotopyEquivalence_map_congr
-      (congrArg Subtype.val (Equiv.apply_symm_apply _ _)) h rfl
-    have := isWeakHomotopyEquivalence_map_uliftCocone.{v} (x := x) φ
-    refine isWeakHomotopyEquivalence_map_of_iso e.inv (φ := uliftCocone φ) ?_ _
-    rw [hφ, ← join.map_comp_assoc]
-    simp
+    exact isWeakHomotopyEquivalence_map_congr
+      (congrArg Subtype.val (Equiv.apply_symm_apply _ _))
+      (IsCardinalCompact.isWeakHomotopyEquivalence_map κ (x := x) hφ) rfl
 
 variable [Quasicategory C]
 
