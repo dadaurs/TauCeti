@@ -28,6 +28,8 @@ monoidal, it is equivalent to a member of the universal family, whose commutativ
 
 ## Main results
 
+* `SSet.UniversalPresentableFamily.isPresentable_commAlgebras_member`: the same for the commutative
+  algebras in a member of the universal family.
 * `SSet.UniversalPresentableFamily.isPresentable_undercategory`: the undercategories are
   `κ`-accessible with small colimits.
 
@@ -71,6 +73,25 @@ private lemma exists_isCategoricalEquivalence_undercategory :
   obtain ⟨E⟩ := S.nonempty_endFunctor hM
   exact ⟨E.vertex, _, _, _, hU, E.isCategoricalEquivalence_algebraComparison⟩
 
+/-- **The commutative algebras in a member of the universal family** form a `κ`-accessible
+quasicategory with small colimits. -/
+theorem isPresentable_commAlgebras_member :
+    IsPresentable.{w, w + 1} (commAlgebras (Functor.weightedNerve.π (S.member c)) : SSet) ∧
+      IsCardinalAccessible (commAlgebras (Functor.weightedNerve.π (S.member c)) : SSet) κ := by
+  have hq := S.isCardinalPresentablyMonoidal_member c
+  have h₀ := (hq.isCardinalAccessible_algebraFunctors hκ').1
+  have := hq.hasColimitsOfSize_algebraFunctors hκ'
+  let i : (⟨algebraFunctors (Functor.weightedNerve.π (S.member c)), inferInstance⟩ :
+      QCat.{w + 1}) ⟶ ⟨commAlgebras (Functor.weightedNerve.π (S.member c)), inferInstance⟩ :=
+    ObjectProperty.homMk (commAlgebrasIso _).inv
+  have : IsIso i := ⟨ObjectProperty.homMk (commAlgebrasIso _).hom,
+    ObjectProperty.hom_ext _ (commAlgebrasIso _).inv_hom_id,
+    ObjectProperty.hom_ext _ (commAlgebrasIso _).hom_inv_id⟩
+  have : IsAccessible.{w} (algebraFunctors (Functor.weightedNerve.π (S.member c)) : SSet) :=
+    ⟨κ, h₀⟩
+  have hi := IsCategoricalEquivalence.of_isIso i
+  exact ⟨hi.isPresentable_iff.{w, w + 1}.1 ⟨⟩, (hi.isCardinalAccessible_iff κ).1 h₀⟩
+
 /-- **The undercategories of `CAlg(Pr^L_κ)` are presentable and `κ`-accessible.** -/
 theorem isPresentable_undercategory :
     IsPresentable.{w, w + 2}
@@ -78,22 +99,7 @@ theorem isPresentable_undercategory :
       IsCardinalAccessible
         (uliftFunctor.{w + 2}.obj (cosliceModel S.base c : SSet.{w + 1})) κ := by
   obtain ⟨c', Z, U, W, hU, hW⟩ := exists_isCategoricalEquivalence_undercategory (S := S) (c := c)
-  have hq := S.isCardinalPresentablyMonoidal_member c'
-  have h₀ := (hq.isCardinalAccessible_algebraFunctors hκ').1
-  have := hq.hasColimitsOfSize_algebraFunctors hκ'
-  let i : (⟨algebraFunctors (Functor.weightedNerve.π (S.member c')), inferInstance⟩ :
-      QCat.{w + 1}) ⟶ ⟨commAlgebras (Functor.weightedNerve.π (S.member c')), inferInstance⟩ :=
-    ObjectProperty.homMk (commAlgebrasIso _).inv
-  have : IsIso i := ⟨ObjectProperty.homMk (commAlgebrasIso _).hom,
-    ObjectProperty.hom_ext _ (commAlgebrasIso _).inv_hom_id,
-    ObjectProperty.hom_ext _ (commAlgebrasIso _).hom_inv_id⟩
-  have : IsAccessible.{w} (algebraFunctors (Functor.weightedNerve.π (S.member c')) : SSet) :=
-    ⟨κ, h₀⟩
-  have hi := IsCategoricalEquivalence.of_isIso i
-  have h₁ := (hi.isCardinalAccessible_iff κ).1 h₀
-  have h₂ : HasColimitsOfSize.{w, w + 1}
-      (commAlgebras (Functor.weightedNerve.π (S.member c')) : SSet) :=
-    (hi.isPresentable_iff.{w, w + 1}.1 ⟨⟩).toHasColimitsOfSize
+  obtain ⟨_, _⟩ := S.isPresentable_commAlgebras_member c'
   have h₃ : IsCardinalAccessible (uliftFunctor.{w + 2}.obj
       (commAlgebras (Functor.weightedNerve.π (S.member c')) : SSet)) κ :=
     isCardinalAccessible_uliftFunctor_obj.{w, w + 2, w + 1}
