@@ -78,6 +78,16 @@ def cone (p : P ⟶ Q) (g : P ⟶ X) :
   naturality _ _ _ := (Category.id_comp _).trans ((congrArg (span p g).map
     (Subsingleton.elim _ _)).trans ((span p g).map_comp _ _))
 
+/-- The morphisms of a span are the identities and the two legs. -/
+lemma diagram_map_induction {motive : ∀ {x y : C}, (x ⟶ y) → Prop} (hid : ∀ x, motive (𝟙 x))
+    {p : P ⟶ Q} {g : P ⟶ X} (hp : motive p) (hg : motive g) {a a' : SpanShape.{u}} (e : a ⟶ a') :
+    motive ((diagram p g).map e) := by
+  have key {b b' : WalkingSpan} (e : b ⟶ b') : motive ((span p g).map e) := by
+    obtain _ | j := e
+    · exact (congrArg motive ((span p g).map_id b)).mpr (hid _)
+    · cases j <;> assumption
+  exact key _
+
 end SpanShape
 
 variable {T : Type u} [SmallCategory T] {X P : FinPointed.{u} × T ⥤ SSet.{u}} {t₀ : T}
