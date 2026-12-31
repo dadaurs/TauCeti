@@ -1,0 +1,197 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.CategoryTheory.Bicategory.Tower.Basic
+
+/-!
+# Transport of universal properties of towers
+
+Let `j : X ⟶ Y` be a 1-morphism in a bicategory, and let `Q` and `Q'` be classes of 1-morphisms from
+`X` to `M` and from `Y` to `M`. We say that `j` is *`M`-universal* if composition with `j` is an
+equivalence from the category of 1-morphisms `Y ⟶ M` in `Q'` to the category of 1-morphisms
+`X ⟶ M` in `Q`. An example is the inclusion of the compact objects into a compactly generated
+category, for left adjoint functors and functors that preserve finite colimits.
+
+We show that universal properties of cocones over sequences and of cones over towers can be
+transported along such 1-morphisms.
+
+## Main definitions and results
+
+* `CategoryTheory.Bicategory.IsPrecompEquivalence`: composition with a 1-morphism is an equivalence.
+* `CategoryTheory.Bicategory.TowerCocone.IsWeakColimitAt.of_isPrecompEquivalence`: transport for
+  cocones.
+* `CategoryTheory.Bicategory.TowerCone.IsWeakLimitAt.of_isPrecompEquivalence`: transport for cones.
+-/
+
+public section
+
+universe w v u
+
+namespace CategoryTheory.Bicategory
+
+variable {B : Type u} [Bicategory.{w, v} B]
+
+/-- Composition with `j : X ⟶ Y` is an equivalence from the category of 1-morphisms `Y ⟶ M`
+satisfying `Q'` to the category of 1-morphisms `X ⟶ M` satisfying `Q`. -/
+structure IsPrecompEquivalence {X Y M : B} (j : X ⟶ Y) (Q' : (Y ⟶ M) → Prop) (Q : (X ⟶ M) → Prop) :
+    Prop where
+  comp (f : Y ⟶ M) (hf : Q' f) : Q (j ≫ f)
+  exists_iso (g : X ⟶ M) (hg : Q g) : ∃ f, Q' f ∧ Nonempty (j ≫ f ≅ g)
+  bijective {f g : Y ⟶ M} (hf : Q' f) (hg : Q' g) :
+    Function.Bijective fun η : f ⟶ g ↦ j ◁ η
+
+namespace IsPrecompEquivalence
+
+variable {X Y M : B} {j : X ⟶ Y} {Q' : (Y ⟶ M) → Prop} {Q : (X ⟶ M) → Prop}
+
+lemma exists_iso_eq (h : IsPrecompEquivalence j Q' Q) {f g : Y ⟶ M} (hf : Q' f) (hg : Q' g)
+    (e : j ≫ f ≅ j ≫ g) : ∃ e' : f ≅ g, j ◁ e'.hom = e.hom := by
+  obtain ⟨a, ha⟩ := (h.bijective hf hg).2 e.hom
+  obtain ⟨b, hb⟩ := (h.bijective hg hf).2 e.inv
+  dsimp only at ha hb
+  exact ⟨⟨a, b, (h.bijective hf hf).1 (by simp [ha, hb]),
+    (h.bijective hg hg).1 (by simp [ha, hb])⟩, ha⟩
+
+end IsPrecompEquivalence
+
+variable {C : ℕ → B}
+
+namespace TowerCocone
+
+variable {A : ℕ → B} {ℓ : ∀ n, A n ⟶ A (n + 1)} {L : ∀ n, C n ⟶ C (n + 1)} {j : ∀ n, A n ⟶ C n}
+  (s : ∀ n, ℓ n ≫ j (n + 1) ≅ j n ≫ L n) {D P M : B}
+
+/-- Restriction of a cocone along a morphism of sequences. -/
+@[expose, simps]
+def restrict (c : TowerCocone L M) : TowerCocone ℓ M where
+  ι n := j n ≫ c.ι n
+  iso n := (α_ _ _ _).symm ≪≫ whiskerRightIso (s n) _ ≪≫ α_ _ _ _ ≪≫ whiskerLeftIso (j n) (c.iso n)
+
+lemma restrict_postcomp_equivalent (c : TowerCocone L P) (f : P ⟶ M) :
+    ((c.postcomp f).restrict s).Equivalent ((c.restrict s).postcomp f) :=
+  ⟨fun n ↦ (α_ _ _ _).symm, fun n ↦ by simp [postcomp, restrict]⟩
+
+variable {Q : ∀ ⦃X : B⦄, (X ⟶ M) → Prop} {Q' : ∀ ⦃X : B⦄, (X ⟶ M) → Prop}
+
+lemma equivalent_of_restrict (hj : ∀ n, IsPrecompEquivalence (j n) (Q' (X := C n)) (Q (X := A n)))
+    {c d : TowerCocone L M} (hc : ∀ n, Q' (c.ι n)) (hd : ∀ n, Q' (d.ι n))
+    (h : (c.restrict s).Equivalent (d.restrict s)) : c.Equivalent d := by
+  obtain ⟨θ, hθ⟩ := h
+  choose θ' hθ' using fun n ↦ (hj n).exists_iso_eq (hc n) (hd n) (θ n)
+  refine ⟨θ', fun n ↦ (Iso.inv_comp_eq _).1 (((hj n).bijective (hc n) (hd n)).1 ?_)⟩
+  have h := hθ n
+  rw [← hθ', ← hθ'] at h
+  change ℓ n ◁ j (n + 1) ◁ (θ' (n + 1)).hom ≫ (α_ _ _ _).inv ≫ (s n).hom ▷ d.ι (n + 1) ≫
+    (α_ _ _ _).hom ≫ j n ◁ (d.iso n).hom = ((α_ _ _ _).inv ≫ (s n).hom ▷ c.ι (n + 1) ≫
+    (α_ _ _ _).hom ≫ j n ◁ (c.iso n).hom) ≫ j n ◁ (θ' n).hom at h
+  rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
+    associator_naturality_right_assoc] at h
+  simp only [Category.assoc, cancel_epi] at h
+  simp [h]
+
+lemma exists_restrict_equivalent
+    (hj : ∀ n, IsPrecompEquivalence (j n) (Q' (X := C n)) (Q (X := A n)))
+    (hL : ∀ n (f : C (n + 1) ⟶ M), Q' f → Q' (L n ≫ f))
+    (c : TowerCocone ℓ M) (hc : ∀ n, Q (c.ι n)) :
+    ∃ d : TowerCocone L M, (∀ n, Q' (d.ι n)) ∧ (d.restrict s).Equivalent c := by
+  choose i hi t using fun n ↦ (hj n).exists_iso _ (hc n)
+  replace t n := (t n).some
+  choose σ hσ using fun n ↦ (hj n).exists_iso_eq (hL n _ (hi (n + 1))) (hi n)
+    ((α_ _ _ _).symm ≪≫ whiskerRightIso (s n).symm _ ≪≫ α_ _ _ _ ≪≫
+      whiskerLeftIso (ℓ n) (t (n + 1)) ≪≫ c.iso n ≪≫ (t n).symm)
+  exact ⟨⟨i, σ⟩, hi, t, fun n ↦ by simp [restrict, hσ]⟩
+
+/-- **Transport of weak colimits.** Let `j n : A n ⟶ C n` be a morphism of sequences, `c` a cocone
+over the sequence `A` with point `D`, and `k : D ⟶ P`. Suppose that composition with the `j n` and
+with `k` are equivalences for 1-morphisms with target `M` and `P`. Let `d` be a cocone over the
+sequence `C` with point `P` whose restriction to `A` is the composite of `c` with `k`. If `c` is a
+weak colimit at `M`, then so is `d`. -/
+theorem IsWeakColimitAt.of_isPrecompEquivalence {c : TowerCocone ℓ D} (hc : c.IsWeakColimitAt Q)
+    (hj : ∀ n, IsPrecompEquivalence (j n) (Q' (X := C n)) (Q (X := A n)))
+    {k : D ⟶ P} (hk : IsPrecompEquivalence k (Q' (X := P)) (Q (X := D)))
+    {d : TowerCocone L P} (hd : (d.restrict s).Equivalent (c.postcomp k))
+    (hd' : ∀ n (f : P ⟶ M), Q' f → Q' (d.ι n ≫ f)) : d.IsWeakColimitAt Q' := by
+  have key (f : P ⟶ M) : ((d.postcomp f).restrict s).Equivalent (c.postcomp (k ≫ f)) :=
+    (d.restrict_postcomp_equivalent s f).trans
+      ((hd.postcomp f).trans (c.postcomp_comp_equivalent k f).symm)
+  constructor
+  · intro e he
+    obtain ⟨g, hg, hge⟩ := hc.exists_desc (e.restrict s) fun n ↦ (hj n).comp _ (he n)
+    obtain ⟨f, hf, ⟨φ⟩⟩ := hk.exists_iso g hg
+    exact ⟨f, hf, equivalent_of_restrict s hj (fun n ↦ hd' n f hf) he
+      ((key f).trans ((c.postcomp_equivalent_of_iso φ).trans hge))⟩
+  · rintro f g hf hg ⟨θ, hθ⟩
+    have h : ((d.postcomp f).restrict s).Equivalent ((d.postcomp g).restrict s) :=
+      ⟨fun n ↦ whiskerLeftIso (j n) (θ n), fun n ↦ by
+        have := congrArg (j n ◁ ·) (hθ n)
+        simp only [whiskerLeft_comp] at this
+        change ℓ n ◁ j (n + 1) ◁ (θ (n + 1)).hom ≫ (α_ _ _ _).inv ≫
+          (s n).hom ▷ (d.postcomp g).ι (n + 1) ≫ (α_ _ _ _).hom ≫ j n ◁ ((d.postcomp g).iso n).hom =
+          ((α_ _ _ _).inv ≫ (s n).hom ▷ (d.postcomp f).ι (n + 1) ≫ (α_ _ _ _).hom ≫
+            j n ◁ ((d.postcomp f).iso n).hom) ≫ j n ◁ (θ n).hom
+        rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
+          associator_naturality_right_assoc, this]
+        simp⟩
+    obtain ⟨φ⟩ := hc.nonempty_iso (k ≫ f) (k ≫ g) (hk.comp f hf) (hk.comp g hg)
+      ((key f).symm.trans (h.trans (key g)))
+    obtain ⟨ψ, -⟩ := hk.exists_iso_eq hf hg φ
+    exact ⟨ψ⟩
+
+end TowerCocone
+
+namespace TowerCone
+
+variable {R : ∀ n, C (n + 1) ⟶ C n} {P K K' : B} {Q : ∀ ⦃X : B⦄, (K ⟶ X) → Prop}
+  {Q' : ∀ ⦃X : B⦄, (K' ⟶ X) → Prop}
+
+lemma equivalent_of_precomp {y : K ⟶ K'}
+    (hy : ∀ n, IsPrecompEquivalence y (Q' (X := C n)) (Q (X := C n)))
+    {c d : TowerCone R K'} (hc : ∀ n, Q' (c.π n)) (hd : ∀ n, Q' (d.π n))
+    (h : (c.precomp y).Equivalent (d.precomp y)) : c.Equivalent d := by
+  obtain ⟨θ, hθ⟩ := h
+  choose θ' hθ' using fun n ↦ (hy n).exists_iso_eq (hc n) (hd n) (θ n)
+  refine ⟨θ', fun n ↦ (Iso.inv_comp_eq _).1 (((hy n).bijective (hc n) (hd n)).1 ?_)⟩
+  have h := hθ n
+  rw [← hθ', ← hθ'] at h
+  change (y ◁ (θ' (n + 1)).hom) ▷ R n ≫ (α_ _ _ _).hom ≫ y ◁ (d.iso n).hom =
+    ((α_ _ _ _).hom ≫ y ◁ (c.iso n).hom) ≫ y ◁ (θ' n).hom at h
+  rw [associator_naturality_middle_assoc] at h
+  simp only [Category.assoc, cancel_epi] at h
+  simp [h]
+
+/-- **Transport of weak limits.** Let `y : K ⟶ K'` be a 1-morphism such that composition with `y` is
+an equivalence for 1-morphisms with target the objects of the tower and the point of the cone `c`.
+If `c` is a weak limit at `K'`, then it is a weak limit at `K`. -/
+theorem IsWeakLimitAt.of_isPrecompEquivalence {c : TowerCone R P} (hc : c.IsWeakLimitAt Q')
+    {y : K ⟶ K'} (hy : ∀ n, IsPrecompEquivalence y (Q' (X := C n)) (Q (X := C n)))
+    (hy' : IsPrecompEquivalence y (Q' (X := P)) (Q (X := P)))
+    (hR : ∀ n (f : K' ⟶ C (n + 1)), Q' f → Q' (f ≫ R n))
+    (hc' : ∀ n (f : K' ⟶ P), Q' f → Q' (f ≫ c.π n)) : c.IsWeakLimitAt Q := by
+  constructor
+  · intro d hd
+    choose i hi t using fun n ↦ (hy n).exists_iso _ (hd n)
+    replace t n := (t n).some
+    choose σ hσ using fun n ↦ (hy n).exists_iso_eq (hR n _ (hi (n + 1))) (hi n)
+      ((α_ _ _ _).symm ≪≫ whiskerRightIso (t (n + 1)) _ ≪≫ d.iso n ≪≫ (t n).symm)
+    obtain ⟨f, hf, h⟩ := hc.exists_lift ⟨i, σ⟩ hi
+    exact ⟨y ≫ f, hy'.comp f hf, (c.precomp_comp_equivalent y f).trans ((h.precomp y).trans
+      ⟨t, fun n ↦ by simp [precomp, hσ]⟩)⟩
+  · intro f g hf hg h
+    obtain ⟨f', hf', ⟨a⟩⟩ := hy'.exists_iso f hf
+    obtain ⟨g', hg', ⟨b⟩⟩ := hy'.exists_iso g hg
+    have h' : ((c.precomp f').precomp y).Equivalent ((c.precomp g').precomp y) :=
+      (c.precomp_comp_equivalent y f').symm.trans ((c.precomp_equivalent_of_iso a).trans
+        (h.trans ((c.precomp_equivalent_of_iso b).symm.trans (c.precomp_comp_equivalent y g'))))
+    obtain ⟨e⟩ := hc.nonempty_iso f' g' hf' hg'
+      (equivalent_of_precomp hy (fun n ↦ hc' n _ hf') (fun n ↦ hc' n _ hg') h')
+    exact ⟨a.symm ≪≫ whiskerLeftIso y e ≪≫ b⟩
+
+end TowerCone
+
+end CategoryTheory.Bicategory
+
+end

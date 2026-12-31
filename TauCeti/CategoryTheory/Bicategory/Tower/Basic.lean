@@ -14,7 +14,8 @@ Let `R n : C (n + 1) ⟶ C n` be a tower of 1-morphisms in a bicategory. A cone 
 point `K` consists of 1-morphisms `K ⟶ C n` which are compatible up to specified 2-isomorphisms. We
 say that a cone with point `P` is a *weak limit at `K`* if every cone with point `K` is equivalent
 to the restriction of the given one along a 1-morphism `K ⟶ P`, and if this 1-morphism is unique up
-to isomorphism. Dually, there are cocones over a sequence `L n : C n ⟶ C (n + 1)`.
+to isomorphism. The notion is relative to a class of 1-morphisms. Dually, there are cocones over a
+sequence `L n : C n ⟶ C (n + 1)`.
 
 The main result is that passage to adjoints exchanges both notions: if `P` is a cocone over the
 sequence `L n` whose 1-morphisms are left adjoints, and if it has the universal property with
@@ -30,9 +31,10 @@ every object.
 * `CategoryTheory.Bicategory.TowerCone`, `CategoryTheory.Bicategory.TowerCocone`: cones over a tower
   and cocones over a sequence.
 * `CategoryTheory.Bicategory.TowerCone.Equivalent`: equivalence of cones with the same point.
-* `CategoryTheory.Bicategory.TowerCone.IsWeakLimitAt`: the universal property at an object `K`.
+* `CategoryTheory.Bicategory.TowerCone.IsWeakLimitAt`,
+  `CategoryTheory.Bicategory.TowerCocone.IsWeakColimitAt`: the universal properties at an object.
 * `CategoryTheory.Bicategory.TowerCocone.mate`: the cone of right adjoints.
-* `CategoryTheory.Bicategory.TowerCocone.IsLeftAdjointColimitAt.mate`: universal properties are exchanged.
+* `CategoryTheory.Bicategory.TowerCocone.IsWeakColimitAt.mate`: universal properties are exchanged.
 -/
 
 public section
@@ -111,38 +113,34 @@ lemma precomp_comp_equivalent {K' : B} (c : TowerCone R P) (f : K' ⟶ K) (g : K
     (c.precomp (f ≫ g)).Equivalent ((c.precomp g).precomp f) :=
   ⟨fun n ↦ α_ _ _ _, fun n ↦ by simp [precomp]⟩
 
-/-- A cone is a weak limit at `K` if every cone with point `K` is a restriction of the given one
-along a 1-morphism, which is unique up to isomorphism. -/
-structure IsWeakLimitAt (c : TowerCone R P) (K : B) : Prop where
-  exists_lift (d : TowerCone R K) : ∃ f : K ⟶ P, (c.precomp f).Equivalent d
-  nonempty_iso (f g : K ⟶ P) (h : (c.precomp f).Equivalent (c.precomp g)) : Nonempty (f ≅ g)
+/-- Let `Q` be a class of 1-morphisms out of `K`. A cone is a weak limit at `K` with respect to `Q`
+if every cone with point `K` whose projections are in `Q` is a restriction of the given one along a
+1-morphism in `Q`, which is unique up to isomorphism. -/
+structure IsWeakLimitAt (c : TowerCone R P) (Q : ∀ ⦃X : B⦄, (K ⟶ X) → Prop) : Prop where
+  exists_lift (d : TowerCone R K) (hd : ∀ n, Q (d.π n)) :
+    ∃ f : K ⟶ P, Q f ∧ (c.precomp f).Equivalent d
+  nonempty_iso (f g : K ⟶ P) (hf : Q f) (hg : Q g)
+    (h : (c.precomp f).Equivalent (c.precomp g)) : Nonempty (f ≅ g)
 
 /-- Let `c` and `d` be weak limits at `K`, and let `f` be a comparison of `c` with `d`. Then `f`
 induces a bijection on isomorphism classes of 1-morphisms out of `K`. -/
 theorem IsWeakLimitAt.exists_iso_comp {Q : B} {c : TowerCone R P} {d : TowerCone R Q}
-    (hc : c.IsWeakLimitAt K) (hd : d.IsWeakLimitAt K) {f : P ⟶ Q}
-    (hf : (d.precomp f).Equivalent c) (g : K ⟶ Q) : ∃ h : K ⟶ P, Nonempty (h ≫ f ≅ g) := by
-  obtain ⟨h, hh⟩ := hc.exists_lift (d.precomp g)
-  exact ⟨h, hd.nonempty_iso _ _
+    (hc : c.IsWeakLimitAt fun X (_ : K ⟶ X) ↦ True) (hd : d.IsWeakLimitAt fun X (_ : K ⟶ X) ↦ True)
+    {f : P ⟶ Q} (hf : (d.precomp f).Equivalent c) (g : K ⟶ Q) :
+    ∃ h : K ⟶ P, Nonempty (h ≫ f ≅ g) := by
+  obtain ⟨h, -, hh⟩ := hc.exists_lift (d.precomp g) fun _ ↦ trivial
+  exact ⟨h, hd.nonempty_iso _ _ trivial trivial
     ((d.precomp_comp_equivalent h f).trans ((hf.precomp h).trans hh))⟩
 
 /-- A comparison of two weak limits at `K` is injective on isomorphism classes of 1-morphisms out of
 `K`. -/
 theorem IsWeakLimitAt.nonempty_iso_of_comp {Q : B} {c : TowerCone R P} {d : TowerCone R Q}
-    (hc : c.IsWeakLimitAt K) {f : P ⟶ Q} (hf : (d.precomp f).Equivalent c) {g h : K ⟶ P}
+    (hc : c.IsWeakLimitAt fun X (_ : K ⟶ X) ↦ True) {f : P ⟶ Q}
+    (hf : (d.precomp f).Equivalent c) {g h : K ⟶ P}
     (e : g ≫ f ≅ h ≫ f) : Nonempty (g ≅ h) :=
-  hc.nonempty_iso _ _ (((hf.precomp g).symm.trans (d.precomp_comp_equivalent g f).symm).trans
+  hc.nonempty_iso _ _ trivial trivial (((hf.precomp g).symm.trans (d.precomp_comp_equivalent g f).symm).trans
     ((d.precomp_equivalent_of_iso e).trans
       ((d.precomp_comp_equivalent h f).trans (hf.precomp h))))
-
-/-- A cone is a weak limit at `K` with respect to right adjoints if every cone with point `K` whose
-projections are right adjoints is a restriction of the given one along a right adjoint, which is
-unique up to isomorphism. -/
-structure IsRightAdjointLimitAt (c : TowerCone R P) (K : B) : Prop where
-  exists_lift (d : TowerCone R K) (hd : ∀ n, IsRightAdjoint (d.π n)) :
-    ∃ f : K ⟶ P, IsRightAdjoint f ∧ (c.precomp f).Equivalent d
-  nonempty_iso (f g : K ⟶ P) (hf : IsRightAdjoint f) (hg : IsRightAdjoint g)
-    (h : (c.precomp f).Equivalent (c.precomp g)) : Nonempty (f ≅ g)
 
 end TowerCone
 
@@ -163,13 +161,47 @@ def postcomp (c : TowerCocone L P) (f : P ⟶ M) : TowerCocone L M where
   ι n := c.ι n ≫ f
   iso n := (α_ _ _ _).symm ≪≫ whiskerRightIso (c.iso n) f
 
-/-- A cocone is a weak colimit at `M` with respect to left adjoints if every cocone with point `M`
-whose inclusions are left adjoints is the composite of the given one with a left adjoint, which is
-unique up to isomorphism. -/
-structure IsLeftAdjointColimitAt (c : TowerCocone L P) (M : B) : Prop where
-  exists_desc (d : TowerCocone L M) (hd : ∀ n, IsLeftAdjoint (d.ι n)) :
-    ∃ f : P ⟶ M, IsLeftAdjoint f ∧ (c.postcomp f).Equivalent d
-  nonempty_iso (f g : P ⟶ M) (hf : IsLeftAdjoint f) (hg : IsLeftAdjoint g)
+lemma Equivalent.symm {c d : TowerCocone L M} (h : c.Equivalent d) : d.Equivalent c := by
+  obtain ⟨θ, hθ⟩ := h
+  refine ⟨fun n ↦ (θ n).symm, fun n ↦ ?_⟩
+  rw [Iso.symm_hom, Iso.symm_hom, ← cancel_epi (L n ◁ (θ (n + 1)).hom), ← Category.assoc,
+    ← Category.assoc, hθ, ← whiskerLeft_comp]
+  simp
+
+lemma Equivalent.trans {c d e : TowerCocone L M} (h : c.Equivalent d) (h' : d.Equivalent e) :
+    c.Equivalent e := by
+  obtain ⟨θ, hθ⟩ := h
+  obtain ⟨θ', hθ'⟩ := h'
+  exact ⟨fun n ↦ θ n ≪≫ θ' n, fun n ↦ by simp [hθ', reassoc_of% (hθ n)]⟩
+
+lemma Equivalent.postcomp {c d : TowerCocone L P} (h : c.Equivalent d) (f : P ⟶ M) :
+    (c.postcomp f).Equivalent (d.postcomp f) := by
+  obtain ⟨θ, hθ⟩ := h
+  refine ⟨fun n ↦ whiskerRightIso (θ n) f, fun n ↦ ?_⟩
+  have := congrArg (· ▷ f) (hθ n)
+  simp only [comp_whiskerRight] at this
+  change L n ◁ (θ (n + 1)).hom ▷ f ≫ (α_ _ _ f).inv ≫ (d.iso n).hom ▷ f =
+    ((α_ _ _ f).inv ≫ (c.iso n).hom ▷ f) ≫ (θ n).hom ▷ f
+  rw [associator_inv_naturality_middle_assoc, this, Category.assoc]
+
+lemma postcomp_equivalent_of_iso (c : TowerCocone L P) {f g : P ⟶ M} (e : f ≅ g) :
+    (c.postcomp f).Equivalent (c.postcomp g) :=
+  ⟨fun n ↦ whiskerLeftIso (c.ι n) e, fun n ↦ by
+    change L n ◁ c.ι (n + 1) ◁ e.hom ≫ (α_ _ _ g).inv ≫ (c.iso n).hom ▷ g =
+      ((α_ _ _ f).inv ≫ (c.iso n).hom ▷ f) ≫ c.ι n ◁ e.hom
+    rw [associator_inv_naturality_right_assoc, Category.assoc, whisker_exchange]⟩
+
+lemma postcomp_comp_equivalent {M' : B} (c : TowerCocone L P) (f : P ⟶ M) (g : M ⟶ M') :
+    (c.postcomp (f ≫ g)).Equivalent ((c.postcomp f).postcomp g) :=
+  ⟨fun n ↦ (α_ _ _ _).symm, fun n ↦ by simp [postcomp]⟩
+
+/-- Let `Q` be a class of 1-morphisms to `M`. A cocone is a weak colimit at `M` with respect to `Q`
+if every cocone with point `M` whose inclusions are in `Q` is the composite of the given one with a
+1-morphism in `Q`, which is unique up to isomorphism. -/
+structure IsWeakColimitAt (c : TowerCocone L P) (Q : ∀ ⦃X : B⦄, (X ⟶ M) → Prop) : Prop where
+  exists_desc (d : TowerCocone L M) (hd : ∀ n, Q (d.ι n)) :
+    ∃ f : P ⟶ M, Q f ∧ (c.postcomp f).Equivalent d
+  nonempty_iso (f g : P ⟶ M) (hf : Q f) (hg : Q g)
     (h : (c.postcomp f).Equivalent (c.postcomp g)) : Nonempty (f ≅ g)
 
 variable {R : ∀ n, C (n + 1) ⟶ C n} (adj : ∀ n, L n ⊣ R n)
@@ -212,7 +244,8 @@ theorem equivalent_mate_iff {c d : TowerCocone L M} {p q : ∀ n, M ⟶ C n}
     · rw [← cancel_mono s.hom, Category.assoc, Category.assoc, ← h, ← whiskerLeft_comp_assoc]
       simp
   refine ⟨fun ⟨θ, hθ⟩ ↦ ⟨fun n ↦ ((conjugateIsoEquiv (a n) (b n)).symm (θ n)).symm, fun n ↦ ?_⟩,
-    fun ⟨θ, hθ⟩ ↦ ⟨fun n ↦ conjugateIsoEquiv (a n) (b n) (θ n).symm, fun n ↦ (key n _ _ rfl rfl).2 (hθ n)⟩⟩
+    fun ⟨θ, hθ⟩ ↦ ⟨fun n ↦ conjugateIsoEquiv (a n) (b n) (θ n).symm,
+      fun n ↦ (key n _ _ rfl rfl).2 (hθ n)⟩⟩
   exact (key n _ _ (Equiv.apply_symm_apply _ _) (Equiv.apply_symm_apply _ _)).1 (hθ n)
 
 /-- The cone of right adjoints of a composite cocone is a restriction. -/
@@ -230,9 +263,10 @@ lemma mate_postcomp (c : TowerCocone L P) {p : ∀ n, P ⟶ C n} (a : ∀ n, c.�
 /-- **Passage to adjoints for towers.** If a cocone of left adjoints is a weak colimit at `M` with
 respect to left adjoints, then the cone of right adjoints is a weak limit at `M` with respect to
 right adjoints. -/
-theorem IsLeftAdjointColimitAt.mate {c : TowerCocone L P} (hc : c.IsLeftAdjointColimitAt M)
+theorem IsWeakColimitAt.mate {c : TowerCocone L P}
+    (hc : c.IsWeakColimitAt fun X (f : X ⟶ M) ↦ IsLeftAdjoint f)
     {p : ∀ n, P ⟶ C n} (a : ∀ n, c.ι n ⊣ p n) :
-    (c.mate adj a).IsRightAdjointLimitAt M where
+    (c.mate adj a).IsWeakLimitAt fun X (f : M ⟶ X) ↦ IsRightAdjoint f where
   exists_lift d hd := by
     obtain ⟨l, ⟨b⟩⟩ : ∃ l : ∀ n, C n ⟶ M, Nonempty (∀ n, l n ⊣ d.π n) :=
       ⟨fun n ↦ (hd n).nonempty.some.left, ⟨fun n ↦ (hd n).nonempty.some.adj⟩⟩

@@ -262,9 +262,10 @@ private theorem nonempty_iso (K : QCat.{u}) (f g : K ⟶ omega R)
 
 /-- **The universal property of the coherent limit of a tower.** The coherent limit is a weak limit
 at every quasicategory. -/
-theorem isWeakLimitAt_omegaCone (K : QCat.{u}) : (omegaCone R).IsWeakLimitAt K where
-  exists_lift := exists_lift R K
-  nonempty_iso := nonempty_iso R K
+theorem isWeakLimitAt_omegaCone (K : QCat.{u}) :
+    (omegaCone R).IsWeakLimitAt fun X (_ : K ⟶ X) ↦ True where
+  exists_lift d _ := (exists_lift R K d).imp fun _ h ↦ ⟨trivial, h⟩
+  nonempty_iso f g _ _ := nonempty_iso R K f g
 
 end SSet.QCat
 
