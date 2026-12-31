@@ -200,7 +200,7 @@ omit [(points Q).Quasicategory] [LeftFibration ρ.pointsMap] in
 /-- **Naturality.** The composite of the morphism represented by `p` with the edge given by a
 morphism of a strictly compatible family is represented by the image of `p`. -/
 theorem Represents.comp {L : Type (max u v)} [SmallCategory L] {T : L ⥤ C}
-    [(points P).Quasicategory] [(points Q).Quasicategory]
+    [(points P).Quasicategory]
     (m : CompatibleVertices T Q) {l l' : L} (g : l ⟶ l')
     {p : (P.obj (T.obj l)) _⦋0⦌} {α : HomotopyCategory.mk (ρ.pointsMap.app _ e₀) ⟶
       HomotopyCategory.mk (m.toPoints.app _ (nerveEquiv.symm l))} (h : Represents ρ e₀ p α) :

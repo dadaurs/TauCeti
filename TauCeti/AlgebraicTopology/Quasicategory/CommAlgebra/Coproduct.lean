@@ -62,10 +62,10 @@ namespace SSet.algebraDoubles
 
 variable {X : SSet.{u}} (q : X ⟶ nerve FinPointed.{u})
 
-private abbrev point (b : Bool) : twoPoints.{u} _⦋0⦌ := ULift.up b
+private abbrev point (b : Bool) : twoFactors.{u} _⦋0⦌ := ULift.up b
 
 /-- The inclusion of a copy of `N(Fin_*)`. -/
-private abbrev incl (b : Bool) : nerve FinPointed.{u} ⟶ twoPoints.{u} ⊗ nerve FinPointed.{u} :=
+private abbrev incl (b : Bool) : nerve FinPointed.{u} ⟶ twoFactors.{u} ⊗ nerve FinPointed.{u} :=
   lift (const (point b)) (𝟙 _)
 
 private lemma incl_axes_wedge (b : Bool) : incl.{u} b ≫ axes ≫ nerveMap wedge = 𝟙 _ :=
@@ -102,7 +102,7 @@ private noncomputable abbrev evProd (b : Bool) : nerve FinPointed.{u} ⊗
     (algebraFunctors q ⊗ algebraFunctors q) ⟶ X :=
   _ ◁ (proj q b ≫ markedFamily.ι q _ _) ≫ ihomFamily.ev q algebraShape
 
-private noncomputable def glue : (twoPoints.{u} ⊗ nerve FinPointed.{u}) ⊗
+private noncomputable def glue : (twoFactors.{u} ⊗ nerve FinPointed.{u}) ⊗
     (algebraFunctors q ⊗ algebraFunctors q) ⟶ X where
   app n := ↾fun p ↦ (evProd q p.1.1.down).app n (p.1.2, p.2)
   naturality m n f := by
@@ -125,12 +125,12 @@ private lemma ofProdAux_ev : _ ◁ ofProdAux q ≫ ihomFamily.ev q doubleShape =
   ihomFamily.whiskerLeft_lift_ev _ _ _
 
 private lemma ev_ofProdAux_app {n : SimplexCategoryᵒᵖ}
-    (a : (twoPoints.{u} ⊗ nerve FinPointed.{u} : SSet.{u}).obj n)
+    (a : (twoFactors.{u} ⊗ nerve FinPointed.{u} : SSet.{u}).obj n)
     (y : (algebraFunctors q ⊗ algebraFunctors q : SSet.{u}).obj n) :
     (ihomFamily.ev q doubleShape).app n (a, (ofProdAux q).app n y) =
       (ihomFamily.ev q algebraShape).app n
         (a.2, (proj q a.1.down ≫ markedFamily.ι q _ _).app n y) :=
-  congrArg (fun f : (twoPoints.{u} ⊗ nerve FinPointed.{u}) ⊗ _ ⟶ X ↦ f.app n (a, y))
+  congrArg (fun f : (twoFactors.{u} ⊗ nerve FinPointed.{u}) ⊗ _ ⟶ X ↦ f.app n (a, y))
     (ofProdAux_ev q)
 
 private lemma edge_id_app {U V : SSet.{u}} (f : U ⟶ V) (x : U _⦋0⦌) :
@@ -267,7 +267,7 @@ omit [SymmetricMonoidal q] in
 private lemma ev_axes_app {n : SimplexCategoryᵒᵖ} (b : Bool) (k : (nerve FinPointed.{u}).obj n)
     (y : (algebraPairs q).obj n) :
     (ihomFamily.ev q wedgeShape).app n
-        (axes.app n ((.up b, k) : (twoPoints.{u} ⊗ nerve FinPointed.{u} : SSet.{u}).obj n),
+        (axes.app n ((.up b, k) : (twoFactors.{u} ⊗ nerve FinPointed.{u} : SSet.{u}).obj n),
           (markedFamily.ι q _ _).app n y) =
       (ihomFamily.ev q algebraShape).app n (k, (markedFamily.ι q _ _).app n
         ((proj q b).app n ((toProd q).app n y))) := by
@@ -279,7 +279,7 @@ private lemma ev_axes_app {n : SimplexCategoryᵒᵖ} (b : Bool) (k : (nerve Fin
 /-- The edge of `N(Fin_* × Fin_*)` from `(⟨1⟩, ⟨1⟩)` to `(⟨1⟩, ⟨0⟩)` or `(⟨0⟩, ⟨1⟩)`. -/
 private abbrev split (b : Bool) : Edge (X := nerve (FinPointed.{u} × FinPointed.{u})) oneOne
     (axes.app _ ((.up b, (FinPointed.mk 1).vertex) :
-      (twoPoints.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋0⦌)) :=
+      (twoFactors.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋0⦌)) :=
   Edge.mk (nerve.edgeMk (wedgeSquare.map (X := ((.mk 1, .mk 1), (.up false, .up false)))
     (Y := ((.mk 1, .mk 1), corner (.up b))) (𝟙 _, toCorner (.up b)))).edge
     ((nerve.edgeMk _).src_eq.trans (nerveEquiv.injective rfl))
@@ -310,7 +310,7 @@ omit [SymmetricMonoidal q] in
 private lemma toProd_proj_E (b : Bool) : toProd q ≫ proj q b ≫ eval q (FinPointed.mk 1).vertex =
     markedFamily.ι q _ _ ≫ ihomFamily.evalAt q wedgeShape (axes.app _
       ((.up b, (FinPointed.mk 1).vertex) :
-        (twoPoints.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋0⦌)) := by
+        (twoFactors.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋0⦌)) := by
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ eval q _) (toProd_comp_proj b)).trans ?_)
   exact markedFamily.restr_evalAt _ _ _ _
 

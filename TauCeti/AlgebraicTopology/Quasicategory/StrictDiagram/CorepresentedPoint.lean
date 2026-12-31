@@ -275,10 +275,11 @@ private lemma lastEdge_restrict {F : EnrichedFunctor SSet.{v}
   obtain rfl : θ ⟨1⟩ = l := ULift.ext (Subsingleton.elim (α := Fin 1) _ _)
   exact iff_of_true (TopSet.map θ ⟨1⟩ _).property.1 rfl
 
-/-- **Edges of coherent points over an identity.** An edge between coherent points at the same object
-`X` whose image under a morphism `φ : M ⟶ N` is degenerate gives an edge of `M X`, in the opposite
-direction, whose image in `N X` is degenerate. -/
-theorem exists_edge_of_pointsMap_eq {N : SimplicialCopresheaf C} (φ : Hom M N) {X : C} {x y : (M.obj X) _⦋0⦌}
+/-- **Edges of coherent points over an identity.** An edge between coherent points at the same
+object `X` whose image under a morphism `φ : M ⟶ N` is degenerate gives an edge of `M X`, in the
+opposite direction, whose image in `N X` is degenerate. -/
+theorem exists_edge_of_pointsMap_eq {N : SimplicialCopresheaf C} (φ : Hom M N) {X : C}
+    {x y : (M.obj X) _⦋0⦌}
     (ε : Edge (pointsVertex X x) (pointsVertex X y)) {z : (N.obj X) _⦋0⦌}
     (h : φ.pointsMap.app _ ε.edge = (points N).σ 0 (pointsVertex X z)) :
     ∃ e : Edge y x, (φ.app X).app _ e.edge = (N.obj X).σ 0 z := by

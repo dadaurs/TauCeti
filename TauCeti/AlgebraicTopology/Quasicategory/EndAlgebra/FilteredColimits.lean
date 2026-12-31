@@ -81,7 +81,7 @@ private lemma isEquivalence_uliftDown (X : SSet.{u}) [X.Quasicategory] :
     exact ⟨HomotopyCategory.mk ⟨x⟩, ⟨Iso.refl _⟩⟩⟩
 
 /-- The functor on homotopy categories of a universe lift. -/
-private noncomputable def mapUliftIso {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory]
+private noncomputable def mapUliftIso {X Y : SSet.{u}} [X.Quasicategory]
     (f : X ⟶ Y) : mapHomotopyCategory (uliftFunctor.{v}.map f) ⋙ uliftDown.{v} Y ≅
       uliftDown.{v} X ⋙ mapHomotopyCategory f :=
   NatIso.ofComponents (fun x ↦ Iso.refl _) (by

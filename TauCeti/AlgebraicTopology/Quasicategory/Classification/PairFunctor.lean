@@ -55,7 +55,7 @@ noncomputable def compactUnder (κ : Cardinal.{w}) (c : K _⦋0⦌)
 
 /-- **The functor to the quasicategory of pairs.** A classification of pairs of `κ`-compact objects
 of the members descends from the category of simplices to the undercategory. -/
-theorem IsClassifiedBy.exists_pairFunctor [K.Quasicategory] (hS : S.PreservesCompactObjects)
+theorem IsClassifiedBy.exists_pairFunctor (hS : S.PreservesCompactObjects)
     {Ψ₀ : uliftFunctor.{w + 2}.obj K ⟶ commAlgebras (RexTensor.proj.{w, w + 1} κ)}
     (h : S.IsClassifiedBy (Ψ₀ ≫ functors.map (𝟙 _) (PresentableTensor.quasiInverse hκ hκ')))
     {c : K _⦋0⦌} {x y : S.CompactPoint (coneIndex c)}

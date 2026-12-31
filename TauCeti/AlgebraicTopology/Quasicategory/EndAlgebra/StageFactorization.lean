@@ -52,7 +52,7 @@ open QCat HomotopyCategory PresentableFamily
 
 /-- A version of `SSet.IsCardinalCompact.exists_homMk_comp_homMk_leg_eq_of_leftFibration` for the
 image of a colimit cocone under a functor `Ψ` to the total space of the left fibration. -/
-private lemma exists_comp_map_leg {J U Y C : SSet.{u}} [U.Quasicategory] [Y.Quasicategory]
+private lemma exists_comp_map_leg {J U Y C : SSet.{u}} [Y.Quasicategory]
     [C.Quasicategory] {κ : Cardinal.{w}} [Fact κ.IsRegular] [Small.{w} (Σ n : ℕ, J _⦋n⦌)]
     [J.IsCardinalFiltered κ] (r : Y ⟶ C) [LeftFibration r] {y₀ b : Y _⦋0⦌}
     (h₀ : Y.IsInitialVertex y₀) (h₀' : IsCardinalCompact (r.app _ y₀) κ)

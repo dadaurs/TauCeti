@@ -52,7 +52,7 @@ open CategoryTheory Limits MorphismProperty MonoidalCategory CartesianMonoidalCa
 namespace SSet
 
 /-- The set of the two factors. -/
-abbrev twoPoints : SSet.{u} := (Functor.const SimplexCategoryᵒᵖ).obj (ULift.{u} Bool)
+abbrev twoFactors : SSet.{u} := (Functor.const SimplexCategoryᵒᵖ).obj (ULift.{u} Bool)
 
 /-- The pairs of inert maps. -/
 @[expose]
@@ -75,17 +75,17 @@ def wedgeShape : nerve (FinPointed.{u} × FinPointed.{u}) ⊗ Δ[0] ⟶ nerve Fi
 
 /-- The projection of two copies of `N(Fin_*)` to `N(Fin_*)`, with trivial parameters. -/
 @[expose]
-def doubleShape : (twoPoints.{u} ⊗ nerve FinPointed.{u}) ⊗ Δ[0] ⟶ nerve FinPointed.{u} :=
+def doubleShape : (twoFactors.{u} ⊗ nerve FinPointed.{u}) ⊗ Δ[0] ⟶ nerve FinPointed.{u} :=
   fst _ _ ≫ snd _ _
 
 /-- The inert maps in the two copies of `N(Fin_*)`. -/
 @[expose]
-def doubleInertEdges : Set ((twoPoints.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋1⦌) :=
+def doubleInertEdges : Set ((twoFactors.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋1⦌) :=
   {e | (ComposableArrows.hom e.2).IsInert}
 
 /-- The inclusion of the two axes in `Fin_* × Fin_*`. -/
 @[expose]
-def axes : twoPoints.{u} ⊗ nerve FinPointed.{u} ⟶ nerve (FinPointed.{u} × FinPointed.{u}) where
+def axes : twoFactors.{u} ⊗ nerve FinPointed.{u} ⟶ nerve (FinPointed.{u} × FinPointed.{u}) where
   app _ := ↾fun p ↦ p.2 ⋙ wedgeLeg p.1
 
 lemma doubleShape_eq : doubleShape.{u} = axes ▷ _ ≫ wedgeShape := by
@@ -93,7 +93,7 @@ lemma doubleShape_eq : doubleShape.{u} = axes ▷ _ ≫ wedgeShape := by
   exact (congrArg (fun k ↦ (x.1.2 : (nerve FinPointed.{u}).obj n) ⋙ k)
     (wedgeLeg_comp_wedge x.1.1)).symm
 
-lemma axes_mem {e : (twoPoints.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋1⦌}
+lemma axes_mem {e : (twoFactors.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋1⦌}
     (he : e ∈ doubleInertEdges) : axes.app _ e ∈ pairInertEdges :=
   isInert_wedgeSquare_map _ he he
 
@@ -132,7 +132,7 @@ private noncomputable abbrev ρ : F₂.{u} ⟶ F₂ ⊗ nerve Q.{u} := lift (�
 private lemma ρ_σ : ρ.{u} ≫ σ = 𝟙 _ := by
   rfl
 
-private noncomputable def t : F₂.{u} ⊗ twoPoints.{u} ⟶ twoPoints ⊗ nerve FinPointed.{u} where
+private noncomputable def t : F₂.{u} ⊗ twoFactors.{u} ⟶ twoFactors ⊗ nerve FinPointed.{u} where
   app _ := ↾fun p ↦ (p.2, p.1 ⋙ wedgeProj p.2)
 
 private lemma t_axes : t.{u} ≫ axes = F₂ ◁ points v ≫ σ := by
@@ -140,7 +140,7 @@ private lemma t_axes : t.{u} ≫ axes = F₂ ◁ points v ≫ σ := by
   refine .trans ?_ (congrArg (fun y ↦ (σ.app n (x.1, y) : F₂.{u}.obj n)) (points_app v n _)).symm
   exact (congrArg (fun k ↦ (x.1 : F₂.{u}.obj n) ⋙ k) (sectL_corner_comp_wedgeSquare x.2)).symm
 
-private noncomputable def r : twoPoints.{u} ⊗ nerve FinPointed.{u} ⟶ F₂ ⊗ twoPoints where
+private noncomputable def r : twoFactors.{u} ⊗ nerve FinPointed.{u} ⟶ F₂ ⊗ twoFactors where
   app _ := ↾fun p ↦ (p.2 ⋙ wedgeLeg p.1, p.1)
 
 private lemma r_t : r.{u} ≫ t = 𝟙 _ := by
@@ -181,7 +181,7 @@ private lemma H_σ : H.{u}.h ≫ σ = fst _ _ ≫ axes := by
 private noncomputable def M : Set ((F₂.{u} ⊗ nerve Q.{u} : SSet.{u}) _⦋1⦌) :=
   {e | e.1 ∈ pairInertEdges}
 
-private noncomputable def M' : Set ((F₂.{u} ⊗ twoPoints.{u} : SSet.{u}) _⦋1⦌) :=
+private noncomputable def M' : Set ((F₂.{u} ⊗ twoFactors.{u} : SSet.{u}) _⦋1⦌) :=
   {e | e.1 ∈ pairInertEdges}
 
 private lemma edge_id_mem (a : F₂.{u} _⦋0⦌) : (Edge.id a).edge ∈ pairInertEdges := by
@@ -190,7 +190,7 @@ private lemma edge_id_mem (a : F₂.{u} _⦋0⦌) : (Edge.id a).edge ∈ pairIne
   rw [h]
   exact ⟨(inert_iff _).1 (inert.id_mem _), (inert_iff _).1 (inert.id_mem _)⟩
 
-private lemma component_H_mem (k : (twoPoints.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋0⦌) :
+private lemma component_H_mem (k : (twoFactors.{u} ⊗ nerve FinPointed.{u} : SSet.{u}) _⦋0⦌) :
     (H.component k).edge ∈ M.{u} := by
   have h : ((H.component k).edge : (F₂.{u} ⊗ nerve Q.{u} : SSet.{u}) _⦋1⦌).1 =
       (Edge.id (axes.app _ k)).edge := by
@@ -205,7 +205,7 @@ private lemma σ_mem {e : (F₂.{u} ⊗ nerve Q.{u} : SSet.{u}) _⦋1⦌} (he : 
     σ.app _ e ∈ pairInertEdges :=
   isInert_wedgeSquare_map _ he.1 he.2
 
-private lemma t_mem {e : (F₂.{u} ⊗ twoPoints.{u} : SSet.{u}) _⦋1⦌} (he : e ∈ M') :
+private lemma t_mem {e : (F₂.{u} ⊗ twoFactors.{u} : SSet.{u}) _⦋1⦌} (he : e ∈ M') :
     t.app _ e ∈ doubleInertEdges := by
   obtain ⟨e, ⟨_ | _⟩⟩ := e
   · exact he.1

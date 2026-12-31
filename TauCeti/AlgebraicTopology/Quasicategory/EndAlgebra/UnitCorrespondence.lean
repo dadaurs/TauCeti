@@ -101,7 +101,7 @@ def unitPoint (u : (S.functor.obj (.mk 0, SimplexIndex.vertex c)) _⦋0⦌) :
 end PresentableFamily
 
 /-- Commutative triangles are preserved by functors, up to changes of the endpoints. -/
-private lemma homMk_comp_map {X Y : SSet.{w}} [X.Quasicategory] [Y.Quasicategory] (F : X ⟶ Y)
+private lemma homMk_comp_map {X Y : SSet.{w}} [X.Quasicategory] (F : X ⟶ Y)
     {x y z : X _⦋0⦌} {e : Edge x y} {f : Edge y z} {g : Edge x z} (h : homMk e ≫ homMk f = homMk g)
     {x' y' z' : Y _⦋0⦌} {e' : Edge x' y'} {f' : Edge y' z'} {g' : Edge x' z'}
     (he : e'.edge = F.app _ e.edge) (hf : f'.edge = F.app _ f.edge)
