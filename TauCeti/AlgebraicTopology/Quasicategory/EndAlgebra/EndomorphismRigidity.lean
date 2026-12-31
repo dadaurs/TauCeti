@@ -17,6 +17,29 @@ import TauCeti.AlgebraicTopology.Quasicategory.Limit.ColimitCoconeUniqueness
 
 /-!
 # Endomorphisms of objects of the undercategory of the endomorphism functor
+
+Let `V` be a member of the universal family of presentably symmetric monoidal `∞`-categories, let
+`R` be the endomorphism functor on the objects `x` under `V`, and let `A` be a commutative algebra
+in `V`. An object of the undercategory of `R` at `A` is an object `x` under `V` with a map from `A`
+to the endomorphism algebra of the unit of `x`, equivalently with a map `φ` from the image of `A`
+in `x` to the unit. If `φ` is rigid, then every endomorphism of this object is an equivalence: its
+underlying symmetric monoidal functor commutes with the functors from `V` and with `φ`, hence is an
+equivalence, and equivalences are detected on underlying functors.
+
+## Main statements
+
+* `SSet.commAlgebras.agreeUpToTarget_map_restrict_transpose`: the maps to the units which correspond
+  to a transformation to the endomorphism algebras are compatible with the transition functors.
+* `CategoryTheory.Functor.weightedNerve.HasStrictColimits.preservesFiberwiseRealizations`: a strict
+  transformation which preserves realizations levelwise induces a functor which preserves fibrewise
+  realizations.
+* `SSet.UniversalPresentableFamily.isEquivalence_of_isRigid`: endomorphisms of a rigid object are
+  equivalences.
+
+## References
+
+* P. Scholze, *Geometry and Higher Category Theory*, Theorem 3.11
+* J. Lurie, *Higher Algebra*, §4.8.5
 -/
 
 public section

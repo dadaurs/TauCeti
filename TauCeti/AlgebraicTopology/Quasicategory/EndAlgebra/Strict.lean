@@ -67,6 +67,11 @@ noncomputable def arrowsToBase :
   map (leftComma.diagramπ f x hx) ≫ baseChange V (CategoryTheory.Prod.fst _ _)
 
 omit [∀ n, Quasicategory (V.obj n)] [∀ l, Quasicategory (X.obj l)] in
+lemma arrowsToBase_def : arrowsToBase f x hx =
+    map (leftComma.diagramπ f x hx) ≫ baseChange V (CategoryTheory.Prod.fst _ _) :=
+  (rfl)
+
+omit [∀ n, Quasicategory (V.obj n)] [∀ l, Quasicategory (X.obj l)] in
 @[reassoc (attr := simp)]
 lemma arrowsToBase_π : arrowsToBase f x hx ≫ π V =
     π _ ≫ nerveMap (CategoryTheory.Prod.fst FinPointed.{u} T) := by

@@ -130,15 +130,17 @@ variable [E.Quasicategory] [B.Quasicategory] [E₀.Quasicategory] {g : E₀ ⟶ 
 /-- **Initial vertices of comma quasicategories.** Let `E₀` be the base change along `R : K ⟶ B` of
 a left fibration `q : E ⟶ B` with an initial vertex over `b`, with projection `k` to `K`. There is a
 homotopy `τ` from the constant map at `b` to `k ≫ R` with the following properties. Every arrow
-from `b` to a value `R x` is homotopic to the component of `τ` at a vertex of `E₀` over `x`. Let `w`
-be a vertex of `E₀` all of whose endomorphisms are equivalences. If there is a homotopy `t` from the
-constant map at `k w` to `k` such that the composite of the component of `τ` at `w` with the image
-of `t` under `R` is homotopic to `τ`, then `w` is an initial vertex of `E₀`. -/
+from `b` to a value `R x` is homotopic to the component of `τ` at a vertex of `E₀` over `x`. If a
+component of `τ` is an equivalence, then the vertex of `E₀` lies over an initial vertex of `E`. Let
+`w` be a vertex of `E₀` all of whose endomorphisms are equivalences. If there is a homotopy `t` from
+the constant map at `k w` to `k` such that the composite of the component of `τ` at `w` with the
+image of `t` under `R` is homotopic to `τ`, then `w` is an initial vertex of `E₀`. -/
 theorem exists_tautologicalHomotopy (sq : IsPullback g k q R) (he : E.IsInitialVertex e)
     (hb : q.app _ e = b) :
     ∃ τ : Homotopy (const b : E₀ ⟶ B) (k ≫ R),
       (∀ {x : K _⦋0⦌} (η : Edge b (R.app _ x)), ∃ (w : E₀ _⦋0⦌) (η' : Edge b (R.app _ x)),
         k.app _ w = x ∧ η'.edge = (τ.component w).edge ∧ homMk η' = homMk η) ∧
+      (∀ w, (τ.component w).IsEquivalence → E.IsInitialVertex (g.app _ w)) ∧
       ∀ {w : E₀ _⦋0⦌} (_ : ∀ f : Edge w w, f.IsEquivalence)
         (c : Homotopy (const b : E₀ ⟶ B) (const (k.app _ w) ≫ R))
         (_ : c.h = (const w : E₀ ⟶ E₀) ▷ Δ[1] ≫ τ.h) (t : Homotopy (const (k.app _ w)) k),
@@ -151,7 +153,8 @@ theorem exists_tautologicalHomotopy (sq : IsPullback g k q R) (he : E.IsInitialV
   obtain ⟨s'⟩ := hc.nonempty_edge ((ihomObj₀Equiv E₀ E).symm g)
   obtain ⟨s, rfl⟩ := (ihomEdgeEquiv _ _).symm.surjective s'
   refine ⟨Homotopy.mk' (s.h ≫ q) (by rw [← Category.assoc, s.h₀, const_comp])
-    (by rw [← Category.assoc, s.h₁, sq.w]), fun {x} η ↦ ?_, fun {w} hw c hc t ht ↦ ?_⟩
+    (by rw [← Category.assoc, s.h₁, sq.w]), fun {x} η ↦ ?_, fun w hw ↦ ?_,
+      fun {w} hw c hc t ht ↦ ?_⟩
   · obtain ⟨y, hy, ε, hε⟩ := exists_edge_lift q η
     let ω : Δ[0] ⟶ E₀ := sq.lift (const y) (const x) (by rw [const_comp, const_comp, hy])
     have hg : g.app _ (yonedaEquiv ω) = y := by
@@ -170,6 +173,14 @@ theorem exists_tautologicalHomotopy (sq : IsPullback g k q R) (he : E.IsInitialV
         subst ha
         exact hf
       exact (key hy h).trans (congrArg homMk (Edge.ext hε))
+  · have hs : ((s.component w).map q).IsEquivalence := by
+      refine (Edge.isEquivalence_iff_of_edge_eq ?_).1 hw
+      refine (Homotopy.component_edge (Homotopy.mk' (s.h ≫ q) _ _) _).trans ?_
+      refine Eq.trans ?_ (Edge.map_edge _ _).symm
+      refine Eq.trans ?_ (congrArg (q.app _) (Homotopy.component_edge s _)).symm
+      exact (congrArg yonedaEquiv (Category.assoc _ _ _)).symm.trans (yonedaEquiv_comp _ _)
+    refine (((Edge.isEquivalence_map_iff_of_leftFibration q _).1 hs).isInitialVertex_iff).1 ?_
+    rwa [show (const e : E₀ ⟶ E).app _ w = e by simp]
   let s₀ : Homotopy (const e : E₀ ⟶ E) (const (g.app _ w)) :=
     Homotopy.mk' ((const w : E₀ ⟶ E₀) ▷ Δ[1] ≫ s.h)
       (by rw [ι₀_comp_assoc, s.h₀, comp_const]) (by rw [ι₁_comp_assoc, s.h₁, const_comp])
@@ -207,14 +218,15 @@ theorem exists_tautologicalHomotopy_of_isLocalization [K.Quasicategory] (sq : Is
     ∃ τ : Homotopy (const b : E₀ ⟶ B) (k ≫ R),
       (∀ {x : K _⦋0⦌} (η : Edge b (R.app _ x)), ∃ (w : E₀ _⦋0⦌) (η' : Edge b (R.app _ x)),
         k.app _ w = x ∧ η'.edge = (τ.component w).edge ∧ homMk η' = homMk η) ∧
+      (∀ w, (τ.component w).IsEquivalence → E.IsInitialVertex (g.app _ w)) ∧
       ∀ {T : SSet.{u}} {ℓ : T ⟶ E₀} {W : Set (T _⦋1⦌)} (_ : IsLocalization ℓ W) {w : E₀ _⦋0⦌}
         (_ : ∀ f : Edge w w, f.IsEquivalence)
         (c : Homotopy (const b : T ⟶ B) (const (k.app _ w) ≫ R))
         (_ : c.h = (const w : T ⟶ E₀) ▷ Δ[1] ≫ τ.h) (t : Homotopy (const (k.app _ w)) (ℓ ≫ k)),
         homMk ((ihomEdgeEquiv _ _).symm c) ≫ homMk ((ihomEdgeEquiv _ _).symm (t.postcomp R)) =
           homMk ((ihomEdgeEquiv _ _).symm (τ.precomp ℓ)) → E₀.IsInitialVertex w := by
-  obtain ⟨τ, hτ', hτ⟩ := exists_tautologicalHomotopy sq he hb
-  refine ⟨τ, hτ', fun {T ℓ W} hℓ {w} hw c hc t ht ↦ ?_⟩
+  obtain ⟨τ, hτ', hτ'', hτ⟩ := exists_tautologicalHomotopy sq he hb
+  refine ⟨τ, hτ', hτ'', fun {T ℓ W} hℓ {w} hw c hc t ht ↦ ?_⟩
   have hf (Z : SSet.{u}) [Z.Quasicategory] := (hℓ.fullyFaithfulMapHomotopyCategoryPreApp Z).faithful
   have := (hℓ.fullyFaithfulMapHomotopyCategoryPreApp K).full
   have hpre {Z : SSet.{u}} {f g : E₀ ⟶ Z} (H : Homotopy f g) {f' g' : T ⟶ Z} (H' : Homotopy f' g')
