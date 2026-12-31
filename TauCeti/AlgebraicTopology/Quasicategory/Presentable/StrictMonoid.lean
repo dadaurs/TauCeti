@@ -232,6 +232,30 @@ theorem IsCardinalPresentablyMonoidal.preservesCompactTuples_strictModel {κ : C
     IsCardinalCompact (k.app (op ⦋0⦌) x) κ) ((strictModel q).map_comp _ _)).mp ?_
   exact (he.isCardinalCompact_iff (κ := κ) _).1 h₁
 
+section
+
+variable {κ : Cardinal.{w}} {X : SSet.{w + 1}} {q : X ⟶ nerve FinPointed.{w + 1}}
+
+/-- The underlying quasicategory of the strict model is `κ`-presentable. -/
+theorem IsCardinalPresentablyMonoidal.presentable_strictModel
+    (hq : IsCardinalPresentablyMonoidal.{w, w + 1} κ q) [CoCartesianFibration q] :
+    PresentableTensor.objects.{w, w + 1} κ ((strictModel q).obj (.mk 1)) := by
+  have h := strictModel.isCategoricalEquivalence_eval q (.mk 1)
+  have h' : IsPresentable.{w, w + 1} (fiber q (FinPointed.mk 1).vertex : SSet) :=
+    hq.cardinalPresentableObjects_fiber.isPresentable
+  exact ⟨inferInstance, (h.isCardinalAccessible_iff κ).2 hq.isCardinalAccessible,
+    ((h.isPresentable_iff.{w, w + 1}).2 h').toHasColimitsOfSize⟩
+
+/-- The operations of the strict model preserve small colimits in each variable. -/
+theorem IsCardinalPresentablyMonoidal.isMultilinearMonoid_strictModel
+    (hq : IsCardinalPresentablyMonoidal.{w, w + 1} κ q) [CoCartesianFibration q] :
+    IsMultilinearMonoid smallShape.{w, w + 1} (strictModel q) :=
+  have := hq.symmetricMonoidal
+  hq.preservesTensorColimits.preservesProductColimits.isMultilinearMonoid
+    (strictModel.isCategoricalEquivalence_segal _ hq.symmetricMonoidal.isSegal)
+
+end
+
 end SSet
 
 end

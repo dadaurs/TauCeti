@@ -89,6 +89,22 @@ lemma comp (hF : HasConservativeRightAdjoint.{w} F) {p : D ⟶ D'}
   exact (Edge.isEquivalence_map_iff_of_isFullyFaithful e.inv.hom f).1
     (h _ ((Edge.isEquivalence_iff_of_edge_eq rfl).1 hf))
 
+/-- The property is invariant under precomposition with equivalences. -/
+lemma comp_left {p : D' ⟶ C} (hF : HasConservativeRightAdjoint.{w} F)
+    (hp : IsCategoricalEquivalence p) : HasConservativeRightAdjoint.{w} (p ≫ F) := by
+  obtain ⟨G, ⟨adj⟩, h, hG⟩ := hF
+  obtain ⟨e, rfl⟩ := (isCategoricalEquivalence_iff_exists_equivalence p).1 hp
+  let a := (Bicategory.Equivalence.mkOfAdjointifyCounit e.unit e.counit).adj
+  have he : IsCategoricalEquivalence e.inv :=
+    (isCategoricalEquivalence_iff_exists_equivalence _).2 ⟨e.symm, rfl⟩
+  have := he.isFullyFaithful
+  refine ⟨G ≫ e.inv, ⟨a.comp adj⟩, fun x y f hf ↦ h f ?_,
+    (preservesColimitsOfShapes_smallShape_iff.{w, w + 1} _).1 (PreservesColimitsOfShapes.comp
+      ((preservesColimitsOfShapes_smallShape_iff.{w, w + 1} _).2 hG)
+        (he.preservesColimitsOfShapes _))⟩
+  exact (Edge.isEquivalence_map_iff_of_isFullyFaithful e.inv.hom _).1
+    ((Edge.isEquivalence_iff_of_edge_eq rfl).1 hf)
+
 /-- Cancellation of an equivalence. -/
 lemma of_comp {F : C ⟶ D} {p : D ⟶ D'} (hF : HasConservativeRightAdjoint.{w} (F ≫ p))
     (hp : IsCategoricalEquivalence p) : HasConservativeRightAdjoint.{w} F := by
