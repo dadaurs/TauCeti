@@ -128,7 +128,8 @@ theorem isMultilinearFamily (hp : IsLevelwiseEquivalence p)
     | ⟨some .right⟩ => isMultilinearFamily_coneFamily) fun e t ↦ ?_
   exact SpanShape.diagram_map_induction (C := FinPointed.{w + 1} × SimplexIndex E ⥤ SSet.{w + 1})
     (motive := fun {W W'} f ↦ PreservesColimitsOfShapes smallShape.{w, w + 1}
-      (X := W.obj (.mk 1, t)) (Y := W'.obj (.mk 1, t)) (NatTrans.app f (.mk 1, t))) (fun _ _ _ h ↦ h)
+      (X := W.obj (.mk 1, t)) (Y := W'.obj (.mk 1, t)) (NatTrans.app f (.mk 1, t)))
+    (fun _ _ _ h ↦ h)
       ((hp.2.2 (.mk 1, t)).preservesColimitsOfShapes _) (hg t) e
 
 private lemma preservesCompactTuples_coneFamily (hS : S.PreservesCompactObjects) :
