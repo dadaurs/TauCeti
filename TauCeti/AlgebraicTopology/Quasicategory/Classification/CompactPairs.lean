@@ -62,7 +62,8 @@ def CompactPoint.compactPoint (x : S.CompactPoint j) (l : L) :
   ⟨x.point l, (mem_compactObjects_obj_zero_iff _).2 (x.isCardinalCompact l)⟩
 
 /-- Two compatible families of `κ`-compact objects define strict pairs. -/
-noncomputable def compactPairs (x y : S.CompactPoint j) : StrictPairs.{w + 1} (j ⋙ compactDiagram hS) where
+noncomputable def compactPairs (x y : S.CompactPoint j) :
+    StrictPairs.{w + 1} (j ⋙ compactDiagram hS) where
   fst := x.compactPoint
   snd := y.compactPoint
   map_fst g := Subtype.ext ((compactDiagram_map_val hS (j.map g) _).trans (x.map_point g))

@@ -8,6 +8,8 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.SmallLimits
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.PresentablyMonoidal
+import TauCeti.AlgebraicTopology.Quasicategory.CardinalFiltered.Sifted
+import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.FiberwiseRealizations
 import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.Free
 import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.LocallySmall
 import TauCeti.AlgebraicTopology.Quasicategory.CommAlgebra.SiftedColimits
@@ -44,11 +46,38 @@ colimits.
 
 public section
 
-universe w
+universe w v
 
 open CategoryTheory Simplicial Opposite TauCeti
 
 namespace SSet.IsCardinalPresentablyMonoidal
+
+/-- **Filtered colimits of commutative algebras are computed on underlying objects**, for shapes
+which are quasicategories. In contrast to
+`SSet.IsCardinalPresentablyMonoidal.preservesCardinalFilteredColimits_forget`, the ambient
+quasicategory may be large. -/
+theorem isColimitCocone_comp_forget {X : SSet.{max (w + 1) v}}
+    {q : X ⟶ nerve FinPointed.{max (w + 1) v}} {κ : Cardinal.{w}} [CoCartesianFibration q]
+    (hq : IsCardinalPresentablyMonoidal.{w, v} κ q) {K : SSet.{max (w + 1) v}} [K.Quasicategory]
+    [Small.{w} (Σ n : ℕ, K _⦋n⦌)] [K.IsCardinalFiltered κ]
+    {φ : join K Δ[0] ⟶ algebraFunctors q} (hφ : IsColimitCocone φ) :
+    IsColimitCocone (φ ≫ algebraFunctors.forget q) := by
+  have := hq.symmetricMonoidal
+  have := hq.hasColimitsOfSize
+  have := hq.isCardinalAccessible
+  have hκ :=
+    IsCardinalAccessible.isRegular (C := (fiber q (FinPointed.mk 1).vertex : SSet)) (κ := κ)
+  have : IsWeaklyContractible K := IsCardinalFiltered.isWeaklyContractible hκ.aleph0_le
+  have : IsSifted K := IsCardinalFiltered.isSifted hκ K
+  have hK : PreservesTensorColimits (fun _ : PUnit.{1} ↦ K) q := fun a ↦ by
+    obtain ⟨s, t, h₀, h₁, h₂, ht⟩ := hq.preservesTensorColimits a
+    have := (preservesColimitsOfShapes_smallShape_iff t).1 ht
+    exact ⟨s, t, h₀, h₁, h₂, (preservesColimitsOfShapes_iff_isColimit_map _ t).2
+      fun _ _ _ h _ hc ↦
+        PreservesColimitsOfSize.isColimit_map_of_small.{w, max (w + 1) v} t h hc⟩
+  have hK' := hK.hasFiberwiseColimits ((hasColimitsOfShapes_iff_exists_isColimit _).2
+    fun _ p ↦ HasColimitsOfSize.exists_isColimit_of_small.{w, max (w + 1) v} p)
+  exact algebraFunctors.preservesColimitsOfShapes_forget (fun _ : PUnit.{1} ↦ hK') ⟨⟩ _ hφ
 
 variable {X : SSet.{w + 1}} {q : X ⟶ nerve FinPointed.{w + 1}} {κ : Cardinal.{w}}
   [CoCartesianFibration q]

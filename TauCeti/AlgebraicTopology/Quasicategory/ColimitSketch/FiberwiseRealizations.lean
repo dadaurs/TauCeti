@@ -239,39 +239,58 @@ theorem PreservesTensorColimits.isColimitCocone_comp_transport [SymmetricMonoida
   isColimitCocone_comp_transport_of_const h hC
     (fun d ↦ isColimitCocone_const_of_isWeaklyContractible d) F hφ
 
-/-- **Realizations in a symmetric monoidal quasicategory.** Let `q` be a symmetric monoidal
-quasicategory whose underlying quasicategory has geometric realizations, and let `a ⊗ -` preserve
-them for all `a`. Then `q` has fibrewise realizations. -/
-theorem PreservesTensorColimits.hasFiberwiseRealizations [SymmetricMonoidal q]
-    (h : PreservesTensorColimits (fun _ : PUnit.{1} ↦ simplicialShape.{u}) q)
-    (hC : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u})
-      (fiber q (FinPointed.mk 1).vertex)) : HasFiberwiseRealizations q := by
+/-- A symmetric monoidal quasicategory has fibrewise colimits of a connected sifted shape `K` if
+its tensor product preserves them and constant cocones of shape `K` are colimit cocones. -/
+private lemma hasFiberwiseColimits_of_const [SymmetricMonoidal q]
+    {K : SSet.{u}} [K.Quasicategory] [IsSifted K] [K.IsConnected]
+    (h : PreservesTensorColimits (fun _ : PUnit.{1} ↦ K) q)
+    (hC : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ K) (fiber q (FinPointed.mk 1).vertex))
+    (h₀ : ∀ d : (strictModel q).obj (.mk 1) _⦋0⦌, IsColimitCocone (const d : join K Δ[0] ⟶ _)) :
+    HasFiberwiseColimits K q := by
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have : X.Quasicategory := quasicategory_of_innerFibration q
   have he n := strictModel.isCategoricalEquivalence_eval q n
-  have : IsSifted simplicialShape.{u} := isSifted_uliftFunctor_nerve_simplexCategory_op
   refine hasFiberwiseColimits_iff.2 fun b d hd ↦ ?_
   obtain ⟨n, rfl⟩ := nerveEquiv.symm.surjective b
   -- Lift the diagram to the strict model.
   have sq : CommSq (initial.to _) (initial.to _) (strictModel.eval q n) (fiber.lift d q _ hd) :=
     ⟨initialIsInitial.hom_ext _ _⟩
-  have := strictModel.rlp_eval q n (initial.to simplicialShape.{u}) (.infer_property _)
+  have := strictModel.rlp_eval q n (initial.to K) (.infer_property _)
   obtain ⟨ψ, hψ, hψ'⟩ := strictModel.exists_isColimitCocone hC sq.lift
   have hψ₁ : join.inl _ _ ≫ ψ ≫ strictModel.eval q n = fiber.lift d q _ hd := by
     rw [reassoc_of% hψ, sq.fac_right]
   refine ⟨(ψ ≫ strictModel.eval q n) ≫ (fiber q _).ι, ?_, ?_, ?_⟩
   · exact (Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ (fiber q _).ι) hψ₁).trans (fiber.lift_ι _ _ _ _))
-  · have := simplicialShape.isConnected.{u}
-    refine isColimitCocone_comp_fiber_ι _ fun b' e ψ' hψ'' ↦ ?_
+  · refine isColimitCocone_comp_fiber_ι _ fun b' e ψ' hψ'' ↦ ?_
     obtain ⟨F⟩ := CoCartesianFibration.exists_transport q e
     refine ((F.isCoCartesianPushforward (ψ ≫ strictModel.eval q n)).equivalentFunctors
       hψ'').isColimitCocone_iff.1 ?_
-    exact isColimitCocone_comp_transport_of_const h hC
-      (fun d ↦ simplicialShape.isColimitCocone_const d) F
+    exact isColimitCocone_comp_transport_of_const h hC h₀ F
       (((he n).isColimitCocone_comp_iff _).2 hψ')
   · exact (Category.assoc _ _ _).trans
       ((congrArg ((ψ ≫ strictModel.eval q n) ≫ ·) (fiber.ι_comp q _)).trans (comp_const _ _))
+
+/-- **Sifted colimits in a symmetric monoidal quasicategory.** Let `K` be a sifted and weakly
+contractible quasicategory, such that the underlying quasicategory of `q` has colimits of shape `K`
+which are preserved by `a ⊗ -` for all `a`. Then `q` has fibrewise colimits of shape `K`. -/
+theorem PreservesTensorColimits.hasFiberwiseColimits [SymmetricMonoidal q]
+    {K : SSet.{u}} [K.Quasicategory] [IsSifted K] [IsWeaklyContractible K]
+    (h : PreservesTensorColimits (fun _ : PUnit.{1} ↦ K) q)
+    (hC : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ K) (fiber q (FinPointed.mk 1).vertex)) :
+    HasFiberwiseColimits K q :=
+  hasFiberwiseColimits_of_const h hC fun d ↦ isColimitCocone_const_of_isWeaklyContractible d
+
+/-- **Realizations in a symmetric monoidal quasicategory.** Let `q` be a symmetric monoidal
+quasicategory whose underlying quasicategory has geometric realizations, and let `a ⊗ -` preserve
+them for all `a`. Then `q` has fibrewise realizations. -/
+theorem PreservesTensorColimits.hasFiberwiseRealizations [SymmetricMonoidal q]
+    (h : PreservesTensorColimits (fun _ : PUnit.{1} ↦ simplicialShape.{u}) q)
+    (hC : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u})
+      (fiber q (FinPointed.mk 1).vertex)) : HasFiberwiseRealizations q :=
+  have : IsSifted simplicialShape.{u} := isSifted_uliftFunctor_nerve_simplexCategory_op
+  have := simplicialShape.isConnected.{u}
+  hasFiberwiseColimits_of_const h hC fun d ↦ simplicialShape.isColimitCocone_const d
 
 end Tensor
 
