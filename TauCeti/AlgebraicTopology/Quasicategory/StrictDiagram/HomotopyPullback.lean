@@ -55,11 +55,11 @@ noncomputable def isom.map (f : Y ⟶ Y') : (isom Y : SSet.{v}) ⟶ isom Y' :=
 lemma isom.map_ι (f : Y ⟶ Y') : isom.map f ≫ (isom Y').ι = (isom Y).ι ≫ (ihom Δ[1]).map f :=
   Subcomplex.lift_ι _ _
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma isom.map_isomSource (f : Y ⟶ Y') : isom.map f ≫ isomSource Y' = isomSource Y ≫ f := by
   rw [isom.map_ι_assoc, ihom_map_evalAt, Category.assoc]
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma isom.map_isomTarget (f : Y ⟶ Y') : isom.map f ≫ isomTarget Y' = isomTarget Y ≫ f := by
   rw [isom.map_ι_assoc, ihom_map_evalAt, Category.assoc]
 
@@ -74,10 +74,10 @@ lemma isom.map_comp (f : Y ⟶ Y') (g : Y' ⟶ Y'') : isom.map (f ≫ g) = isom.
 noncomputable def isom.const (Y : SSet.{v}) : Y ⟶ isom Y :=
   Subcomplex.lift _ (isom.range_constMaps_le (C := Y))
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma isom.const_isomSource : isom.const Y ≫ isomSource Y = 𝟙 _ := by simp [isom.const]
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma isom.const_isomTarget : isom.const Y ≫ isomTarget Y = 𝟙 _ := by simp [isom.const]
 
 lemma isom.const_ι : isom.const Y ≫ (isom Y).ι =

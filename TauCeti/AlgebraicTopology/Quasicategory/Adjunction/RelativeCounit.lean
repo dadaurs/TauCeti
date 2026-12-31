@@ -43,7 +43,7 @@ variable {C D S X : SSet.{u}} {p : C ⟶ S} {q : D ⟶ S} (L : RelativeAdjunctio
 
 /-- **The counit and its triangle identity** for a relative adjunction whose source is replaced by
 the base of a trivial fibration with a section. -/
-theorem exists_counit {e : C ⟶ X} {t : X ⟶ S} [InnerFibration t]
+theorem exists_counit {e : C ⟶ X} {t : X ⟶ S}
     (he : (monomorphisms SSet.{u}).rlp e) (ht : e ≫ t = p) {s : X ⟶ C} (hs : s ≫ e = 𝟙 X)
     {V : D ⟶ X} (hV : L.right ≫ e = V) (hVt : V ≫ t = q) (hF : (s ≫ L.left) ≫ q = t) :
     ∃ ε : of (p := q) (r := q) (V ≫ s ≫ L.left) (by rw [Category.assoc, hF, hVt]) ⟶

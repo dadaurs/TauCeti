@@ -44,7 +44,7 @@ open Functor.weightedNerve (π map map_π mapCoCartesianFunctor mapCoCartesianFu
   fiberIso_hom_naturality)
 
 /-- Equal lifts are isomorphic. -/
-private noncomputable def isoOfEq {K X B : SSet.{u}} {p : X ⟶ B} [InnerFibration p] {r : K ⟶ B}
+private noncomputable def isoOfEq {K X B : SSet.{u}} {p : X ⟶ B} {r : K ⟶ B}
     {f g : K ⟶ X} {hf : f ≫ p = r} {hg : g ≫ p = r} (h : f = g) : of f hf ≅ of g hg :=
   eqToIso (Subtype.ext h)
 

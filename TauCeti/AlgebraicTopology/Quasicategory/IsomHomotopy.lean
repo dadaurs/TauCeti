@@ -69,12 +69,12 @@ variable (H : Homotopy f g) (hH : ∀ x, (H.component x).IsEquivalence)
 lemma ofHomotopy_ι : ofHomotopy H hH ≫ (isom Y).ι = curry ((β_ _ _).hom ≫ H.h) :=
   Subcomplex.lift_ι _ _
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma ofHomotopy_isomSource : ofHomotopy H hH ≫ isomSource Y = f := by
   rw [ofHomotopy_ι_assoc, curry_evalAt, ← Category.assoc, lift_braiding_hom]
   exact H.h₀
 
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma ofHomotopy_isomTarget : ofHomotopy H hH ≫ isomTarget Y = g := by
   rw [ofHomotopy_ι_assoc, curry_evalAt, ← Category.assoc, lift_braiding_hom]
   exact H.h₁

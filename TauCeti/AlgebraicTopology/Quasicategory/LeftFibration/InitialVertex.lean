@@ -117,7 +117,7 @@ lemma homMk_postcomp_eq {X Y Z : SSet.{u}} {f g : X ⟶ Y} {H H' : Homotopy f g}
   exact key (he H) (he H') h'
 
 /-- Two edges out of an initial vertex with the same target are homotopic. -/
-private lemma homMk_eq_of_isInitialVertex [E.Quasicategory] {e x : E _⦋0⦌}
+private lemma homMk_eq_of_isInitialVertex {e x : E _⦋0⦌}
     (he : E.IsInitialVertex e) (f g : Edge e x) : homMk f = homMk g := by
   obtain ⟨c⟩ := he.nonempty_compStruct f (Edge.id x) g
   rw [← homMk_comp_homMk c, homMk_id, Category.comp_id]

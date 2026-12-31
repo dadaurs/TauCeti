@@ -78,7 +78,7 @@ private lemma comp_inv_comp_eq {C : Type*} [Category* C] {x₁ x₂ x₃ x₄ x�
 
 
 /-- Rigidity only has to be checked for endofunctors. -/
-theorem CoCartesianFunctor.isRigid_of_forall_endomorphism [CoCartesianFibration q] {Y : SSet.{u}}
+theorem CoCartesianFunctor.isRigid_of_forall_endomorphism {Y : SSet.{u}}
     {y : Y ⟶ nerve FinPointed.{u}} [CoCartesianFibration y] (F : CoCartesianFunctor q y)
     {a : LiftCategory q (𝟙 (nerve FinPointed.{u}))} {b : LiftCategory y (𝟙 (nerve FinPointed.{u}))}
     (φ : (push F.hom F.hom_comp (𝟙 _)).obj a ⟶ b)
@@ -160,7 +160,7 @@ private lemma conj_comp_eq {C : Type*} [Category* C] {x₁ x₁' x₂ x₂' y₂
 /-- **Invariance of rigidity.** Let `E : D ⟶ D'` be an equivalence of symmetric monoidal
 quasicategories which identifies `φ : F a ⟶ b` with `φ' : F' a ⟶ b'`. If `φ` is rigid, then so is
 `φ'`. -/
-theorem CoCartesianFunctor.IsRigid.comp [CoCartesianFibration q] {Y Y' : SSet.{u}}
+theorem CoCartesianFunctor.IsRigid.comp {Y Y' : SSet.{u}}
     {y : Y ⟶ nerve FinPointed.{u}} {y' : Y' ⟶ nerve FinPointed.{u}} [CoCartesianFibration y]
     [CoCartesianFibration y'] {F : CoCartesianFunctor q y} {F' : CoCartesianFunctor q y'}
     {a : LiftCategory q (𝟙 (nerve FinPointed.{u}))} {b : LiftCategory y (𝟙 (nerve FinPointed.{u}))}
@@ -241,7 +241,7 @@ private lemma conj_inv_comp_eq {C D : Type*} [Category* C] [Category* D] (Φ : C
 /-- **Invariance of the extension property under equivalences.** Let `E : D ⟶ D'` be an equivalence
 of symmetric monoidal quasicategories which identifies `φ : F a ⟶ b` with `φ' : F' a ⟶ b'`. If `φ`
 has the extension property, then so does `φ'`. -/
-theorem CoCartesianFunctor.HasExtensionProperty.comp [CoCartesianFibration q] {Y Y' : SSet.{u}}
+theorem CoCartesianFunctor.HasExtensionProperty.comp {Y Y' : SSet.{u}}
     {y : Y ⟶ nerve FinPointed.{u}} {y' : Y' ⟶ nerve FinPointed.{u}} [CoCartesianFibration y]
     [CoCartesianFibration y'] {F : CoCartesianFunctor q y} {F' : CoCartesianFunctor q y'}
     {a : LiftCategory q (𝟙 (nerve FinPointed.{u}))} {b : LiftCategory y (𝟙 (nerve FinPointed.{u}))}

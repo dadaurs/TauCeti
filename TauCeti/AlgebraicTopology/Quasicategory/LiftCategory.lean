@@ -120,7 +120,7 @@ lemma homClass_eq_id {a : LiftCategory p r} (H : Homotopy a.val a.val)
   refine congrArg yonedaEquiv ((ihomOver.homEquiv.symm_apply_eq).2 (Subtype.ext ?_))
   exact h.trans (ihomOver.homEquiv_const_coe a).symm
 
-private lemma isEquivalence_of_map_fiber_ι {Y S : SSet.{u}} [Quasicategory Y] [Quasicategory S]
+private lemma isEquivalence_of_map_fiber_ι {Y S : SSet.{u}} [Quasicategory S]
     {A : Y.Subcomplex} {r : Y ⟶ S} [InnerFibration r] {t : S _⦋0⦌} (hA : A = fiber r t)
     {x y : (A : SSet) _⦋0⦌} (e : Edge x y) (h : (e.map A.ι).IsEquivalence) : e.IsEquivalence := by
   subst hA

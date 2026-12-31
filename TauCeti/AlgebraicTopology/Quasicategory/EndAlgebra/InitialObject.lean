@@ -175,7 +175,7 @@ private lemma exists_vertex [B.Quasicategory] {N E₀ : SSet.{u}} (hN : IsTermin
     ((congrArg Edge.edge (Homotopy.component_precomp τ (const w) y)).trans
       (congrArg (fun v ↦ (τ.component v).edge) (by simp : (const w : N ⟶ E₀).app _ y = w)))
 
-private lemma cls_comp_eqToHom_congr {Z E₀ : SSet.{u}} [B.Quasicategory] {k₀ : E₀ ⟶ K}
+private lemma cls_comp_eqToHom_congr {Z E₀ : SSet.{u}} {k₀ : E₀ ⟶ K}
     {τ : Homotopy (const A : E₀ ⟶ B) (k₀ ≫ R)} {f f' : Z ⟶ E₀} (hf : f = f')
     {H : Homotopy (const A) (f ≫ k₀ ≫ R)} (hH : H.h = f ▷ Δ[1] ≫ τ.h)
     {H' : Homotopy (const A) (f' ≫ k₀ ≫ R)} (hH' : H'.h = f' ▷ Δ[1] ≫ τ.h) {g : Z ⟶ B}

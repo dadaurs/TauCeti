@@ -97,7 +97,7 @@ private abbrev apex (hp : IsLevelwiseEquivalence p) : PresentableFamily κ E :=
 theorem isSegalDiagram_member (hp : IsLevelwiseEquivalence p)
     [hZ : ∀ l, Quasicategory ((spanFamily p g).obj l)] (l) :
     IsSegalDiagram (monoidFamily.member (spanFamily p g) l) := by
-  have hq (a l) : Quasicategory (((SpanShape.diagram p g).obj a).obj l) := hZ (l.1, l.2, a)
+  have hq (a l) : Quasicategory (((SpanCategory.diagram p g).obj a).obj l) := hZ (l.1, l.2, a)
   exact totalFamily.isSegalDiagram_member (fun a ↦ match a with
     | ⟨none⟩ => (apex hp).isSegalDiagram
     | ⟨some .left⟩ => (S.constant j t₀).isSegalDiagram
@@ -128,7 +128,7 @@ theorem isMultilinearFamily (hp : IsLevelwiseEquivalence p)
     | ⟨none⟩ => (apex hp).isMultilinearFamily
     | ⟨some .left⟩ => (S.constant j t₀).isMultilinearFamily
     | ⟨some .right⟩ => isMultilinearFamily_coneFamily) fun e t ↦ ?_
-  exact SpanShape.diagram_map_induction (C := FinPointed.{w + 1} × SimplexIndex E ⥤ SSet.{w + 1})
+  exact SpanCategory.diagram_map_induction (C := FinPointed.{w + 1} × SimplexIndex E ⥤ SSet.{w + 1})
     (motive := fun {W W'} f ↦ PreservesColimitsOfShapes smallShape.{w, w + 1}
       (X := W.obj (.mk 1, t)) (Y := W'.obj (.mk 1, t)) (NatTrans.app f (.mk 1, t)))
     (fun _ _ _ h ↦ h)
@@ -159,7 +159,7 @@ theorem preservesCompactTuples (hS : S.PreservesCompactObjects) (hp : IsLevelwis
     | ⟨some .left⟩ =>
       PresentableFamily.preservesCompactObjects_constant j t₀ hS
     | ⟨some .right⟩ => preservesCompactTuples_coneFamily hS) fun e t ↦ ?_
-  exact SpanShape.diagram_map_induction (C := FinPointed.{w + 1} × SimplexIndex E ⥤ SSet.{w + 1})
+  exact SpanCategory.diagram_map_induction (C := FinPointed.{w + 1} × SimplexIndex E ⥤ SSet.{w + 1})
     (motive := fun {W W'} f ↦ ∀ x : (W.obj (.mk 1, t)) _⦋0⦌, IsCardinalCompact x κ →
       IsCardinalCompact (C := W'.obj (.mk 1, t)) ((f.app (.mk 1, t)).app _ x) κ) (fun _ _ h ↦ h)
       (fun x hx ↦ ((hp.2.2 (.mk 1, t)).isCardinalCompact_iff x κ).2 hx) (hg t) e

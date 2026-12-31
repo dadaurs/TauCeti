@@ -117,7 +117,7 @@ private lemma cls_precomp_eq_comp {Z X Y : SSet.{u}} (i : Z ⟶ X) {f g h : X �
 composite of `r` and `R`, and let `i₁ ← z → i₂` be a span of maps such that `r` sends the
 components of the first leg to equivalences. Then there is a transformation from `r i₁` to `r i₂`
 whose image under `R` is compatible with the restrictions of `β`. -/
-private lemma exists_homotopy_of_span {N K₀ K Y B : SSet.{u}} [Y.Quasicategory] [B.Quasicategory]
+private lemma exists_homotopy_of_span {N K₀ K Y B : SSet.{u}} [Y.Quasicategory]
     {i : K₀ ⟶ K} {e₁ e₂ : N ⟶ K₀} {z : N ⟶ K} (h₁ : Homotopy z (e₁ ≫ i))
     (h₂ : Homotopy z (e₂ ≫ i)) {r : K ⟶ Y} {R : Y ⟶ B} {σ : K₀ ⟶ Y} (hr : i ≫ r = σ)
     (h : ∀ x, ((h₁.postcomp r).component x).IsEquivalence) {A : B _⦋0⦌}
@@ -223,11 +223,11 @@ private lemma exists_classifySpan
     (hA : (ihomOver.obj₀Equiv A.val).val = a.val) {d : SectionCategory P}
     (hd : IsCoCartesianLift (π P) d.val)
     (ψ : (act.{w + 1} (CategoryTheory.Prod.fst _ _) v).obj a ⟶ d) :
-    ∃ (r : nerve (SimplexIndex E × SpanShape.{w + 1}) ⟶ (cosliceModel S.base c : SSet.{w + 1}))
+    ∃ (r : nerve (SimplexIndex E × SpanCategory.{w + 1}) ⟶ (cosliceModel S.base c : SSet.{w + 1}))
       (hr : nerveMap (spanFamily.legs _) ≫ r = nerveMap (spanFamily.fold t₀ ⋙ k) ≫ lastVertex _)
       (α : Homotopy (const A) (nerveMap (spanFamily.fold t₀ ⋙ k) ≫ R'))
       (β : Homotopy (const A) (r ≫ R)),
-      (∀ t, ((nerve.edgeMk (𝟙 t ×ₘ SpanShape.homMk.{w + 1} WalkingSpan.Hom.fst)).map
+      (∀ t, ((nerve.edgeMk (𝟙 t ×ₘ SpanCategory.homMk.{w + 1} WalkingSpan.Hom.fst)).map
         r).IsEquivalence) ∧
       AgreeUpToTarget ((restrict ((𝟭 FinPointed.{w + 1}).prod (Sum.inl_ _ _)) _).map
         (transpose ε (spanFamily.fold t₀ ⋙ k) α)) ((SectionCategory.map p).map ψ) ∧
@@ -267,7 +267,7 @@ private lemma exists_classifySpan
     (spanFamily.legs _) (spanFamily.fold t₀ ⋙ k) hZ (spanFamily.isSegalDiagram_member g hp)
     (spanFamily.presentable g hp) (spanFamily.isMultilinearFamily g hp hg)
     (spanFamily.preservesCompactTuples g hS hp hgκ)
-    (v := ((𝟭 _).prod (CategoryTheory.Prod.fst _ SpanShape.{w + 1})).whiskerLeft v ≫
+    (v := ((𝟭 _).prod (CategoryTheory.Prod.fst _ SpanCategory.{w + 1})).whiskerLeft v ≫
       spanFamily.fromApex p g)
     (fun l ↦ match l with
       | (t, ⟨none⟩) => hv t
@@ -350,8 +350,8 @@ theorem exists_transformation_of_span
   obtain ⟨ζ, hζ⟩ := MapCategory.cls_surjective (MapCategory.cls α' ≫
     MapCategory.cls (ρ.precomp (nerveMap (spanFamily.fold t₀ ⋙ k))))
   let ν (a : WalkingSpan) : CategoryTheory.Prod.sectL (SimplexIndex E)
-      (SpanShape.mk.{w + 1} .zero) ⟶ CategoryTheory.Prod.sectL _ (SpanShape.mk a) :=
-    { app t := 𝟙 t ×ₘ SpanShape.homMk (SpanShape.fromZero a)
+      (SpanCategory.mk.{w + 1} .zero) ⟶ CategoryTheory.Prod.sectL _ (SpanCategory.mk a) :=
+    { app t := 𝟙 t ×ₘ SpanCategory.homMk (SpanCategory.fromZero a)
       naturality _ _ f := Prod.ext ((Category.comp_id f).trans (Category.id_comp f).symm)
         ((Category.id_comp _).trans (Category.comp_id _).symm) }
   let i₁ := Sum.inl_.{w + 1, w + 1, w + 1, w + 1} (SimplexIndex E) (SimplexIndex E)

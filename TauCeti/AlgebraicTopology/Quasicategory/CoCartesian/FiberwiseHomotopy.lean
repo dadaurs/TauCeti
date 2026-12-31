@@ -48,7 +48,7 @@ lemma QCat.IsCategoricalEquivalence.of_homotopy {U V : QCat.{u}} {f g : U ⟶ V}
 
 /-- Functors joined by a homotopy over the base whose components are equivalences induce functors
 of the fibres joined by such a homotopy. -/
-theorem CoCartesianFunctor.exists_homotopy_fiberMap [S.Quasicategory] [InnerFibration p]
+theorem CoCartesianFunctor.exists_homotopy_fiberMap [S.Quasicategory]
     [InnerFibration q] {F G : CoCartesianFunctor p q}
     (H : Homotopy F.hom G.hom) (hH : H.h ≫ q = fst _ _ ≫ p)
     (hH' : ∀ x, (H.component x).IsEquivalence) (s : S _⦋0⦌) :

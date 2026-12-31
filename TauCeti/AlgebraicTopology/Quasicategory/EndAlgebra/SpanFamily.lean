@@ -21,7 +21,7 @@ the second one.
 
 ## Main definitions
 
-* `SSet.SpanShape`: the category `· ← · → ·` in an arbitrary universe.
+* `SSet.SpanCategory`: the category `· ← · → ·` in an arbitrary universe.
 * `SSet.spanFamily p g`, `SSet.spanFamily.legs`, `SSet.spanFamily.fold`
 * `SSet.spanFamily.legsIso`: the restriction to the two outer copies.
 * `SSet.spanFamily.fromApex`: the maps from the apex to the members of the span.
@@ -44,15 +44,15 @@ namespace SSet
 attribute [local instance] uliftCategory
 
 /-- The category `· ← · → ·`, in the universe `u`. -/
-def SpanShape : Type u := ULiftHom.{u} (ULift.{u} WalkingSpan)
+def SpanCategory : Type u := ULiftHom.{u} (ULift.{u} WalkingSpan)
 
-namespace SpanShape
+namespace SpanCategory
 
-instance : SmallCategory SpanShape.{u} :=
+instance : SmallCategory SpanCategory.{u} :=
   inferInstanceAs (SmallCategory (ULiftHom.{u} (ULift.{u} WalkingSpan)))
 
 /-- An object of the shape of spans. -/
-abbrev mk (a : WalkingSpan) : SpanShape.{u} := ULiftHom.up.obj (.up a)
+abbrev mk (a : WalkingSpan) : SpanCategory.{u} := ULiftHom.up.obj (.up a)
 
 /-- A morphism of the shape of spans. -/
 abbrev homMk {a b : WalkingSpan} (f : a ⟶ b) : mk.{u} a ⟶ mk b :=
@@ -61,7 +61,7 @@ abbrev homMk {a b : WalkingSpan} (f : a ⟶ b) : mk.{u} a ⟶ mk b :=
 variable {C : Type*} [Category* C] {P Q X : C}
 
 /-- The span given by two morphisms. -/
-abbrev diagram (p : P ⟶ Q) (g : P ⟶ X) : SpanShape.{u} ⥤ C :=
+abbrev diagram (p : P ⟶ Q) (g : P ⟶ X) : SpanCategory.{u} ⥤ C :=
   (ULiftHom.down : ULiftHom.{u} (ULift.{u} WalkingSpan) ⥤ _) ⋙ ULift.downFunctor ⋙ span p g
 
 /-- The morphisms from the apex. -/
@@ -73,14 +73,14 @@ def fromZero (a : WalkingSpan) : (WalkingSpan.zero ⟶ a) :=
 /-- The morphisms from the apex, as a transformation. -/
 @[simps]
 def cone (p : P ⟶ Q) (g : P ⟶ X) :
-    (Functor.const SpanShape.{u}).obj P ⟶ diagram p g where
+    (Functor.const SpanCategory.{u}).obj P ⟶ diagram p g where
   app a := (span p g).map (fromZero (ULiftHom.objDown a).down)
   naturality _ _ _ := (Category.id_comp _).trans ((congrArg (span p g).map
     (Subsingleton.elim _ _)).trans ((span p g).map_comp _ _))
 
 /-- The morphisms of a span are the identities and the two legs. -/
 lemma diagram_map_induction {motive : ∀ {x y : C}, (x ⟶ y) → Prop} (hid : ∀ x, motive (𝟙 x))
-    {p : P ⟶ Q} {g : P ⟶ X} (hp : motive p) (hg : motive g) {a a' : SpanShape.{u}} (e : a ⟶ a') :
+    {p : P ⟶ Q} {g : P ⟶ X} (hp : motive p) (hg : motive g) {a a' : SpanCategory.{u}} (e : a ⟶ a') :
     motive ((diagram p g).map e) := by
   have key {b b' : WalkingSpan} (e : b ⟶ b') : motive ((span p g).map e) := by
     obtain _ | j := e
@@ -88,22 +88,22 @@ lemma diagram_map_induction {motive : ∀ {x y : C}, (x ⟶ y) → Prop} (hid : 
     · cases j <;> assumption
   exact key _
 
-end SpanShape
+end SpanCategory
 
 variable {T : Type u} [SmallCategory T] {X P : FinPointed.{u} × T ⥤ SSet.{u}} {t₀ : T}
   (p : P ⟶ CategoryTheory.Prod.fst _ _ ⋙ monoidFamily.member X t₀) (g : P ⟶ X)
 
 /-- The span `X t₀ ← P → X` as a strict family. -/
-abbrev spanFamily : FinPointed.{u} × (T × SpanShape.{u}) ⥤ SSet.{u} :=
-  totalFamily (SpanShape.diagram p g)
+abbrev spanFamily : FinPointed.{u} × (T × SpanCategory.{u}) ⥤ SSet.{u} :=
+  totalFamily (SpanCategory.diagram p g)
 
 namespace spanFamily
 
 variable (T) in
 /-- The inclusion of the two outer copies of `T`. -/
-abbrev legs : T ⊕ T ⥤ T × SpanShape.{u} :=
-  Functor.sum' (CategoryTheory.Prod.sectL T (SpanShape.mk .left))
-    (CategoryTheory.Prod.sectL T (SpanShape.mk .right))
+abbrev legs : T ⊕ T ⥤ T × SpanCategory.{u} :=
+  Functor.sum' (CategoryTheory.Prod.sectL T (SpanCategory.mk .left))
+    (CategoryTheory.Prod.sectL T (SpanCategory.mk .right))
 
 /-- The functor which is constant on the first copy of `T` and the identity on the second one. -/
 abbrev fold (t₀ : T) : T ⊕ T ⥤ T := Functor.sum' ((Functor.const T).obj t₀) (𝟭 T)
@@ -143,13 +143,13 @@ lemma quasicategory (hX : ∀ l, Quasicategory (X.obj l)) (hP : ∀ l, Quasicate
 
 /-- The maps from the apex. -/
 @[simps]
-def fromApex : (𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanShape.{u}) ⋙ P ⟶
+def fromApex : (𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanCategory.{u}) ⋙ P ⟶
     spanFamily p g where
-  app l := ((SpanShape.cone p g).app l.2.2).app (l.1, l.2.1)
+  app l := ((SpanCategory.cone p g).app l.2.2).app (l.1, l.2.1)
   naturality l l' f := by
-    refine (((SpanShape.cone p g).app l'.2.2).naturality (f.1 ×ₘ f.2.1)).trans ?_
+    refine (((SpanCategory.cone p g).app l'.2.2).naturality (f.1 ×ₘ f.2.1)).trans ?_
     refine (congrArg (fun z ↦ z.app (l.1, l.2.1) ≫ _) ((Category.id_comp _).symm.trans
-      ((SpanShape.cone p g).naturality f.2.2))).trans ?_
+      ((SpanCategory.cone p g).naturality f.2.2))).trans ?_
     exact Category.assoc _ _ _
 
 /-- The maps from the apex, on the first outer copy. -/
@@ -176,7 +176,7 @@ lemma whiskerLeft_legs {V : FinPointed.{u} ⥤ SSet.{u}} {f : CategoryTheory.Pro
       ((CategoryTheory.Prod.sectL _ t₀).whiskerLeft f)) (hg : v ≫ g = f) :
     ((𝟭 FinPointed.{u}).prod (fold t₀)).whiskerLeft f ≫ (legsIso p g).hom =
       ((𝟭 FinPointed.{u}).prod (legs T)).whiskerLeft
-        (((𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanShape.{u})).whiskerLeft v ≫
+        (((𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanCategory.{u})).whiskerLeft v ≫
           fromApex p g) := by
   ext1
   ext1 ⟨n, l⟩

@@ -137,7 +137,7 @@ theorem exists_section {f : CategoryTheory.Prod.fst _ _ ⋙ V ⟶ X}
     (ψ : (act.{u} (CategoryTheory.Prod.fst _ _) v).obj a ⟶ d) :
     ∃ (z : SectionCategory (spanFamily p g)) (_ : IsCoCartesianLift (π _) z.val)
       (φ : (act.{u} (CategoryTheory.Prod.fst _ _)
-        (((𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanShape.{u})).whiskerLeft v ≫
+        (((𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanCategory.{u})).whiskerLeft v ≫
           fromApex p g)).obj a ⟶ z)
       (x : SectionCategory ((𝟭 FinPointed.{u}).prod (fold t₀) ⋙ X))
       (_ : IsCoCartesianLift (π _) x.val)
@@ -151,7 +151,7 @@ theorem exists_section {f : CategoryTheory.Prod.fst _ _ ⋙ V ⟶ X}
         Arrow.mk ((SectionCategory.map g).map ψ) := by
   have hf : ((𝟭 FinPointed.{u}).prod (fold t₀)).whiskerLeft f ≫ (legsIso p g).hom =
       ((𝟭 FinPointed.{u}).prod (legs T)).whiskerLeft
-        (((𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanShape.{u})).whiskerLeft v ≫
+        (((𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanCategory.{u})).whiskerLeft v ≫
           fromApex p g) := by
     refine whiskerLeft_legs p g (hp.trans ?_) hg
     ext1
@@ -159,7 +159,7 @@ theorem exists_section {f : CategoryTheory.Prod.fst _ _ ⋙ V ⟶ X}
     exact hm l.1
   have hZ := quasicategory p g inferInstance inferInstance
   obtain ⟨z, hz, φ, x, hx, φ', h, h'⟩ := exists_section_aux (CategoryTheory.Prod.fst _ T)
-    ((𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanShape.{u}))
+    ((𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanCategory.{u}))
     ((𝟭 FinPointed.{u}).prod (legs T)) (fromApex p g) (legsIso p g) hf hd ψ
   refine ⟨z, hz, φ, x, hx, φ', h, (Functor.arrow_map_eq _ h').trans ?_,
     (Functor.arrow_map_eq _ h').trans ?_⟩

@@ -120,7 +120,7 @@ private lemma comp_map_comp_map {C D : Type*} [Category* C] [Category* D] (Φ : 
 preserves realizations and which identifies `φ' : F' a ⟶ b'` with `φ : F a ⟶ b`. If `φ` has the
 extension property, then so does `φ'`. -/
 theorem CoCartesianFunctor.HasExtensionProperty.of_comp {Y Y' : SSet.{u}}
-    {y : Y ⟶ nerve FinPointed.{u}} {y' : Y' ⟶ nerve FinPointed.{u}} [InnerFibration q]
+    {y : Y ⟶ nerve FinPointed.{u}} {y' : Y' ⟶ nerve FinPointed.{u}}
     [InnerFibration y] [InnerFibration y'] {F : CoCartesianFunctor q y}
     {F' : CoCartesianFunctor q y'}
     {a : LiftCategory q (𝟙 (nerve FinPointed.{u}))} {b : LiftCategory y (𝟙 (nerve FinPointed.{u}))}

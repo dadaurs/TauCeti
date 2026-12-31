@@ -58,7 +58,7 @@ lemma evalAt_one_app_arrow {a b : X _⦋0⦌} (e : Edge a b) :
 
 /-- An edge of `Fun(Δ[1], X)` between the vertices given by edges `e` and `e'` defines a
 commutative square in the homotopy category. -/
-theorem homMk_comp_homMk_of_edge_arrow [X.Quasicategory] {a b a' b' : X _⦋0⦌} {e : Edge a b}
+theorem homMk_comp_homMk_of_edge_arrow {a b a' b' : X _⦋0⦌} {e : Edge a b}
     {e' : Edge a' b'} {k₀ : Edge a a'} {k₁ : Edge b b'} {v v' : ((ihom Δ[1]).obj X) _⦋0⦌}
     (E : Edge v v') (hv : v = (ihomObj₀Equiv _ _).symm (yonedaEquiv.symm e.edge))
     (hv' : v' = (ihomObj₀Equiv _ _).symm (yonedaEquiv.symm e'.edge))

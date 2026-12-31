@@ -52,7 +52,7 @@ private lemma isEquivalence_of_map_ι {Y : SSet.{u}} {A : Y.Subcomplex} {P : Y _
   exact (Edge.isEquivalence_map_fullEnhancedSubcategory_ι_iff P e).1 h
 
 omit [InnerFibration q] in
-private lemma isEquivalence_of_map_fiber_ι {Y S : SSet.{u}} [Quasicategory Y] [Quasicategory S]
+private lemma isEquivalence_of_map_fiber_ι {Y S : SSet.{u}} [Quasicategory S]
     {A : Y.Subcomplex} {r : Y ⟶ S} [InnerFibration r] {t : S _⦋0⦌} (hA : A = fiber r t)
     {x y : (A : SSet) _⦋0⦌} (e : Edge x y) (h : (e.map A.ι).IsEquivalence) : e.IsEquivalence := by
   subst hA
