@@ -23,6 +23,7 @@ inverse, up to equivalence over the base.
 
 * `SSet.CoCartesianFunctor.IsFiberwiseEquivalence.exists_comp_iso`
 * `SSet.CoCartesianFunctor.IsFiberwiseEquivalence.exists_inverse_iso`
+* `SSet.CoCartesianFunctor.nonempty_fiberMap_iso`
 
 ## References
 
@@ -33,7 +34,7 @@ public section
 
 universe u
 
-open CategoryTheory
+open CategoryTheory Simplicial
 
 namespace SSet
 
@@ -58,6 +59,24 @@ theorem IsFiberwiseEquivalence.exists_comp_iso
   refine (hF.isCoCartesian_map_iff _).1 ?_
   exact (T.isCoCartesian_map_of_homotopy H
     (isEquivalence_component_of_isIso (hH := hH) hi) f hf).of_edge_eq rfl
+
+omit [CoCartesianFibration y] [CoCartesianFibration z] in
+/-- Functors which are equivalent over the base induce isomorphic functors of the fibres. -/
+theorem nonempty_fiberMap_iso [InnerFibration y] [InnerFibration z] {F G : CoCartesianFunctor y z}
+    (e : of F.hom F.hom_comp ≅ of G.hom G.hom_comp) (s : S _⦋0⦌) :
+    Nonempty ((ObjectProperty.homMk (F.fiberMap s) :
+      (⟨fiber y s, inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber z s, inferInstance⟩) ≅
+        ObjectProperty.homMk (G.fiberMap s)) := by
+  have := quasicategory_of_innerFibration z
+  obtain ⟨H, hH, hH'⟩ := exists_homClass_eq e.hom
+  obtain ⟨K, hK⟩ := exists_homotopy_fiberMap H hH
+    (isEquivalence_component_of_isIso (hH := hH) (hH' ▸ e.isIso_hom)) s
+  let K' : Homotopy (ObjectProperty.homMk (F.fiberMap s) :
+      (⟨fiber y s, inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber z s, inferInstance⟩).hom
+        (ObjectProperty.homMk (G.fiberMap s) :
+          (⟨fiber y s, inferInstance⟩ : QCat.{u}) ⟶ ⟨fiber z s, inferInstance⟩).hom := K
+  have := K'.isIso_homotopyClass₂_iff_forall.2 hK
+  exact ⟨asIso K'.homotopyClass₂⟩
 
 /-- **Inverses of fibrewise equivalences.** -/
 theorem IsFiberwiseEquivalence.exists_inverse_iso

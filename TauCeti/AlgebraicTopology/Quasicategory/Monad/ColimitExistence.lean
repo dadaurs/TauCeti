@@ -37,9 +37,9 @@ a colimit, because colimits commute with colimits.
   colimit.
 * `CategoryTheory.Bicategory.Adjunction.hasColimitsOfShapes_of_isBarrBeck`: colimits in the source
   of a monadic functor which preserves realizations.
-* `CategoryTheory.Bicategory.Adjunction.preservesColimitsOfShapes_of_isBarrBeck`: functors out of
-  the source of a monadic functor preserve these colimits if they preserve realizations and the
-  colimits of free diagrams.
+* `CategoryTheory.Bicategory.Adjunction.preservesColimitsOfShapes_of_comp_of_isBarrBeck`: functors
+  out of the source of a monadic functor preserve these colimits if they preserve realizations and
+  the colimits of free diagrams.
 
 ## References
 
@@ -206,7 +206,7 @@ theorem hasColimitsOfShapes_of_isBarrBeck (adj : Bicategory.Adjunction F G)
 is conservative and preserves geometric realizations, which exist in `D`, and let `C` have colimits
 of the shapes `K i`. A functor `P` out of `D` which preserves geometric realizations preserves
 colimits of the shapes `K i`, if `F ≫ P` does. -/
-theorem preservesColimitsOfShapes_of_isBarrBeck (adj : Bicategory.Adjunction F G)
+theorem preservesColimitsOfShapes_of_comp_of_isBarrBeck (adj : Bicategory.Adjunction F G)
     (hc : ∀ ⦃x y : D.obj _⦋0⦌⦄ (e : Edge x y), (e.map G.hom).IsEquivalence → e.IsEquivalence)
     (hD : HasColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u}) D.obj)
     (hG : PreservesColimitsOfShapes (fun _ : PUnit.{1} ↦ simplicialShape.{u}) G.hom)

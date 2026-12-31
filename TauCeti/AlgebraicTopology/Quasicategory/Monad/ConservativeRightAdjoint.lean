@@ -7,13 +7,14 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Shapes
 public import TauCeti.AlgebraicTopology.Quasicategory.Presentable
+public import TauCeti.AlgebraicTopology.Quasicategory.Presentable.SeparateColimits
 public import TauCeti.AlgebraicTopology.Quasicategory.SplitDiagram
+import TauCeti.AlgebraicTopology.Quasicategory.ColimitSketch.MonadicTensor
 import TauCeti.AlgebraicTopology.Quasicategory.CompactObject.SmallColimit
 import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.Presentable
 import TauCeti.AlgebraicTopology.Quasicategory.ModuleFamily.Underlying
 import TauCeti.AlgebraicTopology.Quasicategory.Monad.ColimitExistence
 import TauCeti.AlgebraicTopology.Quasicategory.Monad.Presentable
-import TauCeti.AlgebraicTopology.Quasicategory.Presentable.SeparateColimits
 import TauCeti.AlgebraicTopology.Quasicategory.SmallColimit
 import TauCeti.AlgebraicTopology.SimplicialSet.SmallFamily
 import TauCeti.CategoryTheory.Bicategory.Adjunction.Transport
@@ -125,7 +126,7 @@ theorem preservesColimitsOfSize {C D : QCat.{w + 1}} {F : C ⟶ D}
     PreservesColimitsOfSize.{w, w + 1} P := by
   obtain ⟨G, ⟨adj⟩, h, hG⟩ := hF
   refine (preservesColimitsOfShapes_smallShape_iff.{w, w + 1} _).1
-    (adj.preservesColimitsOfShapes_of_isBarrBeck h
+    (adj.preservesColimitsOfShapes_of_comp_of_isBarrBeck h
       HasColimitsOfSize.hasColimitsOfShapes_simplicialShape.{w, w + 1}
       hG.preservesColimitsOfShapes_simplicialShape
       (hasColimitsOfShapes_smallShape_iff.{w, w + 1}.2 inferInstance) hP
@@ -158,6 +159,23 @@ theorem isCardinalCompact_app {κ : Cardinal.{w}} {C D : QCat.{w + 1}} {F : C �
       (PreservesColimitsOfSize.isColimit_map_of_small.{w, w + 1} P
         (Category.id_comp _) hc)
     rwa [← NatTrans.comp_app_apply, coslice.map_π, NatTrans.comp_app_apply] at h
+
+/-- The functor itself preserves small colimits. -/
+theorem preservesColimitsOfShapes_smallShape {C D : QCat.{w + 1}} {F : C ⟶ D}
+    (hF : HasConservativeRightAdjoint.{w} F) :
+    PreservesColimitsOfShapes smallShape.{w, w + 1} F.hom :=
+  hF.choose_spec.1.some.preservesColimitsOfShapes_left _
+
+/-- The functor itself preserves `κ`-compact objects. -/
+theorem isCardinalCompact_obj {κ : Cardinal.{w}} {C D : QCat.{w + 1}} {F : C ⟶ D}
+    (hF : HasConservativeRightAdjoint.{w} F) (hκ : κ.IsRegular)
+    [HasColimitsOfSize.{w, w + 1} D.obj] (x : C.obj _⦋0⦌) (hx : IsCardinalCompact x κ) :
+    IsCardinalCompact (F.hom.app _ x) κ := by
+  obtain ⟨G, ⟨adj⟩, -, hG⟩ := hF
+  have : Fact κ.IsRegular := ⟨hκ⟩
+  have := PreservesColimitsOfSize.preservesCardinalFilteredColimits.{w, w + 1} G.hom κ
+  have := HasColimitsOfSize.hasCardinalFilteredColimits.{w, w + 1} D.obj κ
+  exact adj.isCardinalCompact_obj x κ
 
 end HasConservativeRightAdjoint
 
