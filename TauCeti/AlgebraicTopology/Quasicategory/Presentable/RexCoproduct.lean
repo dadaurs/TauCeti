@@ -70,7 +70,7 @@ private theorem exists_isColimit_rexSigma (hκ : Cardinal.aleph0 < κ)
     uliftFunctor.{u, w}.map (Sigma.ι X i)
   let ha : IsColimit (Cofan.mk _ a) :=
     isColimitCofanMkObjOfIsColimit uliftFunctor.{u, w} X _ (coproductIsCoproduct X)
-  obtain ⟨B, hB, k, f, hf, -, H⟩ := exists_rexPresentation hκ _ hX (∐ X) a fun n x ↦ by
+  obtain ⟨B, hB, k, f, hf, -, -, H⟩ := exists_rexPresentation hκ _ hX (∐ X) a fun n x ↦ by
     obtain ⟨⟨i⟩, y, hy⟩ := Types.jointly_surjective_of_isColimit
       (isColimitOfPreserves ((CategoryTheory.evaluation _ _).obj n) ha) x
     exact ⟨i, y, hy⟩

@@ -91,6 +91,12 @@ instance : (toMapCategory X Y).Full := ⟨(bijective_toMapCategory_map _ _).2⟩
 
 instance : (toMapCategory X Y).Faithful := ⟨fun h ↦ (bijective_toMapCategory_map _ _).1 h⟩
 
+/-- A natural equivalence of functors gives an isomorphism in the bicategory of quasicategories. -/
+lemma exists_iso_toMapCategory_map_eq {f g : X ⟶ Y}
+    (γ : MapCategory.of f.hom ≅ MapCategory.of g.hom) :
+    ∃ e : f ≅ g, (toMapCategory X Y).map e.hom = γ.hom :=
+  ⟨(toMapCategory X Y).preimageIso γ, Functor.map_preimage _ _⟩
+
 /-- The 2-morphism represented by a homotopy is invertible if and only if the class of the homotopy
 is an isomorphism. -/
 lemma isIso_homotopyClass₂_iff_isIso_cls (H : Homotopy f.hom g.hom) :
@@ -115,6 +121,15 @@ lemma toMapCategory_map_whiskerRight (α : f ⟶ g) (k : Y ⟶ Z) :
   rw [← Homotopy.homotopyClass₂_postcomp, toMapCategory_map_homotopyClass₂]
   exact (toMapCategory_map_homotopyClass₂ (f := f ≫ k) (g := g ≫ k) _).trans
     (MapCategory.post_map_cls _ _).symm
+
+/-- Squares of 2-morphisms with a whiskered side, in terms of homotopy categories of functors. -/
+lemma whiskerLeft_comp_eq_iff {k : Z ⟶ X} {f g : X ⟶ Y} {f' g' : Z ⟶ Y} (t : f ⟶ g) (t' : f' ⟶ g')
+    (a : k ≫ f ⟶ f') (b : k ≫ g ⟶ g') : k ◁ t ≫ b = a ≫ t' ↔
+      (MapCategory.pre k.hom Y.obj).map ((toMapCategory X Y).map t) ≫ (toMapCategory Z Y).map b =
+        (toMapCategory Z Y).map a ≫ (toMapCategory Z Y).map t' := by
+  rw [← toMapCategory_map_whiskerLeft]
+  exact (bijective_toMapCategory_map _ _).1.eq_iff.symm.trans
+    (iff_of_eq (congrArg₂ Eq (Functor.map_comp _ _ _) (Functor.map_comp _ _ _)))
 
 end SSet.QCat
 

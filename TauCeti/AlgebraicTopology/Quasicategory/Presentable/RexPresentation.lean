@@ -249,6 +249,8 @@ private theorem exists_rexPresentation_aux (hκ : Cardinal.aleph0 < κ) {J : Typ
     ∃ (B : QCat.{max w u}) (hB : IsRexObject κ B) (k : uliftFunctor.{u, w}.obj A ⟶ B.obj)
       (f : ∀ j, X j ⟶ B) (hf : ∀ j, PreservesCardinalSmallColimits (f j).hom κ),
       (∀ j, (f j).hom = a j ≫ k) ∧
+      (∃ (ι : Type w) (K : ι → SSet.{max w u}), IsCardinalShapeFamily κ K ∧
+        IsColimitPresentation K (fun i φ ↦ ∃ j ψ, IsColimitCocone ψ ∧ ψ ≫ a j = φ) k) ∧
       ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y) ⦃S T : SSet.{max w u}⦄ (i : S ⟶ T) [Mono i]
         (u : ∀ j, T ⟶ sHom (rexMk (X j) (hX j)) (rexMk Y hY))
         (u' : T ⟶ (ihom (uliftFunctor.{u, w}.obj A)).obj Y.obj)
@@ -272,7 +274,8 @@ private theorem exists_rexPresentation_aux (hκ : Cardinal.aleph0 < κ) {J : Typ
     (hK.preservesColimitsOfShapes_iff _).1 fun i ψ hψ ↦ by
       have := hk.isColimitCocone _ ⟨j, ψ, hψ, rfl⟩
       rwa [Category.assoc] at this
-  exact ⟨B', hB, uliftFunctor.{u, w}.map k, f, hf, fun _ ↦ rfl, fun Y hY S T i _ u u' v hu huv ↦
+  exact ⟨B', hB, uliftFunctor.{u, w}.map k, f, hf, fun _ ↦ rfl, ⟨ι, K, hK, hk⟩,
+    fun Y hY S T i _ u u' v hu huv ↦
     hk.exists_comp_eHomWhiskerRight_eq (B := B') hK hB hX a ha (fun _ _ h ↦ h) f hf
       (fun _ ↦ rfl) hY i u u' v hu huv⟩
 
@@ -280,14 +283,18 @@ private theorem exists_rexPresentation_aux (hκ : Cardinal.aleph0 < κ) {J : Typ
 cardinal. Let `X j` be objects of `RexCardinal κ` and `a j : X j ⟶ A` maps to a small simplicial set
 that are jointly surjective. There is an object `B` of `RexCardinal κ` with morphisms `f j` from the
 `X j` such that a family `u j` of maps `T ⟶ Hom(X j, Y)` extends to a map `T ⟶ Hom(B, Y)`,
-relative to a given extension over `S ⟶ T`, if the family comes from a map `T × A ⟶ Y`. -/
+relative to a given extension over `S ⟶ T`, if the family comes from a map `T × A ⟶ Y`. The object
+`B` is presented by the generators `A` and the colimit cocones in the `X j` as relations. -/
 theorem exists_rexPresentation (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J → QCat.{max w u})
     (hX : ∀ j, IsRexObject κ (X j)) (A : SSet.{w})
     (a : ∀ j, (X j).obj ⟶ uliftFunctor.{u, w}.obj A)
     (ha : ∀ n (x : (uliftFunctor.{u, w}.obj A).obj n), ∃ j y, (a j).app _ y = x) :
     ∃ (B : QCat.{max w u}) (hB : IsRexObject κ B) (k : uliftFunctor.{u, w}.obj A ⟶ B.obj)
       (f : ∀ j, X j ⟶ B) (hf : ∀ j, PreservesCardinalSmallColimits (f j).hom κ),
-      (∀ j, (f j).hom = a j ≫ k) ∧ ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y)
+      (∀ j, (f j).hom = a j ≫ k) ∧
+      (∃ (ι : Type w) (K : ι → SSet.{max w u}), IsCardinalShapeFamily κ K ∧
+        IsColimitPresentation K (fun i φ ↦ ∃ j ψ, IsColimitCocone ψ ∧ ψ ≫ a j = φ) k) ∧
+      ∀ ⦃Y : QCat.{max w u}⦄ (hY : IsRexObject κ Y)
         ⦃S T : SSet.{max w u}⦄ (i : S ⟶ T) [Mono i]
         (u : ∀ j, T ⟶ sHom (rexMk (X j) (hX j)) (rexMk Y hY))
         (s : uliftFunctor.{u, w}.obj A ⟶ (ihom T).obj Y.obj)
@@ -296,8 +303,8 @@ theorem exists_rexPresentation (hκ : Cardinal.aleph0 < κ) {J : Type*} (X : J �
         (∀ j, i ≫ u j = v ≫ eHomWhiskerRight SSet (rexHom (hX j) hB (f j) (hf j)) _) →
         ∃ l : T ⟶ sHom (rexMk B hB) (rexMk Y hY),
           i ≫ l = v ∧ ∀ j, l ≫ eHomWhiskerRight SSet (rexHom (hX j) hB (f j) (hf j)) _ = u j := by
-  obtain ⟨B, hB, k, f, hf, hfk, H⟩ := exists_rexPresentation_aux hκ X hX A a (ha _)
-  refine ⟨B, hB, k, f, hf, hfk, fun Y hY S T i _ u s v hs huv ↦ ?_⟩
+  obtain ⟨B, hB, k, f, hf, hfk, hk, H⟩ := exists_rexPresentation_aux hκ X hX A a (ha _)
+  refine ⟨B, hB, k, f, hf, hfk, hk, fun Y hY S T i _ u s v hs huv ↦ ?_⟩
   obtain ⟨u', rfl⟩ := (ihomSwapEquiv _ T Y.obj).surjective s
   have hu j : u j ≫ rexι (hX j) hY = u' ≫ (pre (a j)).app Y.obj :=
     (ihomSwapEquiv _ T Y.obj).injective ((hs j).symm.trans (ihomSwapEquiv_comp_pre_app _ _).symm)

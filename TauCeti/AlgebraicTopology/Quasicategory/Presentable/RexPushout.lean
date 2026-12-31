@@ -75,7 +75,7 @@ private theorem exists_isColimit_of_mono (hκ : Cardinal.aleph0 < κ) {A B D : S
     | true => uliftFunctor.{u}.map (pushout.inl f g)
     | false => uliftFunctor.{u}.map (pushout.inr f g)
   have po := isPushout_uliftFunctor_map.{w, u} (IsPushout.of_hasPushout f g)
-  obtain ⟨P, hP, k, l, hl, hk, H⟩ := exists_rexPresentation hκ X hX (pushout f g) a fun n x ↦ by
+  obtain ⟨P, hP, k, l, hl, hk, -, H⟩ := exists_rexPresentation hκ X hX (pushout f g) a fun n x ↦ by
     obtain ⟨y, hy⟩ | ⟨y, hy⟩ := Limits.Types.eq_or_eq_of_isPushout (po.app n) x
     · exact ⟨true, y, hy⟩
     · exact ⟨false, y, hy⟩
