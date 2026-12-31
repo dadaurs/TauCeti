@@ -124,6 +124,13 @@ def legsIso : (𝟭 FinPointed.{u}).prod (fold t₀) ⋙ X ≅
       | inl t' => exact f.elim
       | inr t' => exact (Category.comp_id _).trans (Category.id_comp _).symm
 
+/-- The values of the family of a span are quasicategories. -/
+lemma quasicategory (hX : ∀ l, Quasicategory (X.obj l)) (hP : ∀ l, Quasicategory (P.obj l)) :
+    ∀ l, Quasicategory ((spanFamily p g).obj l) := fun l ↦ match l with
+  | (_, _, ⟨none⟩) => hP _
+  | (_, _, ⟨some .left⟩) => hX _
+  | (_, _, ⟨some .right⟩) => hX _
+
 /-- The maps from the apex. -/
 @[simps]
 def fromApex : (𝟭 FinPointed.{u}).prod (CategoryTheory.Prod.fst T SpanShape.{u}) ⋙ P ⟶
