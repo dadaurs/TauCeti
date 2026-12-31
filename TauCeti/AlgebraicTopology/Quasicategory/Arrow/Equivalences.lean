@@ -147,7 +147,8 @@ theorem slice.exists_edge_constMaps {D : SSet.{u}} [Quasicategory D]
     inv (homMk (H.component x)))
   rw [← hβ] at hn
   obtain ⟨h⟩ := (homMk_comp_homMk_eq_iff _ _ _).1 hn.symm
-  exact slice.exists_edge_of_compStruct u _ β h rfl
+  obtain ⟨q, hq, -, hq'⟩ := slice.exists_edge_of_compStruct u _ β h rfl
+  exact ⟨q, hq, hq'⟩
 
 /-- The generic arrow, as a cocone under its source. -/
 private lemma exists_coslice_edge_eq : ∃ e : (coslice (const (stdSimplex.obj₀Equiv.symm 0) :
