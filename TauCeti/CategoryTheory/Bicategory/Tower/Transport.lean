@@ -44,6 +44,37 @@ structure IsPrecompEquivalence {X Y M : B} (j : X ⟶ Y) (Q' : (Y ⟶ M) → Pro
   bijective {f g : Y ⟶ M} (hf : Q' f) (hg : Q' g) :
     Function.Bijective fun η : f ⟶ g ↦ j ◁ η
 
+private def conjCounit {X Y M : B} {p : X ⟶ Y} {q : Y ⟶ X} (c : q ≫ p ≅ 𝟙 Y) {f g : Y ⟶ M}
+    (ξ : q ≫ p ≫ f ⟶ q ≫ p ≫ g) : f ⟶ g :=
+  ((λ_ f).inv ≫ c.inv ▷ f ≫ (α_ _ _ _).hom) ≫ ξ ≫ (α_ _ _ _).inv ≫ c.hom ▷ g ≫ (λ_ g).hom
+
+private lemma conjCounit_injective {X Y M : B} {p : X ⟶ Y} {q : Y ⟶ X} (c : q ≫ p ≅ 𝟙 Y)
+    {f g : Y ⟶ M} : Function.Injective (conjCounit c (f := f) (g := g)) := fun _ _ h ↦
+  (cancel_mono _).1 ((cancel_epi _).1 h)
+
+private lemma conjCounit_whiskerLeft {X Y M : B} {p : X ⟶ Y} {q : Y ⟶ X} (c : q ≫ p ≅ 𝟙 Y)
+    {f g : Y ⟶ M} (η : f ⟶ g) : conjCounit c (q ◁ p ◁ η) = η := by
+  simp only [conjCounit, Category.assoc]
+  rw [associator_inv_naturality_right_assoc, Iso.hom_inv_id_assoc, whisker_exchange_assoc]
+  simp
+
+private lemma whiskerLeft_injective {X Y M : B} {p : X ⟶ Y} {q : Y ⟶ X} (c : q ≫ p ≅ 𝟙 Y)
+    {f g : Y ⟶ M} : Function.Injective fun η : f ⟶ g ↦ p ◁ η := fun a b h ↦ by
+  rw [← conjCounit_whiskerLeft c a, ← conjCounit_whiskerLeft c b]
+  exact congrArg (fun d ↦ conjCounit c (q ◁ d)) h
+
+/-- Composition with an equivalence. -/
+lemma Equivalence.isPrecompEquivalence {X Y M : B} (e : X ≌ Y) {Q' : (Y ⟶ M) → Prop}
+    {Q : (X ⟶ M) → Prop} (hQ' : ∀ f, Q' f ↔ Q (e.hom ≫ f))
+    (hQ : ∀ {f g : X ⟶ M}, (f ≅ g) → Q f → Q g) : IsPrecompEquivalence e.hom Q' Q where
+  comp f hf := (hQ' f).1 hf
+  exists_iso g hg := by
+    let i : e.hom ≫ e.inv ≫ g ≅ g := (α_ _ _ _).symm ≪≫ whiskerRightIso e.unit.symm g ≪≫ λ_ g
+    exact ⟨e.inv ≫ g, (hQ' _).2 (hQ i.symm hg), ⟨i⟩⟩
+  bijective {f g} _ _ := ⟨whiskerLeft_injective e.counit, fun ζ ↦
+    ⟨conjCounit e.counit (e.inv ◁ ζ), whiskerLeft_injective e.unit.symm
+      (conjCounit_injective e.counit (conjCounit_whiskerLeft e.counit _))⟩⟩
+
 namespace IsPrecompEquivalence
 
 /-- Composition of 1-morphisms with this property. -/
