@@ -192,6 +192,32 @@ theorem cls_eq_of_transpose (hX : ∀ t, IsSegalDiagram (CategoryTheory.Prod.sec
   exact MapCategory.cls_eq_iff.2 (sectionHom_eq_iff.1
     ((cancel_mono _).1 ((hε ((𝟭 _).prod G) (toSection Φ)).1 h')))
 
+private lemma isIso_of_bijective {C D : Type*} [Category* C] [Category* D] {P : C ⥤ D} {r r' : C}
+    {v : D} {k : r ⟶ r'} {e' : P.obj r' ⟶ v}
+    (h' : ∀ c, Function.Bijective fun ψ : c ⟶ r' ↦ P.map ψ ≫ e')
+    (h : ∀ c, Function.Bijective fun ψ : c ⟶ r ↦ P.map ψ ≫ P.map k ≫ e') : IsIso k := by
+  obtain ⟨g, hg⟩ := (h r').2 (P.map (𝟙 _) ≫ e')
+  have h₁ : g ≫ k = 𝟙 _ := (h' r').1 (by simpa using hg)
+  refine ⟨g, (h r).1 ?_, h₁⟩
+  have h₂ : (k ≫ g) ≫ k = 𝟙 r ≫ k := by rw [Category.assoc, h₁, Category.comp_id, Category.id_comp]
+  simpa only [Functor.map_comp, Category.assoc] using congrArg (fun z ↦ P.map z ≫ e') h₂
+
+omit [∀ l, Quasicategory (X.obj l)] in
+/-- **Transformations whose transpose is universal are equivalences.** If the maps `c ⟶ Φ`
+correspond to the maps `f_G c ⟶ 1`, through the transpose of `β : Φ ⟶ R ∘ G`, then `β` is an
+equivalence. -/
+theorem isIso_cls_of_bijective_transpose (hε : IsUniversal ε) (G : S ⥤ T)
+    {Φ : nerve S ⟶ commAlgebras (π V)} (β : Homotopy Φ (nerveMap G ≫ R))
+    (h : ∀ c, Function.Bijective fun ψ : c ⟶ toSection Φ ↦
+      (SectionCategory.map (((𝟭 FinPointed.{u}).prod G).whiskerLeft f)).map ψ ≫
+        transpose ε G β) : IsIso (MapCategory.cls β) := by
+  have h₁ := isIso_of_bijective (hε ((𝟭 _).prod G)) h
+  have h₂ : IsIso (sectionHom β) := IsIso.of_isIso_comp_right _ (eqToHom (toSection_nerveMap_comp G R))
+  have h₃ : IsIso (MapCategory.cls β).hom := by
+    rw [MapCategory.cls_hom]
+    exact isIso_homMk_of_isIso_sectionHom β
+  exact @isIso_of_reflects_iso _ _ _ _ _ _ (MapCategory.cls β) (inducedFunctor _) h₃ _
+
 omit [∀ l, Quasicategory (X.obj l)] in
 /-- The images of a constant section in a family pulled back from an end of a cylinder. -/
 private lemma map_toSection_cylinder (f : CategoryTheory.Prod.fst _ _ ⋙ V ⟶ X) {A : Type u}

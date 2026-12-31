@@ -22,6 +22,7 @@ a coherent choice of terminal objects gives a universal morphism of sections.
 
 * `SSet.LiftCategory.bijective_baseChange_map`: lifts of the base are sections of the base change.
 * `SSet.SectionCategory.IsUniversal`: universal morphisms of sections.
+* `SSet.SectionCategory.isUniversal_of_bijective`: a criterion in terms of lifts of the base.
 * `SSet.SectionCategory.exists_isUniversal`: they exist for families of terminal objects.
 
 ## References
@@ -128,16 +129,15 @@ private lemma arrow_restrict_eq (G : I' ⥤ I) {a b : SectionCategory Y} (φ : a
       rfl (Category.comp_id _) (Category.id_comp _) φ).symm
   exact congrArg Arrow.mk (precomp_id_map _).symm
 
-/-- **Universal morphisms of sections** exist for families of terminal objects. -/
-theorem exists_isUniversal (f : Y ⟶ X) (x : ∀ i, (X.obj i) _⦋0⦌)
-    (hx : ∀ {i j : I} (g : i ⟶ j), (X.map g).app _ (x i) = x j)
-    {s : nerve I ⟶ (leftComma.diagram f x hx).weightedNerve} (hs : s ≫ π _ = 𝟙 _)
-    (hs' : ∀ k, IsTerminalVertexOver (π (leftComma.diagram f x hx)) (s.app _ k)) :
-    ∃ (r : SectionCategory Y) (u : SectionCategory X) (ε : (map f).obj r ⟶ u),
-      r.val = s ≫ Functor.weightedNerve.map (leftComma.diagramπ f x hx) ∧
-        IsCoCartesianLift (π X) u.val ∧ IsUniversal ε := by
-  obtain ⟨r, u, ε, h₁, h₂, h₃⟩ := arrowComma.exists_universalLift f x hx hs hs'
-  refine ⟨r, u, ε, h₁, h₂, fun {I'} _ G c ↦ ?_⟩
+/-- A morphism `f r ⟶ u` of sections is universal if, for each functor `G : I' ⥤ I`, the maps from
+a lift `c` of `G` to `r ∘ G` correspond to the maps from the image of `c` to `u ∘ G`. -/
+theorem isUniversal_of_bijective (ε : (map f).obj r ⟶ u)
+    (h : ∀ {I' : Type u} [SmallCategory I'] (G : I' ⥤ I) (c : LiftCategory (π Y) (nerveMap G)),
+      Function.Bijective fun φ : c ⟶ (precomp (nerveMap G) (π Y) (Category.comp_id _)).obj r ↦
+        (push (Functor.weightedNerve.map f) (map_π f) _).map φ ≫
+          (precomp (nerveMap G) (π X) (Category.comp_id _)).map ε) :
+    IsUniversal ε := by
+  intro I' _ G c
   let B (Z : I ⥤ SSet.{u}) : LiftCategory (π Z) (nerveMap G) ⥤ SectionCategory (G ⋙ Z) :=
     baseChange (isPullback_baseChange Z G) (𝟙 _) rfl
   let P (Z : I ⥤ SSet.{u}) : SectionCategory Z ⥤ LiftCategory (π Z) (nerveMap G) :=
@@ -162,16 +162,27 @@ theorem exists_isUniversal (f : Y ⟶ X) (x : ∀ i, (X.obj i) _⦋0⦌)
   have hX := bijective_baseChange_map (isPullback_baseChange X G)
     ((push (Functor.weightedNerve.map f) (map_π f) _).obj c) ((P X).obj u)
   constructor
-  · intro φ φ' h
+  · intro φ φ' h'
     obtain ⟨φ, rfl⟩ := hY.2 φ
     obtain ⟨φ', rfl⟩ := hY.2 φ'
-    exact congrArg _ ((h₃ (nerveMap G) c).1 (hX.1 (conj_eqToHom_injective (key φ) (key φ') h)))
+    exact congrArg _ ((h G c).1 (hX.1 (conj_eqToHom_injective (key φ) (key φ') h')))
   · intro ψ
     obtain ⟨ψ', hψ'⟩ := exists_arrow_eq (congrArg (fun φ : Arrow _ ↦ φ.left) (h₄ (𝟙 c))).symm
       (Subtype.ext rfl) ψ
     obtain ⟨ψ'', rfl⟩ := hX.2 ψ'
-    obtain ⟨φ, rfl⟩ := (h₃ (nerveMap G) c).2 ψ''
+    obtain ⟨φ, rfl⟩ := (h G c).2 ψ''
     exact ⟨(B Y).map φ, Arrow.mk_injective _ _ ((key φ).trans hψ')⟩
+
+/-- **Universal morphisms of sections** exist for families of terminal objects. -/
+theorem exists_isUniversal (f : Y ⟶ X) (x : ∀ i, (X.obj i) _⦋0⦌)
+    (hx : ∀ {i j : I} (g : i ⟶ j), (X.map g).app _ (x i) = x j)
+    {s : nerve I ⟶ (leftComma.diagram f x hx).weightedNerve} (hs : s ≫ π _ = 𝟙 _)
+    (hs' : ∀ k, IsTerminalVertexOver (π (leftComma.diagram f x hx)) (s.app _ k)) :
+    ∃ (r : SectionCategory Y) (u : SectionCategory X) (ε : (map f).obj r ⟶ u),
+      r.val = s ≫ Functor.weightedNerve.map (leftComma.diagramπ f x hx) ∧
+        IsCoCartesianLift (π X) u.val ∧ IsUniversal ε := by
+  obtain ⟨r, u, ε, h₁, h₂, h₃⟩ := arrowComma.exists_universalLift f x hx hs hs'
+  refine ⟨r, u, ε, h₁, h₂, isUniversal_of_bijective ε fun G c ↦ h₃ (nerveMap G) c⟩
 
 end SectionCategory
 

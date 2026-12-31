@@ -97,7 +97,7 @@ private lemma homMk_comp_comp_eq_id {Y : SSet.{u}} {x y z x' y' z' : Y _⦋0⦌}
   rw [h, homMk_id, Category.comp_id]
 
 /-- The triangle identity for free modules `A ⊗ x`. -/
-private lemma isIso_push_freeUnitHom_comp [InnerFibration (π A)]
+lemma isIso_push_freeUnitHom_comp [InnerFibration (π A)]
     (ε : of (p := π A) (r := π A) (forgetTensor A ≫ (freeFunctor A hq c hs).hom)
         (by rw [Category.assoc, CoCartesianFunctor.hom_comp, forgetTensor_comp]) ⟶
         of (𝟙 _) (Category.id_comp _))

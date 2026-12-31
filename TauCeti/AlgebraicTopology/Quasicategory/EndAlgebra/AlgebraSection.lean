@@ -227,6 +227,11 @@ private lemma eqToHom_conj_injective {D : Type*} [Category* D] {a a' b b' : D} (
   subst h h'
   simpa using w
 
+private lemma isIso_of_isIso_eqToHom_conj {D : Type*} [Category* D] {a a' b b' : D} (h : a' = a)
+    (h' : b = b') {f : a ⟶ b} (w : IsIso (eqToHom h ≫ f ≫ eqToHom h')) : IsIso f := by
+  subst h h'
+  simpa using w
+
 private lemma exists_eqToHom_conj {D : Type*} [Category* D] {a a' b b' : D} (h : a' = a)
     (h' : b = b') (f : a' ⟶ b') : ∃ g : a ⟶ b, f = eqToHom h ≫ g ≫ eqToHom h' := by
   subst h h'
@@ -275,6 +280,17 @@ theorem sectionHom_eq_iff {H H' : Homotopy Φ Φ'} : sectionHom H = sectionHom H
     exact eqToHom_conj_injective _ _ h'
   · refine InducedCategory.hom_ext ?_
     rw [sectionHom_hom, sectionHom_hom, h]
+
+/-- A homotopy of functors to `CAlg(C)` is an isomorphism if the corresponding morphism of sections
+is one. -/
+theorem isIso_homMk_of_isIso_sectionHom (H : Homotopy Φ Φ') [h : IsIso (sectionHom H)] :
+    IsIso (homMk ((ihomEdgeEquiv _ _).symm H)) := by
+  have := (faithful_full_sectionMap (T := T) (V := V)).1
+  have := (faithful_full_sectionMap (T := T) (V := V)).2
+  have h' : IsIso (sectionHom H).hom := (inducedFunctor _).map_isIso (sectionHom H)
+  rw [sectionHom_hom] at h'
+  have h₁ := isIso_of_isIso_eqToHom_conj _ _ h'
+  exact @isIso_of_reflects_iso _ _ _ _ _ _ _ (mapHomotopyCategory (sectionMap T V)) h₁ _
 
 /-- Each morphism between the sections of two functors to `CAlg(C)` comes from a homotopy. -/
 theorem sectionHom_surjective : Function.Surjective (sectionHom (Φ := Φ) (Φ' := Φ')) := by

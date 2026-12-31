@@ -18,8 +18,10 @@ import TauCeti.AlgebraicTopology.Quasicategory.Presentable.StrictMonoid
 Let `S` be the universal strict family of `κ`-presentable symmetric monoidal quasicategories over
 `𝒮`, let `V` be its member at an object `c` and let `A` be a commutative algebra of `V`. The free
 module functor `V ⟶ Mod_A(V)` is given by an object of `𝒮_{c/}`. With the map `A ⊗ A ⟶ A` it has the
-extension property and is rigid. Therefore it is an initial object of the undercategory `A ↓ End(1)`
-of the functor which sends `V ⟶ D` to the commutative algebra of endomorphisms of the unit of `D`.
+extension property, is rigid and universal. Therefore it is an initial object of the undercategory
+`A ↓ End(1)` of the functor which sends `V ⟶ D` to the commutative algebra of endomorphisms of the
+unit of `D`, and the map from `A` to the endomorphism algebra of the unit of `Mod_A(V)` is an
+equivalence.
 
 ## Main results
 
@@ -84,7 +86,7 @@ theorem exists_moduleObject (A : (commAlgebras (π (S.member c)) : SSet) _⦋0�
           inferInstance⟩) (ObjectProperty.homMk (m.app (.mk 1))) ∧
       (ihomOver.obj₀Equiv A.val).val = a.val ∧ IsCoCartesianLift (π _) b.val ∧
         (mapCoCartesianFunctor m).HasExtensionProperty φ ∧
-          (mapCoCartesianFunctor m).IsRigid φ := by
+          (mapCoCartesianFunctor m).IsRigid φ ∧ (mapCoCartesianFunctor m).IsUniversal φ := by
   have hq := S.isCardinalPresentablyMonoidal_member c
   have := hq.symmetricMonoidal
   have := hq.hasColimitsOfSize
@@ -104,27 +106,30 @@ theorem exists_moduleObject (A : (commAlgebras (π (S.member c)) : SSet) _⦋0�
   let ψ := ((precomp a.val _ a.property).mapIso χ).inv ≫ P.map φ
   have hψ : P.map φ ≫ (Iso.refl _).hom = ((precomp a.val _ a.property).mapIso χ).hom ≫ ψ :=
     (Category.comp_id _).trans (Iso.hom_inv_id_assoc _ _).symm
-  refine ⟨x, m, a, P.obj (of (self A) (self_π A)), ψ, hm, hm', ?_, fun k n e ↦ ?_, ?_, ?_⟩
+  refine ⟨x, m, a, P.obj (of (self A) (self_π A)), ψ, hm, hm', ?_, fun k n e ↦ ?_, ?_, ?_, ?_⟩
   · exact (obj₀Equiv_eq_algebraSection A).trans (self_forgetTensor A).symm
   · exact (E.isCoCartesian_map _ (isCoCartesian_map_self_of_symmetricMonoidal A hr e)).of_edge_eq
       rfl
   · exact (hasExtensionProperty_freeFunctor A hr u hs hε).comp hE χ (.refl _) hψ
   · exact (isRigid_freeFunctor A hr u hs hε).comp hE χ (.refl _) hψ
+  · exact (isUniversal_freeFunctor A hr u hs hε).comp hE χ (.refl _) hψ
 
 /-- **Initial objects of the undercategories of the endomorphism functor.** For each commutative
 algebra `A` of `V`, the undercategory at `A` of the functor `End(1)` has an initial object. It is
-given by the free module functor `V ⟶ Mod_A(V)`. -/
+given by the free module functor `V ⟶ Mod_A(V)`, and the map from `A` to the endomorphism algebra of
+the unit of `Mod_A(V)` is an equivalence. -/
 theorem exists_isInitialVertex_undercategory
     {R : (cosliceModel S.base c : SSet.{w + 1}) ⟶ commAlgebras (π (S.member c))}
     {u₀ : ((S.member c).obj (.mk 0)) _⦋0⦌} (hR : IsEndFunctor S.family.functor c u₀ R)
     {E E₀ : SSet.{w + 1}} [E.Quasicategory] [E₀.Quasicategory] {g : E₀ ⟶ E}
     {k₀ : E₀ ⟶ (cosliceModel S.base c : SSet.{w + 1})}
     {q : E ⟶ commAlgebras (π (S.member c))} [LeftFibration q] (sq : IsPullback g k₀ q R)
-    {e : E _⦋0⦌} (he : E.IsInitialVertex e) : ∃ w₀ : E₀ _⦋0⦌, E₀.IsInitialVertex w₀ := by
-  obtain ⟨x, m, a, b, φ, hm, hm', ha, hb, h₁, h₂⟩ := S.exists_moduleObject (q.app _ e)
-  obtain ⟨w₀, -, hw₀⟩ := S.exists_isInitialVertex hR sq he ha hm hm'
+    {e : E _⦋0⦌} (he : E.IsInitialVertex e) :
+    ∃ w₀ : E₀ _⦋0⦌, E₀.IsInitialVertex w₀ ∧ E.IsInitialVertex (g.app _ w₀) := by
+  obtain ⟨x, m, a, b, φ, hm, hm', ha, hb, h₁, h₂, h₃⟩ := S.exists_moduleObject (q.app _ e)
+  obtain ⟨w₀, -, hw₀, hw₁⟩ := S.exists_isInitialVertex hR sq he ha hm hm'
     (mapCoCartesianFunctor_hom m) h₁ h₂ hb
-  exact ⟨w₀, hw₀⟩
+  exact ⟨w₀, hw₀, hw₁ h₃⟩
 
 end UniversalPresentableFamily
 

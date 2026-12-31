@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.EndomorphismRigidity
 public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.Descent
+public import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.UnitEquivalence
 import TauCeti.AlgebraicTopology.Quasicategory.EndAlgebra.UniversalSection
 import TauCeti.AlgebraicTopology.Quasicategory.LeftFibration.UndercategoryModel
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.SplitCoequalizer
@@ -83,7 +84,8 @@ variable {κ : Cardinal.{w}} {hκ : κ.IsRegular} {hκ' : Cardinal.aleph0 < κ}
 under `c` with a map `φ : F a ⟶ b` from the image of a commutative algebra `A` to a unit. If `φ` has
 the extension property and is rigid, and the functor `F` has a conservative right adjoint which
 preserves small colimits, then `x` lifts to an initial object of the undercategory at `A` of the
-endomorphism functor. -/
+endomorphism functor. If moreover `φ` is universal, then the map from `A` to the endomorphism
+algebra of `x` is an equivalence, that is, an initial object of the undercategory of `CAlg(V)`. -/
 theorem exists_isInitialVertex
     {R : (cosliceModel S.base c : SSet.{w + 1}) ⟶ commAlgebras (π (S.member c))}
     {u₀ : ((S.member c).obj (.mk 0)) _⦋0⦌} (hR : IsEndFunctor S.family.functor c u₀ R)
@@ -104,7 +106,8 @@ theorem exists_isInitialVertex
     {b : SectionCategory (monoidFamily.member (coneFamily S.family.functor (cone c)) (vertex x))}
     {φ : (LiftCategory.push F.hom F.hom_comp (𝟙 _)).obj a ⟶ b} (h : F.HasExtensionProperty φ)
     (h' : F.IsRigid φ) (hb : IsCoCartesianLift (π _) b.val) :
-    ∃ w₀ : E₀ _⦋0⦌, k₀.app _ w₀ = x ∧ E₀.IsInitialVertex w₀ := by
+    ∃ w₀ : E₀ _⦋0⦌, k₀.app _ w₀ = x ∧ E₀.IsInitialVertex w₀ ∧
+      (F.IsUniversal φ → E.IsInitialVertex (g.app _ w₀)) := by
   obtain ⟨R', hR', hρ⟩ := hR
   obtain ⟨u, ε, hu, hε⟩ := hR'.exists_isUniversal
     (hx := coneUnit_map S.family.functor (coneVertex c) u₀)
@@ -114,14 +117,15 @@ theorem exists_isInitialVertex
   have : LeftFibration k₀ :=
     ⟨MorphismProperty.of_isPullback sq (mem_leftFibrations q)⟩
   obtain ⟨ρ, hρ⟩ := hρ.symm.exists_homotopy
-  obtain ⟨τ, hτ, -, hτ'⟩ := LeftFibration.exists_tautologicalHomotopy_of_isLocalization sq he rfl
+  obtain ⟨τ, hτ, hτe, hτ'⟩ := LeftFibration.exists_tautologicalHomotopy_of_isLocalization sq he rfl
   let y : Discrete PUnit.{w + 2} := ⟨.unit⟩
   obtain ⟨w₀, rfl, β, hβ, hφ⟩ := S.exists_vertex_of_map ρ hu hε hτ hm hF ha φ hb isTerminalNerve y
   obtain ⟨W, hW⟩ := exists_isLocalization_lastVertex E₀
   obtain ⟨c', hc', t, ht⟩ := S.exists_homotopy_of_hasExtensionProperty ρ hρ hu hε τ w₀ hm hm' hF ha
     h hb y β hβ hφ
   exact ⟨w₀, rfl, hτ' hW (S.isEquivalence_of_isRigid ρ hρ hu hε τ w₀ hm hF h' y β hβ hφ) c' hc' t
-    ht⟩
+    ht, fun hφ' ↦ hτe w₀ (S.isEquivalence_component_of_isUniversal ρ hρ hε τ w₀ hm hF ha hφ' y β hβ
+      hφ)⟩
 
 end UniversalPresentableFamily
 
