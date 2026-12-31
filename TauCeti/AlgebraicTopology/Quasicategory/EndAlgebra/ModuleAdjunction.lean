@@ -112,6 +112,21 @@ noncomputable def EndFunctor.algebraComparison (E : S.EndFunctor q) :
     uliftFunctor.{w + 2}.obj (commAlgebras (π (S.member E.vertex)) : SSet) ⟶ commAlgebras q :=
   (uliftCommAlgebrasIso (S.member E.vertex)).hom ≫ functors.map (𝟙 _) E.identification.toHom
 
+/-- The comparison of commutative algebras is an equivalence. -/
+theorem EndFunctor.isCategoricalEquivalence_algebraComparison (E : S.EndFunctor q)
+    [CoCartesianFibration q] [(commAlgebras q : SSet).Quasicategory] : QCat.IsCategoricalEquivalence
+      (X := ⟨uliftFunctor.{w + 2}.obj (commAlgebras (π (S.member E.vertex)) : SSet), inferInstance⟩)
+      (Y := ⟨commAlgebras q, inferInstance⟩) (ObjectProperty.homMk E.algebraComparison) := by
+  have h₁ := QCat.IsCategoricalEquivalence.of_isIso (@asIso _ _ _ _ (ObjectProperty.homMk
+    (uliftCommAlgebrasIso.{w + 1, w + 2} (S.member E.vertex)).hom :
+      (⟨uliftFunctor.{w + 2}.obj (commAlgebras (π (S.member E.vertex)) : SSet), inferInstance⟩ :
+        QCat.{w + 2}) ⟶ ⟨commAlgebras (π (uliftMonoid.{w + 1, w + 2} (S.member E.vertex))),
+          inferInstance⟩) ⟨ObjectProperty.homMk
+            (uliftCommAlgebrasIso.{w + 1, w + 2} (S.member E.vertex)).inv,
+              ObjectProperty.hom_ext _ (Iso.hom_inv_id _),
+                ObjectProperty.hom_ext _ (Iso.inv_hom_id _)⟩).hom
+  exact h₁.comp (commAlgebras.isCategoricalEquivalence_map E.isFiberwiseEquivalence)
+
 /-- **The functor `A ↦ Mod_A(C)`** (Theorem 3.11 of Scholze's *Geometry and Higher Category
 Theory*). The functor `End(1) : CAlg(Mod_C(Pr^L_κ)) ⟶ CAlg(C)` has a fully faithful left adjoint.
 Its value at a commutative algebra `A` is the category `Mod_A(C)`, as an object under `C`. -/
@@ -130,18 +145,7 @@ theorem EndFunctor.exists_adjunction (E : S.EndFunctor q)
   have := hq.symmetricMonoidal
   have : CoCartesianFibration q := SymmetricMonoidal.toCoCartesianFibration
   have := hq.innerFibration
-  have hJ : QCat.IsCategoricalEquivalence
-      (X := ⟨uliftFunctor.{w + 2}.obj (commAlgebras (π (S.member E.vertex)) : SSet), inferInstance⟩)
-      (Y := ⟨commAlgebras q, inferInstance⟩) (ObjectProperty.homMk E.algebraComparison) := by
-    have h₁ := QCat.IsCategoricalEquivalence.of_isIso (@asIso _ _ _ _ (ObjectProperty.homMk
-      (uliftCommAlgebrasIso.{w + 1, w + 2} (S.member E.vertex)).hom :
-        (⟨uliftFunctor.{w + 2}.obj (commAlgebras (π (S.member E.vertex)) : SSet), inferInstance⟩ :
-          QCat.{w + 2}) ⟶ ⟨commAlgebras (π (uliftMonoid.{w + 1, w + 2} (S.member E.vertex))),
-            inferInstance⟩) ⟨ObjectProperty.homMk
-              (uliftCommAlgebrasIso.{w + 1, w + 2} (S.member E.vertex)).inv,
-                ObjectProperty.hom_ext _ (Iso.hom_inv_id _),
-                  ObjectProperty.hom_ext _ (Iso.inv_hom_id _)⟩).hom
-    exact h₁.comp (commAlgebras.isCategoricalEquivalence_map E.isFiberwiseEquivalence)
+  have hJ := E.isCategoricalEquivalence_algebraComparison
   obtain ⟨L₀, ⟨adj⟩, _, h⟩ := S.exists_adjunction_strict E.isEndFunctor
   obtain ⟨L, hL, hL', h'⟩ := exists_adjunction_comp E.isCategoricalEquivalence_under hJ adj
   refine ⟨L, by rw [E.functor_def]; exact hL, hL', fun A ↦ ?_⟩
