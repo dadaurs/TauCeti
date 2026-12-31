@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import TauCeti.AlgebraicTopology.Quasicategory.Limit.Basic
+public import TauCeti.AlgebraicTopology.Quasicategory.Limit.RelativeColimit
 public import TauCeti.AlgebraicTopology.SimplicialSet.InfiniteSpine
 import TauCeti.AlgebraicTopology.Quasicategory.InitialVertex
 import TauCeti.AlgebraicTopology.Quasicategory.Limit.Telescope
@@ -401,6 +402,51 @@ theorem isColimit_pointDiagram [∀ n, LeftFibration (E.proj n)] [∀ n, LeftFib
   exact ht
 
 end Telescope
+
+/-- **Sequential colimits from towers of left fibrations**, in terms of cocones. Let `E` be a tower
+of left fibrations over `X` with limit `L`. Let `β n` be triangles in the `E n`, whose first
+vertices are initial, such that the last edge of `β n` is the image of the first edge of `β (n + 1)`. If the
+last vertices of the triangles form an initial vertex of `L`, then the cocone `φ` under the infinite
+spine in `X` glued from the images of the `β n` is a colimit cocone. -/
+theorem isColimitCocone_infiniteSpine [∀ n, LeftFibration (E.proj n)]
+    [∀ n, LeftFibration (E.map n)]
+    {L : SSet.{u}} {s : ∀ n, L ⟶ E.obj n} (hs : ∀ n, s (n + 1) ≫ E.map n = s n)
+    (hL : ∀ ⦃B : SSet.{u}⦄ ⦃f g : B ⟶ L⦄, (∀ n, f ≫ s n = g ≫ s n) → f = g)
+    (hL' : ∀ ⦃B : SSet.{u}⦄ (φ : ∀ n, B ⟶ E.obj n), (∀ n, φ (n + 1) ≫ E.map n = φ n) →
+      ∃ f : B ⟶ L, ∀ n, f ≫ s n = φ n)
+    (β : ∀ n, join (join Δ[0] Δ[0]) Δ[0] ⟶ E.obj n)
+    (hβ : ∀ n, (E.obj n).IsInitialVertex (yonedaEquiv (join.inl _ _ ≫ join.inl _ _ ≫ β n)))
+    (hβ' : ∀ n, join.map (join.inr _ _) (𝟙 _) ≫ β n =
+      join.map (join.inl _ _) (𝟙 _) ≫ β (n + 1) ≫ E.map n)
+    {t : Δ[0] ⟶ L} (ht : L.IsInitialVertex (yonedaEquiv t))
+    (hβt : ∀ n, join.inr _ _ ≫ β n = t ≫ s n) {φ : join infiniteSpine Δ[0] ⟶ X}
+    (hφ : ∀ n, join.map (infiniteSpine.edge n) (𝟙 _) ≫ φ = β n ≫ E.proj n) :
+    IsColimitCocone φ := by
+  let T : E.Telescope :=
+    { edge n := join.inl _ _ ≫ β n
+      inr_edge n := by
+        have := join.inl _ _ ≫= hβ' n
+        rwa [join.inl_map_assoc, join.inl_map_assoc] at this }
+  have hT : join.inl _ _ ≫ φ = T.pointDiagram := infiniteSpine.hom_ext fun n ↦ by
+    have := join.inl _ _ ≫= hφ n
+    rw [join.inl_map_assoc] at this
+    rw [Telescope.edge_pointDiagram, this, Category.assoc]
+  rw [isColimitCocone_iff_of_eq hT]
+  have := T.isColimit_pointDiagram hs hL hL' hβ (fun n ↦ coslice.homEquiv.symm ⟨β n, rfl⟩)
+    (fun n ↦ coslice.hom_ext ?_) ht (fun n ↦ ?_)
+    (c := coslice.homEquiv.symm ⟨φ, hT⟩) fun n ↦ coslice.hom_ext ?_
+  · convert this
+    rw [Equiv.symm_apply_eq, coslice.objEquiv_apply, Equiv.symm_apply_apply,
+      Equiv.apply_symm_apply]
+  · simp only [Telescope.restrictOne, Telescope.restrictZero, Telescope.transport, map_comp,
+      homEquiv_comp_map_coe, Equiv.apply_symm_apply, Category.comp_id, Category.id_comp]
+    exact hβ' n
+  · rw [coslice.comp_π, Equiv.apply_symm_apply]
+    exact hβt n
+  · simp only [Telescope.restrictPoint, Telescope.mapEdge,
+      homEquiv_comp_map_coe, Equiv.apply_symm_apply, Category.comp_id, Category.id_comp,
+      join.map_id]
+    exact hφ n
 
 end TowerOver
 
