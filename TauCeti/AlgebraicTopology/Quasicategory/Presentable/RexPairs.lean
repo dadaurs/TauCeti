@@ -278,7 +278,8 @@ private theorem nonempty_classification [(points (arrows.{u} hK)).Quasicategory]
       have hv := freeMaps.component_edge_of_restrict_eq hH hd
       have hq (v) : (freeMaps.value (m.vertex l)).app (op ⦋0⦌) v =
           (pairMap.{u, w} (S.fst l) (S.snd l)).app _ v := by rw [hm]
-      have h₁ := pairMap_app.{u, w} (Z := uliftFunctor.{u}.obj Δ[1]) zeroVertex.{u, w} oneVertex.{u, w}
+      have h₁ := pairMap_app.{u, w} (Z := uliftFunctor.{u}.obj Δ[1])
+        zeroVertex.{u, w} oneVertex.{u, w}
       have h₂ := pairMap_app.{u, w} (S.fst l) (S.snd l)
       refine homMk_eq_of_homotopy H walkingEdge.{u, w} he he' ?_ ?_
       · have h := hv (pairVertex.{u, w} false)
@@ -307,7 +308,8 @@ theorem exists_rexPairs [Fact κ.IsRegular] (hκ : Cardinal.aleph0 < κ) :
         ∀ {L : Type (max w u + 1)} [SmallCategory L] {T : L ⥤ RexSimplicial.{w, max w u} κ}
           (S : StrictPairs T), Nonempty (S.Classification r b) := by
   obtain ⟨ι, K, hK⟩ := exists_isCardinalShapeFamily.{w, u} κ
-  have key (A : SSet.{w}) [A.Finite] : LeftFibration (pointsπ (freeMaps hK (uliftFunctor.{u}.obj A)))
+  have key (A : SSet.{w}) [A.Finite] :
+      LeftFibration (pointsπ (freeMaps hK (uliftFunctor.{u}.obj A)))
       ∧ ∃ e : (points (freeMaps hK (uliftFunctor.{u}.obj A))) _⦋0⦌,
         (points (freeMaps hK (uliftFunctor.{u}.obj A))).IsInitialVertex e ∧
           IsCardinalCompact ((pointsπ (freeMaps hK (uliftFunctor.{u}.obj A))).app _ e) κ := by
