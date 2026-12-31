@@ -46,6 +46,25 @@ structure IsPrecompEquivalence {X Y M : B} (j : X ⟶ Y) (Q' : (Y ⟶ M) → Pro
 
 namespace IsPrecompEquivalence
 
+/-- Composition of 1-morphisms with this property. -/
+lemma trans {X Y Z M : B} {j : X ⟶ Y} {k : Y ⟶ Z} {Q'' : (Z ⟶ M) → Prop} {Q' : (Y ⟶ M) → Prop}
+    {Q : (X ⟶ M) → Prop} (h : IsPrecompEquivalence j Q' Q) (h' : IsPrecompEquivalence k Q'' Q')
+    (hQ : ∀ {f g : X ⟶ M}, (f ≅ g) → Q f → Q g) : IsPrecompEquivalence (j ≫ k) Q'' Q where
+  comp f hf := hQ (α_ _ _ _).symm (h.comp _ (h'.comp f hf))
+  exists_iso g hg := by
+    obtain ⟨g', hg', ⟨e⟩⟩ := h.exists_iso g hg
+    obtain ⟨f, hf, ⟨e'⟩⟩ := h'.exists_iso g' hg'
+    exact ⟨f, hf, ⟨α_ _ _ _ ≪≫ whiskerLeftIso j e' ≪≫ e⟩⟩
+  bijective {f g} hf hg := by
+    have : (fun η : f ⟶ g ↦ (j ≫ k) ◁ η) = (fun η : j ≫ k ≫ f ⟶ j ≫ k ≫ g ↦
+        (α_ _ _ _).hom ≫ η ≫ (α_ _ _ _).inv) ∘ (fun η ↦ j ◁ η) ∘ fun η ↦ k ◁ η := by
+      ext η
+      simp
+    rw [this]
+    refine .comp ⟨fun a b h ↦ ?_, fun a ↦ ⟨(α_ _ _ _).inv ≫ a ≫ (α_ _ _ _).hom, by simp⟩⟩
+      ((h.bijective (h'.comp f hf) (h'.comp g hg)).comp (h'.bijective hf hg))
+    simpa using h
+
 variable {X Y M : B} {j : X ⟶ Y} {Q' : (Y ⟶ M) → Prop} {Q : (X ⟶ M) → Prop}
 
 lemma exists_iso_eq (h : IsPrecompEquivalence j Q' Q) {f g : Y ⟶ M} (hf : Q' f) (hg : Q' g)

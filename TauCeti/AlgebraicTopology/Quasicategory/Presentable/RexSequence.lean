@@ -145,15 +145,19 @@ private theorem isWeakColimitAt_ofEq (hc : IsColimit c) {ι : Type*} {K : ι →
       hθ''
     obtain ⟨q, hq, hq'⟩ := hk.exists_isCategoricalEquivalence hM
     have hb {f g : B ⟶ M} (hf : PreservesCardinalSmallColimits f.hom κ)
-        (hg : PreservesCardinalSmallColimits g.hom κ) := bijective_pre_map_of_isCategoricalEquivalence
-          hq hq' (f := f.hom) (g := g.hom)
+        (hg : PreservesCardinalSmallColimits g.hom κ) :=
+        bijective_pre_map_of_isCategoricalEquivalence hq hq' (f := f.hom) (g := g.hom)
           (by rw [Equiv.apply_symm_apply]; exact hK.preservesColimitsOfShapes hf)
           (by rw [Equiv.apply_symm_apply]; exact hK.preservesColimitsOfShapes hg)
     obtain ⟨a, ha⟩ := (hb hf hg).2 φ.hom
     obtain ⟨b, hb'⟩ := (hb hg hf).2 φ.inv
     obtain ⟨e, -⟩ := exists_iso_toMapCategory_map_eq (f := f) (g := g)
-      ⟨a, b, (hb hf hf).1 (by rw [Functor.map_comp, ha, hb', CategoryTheory.Functor.map_id]; exact φ.hom_inv_id),
-        (hb hg hg).1 (by rw [Functor.map_comp, ha, hb', CategoryTheory.Functor.map_id]; exact φ.inv_hom_id)⟩
+      ⟨a, b, (hb hf hf).1 (by
+          rw [Functor.map_comp, ha, hb', CategoryTheory.Functor.map_id]
+          exact φ.hom_inv_id),
+        (hb hg hg).1 (by
+          rw [Functor.map_comp, ha, hb', CategoryTheory.Functor.map_id]
+          exact φ.inv_hom_id)⟩
     exact ⟨e⟩
 
 end Universal
